@@ -1,0 +1,101 @@
+# =============================================================================
+# IP PROTECTION: DO NOT REMOVE OR LOOSEN THESE RULES WITHOUT REVIEW
+# =============================================================================
+# This repository must never contain disc data, extracted assets, or any
+# material owned by FromSoftware or its publishers.
+# The rules below ignore every common PS2 dump and extracted-asset format.
+# If you need to add a real source file whose name happens to collide, prefer
+# renaming the file rather than weakening the patterns.
+# =============================================================================
+
+# --- Disc images and PS2 executables ---
+*.bin
+*.iso
+*.cue
+*.chd
+*.mdf
+*.mds
+*.nrg
+*.elf
+*.irx
+SLUS-*
+SLES-*
+SLPS-*
+SLPM-*
+SCUS-*
+SCES-*
+SCPS-*
+baserom/
+baseelf*
+# The disc's SYSTEM.CNF (tools/extract_elf.py copies it to baserom/<slug>/)
+SYSTEM.CNF
+
+# --- Build outputs that may embed disc-derived data ---
+# (build/<slug>/ per target, its merged source view build/<slug>/tree/ included)
+build/
+*.o
+*.a
+*.lib
+*.obj
+*.map
+
+# --- Extracted assets (populated at build time from the user's disc) ---
+assets/
+
+# --- Audio / texture / model dumps ---
+*.aifc
+*.aiff
+*.wav
+*.adp
+*.vag
+*.vab
+*.mid
+*.seq
+*.tm2
+*.png.bin
+*.rgba16
+*.rgba32
+
+# --- Symbol files derived from the original ELF ---
+# (Symbol *names* invented by us are fine; raw vendor symbol tables are not.)
+*.sym.bak
+
+# --- Toolchain / venv / editor noise ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.mypy_cache/
+.pytest_cache/
+.idea/
+.vscode/
+!.vscode/extensions.json
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Local config overrides ---
+.env
+.env.local
+config/local.*
+
+# --- Local toolchain (tools/setup.sh: the period compilers and binutils) ---
+tools/cc/
+
+# --- Agent guidance / local-only ---
+# CLAUDE.md is auto-loaded by Claude Code and is the agent's local preamble;
+# it stays out of the public repo.
+CLAUDE.md
+.claude/
+# Ninja build files: the manifest is written by tools/gen_ninja.py.
+build.ninja
+.ninja_log
+.ninja_deps
+
+# --- Working notes: local-only, not part of the repository ---
+docs/COOKBOOK.md
+docs/NOTES.md
+
+# Assembled GitHub Pages site (regenerable: .github/scripts/build_pages_site.sh).
+_site/

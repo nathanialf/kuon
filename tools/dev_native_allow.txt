@@ -1,0 +1,3 @@
+# tools/dev_native_allow.txt: ruled exceptions to tools/check_dev_native.py.
+#   <path> <count> `<line text>` <reason>
+# None.

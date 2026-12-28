@@ -1,0 +1,167 @@
+# Legal notes
+
+What this repository may contain, what it must never contain, and which
+references its source is written from.
+
+This is a community decompilation project. It is not affiliated with,
+endorsed by, or sponsored by FromSoftware, Inc., Agetec, Inc., Sony
+Interactive Entertainment Inc., or any of their affiliates. *Kuon* and
+*PlayStation 2* are trademarks of their respective owners.
+
+## What is in this repository
+
+- C source written for this project, which the original compiler turns
+  into the instructions of the game's boot ELF.
+- Build scripts and tooling written for this project.
+- Documentation written for this project.
+- Configuration that describes how the user's own disc image is checked
+  and how the rebuilt ELF is compared: the SHA-1 of the expected ELF
+  (`config/sha1sums.usa.txt`), the list of the ELF's functions as address
+  and size (`config/functions.usa.txt`), the address ranges tracked source
+  produces (`config/matched.usa.txt`), names with their addresses
+  (`config/symbol_addrs.usa.txt`), and the compiler flags per source
+  prefix (`config/flags.usa.txt`).
+- The survey of the ELF's structure (`docs/SURVEY.md`): sizes, counts, the
+  SDK archive versions and the source file names the image's strings
+  carry. Those are facts about the file, in the way a linker map's
+  addresses are.
+
+## What is not in this repository, and must never be added
+
+- The disc image (`.iso`, `.bin`, `.cue` or any other form), in whole or
+  in part.
+- The boot ELF (`SLUS_210.07`) in any form, or any part of its bytes; the
+  IOP modules under the disc's `IOP/` directory.
+- Audio, video, images, textures, models, text or other assets from the
+  disc (`ALL.BND`, the `.PSS` movies).
+- The game's data tables (next section).
+- Symbol tables, strings or other identifier tables, and any debug
+  string, asset or code blob, copied verbatim or in bulk out of the ELF or
+  the disc.
+- Any code believed to derive from leaked source, a leaked SDK, or a
+  leaked SDK header.
+
+`.gitignore` and `tools/check_no_rom.sh` (run by the pre-commit hook) make
+it harder to commit such material by accident. They do not replace care. If
+you suspect a file in this repository breaks these rules, open an issue
+tagged `legal`.
+
+## Stubs and data
+
+While the tree is incomplete, every address range no tracked source
+produces is taken from the user's own ELF at build time:
+`tools/gen_link.py` writes it as an object under `build/usa/stubs/`, which
+is gitignored. Nothing of those bytes is tracked, as C, as assembly or
+otherwise.
+
+The game's content (tables, strings in bulk, VU microcode, the IOP modules
+embedded in the image's data) is never committed in any form. Where a
+data-only range has to come from somewhere, it is generated at build time
+from the user's own ELF, as the sibling ICO project does, with only types,
+counts and names committed. A count or size derived from a table is an
+ordinary fact about it.
+
+## The SDK libraries in the ELF
+
+The start of the ELF's code is Sony's SDK for the PlayStation 2 (the
+archives and versions are listed in `docs/SURVEY.md`), linked in by the
+developer. This project has no licence to that SDK and uses none of it: no
+headers, no libraries, no documentation, in any version, however obtained.
+Source for those functions is written from the instructions in the user's
+ELF, as every other function is. The sibling ICO project's `sce/` tree was
+written the same way from that game's ELF; where one of its functions
+compiles to the bytes this ELF holds, its source may be carried over, and
+it is proven here by the gate like any other. Header names follow the
+SDK's public naming, and each declaration is the signature of the function
+our source defines.
+
+## The compiler and the linker
+
+The game was built with Metrowerks CodeWarrior for PlayStation 2. The
+compiler and linker builds this tree uses, and `wibo` to run them, are
+downloaded by `tools/setup.sh` from the public `decompme/compilers` and
+`decompals/wibo` repositories into gitignored `tools/cc/`. They are not
+part of this repository and are not redistributed by it.
+
+## Other projects
+
+[Mulberry](https://github.com/weirdbeardgame/Mulberry) (MIT) is an
+existing, independent matching decompilation of the same game. This tree
+copies no code, no symbol list and no configuration from it. What was
+read of it is recorded in `docs/DECISIONS.md`: its build files name the
+same compiler build and linker that this project's own measurements
+selected. Its README states that it accepts no AI contributions, so
+nothing from this tree is offered to it.
+
+Published reverse-engineering material may be consulted as a reference for
+naming and structure: conference talks, articles, public decompilations of
+clean provenance, public descriptions of PlayStation 2 hardware and file
+formats. Read, understand, then re-derive from the disassembly. Never
+paste their code, comments or symbol tables into this repository.
+
+## Identifiers as references: facts, not expression
+
+Facts observable in a copy you legally own (a source file name in the
+image's strings, a struct field's offset and size, an array's stride, an
+SDK archive's version string) may inform original code: read, understand,
+re-derive. Never commit the source artifact, and never paste a table of
+identifiers in bulk.
+
+- **Allowed:** reading the legally owned disc and ELF, or a public decomp
+  of clean provenance, and re-deriving names and shapes into your own
+  code.
+- **Forbidden:** committing the disc image, the ELF, asset bytes, or a
+  symbol, string or debug table in whole or in bulk; and any use of leaked
+  source, leaked SDKs, or leaked prototype or debug builds (below). A
+  retail disc you own is never in that category.
+
+## Forbidden inputs
+
+These may never be used as inputs to this project, even indirectly:
+
+- Sony's PlayStation 2 SDK, its headers, libraries or documentation, in
+  any version, however obtained.
+- Leaked source code from any party, including any FromSoftware title.
+- Leaked prototype or debug builds of the game.
+- Paid asset extractors that bundle game data.
+
+If you have ever read any of the above, say so on your first pull request
+so your contributions can be reviewed for provenance.
+
+## The disc and the ELF (`usa`)
+
+The target is the USA retail disc, `SLUS-21007`, published by Agetec. The
+build reads two files of the user's own image (`tools/extract_elf.py`):
+`SYSTEM.CNF`, to find the boot file, and the boot ELF it names,
+`SLUS_210.07`, which it hashes, writes under gitignored `baserom/usa/` and
+compares the rebuilt ELF against. The disc's other files are never read.
+
+The ELF is stripped: it has no symbol table. Names in this tree come from
+facts in the image (strings, source file names) or are derived and marked
+`/* derived name */`. No address is copied from any file other than the
+user's own ELF: every address under `config/` was found in it by this
+tree's tools.
+
+## What you need to build
+
+You must legally own a copy of *Kuon* for the PlayStation 2 and supply the
+disc image yourself. The build checks the boot ELF's SHA-1 before it
+proceeds and refuses any other file (`config/sha1sums.usa.txt`). A SHA-1
+is a fingerprint, not a copy of the work; the disc and the ELF remain the
+property of their rightsholders.
+
+This project gives no instructions for obtaining a disc image. The only
+legitimate source is a personal dump of a disc you own, made in compliance
+with the law where you live.
+
+## Why decompilation projects can exist
+
+Projects of this kind have a long history (Super Mario 64, Ocarina of
+Time, Majora's Mask, Paper Mario, Sly Cooper, Jak and Daxter, ICO and many
+more). They produce original source code by reverse engineering,
+distribute no copyrighted assets, and require users to bring their own
+copy. This project follows the same model. This document states the
+project's rules; it is not legal advice.
+
+If you represent a rightsholder and have a concern, please open a GitHub
+issue.

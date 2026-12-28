@@ -1,0 +1,73 @@
+"""Target slug and per-target paths for the Kuon tools.
+
+One target is configured: `usa`, the USA retail disc SLUS-21007, whose
+SYSTEM.CNF names the boot ELF `SLUS_210.07`. A target is configured when
+config/sha1sums.<slug>.txt exists; `VERSION=<slug>` picks one, otherwise the
+first configured in VERSIONS order. A second target (another region, the
+disc's IRX modules) joins by adding its slug here and its config files, with
+its differences inline in the shared sources as VERSION_<SLUG> blocks.
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+VERSIONS = ("usa",)
+
+# image: the file (or symlink) the user puts under baserom/.
+DISCS = {
+    "usa": {
+        "region": "USA retail",
+        "product": "SLUS-21007",
+        "image": "Kuon_USA.iso",
+        # Where compiled code lies in the one loaded segment, [lo, hi): from
+        # the segment's start to the end of the last function a `jal`
+        # reaches (docs/SURVEY.md). VU microcode and data follow.
+        "text": (0x100000, 0x21C8EC),
+    },
+}
+
+# The compiler build and the linker (tools/setup.sh fetches them; docs/DECISIONS.md D1, D2).
+COMPILER = "mwcps2-3.0b52-030722"
+
+
+def configured_versions() -> list[str]:
+    return [v for v in VERSIONS if (ROOT / "config" / f"sha1sums.{v}.txt").exists()]
+
+
+def version() -> str:
+    v = os.environ.get("VERSION")
+    if v:
+        if v not in VERSIONS:
+            raise SystemExit(f"kuon_version: unknown VERSION={v} (known: {', '.join(VERSIONS)})")
+        return v
+    conf = configured_versions()
+    return conf[0] if conf else VERSIONS[0]
+
+
+def paths(slug: str | None = None) -> dict[str, Path]:
+    s = slug or version()
+    return {
+        "slug": s,
+        "image": ROOT / "baserom" / DISCS[s]["image"],
+        "baseelf": ROOT / "baserom" / s / "baseelf.elf",
+        "sha1sums": ROOT / "config" / f"sha1sums.{s}.txt",
+        "matched": ROOT / "config" / f"matched.{s}.txt",
+        "functions": ROOT / "config" / f"functions.{s}.txt",
+        "symbols": ROOT / "config" / f"symbol_addrs.{s}.txt",
+        "flags": ROOT / "config" / f"flags.{s}.txt",
+        "build": ROOT / "build" / s,
+        "elf": ROOT / "build" / s / "kuon.elf",
+        "docs": ROOT / "docs" / s,
+        "wibo": ROOT / "tools" / "cc" / "wibo",
+        "mwcc": ROOT / "tools" / "cc" / COMPILER / "mwccps2.exe",
+        "mwld": ROOT / "tools" / "cc" / COMPILER / "mwldps2.exe",
+    }
+
+
+if __name__ == "__main__":
+    import sys
+
+    p = paths()
+    print(p[sys.argv[1]] if len(sys.argv) > 1 else p["slug"])

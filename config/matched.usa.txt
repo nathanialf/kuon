@@ -1,0 +1,17 @@
+# config/matched.usa.txt: the address ranges tracked source produces.
+#   <lo> <hi> <section> <source>     hex, [lo, hi), in the base ELF
+# Everything between the rows is a stub written from the user's base ELF at
+# build time (tools/gen_link.py). A row that stops matching fails the gate;
+# rows are never removed to pass it.
+00132270 0013228c .text src/unknown/FUN_00132270.c
+00132290 001322bc .text src/unknown/FUN_00132290.c
+001325f0 001325f8 .text src/unknown/FUN_001325f0.c
+00132600 00132608 .text src/unknown/FUN_00132600.c
+00138b50 00138b58 .text src/unknown/FUN_00138b50.c
+00138ba0 00138bac .text src/unknown/FUN_00138ba0.c
+0013a370 0013a378 .text src/unknown/FUN_0013a370.c
+0013a380 0013a38c .text src/unknown/FUN_0013a380.c
+00141e00 00141e2c .text src/unknown/FUN_00141e00.c
+00148810 00148828 .text src/unknown/FUN_00148810.c
+00132610 001326ac .text src/unknown/FUN_00132610.c
+00253590 002535b8 .rodata src/unknown/FUN_00132610.c

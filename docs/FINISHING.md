@@ -1,0 +1,151 @@
+# Finishing
+
+What happens when every function of a region, then of the ELF, is rebuilt
+from source: the pass that turns a matched tree into the developer's tree,
+and the release that follows. Carried over from the ICO project's finishing
+rules and The Last Guardian project's tickets, adapted to this target, and
+written down before the first region is complete so the end state is the
+standard from the start.
+
+## Phase 1 ends when
+
+`config/matched.usa.txt` covers the whole loaded segment, so
+`tools/gen_link.py` writes no stub, and the link runs without the
+scaffolding the stubs needed. Each of these is replaced by what the
+developer's link did, or recorded in `docs/DECISIONS.md` as something the
+bytes cannot fix:
+
+- the `FORCE_ACTIVE` block and its `stub_<addr>` symbols (gone with the
+  stubs);
+- `-nodead` on the linker's command line (`tools/gen_ninja.py`);
+- the constant `_gp` in the generated command file, taken from the base's
+  `.reginfo` (`tools/gen_link.py`);
+- the register masks the first stub carries.
+
+The dashboard then reads 100 %. Until then the tickets below run per region
+as it completes (the SDK libraries first, since the game depends on their
+types), never on a held function: a region held at its last unmatched rows
+gets no finishing pass; it gets the rows matched.
+
+## Standing rules for a finishing worker
+
+Read before the ticket. One worker, one ticket, its own worktree; the
+supervisor harvests, gates and commits.
+
+1. The gate is the truth. Nothing lands that moves a byte unless the ticket
+   says re-match and the worker re-matches it. Gate output is reported
+   verbatim.
+2. Developer-native only (`CLAUDE.md`, `docs/MATCH.md` "Crutches",
+   `tools/check_dev_native.py`). The test: would the game's programmer have
+   written this line to express what the code does?
+3. Names are the image's: a string, a source file name it carries, an SDK
+   function identified by its bytes. A name derived from context carries
+   `/* derived name */` on its definition line; a record whose fields are
+   named from their use carries one `/* field names derived */` on its
+   opening line. Sony's public API keeps its public names.
+4. Field names. A field named after its offset (`unknown0x68`, `word830`)
+   is a placeholder of the same class as `D_<addr>` and ends the pass
+   renamed from what it is: its writers and readers, the strings and
+   callers around it, the unit it carries. Pads are `pad<N>`. No new
+   offset-named field from the finishing pass on; a field whose meaning the
+   accessors do not fix is named by type and role as a last resort and
+   listed in the report.
+5. Decimal where the developer typed decimal; masks and hardware values
+   stay hex.
+6. Headers for shared declarations, no stray `extern` in a `.c`, no `.h`
+   that exists to make a match compile. `src/include/unknown.h` is empty
+   and removed. Declaration, definition and every caller agree on the
+   signature; every parameter is used or the signature is wrong.
+7. Getters are checked for a return value against the bytes: does the
+   function write `v0` (or `f0`) at every return and does a caller read
+   it? Where yes, it gets the type and the callers read it; where no, it
+   stays `void` or returns through its out-parameter.
+8. The SCE SDK is called by its public names through headers of our own
+   (`src/include/sce/...`), never Sony's headers. Hardware registers and
+   system constants are named once in our headers and used by name.
+9. `tools/format.sh` before the gate; the gate after it.
+10. Warnings are corrected, not counted. A clean build's compiler warnings
+    are each fixed at the source the way the developer would have written
+    it (a prototype with the types its definition and callers use, the
+    header included before the use, the cast the code already spells
+    elsewhere). A fix lands only if the gate stays green; a warning no
+    byte-neutral faithful fix removes stays, with its reason in the report.
+    Never a warning-off flag, a pragma, or a cast that makes code the
+    developer evidently did not write look intended.
+11. Replicate the developer's source and build. A file split, a file name,
+    a directory, a record, a build invocation is what this developer wrote
+    and how it was compiled: the source files the image names
+    (`docs/SURVEY.md`), the naming in its strings, the compiler and flags
+    of the region. A measurable constraint (a byte, a hash, an address)
+    selects among candidates that fit the convention; it never generates a
+    candidate on its own.
+12. Compiling is never wasted; guessing is. Write the expected change
+    before each compile.
+13. Never write into `tools/` or `config/` unless the ticket names the
+    file; scratch goes to the scratchpad under the ticket's name. No
+    sub-workers.
+14. Land often: a batch is reported at about forty changed files or two
+    hours, whichever comes first.
+15. Report: what landed, the gate output, what did not land and its exact
+    state, the files touched; under four hundred words; nothing unmeasured.
+
+## The tickets
+
+In this order, per region then for the whole:
+
+- **F1 Idle stubs.** `config/matched.usa.txt` covers the region (then the
+  segment); nothing is read from the base at build time but its hash.
+- **F2 to F5 Review sweeps**, one ticket per source root (`src/sce/<lib>`,
+  each game directory): stale prototypes, matching-era comments,
+  derived-name marks checked against the image's strings, placeholders
+  renamed (rule 4), hex to decimal (rule 5); every byte unchanged.
+- **F6 Stale declarations.** Declarations nothing in the link defines or
+  names are removed; headers that held only them go.
+- **F7 File conventions.** Encodings (the game's strings may be Shift-JIS
+  or EUC-JP; the bytes decide), line endings and the include order the
+  developer's tree shows; `.clang-format` applied everywhere.
+- **F8 Docs for the finished build.** README, BUILDING, LEGAL, TARGETS,
+  MATCH, DECISIONS and the docs index describe a tree built wholly from
+  source; what stays unverified is stated (an ordering the bytes cannot
+  fix, a name the strings do not attest). Plain, short, accurate.
+- **F9 Warnings** (rule 10), under the gate.
+- **F10 Fresh-clone build.** A clone with nothing but the disc image
+  symlink runs `./build.sh` to a green gate, on a machine that has never
+  built the tree.
+- **F11 Release.** Tag `usa-v1.0.0` on `main`, a GitHub release that names
+  the base ELF's SHA-1 and the compiler and linker builds, the dashboard at
+  100 %.
+- **F12 Join.** A second target (another region's disc, or the disc's
+  FromSoftware IRX modules `FSSD.IRX`, `FSSDIVAG.IRX`, `FSSDSYTH.IRX`,
+  `FSMFSTRM.IRX`) joins as ICO's did: its differences inline in the shared
+  files as `VERSION_<SLUG>` blocks, never a per-target copy; its slug in
+  `tools/kuon_version.py`; its progress on the dashboard.
+- **F13 Names.** The last pass over every `FUN_`, `D_` and derived name:
+  each either attested, or derived and marked, with the evidence in the
+  report.
+- **F14 Retire the matching scaffolding.** The stub writer and the
+  generated command file's stub parts in `tools/gen_link.py` (the command
+  file becomes a tracked file, the developer's link script as far as the
+  bytes fix it), `build/<slug>/quick/` and `tools/quick_diff.py`, the
+  candidate compiler builds under `tools/cc/` that D1 did not choose, the
+  match-era notes. `docs/DECISIONS.md` stays as the record.
+- **F16 Build rules.** Every flag in `config/flags.usa.txt` and every
+  option on the linker's command line is a claim about the developer's
+  build that the bytes support and nothing else attests. Before the
+  release each one is tested leave-one-out: the gate is run without it. A
+  flag or option whose absence changes nothing is removed, with its
+  decision marked withdrawn. One whose absence fails the gate keeps the
+  first differing address in its decision. The open question of D1 (which
+  of builds 3.0b38, 3.0b50, 3.0b52) is closed the same way: the gate is
+  run under each, and the decision records which pass.
+- **F15 Review.** A code review of `src/` on the newest opus-tier model at
+  high effort, fixes applied under the gate, once, after every other
+  ticket.
+
+## What a hold looks like
+
+A region that stops short (one function the compiler cannot be made to
+reproduce, classified under `docs/DECISIONS.md` and left as a stub) is
+documented as such in F8's terms and released as `usa-v1.0.0-rc` at most.
+It is not finished; the dashboard says so; ICO's rule for its held branches
+was no F1, no F11, no F12 until the last row matched, and it holds here.

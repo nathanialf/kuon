@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""gen_ninja.py: write build.ninja for the configured target.
+
+Compiles every source named in config/matched.<slug>.txt with Metrowerks'
+compiler under wibo, with the flags config/flags.<slug>.txt gives its path
+prefix (the longest matching prefix; flags are per prefix, never per file or
+function), writes the stubs and the linker command file (tools/gen_link.py),
+links with mwldps2, and runs the gate (tools/check_elf.py) as the last step.
+A tracked .c under src/ that no row names is an error: nothing sits in the
+tree that the link does not hold.
+"""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kuon_version  # noqa: E402
+from gen_link import obj_path, read_matched  # noqa: E402
+
+ROOT = kuon_version.ROOT
+
+
+def read_flags(path):
+    rows = []
+    for line in path.read_text().splitlines():
+        line = line.split("#")[0].strip()
+        if line:
+            prefix, flags = line.split(None, 1)
+            rows.append((prefix, flags))
+    return sorted(rows, key=lambda r: -len(r[0]))
+
+
+def main() -> int:
+    p = kuon_version.paths()
+    slug = p["slug"]
+    rows = read_matched(p["matched"])
+    sources = list(dict.fromkeys(r[3] for r in rows))
+    flags = read_flags(p["flags"])
+    on_disk = set(subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "src/*.c"],
+                                 cwd=ROOT, capture_output=True, text=True).stdout.split())
+    stray = sorted(on_disk - set(sources))
+    absent = sorted(s for s in sources if not (ROOT / s).exists())
+    if stray or absent:
+        for s in stray:
+            print(f"gen_ninja: {s} is in the tree but no row of {p['matched'].name} names it", file=sys.stderr)
+        for s in absent:
+            print(f"gen_ninja: {p['matched'].name} names {s}, which does not exist", file=sys.stderr)
+        return 1
+    b = f"build/{slug}"
+    py = ".venv/bin/python -I"
+    out = [
+        f"# Written by tools/gen_ninja.py for target {slug}. Do not edit.",
+        f"builddir = {b}",
+        "wibo = tools/cc/wibo",
+        f"mwcc = tools/cc/{kuon_version.COMPILER}/mwccps2.exe",
+        f"mwld = tools/cc/{kuon_version.COMPILER}/mwldps2.exe",
+        "",
+        "rule cc",
+        "  command = MWCIncludes=src/include $wibo $mwcc -c $flags -I- -i src/include -o $out $in",
+        "  description = CC $in",
+        "rule genlink",
+        f"  command = VERSION={slug} {py} tools/gen_link.py",
+        "  description = STUBS + LCF",
+        "  restat = 1",
+        "rule ld",
+        f"  command = cd {b} && rm -f kuon.elf && MWLibraries=. ../../$wibo ../../$mwld -nostdlib -nodead -keeplocal off -main _start "
+        "-o kuon.elf kuon.lcf @link.rsp",
+        "  description = LD $out",
+        "rule gate",
+        f"  command = VERSION={slug} {py} tools/check_elf.py --gate && touch $out",
+        "  description = GATE",
+        "",
+    ]
+    objs = []
+    headers = sorted(str(h.relative_to(ROOT)) for h in (ROOT / "src").rglob("*.h"))
+    for s in sources:
+        o = str(obj_path(p["build"], s).relative_to(ROOT))
+        fl = next((f for pre, f in flags if s.startswith(pre)), None)
+        if fl is None:
+            print(f"gen_ninja: no row of {p['flags'].name} covers {s}", file=sys.stderr)
+            return 1
+        objs.append(o)
+        out += [f"build {o}: cc {s} | {' '.join(headers)}".rstrip(" |"), f"  flags = {fl}"]
+    deps = " ".join(objs + [str(p["matched"].relative_to(ROOT)), "tools/gen_link.py"]
+                    + ([str(p["symbols"].relative_to(ROOT))] if p["symbols"].exists() else []))
+    out += [
+        f"build {b}/kuon.lcf {b}/link.rsp: genlink {deps}",
+        f"build {b}/kuon.elf: ld {b}/kuon.lcf {b}/link.rsp",
+        f"build {b}/gate.stamp: gate {b}/kuon.elf | tools/check_elf.py config/sha1sums.{slug}.txt",
+        f"default {b}/gate.stamp",
+        "",
+    ]
+    (ROOT / "build.ninja").write_text("\n".join(out))
+    print(f"gen_ninja: {len(sources)} source(s) for target {slug}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

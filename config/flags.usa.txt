@@ -1,0 +1,4 @@
+# config/flags.usa.txt: compiler flags by source path prefix (longest prefix wins).
+# Per prefix only, never per file or function; a change is a decision in
+# docs/DECISIONS.md, justified over the region.
+src/ -O4,p
