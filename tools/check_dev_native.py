@@ -28,7 +28,10 @@ Refused, in the staged (or every tracked) source under src/:
   4. an empty `do { } while (0)` (or with only a null statement)
   5. `volatile` without a comment on the same line or the line above saying
      what the data model reason is (a value another thread or the hardware
-     writes); the reason is the ruling that `volatile` is ordinary C
+     writes); the reason is the ruling that `volatile` is ordinary C. A
+     cast of a literal address to a volatile pointer
+     (`((volatile int *)0x10000010)`) is a hardware register by
+     construction and needs no comment
   6. a symbol-name alias (`__asm__("name")` on a declaration) and
      `__attribute__((alias))`
   7. compiler-steering keywords through macros that hide them (the checker
@@ -80,6 +83,7 @@ RULES = [
     ("hidden forceinline", re.compile(r"(?<![A-Za-z0-9_])__forceinline(?![A-Za-z0-9_])")),
 ]
 VOLATILE_RE = re.compile(r"(?<![A-Za-z0-9_])volatile(?![A-Za-z0-9_])")
+HW_REGISTER_RE = re.compile(r"\(\s*volatile\s+[A-Za-z_][A-Za-z0-9_ ]*\*\s*\)\s*0x[0-9A-Fa-f]+")
 
 
 def strip_strings(line: str) -> str:
@@ -146,7 +150,7 @@ def check_file(path: Path, rel: str, allow) -> list[str]:
         for name, rx in RULES:
             if rx.search(code):
                 hits.append(name)
-        if VOLATILE_RE.search(code) and not (had_comment or prev_had_comment):
+        if VOLATILE_RE.search(HW_REGISTER_RE.sub("", code)) and not (had_comment or prev_had_comment):
             hits.append("volatile without a reason in a comment on this line or the line above")
         if hits:
             k = next((k for k, (p, _, text, _) in enumerate(allow) if p == rel and raw.strip() == text), None)
@@ -213,6 +217,7 @@ def self_test() -> int:
         '// written by the audio thread\nvolatile int ready;',
         '#pragma once',
         '#pragma pack(1)',
+        '#define GS_CSR ((volatile unsigned long *)0x12001000)',
         '#pragma options align=packed',
         'const char *s = "asm(\\"\\") inside a string is text";',
         'do { step(); } while (0);',

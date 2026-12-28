@@ -15,3 +15,4 @@
 00148810 00148828 .text src/unknown/FUN_00148810.c
 00132610 001326ac .text src/unknown/FUN_00132610.c
 00253590 002535b8 .rodata src/unknown/FUN_00132610.c
+001010b8 0010114c .text src/sce/libgraph/graph011.c

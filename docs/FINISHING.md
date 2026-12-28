@@ -15,9 +15,10 @@ scaffolding the stubs needed. Each of these is replaced by what the
 developer's link did, or recorded in `docs/DECISIONS.md` as something the
 bytes cannot fix:
 
-- the `FORCE_ACTIVE` block and its `stub_<addr>` symbols (gone with the
-  stubs);
-- `-nodead` on the linker's command line (`tools/gen_ninja.py`);
+- the `FORCE_ACTIVE` block: its `stub_<addr>` symbols go with the stubs,
+  and the source symbols it lists go when the link keeps every function
+  without it (what stays stripped or kept is then the developer's link's
+  own behaviour, tested against the gate);
 - the constant `_gp` in the generated command file, taken from the base's
   `.reginfo` (`tools/gen_link.py`);
 - the register masks the first stub carries.

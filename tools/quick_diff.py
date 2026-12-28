@@ -25,7 +25,7 @@ from elftools.elf.elffile import ELFFile  # noqa: E402
 
 import kuon_version  # noqa: E402
 from gen_link import ADDR_NAME, base_image, read_symbols  # noqa: E402
-from gen_ninja import read_flags  # noqa: E402
+from gen_ninja import EEGCC, read_flags  # noqa: E402
 
 # Relocation type -> mask of the bits the linker does not fill.
 KEEP = {4: 0xFC000000, 5: 0xFFFF0000, 6: 0xFFFF0000, 7: 0xFFFF0000, 2: 0}
@@ -54,8 +54,12 @@ def main() -> int:
     quick.mkdir(parents=True, exist_ok=True)
     obj = quick / "tu.o"
     obj.unlink(missing_ok=True)
-    r = subprocess.run([str(p["wibo"]), str(p["mwcc"]), "-c", *flags.split(), "-I-", "-i", "src/include",
-                        "-o", str(obj), src], cwd=kuon_version.ROOT, capture_output=True, text=True,
+    compiler, flags = flags
+    if compiler == "mwcc":
+        cmd = [str(p["wibo"]), str(p["mwcc"]), "-c", *flags.split(), "-I-", "-i", "src/include", "-o", str(obj), src]
+    else:
+        cmd = [EEGCC, "-c", *flags.split(), "-nostdinc", "-Isrc/include/sce", "-o", str(obj), src]
+    r = subprocess.run(cmd, cwd=kuon_version.ROOT, capture_output=True, text=True,
                        env={**os.environ, "MWCIncludes": "src/include"})
     if not obj.exists():
         print(r.stdout + r.stderr)
@@ -73,7 +77,10 @@ def main() -> int:
             if s["sh_type"] in ("SHT_REL", "SHT_RELA"):
                 rels[s["sh_info"]] = {x["r_offset"]: x["r_info_type"] for x in s.iter_relocations()}
         for sym in e.get_section_by_name(".symtab").iter_symbols():
-            if sym["st_info"]["type"] != "STT_FUNC" or not isinstance(sym["st_shndx"], int):
+            if not isinstance(sym["st_shndx"], int) or not sym.name or sym["st_info"]["bind"] == "STB_LOCAL":
+                continue
+            # ee-gcc types a function's symbol only with -g; a global in .text is one.
+            if sym["st_info"]["type"] != "STT_FUNC" and not secs[sym["st_shndx"]].name.startswith(".text"):
                 continue
             m = ADDR_NAME.match(sym.name)
             addr = int(m.group(1), 16) if m else named.get(sym.name)

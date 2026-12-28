@@ -2,7 +2,7 @@
 
 | tool | what it does |
 |---|---|
-| `setup.sh` | idempotent host setup: the venv from `requirements.txt`; wibo and the Metrowerks compiler and linker into `tools/cc/`; the git hooks |
+| `setup.sh` | idempotent host setup: the venv from `requirements.txt`; wibo, the Metrowerks compiler and linker and ee-gcc into `tools/cc/`; the git hooks |
 | `kuon_version.py` | the target slug (`VERSION`, or the first configured), its paths, the disc table, the compiler build |
 | `extract_elf.py` | reads the boot ELF from the user's disc image into `baserom/<slug>/` and checks or records its SHA-1 |
 | `survey_elf.py` | scans the stripped ELF for function boundaries: `config/functions.<slug>.txt`, and `docs/SURVEY.md` with `--md` |
@@ -28,4 +28,4 @@
 | `matched.usa.txt` | `<lo> <hi> <section> <source>`: the ranges tracked source produces |
 | `functions.usa.txt` | `<address> <size>`: the function table from `survey_elf.py` |
 | `symbol_addrs.usa.txt` | `<name> <address>` for names that are not `FUN_<addr>` or `D_<addr>` |
-| `flags.usa.txt` | compiler flags by source path prefix |
+| `flags.usa.txt` | compiler (`mwcc` or `eegcc`) and flags by source path prefix |

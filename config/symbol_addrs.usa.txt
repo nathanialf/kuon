@@ -1,2 +1,6 @@
 # config/symbol_addrs.usa.txt: <name> <address> for names that are not FUN_<addr> or D_<addr>.
 _start 00100008
+sceGsSyncV 001010b8
+sceGsGetGParam 001003c0
+VSync 0010ddf0
+VSync2 0010de80

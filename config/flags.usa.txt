@@ -1,4 +1,8 @@
-# config/flags.usa.txt: compiler flags by source path prefix (longest prefix wins).
-# Per prefix only, never per file or function; a change is a decision in
-# docs/DECISIONS.md, justified over the region.
-src/ -O4,p
+# config/flags.usa.txt: compiler and flags by source path prefix (longest prefix wins).
+#   <prefix> <compiler> <flags>
+# mwcc is Metrowerks mwccps2 (the game, docs/DECISIONS.md D1); eegcc is
+# ee-gcc 2.9-991111 (SCE's prebuilt SDK archives, D3). Per prefix only, never
+# per file or function; a change is a decision in docs/DECISIONS.md,
+# justified over the region.
+src/ mwcc -O4,p
+src/sce/ eegcc -G 0 -O2

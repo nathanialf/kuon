@@ -13,7 +13,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 
 if [[ ! -x .venv/bin/python || ! -x .venv/bin/ninja || ! -x tools/cc/wibo ]] ||
-   ! ls tools/cc/mwcps2-*/mwldps2.exe >/dev/null 2>&1; then
+   [[ ! -x tools/cc/ee-gcc2.9-991111/bin/ee-gcc ]] || ! ls tools/cc/mwcps2-*/mwldps2.exe >/dev/null 2>&1; then
     echo "==> build.sh: toolchain incomplete, running tools/setup.sh"
     tools/setup.sh
 fi

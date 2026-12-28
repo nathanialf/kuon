@@ -22,7 +22,7 @@ symbols.
 | game compiler | `mwccps2.exe`, 3.0 build 52, `-O4,p` | decompme/compilers `mwcps2-3.0b52-030722`; D1 |
 | linker | `mwldps2.exe`, 3.0 build 27 | the same archive; D2 |
 | loader | wibo 1.3.0 (`wibo-i686`) | https://github.com/decompals/wibo |
-| libraries | not decided | D3 |
+| SDK libraries | `ee-gcc` 2.9-991111, `-G 0 -O2` (one function measured) | decompme/compilers `ee-gcc2.9-991111-01`; D3 |
 
 `tools/setup.sh` fetches all of it into `tools/cc/` (untracked).
 

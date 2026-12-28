@@ -135,12 +135,16 @@ def main() -> int:
 
     # What the sources need, and what they define themselves.
     need, have = {"_start"}, set()
-    objects = []
     for src in dict.fromkeys(r[3] for r in rows):
         o = obj_path(build, src)
-        objects.append(o)
+        claimed = {r[2] for r in rows if r[3] == src}
         with open(o, "rb") as f:
-            for sym in ELFFile(f).get_section_by_name(".symtab").iter_symbols():
+            e = ELFFile(f)
+            for sec in e.iter_sections():
+                if sec["sh_flags"] & 2 and sec["sh_size"] and sec.name not in claimed:
+                    raise SystemExit(f"gen_link: {src} emits {sec.name} ({sec['sh_size']} bytes) "
+                                     f"and {p['matched'].name} has no row for it")
+            for sym in e.get_section_by_name(".symtab").iter_symbols():
                 if not sym.name or sym["st_info"]["bind"] == "STB_LOCAL":
                     continue
                 (need if sym["st_shndx"] == "SHN_UNDEF" else have).add(sym.name)
@@ -173,7 +177,11 @@ def main() -> int:
            "KEEP_SECTION", "{", "\t.stub,", "\t.stubbss", "}", "",
            "SECTIONS", "{", "\t.main\t:", "\t{", "\t\t. = ALIGN(0x80);"]
     link_objs = []
-    active = []
+    # The linker strips what nothing refers to, as the developer's link did.
+    # While stubs exist the callers of a matched function may be stub bytes,
+    # which refer to nothing, so every symbol the sources define is forced
+    # active, and every stub too.
+    active = sorted(have)
     first = True
     placed = set()
     for _, kind, item in order:
@@ -188,8 +196,7 @@ def main() -> int:
         nobits = lo >= file_end
         syms = [(n, a - lo) for n, a in wanted.items() if lo <= a < hi]
         placed.update(n for n, _ in syms)
-        # The linker drops an object nothing refers to, whatever KEEP_SECTION
-        # says, so each stub has a symbol of its own that FORCE_ACTIVE names.
+        # Each stub has a symbol of its own for FORCE_ACTIVE to name.
         syms.append((f"stub_{lo:08x}", 0))
         active.append(f"stub_{lo:08x}")
         # The link's register masks are the base's; the first stub carries

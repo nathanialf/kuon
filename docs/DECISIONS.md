@@ -60,28 +60,42 @@ gate is the whole file from the first commit.
 - `.reginfo` is the union of the inputs' register masks, and its `gp` word
   is the command file's `_gp` (0x25faf0).
 - Scaffolding while stubs exist (`tools/gen_link.py`,
-  `docs/FINISHING.md`): the linker drops any object that nothing refers
-  to, whatever `KEEP_SECTION` says, so each stub defines `stub_<addr>` and
-  the command file lists them under `FORCE_ACTIVE`; `-nodead` keeps
-  matched functions that only stub bytes call; the first stub carries the
-  base's register masks; `_gp` is a constant. Each goes when the range it
-  covers is source.
+  `docs/FINISHING.md`): the linker strips whatever nothing refers to, and
+  stub bytes refer to nothing, so each stub defines `stub_<addr>` and the
+  command file lists those and every symbol the sources define under
+  `FORCE_ACTIVE`; the first stub carries the base's register masks; `_gp`
+  is a constant. Each goes when the range it covers is source.
+  (`-nodead` is not used: with it the linker refuses an ee-gcc object's
+  empty `.data` and `.bss` as "referenced but not written".)
 - Open: the developer's own command file (segment names, how `_gp`, the
   stack and the heap were set) is not recoverable from the ELF beyond what
   the bytes fix.
 
-## D3 Libraries
+## D3 Libraries: SCE's archives are ee-gcc objects, linked as they are
 
-Not decided. The image names SDK 2.8.0 archives (libkernl, libcdvd,
-libdma, libgraph, libipu, libmc, libpad, libsdr, libvu0;
+Measured 2026-12-28. The image names SDK 2.8.0 archives (libkernl,
+libcdvd, libdma, libgraph, libipu, libmc, libpad, libsdr, libvu0;
 `docs/SURVEY.md`). A census against ICO's finished build
 (`ico/build/pal/ico.syms.elf`, SDK 2.2.x, ee-gcc) found 101 of its
 functions in this image equal with only call targets masked and 238 with
-address immediates masked, all SDK, libc, libmpeg and libipu. That shows
-those functions are ee-gcc output of the same source, which is expected of
-archives SCE shipped prebuilt. Which compiler and flags rebuild each
-archive at 2.8.0, and whether ee-gcc objects pass through `mwldps2`
-unchanged, are the first measurements of the library phase.
+address immediates masked, all SDK, libc, libmpeg and libipu.
+
+- `sceGsSyncV` (0x1010b8): the ICO project's source for it
+  (`src/sce/libgraph/graph011.c`), compiled by ee-gcc 2.9-991111 with `-G 0
+  -O2`, is equal to the base, and the ee-gcc object links through
+  `mwldps2` beside Metrowerks objects with the gate green. So the library
+  region is rebuilt with ee-gcc under the `src/sce/` prefix
+  (`config/flags.usa.txt`).
+- Open: one function does not fix the compiler release or flags of an
+  SDK 2.8.0 archive (ICO's 2.2.x archives were 2.9-991111; SCE moved to
+  later ee-gcc releases), nor the assembler. Each archive is measured as
+  its functions land. The libc at 0x124000 and up (ICO's `strlen`,
+  `strcmp`, `atoi`, `_Bfree` are found there) is not yet attributed.
+- A library function's name is a fact when its bytes equal a build of
+  source that carries the name. The callees a matched function names
+  (`sceGsGetGParam`, `VSync`, `VSync2` in `config/symbol_addrs.usa.txt`)
+  are named by that call site and become facts when they are matched
+  themselves.
 
 ## D4 Names
 

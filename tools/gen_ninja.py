@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """gen_ninja.py: write build.ninja for the configured target.
 
-Compiles every source named in config/matched.<slug>.txt with Metrowerks'
-compiler under wibo, with the flags config/flags.<slug>.txt gives its path
+Compiles every source named in config/matched.<slug>.txt with the compiler
+(Metrowerks' under wibo, or ee-gcc) and flags config/flags.<slug>.txt gives its path
 prefix (the longest matching prefix; flags are per prefix, never per file or
 function), writes the stubs and the linker command file (tools/gen_link.py),
 links with mwldps2, and runs the gate (tools/check_elf.py) as the last step.
@@ -20,6 +20,7 @@ import kuon_version  # noqa: E402
 from gen_link import obj_path, read_matched  # noqa: E402
 
 ROOT = kuon_version.ROOT
+EEGCC = "tools/cc/ee-gcc2.9-991111/bin/ee-gcc"
 
 
 def read_flags(path):
@@ -27,8 +28,10 @@ def read_flags(path):
     for line in path.read_text().splitlines():
         line = line.split("#")[0].strip()
         if line:
-            prefix, flags = line.split(None, 1)
-            rows.append((prefix, flags))
+            prefix, compiler, flags = line.split(None, 2)
+            if compiler not in ("mwcc", "eegcc"):
+                raise SystemExit(f"{path.name}: unknown compiler {compiler}")
+            rows.append((prefix, (compiler, flags)))
     return sorted(rows, key=lambda r: -len(r[0]))
 
 
@@ -57,15 +60,19 @@ def main() -> int:
         f"mwcc = tools/cc/{kuon_version.COMPILER}/mwccps2.exe",
         f"mwld = tools/cc/{kuon_version.COMPILER}/mwldps2.exe",
         "",
-        "rule cc",
+        f"eegcc = {EEGCC}",
+        "rule mwcc",
         "  command = MWCIncludes=src/include $wibo $mwcc -c $flags -I- -i src/include -o $out $in",
-        "  description = CC $in",
+        "  description = MWCC $in",
+        "rule eegcc",
+        "  command = $eegcc -c $flags -nostdinc -Isrc/include/sce -o $out $in",
+        "  description = EE-GCC $in",
         "rule genlink",
         f"  command = VERSION={slug} {py} tools/gen_link.py",
         "  description = STUBS + LCF",
         "  restat = 1",
         "rule ld",
-        f"  command = cd {b} && rm -f kuon.elf && MWLibraries=. ../../$wibo ../../$mwld -nostdlib -nodead -keeplocal off -main _start "
+        f"  command = cd {b} && rm -f kuon.elf && MWLibraries=. ../../$wibo ../../$mwld -nostdlib -keeplocal off -main _start "
         "-o kuon.elf kuon.lcf @link.rsp",
         "  description = LD $out",
         "rule gate",
@@ -82,7 +89,7 @@ def main() -> int:
             print(f"gen_ninja: no row of {p['flags'].name} covers {s}", file=sys.stderr)
             return 1
         objs.append(o)
-        out += [f"build {o}: cc {s} | {' '.join(headers)}".rstrip(" |"), f"  flags = {fl}"]
+        out += [f"build {o}: {fl[0]} {s} | {' '.join(headers)}".rstrip(" |"), f"  flags = {fl[1]}"]
     deps = " ".join(objs + [str(p["matched"].relative_to(ROOT)), "tools/gen_link.py"]
                     + ([str(p["symbols"].relative_to(ROOT))] if p["symbols"].exists() else []))
     out += [
