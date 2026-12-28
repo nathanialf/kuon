@@ -13,7 +13,15 @@ larger than matching without them. So the checker is mechanical and runs in
 the pre-commit hook on every staged source under src/.
 
 Refused, in the staged (or every tracked) source under src/:
-  1. inline assembly in any spelling: asm, __asm, __asm__, volatile or not
+  1. inline assembly in any spelling: asm, __asm, __asm__, volatile or not.
+     One form is not a crutch and passes: a statement whose whole template
+     is a single instruction C cannot spell (MACHINE_ONLY: sync, ei, di),
+     with no operand or clobber list, as in `__asm__ __volatile__("sync");`.
+     It emits that instruction and nothing else, and a compiled function
+     that holds one can only have been written that way (maintainer's
+     ruling of 2026-12-28, docs/DECISIONS.md D6). An operand or clobber
+     list, a second instruction, an empty template or file-scope assembly
+     is still refused
   2. register pins: `register` storage class, `__asm__("reg")` on a variable
   3. attributes and pragmas that steer codegen: noinline, always_inline,
      flatten, optnone, optimize, hot, cold, noclone, used, naked,
@@ -82,6 +90,10 @@ RULES = [
     ("__declspec", re.compile(r"(?<![A-Za-z0-9_])__declspec\s*\(")),
     ("hidden forceinline", re.compile(r"(?<![A-Za-z0-9_])__forceinline(?![A-Za-z0-9_])")),
 ]
+# Instructions no C statement produces. Grows only by ruling.
+MACHINE_ONLY = ("sync", "sync.l", "sync.p", "ei", "di")
+MACHINE_ONLY_RE = re.compile(r"(?<![A-Za-z0-9_])(__asm__|__asm|asm)\s*(volatile\s*|__volatile__\s*)?\(\s*\"\s*("
+                             + "|".join(re.escape(m) for m in MACHINE_ONLY) + r")\s*\"\s*\)\s*;")
 VOLATILE_RE = re.compile(r"(?<![A-Za-z0-9_])volatile(?![A-Za-z0-9_])")
 HW_REGISTER_RE = re.compile(r"\(\s*volatile\s+[A-Za-z_][A-Za-z0-9_ ]*\*\s*\)\s*0x[0-9A-Fa-f]+")
 
@@ -145,6 +157,9 @@ def check_file(path: Path, rel: str, allow) -> list[str]:
                 continue
             code += line[j]
             j += 1
+        # the one allowed asm statement, and only inside a function (indented)
+        if raw[:1] in (" ", "\t"):
+            code = MACHINE_ONLY_RE.sub(";", code)
         code = strip_strings(code)
         hits = []
         for name, rx in RULES:
@@ -204,6 +219,11 @@ def self_test() -> int:
         'void h() __asm__("real_name");',
         'volatile int counter;',
         '__forceinline int q();',
+        '    __asm__ __volatile__("sync" : : : "memory");',
+        '    __asm__("sync; nop");',
+        '    __asm__("addu $2, $3, $4");',
+        '__asm__("sync");',
+        '#define SYNC() __asm__ __volatile__("sync")',
         '#pragma optimization_level 2',
         '#pragma dont_inline on',
         '#pragma push',
@@ -217,6 +237,8 @@ def self_test() -> int:
         '// written by the audio thread\nvolatile int ready;',
         '#pragma once',
         '#pragma pack(1)',
+        '    __asm__ __volatile__("sync");',
+        '    __asm__("ei");',
         '#define GS_CSR ((volatile unsigned long *)0x12001000)',
         '#pragma options align=packed',
         'const char *s = "asm(\\"\\") inside a string is text";',

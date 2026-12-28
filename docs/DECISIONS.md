@@ -92,15 +92,11 @@ address immediates masked, all SDK, libc, libmpeg and libipu.
   is. Six text-only members found exactly once were landed with
   `sceGsSyncV`'s (libgraph `graph004`, `graph005`, `graph009`,
   `graph010`; `libipu.c`; libpkt `vifpk027`), gate green.
-  Held, each equal to the base but refused by
-  `tools/check_dev_native.py`'s ban on inline assembly until the
-  maintainer rules on SCE's own assembly (ICO's checker allowed a block
-  whose template is a machine-only instruction): libgraph `graph006`,
-  `graph007`, `graph016` (an `__asm__("sync")` statement) and
-  `libkernl/cache.c` (functions typed as file-scope assembly: `cache`,
-  `mfc0`). Also held: `graph029` (three candidate addresses); two libc
-  members (need the libc prefix's `-fno-builtin` row and headers); five
-  members that carry data sections (each needs its data placed).
+  libgraph `graph006`, `graph007` and `graph016` followed under D6.
+  Held: `libkernl/cache.c` (D6); `graph029` (three candidate addresses);
+  two libc members (need the libc prefix's `-fno-builtin` row and
+  headers); five members that carry data sections (each needs its data
+  placed).
 - Open: these functions do not fix the compiler release or flags of an
   SDK 2.8.0 archive (ICO's 2.2.x archives were 2.9-991111; SCE moved to
   later ee-gcc releases), nor the assembler. Each archive is measured as
@@ -128,6 +124,29 @@ a `main` and a `heap` segment), the first seventy lines of
 `config/report.json`. No source file, symbol list or function name of its
 was read or copied. D1 and D2 rest on this tree's own measurements; Mulberry
 is cited there as agreement only.
+
+## D6 Assembly in SCE's members
+
+Ruling (maintainer, 2026-12-28): assembly is accepted only where it is the
+developer-native form and the code was not written in C.
+
+- Accepted: a statement whose whole template is one instruction C cannot
+  spell, with no operand or clobber list (`__asm__ __volatile__("sync");`).
+  `sceGsSetDefDrawEnv`, `sceGsSetDefClear` and `sceGsSetDefStoreImage` are
+  compiled C (ee-gcc reproduces every other instruction from C) holding one
+  `sync`, which no C statement produces. Measured: without the statement
+  `graph006` and `graph007` lose exactly that instruction and nothing else
+  changes. ICO's `graph016` spelled it with a `"memory"` clobber; the
+  object is identical without the clobber, so it is not carried.
+  `tools/check_dev_native.py` allows this one form (`MACHINE_ONLY`).
+- Not accepted: `libkernl/cache.c` as ICO has it, with `_sceSDC`,
+  `SyncDCache`, `_sceIDC` and `InvalidDCache` typed as file-scope assembly.
+  `SyncDCache` and `InvalidDCache` have the shape of compiled C (a frame,
+  callee-saved registers, calls to `DIntr`, `_sceSDC` and `EIntr`), so
+  that they were written in assembly is not shown; the bytes are equal
+  but the source form is not established. They stay stubs until they are
+  matched as C or evidence of an assembly source is found. Their names
+  remain in `config/symbol_addrs.usa.txt` (byte equality with ICO's build).
 
 ## D5 Publishing
 
