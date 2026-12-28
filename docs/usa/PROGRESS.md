@@ -4,9 +4,9 @@ Written by `tools/progress.py` on a tree that passes the gate (`build/usa/kuon.e
 
 | | matched | total | |
 |---|---:|---:|---:|
-| functions | 12 | 3856 | 0.31 % |
-| code bytes in functions | 500 | 1145876 | 0.04 % |
-| code range from source | 500 | 1165548 | 0.04 % |
+| functions | 20 | 3856 | 0.52 % |
+| code bytes in functions | 2400 | 1145876 | 0.21 % |
+| code range from source | 2404 | 1165548 | 0.21 % |
 | data range from source | 40 | 243092 | 0.02 % |
 | bss range from source | 0 | 8436480 | 0.00 % |
 
@@ -14,6 +14,6 @@ The function table is a scan of the stripped ELF (`tools/survey_elf.py`), so the
 
 | directory | functions | bytes |
 |---|---:|---:|
-| sce | 1 / 1 | 148 / 148 |
+| sce | 9 / 9 | 2048 / 2048 |
 | unknown | 11 / 11 | 352 / 352 |
-| unassigned | 0 / 3844 | 0 / 1145376 |
+| unassigned | 0 / 3836 | 0 / 1143476 |

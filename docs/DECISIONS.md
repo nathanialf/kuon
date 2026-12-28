@@ -86,7 +86,22 @@ address immediates masked, all SDK, libc, libmpeg and libipu.
   `mwldps2` beside Metrowerks objects with the gate green. So the library
   region is rebuilt with ee-gcc under the `src/sce/` prefix
   (`config/flags.usa.txt`).
-- Open: one function does not fix the compiler release or flags of an
+- A second pass compiled all 153 C members of ICO's `sce/` tree with the
+  same compiler and flags and searched this image for each (2026-12-28):
+  237 of 805 functions are present, and for 19 members the whole `.text`
+  is. Six text-only members found exactly once were landed with
+  `sceGsSyncV`'s (libgraph `graph004`, `graph005`, `graph009`,
+  `graph010`; `libipu.c`; libpkt `vifpk027`), gate green.
+  Held, each equal to the base but refused by
+  `tools/check_dev_native.py`'s ban on inline assembly until the
+  maintainer rules on SCE's own assembly (ICO's checker allowed a block
+  whose template is a machine-only instruction): libgraph `graph006`,
+  `graph007`, `graph016` (an `__asm__("sync")` statement) and
+  `libkernl/cache.c` (functions typed as file-scope assembly: `cache`,
+  `mfc0`). Also held: `graph029` (three candidate addresses); two libc
+  members (need the libc prefix's `-fno-builtin` row and headers); five
+  members that carry data sections (each needs its data placed).
+- Open: these functions do not fix the compiler release or flags of an
   SDK 2.8.0 archive (ICO's 2.2.x archives were 2.9-991111; SCE moved to
   later ee-gcc releases), nor the assembler. Each archive is measured as
   its functions land. The libc at 0x124000 and up (ICO's `strlen`,
