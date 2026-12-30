@@ -350,3 +350,26 @@ Measured 2026-12-30 (`readelf`, `tools/survey_elf.py`):
   rule stands: nothing is copied from it.
 - D1 (compiler build 3.0b38, `-O4,p -str readonly`) was measured on the
   retail ELF and is not yet measured on this one.
+
+## D8 The game's flags on aug2: `-inline deferred`
+
+Measured 2026-12-30 on the preview build's `.debug` and `.line` (a
+worker's count, not repeated by the supervisor): in all 209 game source
+files the functions lie in the image in the reverse of their source-line
+order; 2426 of 2444 adjacent pairs fall, and the 18 that rise are all in
+`sfx/SfxFormat.c` from line 387 on (unexplained, open). Mechanism,
+measured by the worker and repeated by the supervisor on a two-function
+file under build 3.0b38 `-O4,p -str readonly`: without the flag the object
+holds the functions in source order; with `-inline deferred` it holds them
+reversed. So the `src/` row of `config/flags.aug2.txt` carries
+`-inline deferred`, and a source file is written in its line order.
+
+- The compiler's help says deferred inlining also lets a function inline
+  one defined after it, so the flag can change code as well as order. The
+  retail work saw both signs without measuring a flag (data constants in
+  reverse of text order; a function inlining a later one); the `usa`
+  branch's row is to be measured the same way.
+- Not tried: whether another option reverses the order. The first whole
+  game file landed under the row is its proof.
+- D1's build (3.0b38) and `-O4,p -str readonly` are still unmeasured on
+  this ELF until that file lands.
