@@ -28,6 +28,8 @@
 #define T0_MODE ((volatile int *)0x10000010)
 #define T1_COUNT ((volatile int *)0x10000800)
 #define T1_MODE ((volatile int *)0x10000810)
+#define T2_COUNT ((volatile int *)0x10001000)
+#define T2_MODE ((volatile int *)0x10001010)
 #define T3_MODE ((volatile int *)0x10001810)
 
 /* IPU. */ /* derived name */

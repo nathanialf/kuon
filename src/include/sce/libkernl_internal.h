@@ -18,9 +18,6 @@ void InitAlarm(void);                       /* definition in sce/ */
 int InitThread(void);                       /* definition in sce/ */
 int _iSuspendThread(void);                  /* the spelling at 1 site */
 int _iWakeupThread(void);                   /* the spelling at 1 site */
-extern char _kDebugException[];             /* the spelling at 1 site */
-void _kExitTLBHandler(void);                /* the spelling at 1 site */
-void _kTLBException(void);                  /* the spelling at 1 site */
 void _change_addr(void *pkt, void *data);   /* definition in sce/ */
 void _set_sreg(void *pkt, void *data);      /* definition in sce/ */
 int _sceSifCmdIntrHdlr(int channel);        /* AddDmacHandler's handler, asm definition in sce/ */
@@ -54,5 +51,78 @@ int sceTtyInit(void);                                                /* definiti
 int sceTtyRead(void *buf, int size);                                 /* definition in sce/ */
 int sceTtyWrite(const char *buf, int len);                           /* definition in sce/ */
 void topThread(void *arg);                                           /* definition in sce/ */
+
+/* a system call number and the entry it is given: the members that replace
+   kernel calls each carry a table of these */
+typedef struct { /* field names derived */
+    int num;
+    void *func;
+} SyscallEntry; /* derived name */
+
+/* The members' own thunks of system calls 90, 91 and 116.  Call 90 is what
+   the member first sets, by call 116, to its copy routine; 91 it then sets to
+   an entry of the code it copied, which answers the handler of a call. */
+int FUN_001161e0(void *dest, void *src, unsigned int size);
+void *FUN_00116228(int num);
+void FUN_00116238(int num, void *func);
+int SetTLBEntry(int index, unsigned int mask, unsigned int hi, unsigned int lo0, unsigned int lo1);
+int FUN_00116a68(void *dest, void *src, unsigned int size);
+unsigned int *FUN_00116af0(unsigned int *start, unsigned int *end, void *value);
+void FUN_00116c38(int num, void *func);
+void FUN_00116ca0(int num, void *func);
+int FUN_00116cb0(void *dest, void *src, unsigned int size);
+void *FUN_00116cf8(int num);
+int FUN_00116e20(void *dest, void *src, unsigned int size);
+void FUN_00116e60(int num, void *func);
+void FUN_001170c0(int num, void *func);
+int FUN_001170d0(void *dest, void *src, unsigned int size);
+void *FUN_00117118(int num);
+
+void *SetTLBHandler(void *handler);
+unsigned int SetDebugHandler(int cause, void *handler);
+int FUN_001161f0(unsigned int *dest, unsigned int *src, unsigned int size);
+void FUN_00116248(void);
+int FUN_001163d0(void);
+int FUN_00116410(void);
+extern int D_00225410;
+void FUN_00116a10(void);
+int FUN_00116a58(void);
+int FUN_00116a78(unsigned int *dest, unsigned int *src, unsigned int size);
+unsigned int *FUN_00116ab0(unsigned int *start, unsigned int *end, unsigned int value);
+unsigned int FUN_00116b00(int num);
+void FUN_00116b38(void);
+void FUN_00116c48(void);
+int FUN_00116cc0(unsigned int *dest, unsigned int *src, unsigned int size);
+int FUN_00116d08(void);
+void FUN_00116d70(void);
+int FUN_00116e30(unsigned char *dest, unsigned char *src, unsigned int size);
+char *FUN_00116e70(char *name, int argc, char **argv);
+void FUN_00116f88(void);
+int FUN_001170e0(unsigned int *dest, unsigned int *src, unsigned int size);
+void FUN_00117128(void);
+void FUN_00118958(void);
+
+/* the argument area the program loader reads: the words argv points to, then
+   the strings they point to; the kernel's, set by FUN_00116248 */
+extern char **D_00225120;
+
+/* a function to run when the IOP is reset */
+typedef struct { /* field names derived */
+    int (*func)(int arg0, void *arg);
+    void *arg;
+    int gp; /* the gp it was given under */
+    int pad;
+} ResetEntry; /* derived name */
+
+#define RESET_ENTRIES 32
+
+/* the program's table and its length, and the library's own */
+extern ResetEntry *D_002263a8;
+extern int D_002263ac;
+extern ResetEntry D_002601c8[RESET_ENTRIES];
+
+void _kTLBException(void);   /* an exception handler, not C */
+void _kDebugException(void); /* an exception handler, not C */
+void _kExitTLBHandler(void); /* the system call _kTLBException leaves by */
 
 #endif /* SCE_LIBKERNL_LIBKERNL_INTERNAL_H */

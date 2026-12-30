@@ -543,3 +543,13 @@ unlink 0010e188
 EndOfHeap 0010d940
 SetVSyncFlag 0010dcd0
 Exit 00117048
+SetVTLBRefillHandler 0010d610
+SetVCommonHandler 0010d620
+SetTLBHandler 001160f8
+SetDebugHandler 00116158
+_kTLBException 00116640
+_kExitTLBHandler 00116780
+_kDebugException 00116880
+SetTLBEntry 00116330
+_kTLBRefillHandler 002250d8
+_kDebugHandler 002250e0

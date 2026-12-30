@@ -48,6 +48,8 @@ struct ThreadParam {
 /* Interrupt control (public signatures, ps2sdk kernel.h). */
 int AddIntcHandler(int cause, int (*handler)(int cause), int next);
 int RemoveIntcHandler(int cause, int id);
+int FUN_0010d650(int cause, int (*handler)(int cause), int next,
+                 void *arg); /* the spelling at 1 site */
 int AddDmacHandler(int channel, int (*handler)(int channel), int next);
 int RemoveDmacHandler(int channel, int id);
 int EnableIntc(int cause);
@@ -100,7 +102,15 @@ int PollSema(int sema);
 int ReferSemaStatus(int sema, struct SemaParam *info);
 /* Miscellany. */
 void Exit(int status);
+int FUN_0010d5b0(void *entry, void *gp, int argc, char **argv); /* the spelling at 1 site */
+void FUN_0010d580(int status);                                  /* the spelling at 1 site */
+void FUN_0010d5a0(char *name, int argc, char **argv);           /* the spelling at 1 site */
+void FUN_0010dd80(int argc, char **argv);                       /* the spelling at 1 site */
+void FUN_0010da00(void *config);                                /* the spelling at 1 site */
+void FUN_0010da10(void *config);                                /* the spelling at 1 site */
 void FlushCache(int operation);
+int FUN_0010ddc0(void); /* the spelling at 1 site */
+int FUN_0010ddd0(void); /* the spelling at 1 site */
 void SyncDCache(void *start, void *end);
 unsigned int GsGetIMR(void);
 unsigned int GsPutIMR(unsigned int imr);

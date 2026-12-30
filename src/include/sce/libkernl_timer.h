@@ -34,35 +34,35 @@ typedef long (*TimerHandler)(int id, unsigned long target, unsigned long now,
 
 /* one counter, on its own 64-byte line: the handle an entry point is given is
    the record's address << 4 over its 10-bit id */
-typedef struct TimerCounter {                /* field names derived */
-    struct TimerCounter *next;               /* 0x00, in the free list or the alarm list */
-    struct TimerCounter *prev;               /* 0x04, in the alarm list */
-    int id;                                  /* 0x08, odd while the counter is allocated */
-    int flags;                               /* 0x0C */
-    unsigned long start;                     /* 0x10, the time it was last started */
-    unsigned long total;                     /* 0x18, the clocks counted before that */
-    unsigned long target;                    /* 0x20, the count its alarm is set for */
-    TimerHandler handler;                    /* 0x28 */
-    int gp;                                  /* 0x2C, the gp the handler was set under */
-    void *arg;                               /* 0x30 */
-} TimerCounter __attribute__((aligned(64))); /* derived name */
+typedef struct TimerCounter {  /* field names derived */
+    struct TimerCounter *next; /* 0x00, in the free list or the alarm list */
+    struct TimerCounter *prev; /* 0x04, in the alarm list */
+    volatile int id;           /* 0x08, odd while allocated; volatile: handlers free counters */
+    unsigned int flags;        /* 0x0C */
+    unsigned long start;       /* 0x10, the time it was last started */
+    unsigned long total;       /* 0x18, the clocks counted before that */
+    unsigned long target;      /* 0x20, the count its alarm is set for */
+    TimerHandler handler;      /* 0x28 */
+    int gp;                    /* 0x2C, the gp the handler was set under */
+    void *arg;                 /* 0x30 */
+} __attribute__((aligned(64))) TimerCounter; /* derived name */
 
 /* the state of the timer interrupt, all that is shared with its handler */
 typedef struct {             /* field names derived */
     unsigned long overflows; /* 0x00, of T2_COUNT, 65536 counts each */
     int intcId;              /* 0x08, the interrupt handler's id, or -1 */
-    int lastId;              /* 0x0C, counts the ids given out */
-    int used;                /* 0x10, counters allocated */
+    volatile int lastId;     /* 0x0C, counts the ids given out; volatile as used */
+    volatile int used;       /* 0x10, counters allocated; volatile: handlers write it */
     TimerCounter *free;      /* 0x14 */
     TimerCounter *alarms;    /* 0x18, by time, soonest first */
-    int current;             /* 0x1C, the counter whose handler runs, or -1 */
+    volatile int current;    /* 0x1C, the counter whose handler runs, or -1; volatile as used */
 } TimerControl;              /* derived name */
 
 extern TimerControl D_00226388;
 
 typedef struct AlarmRecord {  /* field names derived */
     struct AlarmRecord *next; /* 0x00, in the free list */
-    int id;                   /* 0x04, its counter, 0 when the record is free */
+    volatile int id;          /* 0x04, its counter, 0 when free; volatile: handlers free alarms */
     TimerHandler handler;     /* 0x08 */
     void *arg;                /* 0x0C */
 } AlarmRecord;                /* derived name */
@@ -108,7 +108,7 @@ unsigned long FUN_00118468(unsigned int sec, unsigned int usec);
 float FUN_001184d8(unsigned long clocks);
 unsigned long FUN_00118530(float hz);
 
-void FUN_00118568(void);
+int FUN_00118568(void);
 long FUN_001185b8(int id, unsigned long target, unsigned long now, void *arg);
 int FUN_00118618(unsigned long clocks, TimerHandler handler, void *arg);
 int FUN_00118748(unsigned long clocks, TimerHandler handler, void *arg);
