@@ -3,3 +3,4 @@
 # docs/DECISIONS.md D6, "Game code, VU0 blocks": an inline-assembly statement
 # in a game function whose coprocessor-2 instructions the base's .line table
 # gives one source line each. The reason names the function and those lines.
+src/Seimei/src/MathUtil.c 1 `    __asm__ __volatile__("` Math_GetDist, .line 133-142

@@ -311,3 +311,6 @@
 0019bb60 0019c06c .text src/Seimei/src/MsgFile.c
 0022c680 0022c780 .data src/Seimei/src/MsgFile.c
 00254f50 00254f6c .rodata src/Seimei/src/MsgFile.c
+0013af60 0013bc5c .text src/Seimei/src/MathUtil.c
+002286f0 00228780 .data src/Seimei/src/MathUtil.c
+003a5e40 003a5e50 .bss src/Seimei/src/MathUtil.c
