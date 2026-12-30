@@ -534,3 +534,12 @@ RotateThreadReadyQueue 0010d810
 WakeupThread 0010d890
 SuspendThread 0010d8d0
 _gp 0025faf0
+open 0010e020
+ioctl 0010e050
+getpid 0010e130
+kill 0010e138
+stat 0010e160
+unlink 0010e188
+EndOfHeap 0010d940
+SetVSyncFlag 0010dcd0
+Exit 00117048

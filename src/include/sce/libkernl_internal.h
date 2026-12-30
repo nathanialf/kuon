@@ -11,8 +11,9 @@
 #ifndef SCE_LIBKERNL_LIBKERNL_INTERNAL_H
 #define SCE_LIBKERNL_LIBKERNL_INTERNAL_H
 
-int FUN_00118b10(int a0, int a1);           /* sceSifResetIop's and sceSifSyncIop's callee */
-int Deci2Call(int req, void *args);         /* the spelling at 1 site */
+int FUN_00118b10(int a0, int a1);   /* sceSifResetIop's and sceSifSyncIop's callee */
+int Deci2Call(int req, void *args); /* the spelling at 1 site */
+void *EndOfHeap(void);
 void InitAlarm(void);                       /* definition in sce/ */
 int InitThread(void);                       /* definition in sce/ */
 int _iSuspendThread(void);                  /* the spelling at 1 site */
