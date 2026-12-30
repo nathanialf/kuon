@@ -217,6 +217,35 @@ candidate compiler and flag set and compare each with the base at its row
   open.
 - Whether the SDK's other archives are also 2.96: not measured here.
 
+## D3b The assembler of libgraph, libdma and libmpeg: 2.10-ee-001003-1
+
+Measured 2026-12-30 over every `src/sce` member landed at that date and
+eleven held ones, each compiled by cc1 2.9-991111 with `-G 0 -O2` and
+assembled three ways: A, its own as (2.9-ee-991111); B, the as of the 2.96
+release (2.10-ee-001003-1, from decompme/compilers `ee-gcc2.96`); C, the
+whole 2.96 toolchain.
+
+- C loses landed members in every archive measured (libcdvd, libgraph,
+  libipu, libkernl, libmc, libmpeg, libpad, libpkt, libvu0).
+- libgraph, libdma, libmpeg: B loses no landed member and makes nine held
+  files equal (all of `libdma.c`, `sceGsExecStoreImage`, `_sysbitNext`,
+  `sceMpegInit`, `_setDefaultQM`, `_waitIpuIdle`, `_waitIpuIdle64`,
+  `_ipuVdec`, `_waitBdecOut`), each of which under A misses only an
+  instruction the base holds in a branch delay slot. Rows:
+  `src/sce/libgraph/`, `src/sce/libdma/`, `src/sce/libmpeg/` use
+  `eegcc_as210` (`config/flags.usa.txt`; `tools/gen_ninja.py` gives the
+  2.9 driver the other assembler with `-B`). The supervisor repeated one
+  case (`sceGsExecStoreImage` equal under the row) and the whole gate; the
+  per-member table is the worker's.
+- libkernl stays on A: `sceSifResetIop` (0x115e18) is equal under A and
+  not under B. One function; either the archive's assembler differs or
+  that source is not the original's. Open.
+- libipu, libpkt, libvu0, libcdvd, libmc, libpad: A and B tie on what is
+  landed; they stay on A until a member separates them (`sceCdRead`'s
+  residual is of the B kind and is the candidate for libcdvd).
+- Not separated: whether the assembler is exactly 2.10-ee-001003-1 or a
+  release between it and 2.9-991111 that the public archive lacks.
+
 ## D4 Names
 
 The ELF is stripped and the disc ships no map. Functions and data are named

@@ -24,6 +24,9 @@ ROOT = kuon_version.ROOT
 EEGCC = {
     "eegcc": "tools/cc/ee-gcc2.9-991111/bin/ee-gcc",
     "eegcc296": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+    # cc1 of 2.9-991111 with the assembler of the 2.96 release
+    # (2.10-ee-001003-1): -B puts that as ahead of the driver's own.
+    "eegcc_as210": "tools/cc/ee-gcc2.9-991111/bin/ee-gcc -Btools/cc/ee-gcc2.96/ee/bin/",
 }
 
 

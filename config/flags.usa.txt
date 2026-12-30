@@ -9,3 +9,6 @@ src/sce/ eegcc -G 0 -O2
 src/sce/libc/ eegcc296 -G 0 -O2 -g -fno-builtin
 src/sce/libm/ eegcc296 -G 0 -O2 -g -fno-builtin
 src/sce/libgcc/ eegcc296 -G 0 -O2 -g -fno-builtin
+src/sce/libgraph/ eegcc_as210 -G 0 -O2
+src/sce/libmpeg/ eegcc_as210 -G 0 -O2
+src/sce/libdma/ eegcc_as210 -G 0 -O2
