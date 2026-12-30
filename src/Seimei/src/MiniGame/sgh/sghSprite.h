@@ -10,5 +10,6 @@
 void sghSprite_BackGround(void);
 void sghSprite_Frontend(void);
 void sghSprite_Tutorial(void);
+void sghDrawSprite(unsigned int spriteID_, int fadeID_);
 
 #endif /* SEIMEI_SGHSPRITE_H */
