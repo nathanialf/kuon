@@ -324,6 +324,23 @@ developer-native form and the code was not written in C.
   - `_sceSDC`, `SyncDCache`, `DIntr` and `sceGsSyncPath` are in marked
     objects, so they are C; ICO's file-scope assembly for the cache
     functions stays refused.
+- Game code, VU0 blocks (2026-12-30). Where the preview build's `.debug`
+  gives a function C parameters, locals and a compiler-made frame, and its
+  `.line` table gives each coprocessor-2 instruction of a run its own
+  source line, the developer wrote those instructions, one per line,
+  inside a C function: inline assembly is the developer-native form
+  there. First case: `Math_GetDist` (`MathUtil.c`, 0x13b920): ten VU0
+  instructions on lines 133 to 142, a local `float ret[4]`, `return
+  ret[0]` on line 146. A worker's opcode scan finds such instructions in
+  47 functions of 10 game files. Accepted form: one inline-assembly
+  statement holding exactly the instructions the line table shows, its C
+  operands as inputs or outputs, no clobber list. Each site is a row of
+  `tools/dev_native_allow.txt` naming the function and the line range that
+  attests it; `tools/check_dev_native.py` refuses any other. Open: the
+  spelling. A GCC-style statement with `"r"` operands is equal; a
+  Metrowerks `asm { }` block naming the parameter `v1` is not (the
+  assembler reads the register). Whole-file equality of `.line` will
+  decide between spellings that give the same bytes.
 - Not accepted: `libkernl/cache.c` as ICO has it, with `_sceSDC`,
   `SyncDCache`, `_sceIDC` and `InvalidDCache` typed as file-scope assembly.
   `SyncDCache` and `InvalidDCache` have the shape of compiled C (a frame,
