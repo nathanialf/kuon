@@ -360,3 +360,7 @@ sceVu0LightColorMatrix 00104678
 sceVu0ViewScreenMatrix 001046e0
 sceVu0DropShadowMatrix 001047e8
 sceVu0CopyVectorXYZ 00104ae8
+sceOpen 00111db0
+sceRead 001123f0
+sceClose 00112038
+atoi 001246d8

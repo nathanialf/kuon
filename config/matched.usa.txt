@@ -173,3 +173,5 @@
 00104430 00104480 .text src/sce/libvu0/rotmatrix.c
 00104508 00104978 .text src/sce/libvu0/viewmatrix.c
 00104ae8 00104b04 .text src/sce/libvu0/copyvectorxyz.c
+00100438 001004d8 .text src/sce/libgraph/FUN_00100438.c
+00250c00 00250c0c .rodata src/sce/libgraph/FUN_00100438.c
