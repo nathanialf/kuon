@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_001420c0(int port, int slot, int buffer)
+int FUN_001420c0(int port, int slot, char *path)
 {
     if (D_00782180.request) {
         return 1;
@@ -14,7 +14,7 @@ int FUN_001420c0(int port, int slot, int buffer)
     D_00782180.slot = slot;
     D_00782180.port = port;
     D_00782180.request = 11;
-    D_00782180.buffer = buffer;
+    D_00782180.path = path;
     D_00782180.step = 0;
     return 0;
 }

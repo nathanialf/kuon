@@ -1,10 +1,13 @@
 #include "unknown.h"
 
-void FUN_0015cc90(void *a, void *b, void *result)
+float FUN_0015cc90(Vector4 *start, Vector4 *direction, Unknown0015cc90Hit *hit)
 {
-    memset(result, 0, 32);
-    D_008fc8b0.result = result;
+    float distance;
+
+    memset(hit, 0, sizeof(*hit));
+    D_008fc8b0.result = hit;
     D_008fc8b0.active = 1;
-    FUN_0015c190(a, b);
+    distance = FUN_0015c190(start, direction);
     D_008fc8b0.active = 0;
+    return distance;
 }
