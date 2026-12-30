@@ -9,6 +9,6 @@
 
 #include "../../Model.h"
 
-void sghKoma_AnimeExecute(MDLMNG *lpMdlMng);
+void sghKoma_AnimeExecute(struct _mdlmng *lpMdlMng);
 
 #endif /* SEIMEI_SGHKOMA_H */

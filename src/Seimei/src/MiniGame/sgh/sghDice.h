@@ -13,6 +13,6 @@ typedef struct {
     unsigned char spots[2]; /* 0 */
 } SGHDICE;                  /* derived name */
 
-void sghDice_AnimeExecute(MDLMNG *lpMdlMng);
+void sghDice_AnimeExecute(struct _mdlmng *lpMdlMng);
 
 #endif /* SEIMEI_SGHDICE_H */
