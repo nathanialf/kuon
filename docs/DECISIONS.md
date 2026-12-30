@@ -341,6 +341,16 @@ developer-native form and the code was not written in C.
   Metrowerks `asm { }` block naming the parameter `v1` is not (the
   assembler reads the register). Whole-file equality of `.line` will
   decide between spellings that give the same bytes.
+- The same rule covers a leaf with no frame (2026-12-30): a frame is
+  not the test, the compiler's hand around the statement is. In
+  `fslib/lib/fslibvu0.c` the functions have C parameters in `.debug`, the
+  compiler scheduled each body's last store into the return's delay slot,
+  and `fsvu0_ScaleVector` (0x14aa20) has on ONE line the compiler's own
+  move of a float parameter to a general register for the statement's
+  operand. It also covers the 128-bit `lq`/`sq` pair of
+  `fsvu0_CopyVectorF` (0x14ab30, line 50), which C of this compiler does
+  not produce and which names its scratch register in the text, as the
+  bytes do.
 - Not accepted: `libkernl/cache.c` as ICO has it, with `_sceSDC`,
   `SyncDCache`, `_sceIDC` and `InvalidDCache` typed as file-scope assembly.
   `SyncDCache` and `InvalidDCache` have the shape of compiled C (a frame,
