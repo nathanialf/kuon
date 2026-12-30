@@ -42,4 +42,8 @@ typedef struct {
 MGPRCSTATUS *GetMGPrcStatus(void);
 MG_SPRITE_DRAW *GetSpriteDraw(void);
 
+/* MGSprite.c */
+void DrawBackSprite(MG_SPRITE_DRAW *lpSprite);
+void DrawSprite(MG_SPRITE_DRAW *lpSprite);
+
 #endif /* SEIMEI_MINIGAME_H */
