@@ -230,3 +230,7 @@
 002526a0 002526d0 .rodata src/sce/libm/common/s_scalbn.c
 00228778 00228780 .data src/sce/libc/stdlib/mlock.c
 0011f280 0011f620 .text src/sce/libm/math/ef_asin.c
+0011a038 0011a16c .text src/sce/libsdr/libsdr.c
+002263f8 00226410 .data src/sce/libsdr/libsdr.c
+002606c0 00260768 .bss src/sce/libsdr/libsdr.c
+00251be0 00251c04 .rodata src/sce/libsdr/libsdr.c

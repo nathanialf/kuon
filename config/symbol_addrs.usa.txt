@@ -509,3 +509,4 @@ strncmp 0012a078
 toupper 0012b958
 _vsprintf_r 0012e458
 GetThreadId 0010d850
+sceSdRemoteInit 0011a038
