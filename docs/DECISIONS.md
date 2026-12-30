@@ -424,3 +424,18 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
 - `Sound/Sec.c` (nine functions, with its `.rodata`) is the first whole
   game file gated under the row: the proof for the build of D1
   (3.0b38), `-O4,p -str readonly` and `-inline auto,deferred` on this ELF.
+
+- Inline depth: `level=3` joined the row the same day, as the smallest
+  setting that fits, with the question open. A worker measured on
+  `fslib/lib/fslibsd.c`: `fssdInit` (0x1481a0) and
+  `fssdRequireIopToEeRpc` hold, attributed by the line table to ONE source
+  line each, the whole body of `fssdCallRpcVoid` including the wait loop
+  that function itself inlines (two levels). With the depth at its default
+  the inner level stays a call (39 instructions against the base's 64);
+  with `level=3`, 4, 5, 8 or with `bottomup` the function is equal;
+  `level=2` and `all` are not; `level=1` loses four matched functions.
+  The supervisor gated all 48 game files landed at that date under
+  `level=2`, `level=3`, `level=8` and `bottomup`: every one passes under
+  each, so nothing landed separates them. Open: which of `level=3` to 8
+  or `bottomup` the developer set; a function that separates them is
+  evidence for this decision and is reported, not worked around.
