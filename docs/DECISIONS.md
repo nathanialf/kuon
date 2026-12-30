@@ -43,8 +43,19 @@ the compiler.
   passes the gate. To measure again: compile a claimed source holding
   such a table with each build and read the instruction after the bound
   check.
-- Open: other flags (`-inline`, `-str`, `-sdatathreshold`, `-fp`) are at
-  their defaults and unmeasured.
+- `-str readonly` (2026-12-30). Measured under build 38 at `-O4,p`: a
+  string literal of 8 bytes or fewer goes to `.sdata` and is reached
+  through `gp`; with `-str readonly` it goes to `.rodata` and is reached
+  with `lui`/`addiu`. In the base the short literals a scan of the game
+  code found (eight, among them 0x2536d8 from `FUN_0013ab40`, 0x253d28
+  from `FUN_0014fb80`, 0x255cc0 from `FUN_001c3ed0`) sit among the jump
+  tables and are all reached with `lui`/`addiu`; none through `gp`
+  (worker's scan, not repeated by the supervisor). With the flag,
+  `FUN_0014fb80`'s literal takes the base's addressing and every row
+  claimed at that date passes the gate. Not yet shown by a claimed
+  function that holds such a literal; the first one landed is the proof.
+- Open: other flags (`-inline`, `-sdatathreshold`, `-fp`, `-str reuse`
+  and `pool`) are at their defaults and unmeasured.
 - The ELF's `.comment`, `MW MIPS C Compiler (2.4.1.01)`, does not name the
   compiler: every `mwldps2.exe` from 2.4 to 3.0.1b119 holds that string
   (`strings`), and objects from build 52 carry `(3.0.0)`. The linker writes

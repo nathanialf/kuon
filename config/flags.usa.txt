@@ -4,7 +4,7 @@
 # ee-gcc 2.9-991111 (SCE's prebuilt SDK archives, D3). Per prefix only, never
 # per file or function; a change is a decision in docs/DECISIONS.md,
 # justified over the region.
-src/ mwcc -O4,p
+src/ mwcc -O4,p -str readonly
 src/sce/ eegcc -G 0 -O2
 src/sce/libc/ eegcc296 -G 0 -O2 -g -fno-builtin
 src/sce/libm/ eegcc296 -G 0 -O2 -g -fno-builtin
