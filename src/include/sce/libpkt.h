@@ -24,6 +24,16 @@ typedef struct {          /* field names derived */
 
 typedef unsigned int u_long128 __attribute__((mode(TI)));
 
+void sceGifPkInit(sceGifPacket *pkt, unsigned int *buf);
+unsigned int *sceGifPkReset(sceGifPacket *pkt);
 unsigned int *sceGifPkTerminate(sceGifPacket *pkt);
+void sceGifPkCnt(sceGifPacket *pkt, unsigned int opt1, unsigned int opt2, unsigned int flag);
+void sceGifPkRef(sceGifPacket *pkt, unsigned int addr, unsigned int count, unsigned int opt1,
+                 unsigned int opt2, unsigned int flag);
+void sceGifPkEnd(sceGifPacket *pkt, unsigned int opt1, unsigned int opt2, unsigned int flag);
+unsigned int *sceGifPkReserve(sceGifPacket *pkt, int count);
+void sceGifPkOpenGifTag(sceGifPacket *pkt, u_long128 tag);
+void sceGifPkCloseGifTag(sceGifPacket *pkt);
+void sceGifPkAddGsAD(sceGifPacket *pkt, unsigned int addr, unsigned long data);
 
 #endif /* SCE_LIBPKT_LIBPKT_H */

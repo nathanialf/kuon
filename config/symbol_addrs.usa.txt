@@ -332,3 +332,12 @@ sceGsSetDefLoadImage 00101468
 sceGsExecLoadImage 00101790
 sceGsExecStoreImage 00101910
 sceIpuInit 0010d260
+sceGifPkInit 00103458
+sceGifPkReset 00103468
+sceGifPkCnt 001034d0
+sceGifPkRef 00103548
+sceGifPkEnd 001035e0
+sceGifPkReserve 00103658
+sceGifPkOpenGifTag 00103670
+sceGifPkCloseGifTag 00103688
+sceGifPkAddGsAD 00103730
