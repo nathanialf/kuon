@@ -1,0 +1,6 @@
+/*
+ * VagStm.h (header name derived: the image names only VagStm.c)
+ */
+#pragma once
+
+int SetVagStmFade(unsigned char track, unsigned char type, int timer);

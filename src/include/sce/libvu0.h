@@ -16,6 +16,7 @@ typedef float sceVu0FMATRIX[4][4] __attribute__((aligned(16)));
 
 void sceVu0CopyVector(sceVu0FVECTOR dst, sceVu0FVECTOR src);
 void sceVu0CopyVectorXYZ(sceVu0FVECTOR dst, sceVu0FVECTOR src);
+void sceVu0SubVector(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b);
 void sceVu0ScaleVector(sceVu0FVECTOR dst, sceVu0FVECTOR src, float scale);
 void sceVu0Normalize(sceVu0FVECTOR dst, sceVu0FVECTOR src);
 void sceVu0OuterProduct(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b);

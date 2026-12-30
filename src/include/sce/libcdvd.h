@@ -28,8 +28,12 @@ typedef struct {
     unsigned int flag;
 } sceCdlFILE;
 
+/* sceCdGetError's code for a tray opened while reading. */
+#define SCECdErTRMOPN 0x31
+
 struct sceCdCLOCK;
 
+int sceCdInit(int mode);
 int sceCdMmode(int media);                                                /* definition in sce/ */
 int sceCdRead(int lsn, int sectors, void *buf, CdRMode *mode);            /* definition in sce/ */
 int sceCdReadClock(struct sceCdCLOCK *clock);                             /* definition in sce/ */
