@@ -318,3 +318,5 @@
 001a63c0 001a65ac .text src/Seimei/src/E032Thk.c
 001a8920 001a8d48 .text src/Seimei/src/E042Act.c
 002050d0 002054d4 .text src/Seimei/src/E044Act.c
+00200f50 0020180c .text src/Seimei/src/E003Thk.c
+0018ee30 0018f6ec .text src/Seimei/src/E011Thk.c
