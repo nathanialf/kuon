@@ -58,7 +58,7 @@ def main() -> int:
     if compiler == "mwcc":
         cmd = [str(p["wibo"]), str(p["mwcc"]), "-c", *flags.split(), "-I-", "-i", "src/include", "-o", str(obj), src]
     else:
-        cmd = [EEGCC, "-c", *flags.split(), "-nostdinc", "-Isrc/include/sce", "-o", str(obj), src]
+        cmd = [EEGCC[compiler], "-c", *flags.split(), "-nostdinc", "-Isrc/include/sce", "-o", str(obj), src]
     r = subprocess.run(cmd, cwd=kuon_version.ROOT, capture_output=True, text=True,
                        env={**os.environ, "MWCIncludes": "src/include"})
     if not obj.exists():
@@ -75,7 +75,10 @@ def main() -> int:
         rels = {}
         for s in secs:
             if s["sh_type"] in ("SHT_REL", "SHT_RELA"):
-                rels[s["sh_info"]] = {x["r_offset"]: x["r_info_type"] for x in s.iter_relocations()}
+                # ee-gcc 2.96's assembler writes an empty .rela.text beside
+                # .rel.text: merge them, never replace.
+                rels.setdefault(s["sh_info"], {}).update(
+                    {x["r_offset"]: x["r_info_type"] for x in s.iter_relocations()})
         for sym in e.get_section_by_name(".symtab").iter_symbols():
             if not isinstance(sym["st_shndx"], int) or not sym.name or sym["st_info"]["bind"] == "STB_LOCAL":
                 continue

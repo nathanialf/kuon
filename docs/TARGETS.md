@@ -23,6 +23,7 @@ symbols.
 | linker | `mwldps2.exe`, 3.0 build 27 | the same archive; D2 |
 | loader | wibo 1.3.0 (`wibo-i686`) | https://github.com/decompals/wibo |
 | SDK libraries | `ee-gcc` 2.9-991111, `-G 0 -O2` (one function measured) | decompme/compilers `ee-gcc2.9-991111-01`; D3 |
+| C runtime (libc, libm, libgcc) | `ee-gcc` 2.96-ee-001003-1, `-G 0 -O2 -g -fno-builtin` | decompme/compilers `ee-gcc2.96`; D3a |
 
 `tools/setup.sh` fetches all of it into `tools/cc/` (untracked).
 

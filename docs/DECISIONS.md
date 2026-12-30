@@ -120,6 +120,92 @@ address immediates masked, all SDK, libc, libmpeg and libipu.
   are named by that call site and become facts when they are matched
   themselves.
 
+## D3a The C runtime is ee-gcc 2.96-ee-001003-1 newlib and libgcc, `-G 0 -O2 -g -fno-builtin`
+
+Measured 2026-12-30, 0x11ee58 to 0x12e400 and the runtime's .rodata,
+.data and one common word. Rows (`config/flags.usa.txt`):
+
+    src/sce/libc/   eegcc296 -G 0 -O2 -g -fno-builtin
+    src/sce/libm/   eegcc296 -G 0 -O2 -g -fno-builtin
+    src/sce/libgcc/ eegcc296 -G 0 -O2 -g -fno-builtin
+
+Landed 2026-12-30 with the tools changes below; gate green on `main` under the game compiler of D1.
+
+### It is not Metrowerks' runtime
+
+First pass: ICO's 88 C members of libc, libm and libgcc (83 with a
+`.text`), unmodified, compiled by each candidate and searched for in the
+base with relocated fields masked. Whole `.text` found / functions found:
+
+| compiler, flags | members of 83 | functions |
+|---|---|---|
+| mwccps2 3.0b52 `-O4,p` | 5 of 82 compiled | 1/73 |
+| ee-gcc 2.9-991111 `-G 0 -O2 -fno-builtin` | 4 | 8/167 |
+| 2.9-990721, same flags | 3 | 7/167 |
+| 2.95.2-273a / 2.95.3-114 / 2.95.3-136 | 2 / 2 of 75 / 3 of 75 | 1/167, 1/131, 4/131 |
+| 3.2-030926 / 3.2-040921 | 2 / 2 | 6/176 each |
+| 2.96-ee-001003-1 `-G 0 -O2 -fno-builtin` | 41 | 96/167 |
+| **2.96 `-G 0 -O2 -g -fno-builtin`** | **44** | **103/167** |
+
+3.2-030210-beta2 did not run here and is unmeasured. Only releases in
+github.com/decompme/compilers were available; a release between them that
+is not published there is unmeasured.
+
+### Each flag, on the corrected sources
+
+78 members with a `.text`, each at its one placed address, one flag
+changed at a time (`loo.py`, output in `loo.txt`):
+
+| flags | equal | lost |
+|---|---|---|
+| 2.96 `-G 0 -O2 -g -fno-builtin` | 78 | |
+| without `-g` (or `-g1`) | 71 | _floatdidf, _fixunsdfdi, _fixdfdi, mprec, dtoa, strtod, vfprintf |
+| without `-fno-builtin` | 75 | ef_rem_pio2, sf_atan, ef_atan2 |
+| without `-G 0` | 46 | |
+| `-O1` / `-O3` / `-Os` | 0 / 70 / 30 | |
+| with `-fno-strict-aliasing` | 68 | |
+| 2.9-991111 `-G 0 -O2` (the `src/sce/` row) | 3 | 23 of the 75 lost do not compile there (`__builtin_va_list`) |
+
+This table is not independent of the choice: the sources were corrected
+against the 2.96 row. The first table is the independent evidence.
+`-fno-builtin` is shown only by libm members; for libc and libgcc it is
+undetermined and carried for uniformity.
+
+### What the archive is
+
+A later newlib than ICO's, configured for the EE's FPU: no Inf, NaN or
+denormal floats, `_IEEE_LIBM` wrappers, `FLT_ROUNDS` 0, a 64-bit
+`rand_next` in the reent record, and a `%f` scan that counts leading
+zeroes. libgcc's fp-bit is one member per entry point and truncates.
+
+### Tools changes the rows needed
+
+- `gen_ninja.py`, `quick_diff.py`: a second ee-gcc word, `eegcc296`.
+- `quick_diff.py`: merge `.rel.text` and `.rela.text`. 2.96's assembler
+  writes an empty `.rela.text`, which replaces the relocation map, so every
+  2.96 function with a relocation reads as different.
+- `gen_link.py`: accept an unclaimed section that no relocation and no
+  global symbol reaches (seven libm members emit such a `.rodata`; the
+  linker strips it, and the base does not have it).
+- `setup.sh`: fetch ee-gcc2.96.tar.xz from decompme/compilers.
+
+### To measure it again
+
+Compile the members under `src/sce/libc`, `libm` and `libgcc` with each
+candidate compiler and flag set and compare each with the base at its row
+(`tools/quick_diff.py`); the whole set, not one member.
+
+### Open
+
+- `_muldi3` 0x121be0, `_divdi3` 0x121c58, `_moddi3` 0x1222f0,
+  `_udivdi3` 0x122980, `_umoddi3` 0x122f00: equal only with longlong.h's
+  `multu` statement with operands. D6 admits an instruction C cannot spell;
+  C spells `multu` as a widening product, and that was compiled and
+  differs. A ruling is needed; their sources are held out of the tree.
+- `__ieee754_asinf` 0x11f280: right size, one register choice (x in $f12)
+  open.
+- Whether the SDK's other archives are also 2.96: not measured here.
+
 ## D4 Names
 
 The ELF is stripped and the disc ships no map. Functions and data are named

@@ -25,6 +25,7 @@ fi
 COMPILER="$(.venv/bin/python -I -c 'import sys; sys.path.insert(0, "tools"); import kuon_version; print(kuon_version.COMPILER)')"
 WIBO_URL="${WIBO_URL:-https://github.com/decompals/wibo/releases/download/1.3.0/wibo-i686}"
 EEGCC_URL="${EEGCC_URL:-https://github.com/decompme/compilers/releases/download/compilers/ee-gcc2.9-991111-01.tar.xz}"
+EEGCC296_URL="${EEGCC296_URL:-https://github.com/decompme/compilers/releases/download/compilers/ee-gcc2.96.tar.xz}"
 CC_URL="${CC_URL:-https://github.com/decompme/compilers/releases/download/compilers/${COMPILER}.tar.gz}"
 
 if [[ "${SKIP_TOOLCHAIN:-0}" != 1 ]]; then
@@ -43,6 +44,11 @@ if [[ "${SKIP_TOOLCHAIN:-0}" != 1 ]]; then
         echo "==> fetching ee-gcc 2.9-991111 from decompme/compilers"
         mkdir -p tools/cc/ee-gcc2.9-991111
         curl -fsSL "$EEGCC_URL" | tar -xJ -C tools/cc/ee-gcc2.9-991111
+    fi
+    if [[ ! -x tools/cc/ee-gcc2.96/bin/ee-gcc ]]; then
+        echo "==> fetching ee-gcc 2.96 from decompme/compilers"
+        mkdir -p tools/cc/ee-gcc2.96
+        curl -fsSL "$EEGCC296_URL" | tar -xJ -C tools/cc/ee-gcc2.96
     fi
     if ! tools/cc/wibo "tools/cc/$COMPILER/mwccps2.exe" -version >/dev/null 2>&1; then
         echo "setup: wibo cannot run mwccps2.exe on this host (it is a 32-bit x86 Linux binary;" >&2

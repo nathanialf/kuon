@@ -140,8 +140,17 @@ def main() -> int:
         claimed = {r[2] for r in rows if r[3] == src}
         with open(o, "rb") as f:
             e = ELFFile(f)
-            for sec in e.iter_sections():
-                if sec["sh_flags"] & 2 and sec["sh_size"] and sec.name not in claimed:
+            # A section no relocation and no global symbol of the object
+            # reaches is dead: the linker strips it, as the developer's did
+            # (newlib's float constant tables, loaded as immediates).
+            reached = {s["st_shndx"] for s in e.get_section_by_name(".symtab").iter_symbols()
+                       if s["st_info"]["bind"] != "STB_LOCAL"}
+            for rel in e.iter_sections():
+                if rel["sh_type"] in ("SHT_REL", "SHT_RELA"):
+                    st = e.get_section(rel["sh_link"])
+                    reached |= {st.get_symbol(x["r_info_sym"])["st_shndx"] for x in rel.iter_relocations()}
+            for i, sec in enumerate(e.iter_sections()):
+                if sec["sh_flags"] & 2 and sec["sh_size"] and sec.name not in claimed and i in reached:
                     raise SystemExit(f"gen_link: {src} emits {sec.name} ({sec['sh_size']} bytes) "
                                      f"and {p['matched'].name} has no row for it")
             for sym in e.get_section_by_name(".symtab").iter_symbols():

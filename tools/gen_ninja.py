@@ -20,7 +20,11 @@ import kuon_version  # noqa: E402
 from gen_link import obj_path, read_matched  # noqa: E402
 
 ROOT = kuon_version.ROOT
-EEGCC = "tools/cc/ee-gcc2.9-991111/bin/ee-gcc"
+# Compiler word of config/flags.<slug>.txt -> the ee-gcc driver it names.
+EEGCC = {
+    "eegcc": "tools/cc/ee-gcc2.9-991111/bin/ee-gcc",
+    "eegcc296": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+}
 
 
 def read_flags(path):
@@ -29,7 +33,7 @@ def read_flags(path):
         line = line.split("#")[0].strip()
         if line:
             prefix, compiler, flags = line.split(None, 2)
-            if compiler not in ("mwcc", "eegcc"):
+            if compiler != "mwcc" and compiler not in EEGCC:
                 raise SystemExit(f"{path.name}: unknown compiler {compiler}")
             rows.append((prefix, (compiler, flags)))
     return sorted(rows, key=lambda r: -len(r[0]))
@@ -60,13 +64,13 @@ def main() -> int:
         f"mwcc = tools/cc/{kuon_version.COMPILER}/mwccps2.exe",
         f"mwld = tools/cc/{kuon_version.COMPILER}/mwldps2.exe",
         "",
-        f"eegcc = {EEGCC}",
         "rule mwcc",
         "  command = MWCIncludes=src/include $wibo $mwcc -c $flags -I- -i src/include -o $out $in",
         "  description = MWCC $in",
-        "rule eegcc",
-        "  command = $eegcc -c $flags -nostdinc -Isrc/include/sce -o $out $in",
-        "  description = EE-GCC $in",
+        *(line for name, driver in EEGCC.items() for line in (
+            f"rule {name}",
+            f"  command = {driver} -c $flags -nostdinc -Isrc/include/sce -o $out $in",
+            f"  description = {name.upper()} $in")),
         "rule genlink",
         f"  command = VERSION={slug} {py} tools/gen_link.py",
         "  description = STUBS + LCF",

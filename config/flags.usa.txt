@@ -6,3 +6,6 @@
 # justified over the region.
 src/ mwcc -O4,p
 src/sce/ eegcc -G 0 -O2
+src/sce/libc/ eegcc296 -G 0 -O2 -g -fno-builtin
+src/sce/libm/ eegcc296 -G 0 -O2 -g -fno-builtin
+src/sce/libgcc/ eegcc296 -G 0 -O2 -g -fno-builtin
