@@ -36,7 +36,7 @@ typedef void *(*sceSifRpcFunc)(int fno, void *buff, int size); /* derived name *
 
 /* an EE client of an IOP RPC server.  The first three words are the request
    in flight, which the SIF command callback (sifrpc's _request_end) finishes.
-   buff, cbuff and serve are the IOP's addresses the bind answer carries, held
+   buff and serve are the IOP's addresses the bind answer carries, held
    as the numbers the answer's words are: typed as pointers, _request_end's
    and sceSifCallRpc's accesses to them reorder against the packet words. */
 typedef struct sceSifRpcClientData {
@@ -46,7 +46,7 @@ typedef struct sceSifRpcClientData {
     unsigned int mode;     /* 0x0C */
     unsigned int command;  /* 0x10 */
     unsigned int buff;     /* 0x14, the server's receive buffer */
-    unsigned int cbuff;    /* 0x18 */
+    unsigned int gp;       /* 0x18, the caller's gp, which endFunc runs under */
     sceSifEndFunc endFunc; /* 0x1C */
     void *endParam;        /* 0x20 */
     unsigned int serve;    /* 0x24, the server record, zero until the bind is answered */

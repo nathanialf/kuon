@@ -1,7 +1,8 @@
 /* libcdvd.a(cdvd000): the ncmd and scmd pre-checks and the search, sync, init
  * and disk-ready entry points.  The member's functions that switch gp for a
- * callback (sceCdCallback, _Cdvd_cbLoop, sceCdPOffCallback, _sceCd_Poff_Intr) are not here yet, and
- * split its text; FUN_0011a580.c and sceCdInitEeCB.c hold the rest. */
+ * callback (sceCdCallback, _Cdvd_cbLoop, sceCdPOffCallback,
+ * _sceCd_Poff_Intr) are not here yet and split its text: cdvd000_callback.c
+ * and cdvd000_init.c hold the rest. */
 #include <eekernel.h>
 #include <sifrpc.h>
 #include <sifcmd.h>
