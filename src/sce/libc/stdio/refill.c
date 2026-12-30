@@ -7,7 +7,7 @@
 #define __SLBF 0x0001
 #define __SWR 0x0008
 
-int lflush(Fil *fp)
+static int lflush(Fil *fp)
 {
     if ((fp->flags & (__SLBF | __SWR)) == (__SLBF | __SWR))
         return fflush(fp);

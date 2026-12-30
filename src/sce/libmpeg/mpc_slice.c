@@ -309,7 +309,7 @@ int _decMB0(MpegSys *p, int *mb_type, int *motion_type, int *dct_type, int PMV[2
         _flushBuf(p, 1);
     }
     if (mb_type[0] & 3) {
-        _startIpuOut(p->mbcont.rec[p->mbcont.cur].ipuBuf, 768);
+        receiveDataFromIPU(p->mbcont.rec[p->mbcont.cur].ipuBuf, 768);
         _waitIpuIdle(p);
         cmd = ((mb_type[0] & 1) << 27) | (p->qscqsc << 16);
         cmd2 = (p->sp_dcr << 26) | 0x20000000;

@@ -11,7 +11,7 @@ typedef struct { /* field names derived */
     unsigned long long mask;
 } StrDesc; /* derived name */
 
-static StrDesc streamDesc[10] /* derived name */ = {
+StrDesc _strmap[10] = {
     {0xE000000000ULL, 0xFF00000000ULL}, {0xBDFFC00000ULL, 0xFFFFFFFFFFULL},
     {0xBDFFA00000ULL, 0xFFFFFFFFFFULL}, {0xBDFFA10000ULL, 0xFFFFFFFFFFULL},
     {0xBDFF900000ULL, 0xFFFFFFFFFFULL}, {0xC000000000ULL, 0xFF00000000ULL},
@@ -25,7 +25,7 @@ long long _type2id(int type, int ch)
     int sh = 0;
 
     if ((unsigned int)type < 10) {
-        switch (streamDesc[type].mask) {
+        switch (_strmap[type].mask) {
         case 0xFFFFFFFFFFULL:
             sh = 0;
             break;
@@ -36,14 +36,14 @@ long long _type2id(int type, int ch)
             sh = 32;
             break;
         }
-        id = streamDesc[type].id | ((long long)ch << sh);
+        id = _strmap[type].id | ((long long)ch << sh);
     }
     return id;
 }
 
 int _id2type(int *type, int *num, unsigned long long id)
 {
-    StrDesc *p = streamDesc;
+    StrDesc *p = _strmap;
     unsigned int i;
     int found = 0;
 

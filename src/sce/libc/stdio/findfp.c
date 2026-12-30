@@ -5,7 +5,7 @@
 #include <libc_internal.h>
 #include <stdio.h>
 
-void std(Fil *fp, int flags, int file, Reent *data)
+static void std(Fil *fp, int flags, int file, Reent *data)
 {
     fp->p = 0;
     fp->r = 0;

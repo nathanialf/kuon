@@ -58,7 +58,6 @@ char *__sccl(char *tab, char *fmt);                                         /* d
 int __svfscanf(Fil *fp, const char *fmt0, va_list ap);                      /* definition in sce/ */
 int _fwalk(Reent *ptr, int (*function)());                                  /* definition in sce/ */
 void _cleanup_r(Reent *ptr);                                                /* definition in sce/ */
-void std(Fil *fp, int flags, int file, Reent *data);                        /* definition in sce/ */
 int _vfprintf_r(Reent *data, Fil *fp, const char *fmt0, va_list ap);        /* definition in sce/ */
 _Bigint *_Balloc(Reent *ptr, int k);                                        /* definition in sce/ */
 void _Bfree(Reent *ptr, _Bigint *v);                                        /* definition in sce/ */
@@ -102,6 +101,6 @@ int _malloc_trim_r(Reent *reent_ptr, unsigned int pad); /* definition in sce/ */
 
 /* libkernl's semaphore the malloc lock waits on (0x225410); its archive
    defines it */
-extern int D_00225410;
+extern int __sce_sema_id;
 
 #endif /* SCE_LIBC_LIBC_INTERNAL_H */

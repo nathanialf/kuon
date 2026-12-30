@@ -298,7 +298,7 @@ int _sliceB(MpegSys *p);
 int _slice0(MpegSys *p, int total);
 int _mbAddressIncrement(MpegSys *p);
 void _doMC(MpegSys *p, int idx);
-void _startIpuOut(int addr, int size); /* derived name */
+void receiveDataFromIPU(int addr, int size);
 void _decode_motion_vector(int *pred, int r_size, int motion_code, int motion_r, int full_pel);
 void _dualPrimeVector(MpegSys *p, int *DMV, int *dmvector, int mvx, int mvy);
 
@@ -318,7 +318,7 @@ void _motionVector(MpegSys *p, int *PMV, int *dmvector, int h_r_size, int v_r_si
 int _motionComp0(MpegSys *p, int mba, int inc, int mb_type, int motion_type, int PMV[2][2][2],
                  int mv_field_sel[2][2], int *dmvector);
 
-extern int top32Dirty[10]; /* derived name; static in mpc.o, shared while the member is split */
+extern int _isDirty[10]; /* static in mpc.o, shared while the member is split */
 extern unsigned char _defIQM[64];
 extern unsigned char _defNIQM[64];
 

@@ -1,7 +1,8 @@
 /* libgcc.a member _addsub_df.o */
 #include "fp-bit.h"
 
-fp_number_type_d *_fpadd_parts(fp_number_type_d *a, fp_number_type_d *b, fp_number_type_d *tmp)
+static fp_number_type_d *_fpadd_parts(fp_number_type_d *a, fp_number_type_d *b,
+                                      fp_number_type_d *tmp)
 {
     long long tfraction;
     int a_normal_exp;

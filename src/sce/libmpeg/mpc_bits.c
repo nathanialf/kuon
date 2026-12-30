@@ -19,7 +19,7 @@ int _peepBit(MpegSys *p, int bits)
             }
         }
         *IPU_CMD = 0x40000000;
-        p->isTop32dirty = top32Dirty[4];
+        p->isTop32dirty = _isDirty[4];
         p->top32 = _waitIpuIdle64(p);
         p->top32len = 32;
     }
@@ -42,7 +42,7 @@ void _flushBuf(MpegSys *p, int bits)
     }
     cmd = bits | 0x40000000;
     *IPU_CMD = cmd;
-    p->isTop32dirty = top32Dirty[(unsigned int)cmd >> 28];
+    p->isTop32dirty = _isDirty[(unsigned int)cmd >> 28];
     p->top32 = _waitIpuIdle64(p);
     p->top32len = 32;
 }

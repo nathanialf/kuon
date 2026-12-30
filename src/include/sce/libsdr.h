@@ -12,6 +12,6 @@
 #define SCE_LIBSDR_LIBSDR_H
 
 int sceSdRemoteInit(void);
-int FUN_0011a0e8(unsigned int src, unsigned int dest, int size, int block);
+int sceSdTransToIOP(unsigned int src, unsigned int dest, int size, int block);
 
 #endif /* SCE_LIBSDR_LIBSDR_H */

@@ -96,14 +96,7 @@ typedef struct sceSifQueueData {
     struct sceSifQueueData *next;  /* 0x14 */
 } sceSifQueueData;                 /* derived name */
 
-extern char __ps2_klibinfo__[]; /* klib.s's library stamp; bytes 12..15 are the version */
-int _sceSifLoadElfPart(void *name, int sec, int out, int rpcno);
-
-int _sceSifLoadModule(void *name, int arglen, int args, int ret,
-                      int rpcno); /* returns the module id or a negative error */
-
-int _sceSifLoadModuleBuffer(void *addr, int arglen, int args, void *ret);
-int _sceSifSendCmd(int cid, int mode, void *pkt, int pktsize, void *src, void *dest, int size);
+extern char __ps2_klibinfo__[];   /* klib.s's library stamp; bytes 12..15 are the version */
 int sceSifAllocIopHeap(int size); /* definition in sce/ */
 int sceSifBindRpc(struct sceSifRpcClientData *cd, unsigned int sid, int mode);
 
