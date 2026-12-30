@@ -322,3 +322,13 @@ __mprec_tens 00252d08
 __mprec_bigtens 00252dd0
 __mprec_tinytens 00252df8
 errno 00a63910
+sceGsResetGraph 00100230
+sceGsResetPath 001003d0
+GsPutIMR 0010dca0
+SetGsCrt 0010d560
+DisableIntc 0010e440
+RemoveIntcHandler 0010d660
+sceGsSetDefLoadImage 00101468
+sceGsExecLoadImage 00101790
+sceGsExecStoreImage 00101910
+sceIpuInit 0010d260
