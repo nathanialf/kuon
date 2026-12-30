@@ -170,3 +170,6 @@
 00103670 00103688 .text src/sce/libpkt/gifpkopengiftag.c
 00103688 0010372c .text src/sce/libpkt/gifpkclosegiftag.c
 00103730 00103754 .text src/sce/libpkt/gifpkaddgsad.c
+00104430 00104480 .text src/sce/libvu0/rotmatrix.c
+00104508 00104978 .text src/sce/libvu0/viewmatrix.c
+00104ae8 00104b04 .text src/sce/libvu0/copyvectorxyz.c
