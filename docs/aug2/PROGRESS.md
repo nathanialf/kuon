@@ -4,16 +4,16 @@ Written by `tools/progress.py` on a tree that passes the gate (`build/aug2/kuon.
 
 | | matched | total | |
 |---|---:|---:|---:|
-| functions | 307 | 3853 | 7.97 % |
-| code bytes in functions | 85352 | 1144544 | 7.46 % |
-| code range from source | 85724 | 1164852 | 7.36 % |
-| data range from source | 7800 | 242252 | 3.22 % |
-| bss range from source | 0 | 8436480 | 0.00 % |
+| functions | 311 | 3853 | 8.07 % |
+| code bytes in functions | 86728 | 1144544 | 7.58 % |
+| code range from source | 87120 | 1164852 | 7.48 % |
+| data range from source | 7984 | 242252 | 3.30 % |
+| bss range from source | 12860 | 8436480 | 0.15 % |
 
 The function table is a scan of the stripped ELF (`tools/survey_elf.py`), so the totals are that scan's. Everything not from source is written from the user's own ELF at build time.
 
 | directory | functions | bytes |
 |---|---:|---:|
-| Seimei | 9 / 9 | 1160 / 1160 |
+| Seimei | 13 / 13 | 2536 / 2536 |
 | sce | 298 / 298 | 84192 / 84192 |
-| unassigned | 0 / 3546 | 0 / 1059192 |
+| unassigned | 0 / 3542 | 0 / 1057816 |
