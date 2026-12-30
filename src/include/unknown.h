@@ -1,6 +1,8 @@
 #ifndef UNKNOWN_H
 #define UNKNOWN_H
 
+#define NULL ((void *)0)
+
 /* Declarations for functions and data that have no home yet. A name here is
    an address (FUN_<addr>, D_<addr>); a signature is what the callers and the
    body show. Each leaves this file when its source file is known. */
@@ -62,7 +64,9 @@ typedef struct /* field names derived */ {
 } Unknown0015e7a0;
 
 typedef struct /* field names derived */ {
-    char pad0[136];
+    char pad0[32];
+    int part[8];
+    char pad64[72];
     unsigned char kind;
 } Unknown00257f50;
 
@@ -106,7 +110,8 @@ typedef struct /* field names derived */ {
     unsigned char previousMode;
     char pad7[2];
     unsigned char room;
-    char pad10[5];
+    unsigned char port;
+    char pad11[4];
     unsigned char paused;
     unsigned char forced;
     char pad17[3];
@@ -121,9 +126,11 @@ typedef struct /* field names derived */ {
     int slot;
     int request;
     int step;
-    int phase;
+    int pad16;
     int freeSize;
     int result;
+    int phase;
+    int buffer;
 } Unknown007821a0;
 
 typedef struct /* field names derived */ {
@@ -171,8 +178,8 @@ typedef struct /* field names derived */ {
     char pad276[108];
     unsigned char kind;
     char pad385[15];
-    Unknown006a1450Handler *draw;
-    Unknown006a1450Handler *drawShadow;
+    void (*draw)(Unknown006a1450 *, void *);
+    void (*drawShadow)(Unknown006a1450 *, void *);
     char pad408[67];
     unsigned char captured;
     char pad476[18];
@@ -299,7 +306,7 @@ typedef struct /* field names derived */ {
     char pad0[16];
     unsigned short id;
     char pad18[62];
-    unsigned char *flags;
+    void *flags;
     char pad84[8];
     Vector4 *spawn;
     char pad96[16];
@@ -364,7 +371,13 @@ typedef struct /* field names derived */ {
 
 typedef struct /* field names derived */ {
     int handle;
-    char pad4[20];
+    int id;
+    short a;
+    short b;
+    int c;
+    int d;
+    short e;
+    short f;
 } Unknown00784cd0;
 
 typedef struct /* field names derived */ {
@@ -532,10 +545,6 @@ typedef struct /* field names derived */ {
     Unknown0013bed0Node node[1];
 } Unknown0013bed0;
 
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
-
 /* derived name */
 static inline void Unknown008fa750_Clear(Unknown008fa750 *entry)
 {
@@ -587,7 +596,7 @@ char *FUN_00129770(char *, char *);
 char *FUN_00129a20(char *, char *);
 char *FUN_0012a230(char *, char *, int);
 char *FUN_0012a3f0(char *, int);
-int FUN_0013b740(void);
+float FUN_0013b740(float, float);
 float FUN_0013bb60(float, float);
 void FUN_0013c5d0(void);
 void FUN_0013c730(Unknown006a1450 *);
@@ -627,5 +636,51 @@ void FUN_001a9060(int, int);
 void FUN_001bba90(int, int);
 void FUN_001cfcb0(void);
 void FUN_001d6dc0(int);
+
+int FUN_00110f20(void *);
+void FUN_0013d670(void);
+void FUN_0013d4e0(void *, unsigned short *);
+void FUN_0013f4e0(void *);
+void FUN_0013f7e0(void *, int, int);
+void FUN_00138110(float (*)[4], float (*)[4], float (*)[4], float, float, float, float, float,
+                  float, float, float, float, float, float);
+void FUN_00141520(void);
+char *FUN_00147b40(void);
+int FUN_00147b50(int, int, int, int, int, void *);
+void FUN_0014b120(Vector4 *);
+void FUN_00146a70(int, int, int);
+void FUN_00146ab0(int, int, unsigned char);
+void FUN_00146b00(int, int, unsigned short, int, int);
+void FUN_0015f660(Unknown006a1450 *, Unknown006b2e10Work *);
+int FUN_00138b50(void);
+void FUN_00135340(Vector4 *);
+void FUN_00179390(int);
+int FUN_00179800(void);
+int FUN_001517b0(Unknown006a1450 *);
+void *FUN_001a52b0(int, int);
+int *FUN_001a7920(int *);
+int FUN_001a7a20(void);
+
+typedef struct /* field names derived */ {
+    char pad0[528];
+    short held;
+} Unknown001a52b0;
+
+typedef struct /* field names derived */ {
+    int level;
+    int time;
+    int motor;
+    int pad12;
+    char pad16[16];
+} Unknown006f5950;
+
+typedef struct {
+    char pad0[384];
+} Unknown006f57d0;
+
+extern int D_00782120[2][4];
+extern int D_00782140[2][4];
+extern Unknown006f5950 D_006f5950[];
+extern Unknown006f57d0 D_006f57d0;
 
 #endif
