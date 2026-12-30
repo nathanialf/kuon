@@ -91,6 +91,25 @@ def base_symbols(elf_path):
     return out
 
 
+def linker_symbols(elf_path):
+    """name -> value of the base's symbols that lie in no loaded byte: the
+    absolute ones and those at or past the segment's end. They are the
+    developer's linker script's own (`_stack_size`, `_heap_size`, `_stack`,
+    `__bss_size`, `_end`, ...), so the command file defines them."""
+    out = {}
+    with open(elf_path, "rb") as f:
+        e = ELFFile(f)
+        tab = e.get_section_by_name(".symtab")
+        seg = next(s for s in e.iter_segments() if s["p_type"] == "PT_LOAD" and s["p_filesz"])
+        lo, hi = seg["p_vaddr"], seg["p_vaddr"] + seg["p_memsz"]
+        for sym in (tab.iter_symbols() if tab else ()):
+            if not sym.name or sym["st_info"]["bind"] == "STB_LOCAL" or sym["st_shndx"] == "SHN_UNDEF":
+                continue
+            if sym["st_shndx"] == "SHN_ABS" or not lo <= sym["st_value"] < hi:
+                out[sym.name] = sym["st_value"]
+    return out
+
+
 def all_symbols(p):
     """config/symbol_addrs.<slug>.txt over the base's own table: nothing of
     that table is tracked (docs/LEGAL.md); it is read at build time."""
@@ -186,10 +205,15 @@ def main() -> int:
                 if not sym.name or sym["st_info"]["bind"] == "STB_LOCAL":
                     continue
                 (need if sym["st_shndx"] == "SHN_UNDEF" else have).add(sym.name)
-    wanted = {}
+    wanted, script = {}, {}
+    linker = linker_symbols(p["baseelf"])
     for name in sorted(need - have):
         m = ADDR_NAME.match(name)
-        if m:
+        if name in ("end", "_end", "_gp"):
+            continue  # the command file defines them below
+        if name in linker:
+            script[name] = linker[name]
+        elif m:
             wanted[name] = int(m.group(1), 16)
         elif name in named:
             wanted[name] = named[name]
@@ -249,7 +273,8 @@ def main() -> int:
     if missing:
         raise SystemExit("gen_link: these symbols lie inside a claimed range but its source "
                          "does not define them: " + ", ".join(missing))
-    lcf += ["\t\t. = ALIGN(0x80);", "\t}\t>\tmain", "", "\t_gp = 0x%x;" % gp, "",
+    lcf += ["\t\t. = ALIGN(0x80);", "\t}\t>\tmain", "", "\t_gp = 0x%x;" % gp,
+            *("\t%s = 0x%x;" % kv for kv in sorted(script.items())), "",
             "\t.heap\t:", "\t{", "\t\tend = .;", "\t\t_end = .;", "\t}\t>\theap", "}", ""]
     at = lcf.index("SECTIONS")
     lcf[at:at] = ["FORCE_ACTIVE", "{", ",\n".join("\t" + a for a in active), "}", ""]
