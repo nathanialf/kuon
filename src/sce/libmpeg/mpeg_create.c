@@ -81,10 +81,10 @@ int sceMpegCreate(sceMpeg *mp, void *buf, int size)
     p->backBot = &p->refBot1;
     p->zBot = &p->refBot2;
     _alalcSetDynamic(&p->heap);
-    p->pad868 = -1;
+    p->trFrameNumberA = -1;
     p->refBlockp = 0x70003600;
-    p->pad864 = 0;
-    p->pad86C = 0;
+    p->tmpRefBase = 0;
+    p->tmpRefGOPreset = 0;
     return 1;
 }
 

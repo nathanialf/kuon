@@ -74,113 +74,137 @@ typedef struct {     /* field names derived */
 
 /* a reference image: its uncached buffer address and its size in pixels and
  * in macroblocks */
-typedef struct {   /* field names derived */
-    int buf;       /* 0x00 */
-    int width;     /* 0x04 */
-    int height;    /* 0x08 */
-    int widthMB;   /* 0x0C */
-    int heightMB;  /* 0x10 */
-    int pad14[5];  /* 0x14 */
-    int decoded;   /* 0x28 */
-    int pad2C[15]; /* 0x2C */
-} RefImage;        /* derived name */
+typedef struct {              /* field names derived */
+    int buf;                  /* 0x00 */
+    int width;                /* 0x04 */
+    int height;               /* 0x08 */
+    int widthMB;              /* 0x0C */
+    int heightMB;             /* 0x10 */
+    int pad14;                /* 0x14 */
+    long long pts;            /* 0x18 */
+    long long dts;            /* 0x20 */
+    int decoded;              /* 0x28 */
+    int picture_coding_type;  /* 0x2C */
+    int picture_structure;    /* 0x30 */
+    int progressive_sequence; /* 0x34 */
+    int progressive_frame;    /* 0x38 */
+    int top_field_first;      /* 0x3C */
+    int repeat_first_field;   /* 0x40 */
+    int centerOffX[3];        /* 0x44 */
+    int centerOffY[3];        /* 0x50 */
+    int dispWidth;            /* 0x5C */
+    int dispHeight;           /* 0x60 */
+} RefImage;                   /* derived name */
 
 /* the decoder's own record, 0x10C0 bytes at the head of the work area
  * sceMpegCreate is given; the handle's sys field points at it */
-typedef struct MpegSys {                 /* field names derived */
-    int isEnd;                           /* 0x000 the stream's end was reached */
-    int refCount;                        /* 0x004 pictures decoded since the last flush */
-    int outState;                        /* 0x008 0 none yet, 1 decoding, 2 output started */
-    MpegCb cb[7];                        /* 0x00C by callback type */
-    struct StrCb *strCb;                 /* 0x060 sceMpegAddStrCallback's table, 64 entries */
-    int nStrCb;                          /* 0x064 */
-    sceIpuDmaEnv dmaEnv;                 /* 0x068 what sceIpuStopDMA saves */
-    int usePtsGap;                       /* 0x08C sceMpegSetDefaultPtsGap */
-    long long ptsGap;                    /* 0x090 */
-    int lastPts;                         /* 0x098 the stamp of the picture last output */
-    long long lastShow;                  /* 0x0A0 and its display count */
-    int halfCount;                       /* 0x0A8 odd half-gaps carried */
-    int ni, np, nb;                      /* 0x0AC sceMpegSetDecodeMode */
-    int iCount;                          /* 0x0B8 I, P and B pictures seen in the GOP */
-    int pCount;                          /* 0x0BC */
-    int bCount;                          /* 0x0C0 */
-    int frameBase;                       /* 0x0C4 totalFrames at the first output */
-    int csc;                             /* 0x0C8 sceMpegGetPicture: convert to RGB */
-    int centerOffX[3];                   /* 0x0CC frame_centre_horizontal_offset */
-    int centerOffY[3];                   /* 0x0D8 frame_centre_vertical_offset */
-    int dispWidth;                       /* 0x0E4 display_horizontal_size */
-    int dispHeight;                      /* 0x0E8 display_vertical_size */
-    int picStructure;                    /* 0x0EC the first picture's structure */
-    int imageBuff;                       /* 0x0F0 the output buffer, uncached */
-    int buffWidth;                       /* 0x0F4 in pixels, 0 for a packed buffer */
-    int buffHeight;                      /* 0x0F8 */
-    int buffSize;                        /* 0x0FC in macroblocks */
-    int brokenLink;                      /* 0x100 sceSetBrokenLink */
-    long long ptm;                       /* 0x108 sceSetPtm */
-    int ptmState;                        /* 0x110 1 set, 2 armed, 0 used */
-    int frameBuff[3];                    /* 0x114 the three reference frames */
-    MpegHeap heap;                       /* 0x120 */
-    int totalFrames;                     /* 0x130 */
-    int pad134;                          /* 0x134 */
-    int isSecondField;                   /* 0x138 */
-    int horizontal_size;                 /* 0x13C */
-    int vertical_size;                   /* 0x140 */
-    int widthMB;                         /* 0x144 */
-    int heightMB;                        /* 0x148 */
-    int bit_rate_value;                  /* 0x14C */
-    int vbv_buffer_size_value;           /* 0x150 */
-    int progressive_sequence;            /* 0x154 */
-    int chroma_format;                   /* 0x158 */
-    int matrix_coefficients;             /* 0x15C */
-    int display_horizontal_size;         /* 0x160 */
-    int display_vertical_size;           /* 0x164 */
-    int pad168[9];                       /* 0x168 */
-    int picture_structure;               /* 0x18C */
-    int pad190;                          /* 0x190 */
-    int frame_pred_frame_dct;            /* 0x194 */
-    int pad198[2];                       /* 0x198 */
-    int progressive_frame;               /* 0x1A0 */
-    int pad1A4[9];                       /* 0x1A4 */
-    int sp_dcr;                          /* 0x1C8 */
-    int pad1CC;                          /* 0x1CC */
-    RefImage *forwFrame;                 /* 0x1D0 */
-    RefImage *backFrame;                 /* 0x1D4 */
-    RefImage *curFrame;                  /* 0x1D8 */
-    RefImage *zFrame;                    /* 0x1DC */
-    RefImage *forwTop;                   /* 0x1E0 */
-    RefImage *backTop;                   /* 0x1E4 */
-    RefImage *curTop;                    /* 0x1E8 */
-    RefImage *zTop;                      /* 0x1EC */
-    RefImage *forwBot;                   /* 0x1F0 */
-    RefImage *backBot;                   /* 0x1F4 */
-    RefImage *curBot;                    /* 0x1F8 */
-    RefImage *zBot;                      /* 0x1FC */
-    RefImage refFrame0;                  /* 0x200 */
-    RefImage refFrame1;                  /* 0x268 */
-    RefImage refFrame2;                  /* 0x2D0 */
-    RefImage refTop0;                    /* 0x338 */
-    RefImage refTop1;                    /* 0x3A0 */
-    RefImage refTop2;                    /* 0x408 */
-    RefImage refBot0;                    /* 0x470 */
-    RefImage refBot1;                    /* 0x4D8 */
-    RefImage refBot2;                    /* 0x540 */
-    MCState mbcont;                      /* 0x5A8 */
-    int isTop32dirty;                    /* 0x830 */
-    int refBlockp;                       /* 0x834 */
-    int isOutputPicture;                 /* 0x838 */
-    int pad83C[7];                       /* 0x83C */
-    int load_intra_quantizer_matrix;     /* 0x858 */
-    int load_non_intra_quantizer_matrix; /* 0x85C */
-    int isMpeg2;                         /* 0x860 */
-    int pad864;                          /* 0x864 zeroed by sceMpegCreate */
-    int pad868;                          /* 0x868 set to -1 there */
-    int pad86C;                          /* 0x86C zeroed there */
-    sceMpeg *mp;                         /* 0x870 the handle */
-    int pad874[3];                       /* 0x874 */
-    long long ipuTags[260];              /* 0x880 _sendDataToIPU's DMA chain, plus alignment */
-    int isAborted;                       /* 0x10A0 sceMpegGetPicture is to give up */
-    int pad10A4[7];                      /* 0x10A4 */
-} MpegSys;                               /* derived name */
+typedef struct MpegSys {                   /* field names derived */
+    int isEnd;                             /* 0x000 the stream's end was reached */
+    int refCount;                          /* 0x004 pictures decoded since the last flush */
+    int outState;                          /* 0x008 0 none yet, 1 decoding, 2 output started */
+    MpegCb cb[7];                          /* 0x00C by callback type */
+    struct StrCb *strCb;                   /* 0x060 sceMpegAddStrCallback's table, 64 entries */
+    int nStrCb;                            /* 0x064 */
+    sceIpuDmaEnv dmaEnv;                   /* 0x068 what sceIpuStopDMA saves */
+    int usePtsGap;                         /* 0x08C sceMpegSetDefaultPtsGap */
+    long long ptsGap;                      /* 0x090 */
+    int lastPts;                           /* 0x098 the stamp of the picture last output */
+    long long lastShow;                    /* 0x0A0 and its display count */
+    int halfCount;                         /* 0x0A8 odd half-gaps carried */
+    int ni, np, nb;                        /* 0x0AC sceMpegSetDecodeMode */
+    int iCount;                            /* 0x0B8 I, P and B pictures seen in the GOP */
+    int pCount;                            /* 0x0BC */
+    int bCount;                            /* 0x0C0 */
+    int frameBase;                         /* 0x0C4 totalFrames at the first output */
+    int csc;                               /* 0x0C8 sceMpegGetPicture: convert to RGB */
+    int centerOffX[3];                     /* 0x0CC frame_centre_horizontal_offset */
+    int centerOffY[3];                     /* 0x0D8 frame_centre_vertical_offset */
+    int dispWidth;                         /* 0x0E4 display_horizontal_size */
+    int dispHeight;                        /* 0x0E8 display_vertical_size */
+    int picStructure;                      /* 0x0EC the first picture's structure */
+    int imageBuff;                         /* 0x0F0 the output buffer, uncached */
+    int buffWidth;                         /* 0x0F4 in pixels, 0 for a packed buffer */
+    int buffHeight;                        /* 0x0F8 */
+    int buffSize;                          /* 0x0FC in macroblocks */
+    int brokenLink;                        /* 0x100 sceSetBrokenLink */
+    long long ptm;                         /* 0x108 sceSetPtm */
+    int ptmState;                          /* 0x110 1 set, 2 armed, 0 used */
+    int frameBuff[3];                      /* 0x114 the three reference frames */
+    MpegHeap heap;                         /* 0x120 */
+    int totalFrames;                       /* 0x130 */
+    int isError;                           /* 0x134 */
+    int isSecondField;                     /* 0x138 */
+    int horizontal_size;                   /* 0x13C */
+    int vertical_size;                     /* 0x140 */
+    int widthMB;                           /* 0x144 */
+    int heightMB;                          /* 0x148 */
+    int bit_rate_value;                    /* 0x14C */
+    int vbv_buffer_size_value;             /* 0x150 */
+    int progressive_sequence;              /* 0x154 */
+    int chroma_format;                     /* 0x158 */
+    int matrix_coefficients;               /* 0x15C */
+    int display_horizontal_size;           /* 0x160 */
+    int display_vertical_size;             /* 0x164 */
+    int picture_coding_type;               /* 0x168 */
+    int full_pel_forward_vector;           /* 0x16C */
+    int forward_f_code;                    /* 0x170 */
+    int full_pel_backward_vector;          /* 0x174 */
+    int backward_f_code;                   /* 0x178 */
+    int f_code[2][2];                      /* 0x17C */
+    int picture_structure;                 /* 0x18C */
+    int top_field_first;                   /* 0x190 */
+    int frame_pred_frame_dct;              /* 0x194 */
+    int concealment_motion_vectors;        /* 0x198 */
+    int repeat_first_field;                /* 0x19C */
+    int progressive_frame;                 /* 0x1A0 */
+    int frame_center_horizontal_offset[3]; /* 0x1A4 */
+    int frame_center_vertical_offset[3];   /* 0x1B0 */
+    int closed_gop;                        /* 0x1BC */
+    int broken_link;                       /* 0x1C0 */
+    int trFrameNumber;                     /* 0x1C4 */
+    int sp_dcr;                            /* 0x1C8 */
+    int qscqsc;                            /* 0x1CC */
+    RefImage *forwFrame;                   /* 0x1D0 */
+    RefImage *backFrame;                   /* 0x1D4 */
+    RefImage *curFrame;                    /* 0x1D8 */
+    RefImage *zFrame;                      /* 0x1DC */
+    RefImage *forwTop;                     /* 0x1E0 */
+    RefImage *backTop;                     /* 0x1E4 */
+    RefImage *curTop;                      /* 0x1E8 */
+    RefImage *zTop;                        /* 0x1EC */
+    RefImage *forwBot;                     /* 0x1F0 */
+    RefImage *backBot;                     /* 0x1F4 */
+    RefImage *curBot;                      /* 0x1F8 */
+    RefImage *zBot;                        /* 0x1FC */
+    RefImage refFrame0;                    /* 0x200 */
+    RefImage refFrame1;                    /* 0x268 */
+    RefImage refFrame2;                    /* 0x2D0 */
+    RefImage refTop0;                      /* 0x338 */
+    RefImage refTop1;                      /* 0x3A0 */
+    RefImage refTop2;                      /* 0x408 */
+    RefImage refBot0;                      /* 0x470 */
+    RefImage refBot1;                      /* 0x4D8 */
+    RefImage refBot2;                      /* 0x540 */
+    MCState mbcont;                        /* 0x5A8 */
+    int isTop32dirty;                      /* 0x830 */
+    int refBlockp;                         /* 0x834 */
+    int isOutputPicture;                   /* 0x838 */
+    long long headerPts;                   /* 0x840 */
+    long long headerDts;                   /* 0x848 */
+    int top32;                             /* 0x850 */
+    int top32len;                          /* 0x854 */
+    int load_intra_quantizer_matrix;       /* 0x858 */
+    int load_non_intra_quantizer_matrix;   /* 0x85C */
+    int isMpeg2;                           /* 0x860 */
+    int tmpRefBase;                        /* 0x864 the 1024-frame window's base */
+    int trFrameNumberA;                    /* 0x868 the highest frame number seen */
+    int tmpRefGOPreset;                    /* 0x86C */
+    sceMpeg *mp;                           /* 0x870 the handle */
+    int pad874[3];                         /* 0x874 */
+    long long ipuTags[260];                /* 0x880 _sendDataToIPU's DMA chain, plus alignment */
+    int isAborted;                         /* 0x10A0 sceMpegGetPicture is to give up */
+    int pad10A4[7];                        /* 0x10A4 */
+} MpegSys;                                 /* derived name */
 
 /* the bitstream reader state: the 64 bit accumulator _sysbitFlush shifts
  * bits out of, the ring of bytes the IPU feeds it from, and the bit position */
@@ -228,6 +252,21 @@ void _ipuSetMPEG1(int on);
 void _lastFrame(MpegSys *p);
 unsigned int _nextBit(MpegSys *p, int bits);
 int _nextHeader(MpegSys *p);
+void _nextStartCode(MpegSys *p);
+int _peepBit(MpegSys *p, int bits);
+void _flushBuf(MpegSys *p, int bits);
+int _ipuVdec(MpegSys *p, int tbl);
+long long _waitIpuIdle64(MpegSys *p);
+void _extrainfo(MpegSys *p);
+int _pictureData0(MpegSys *p);
+void _csc_storeRefImage(MpegSys *p, RefImage *img);
+void _sequenceHeader(MpegSys *p);
+void _sequenceExtension(MpegSys *p);
+void _sequenceDisplayExtension(MpegSys *p);
+void _sequenceScalableExtension(MpegSys *p);
+void _unknown_extension(MpegSys *p);
+void _pictureSpatialScalableExtension(MpegSys *p);
+void _pictureTemporalScalableExtension(MpegSys *p);
 void _outputFrame(MpegSys *p, int frame, int refCount);
 int _sceMpegFlush(sceMpeg *mp);
 void _sendDataToIPU(MpegSys *p, int data, int size);
