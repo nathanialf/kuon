@@ -281,3 +281,7 @@
 002263a8 002263b0 .data src/sce/libkernl/FUN_00118958.c
 00118ab8 00118b0c .text src/sce/libkernl/FUN_00118ab8.c
 002601c8 002603c8 COMMON src/sce/libkernl/FUN_00118958.c
+0010f230 0010fbe8 .text src/sce/libkernl/kprintf.c
+00224ce0 00224ce8 .data src/sce/libkernl/kprintf.c
+00259300 00259380 .bss src/sce/libkernl/kprintf.c
+002517f0 00251944 .rodata src/sce/libkernl/kprintf.c

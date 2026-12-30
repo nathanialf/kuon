@@ -553,3 +553,11 @@ _kDebugException 00116880
 SetTLBEntry 00116330
 _kTLBRefillHandler 002250d8
 _kDebugHandler 002250e0
+kputchar 0010f230
+deci2Putchar 0010f270
+serialPutchar 0010f320
+ftoi 0010f358
+printfloat 0010f3f0
+_printf 0010f558
+__divdi3 00121c58
+__moddi3 001222f0
