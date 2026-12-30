@@ -318,3 +318,6 @@
 00253058 00253074 .rodata src/Seimei/src/File.c
 00257894 00257898 .sbss src/Seimei/src/File.c
 003254b0 003255b0 .bss src/Seimei/src/File.c
+0017ca10 0017d0b8 .text src/Seimei/src/KuonMsg.c
+00253d00 00253f3c .rodata src/Seimei/src/KuonMsg.c
+00a00a10 00a00c70 .bss src/Seimei/src/KuonMsg.c
