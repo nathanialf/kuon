@@ -1,4 +1,5 @@
 #include "Anim.h"
+#include "Camera.h"
 #include "Ene.h"
 #include "MathUtil.h"
 #include "Model.h"

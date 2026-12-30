@@ -253,12 +253,11 @@ typedef struct {
     unsigned short stepTimer;      /* 462 */
 } MYCTRL;                          /* derived name */
 
-/* Defined outside the enemy files: under sfx/, in Camera.c, Map.c, My.c, MyAct.c, MyDamage.c. */
+/* Defined outside the enemy files: under sfx/, in Map.c, My.c, MyAct.c, MyDamage.c. */
 extern float V0[4];
 extern float V1[4];
 extern float VW[4];
 int GetMdlDataIndexFromMapMdlInfo(int Type, int MdlId);
-unsigned int GetCamCtrlMode(void);
 void SetMyDamage(struct _mdlmng *lpMy, MYCTRL *lpCtrl, unsigned short AnimIndex);
 void ClearMyStruggleStick(struct _mdlmng *lpMy, MYCTRL *lpCtrl);
 int CheckMyDamage(struct _mdlmng *lpMy, struct _mdlmng *lpEne);
