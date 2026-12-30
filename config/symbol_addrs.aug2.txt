@@ -1,2 +1,3 @@
 # config/symbol_addrs.aug2.txt: <name> <address> for names the base ELF's own symbol table
 # does not give (it is read at build time, tools/gen_link.py) and that are not FUN_<addr> or D_<addr>.
+heap_ptr 00224a54 # sbrk's static, heap_ptr.39 in the table

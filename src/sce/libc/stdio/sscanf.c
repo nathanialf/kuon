@@ -5,7 +5,7 @@
 #include <libc_internal.h>
 #include <stdio.h>
 
-int eofread(void *cookie, char *buf, int len)
+static int eofread(void *cookie, char *buf, int len)
 {
     return 0;
 }

@@ -136,7 +136,7 @@ int sceMpegGetPictureRAW8xy(sceMpeg *mp, unsigned int buf, int mbw, int mbh)
 }
 
 /* the picture loop gives up at the next check */
-void sceMpegAbortPicture(sceMpeg *mp) /* derived name */
+void sceMpegGetPictureAbort(sceMpeg *mp)
 {
     mp->sys->isAborted = 1;
 }

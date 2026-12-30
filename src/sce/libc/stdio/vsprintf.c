@@ -21,7 +21,7 @@ int vsprintf(char *str, const char *fmt, va_list ap)
     return ret;
 }
 
-int _vsprintf_r(Reent *ptr, char *str, const char *fmt, va_list ap)
+int vsprintf_r(Reent *ptr, char *str, const char *fmt, va_list ap)
 {
     int ret;
     Fil f;

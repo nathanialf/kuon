@@ -5,7 +5,7 @@
 #include <eeregs.h>
 #include <eekernel.h>
 
-void _startIpuOut(int addr, int size) /* derived name */
+void receiveDataFromIPU(int addr, int size)
 {
     int on = DIntr();
 

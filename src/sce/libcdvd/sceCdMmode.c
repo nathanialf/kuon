@@ -5,9 +5,9 @@
 #include <libcdvd.h>
 
 /* the member's .data: the S command, and the byte counts it sends and gets */
-static int mmodeCmd = 34;  /* derived name */
-static int mmodeSsize = 4; /* derived name */
-static int mmodeRsize = 4; /* derived name */
+static int rpc_mmode = 34;
+static int outcnt_mmode = 4;
+static int incnt_mmode = 4;
 
 int sceCdMmode(int media)
 {
@@ -19,8 +19,8 @@ int sceCdMmode(int media)
     sd[0] = media;
     sceSifWriteBackDCache(sd, 4);
 
-    if (sceSifCallRpc(&_sceCd_cd_scmd, mmodeCmd, 0, sd, mmodeSsize, _sceCd_scmdrdata, mmodeRsize, 0,
-                      0) < 0) {
+    if (sceSifCallRpc(&_sceCd_cd_scmd, rpc_mmode, 0, sd, outcnt_mmode, _sceCd_scmdrdata,
+                      incnt_mmode, 0, 0) < 0) {
         SignalSema(_sceCd_scmd_semid);
         return 0;
     }
