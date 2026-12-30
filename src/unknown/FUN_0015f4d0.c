@@ -2,7 +2,7 @@
 
 int FUN_0015f4d0(Unknown006a1450 *obj)
 {
-    Unknown006a1450Work *work = obj->work;
+    Unknown006b2e10Work *work = (Unknown006b2e10Work *)obj->work;
 
     if (!obj->kind) {
         return 0;

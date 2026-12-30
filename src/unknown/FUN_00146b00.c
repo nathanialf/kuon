@@ -1,0 +1,17 @@
+#include "unknown.h"
+
+void FUN_00146b00(int port, int slot, unsigned short mask, int delay, int interval)
+{
+    int i;
+    Unknown00782200 *pad = &D_00782200[port * 4 + slot];
+
+    pad->repeatMask |= mask;
+    for (i = 0; i < 16; i++) {
+        if (mask & (1 << i)) {
+            pad->repeat[i].delay = delay;
+            pad->repeat[i].interval = interval;
+            pad->repeat[i].held = 0;
+            pad->repeat[i].count = 0;
+        }
+    }
+}

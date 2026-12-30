@@ -40,7 +40,7 @@ void FUN_00103070(void);
 void FUN_001028a0(void);
 void FUN_00102998(int);
 int FUN_00147f90(int, int, int, ...);
-void FUN_001818d0(void);
+int FUN_001818d0(void);
 void FUN_001aa5c0(int);
 void FUN_001aa5e0(void);
 void FUN_001aa640(int, int);
@@ -72,15 +72,31 @@ typedef struct /* field names derived */ {
 } Unknown00257b18;
 
 typedef struct /* field names derived */ {
-    char pad0[560];
+    char pad0[256];
+    unsigned char clearColor0[4];
+    char pad260[236];
+    unsigned char clearColor1[4];
+    char pad500[60];
     Vector4 eye;
     Vector4 target;
     Vector4 viewEye;
     Vector4 viewTarget;
-    char pad624[408];
+    float worldView[4][4];
+    float worldScreen[4][4];
+    char pad752[64];
+    float viewScreen[4][4];
+    char pad880[64];
+    float viewClip[4][4];
+    char pad1008[24];
     int frame;
-    char pad1036[16];
+    int field;
+    char pad1040[8];
+    int time;
     float fov;
+    char pad1056[13];
+    unsigned char fog;
+    char pad1070[18];
+    Vector4 nearPlane;
 } Unknown00325640;
 
 typedef struct /* field names derived */ {
@@ -88,12 +104,14 @@ typedef struct /* field names derived */ {
     unsigned char pad4;
     unsigned char mode;
     unsigned char previousMode;
-    char pad7[8];
+    char pad7[2];
+    unsigned char room;
+    char pad10[5];
     unsigned char paused;
     unsigned char forced;
     char pad17[3];
     unsigned char chapter;
-    unsigned char room;
+    char pad21[1];
     unsigned char entry;
     char pad23[25];
 } Unknown003a6410;
@@ -101,9 +119,9 @@ typedef struct /* field names derived */ {
 typedef struct /* field names derived */ {
     int port;
     int slot;
+    int request;
     int step;
     int phase;
-    int pad16;
     int freeSize;
     int result;
 } Unknown007821a0;
@@ -128,21 +146,38 @@ struct Unknown006a1450Work /* field names derived */ {
     short partTimer[2];
     short partCount[2];
     char pad292[92];
-    unsigned char kind;
-    char pad385[8];
+    char pad384[9];
     unsigned char pad393;
     unsigned char dead;
     unsigned char hidden;
-    char pad396[8];
+    char pad396[3];
+    unsigned char released;
+    unsigned char slowed;
+    char pad401[3];
     int effect;
-    char pad408[20];
+    int sound;
+    char pad412[16];
     unsigned char watched;
     unsigned char slot;
     char pad430[5];
     unsigned char pad435;
-    char pad436[39];
-    unsigned char captured;
+    char pad436[8];
+    int voice;
 };
+
+typedef struct /* field names derived */ {
+    char pad0[272];
+    void (*damage)(Unknown006a1450 *, void *, int);
+    char pad276[108];
+    unsigned char kind;
+    char pad385[15];
+    Unknown006a1450Handler *draw;
+    Unknown006a1450Handler *drawShadow;
+    char pad408[67];
+    unsigned char captured;
+    char pad476[18];
+    short timer;
+} Unknown006b2e10Work;
 
 typedef struct /* field names derived */ {
     int id;
@@ -160,28 +195,53 @@ typedef struct /* field names derived */ {
     unsigned short kind;
     char pad12[4];
     Unknown0013c500Header *header;
+    char pad20[4];
+    void *shadow;
 } Unknown0013c500Model;
 
 struct Unknown006a1450 /* field names derived */ {
     unsigned char kind;
-    char pad1[4];
+    char pad1[1];
+    unsigned char visible;
+    char pad3[2];
     unsigned char fadeState;
     char pad6[3];
     unsigned char hasMatrix;
     char pad10[2];
     Unknown0013c500Model *model;
-    char pad16[176];
+    char pad16[16];
+    Vector4 position;
+    Vector4 rotation;
+    Vector4 scale;
+    char pad80[112];
     float matrix[4][4];
     char pad256[4];
     short motion;
-    char pad262[26];
+    char pad262[6];
+    float alpha;
+    float radius;
+    float speed;
+    char pad280[8];
     int life;
-    char pad292[28];
+    char pad292[13];
+    unsigned char hidden;
+    unsigned char locked;
+    char pad307[13];
     Unknown0013c500Header *attached;
     char pad324[4];
     Unknown006a1450Work *work;
     float fadeSpeed;
-    char pad336[112];
+    char pad336[44];
+    void *item;
+    char pad384[16];
+    unsigned char room;
+    char pad401[7];
+    float targetAngle;
+    float targetDistance;
+    char pad416[20];
+    Unknown006a1450 *target;
+    int lastLife;
+    char pad444[4];
 };
 
 extern Unknown00325640 *D_00257b00;
@@ -236,25 +296,59 @@ struct Unknown007851c0 /* field names derived */ {
 };
 
 typedef struct /* field names derived */ {
-    void *data;
-    char pad4[8];
+    char pad0[16];
+    unsigned short id;
+    char pad18[62];
+    unsigned char *flags;
+    char pad84[8];
+    Vector4 *spawn;
+    char pad96[16];
+} Unknown00262070Node;
+
+typedef struct /* field names derived */ {
+    char pad0[14];
+    unsigned short nodeCount;
+    unsigned short flagCount;
+    char pad18[6];
+    Unknown00262070Node *node;
+} Unknown00262070Data;
+
+typedef struct /* field names derived */ {
+    unsigned char flags[48];
+} Unknown00262070Flags;
+
+typedef struct /* field names derived */ {
+    Unknown00262070Data *data;
+    int pad4;
+    char pad8[4];
     unsigned char fadeState;
     unsigned char fadeFrom;
     unsigned char fadeTo;
-    char pad15[12289];
+    char pad15[1];
+    Unknown00262070Flags nodeFlags[256];
 } Unknown00262070;
+
+typedef struct /* field names derived */ {
+    unsigned char delay;
+    unsigned char interval;
+    unsigned char held;
+    unsigned char count;
+} Unknown00782200Repeat;
 
 typedef struct /* field names derived */ {
     unsigned char dmaBuffer[256];
     unsigned char data[32];
-    char pad288[84];
+    char pad288[4];
+    Unknown00782200Repeat repeat[16];
+    unsigned short repeatMask;
+    char pad358[14];
     unsigned char vibration;
     unsigned char vibrationLevel;
     char pad374[7];
-    unsigned char actuatorFlags;
+    unsigned char capability;
     char pad382[1];
-    unsigned char lockRequest;
-    unsigned char lockMode;
+    unsigned char modeRequest;
+    unsigned char mode;
     char pad385[1];
     unsigned char vibrationForced;
     unsigned char enabled;
@@ -269,8 +363,19 @@ typedef struct /* field names derived */ {
 } Unknown00784b90;
 
 typedef struct /* field names derived */ {
-    int pad0[6];
+    int handle;
+    char pad4[20];
 } Unknown00784cd0;
+
+typedef struct /* field names derived */ {
+    int state;
+    char pad4[16];
+} Unknown007931c0;
+
+typedef struct /* field names derived */ {
+    char pad0[12];
+    unsigned short record;
+} Unknown00257b4c;
 
 typedef struct /* field names derived */ {
     char channel[24][24];
@@ -283,13 +388,13 @@ typedef struct /* field names derived */ {
 } Unknown00784950;
 
 typedef struct /* field names derived */ {
-    void *key;
+    void *owner;
     int pad4;
     int pad8;
     int handle;
 } Unknown008fa750;
 
-extern void *D_00257b4c;
+extern Unknown00257b4c *D_00257b4c;
 extern int D_00257f4c;
 extern int D_00257f5c;
 extern int D_00257f60;
@@ -303,7 +408,7 @@ extern Unknown00782200 D_00782200[8];
 extern void *D_007835b0[];
 extern Unknown00784950 D_00784950;
 extern Unknown007851c0 D_007851c0[2048];
-extern int D_007931c0[5];
+extern Unknown007931c0 D_007931c0;
 extern Unknown008fa750 D_008fa750[150];
 extern char D_008fb0b0[6144];
 extern char D_0096a1c0[10240];
@@ -321,9 +426,9 @@ void FUN_001f9d30(void);
 void FUN_001f9dd0(void);
 
 typedef struct /* field names derived */ {
-    unsigned short width;
+    unsigned short room;
     unsigned short pad2;
-    unsigned short height;
+    unsigned short entry;
     unsigned short pad6;
 } Unknown00228940;
 
@@ -361,5 +466,166 @@ void FUN_001a8fe0(int);
 void FUN_001a91b0(int);
 void FUN_001ab7a0(int);
 void FUN_001d76c0(int);
+
+typedef struct /* field names derived */ {
+    unsigned char active;
+    unsigned char loading;
+    short count;
+    int kind;
+    int id;
+} Unknown008fa560;
+
+typedef struct Unknown00775ca0 Unknown00775ca0;
+
+typedef struct /* field names derived */ {
+    char pad0[16];
+    void *data;
+} Unknown0015e2d0;
+
+struct Unknown00775ca0 /* field names derived */ {
+    unsigned char used;
+    char pad1[1];
+    unsigned short id;
+    char pad4[92];
+};
+
+typedef struct /* field names derived */ {
+    void *owner;
+    char pad4[6];
+    unsigned short kind;
+    char pad12[4];
+    void *source;
+    char pad20[4];
+    void *data;
+    char pad28[20];
+    void *file;
+    char pad52[16];
+    void *texture;
+    char pad72[12];
+    void *motion;
+    char pad88[4];
+    void *shadow;
+    char pad96[1568];
+} Unknown00625c50;
+
+typedef struct Unknown0013f5c0 Unknown0013f5c0;
+
+struct Unknown0013f5c0 /* field names derived */ {
+    char pad0[12];
+    int a;
+    int b;
+    char pad20[4];
+    Unknown0013f5c0 *next;
+};
+
+typedef struct /* field names derived */ {
+    char pad0[34];
+    unsigned char group;
+    unsigned char index;
+    char pad36[12];
+} Unknown0013bed0Node;
+
+typedef struct /* field names derived */ {
+    char pad0[13];
+    unsigned char count;
+    char pad14[114];
+    Unknown0013bed0Node node[1];
+} Unknown0013bed0;
+
+#ifndef NULL
+#define NULL ((void *)0)
+#endif
+
+/* derived name */
+static inline void Unknown008fa750_Clear(Unknown008fa750 *entry)
+{
+    if (entry) {
+        entry->owner = NULL;
+        entry->pad4 = 0;
+        entry->handle = -1;
+    }
+}
+
+extern int D_00257b1c;
+extern int D_00257ec0[2];
+extern int D_00257ec8[2];
+extern int D_00257f28;
+extern unsigned char D_00257f38[8];
+extern char D_00325ab0[128];
+extern char D_00325bb0[];
+extern Unknown00625c50 D_00625c50[];
+extern Unknown00775ca0 D_00775ca0[512];
+extern int D_00782180[4];
+extern int D_00782190[4];
+extern unsigned char D_00783000[];
+extern char D_00783140[];
+extern char D_00783540[];
+extern char D_00783590[];
+extern Unknown008fa560 D_008fa560[][2];
+
+int sceGsSyncV(int);
+int sceGsSwapDBuff(void *, int);
+int FUN_0010d770(int);
+int FUN_0010d7b0(int);
+int FUN_0010d850(void);
+int FUN_0010dbe0(int);
+int FUN_001103c0(int);
+int FUN_00110f60(void *, int);
+int FUN_00110ff8(void *, int, void *, void *, int, int, void *);
+int FUN_001110c8(void *, void *);
+int FUN_00111160(void *);
+void FUN_00111410(void *);
+int FUN_00111d78(void);
+int FUN_00114b68(void);
+int FUN_00114d58(int);
+int FUN_00115248(void);
+int FUN_00118f30(int, int, void *);
+int FUN_0011b390(int);
+int FUN_0011bc50(int);
+int FUN_0011c3e8(void);
+char *FUN_00129770(char *, char *);
+char *FUN_00129a20(char *, char *);
+char *FUN_0012a230(char *, char *, int);
+char *FUN_0012a3f0(char *, int);
+int FUN_0013b740(void);
+float FUN_0013bb60(float, float);
+void FUN_0013c5d0(void);
+void FUN_0013c730(Unknown006a1450 *);
+unsigned char *FUN_0013fac0(int, char *);
+int FUN_001482e0(int, void *, int);
+int FUN_001a49c0(void);
+extern char D_00a01270[];
+void FUN_00132600(int);
+void FUN_00136f00(Unknown006a1450 *);
+void FUN_00137dc0(void);
+void FUN_00151dd0(void);
+void FUN_00152c80(Unknown006a1450 *, Unknown006a1450Work *);
+void FUN_00153110(void);
+void FUN_001543e0(Unknown006a1450 *, Unknown006a1450Work *, unsigned short);
+int FUN_001594b0(Vector4 *, Vector4 *, Vector4 *, Vector4 *, Vector4 *, float *);
+int FUN_001596e0(Vector4 *, Vector4 *, Vector4 *, Vector4 *, Vector4 *, float *);
+void FUN_0015ac20(void);
+void FUN_0015b340(void);
+void FUN_0015b890(Unknown006a1450 *, int);
+void FUN_0015c190(void *, void *);
+void FUN_0015cd00(void);
+void FUN_0015e180(void *);
+int FUN_0015e920(char *, void **, int, int);
+void FUN_0015f4b0(void);
+void FUN_001652f0(void);
+void FUN_0016bca0(int);
+int FUN_0016bcf0(int);
+void FUN_0017b650(void);
+void FUN_0017cad0(void);
+void FUN_0017dbb0(char *, int);
+void FUN_00180660(void);
+void FUN_0018de30(void);
+void FUN_001939c0(int);
+void FUN_001a5390(void);
+void FUN_001a9040(void);
+void FUN_001a9060(int, int);
+void FUN_001bba90(int, int);
+void FUN_001cfcb0(void);
+void FUN_001d6dc0(int);
 
 #endif
