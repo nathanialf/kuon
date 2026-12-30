@@ -5,6 +5,8 @@
  */
 #pragma once
 
+#include "sce/libvu0.h"
+
 float Math_GetPosToAngle(float *pos1, float *pos2);
 unsigned int Math_GotoVector2(float *now, float *end, float per, float min, float max);
 unsigned int Math_GotoVector(float *now, float *end, float add);
@@ -17,3 +19,12 @@ float Math_GetDist(float *v1, float *v2);
 float Math_GotoAngle(float FromAngle, float ToAngle, float Rate);
 void Math_VectorToAngleXY(float *Ang, float *Vec);
 float Math_VectorToAngle(float xx, float zz);
+
+extern sceVu0FVECTOR V0;
+extern sceVu0FVECTOR V1;
+extern sceVu0FVECTOR VX;
+extern sceVu0FVECTOR VY;
+extern sceVu0FVECTOR VZ;
+extern sceVu0FVECTOR VW;
+extern sceVu0FMATRIX MRX0;
+extern sceVu0FMATRIX MRX1;

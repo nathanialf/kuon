@@ -314,3 +314,7 @@
 0013af60 0013bc5c .text src/Seimei/src/MathUtil.c
 002286f0 00228780 .data src/Seimei/src/MathUtil.c
 003a5e40 003a5e50 .bss src/Seimei/src/MathUtil.c
+00138690 00138c78 .text src/Seimei/src/File.c
+00253058 00253074 .rodata src/Seimei/src/File.c
+00257894 00257898 .sbss src/Seimei/src/File.c
+003254b0 003255b0 .bss src/Seimei/src/File.c
