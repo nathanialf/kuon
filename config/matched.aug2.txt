@@ -308,3 +308,6 @@
 0020bf60 0020c94c .text src/Seimei/src/MiniGame/sgh/sghMap.c
 00250300 00250330 .data src/Seimei/src/MiniGame/sgh/sghSprite.c
 0020f750 0020fbd0 .text src/Seimei/src/MiniGame/sgh/sghSprite.c
+0019bb60 0019c06c .text src/Seimei/src/MsgFile.c
+0022c680 0022c780 .data src/Seimei/src/MsgFile.c
+00254f50 00254f6c .rodata src/Seimei/src/MsgFile.c
