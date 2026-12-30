@@ -183,4 +183,85 @@ void FUN_001bba60(int);
 void FUN_00205f10(int, int, void *);
 void *FUN_00127be0(void *, int, unsigned int);
 
+typedef struct Unknown007851c0 Unknown007851c0;
+
+struct Unknown007851c0 /* field names derived */ {
+    unsigned char used;
+    unsigned char allocated;
+    unsigned short pad2;
+    char *base;
+    char *address;
+    int size;
+    Unknown007851c0 *previous;
+    Unknown007851c0 *next;
+    int tag;
+};
+
+typedef struct /* field names derived */ {
+    void *data;
+    char pad4[12300];
+} Unknown00262070;
+
+typedef struct /* field names derived */ {
+    unsigned char dmaBuffer[256];
+    unsigned char data[32];
+    char pad288[84];
+    unsigned char vibration;
+    unsigned char vibrationLevel;
+    char pad374[7];
+    unsigned char actuatorFlags;
+    char pad382[1];
+    unsigned char lockRequest;
+    unsigned char lockMode;
+    char pad385[1];
+    unsigned char vibrationForced;
+    unsigned char enabled;
+    char pad388[60];
+} Unknown00782200;
+
+typedef struct /* field names derived */ {
+    int busy;
+    int pad4;
+    int pad8;
+    int address;
+} Unknown00784b90;
+
+typedef struct /* field names derived */ {
+    void *key;
+    int pad4;
+    int pad8;
+    int handle;
+} Unknown008fa750;
+
+extern void *D_00257b4c;
+extern int D_00257f4c;
+extern int D_00257f5c;
+extern int D_00257f60;
+extern Unknown00262070 D_00262070[64];
+extern Unknown00262070 D_00322470;
+extern short D_003254a4[];
+extern char D_00425c50[];
+extern void *D_006f5c90[4];
+extern char D_006f5ca0[4][131072];
+extern Unknown00782200 D_00782200[8];
+extern void *D_007835b0[];
+extern Unknown00784b90 D_00784b90[];
+extern Unknown007851c0 D_007851c0[2048];
+extern int D_007931c0[5];
+extern Unknown008fa750 D_008fa750[150];
+extern char D_008fb0b0[6144];
+extern char D_0096a1c0[10240];
+
+int FUN_0014ab80(void *);
+void *FUN_0013f230(void *, void *);
+void FUN_0014af80(void *);
+void FUN_001683e0(int);
+void FUN_00193790(void);
+void FUN_001a9010(void);
+void FUN_001a90d0(int);
+void FUN_001f9bd0(void);
+void FUN_001f9c70(void);
+void FUN_001f9d30(void);
+void FUN_001f9dd0(void);
+
 #endif
