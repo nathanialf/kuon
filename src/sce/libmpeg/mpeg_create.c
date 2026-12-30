@@ -1,9 +1,26 @@
-/* libmpeg.a(mpeg.o), the entry points between sceMpegInit and the
- * callback registration, which reads the gp register; those two are not
- * matched. */
+/* libmpeg.a(mpeg.o), first part: the entry points up to the callback
+ * registration, which reads the gp register and is not matched. */
 #include <libmpeg.h>
 #include <libmpeg_internal.h>
+#include <eeregs.h>
+#include <eekernel.h>
 #include <string.h>
+
+int sceMpegInit(void)
+{
+    int on = DIntr();
+    *D_ENABLEW = *D_ENABLER | 0x10000;
+    *D3_CHCR &= 0xFFFFFEFF;
+    *D4_CHCR &= 0xFFFFFEFF;
+    *D_ENABLEW = *D_ENABLER & 0xFFFEFFFF;
+    if (on) {
+        EIntr();
+    }
+    *D3_QWC = 0;
+    *D4_QWC = 0;
+    sceIpuInit();
+    return 1;
+}
 
 int sceMpegCreate(sceMpeg *mp, void *buf, int size)
 {

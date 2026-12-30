@@ -29,7 +29,7 @@ typedef struct {          /* field names derived */
     unsigned int dynamic; /* 0x0C where the per-sequence allocations start */
 } MpegHeap;               /* derived name */
 
-/* one reference's copy descriptor, the argument a lumaCopy or chromaCopy
+/* one reference's copy descriptor, the argument a _rix or _ri0
  * routine takes: where the prediction goes, the horizontal fraction, the rows
  * read from the first and the second source block, the source row step and
  * the two source blocks (the second is the next block down) */
@@ -48,21 +48,21 @@ typedef struct { /* field names derived */
  * (the two source addresses DMA'd into refBuf, the copy routines and their
  * descriptors), _decMB0 has the IPU write its output (the intra block or the
  * residual) into ipuBuf and _doMC finishes it.  Every field name is ours. */
-typedef struct {           /* field names derived */
-    int refBuf;            /* 0x000 scratchpad area the references land in */
-    int ipuBuf;            /* 0x004 scratchpad area the IPU writes into */
-    void *srcAddr[2][4];   /* 0x008 */
-    void (*lumaFn[4])();   /* 0x028 */
-    void (*chromaFn[4])(); /* 0x038 */
-    MCRefDesc luma[4];     /* 0x048 */
-    MCRefDesc chroma[4];   /* 0x0B8 */
-    void *dst;             /* 0x128 */
-    int count;             /* 0x12C */
-    int intra;             /* 0x130 */
-    int coded;             /* 0x134 */
-    int busy;              /* 0x138 the reference DMA is under way */
-    int skip;              /* 0x13C no residual: the prediction is the block */
-} MCRecord;                /* derived name */
+typedef struct {                         /* field names derived */
+    int refBuf;                          /* 0x000 scratchpad area the references land in */
+    int ipuBuf;                          /* 0x004 scratchpad area the IPU writes into */
+    void *srcAddr[2][4];                 /* 0x008 */
+    void (*lumaFn[4])(MCRefDesc *ref);   /* 0x028 */
+    void (*chromaFn[4])(MCRefDesc *ref); /* 0x038 */
+    MCRefDesc luma[4];                   /* 0x048 */
+    MCRefDesc chroma[4];                 /* 0x0B8 */
+    void *dst;                           /* 0x128 */
+    int count;                           /* 0x12C */
+    int intra;                           /* 0x130 */
+    int coded;                           /* 0x134 */
+    int busy;                            /* 0x138 the reference DMA is under way */
+    int skip;                            /* 0x13C no residual: the prediction is the block */
+} MCRecord;                              /* derived name */
 
 /* two records, double-buffered (one is filled while the other is finished),
  * and the index of the current one */
@@ -222,7 +222,6 @@ typedef struct {         /* field names derived */
 void _ErrMessage(char *msg);
 void _Error(MpegSys *p, char *msg);
 void _Error1(MpegSys *p, char *fmt, int val);
-int _RefImageInit(RefImage *img, int width, int height);
 int _alalcAlloc(MpegSys *p, MpegHeap *heap, int size, unsigned int align);
 void _alalcFree(MpegHeap *heap);
 void _alalcInit(MpegHeap *heap, int base, int size);
@@ -241,10 +240,6 @@ int _dispatchMpegCallback(sceMpeg *mp, int *cbdata);
 int _dispatchMpegCbNodata(sceMpeg *mp);
 void _extensionAndUserData(MpegSys *p);
 int _getpic(sceMpeg *mp);
-
-void _initRefImages(RefImage *frame0, RefImage *frame1, RefImage *frame2, RefImage *top0,
-                    RefImage *top1, RefImage *top2, RefImage *bot0, RefImage *bot1, RefImage *bot2,
-                    int y, int cb, int cr, int width, int height);
 
 void _initSeq(sceMpeg *mp);
 void _initSeqAgain(MpegSys *p);
@@ -271,8 +266,6 @@ void _outputFrame(MpegSys *p, int frame, int refCount);
 int _sceMpegFlush(sceMpeg *mp);
 void _sendDataToIPU(MpegSys *p, int data, int size);
 void _sendIpuCommand(MpegSys *p, unsigned int cmd);
-void _setDefaultQM(MpegSys *p, int cmd, unsigned char *qm);
-void _sysbitFlush(SysBit *bs, int n);
 int _sysbitGet(int *self, int n);
 void _sysbitInit(int *bs, int base, int wrap, int size);
 void _sysbitJump(int *bs, int bytes);
@@ -283,11 +276,9 @@ long long _type2id(int type, int ch);
 int _updateRefImage(MpegSys *p, int second);
 void _waitIpuIdle(MpegSys *p);
 
-int _isOutSizeOK(MpegSys *p, RefImage *img);
 void _pictureHeader(MpegSys *p);
 void _groupOfPicturesHeader(MpegSys *p);
 void _pictureCodingExtension(MpegSys *p);
-void _updateTempTackData(MpegSys *p, int temporal_reference);
 void _quantMatrixExtension(MpegSys *p);
 void _pictureDisplayExtension(MpegSys *p);
 void _copyrightExtension(MpegSys *p);
@@ -295,19 +286,10 @@ void _copyrightExtension(MpegSys *p);
 int _waitBdecOut(MpegSys *p);
 int _dmVector(MpegSys *p);
 int _sliceB(MpegSys *p);
-int _slice0(MpegSys *p, int total);
 int _mbAddressIncrement(MpegSys *p);
 void _doMC(MpegSys *p, int idx);
 void receiveDataFromIPU(int addr, int size);
-void _decode_motion_vector(int *pred, int r_size, int motion_code, int motion_r, int full_pel);
 void _dualPrimeVector(MpegSys *p, int *DMV, int *dmvector, int mvx, int mvy);
-
-int _sliceA0(MpegSys *p, int total, int *mba, int *inc, int PMV[2][2][2]);
-
-int _skipMB0(MpegSys *p, int PMV[2][2][2], int *motion_type, int mv_field_sel[2][2], int *mb_type);
-
-int _decMB0(MpegSys *p, int *mb_type, int *motion_type, int *dct_type, int PMV[2][2][2],
-            int mv_field_sel[2][2], int *dmvector);
 
 void _motionVectors(MpegSys *p, int PMV[2][2][2], int *dmvector, int mv_field_sel[2][2], int s,
                     int mv_count, int mv_format, int h_r_size, int v_r_size, int dmv, int mvscale);
@@ -318,7 +300,32 @@ void _motionVector(MpegSys *p, int *PMV, int *dmvector, int h_r_size, int v_r_si
 int _motionComp0(MpegSys *p, int mba, int inc, int mb_type, int motion_type, int PMV[2][2][2],
                  int mv_field_sel[2][2], int *dmvector);
 
-extern int _isDirty[10]; /* static in mpc.o, shared while the member is split */
+void _getAllRefs(MpegSys *p, int x, int y, int mbflags, int motion_type, int PMV[2][2][2],
+                 int mv_field_sel[2][2], int *dmvector);
+
+void _getRef0(MpegSys *p, RefImage *img, int lineOff, int predIdx, int yoff, int h, int x, int y,
+              int mvx, int mvy, int fld, int avg);
+
+void dmaRefImage(MpegSys *p);
+void _rix_000(MCRefDesc *ref);
+void _rix_001(MCRefDesc *ref);
+void _rix_010(MCRefDesc *ref);
+void _rix_011(MCRefDesc *ref);
+void _rix_100(MCRefDesc *ref);
+void _rix_101(MCRefDesc *ref);
+void _rix_110(MCRefDesc *ref);
+void _rix_111(MCRefDesc *ref);
+void _ri0_000(MCRefDesc *ref);
+void _ri0_001(MCRefDesc *ref);
+void _ri0_010(MCRefDesc *ref);
+void _ri0_011(MCRefDesc *ref);
+void _ri0_100(MCRefDesc *ref);
+void _ri0_101(MCRefDesc *ref);
+void _ri0_110(MCRefDesc *ref);
+void _ri0_111(MCRefDesc *ref);
+void _copyAddRefImage(void *dst, void *ref, void *diff);
+void _copyRefImage(void *dst, void *src);
+
 extern unsigned char _defIQM[64];
 extern unsigned char _defNIQM[64];
 

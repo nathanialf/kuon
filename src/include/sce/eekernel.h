@@ -50,6 +50,8 @@ int AddIntcHandler(int cause, int (*handler)(int cause), int next);
 int RemoveIntcHandler(int cause, int id);
 int AddIntcHandler2(int cause, int (*handler)(int cause), int next,
                     void *arg); /* the spelling at 1 site */
+int AddDmacHandler2(int channel, int (*handler)(int channel, void *arg, void *addr), int next,
+                    void *arg);
 int AddDmacHandler(int channel, int (*handler)(int channel), int next);
 int RemoveDmacHandler(int channel, int id);
 int EnableIntc(int cause);
