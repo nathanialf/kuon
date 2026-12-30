@@ -163,6 +163,32 @@ int GetEneDamageAnim(void *lpDamageParam);
 void EneLifeCutProc(struct _mdlmng *lpEne);
 void SetChainDamage(struct _mdlmng *lpEne);
 
+/* Degrees to radians, with the constant the enemies' code uses. */
+#define DEG2RAD(deg) ((deg) * 0.01745f) /* derived name */
+
+#define PI 3.14159265f /* derived name */
+
+/* The angle in [0, 2 pi) of an angle in radians. */
+#define NORMALIZE_ANGLE(ang) /* derived name */                                                    \
+    (((ang) + PI < 0.0f)                                                                           \
+         ? (2.0f * PI) + ((ang) - (2.0f * PI) * (float)(int)(((ang) + PI) / (2.0f * PI)))          \
+         : (ang) - (2.0f * PI) * (float)(int)(((ang) + PI) / (2.0f * PI)))
+
+/* Defined under sfx/ and in My.c. */
+int SFX_Create_OnDir_Dmg(unsigned short sfx_idx_, float *vPos_, float *vDir_, unsigned char dmg_id_,
+                         unsigned char atk_no_);
+void SfxCalc_MakeMatrixFromPYR(float (*mrx_)[4], float pitch_, float yaw_, float roll_);
+
+/* A matrix from pitch, yaw and roll, and a position. */
+static inline void MakeMatrixFromAngPos(float (*mrx_)[4], const float *ang_,
+                                        float *pos_) /* derived name */
+{
+    SfxCalc_MakeMatrixFromPYR(mrx_, ang_[0], ang_[1], ang_[2]);
+    sceVu0CopyVector(mrx_[3], pos_);
+}
+
+void SetMyCrouchDisable(unsigned char bDisable);
+
 /* The per-enemy act and think tables. */
 void E003ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E003ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
