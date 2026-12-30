@@ -19,9 +19,12 @@ Refused, in the staged (or every tracked) source under src/:
      with no operand or clobber list, as in `__asm__ __volatile__("sync");`.
      It emits that instruction and nothing else, and a compiled function
      that holds one can only have been written that way (maintainer's
-     ruling of 2026-12-28, docs/DECISIONS.md D6). An operand or clobber
-     list, a second instruction, an empty template or file-scope assembly
-     is still refused
+     ruling of 2026-12-28, docs/DECISIONS.md D6). A second form passes
+     by the same reasoning (D6, 2026-12-30): one instruction C cannot
+     spell whose value comes from or goes to a C expression
+     (MACHINE_OPERAND: mfc0, mtc0, cache), with its output and input
+     operands and no clobber list. A clobber list, a second instruction,
+     an empty template or file-scope assembly is still refused
   2. register pins: `register` storage class, `__asm__("reg")` on a variable
   3. attributes and pragmas that steer codegen: noinline, always_inline,
      flatten, optnone, optimize, hot, cold, noclone, used, naked,
@@ -94,6 +97,10 @@ RULES = [
 MACHINE_ONLY = ("sync", "sync.l", "sync.p", "ei", "di")
 MACHINE_ONLY_RE = re.compile(r"(?<![A-Za-z0-9_])(__asm__|__asm|asm)\s*(volatile\s*|__volatile__\s*)?\(\s*\"\s*("
                              + "|".join(re.escape(m) for m in MACHINE_ONLY) + r")\s*\"\s*\)\s*;")
+# Instructions no C statement produces that carry a C value: operands, never clobbers.
+MACHINE_OPERAND = ("mfc0", "mtc0", "cache")
+MACHINE_OPERAND_RE = re.compile(r"(?<![A-Za-z0-9_])(__asm__|__asm|asm)\s*(volatile\s*|__volatile__\s*)?\(\s*\"\s*("
+                                + "|".join(MACHINE_OPERAND) + r")\s[^\";\\]*\"\s*:[^:;]*(:[^:;]*)?\)\s*;")
 VOLATILE_RE = re.compile(r"(?<![A-Za-z0-9_])volatile(?![A-Za-z0-9_])")
 HW_REGISTER_RE = re.compile(r"\(\s*volatile\s+[A-Za-z_][A-Za-z0-9_ ]*\*\s*\)\s*0x[0-9A-Fa-f]+")
 
@@ -160,6 +167,7 @@ def check_file(path: Path, rel: str, allow) -> list[str]:
         # the one allowed asm statement, and only inside a function (indented)
         if raw[:1] in (" ", "\t"):
             code = MACHINE_ONLY_RE.sub(";", code)
+            code = MACHINE_OPERAND_RE.sub(";", code)
         code = strip_strings(code)
         hits = []
         for name, rx in RULES:

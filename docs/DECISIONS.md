@@ -139,6 +139,20 @@ developer-native form and the code was not written in C.
   changes. ICO's `graph016` spelled it with a `"memory"` clobber; the
   object is identical without the clobber, so it is not carried.
   `tools/check_dev_native.py` allows this one form (`MACHINE_ONLY`).
+- Accepted (2026-12-30, on the maintainer's standard that the form is
+  whatever the developer must have written): a statement whose whole
+  template is one instruction C cannot spell and whose value comes from
+  or goes to a C expression (`mfc0`, `mtc0`, `cache`), with its output
+  and input operands and no clobber list, in a function shown to be
+  compiled C. The reasoning is the `sync` ruling's: the surrounding
+  function is compiler output, no C statement produces the instruction,
+  and its result lands in a register the compiler allocated, which only
+  an operand can express. A worker reported `SyncDCache`, `iSyncDCache`
+  and `libkernl/intr.c` equal to the base in this form; that is the
+  worker's measurement and each lands only through the gate.
+  `tools/check_dev_native.py` allows this form (`MACHINE_OPERAND`).
+  Unverified: that SCE's source spelled it inline rather than through a
+  macro; the bytes cannot tell the two apart.
 - Not accepted: `libkernl/cache.c` as ICO has it, with `_sceSDC`,
   `SyncDCache`, `_sceIDC` and `InvalidDCache` typed as file-scope assembly.
   `SyncDCache` and `InvalidDCache` have the shape of compiled C (a frame,
