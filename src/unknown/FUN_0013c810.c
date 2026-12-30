@@ -13,5 +13,5 @@ void FUN_0013c810(Unknown00625c50 *model, int release)
     if (release) {
         FUN_0014af80(model->file);
     }
-    FUN_00127be0(model, 0, sizeof(*model));
+    memset(model, 0, sizeof(*model));
 }

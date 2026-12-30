@@ -7,5 +7,5 @@ void FUN_00132870(int release)
     if (release) {
         FUN_0014af80(record->data);
     }
-    FUN_00127be0(record, 0, sizeof(*record));
+    memset(record, 0, sizeof(*record));
 }

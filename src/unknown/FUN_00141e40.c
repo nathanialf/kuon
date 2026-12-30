@@ -2,5 +2,5 @@
 
 int FUN_00141e40(void)
 {
-    return D_007821a0.freeSize;
+    return D_00782180.freeSize;
 }

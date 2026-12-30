@@ -13,5 +13,5 @@ void FUN_0013dc30(void)
     FUN_00146a70(port, 0, 0);
     rumble = &D_006f5950[port];
     rumble->motor = 0;
-    FUN_00127be0(&D_006f57d0, 0, sizeof(D_006f57d0));
+    memset(&D_006f57d0, 0, sizeof(D_006f57d0));
 }

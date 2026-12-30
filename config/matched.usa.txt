@@ -356,3 +356,5 @@
 0015eb20 0015eb98 .text src/unknown/FUN_0015eb20.c
 00253be0 00253c00 .rodata src/unknown/FUN_0014e930.c
 00228b40 00228b50 .data src/unknown/FUN_001484d0.c
+00134d00 00134d78 .text src/unknown/FUN_00134d00.c
+00253600 00253620 .rodata src/unknown/FUN_00134d00.c

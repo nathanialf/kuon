@@ -122,16 +122,18 @@ typedef struct /* field names derived */ {
 } Unknown003a6410;
 
 typedef struct /* field names derived */ {
+    int pad0[4];
+    int pad16[4];
     int port;
     int slot;
     int request;
     int step;
-    int pad16;
+    int retry;
     int freeSize;
     int result;
     int phase;
     int buffer;
-} Unknown007821a0;
+} Unknown00782180;
 
 typedef struct /* field names derived */ {
     unsigned char active;
@@ -266,7 +268,7 @@ extern Vector4 D_003255f0;
 extern char D_00783340[];
 extern Unknown003a6410 D_003a6410;
 extern Unknown006a1450 D_006a1450[770];
-extern Unknown007821a0 D_007821a0;
+extern Unknown00782180 D_00782180;
 extern Unknown008fc8b0 D_008fc8b0;
 
 void FUN_001484c0(int, int, void *);
@@ -286,7 +288,7 @@ int FUN_00181d80(char *, int, void **, int, int, int, int);
 void FUN_00182050(void);
 void FUN_001bba60(int);
 void FUN_00205f10(int, int, void *);
-void *FUN_00127be0(void *, int, unsigned int);
+void *memset(void *, int, unsigned int);
 
 typedef struct Unknown007851c0 Unknown007851c0;
 
@@ -564,8 +566,6 @@ extern char D_00325ab0[128];
 extern char D_00325bb0[];
 extern Unknown00625c50 D_00625c50[];
 extern Unknown00775ca0 D_00775ca0[512];
-extern int D_00782180[4];
-extern int D_00782190[4];
 extern unsigned char D_00783000[];
 extern char D_00783140[];
 extern char D_00783540[];
@@ -577,25 +577,25 @@ int sceGsSwapDBuff(void *, int);
 int FUN_0010d770(int);
 int FUN_0010d7b0(int);
 int FUN_0010d850(void);
-int FUN_0010dbe0(int);
-int FUN_001103c0(int);
+int FlushCache(int);
+int sceSifInitRpc(int);
 int FUN_00110f60(void *, int);
 int FUN_00110ff8(void *, int, void *, void *, int, int, void *);
 int FUN_001110c8(void *, void *);
 int FUN_00111160(void *);
 void FUN_00111410(void *);
 int FUN_00111d78(void);
-int FUN_00114b68(void);
+int sceSifInitIopHeap(void);
 int FUN_00114d58(int);
-int FUN_00115248(void);
-int FUN_00118f30(int, int, void *);
+int sceSifLoadFileReset(void);
+int scePadPortOpen(int, int, void *);
 int FUN_0011b390(int);
-int FUN_0011bc50(int);
-int FUN_0011c3e8(void);
+int sceCdMmode(int);
+int sceMcInit(void);
 char *FUN_00129770(char *, char *);
 char *FUN_00129a20(char *, char *);
-char *FUN_0012a230(char *, char *, int);
-char *FUN_0012a3f0(char *, int);
+char *strncpy(char *, char *, int);
+char *strrchr(char *, int);
 float FUN_0013b740(float, float);
 float FUN_0013bb60(float, float);
 void FUN_0013c5d0(void);

@@ -13,6 +13,6 @@ int FUN_00149280(int index)
     } else {
         return -1;
     }
-    FUN_0010dbe0(0);
+    FlushCache(0);
     return 0;
 }
