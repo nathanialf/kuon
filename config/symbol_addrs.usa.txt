@@ -469,3 +469,16 @@ _csc_storeRefImage 0010a400
 _pictureData0 00107160
 _waitBdecOut 00106c10
 top32Dirty 00224a90
+_dmVector 00106ea8
+_dualPrimeVector 00106ec8
+_mbAddressIncrement 00107050
+_sliceA0 00107278
+_slice0 001073a8
+_skipMB0 001075a8
+_decMB0 00107668
+_decode_motion_vector 00107b10
+_motionVectors 00107b98
+_motionVector 00107d38
+_startIpuOut 00109e70
+_doMC 00105c18
+_motionComp0 00104ea0

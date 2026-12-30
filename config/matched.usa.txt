@@ -200,3 +200,7 @@
 00108da0 00109d00 .text src/sce/libmpeg/mpc_output.c
 00224ab8 00224af8 .data src/sce/libmpeg/mpc_output.c
 002513c8 0025148c .rodata src/sce/libmpeg/mpc_output.c
+00106be8 00106c10 .text src/sce/libmpeg/mpc_setmpeg1.c
+00106ea8 00107e84 .text src/sce/libmpeg/mpc_slice.c
+00251288 00251398 .rodata src/sce/libmpeg/mpc_slice.c
+00109e70 00109ef4 .text src/sce/libmpeg/mpc_ipuout.c

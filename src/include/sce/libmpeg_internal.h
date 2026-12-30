@@ -292,6 +292,32 @@ void _quantMatrixExtension(MpegSys *p);
 void _pictureDisplayExtension(MpegSys *p);
 void _copyrightExtension(MpegSys *p);
 
+int _waitBdecOut(MpegSys *p);
+int _dmVector(MpegSys *p);
+int _sliceB(MpegSys *p);
+int _slice0(MpegSys *p, int total);
+int _mbAddressIncrement(MpegSys *p);
+void _doMC(MpegSys *p, int idx);
+void _startIpuOut(int addr, int size); /* derived name */
+void _decode_motion_vector(int *pred, int r_size, int motion_code, int motion_r, int full_pel);
+void _dualPrimeVector(MpegSys *p, int *DMV, int *dmvector, int mvx, int mvy);
+
+int _sliceA0(MpegSys *p, int total, int *mba, int *inc, int PMV[2][2][2]);
+
+int _skipMB0(MpegSys *p, int PMV[2][2][2], int *motion_type, int mv_field_sel[2][2], int *mb_type);
+
+int _decMB0(MpegSys *p, int *mb_type, int *motion_type, int *dct_type, int PMV[2][2][2],
+            int mv_field_sel[2][2], int *dmvector);
+
+void _motionVectors(MpegSys *p, int PMV[2][2][2], int *dmvector, int mv_field_sel[2][2], int s,
+                    int mv_count, int mv_format, int h_r_size, int v_r_size, int dmv, int mvscale);
+
+void _motionVector(MpegSys *p, int *PMV, int *dmvector, int h_r_size, int v_r_size, int dmv,
+                   int mvscale, int full_pel);
+
+int _motionComp0(MpegSys *p, int mba, int inc, int mb_type, int motion_type, int PMV[2][2][2],
+                 int mv_field_sel[2][2], int *dmvector);
+
 extern int top32Dirty[10]; /* derived name; static in mpc.o, shared while the member is split */
 extern unsigned char _defIQM[64];
 extern unsigned char _defNIQM[64];
