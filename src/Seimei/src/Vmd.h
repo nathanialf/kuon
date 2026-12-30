@@ -7,7 +7,7 @@
 #ifndef SEIMEI_VMD_H
 #define SEIMEI_VMD_H
 
-#include "sce/eestruct.h"
+#include "GsReg.h"
 #include "Model.h"
 
 typedef struct {
@@ -18,8 +18,8 @@ typedef struct {
 
 typedef struct {
     char *lpTexFileName;
-    sceGsTex0 *lpTex0;
-    sceGsTex1 *lpTex1;
+    GSTEX0 *lpTex0;
+    GSTEX1 *lpTex1;
     int Pad0;
 } VMDTEXTURE; /* derived name */
 
@@ -31,7 +31,7 @@ typedef struct {
 } VMDMATERIALPARAM; /* derived name */
 
 typedef struct {
-    sceGsAlpha Alpha;
+    GSALPHA Alpha;
     unsigned char Abe;
     unsigned char Pabe;
     unsigned char Pad0[2];

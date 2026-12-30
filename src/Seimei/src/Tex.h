@@ -5,8 +5,8 @@
  */
 #pragma once
 
+#include "GsReg.h"
 #include "Model.h"
-#include "sce/eestruct.h"
 
 typedef struct {
     unsigned int size;
@@ -14,8 +14,8 @@ typedef struct {
     unsigned char dummy[5];
     unsigned char compare;
     unsigned short tex_id;
-    sceGsTex0 tex0;
-    sceGsTex1 tex1;
+    GSTEX0 tex0;
+    GSTEX1 tex1;
 } TM2_PICTURE; /* derived name */
 
 typedef struct {

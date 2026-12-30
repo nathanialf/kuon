@@ -1,0 +1,42 @@
+/*
+ * Packet.h
+ *
+ * The words of a VIF1 DMA chain and of the GS packets it carries. The image does not name its
+ * headers: this one's name is derived from its contents.
+ */
+#ifndef SEIMEI_PACKET_H
+#define SEIMEI_PACKET_H
+
+#include "sce/libpkt.h"
+
+/* The quadwords that hold size bytes. */
+#define QWC(size) (((size) >> 4) + (((size) & 15) ? 1 : 0)) /* derived name */
+
+/* DMA tags. */
+#define DMA_CNT(qwc) (0x10000000 | (qwc)) /* derived name */
+#define DMA_REF(qwc) (0x30000000 | (qwc)) /* derived name */
+#define DMA_RET(qwc) (0x60000000 | (qwc)) /* derived name */
+
+/* VIF codes, and the formats and flags of UNPACK. */
+#define VIF_STCYCL(wl, cl) (0x01000000 | ((wl) << 8) | (cl)) /* derived name */
+#define VIF_MSCNT 0x17000000                                 /* derived name */
+#define VIF_UNPACK(format, num, addr)                                                              \
+    (((0x60 | (format)) << 24) | ((num) << 16) | (addr)) /* derived name */
+#define V2_16 5                                          /* derived name */
+#define V3_8 10                                          /* derived name */
+#define V4_32 12                                         /* derived name */
+#define V4_16 13                                         /* derived name */
+#define V4_8 14                                          /* derived name */
+#define VIF_TOP 0x8000                                   /* derived name */
+#define VIF_USN 0x4000                                   /* derived name */
+
+/* GS registers by address, and the value of ALPHA. */
+#define GS_TEX0_1 6    /* derived name */
+#define GS_TEX1_1 20   /* derived name */
+#define GS_TEXFLUSH 63 /* derived name */
+#define GS_ALPHA_1 66  /* derived name */
+#define GS_ALPHA(a, b, c, d, fix)                                                                  \
+    ((unsigned long)((a) | ((b) << 2) | ((c) << 4) | ((d) << 6)) |                                 \
+     ((unsigned long)(fix) << 32)) /* derived name */
+
+#endif /* SEIMEI_PACKET_H */
