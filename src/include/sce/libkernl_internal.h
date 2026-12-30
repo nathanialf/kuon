@@ -30,17 +30,17 @@ void _request_rdata(void *pkt, void *data); /* definition in sce/ */
 int _sceCallCode(void *name, int code);     /* definition in sce/ */
 void _sceFsIobSemaMK(void);                 /* definition in sce/ */
 void _sceFsSigSema(void);                   /* definition in sce/ */
-void _sceIDC(int start, int end);           /* the spelling at 1 site, asm definition in sce/ */
-void _sceSDC(int start, int end);           /* the spelling at 1 site, asm definition in sce/ */
-void deci2Putchar(int c);                   /* definition in sce/ */
-void *get_iob(unsigned int i);              /* definition in sce/ */
-void kExpandScratchPad(void);               /* the spelling at 1 site, asm definition in sce/ */
-void kGetTLBEntry(void);                    /* the spelling at 1 site, asm definition in sce/ */
-void kProbeTLBEntry(void);                  /* the spelling at 1 site, asm definition in sce/ */
-void kPutTLBEntry(void);                    /* the spelling at 1 site, asm definition in sce/ */
-void kSetTLBEntry(void);                    /* the spelling at 1 site, asm definition in sce/ */
-void kprintf(char *fmt, ...);               /* definition in sce/ */
-void kputs(char *s);                        /* definition in sce/ */
+void _sceIDC(unsigned int start, unsigned int end);
+void _sceSDC(unsigned int start, unsigned int end);
+void deci2Putchar(int c);      /* definition in sce/ */
+void *get_iob(unsigned int i); /* definition in sce/ */
+void kExpandScratchPad(void);  /* the spelling at 1 site, asm definition in sce/ */
+void kGetTLBEntry(void);       /* the spelling at 1 site, asm definition in sce/ */
+void kProbeTLBEntry(void);     /* the spelling at 1 site, asm definition in sce/ */
+void kPutTLBEntry(void);       /* the spelling at 1 site, asm definition in sce/ */
+void kSetTLBEntry(void);       /* the spelling at 1 site, asm definition in sce/ */
+void kprintf(char *fmt, ...);  /* definition in sce/ */
+void kputs(char *s);           /* definition in sce/ */
 int sceDeci2ExRecv(int s, void *buf, unsigned short len);            /* definition in sce/ */
 int sceDeci2ExSend(int s, void *buf, unsigned short len);            /* definition in sce/ */
 int sceDeci2Open(unsigned short protocol, void *opt, void *handler); /* definition in sce/ */
