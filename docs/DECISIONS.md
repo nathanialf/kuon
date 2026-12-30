@@ -386,3 +386,15 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   (`Spirit.c`, `SandEffect.c`, six functions, in scratch); it could not
   repeat the `Sec.c` result (the worker's file was mid-edit). The gate on
   `Sec.c` is the proof.
+
+- `-enum min` joined the row the same day. Measured by the supervisor over
+  the whole `.debug` section: all 67 enumeration types have a byte size of
+  1 (59) or 2 (8); none is 4, which the compiler's default (`-enum int`)
+  would give. A worker measured the consequence: records holding enum
+  members have the packed offsets in the base (`lib/libaio.c`'s record is
+  4656 bytes, 4664 without the flag, and its members are read with `lbu`),
+  `AioInit` and `AioCmdSync` are equal only with the flag, and
+  `Sound/Sec.c` needs no cast with it.
+- `Sound/Sec.c` (nine functions, with its `.rodata`) is the first whole
+  game file gated under the row: the proof for the build of D1
+  (3.0b38), `-O4,p -str readonly` and `-inline auto,deferred` on this ELF.
