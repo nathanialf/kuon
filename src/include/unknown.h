@@ -612,7 +612,7 @@ int scePadPortOpen(int, int, void *);
 int FUN_0011b390(int);
 int sceCdMmode(int);
 int sceMcInit(void);
-int FUN_00129770(char *, char *, ...);
+int sprintf(char *, char *, ...);
 char *FUN_00129a20(char *, char *);
 char *strncpy(char *, char *, int);
 char *strrchr(char *, int);
@@ -798,9 +798,9 @@ typedef struct /* field names derived */ {
 extern Unknown007931e0 D_007931e0[64];
 extern char D_0022b430[];
 
-float FUN_00121bb0(float, float);
+float atan2f(float, float);
 void FUN_00103cd0(Vector4 *, Vector4 *, Vector4 *);
-int FUN_00129ce0(char *, char *);
+int strcmp(char *, char *);
 int FUN_0012a078(char *, char *, int);
 int FUN_0012b958(int);
 int FUN_0012f290(void *);
