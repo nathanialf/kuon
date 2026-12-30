@@ -80,7 +80,12 @@ def main() -> int:
                 rels.setdefault(s["sh_info"], {}).update(
                     {x["r_offset"]: x["r_info_type"] for x in s.iter_relocations()})
         for sym in e.get_section_by_name(".symtab").iter_symbols():
-            if not isinstance(sym["st_shndx"], int) or not sym.name or sym["st_info"]["bind"] == "STB_LOCAL":
+            if not isinstance(sym["st_shndx"], int) or not sym.name:
+                continue
+            # A static function is compared when the base's own table places
+            # its name at one address (the preview build's does).
+            if sym["st_info"]["bind"] == "STB_LOCAL" and (sym["st_info"]["type"] != "STT_FUNC"
+                                                           or sym.name not in named):
                 continue
             # ee-gcc types a function's symbol only with -g; a global in .text is one.
             if sym["st_info"]["type"] != "STT_FUNC" and not secs[sym["st_shndx"]].name.startswith(".text"):
