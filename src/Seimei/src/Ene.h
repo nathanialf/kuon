@@ -1,15 +1,14 @@
 /*
  * Ene.h
  *
- * Enemies (Ene.c, EneAct.c, EneThk.c). The image does not name its headers: this one's name is derived from the source
- * it declares for.
+ * Enemies (Ene.c, EneAct.c, EneThk.c, EneDamage.c and the per-enemy E<no>Act.c, E<no>Thk.c). The
+ * header's name is derived from the source file's; the image names no header.
  */
 #ifndef SEIMEI_ENE_H
 #define SEIMEI_ENE_H
 
 #include "Model.h"
 #include "Pad.h"
-#include "Param.h"
 
 /* Act IDs, the index of ThkFunc, ActFunc and SetActFunc; EneAct.c fills the first nine. */
 #define ENEACT_STAY 0    /* derived name */
@@ -54,7 +53,7 @@ typedef struct {
     unsigned short walkTimer;          /* 478 */
     unsigned short approachTimer;      /* 480 */
     unsigned short ClingDmgMyAnim;     /* 482 */
-    MDLMNG *lpCling;                   /* 484 */
+    struct _mdlmng *lpCling;           /* 484 */
     int attackOff;                     /* 488 */
     short RebirthTimer;                /* 492 */
     unsigned short PauseTime;          /* 494 */
@@ -69,7 +68,7 @@ typedef struct {
     short GuardFrame;                  /* 510 */
     int SfxHdl[8];                     /* 512 */
     int SeHdl[8];                      /* 544 */
-    MDLMNG *lpP019;                    /* 576 */
+    struct _mdlmng *lpP019;            /* 576 */
     unsigned char lifecutscl;          /* 580 */
     unsigned char captureLock;         /* 581 */
     unsigned char ClingPos;            /* 582 */
@@ -109,18 +108,84 @@ typedef struct {
     int ItemId;                        /* 72 */
 } ENESAVE;                             /* derived name */
 
-void EneAppear(int EneId, int EneDataIndex, MDLMNG *lpEne, float *Pos, float AngY, float *Scl,
-               unsigned char TeamNo, unsigned short AnimId, unsigned char ActFree,
+/* Ene.c */
+void EneAppear(int EneId, int EneDataIndex, struct _mdlmng *lpEne, float *Pos, float AngY,
+               float *Scl, unsigned char TeamNo, unsigned short AnimId, unsigned char ActFree,
                ENECTRL *lpCtrlSt, ENESAVE *lpEneSave);
-void EneDeadProc(MDLMNG *lpEne, ENECTRL *lpCtrl);
-void EneSetTarget(MDLMNG *lpEne, MDLMNG *lpTarget);
+void EnePlayAll(void);
+void EnePlay(struct _mdlmng *lpEne);
+void EneSetTarget(struct _mdlmng *lpEne, struct _mdlmng *lpTarget);
+void EneCorrectWalkAngle(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void EneAppearProc(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void EneDeadProc(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+int CheckEneStop(struct _mdlmng *lpEne);
+int CheckEneDead(struct _mdlmng *lpEne);
+int CheckEneRebirth(struct _mdlmng *lpEne);
+void InitEneSave(void);
+ENESAVE *GetEneSave(unsigned char sceneNo, struct _mdlmng *lpEne);
+void SetEneSave(struct _mdlmng *lpEne);
+int CheckEneFlick(struct _mdlmng *lpEne);
+void CheckEneGetItem(void);
+void EneEraseAllFriend(void);
+void EneEraseFriend(struct _mdlmng *lpEne);
+void EneClearAllPauseDamage(void);
+void EneClearAllPullIn(void);
+void EneDramaStartFunc(void);
+void EneDramaEndFunc(void);
 
-void E023ActInit(MDLMNG *lpEne, ENECTRL *lpCtrl);
-void E028ActInit(MDLMNG *lpEne, ENECTRL *lpCtrl);
-void E031ActInit(MDLMNG *lpEne, ENECTRL *lpCtrl);
-void E033ActInit(MDLMNG *lpEne, ENECTRL *lpCtrl);
-void E036ActInit(MDLMNG *lpEne, ENECTRL *lpCtrl);
-void E037ActInit(MDLMNG *lpEne, ENECTRL *lpCtrl);
-void E041ActInit(MDLMNG *lpEne, ENECTRL *lpCtrl);
+/* EneAct.c */
+void EneActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void EneActPlay(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void EneActDead(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+int SetEneClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void SetEneFrontClingPos(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void SetEneBackClingPos(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void SetEneClingOut(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short AnimId);
+int CheckEneClingOut(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short TargetAnimId);
+
+/* EneThk.c */
+void EneThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void EneThkPlay(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+unsigned int CheckEneStayState(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+unsigned int CheckEneWalkState(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+unsigned int CheckEneAttackState(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+unsigned int CheckEneRollState(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+unsigned int EneSearchAttackRange(struct _mdlmng *lpEne, ENECTRL *lpCtrl, int AttackNo);
+void SetEneAttackOff(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+unsigned int CheckEneAttackEnable(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+
+/* EneDamage.c */
+int CheckEneDamage(struct _mdlmng *lpEne);
+int CheckEneLockOn(struct _mdlmng *lpEne);
+void SetEneDamageProc(void *lpDamageParam);
+int CalcEneDamage(void *lpDamageParam);
+int GetEneDamageAnim(void *lpDamageParam);
+void EneLifeCutProc(struct _mdlmng *lpEne);
+void SetChainDamage(struct _mdlmng *lpEne);
+
+/* The per-enemy act and think tables. */
+void E003ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E003ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E011ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E011ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E016ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E016ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E022ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E022ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E023ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E028ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E031ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E032ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E032ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E033ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E034ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E034ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E035ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E035ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E036ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E037ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E041ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E042ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void E044ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 
 #endif /* SEIMEI_ENE_H */

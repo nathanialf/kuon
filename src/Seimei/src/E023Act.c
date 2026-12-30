@@ -1,3 +1,3 @@
 #include "Ene.h"
 
-void E023ActInit(MDLMNG *lpEne, ENECTRL *lpCtrl) {}
+void E023ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl) {}

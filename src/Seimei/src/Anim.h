@@ -1,17 +1,15 @@
 /*
  * Anim.h
  *
- * Animation control (Anim.c). The image does not name its headers: this one's name is derived from the source
- * it declares for.
+ * Animation control and the MI3 animation file (Anim.c). The header's name is derived from the
+ * source file's; the image names no header.
  */
 #ifndef SEIMEI_ANIM_H
 #define SEIMEI_ANIM_H
 
-#include "Model.h"
+#include "sce/libvu0.h"
 
-typedef struct _animCtrl ANIMCTRL; /* derived name */
-
-typedef struct _mi3_object_st MI3_OBJECT_ST; /* derived name */
+struct _mdlmng;
 
 typedef struct {
     unsigned int DataSize; /* 0 */
@@ -43,16 +41,16 @@ typedef struct {
 } MI3MIME;                     /* derived name */
 
 struct _mi3_object_st {
-    unsigned short TodKeyNum;       /* 0 */
-    unsigned short MimeKeyNum;      /* 2 */
-    unsigned short Tp2Id;           /* 4 */
-    unsigned short ObjectId;        /* 6 */
-    unsigned int InitAngleIndex;    /* 8 */
-    unsigned int InitPositionIndex; /* 12 */
-    MI3TOD *lpTodData;              /* 16 */
-    MI3MIME *lpMimeData;            /* 20 */
-    MI3_OBJECT_ST *lpChild;         /* 24 */
-    MI3_OBJECT_ST *lpSibling;       /* 28 */
+    unsigned short TodKeyNum;         /* 0 */
+    unsigned short MimeKeyNum;        /* 2 */
+    unsigned short Tp2Id;             /* 4 */
+    unsigned short ObjectId;          /* 6 */
+    unsigned int InitAngleIndex;      /* 8 */
+    unsigned int InitPositionIndex;   /* 12 */
+    MI3TOD *lpTodData;                /* 16 */
+    MI3MIME *lpMimeData;              /* 20 */
+    struct _mi3_object_st *lpChild;   /* 24 */
+    struct _mi3_object_st *lpSibling; /* 28 */
 };
 
 struct _animCtrl {
@@ -70,7 +68,7 @@ struct _animCtrl {
     unsigned char ClothJoint;           /* 41 */
     short State;                        /* 42 */
     MI3HEAD *lpMi3Head;                 /* 44 */
-    MI3_OBJECT_ST *lpMi3Obj;            /* 48 */
+    struct _mi3_object_st *lpMi3Obj;    /* 48 */
     float (*lpVector)[3];               /* 52 */
     MI3TOD *lpTod;                      /* 56 */
     sceVu0FVECTOR Pos;                  /* 64 */
@@ -78,15 +76,32 @@ struct _animCtrl {
     sceVu0FVECTOR Scl;                  /* 96 */
     sceVu0FVECTOR UserScl;              /* 112 */
     sceVu0FMATRIX LocalMat;             /* 128 */
-    ANIMCTRL *lpParent;                 /* 192 */
-    ANIMCTRL *lpChild;                  /* 196 */
-    ANIMCTRL *lpSibling;                /* 200 */
+    struct _animCtrl *lpParent;         /* 192 */
+    struct _animCtrl *lpChild;          /* 196 */
+    struct _animCtrl *lpSibling;        /* 200 */
     float (*lpHokanFunc)(float, float); /* 204 */
 };
 
-unsigned int CheckAnimNumFrame(ANIMCTRL *lpAnimCtrl, float frame);
-unsigned int CheckAnimEndFrame(ANIMCTRL *lpAnimCtrl);
-unsigned int CheckAnimParam(MDLMNG *lpMdlMng, int AnimID);
-unsigned int ChangeAnimParam(MDLMNG *lpMdlMng, int AnimDataID, float Start);
+void PlayNoAnim(struct _mdlmng *lpMdlMng);
+void AnimCurve(float *ret, float *v0, float *v1, float *v0out, float *v1in, float tt);
+void AnimLinear(float *ret, float *v0, float *v1, float tt);
+void InitAnimCtrl(struct _mdlmng *lpMdlMng);
+void SetAnimFrame(struct _animCtrl *lpAnimCtrl, float Frame);
+unsigned int AddAnimFrame(struct _animCtrl *lpAnimCtrl, float AddFrame);
+void PlayMi3(struct _mdlmng *lpMdlMng);
+void CalcMasterMoveMi3Matrix(struct _mdlmng *lpMdlMng);
+void MasterMove(struct _mdlmng *lpMdlMng);
+unsigned int ChangeAnimParam(struct _mdlmng *lpMdlMng, int AnimDataID, float Start);
+unsigned int CheckAnimParam(struct _mdlmng *lpMdlMng, int AnimID);
+unsigned int CheckAnimEndFrame(struct _animCtrl *lpAnimCtrl);
+unsigned int CheckAnimNumFrame(struct _animCtrl *lpAnimCtrl, float frame);
+void SetMasterInitial(struct _mdlmng *lpMdlMng);
+void SetHokanFrame(struct _mdlmng *lpMdlMng, float HokanFrame);
+void SetClothJointFlag(struct _mdlmng *lpMdlMng);
+void SetAnimUserScale(struct _mdlmng *lpMdlMng, int ObjId, float *Scale);
+void SetAnimInitData(struct _mdlmng *lpMdlMng);
+void SetAnimLastFrame(struct _mdlmng *lpMdlMng);
+void UpdateWorldMatrixInAnim(struct _mdlmng *lpMdlMng);
+void ReCalcMi3Matrix(struct _mdlmng *lpMdlMng);
 
 #endif /* SEIMEI_ANIM_H */
