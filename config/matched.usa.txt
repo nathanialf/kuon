@@ -44,3 +44,7 @@
 002263b0 002263f4 .data src/sce/libpad/libpad.c
 00260400 002606c0 .bss src/sce/libpad/libpad.c
 00251a88 00251bdc .rodata src/sce/libpad/libpad.c
+0011c3e8 0011dbe4 .text src/sce/libmc/libmc.c
+00228000 0022801c .data src/sce/libmc/libmc.c
+00260a40 00262040 .bss src/sce/libmc/libmc.c
+00251f60 00251fe8 .rodata src/sce/libmc/libmc.c
