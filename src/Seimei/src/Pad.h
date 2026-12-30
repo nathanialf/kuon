@@ -1,7 +1,7 @@
 /*
  * Pad.h
  *
- * Pad records. The image does not name its headers: this one's name is derived from the source
+ * Pad records and vibration (Pad.c). The image does not name its headers: this one's name is derived from the source
  * it declares for.
  */
 #ifndef SEIMEI_PAD_H
@@ -69,5 +69,18 @@ typedef struct {
     char R3V;               /* 7 */
     unsigned int unused[2]; /* 8 */
 } PADKEY;                   /* derived name */
+
+void InitPad(void);
+void SetPadDefaultRepeat(void);
+void SetPadVibFlag(unsigned char bFlag);
+void PadVibAllClear(void);
+void PadSetVib(int port, float frame, float power, unsigned char addtype, unsigned char vibtype,
+               int TimeLag);
+void PadUpdate(void);
+void PadControl(void);
+void GetAnalogPad(PADDATA *lpPadData, unsigned short *stick);
+int CheckResetPad(void);
+int CheckPadEnable(unsigned char port);
+void SetPadVibHeart(void);
 
 #endif /* SEIMEI_PAD_H */
