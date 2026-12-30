@@ -551,3 +551,7 @@
 00a36e90 00a36fb0 .bss src/fslib/fsmfstrm/sbuf.c
 001a0450 001a0a58 .text src/fslib/fsmfstrm/strm.c
 00255070 002550cc .rodata src/fslib/fsmfstrm/strm.c
+001a0a60 001a1488 .text src/fslib/fssdivag/fssdivag.c
+002467c0 002468c0 .data src/fslib/fssdivag/fssdivag.c
+00257a88 00257a9c .sbss src/fslib/fssdivag/fssdivag.c
+00a36fb0 00a37084 .bss src/fslib/fssdivag/fssdivag.c
