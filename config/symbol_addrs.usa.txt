@@ -13,7 +13,7 @@ sceGsPutDrawEnv 00100cd8
 sceGsSetDefDBuff 00100dc0
 sceGsSwapDBuff 00101058
 sceGsSetDefStoreImage 00101650
-sceVif1PkTerminate 00103478
+sceGifPkTerminate 00103478
 setD3_CHCR 0010ce58
 setD4_CHCR 0010ced0
 sceIpuStopDMA 0010cf48
