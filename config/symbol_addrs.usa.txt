@@ -363,7 +363,6 @@ sceVu0CopyVectorXYZ 00104ae8
 sceOpen 00111db0
 sceRead 001123f0
 sceClose 00112038
-atoi 001246d8
 _sysbitInit 0010a688
 _sysbitNext 0010a6c0
 _sysbitFlush 0010a6e0
@@ -446,9 +445,6 @@ _outputFrame 00109220
 _updateRefImage 001092b0
 _dispRefImage 00109a38
 _dispRefImageField 00109b48
-memset 00127be0
-sprintf 00129770
-FlushCache 0010dbe0
 _defIQM 00224bc0
 _defNIQM 00224c00
 _waitIpuIdle64 00108020
@@ -472,3 +468,4 @@ _getPtsDtsFlags 001098c0
 _csc_storeRefImage 0010a400
 _pictureData0 00107160
 _waitBdecOut 00106c10
+top32Dirty 00224a90

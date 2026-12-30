@@ -283,6 +283,16 @@ long long _type2id(int type, int ch);
 int _updateRefImage(MpegSys *p, int second);
 void _waitIpuIdle(MpegSys *p);
 
+int _isOutSizeOK(MpegSys *p, RefImage *img);
+void _pictureHeader(MpegSys *p);
+void _groupOfPicturesHeader(MpegSys *p);
+void _pictureCodingExtension(MpegSys *p);
+void _updateTempTackData(MpegSys *p, int temporal_reference);
+void _quantMatrixExtension(MpegSys *p);
+void _pictureDisplayExtension(MpegSys *p);
+void _copyrightExtension(MpegSys *p);
+
+extern int top32Dirty[10]; /* derived name; static in mpc.o, shared while the member is split */
 extern unsigned char _defIQM[64];
 extern unsigned char _defNIQM[64];
 
