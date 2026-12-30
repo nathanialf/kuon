@@ -64,7 +64,7 @@ int SND_SecLoadSpirit(int button, int id)
         sprintf((char *)aFileName, "sound\\per\\p%03de.sec", id);
     }
 
-    SND_LoadSecFromFile((unsigned char)SeKind, (char *)aFileName);
+    SND_LoadSecFromFile(SeKind, (char *)aFileName);
 
     return 0;
 }
@@ -89,7 +89,7 @@ int SND_SecRemoveMap(void)
 
 int SND_SecRemoveSpirit(int button)
 {
-    SND_RemoveSec((unsigned char)(button + SE_KIND_5));
+    SND_RemoveSec(button + SE_KIND_5);
 
     return 0;
 }
