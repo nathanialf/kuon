@@ -89,6 +89,18 @@ supervisor harvests, gates and commits.
     hours, whichever comes first.
 15. Report: what landed, the gate output, what did not land and its exact
     state, the files touched; under four hundred words; nothing unmeasured.
+16. A source file that holds bytes above 0x7f (a Shift-JIS or EUC-JP
+    string or comment) is never rewritten through a UTF-8 pipe or an
+    editor that re-encodes: the change is an ASCII patch applied with
+    `git apply`, and the count of high bytes is the same before and after.
+    No `working-tree-encoding` line in `.gitattributes`; such files are
+    stored as raw bytes.
+17. ninja does not track header dependencies: after editing a header, the
+    gate is `tools/build.sh gate-all` (a clean build directory), never an
+    incremental `ninja`.
+18. A worker never commits to `main`, never pushes, never runs `git stash`
+    and never touches another worker's worktree or a file its ticket does
+    not name.
 
 ## The tickets
 

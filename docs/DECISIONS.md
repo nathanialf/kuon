@@ -150,6 +150,8 @@ developer-native form and the code was not written in C.
 
 ## D5 Publishing
 
-Local only until the maintainer says otherwise (2026-12-28). The Pages
-workflow and dashboard are in the tree and are checked by assembling
-`_site/` locally.
+Local only until 2026-12-30, when the maintainer ruled that the public
+GitHub repository be created (https://github.com/nathanialf/kuon) and
+`main` pushed. Pages is not enabled by that ruling: the workflow and
+dashboard are in the tree and are checked by assembling `_site/` locally
+until the maintainer says otherwise.
