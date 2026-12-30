@@ -201,3 +201,6 @@
 00a33980 00a3419c .bss src/Seimei/src/MultiStm.c
 001a4f10 001a5364 .text src/Seimei/src/MovePath.c
 00a38070 00a3a270 .bss src/Seimei/src/MovePath.c
+0014ab40 0014b0d0 .text src/Seimei/src/Memory.c
+00257940 00257950 .sbss src/Seimei/src/Memory.c
+00784bc0 00792bc0 .bss src/Seimei/src/Memory.c
