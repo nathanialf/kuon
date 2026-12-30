@@ -315,3 +315,6 @@
 00257b84 00257b88 .sbss src/Seimei/src/sfx/SfxModel.c
 00a456b0 00a45ab0 .bss src/Seimei/src/sfx/SfxModel.c
 001ce1c0 001ceb58 .text src/Seimei/src/sfx/SfxModel.c
+00257b8c 00257b90 .sbss src/Seimei/src/sfx/SfxPostEffect.c
+00a45eb0 00a45ec0 .bss src/Seimei/src/sfx/SfxPostEffect.c
+001cf770 001cfd14 .text src/Seimei/src/sfx/SfxPostEffect.c
