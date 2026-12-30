@@ -46,9 +46,16 @@ struct exception {
     int err;       /* 0x20 */
 };
 
-int matherr(struct exception *x); /* definition in sce/ */
-float scalbnf(float x, int n);    /* definition in sce/ */
-int isinf(long long x);           /* definition in sce/ */
-int isnan(long long x);           /* definition in sce/ */
+int matherr(struct exception *x);    /* definition in sce/ */
+float scalbnf(float x, int n);       /* definition in sce/ */
+int isinf(long long x);              /* definition in sce/ */
+int isnan(long long x);              /* definition in sce/ */
+float cosf(float x);                 /* definition in sce/ */
+float tanf(float x);                 /* definition in sce/ */
+float powf(float x, float y);        /* definition in sce/ */
+double pow(double x, double y);      /* definition in sce/ */
+double fabs(double x);               /* definition in sce/ */
+double copysign(double x, double y); /* definition in sce/ */
+double scalbn(double x, int n);      /* definition in sce/ */
 
 #endif /* SCE_LIBM_MATH_H */

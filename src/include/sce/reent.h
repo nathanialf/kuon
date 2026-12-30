@@ -82,7 +82,7 @@ typedef struct Reent {
     int current_category;       /* 0x030 */
     const char *current_locale; /* 0x034 */
     int sdidinit;               /* 0x038 */
-    void *cleanup;              /* 0x03C */
+    void (*cleanup)();          /* 0x03C */
     struct _Bigint *result;     /* 0x040, dtoa's cached result */
     int result_k;               /* 0x044 */
     struct _Bigint *p5s;        /* 0x048, mprec's powers of 5 */

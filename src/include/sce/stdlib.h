@@ -48,4 +48,10 @@ int _mbtowc_r(struct Reent *r, int *pwc, const char *s, int n, int *state); /* d
 unsigned long _strtoul_r(struct _reent *rptr, const char *nptr, char **endptr,
                          int base); /* definition in sce/ */
 
+int abs(int i);                    /* definition in sce/ */
+void exit(int code);               /* definition in sce/ */
+void srand(unsigned int seed);     /* definition in sce/ */
+void *malloc(unsigned int nbytes); /* definition in sce/ */
+void free(void *aptr);             /* definition in sce/ */
+
 #endif /* SCE_LIBC_STDLIB_H */

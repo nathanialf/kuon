@@ -100,4 +100,8 @@ void __malloc_lock(Reent *ptr);                         /* definition in sce/ */
 void __malloc_unlock(Reent *ptr);                       /* definition in sce/ */
 int _malloc_trim_r(Reent *reent_ptr, unsigned int pad); /* definition in sce/ */
 
+/* libkernl's semaphore the malloc lock waits on (0x225410); its archive
+   defines it */
+extern int D_00225410;
+
 #endif /* SCE_LIBC_LIBC_INTERNAL_H */

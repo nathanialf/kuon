@@ -26,4 +26,7 @@ char *strrchr(const char *s, int i);                     /* definition in sce/ *
 void *memchr(const void *s, int c, int n);
 char *strtok_r(char *s, const char *delim, char **last); /* definition in sce/ */
 
+char *strchr(const char *s1, int i); /* definition in sce/ */
+char *index(const char *s, int c);   /* definition in sce/ */
+
 #endif /* SCE_LIBC_STRING_H */
