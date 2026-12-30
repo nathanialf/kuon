@@ -1,0 +1,28 @@
+/*
+ * sghMap.h
+ *
+ * The sugoroku board. The image does not name its headers: this one's name is
+ * derived from the source it declares for (sghMap.c).
+ */
+#ifndef SEIMEI_SGHMAP_H
+#define SEIMEI_SGHMAP_H
+
+#include "sce/libvu0.h"
+
+typedef struct {
+    unsigned char knum[25]; /* 0 */
+    unsigned char dummy[7]; /* 25 */
+} SGHKNUM;                  /* derived name */
+
+typedef struct {
+    SGHKNUM map[2]; /* 0 */
+} SGHKNUMLIST;      /* derived name */
+
+typedef struct {
+    SGHKNUMLIST knumlist;       /* 0 */
+    sceVu0FVECTOR kposlist[25]; /* 64 */
+} SGHMAP;                       /* derived name */
+
+SGHMAP *sghMap_GetMainTblMap(void);
+
+#endif /* SEIMEI_SGHMAP_H */
