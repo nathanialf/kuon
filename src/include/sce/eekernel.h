@@ -89,6 +89,7 @@ int iWakeupThread(int id);
 int CancelWakeupThread(int id);
 int SuspendThread(int id);
 int ResumeThread(int id);
+int FUN_0010e9c0(unsigned int usec); /* the spelling at 1 site */
 /* Semaphores. */
 int CreateSema(struct SemaParam *param);
 int DeleteSema(int sema);
