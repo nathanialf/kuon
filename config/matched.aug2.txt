@@ -176,6 +176,7 @@
 0012e510 0012e61c .text src/sce/libc/stdio/wsetup.c
 0013bc60 0013bd40 .text src/Seimei/src/MdlLink.c
 0013bd40 0013be58 .text src/Seimei/src/Mic.c
+0014a9d0 0014ab3c .text src/Seimei/fslib/lib/fslibvu0.c
 0014ab40 0014b0d0 .text src/Seimei/src/Memory.c
 00159400 00159470 .text src/Seimei/fslib/lib/fslibhit.c
 00159470 001595c4 .text src/Seimei/fslib/lib/hit_basic.c
