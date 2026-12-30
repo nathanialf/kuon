@@ -243,14 +243,25 @@ def main() -> int:
     # While stubs exist the callers of a matched function may be stub bytes,
     # which refer to nothing, so every symbol the sources define is forced
     # active, and every stub too.
-    active = sorted(have)
+    # A symbol the base's own table lacks was stripped by the developer's
+    # link (an unused variable), so it is not forced (the preview build; a
+    # stripped base has no table and every symbol is forced).
+    with open(p["baseelf"], "rb") as f:
+        tab = ELFFile(f).get_section_by_name(".symtab")
+        kept = {sym.name for sym in tab.iter_symbols()} if tab else None
+    active = sorted(n for n in have if kept is None or n in kept)
     first = True
     placed = set()
     for _, kind, item in order:
         if kind == "row":
             lo, hi, section, src = item
             o = obj_path(build, src)
-            lcf.append(f"\t\t{o.name} ({section})")
+            # The base's .rodata objects all lie on 8 bytes where the
+            # compiler asks for 4 (docs/DECISIONS.md D2).
+            if section == ".rodata" and kept is not None:
+                lcf += ["\t\tALIGNALL(8);", f"\t\t{o.name} ({section})", "\t\tALIGNALL(1);"]
+            else:
+                lcf.append(f"\t\t{o.name} ({section})")
             if o not in link_objs:
                 link_objs.append(o)
             continue

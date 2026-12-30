@@ -466,3 +466,16 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   case fits `bottomup` as well. The supervisor gated every game file
   landed at that date under `bottomup` (all pass). The row is
   `-O4,p -str readonly -inline auto,deferred,bottomup -enum min`.
+
+- D2, link (2026-12-30, preview build). Two facts of the developer's link
+  that the generated command file now follows. (1) A variable the sources
+  define and the base's symbol table lacks was stripped by the developer's
+  link, so it is not forced active (`MRX0` of `MathUtil.c`, 64 bytes of
+  `.bss`, is in `.debug` at address 0 and in no table). (2) Every `.rodata`
+  object lies on 8 bytes where the compiler asks for 4: a worker counted
+  606 base symbols from 0x252800 to 0x257400, all 8-aligned, including the
+  36 of four bytes or less, and measured the compiler's alignment as 4
+  under every build that accepts the flags; `.data`, `.sdata` and `.sbss`
+  hold objects at 4 mod 8. The command file wraps each `.rodata` row in
+  `ALIGNALL(8)`. That the developer's file said `ALIGNALL` is an
+  inference; the bytes show only the alignment.
