@@ -7,6 +7,7 @@
 #define SEIMEI_EVENT_H
 
 #include "Model.h"
+#include "sce/libvu0.h"
 
 typedef struct {
     void (*InitFunc)();                      /* 0 */
@@ -62,5 +63,6 @@ void SetBloodPoolScale(float Scale);
 int GetRiddleResult(void);
 void SetRiddleMode(int RiddleNo);
 int Menu_TD_IsPlay(void);
+int SND_Play3D(int iSndId, short sVol, short sPitch, sceVu0FVECTOR *pPos, float fDist);
 
 #endif /* SEIMEI_EVENT_H */

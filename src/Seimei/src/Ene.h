@@ -181,86 +181,10 @@ void SetChainDamage(struct _mdlmng *lpEne);
          ? (ang) - (2.0f * PI) * (float)(int)(((ang) + PI) / (2.0f * PI))                          \
          : (2.0f * PI) + ((ang) - (2.0f * PI) * (float)(int)(((ang) + PI) / (2.0f * PI))))
 
-/* The player's control record (My.c). */
-typedef struct {
-    void (*ThkFunc[32])();    /* 0 */
-    void (*ActFunc[32])();    /* 128 */
-    unsigned char actID;      /* 256 */
-    unsigned char actIDB;     /* 257 */
-    unsigned char actFree;    /* 258 */
-    unsigned char unused0[1]; /* 259 */
-    unsigned int unused1[3];  /* 260 */
-} MYFUNC;                     /* derived name */
-
-typedef struct {
-    PADDATA *lpPad;            /* 0 */
-    char L3H;                  /* 4 */
-    char L3V;                  /* 5 */
-    char R3H;                  /* 6 */
-    char R3V;                  /* 7 */
-    char preL3H;               /* 8 */
-    char preL3V;               /* 9 */
-    char preR3H;               /* 10 */
-    char preR3V;               /* 11 */
-    unsigned short LStruggle;  /* 12 */
-    unsigned short RStruggle;  /* 14 */
-    unsigned short LStruggleB; /* 16 */
-    unsigned short RStruggleB; /* 18 */
-    unsigned int unused1[3];   /* 20 */
-} MYKEY;                       /* derived name */
-
-typedef struct {
-    MYFUNC func;                   /* 0 */
-    MYKEY key;                     /* 272 */
-    sceVu0FVECTOR SummonPos;       /* 304 */
-    sceVu0FVECTOR LastPreAnimPos;  /* 320 */
-    float moveRange[6];            /* 336 */
-    float moveAngle[6];            /* 360 */
-    float backAngle;               /* 384 */
-    float totterAngle;             /* 388 */
-    unsigned char bDash;           /* 392 */
-    unsigned char bControlOff;     /* 393 */
-    unsigned char bClinged;        /* 394 */
-    unsigned char bDrawWrist;      /* 395 */
-    unsigned char ConcentLoop;     /* 396 */
-    unsigned char bDead;           /* 397 */
-    unsigned char bDoubleAttack;   /* 398 */
-    unsigned char bHeartStop;      /* 399 */
-    unsigned char bCrouch;         /* 400 */
-    unsigned char WristObjId;      /* 401 */
-    unsigned char bBackDisable;    /* 402 */
-    unsigned char unused1[1];      /* 403 */
-    int sndHeartHdl;               /* 404 */
-    int sfxLumpHdl;                /* 408 */
-    int HpRecMax;                  /* 412 */
-    int HeartBeat;                 /* 416 */
-    int HeartBeatTimer;            /* 420 */
-    int HeartBeatTimerEnd;         /* 424 */
-    unsigned char bFantomDizzy;    /* 428 */
-    unsigned char WepId;           /* 429 */
-    unsigned char btnId;           /* 430 */
-    unsigned char BreakFollow;     /* 431 */
-    unsigned char bDashDisable;    /* 432 */
-    unsigned char DoorType;        /* 433 */
-    unsigned char StairsState;     /* 434 */
-    unsigned char bCrouchDisable;  /* 435 */
-    struct _mdlmng *lpP030;        /* 436 */
-    unsigned int WallHit;          /* 440 */
-    int sfxPLightHdl;              /* 444 */
-    int sndConcentrateHdl;         /* 448 */
-    int UseWait[2];                /* 452 */
-    unsigned short ClingedDisable; /* 460 */
-    unsigned short stepTimer;      /* 462 */
-} MYCTRL;                          /* derived name */
-
-/* Defined outside the enemy files: under sfx/, in Map.c, My.c, MyAct.c, MyDamage.c. */
+/* Defined under sfx/, declared here until its headers declare them. */
 extern float V0[4];
 extern float V1[4];
 extern float VW[4];
-int GetMdlDataIndexFromMapMdlInfo(int Type, int MdlId);
-void SetMyDamage(struct _mdlmng *lpMy, MYCTRL *lpCtrl, unsigned short AnimIndex);
-void ClearMyStruggleStick(struct _mdlmng *lpMy, MYCTRL *lpCtrl);
-int CheckMyDamage(struct _mdlmng *lpMy, struct _mdlmng *lpEne);
 int SFX_Delete(int hSfx_, int);
 int SFX_Create_OnAng_Attach(unsigned short sfx_idx_, float *vPos_, float *vAng_,
                             struct _mdlmng *pMdlMng_, unsigned short parts_id_,
@@ -276,8 +200,6 @@ static inline void MakeMatrixFromAngPos(float (*mrx_)[4], const float *ang_,
     SfxCalc_MakeMatrixFromPYR(mrx_, ang_[0], ang_[1], ang_[2]);
     sceVu0CopyVector(mrx_[3], pos_);
 }
-
-void SetMyCrouchDisable(unsigned char bDisable);
 
 /* The per-enemy act and think tables. */
 void E003ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);

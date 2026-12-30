@@ -1,5 +1,6 @@
 #include "Anim.h"
 #include "Ene.h"
+#include "Map.h"
 #include "MathUtil.h"
 #include "Model.h"
 #include "Param.h"

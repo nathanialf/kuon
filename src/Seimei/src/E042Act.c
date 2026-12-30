@@ -2,6 +2,8 @@
 #include "Ene.h"
 #include "MathUtil.h"
 #include "Model.h"
+#include "My.h"
+#include "MyAct.h"
 #include "Param.h"
 #include "sce/libvu0.h"
 
@@ -59,7 +61,7 @@ static void E042ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             ChangeAnimParam(lpEne, 103, 0.0f);
         } else {
             if (++lpCtrl->stayTimer == 300) {
-                ((MYCTRL *)lpEne->Target.lpMdl->lpCtrlSt)->BreakFollow = 255;
+                ((MY_CTRL *)lpEne->Target.lpMdl->lpCtrlSt)->BreakFollow = 255;
             }
         }
         SetEneBackClingPos(lpEne, lpCtrl);
@@ -84,7 +86,7 @@ static void E042ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 int SetE042ClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     ENEPARAM *lpEnePrm = lpEne->lpMdlData->lpPrm;
-    MYCTRL *lpMyCtrl;
+    MY_CTRL *lpMyCtrl;
     float AngDist;
 
     if (lpEne->Target.lpMdl->lpMdlData->MdlType) {

@@ -3,6 +3,9 @@
 #include "Ene.h"
 #include "MathUtil.h"
 #include "Model.h"
+#include "My.h"
+#include "MyAct.h"
+#include "MyDamage.h"
 #include "Param.h"
 #include "sce/libvu0.h"
 
@@ -56,7 +59,7 @@ static void E003ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         }
         if (CheckAnimEndFrame(lpAnimCtrl)) {
             int rnd = rand() % 100;
-            MYCTRL *lpMyCtrl = lpCtrl->lpCling->lpCtrlSt;
+            MY_CTRL *lpMyCtrl = lpCtrl->lpCling->lpCtrlSt;
             int biterate = lpEnePrm->bite_rate;
 
             if (!biterate) {
@@ -110,7 +113,7 @@ int SetE003ClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     ENEPARAM *lpEnePrm = lpEne->lpMdlData->lpPrm;
     ENEPARAM *lpTargetPrm = lpEne->Target.lpMdl->lpMdlData->lpPrm;
-    MYCTRL *lpMyCtrl;
+    MY_CTRL *lpMyCtrl;
     float AngDist;
 
     if (lpEne->Target.lpMdl->lpMdlData->MdlType) {

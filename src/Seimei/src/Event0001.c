@@ -51,14 +51,8 @@ static void ActiS0001Event000(EVENT_MNG_ST *lpEvent, unsigned int Id)
             lpEvent->State[0] = 1;
             lpEvent->State[1] = 0;
             SetCamCtrlMode(1);
-            {
-                sceVu0FVECTOR pos = {-11.7f, -2.8f, 9.7f, 1.0f};
-                SetCameraPos(pos);
-            }
-            {
-                sceVu0FVECTOR ang = {DEG2RAD(-15.0f), DEG2RAD(-5.0f), 0.0f, 0.0f};
-                SetCameraAng(ang);
-            }
+            SetCameraPos((sceVu0FVECTOR){-11.7f, -2.8f, 9.7f, 1.0f});
+            SetCameraAng((sceVu0FVECTOR){DEG2RAD(-15.0f), DEG2RAD(-5.0f), 0.0f, 0.0f});
         } else {
             KnMsgMng_SendMsg(400077);
         }
