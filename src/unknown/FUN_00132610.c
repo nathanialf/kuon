@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00132610(Unknown00132610 *obj)
+void FUN_00132610(Unknown00262070Node *obj)
 {
     Unknown00132610Entry *entry = obj->entry;
     int i;

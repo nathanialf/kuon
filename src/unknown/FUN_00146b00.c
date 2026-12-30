@@ -10,8 +10,8 @@ void FUN_00146b00(int port, int slot, unsigned short mask, int delay, int interv
         if (mask & (1 << i)) {
             pad->repeat[i].delay = delay;
             pad->repeat[i].interval = interval;
-            pad->repeat[i].held = 0;
-            pad->repeat[i].count = 0;
+            pad->repeat[i].timer = 0;
+            pad->repeat[i].state = 0;
         }
     }
 }
