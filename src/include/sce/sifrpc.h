@@ -32,7 +32,7 @@ typedef void (*sceSifEndFunc)(void *param); /* derived name */
 
 /* a server function: handed the request number, the receive buffer and its
    length, it returns the reply buffer */
-typedef void *(*sceSifRpcFunc)(int fno, void *buff, int size); /* derived name */
+typedef void *(*sceSifRpcFunc)(unsigned int fno, void *buff, int size); /* derived name */
 
 /* an EE client of an IOP RPC server.  The first three words are the request
    in flight, which the SIF command callback (sifrpc's _request_end) finishes.
@@ -122,8 +122,15 @@ int sceSifSetDma(struct sceSifDmaData *sdd, int len);
 unsigned int sceSifSetReg(int reg, int val); /* returns a value */
 int sceSifSyncIop(void);                     /* definition in sce/ */
 void sceSifWriteBackDCache(void *addr, int len);
-void sceSifExitRpc(void);                /* definition in sce/ */
-void sceSifStopDma(void);                /* the spelling at 1 site */
+void sceSifExitRpc(void); /* definition in sce/ */
+void sceSifStopDma(void); /* the spelling at 1 site */
+sceSifQueueData *sceSifSetRpcQueue(sceSifQueueData *qd, int key);
+sceSifServeData *sceSifRegisterRpc(sceSifServeData *sd, unsigned int command, sceSifRpcFunc func,
+                                   void *buff, sceSifRpcFunc cfunc, void *cbuff,
+                                   sceSifQueueData *qd);
+sceSifServeData *sceSifRemoveRpc(sceSifServeData *sd, sceSifQueueData *qd);
+sceSifQueueData *sceSifRemoveRpcQueue(sceSifQueueData *qd);
+void sceSifRpcLoop(sceSifQueueData *qd);
 int sceSifResetIop(char *arg, int mode); /* definition in sce/ */
 
 #endif /* SCE_LIBKERNL_SIFRPC_H */
