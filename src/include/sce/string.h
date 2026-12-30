@@ -14,6 +14,7 @@
 void *memcpy(void *dst, const void *src, unsigned int n);   /* newlib's prototype */
 void *memset(void *dst, int c, unsigned int n);             /* newlib's prototype */
 int memcmp(const void *s1, const void *s2, unsigned int n); /* newlib's prototype */
+char *strcpy(char *dst, const char *src);
 char *strncpy(char *d, const char *s, unsigned int n);
 
 #endif /* SCE_LIBC_STRING_H */
