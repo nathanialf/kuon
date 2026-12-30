@@ -17,7 +17,7 @@ to this target. `docs/DECISIONS.md` holds the standard it serves.
 ## The target in one paragraph
 
 C, written at FromSoftware in 2003-2004, compiled for the MIPS R5900 by
-Metrowerks CodeWarrior for PlayStation 2 (`mwcps2-3.0b52-030722`, `-O4,p`;
+Metrowerks CodeWarrior for PlayStation 2 (`mwcps2-3.0b38-030307`, `-O4,p`;
 `tools/kuon_version.py`, `config/flags.usa.txt`, `docs/DECISIONS.md` D1)
 and linked by its `mwldps2` (D2). The ELF is stripped and has one loaded
 section, so nothing in it names a function or delimits an object
@@ -103,6 +103,8 @@ named is the evidence. Add to the list only with a measurement.
 - Under `-O4,p`, the targets of a jump table and the head of a loop are
   aligned with `nop`s. Builds before 3.0b38 do not do this
   (`FUN_00132610` in the base; `docs/DECISIONS.md` D1).
+- A jump table's index is biased with `addi`, not `addiu`; builds 3.0b50
+  and later emit `addiu` (`FUN_00134d00` at 0x134d30; D1).
 - A global of 8 bytes or less is reached gp-relative; a larger one, or a
   member of a struct global, through `lui`/`addiu` or `lui` and an offset
   (`src/unknown/FUN_001325f0.c` against `src/unknown/FUN_00132270.c`).
@@ -175,9 +177,10 @@ bytes, what was compiled) with the function left unclaimed, and the
 question is decided across the region. A matched sibling of the same shape
 under the same flags is the usual proof that the shape exists.
 
-D1 left one question open on purpose: builds 3.0b38, 3.0b50 and 3.0b52
-tie on the functions measured so far. A function that separates them is
-evidence for D1 and is reported as such, not worked around.
+D1's open question (builds 3.0b38, 3.0b50 and 3.0b52 tied) was settled
+that way: `FUN_00134d00` separated them and was reported as evidence, the
+supervisor measured it over every build and every claimed row, and the
+build changed by decision, not by a function's workaround.
 
 ## Asking the compiler
 

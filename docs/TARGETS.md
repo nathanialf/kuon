@@ -19,7 +19,7 @@ symbols.
 
 | part | tool | source |
 |---|---|---|
-| game compiler | `mwccps2.exe`, 3.0 build 52, `-O4,p` | decompme/compilers `mwcps2-3.0b52-030722`; D1 |
+| game compiler | `mwccps2.exe`, 3.0 build 38, `-O4,p` | decompme/compilers `mwcps2-3.0b38-030307`; D1 |
 | linker | `mwldps2.exe`, 3.0 build 27 | the same archive; D2 |
 | loader | wibo 1.3.0 (`wibo-i686`) | https://github.com/decompals/wibo |
 | SDK libraries | `ee-gcc` 2.9-991111, `-G 0 -O2` (one function measured) | decompme/compilers `ee-gcc2.9-991111-01`; D3 |

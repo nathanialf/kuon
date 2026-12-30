@@ -4,7 +4,7 @@ Each decision states what was measured, how to measure it again, and what
 stays open. A decision changes only on new measurements over the region it
 covers, never on one function's diff.
 
-## D1 The game's compiler: Metrowerks mwccps2 3.0 build 38 to 52, `-O4,p`
+## D1 The game's compiler: Metrowerks mwccps2 3.0 build 38, `-O4,p`
 
 Measured 2026-12-28 on twelve small game functions (0x132270, 0x132290,
 0x1325f0, 0x132600, 0x132610, 0x138b50, 0x138ba0, 0x13a370, 0x13a380,
@@ -29,18 +29,30 @@ jump-table targets and loop head the base aligns with `nop`, which only
 not matched by any build: a source shape not found yet, not evidence about
 the compiler.
 
-- Chosen: `mwcps2-3.0b52-030722`, `-O4,p` (`tools/kuon_version.py`,
-  `config/flags.usa.txt`).
-- Open: builds 38, 50 and 52 are not yet told apart. The first function
-  that distinguishes them settles it; until then 52 is a choice, not a
-  finding. Other flags (`-inline`, `-str`, `-sdatathreshold`, `-fp`) are at
+- Chosen: `mwcps2-3.0b38-030307`, `-O4,p` (`tools/kuon_version.py`,
+  `config/flags.usa.txt`). Until 2026-12-30 the tree used build 52, a
+  choice among three builds that tied.
+- Settled 2026-12-30 by `FUN_00134d00` (a `switch` over cases 3 to 10):
+  the base biases the jump-table index with `addi v0,v0,-3` (0x134d30).
+  The same source compiled by all fifteen builds at `-O4,p` gives `addi`
+  under 2.4, 3.0, 3.0.1, 3.0.3, 3.0b38 and 3.0.1b44, and `addiu` under
+  3.0b50, 3.0b52 and 3.0.1b51 to 3.0.1b119. Build 38 is the only one
+  that both aligns jump-table targets with `nop` (above) and emits
+  `addi`. Under build 38 the function is equal to the base
+  (`tools/quick_diff.py`) and every row claimed at that date still
+  passes the gate. To measure again: compile a claimed source holding
+  such a table with each build and read the instruction after the bound
+  check.
+- Open: other flags (`-inline`, `-str`, `-sdatathreshold`, `-fp`) are at
   their defaults and unmeasured.
 - The ELF's `.comment`, `MW MIPS C Compiler (2.4.1.01)`, does not name the
   compiler: every `mwldps2.exe` from 2.4 to 3.0.1b119 holds that string
   (`strings`), and objects from build 52 carry `(3.0.0)`. The linker writes
   it.
 - Independent agreement: the Mulberry project builds the same ELF's game
-  code with `mwcps2-3.0b52-030722 -O4,p`
+  code with `mwcps2-3.0b52-030722 -O4,p`, which the measurement above
+  does not support for this target's ELF (its base file differs,
+  `docs/TARGETS.md`)
   (https://github.com/weirdbeardgame/Mulberry, `configure.py`). Its other
   flags are its own and were not adopted.
 

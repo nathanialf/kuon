@@ -148,9 +148,9 @@ In this order, per region then for the whole:
   release each one is tested leave-one-out: the gate is run without it. A
   flag or option whose absence changes nothing is removed, with its
   decision marked withdrawn. One whose absence fails the gate keeps the
-  first differing address in its decision. The open question of D1 (which
-  of builds 3.0b38, 3.0b50, 3.0b52) is closed the same way: the gate is
-  run under each, and the decision records which pass.
+  first differing address in its decision. D1's choice of build 3.0b38 is
+  confirmed the same way: the gate is run under each candidate build, and
+  the decision records which pass.
 - **F15 Review.** A code review of `src/` on the newest opus-tier model at
   high effort, fixes applied under the gate, once, after every other
   ticket.

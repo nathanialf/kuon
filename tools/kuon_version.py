@@ -29,7 +29,7 @@ DISCS = {
 }
 
 # The compiler build and the linker (tools/setup.sh fetches them; docs/DECISIONS.md D1, D2).
-COMPILER = "mwcps2-3.0b52-030722"
+COMPILER = "mwcps2-3.0b38-030307"
 
 
 def configured_versions() -> list[str]:
