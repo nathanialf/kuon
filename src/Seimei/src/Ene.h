@@ -254,12 +254,18 @@ typedef struct {
 } MYCTRL;                          /* derived name */
 
 /* Defined outside the enemy files: under sfx/, in Camera.c, Map.c, My.c, MyAct.c, MyDamage.c. */
-extern sceVu0FVECTOR V1;
+extern float V0[4];
+extern float V1[4];
+extern float VW[4];
 int GetMdlDataIndexFromMapMdlInfo(int Type, int MdlId);
 unsigned int GetCamCtrlMode(void);
 void SetMyDamage(struct _mdlmng *lpMy, MYCTRL *lpCtrl, unsigned short AnimIndex);
 void ClearMyStruggleStick(struct _mdlmng *lpMy, MYCTRL *lpCtrl);
 int CheckMyDamage(struct _mdlmng *lpMy, struct _mdlmng *lpEne);
+int SFX_Delete(int hSfx_, int);
+int SFX_Create_OnAng_Attach(unsigned short sfx_idx_, float *vPos_, float *vAng_,
+                            struct _mdlmng *pMdlMng_, unsigned short parts_id_,
+                            unsigned char dmg_id_, unsigned char atk_no_);
 int SFX_Create_OnDir_Dmg(unsigned short sfx_idx_, float *vPos_, float *vDir_, unsigned char dmg_id_,
                          unsigned char atk_no_);
 void SfxCalc_MakeMatrixFromPYR(float (*mrx_)[4], float pitch_, float yaw_, float roll_);
@@ -283,6 +289,7 @@ int SetE011ClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E011ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E016ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E016ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+extern float E022JumpDst[2][4];
 void E022ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E022ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E023ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
