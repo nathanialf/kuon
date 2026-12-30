@@ -56,3 +56,6 @@
 00227fe8 00227ff4 .data src/sce/libcdvd/sceCdMmode.c
 0011bd20 0011be18 .text src/sce/libcdvd/sceCdReadClock.c
 00251e00 00251e3c .rodata src/sce/libcdvd/sceCdReadClock.c
+001246d8 00124700 .text src/sce/libc/stdlib/atoi.c
+00125cc8 00125cd4 .text src/sce/libc/errno/errno.c
+0012a3f0 0012a440 .text src/sce/libc/string/strrchr.c
