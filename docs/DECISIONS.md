@@ -240,9 +240,16 @@ whole 2.96 toolchain.
 - libkernl stays on A: `sceSifResetIop` (0x115e18) is equal under A and
   not under B. One function; either the archive's assembler differs or
   that source is not the original's. Open.
-- libipu, libpkt, libvu0, libcdvd, libmc, libpad: A and B tie on what is
-  landed; they stay on A until a member separates them (`sceCdRead`'s
-  residual is of the B kind and is the candidate for libcdvd).
+- libcdvd: B, added the same day (`src/sce/libcdvd/`). With the
+  library's handles declared `volatile` (threads create and reset them
+  while others read them) all 31 compiled functions are equal under B,
+  `sceCdRead` and `FUN_0011be18` included; under A five are not
+  (`sceCdRead`, `sceCdNcmdDiskReady`, `sceCdStream`, `sceCdMmode`,
+  `sceCdReadClock`). Worker's measurement; the gate was repeated on main.
+- libkernl has a second case for A: `_printf`'s `c.eq.s; nop; bc1f` is
+  produced under A and not under B (worker's small test).
+- libipu, libpkt, libvu0, libmc, libpad: A and B tie on what is landed;
+  they stay on A until a member separates them.
 - Not separated: whether the assembler is exactly 2.10-ee-001003-1 or a
   release between it and 2.9-991111 that the public archive lacks.
 
