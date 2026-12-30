@@ -14,6 +14,10 @@ typedef float sceVu0FVECTOR[4] __attribute__((aligned(16)));
 
 typedef float sceVu0FMATRIX[4][4] __attribute__((aligned(16)));
 
+typedef int sceVu0IVECTOR[4] __attribute__((aligned(16)));
+
+typedef int sceVu0IMATRIX[4][4] __attribute__((aligned(16)));
+
 void sceVu0CopyVector(sceVu0FVECTOR dst, sceVu0FVECTOR src);
 void sceVu0CopyVectorXYZ(sceVu0FVECTOR dst, sceVu0FVECTOR src);
 void sceVu0SubVector(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b);
