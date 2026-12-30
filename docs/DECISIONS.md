@@ -133,7 +133,7 @@ address immediates masked, all SDK, libc, libmpeg and libipu.
 
 ## D3a The C runtime is ee-gcc 2.96-ee-001003-1 newlib and libgcc, `-G 0 -O2 -g -fno-builtin`
 
-Measured 2026-12-30, 0x11ee58 to 0x12e400 and the runtime's .rodata,
+Measured 2026-12-30, 0x11dbe8 to 0x12e400 (first read as starting at 0x11ee58; libm begins earlier) and the runtime's .rodata,
 .data and one common word. Rows (`config/flags.usa.txt`):
 
     src/sce/libc/   eegcc296 -G 0 -O2 -g -fno-builtin
