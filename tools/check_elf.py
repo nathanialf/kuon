@@ -29,6 +29,31 @@ def main() -> int:
         print(f"gate: FAIL: {p['elf']} was not built")
         return 1
     mine = p["elf"].read_bytes()
+    if kuon_version.DISCS[p["slug"]].get("gate") == "segment":
+        # The base carries a symbol table and debug sections that stubs
+        # cannot produce: the loaded segment is the claim (D7).
+        bv, bimg, bend, _ = base_image(p["baseelf"])
+        mv, mimg, mend, _ = base_image(p["elf"])
+        got = hashlib.sha1(mimg).hexdigest()
+        if (mv, mend, mimg) == (bv, bend, bimg):
+            print(f"gate: OK [{p['slug']}] build/{p['slug']}/kuon.elf loaded segment SHA-1 {got} "
+                  f"({len(mimg)} bytes at {mv:#x})")
+            return 0
+        print(f"gate: FAIL [{p['slug']}] loaded segment SHA-1 {got}, want {hashlib.sha1(bimg).hexdigest()}")
+        if (mv, mend, len(mimg)) != (bv, bend, len(bimg)):
+            print(f"gate: segment {mv:#x} file {len(mimg):#x} end {mend:#x}, "
+                  f"want {bv:#x} file {len(bimg):#x} end {bend:#x}")
+        rows = read_matched(p["matched"])
+        shown = 0
+        for i in range(min(len(mimg), len(bimg))):
+            if mimg[i] != bimg[i]:
+                a = bv + i
+                owner = next((r[3] for r in rows if r[0] <= a < r[1]), "a stub or linker fill")
+                print(f"gate: differs at address {a:#010x} ({owner}): {mimg[i]:02x}, want {bimg[i]:02x}")
+                shown += 1
+                if shown == 8:
+                    break
+        return 1
     got = hashlib.sha1(mine).hexdigest()
     if got == want:
         print(f"gate: OK [{p['slug']}] build/{p['slug']}/kuon.elf SHA-1 {got} ({len(mine)} bytes)")

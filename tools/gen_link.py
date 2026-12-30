@@ -70,6 +70,35 @@ def read_symbols(path):
     return out
 
 
+def base_symbols(elf_path):
+    """name -> address from the base ELF's own symbol table, when it has one
+    (the preview build's does; the retail ELF is stripped). A global name
+    wins; a static's name is used only when one address carries it."""
+    glob, loc = {}, {}
+    with open(elf_path, "rb") as f:
+        tab = ELFFile(f).get_section_by_name(".symtab")
+        for sym in (tab.iter_symbols() if tab else ()):
+            if not sym.name or sym["st_info"]["type"] not in ("STT_FUNC", "STT_OBJECT", "STT_NOTYPE"):
+                continue
+            if not isinstance(sym["st_shndx"], int):
+                continue
+            if sym["st_info"]["bind"] == "STB_LOCAL":
+                loc.setdefault(sym.name, set()).add(sym["st_value"])
+            else:
+                glob[sym.name] = sym["st_value"]
+    out = {n: next(iter(a)) for n, a in loc.items() if len(a) == 1}
+    out.update(glob)
+    return out
+
+
+def all_symbols(p):
+    """config/symbol_addrs.<slug>.txt over the base's own table: nothing of
+    that table is tracked (docs/LEGAL.md); it is read at build time."""
+    out = base_symbols(p["baseelf"])
+    out.update(read_symbols(p["symbols"]))
+    return out
+
+
 def obj_path(build, source):
     return build / "obj" / (source.replace("/", "__").rsplit(".", 1)[0] + ".o")
 
@@ -128,7 +157,7 @@ def main() -> int:
     for old in stubs.glob("*.o"):
         old.unlink()
     rows = read_matched(p["matched"])
-    named = read_symbols(p["symbols"])
+    named = all_symbols(p)
     vaddr, image, mem_end, base_reg = base_image(p["baseelf"])
     file_end = vaddr + len(image)
     gp = struct.unpack("<I", base_reg[20:24])[0]

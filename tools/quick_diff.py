@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from elftools.elf.elffile import ELFFile  # noqa: E402
 
 import kuon_version  # noqa: E402
-from gen_link import ADDR_NAME, base_image, read_symbols  # noqa: E402
+from gen_link import ADDR_NAME, all_symbols, base_image  # noqa: E402
 from gen_ninja import EEGCC, read_flags  # noqa: E402
 
 # Relocation type -> mask of the bits the linker does not fill.
@@ -67,7 +67,7 @@ def main() -> int:
     if r.stdout.strip():
         print(r.stdout.strip())
     vaddr, image, _, _ = base_image(p["baseelf"])
-    named = read_symbols(p["symbols"])
+    named = all_symbols(p)
     rows, bad, others = [], 0, []
     with open(obj, "rb") as f:
         e = ELFFile(f)

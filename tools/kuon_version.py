@@ -13,10 +13,20 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSIONS = ("usa",)
+VERSIONS = ("aug2", "usa")
 
 # image: the file (or symlink) the user puts under baserom/.
 DISCS = {
+    # The preview build dated 2004-08-02 (its ELF carries the symbol table
+    # and Metrowerks' debug sections). gate "segment": the loaded segment
+    # is compared, not the whole file (docs/DECISIONS.md D7).
+    "aug2": {
+        "region": "preview build of 2004-08-02",
+        "product": "SLUS-21007",
+        "image": "Kuon_Aug2.bin",
+        "text": (0x100000, 0x21C8EC),
+        "gate": "segment",
+    },
     "usa": {
         "region": "USA retail",
         "product": "SLUS-21007",

@@ -11,17 +11,35 @@ afterwards). Nothing this tool writes is tracked (docs/LEGAL.md).
 from __future__ import annotations
 
 import hashlib
-import io
 import re
+import struct
 import sys
 
 import os
 
-import pycdlib
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import kuon_version
+
+
+def read_file(f, name):
+    """A root-directory file of an ISO9660 image with 2048-byte sectors
+    (read directly: pycdlib refuses a disc whose UDF anchors it dislikes)."""
+    f.seek(16 * 2048 + 156)
+    lba, size = struct.unpack_from("<I4xI", f.read(34), 2)
+    f.seek(lba * 2048)
+    d, i = f.read(size), 0
+    while i < len(d):
+        n = d[i]
+        if n == 0:
+            i = (i // 2048 + 1) * 2048
+            continue
+        elba, esz = struct.unpack_from("<I4xI", d, i + 2)
+        if d[i + 33:i + 33 + d[i + 32]] == name.encode("ascii"):
+            f.seek(elba * 2048)
+            return f.read(esz)
+        i += n
+    return None
 
 
 def main() -> int:
@@ -32,22 +50,20 @@ def main() -> int:
         print(f"extract_elf: {image} not found. Copy or symlink your own dump of the "
               f"{disc['region']} disc ({disc['product']}) there.", file=sys.stderr)
         return 1
-    iso = pycdlib.PyCdlib()
-    iso.open(str(image))
-    try:
-        buf = io.BytesIO()
-        iso.get_file_from_iso_fp(buf, iso_path="/SYSTEM.CNF;1")
-        cnf = buf.getvalue()
+    with open(image, "rb") as f:
+        cnf = read_file(f, "SYSTEM.CNF;1")
+        if cnf is None:
+            print("extract_elf: the image has no SYSTEM.CNF", file=sys.stderr)
+            return 1
         m = re.search(rb"BOOT2\s*=\s*cdrom0:\\([^;\r\n]+)", cnf)
         if not m:
             print("extract_elf: SYSTEM.CNF has no BOOT2 line", file=sys.stderr)
             return 1
         boot = m.group(1).decode("ascii")
-        buf = io.BytesIO()
-        iso.get_file_from_iso_fp(buf, iso_path=f"/{boot};1")
-        elf = buf.getvalue()
-    finally:
-        iso.close()
+        elf = read_file(f, f"{boot};1")
+        if elf is None:
+            print(f"extract_elf: the image has no {boot}", file=sys.stderr)
+            return 1
     sha = hashlib.sha1(elf).hexdigest()
     sums = p["sha1sums"]
     if sums.exists():
