@@ -325,3 +325,7 @@
 00257bcc 00257bdc .sbss src/Seimei/src/menu/KnMenuWind.c
 001d6170 001d6644 .text src/Seimei/src/menu/KnMenuWind.c
 001fe850 001ff000 .text src/Seimei/src/MiniGame/MGSprite.c
+00248640 00248660 .data src/Seimei/src/sfx/SfxFileIO.c
+00255598 00255718 .rodata src/Seimei/src/sfx/SfxFileIO.c
+00257b38 00257b50 .sbss src/Seimei/src/sfx/SfxFileIO.c
+001c3b50 001c421c .text src/Seimei/src/sfx/SfxFileIO.c
