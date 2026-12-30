@@ -122,13 +122,45 @@ struct Unknown006a1450Work /* field names derived */ {
     unsigned char state;
     unsigned char pad257;
     unsigned char locked;
-    char pad259[134];
+    char pad259[17];
+    signed char part[2][2];
+    signed char previousPart[2][2];
+    short partTimer[2];
+    short partCount[2];
+    char pad292[92];
+    unsigned char kind;
+    char pad385[8];
     unsigned char pad393;
-    char pad394[35];
+    unsigned char dead;
+    unsigned char hidden;
+    char pad396[8];
+    int effect;
+    char pad408[20];
+    unsigned char watched;
     unsigned char slot;
     char pad430[5];
     unsigned char pad435;
+    char pad436[39];
+    unsigned char captured;
 };
+
+typedef struct /* field names derived */ {
+    int id;
+    char pad4[8];
+    unsigned char group;
+} Unknown0013c500Node;
+
+typedef struct /* field names derived */ {
+    char pad0[56];
+    Unknown0013c500Node *node;
+} Unknown0013c500Header;
+
+typedef struct /* field names derived */ {
+    char pad0[10];
+    unsigned short kind;
+    char pad12[4];
+    Unknown0013c500Header *header;
+} Unknown0013c500Model;
 
 struct Unknown006a1450 /* field names derived */ {
     unsigned char kind;
@@ -136,11 +168,17 @@ struct Unknown006a1450 /* field names derived */ {
     unsigned char fadeState;
     char pad6[3];
     unsigned char hasMatrix;
-    char pad10[182];
+    char pad10[2];
+    Unknown0013c500Model *model;
+    char pad16[176];
     float matrix[4][4];
-    char pad256[32];
+    char pad256[4];
+    short motion;
+    char pad262[26];
     int life;
-    char pad292[36];
+    char pad292[28];
+    Unknown0013c500Header *attached;
+    char pad324[4];
     Unknown006a1450Work *work;
     float fadeSpeed;
     char pad336[112];
@@ -199,7 +237,11 @@ struct Unknown007851c0 /* field names derived */ {
 
 typedef struct /* field names derived */ {
     void *data;
-    char pad4[12300];
+    char pad4[8];
+    unsigned char fadeState;
+    unsigned char fadeFrom;
+    unsigned char fadeTo;
+    char pad15[12289];
 } Unknown00262070;
 
 typedef struct /* field names derived */ {
@@ -227,6 +269,20 @@ typedef struct /* field names derived */ {
 } Unknown00784b90;
 
 typedef struct /* field names derived */ {
+    int pad0[6];
+} Unknown00784cd0;
+
+typedef struct /* field names derived */ {
+    char channel[24][24];
+    Unknown00784b90 bank[4];
+    unsigned char voice[64][4];
+    Unknown00784cd0 stream[5];
+    char pad1016[20];
+    unsigned short pad1036;
+    unsigned short started;
+} Unknown00784950;
+
+typedef struct /* field names derived */ {
     void *key;
     int pad4;
     int pad8;
@@ -245,7 +301,7 @@ extern void *D_006f5c90[4];
 extern char D_006f5ca0[4][131072];
 extern Unknown00782200 D_00782200[8];
 extern void *D_007835b0[];
-extern Unknown00784b90 D_00784b90[];
+extern Unknown00784950 D_00784950;
 extern Unknown007851c0 D_007851c0[2048];
 extern int D_007931c0[5];
 extern Unknown008fa750 D_008fa750[150];
@@ -263,5 +319,47 @@ void FUN_001f9bd0(void);
 void FUN_001f9c70(void);
 void FUN_001f9d30(void);
 void FUN_001f9dd0(void);
+
+typedef struct /* field names derived */ {
+    unsigned short width;
+    unsigned short pad2;
+    unsigned short height;
+    unsigned short pad6;
+} Unknown00228940;
+
+typedef struct /* field names derived */ {
+    int pad0;
+    int loaded;
+    char pad8[60];
+    void *texture;
+    char pad72[24];
+    void *packet;
+} Unknown0013f4a0;
+
+extern int D_00257e9c;
+extern Unknown00228940 D_00228940[];
+extern void *D_007846e0[16];
+
+float sqrtf(float);
+void FUN_0013a380(void);
+void FUN_0013a410(void);
+void FUN_00180c20(int, char *, int, int, void (*)(void), int, int);
+void FUN_001a9960(void);
+int FUN_0012f3f0(Unknown006a1450 *, int, float);
+int FUN_0014ad40(int, int, char *, char *);
+int FUN_0014aff0(int, char *, char *);
+int FUN_00147e80(int, int, int);
+void FUN_0015d7e0(Unknown006a1450 *, int *);
+void FUN_001348b0(void);
+void FUN_001398c0(void);
+void FUN_00152350(void);
+void FUN_00153660(void);
+int FUN_00168b20(int, int);
+void FUN_00192f50(int, int);
+void FUN_00193c80(void);
+void FUN_001a8fe0(int);
+void FUN_001a91b0(int);
+void FUN_001ab7a0(int);
+void FUN_001d76c0(int);
 
 #endif
