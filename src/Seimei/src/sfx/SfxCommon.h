@@ -51,6 +51,8 @@ typedef struct {
 
 extern DRAWMNG *lpDrawMng; /* Draw.c */
 
+void GetAmbientColor(float (*Amb)[4]); /* Draw.c */
+
 /*
  * Both derived: the line table gives each expansion one source line, the locals are the
  * caller's. The line is a parameter because the original's __LINE__ is not ours.

@@ -312,3 +312,6 @@
 00257338 00257368 .rodata src/Seimei/src/sfx/SfxFog.c
 00a58820 00a58cc0 .bss src/Seimei/src/sfx/SfxFog.c
 002054e0 0020597c .text src/Seimei/src/sfx/SfxFog.c
+00257b84 00257b88 .sbss src/Seimei/src/sfx/SfxModel.c
+00a456b0 00a45ab0 .bss src/Seimei/src/sfx/SfxModel.c
+001ce1c0 001ceb58 .text src/Seimei/src/sfx/SfxModel.c
