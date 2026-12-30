@@ -456,3 +456,13 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   each, so nothing landed separates them. Open: which of `level=3` to 8
   or `bottomup` the developer set; a function that separates them is
   evidence for this decision and is reported, not worked around.
+
+- Inline depth settled the same day: `bottomup`, replacing `level=3`.
+  A worker measured `E003Thk.c` and `E011Thk.c`: `CheckE003StayState`
+  (0x201640) is 0x110 bytes in the base and calls `CheckE003RollState`;
+  under `auto,deferred` alone or with `level=3`, 5 or 8 the compiler
+  expands the callee (0x3a0 bytes); with `bottomup` it calls it, and all
+  fourteen functions of the two files are equal. `fslibsd.c`'s two-level
+  case fits `bottomup` as well. The supervisor gated every game file
+  landed at that date under `bottomup` (all pass). The row is
+  `-O4,p -str readonly -inline auto,deferred,bottomup -enum min`.
