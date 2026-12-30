@@ -10,6 +10,10 @@
 #include "Model.h"
 #include "Pad.h"
 
+#ifndef NULL
+#define NULL 0
+#endif
+
 /* Act IDs, the index of ThkFunc, ActFunc and SetActFunc; EneAct.c fills the first nine. */
 #define ENEACT_STAY 0    /* derived name */
 #define ENEACT_WALK 1    /* derived name */
@@ -114,7 +118,7 @@ void EneAppear(int EneId, int EneDataIndex, struct _mdlmng *lpEne, float *Pos, f
                ENECTRL *lpCtrlSt, ENESAVE *lpEneSave);
 void EnePlayAll(void);
 void EnePlay(struct _mdlmng *lpEne);
-void EneSetTarget(struct _mdlmng *lpEne, struct _mdlmng *lpTarget);
+void EneSetTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl, struct _mdlmng *lpTarget);
 void EneCorrectWalkAngle(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void EneAppearProc(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void EneDeadProc(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
@@ -168,13 +172,94 @@ void SetChainDamage(struct _mdlmng *lpEne);
 
 #define PI 3.14159265f /* derived name */
 
-/* The angle in [0, 2 pi) of an angle in radians. */
-#define NORMALIZE_ANGLE(ang) /* derived name */                                                    \
-    (((ang) + PI < 0.0f)                                                                           \
-         ? (2.0f * PI) + ((ang) - (2.0f * PI) * (float)(int)(((ang) + PI) / (2.0f * PI)))          \
-         : (ang) - (2.0f * PI) * (float)(int)(((ang) + PI) / (2.0f * PI)))
+/* The magnitude of x, which is evaluated twice. */
+#define ABS(x) (((x) < 0.0f) ? -(x) : (x)) /* derived name */
 
-/* Defined under sfx/ and in My.c. */
+/* An angle brought into [-pi, pi). */
+#define NORMALIZE_ANGLE(ang) /* derived name */                                                    \
+    (((ang) + PI >= 0.0f)                                                                          \
+         ? (ang) - (2.0f * PI) * (float)(int)(((ang) + PI) / (2.0f * PI))                          \
+         : (2.0f * PI) + ((ang) - (2.0f * PI) * (float)(int)(((ang) + PI) / (2.0f * PI))))
+
+/* The player's control record (My.c). */
+typedef struct {
+    void (*ThkFunc[32])();    /* 0 */
+    void (*ActFunc[32])();    /* 128 */
+    unsigned char actID;      /* 256 */
+    unsigned char actIDB;     /* 257 */
+    unsigned char actFree;    /* 258 */
+    unsigned char unused0[1]; /* 259 */
+    unsigned int unused1[3];  /* 260 */
+} MYFUNC;                     /* derived name */
+
+typedef struct {
+    PADDATA *lpPad;            /* 0 */
+    char L3H;                  /* 4 */
+    char L3V;                  /* 5 */
+    char R3H;                  /* 6 */
+    char R3V;                  /* 7 */
+    char preL3H;               /* 8 */
+    char preL3V;               /* 9 */
+    char preR3H;               /* 10 */
+    char preR3V;               /* 11 */
+    unsigned short LStruggle;  /* 12 */
+    unsigned short RStruggle;  /* 14 */
+    unsigned short LStruggleB; /* 16 */
+    unsigned short RStruggleB; /* 18 */
+    unsigned int unused1[3];   /* 20 */
+} MYKEY;                       /* derived name */
+
+typedef struct {
+    MYFUNC func;                   /* 0 */
+    MYKEY key;                     /* 272 */
+    sceVu0FVECTOR SummonPos;       /* 304 */
+    sceVu0FVECTOR LastPreAnimPos;  /* 320 */
+    float moveRange[6];            /* 336 */
+    float moveAngle[6];            /* 360 */
+    float backAngle;               /* 384 */
+    float totterAngle;             /* 388 */
+    unsigned char bDash;           /* 392 */
+    unsigned char bControlOff;     /* 393 */
+    unsigned char bClinged;        /* 394 */
+    unsigned char bDrawWrist;      /* 395 */
+    unsigned char ConcentLoop;     /* 396 */
+    unsigned char bDead;           /* 397 */
+    unsigned char bDoubleAttack;   /* 398 */
+    unsigned char bHeartStop;      /* 399 */
+    unsigned char bCrouch;         /* 400 */
+    unsigned char WristObjId;      /* 401 */
+    unsigned char bBackDisable;    /* 402 */
+    unsigned char unused1[1];      /* 403 */
+    int sndHeartHdl;               /* 404 */
+    int sfxLumpHdl;                /* 408 */
+    int HpRecMax;                  /* 412 */
+    int HeartBeat;                 /* 416 */
+    int HeartBeatTimer;            /* 420 */
+    int HeartBeatTimerEnd;         /* 424 */
+    unsigned char bFantomDizzy;    /* 428 */
+    unsigned char WepId;           /* 429 */
+    unsigned char btnId;           /* 430 */
+    unsigned char BreakFollow;     /* 431 */
+    unsigned char bDashDisable;    /* 432 */
+    unsigned char DoorType;        /* 433 */
+    unsigned char StairsState;     /* 434 */
+    unsigned char bCrouchDisable;  /* 435 */
+    struct _mdlmng *lpP030;        /* 436 */
+    unsigned int WallHit;          /* 440 */
+    int sfxPLightHdl;              /* 444 */
+    int sndConcentrateHdl;         /* 448 */
+    int UseWait[2];                /* 452 */
+    unsigned short ClingedDisable; /* 460 */
+    unsigned short stepTimer;      /* 462 */
+} MYCTRL;                          /* derived name */
+
+/* Defined outside the enemy files: under sfx/, in Camera.c, Map.c, My.c, MyAct.c, MyDamage.c. */
+extern sceVu0FVECTOR V1;
+int GetMdlDataIndexFromMapMdlInfo(int Type, int MdlId);
+unsigned int GetCamCtrlMode(void);
+void SetMyDamage(struct _mdlmng *lpMy, MYCTRL *lpCtrl, unsigned short AnimIndex);
+void ClearMyStruggleStick(struct _mdlmng *lpMy, MYCTRL *lpCtrl);
+int CheckMyDamage(struct _mdlmng *lpMy, struct _mdlmng *lpEne);
 int SFX_Create_OnDir_Dmg(unsigned short sfx_idx_, float *vPos_, float *vDir_, unsigned char dmg_id_,
                          unsigned char atk_no_);
 void SfxCalc_MakeMatrixFromPYR(float (*mrx_)[4], float pitch_, float yaw_, float roll_);
@@ -191,8 +276,10 @@ void SetMyCrouchDisable(unsigned char bDisable);
 
 /* The per-enemy act and think tables. */
 void E003ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+int SetE003ClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E003ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E011ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+int SetE011ClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E011ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E016ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E016ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
@@ -203,6 +290,7 @@ void E028ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E031ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E032ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E032ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+struct _mdlmng *CheckE032UseSpirit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E033ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E034ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E034ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
@@ -212,6 +300,8 @@ void E036ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E037ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E041ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E042ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+int SetE042ClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E044ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void SetE044RandomAppear(float *Pos, int Num, int Rate, float Dist);
 
 #endif /* SEIMEI_ENE_H */
