@@ -229,3 +229,4 @@
 00252650 00252694 .rodata src/sce/libm/math/kf_tan.c
 002526a0 002526d0 .rodata src/sce/libm/common/s_scalbn.c
 00228778 00228780 .data src/sce/libc/stdlib/mlock.c
+0011f280 0011f620 .text src/sce/libm/math/ef_asin.c
