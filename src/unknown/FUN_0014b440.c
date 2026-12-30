@@ -1,6 +1,0 @@
-#include "unknown.h"
-
-void FUN_0014b440(void)
-{
-    memset(&D_007931c0, 0, sizeof(D_007931c0));
-}

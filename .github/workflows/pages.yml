@@ -4,7 +4,7 @@ name: Deploy progress dashboard
 #
 # One target, `usa` (USA retail, SLUS-21007), built and gated
 # on `main`; the site is assembled from main's docs/index.html and
-# docs/usa/{progress.json,PROGRESS.md} by .github/scripts/build_pages_site.sh.
+# docs/aug2/{progress.json,PROGRESS.md} by .github/scripts/build_pages_site.sh.
 # A second target would add its docs/<slug>/ to that script's SLUGS and a
 # picker to the page.
 on:

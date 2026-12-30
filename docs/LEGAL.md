@@ -122,8 +122,14 @@ These may never be used as inputs to this project, even indirectly:
 - Sony's PlayStation 2 SDK, its headers, libraries or documentation, in
   any version, however obtained.
 - Leaked source code from any party, including any FromSoftware title.
-- Leaked prototype or debug builds of the game.
 - Paid asset extractors that bundle game data.
+
+Pre-release builds of the game are not in that list (maintainer's ruling,
+2026-12-30): a preview or prototype disc the user holds is read the way the
+retail disc is, its ELF's own symbol table and debug sections included, at
+build time and never tracked. The names its table gives are facts about
+that file and enter the tree one at a time, in the source that defines
+them; the table itself is not committed.
 
 If you have ever read any of the above, say so on your first pull request
 so your contributions can be reviewed for provenance.

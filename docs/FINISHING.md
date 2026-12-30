@@ -9,7 +9,7 @@ standard from the start.
 
 ## Phase 1 ends when
 
-`config/matched.usa.txt` covers the whole loaded segment, so
+`config/matched.aug2.txt` covers the whole loaded segment, so
 `tools/gen_link.py` writes no stub, and the link runs without the
 scaffolding the stubs needed. Each of these is replaced by what the
 developer's link did, or recorded in `docs/DECISIONS.md` as something the
@@ -106,7 +106,7 @@ supervisor harvests, gates and commits.
 
 In this order, per region then for the whole:
 
-- **F1 Idle stubs.** `config/matched.usa.txt` covers the region (then the
+- **F1 Idle stubs.** `config/matched.aug2.txt` covers the region (then the
   segment); nothing is read from the base at build time but its hash.
 - **F2 to F5 Review sweeps**, one ticket per source root (`src/sce/<lib>`,
   each game directory): stale prototypes, matching-era comments,
@@ -142,7 +142,7 @@ In this order, per region then for the whole:
   bytes fix it), `build/<slug>/quick/` and `tools/quick_diff.py`, the
   candidate compiler builds under `tools/cc/` that D1 did not choose, the
   match-era notes. `docs/DECISIONS.md` stays as the record.
-- **F16 Build rules.** Every flag in `config/flags.usa.txt` and every
+- **F16 Build rules.** Every flag in `config/flags.aug2.txt` and every
   option on the linker's command line is a claim about the developer's
   build that the bytes support and nothing else attests. Before the
   release each one is tested leave-one-out: the gate is run without it. A

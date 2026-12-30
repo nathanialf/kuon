@@ -22,6 +22,8 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from elftools.elf.elffile import ELFFile  # noqa: E402
+
 import kuon_version  # noqa: E402
 from gen_link import base_image  # noqa: E402
 
@@ -68,6 +70,13 @@ def main() -> int:
     vaddr, image, mem_end, reg = base_image(p["baseelf"])
     words = struct.unpack("<%dI" % (len(image) // 4), image)
     funcs, targets = scan(words, vaddr, lo, hi)
+    with open(p["baseelf"], "rb") as f:
+        tab = ELFFile(f).get_section_by_name(".symtab")
+        table = sorted((s["st_value"], s["st_size"]) for s in (tab.iter_symbols() if tab else ())
+                       if s["st_info"]["type"] == "STT_FUNC" and s["st_size"])
+    if table:
+        # The base names its own functions: its table is the list, not the scan.
+        funcs = table
     out = [f"# config/functions.{p['slug']}.txt: <address> <size>, hex. Written by tools/survey_elf.py",
            "# from the base ELF's code (a scan; see the tool). Names live in the sources."]
     out += [f"{a:08x} {n:x}" for a, n in funcs]

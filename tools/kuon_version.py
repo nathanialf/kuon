@@ -24,7 +24,7 @@ DISCS = {
         "region": "preview build of 2004-08-02",
         "product": "SLUS-21007",
         "image": "Kuon_Aug2.bin",
-        "text": (0x100000, 0x21C8EC),
+        "text": (0x100000, 0x21C634),
         "gate": "segment",
     },
     "usa": {

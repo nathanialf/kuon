@@ -12,7 +12,7 @@ taken from that ELF at build time (`docs/LEGAL.md`).
 
 Every commit links a complete ELF with Metrowerks' linker and its SHA-1
 equals the disc's (`daaee74780e8294dd27f06c8649a1d08a141734b`). How much of
-it comes from source is in `docs/usa/PROGRESS.md` and on the dashboard
+it comes from source is in `docs/aug2/PROGRESS.md` and on the dashboard
 (`docs/index.html`). The ELF is stripped, so functions are named by address
 until something in the image names them.
 

@@ -4,8 +4,8 @@
 #
 # Run by .github/workflows/pages.yml on a push to main. Layout produced:
 #   _site/index.html          the dashboard page (docs/index.html)
-#   _site/usa/progress.json  the usa target's data (docs/usa/)
-#   _site/usa/PROGRESS.md
+#   _site/aug2/progress.json  the usa target's data (docs/aug2/)
+#   _site/aug2/PROGRESS.md
 #   _site/progress.json       a root copy of the default target's data, the
 #   _site/PROGRESS.md         page's fallback when a <slug>/ fetch misses
 #
@@ -16,8 +16,8 @@
 # =============================================================================
 set -euo pipefail
 
-SLUGS="usa"
-DEFAULT_SLUG="usa"
+SLUGS="aug2"
+DEFAULT_SLUG="aug2"
 DATA_FILES="progress.json PROGRESS.md"
 
 rm -rf _site

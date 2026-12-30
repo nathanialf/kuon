@@ -314,3 +314,39 @@ GitHub repository be created (https://github.com/nathanialf/kuon) and
 `main` pushed. Pages is not enabled by that ruling: the workflow and
 dashboard are in the tree and are checked by assembling `_site/` locally
 until the maintainer says otherwise.
+
+## D7 The main target is the preview build of 2004-08-02
+
+Ruling (maintainer, 2026-12-30): `main` rebuilds the boot ELF of the
+preview build dated 2004-08-02 (`SLUS_210.07`, 5678284 bytes, SHA-1
+`7124b436f61ebbe5944e4b50b7d4c04475711c11`, `VER = 1.00`; slug `aug2`).
+The USA retail ELF (slug `usa`) is on the branch `usa`, one branch per
+version, to be joined as `VERSION_<SLUG>` blocks (`docs/FINISHING.md` F12).
+
+Measured 2026-12-30 (`readelf`, `tools/survey_elf.py`):
+
+- The ELF is not stripped: a `.symtab` with 3853 function symbols (each
+  with a size) and 1937 object symbols, Metrowerks' `.debug` and `.line`
+  sections naming 209 source files under `C:\cs4\Seimei\` (`src`,
+  `src\sfx`, `src\menu`, `src\Sound`, `src\MiniGame`, `fslib\lib`),
+  and a `.relmain` relocation section. So names, the file each function
+  belongs to and its line numbers are facts of the image. `src/unknown/`
+  and address names are not needed on this target.
+- One loaded segment at 0x100000, 0x157880 bytes in the file (the retail
+  ELF's is 0x157e80), `_gp` 0x25f4f0, code to 0x21c634.
+- The gate is the loaded segment: its address, memory size and every byte
+  (`tools/check_elf.py`, `"gate": "segment"` in `tools/kuon_version.py`).
+  The whole file cannot be the gate while stubs exist, because a stub
+  carries no symbol, line or debug record. Whole-file equality (symbol
+  table, `.debug`, `.line`, `.relmain`) is the end state and a finishing
+  ticket.
+- The symbol table is read from the user's own ELF at build time
+  (`tools/gen_link.py` `base_symbols`); it is not tracked.
+- 151 SDK and C-runtime sources matched on the retail ELF produce the
+  same bytes here at this ELF's addresses (185 rows, gate green). The
+  rest are on `usa` until ported.
+- This ELF's SHA-1 and `_gp` are the ones the Mulberry project's
+  configuration records (D4), so that project's base is this build. The
+  rule stands: nothing is copied from it.
+- D1 (compiler build 3.0b38, `-O4,p -str readonly`) was measured on the
+  retail ELF and is not yet measured on this one.

@@ -24,8 +24,8 @@
 
 | file | what it holds |
 |---|---|
-| `sha1sums.usa.txt` | the base ELF's SHA-1; never edited |
-| `matched.usa.txt` | `<lo> <hi> <section> <source>`: the ranges tracked source produces |
-| `functions.usa.txt` | `<address> <size>`: the function table from `survey_elf.py` |
-| `symbol_addrs.usa.txt` | `<name> <address>` for names that are not `FUN_<addr>` or `D_<addr>` |
-| `flags.usa.txt` | compiler (`mwcc` or `eegcc`) and flags by source path prefix |
+| `sha1sums.aug2.txt` | the base ELF's SHA-1; never edited |
+| `matched.aug2.txt` | `<lo> <hi> <section> <source>`: the ranges tracked source produces |
+| `functions.aug2.txt` | `<address> <size>`: the function table from `survey_elf.py` |
+| `symbol_addrs.aug2.txt` | `<name> <address>` for names that are not `FUN_<addr>` or `D_<addr>` |
+| `flags.aug2.txt` | compiler (`mwcc` or `eegcc`) and flags by source path prefix |

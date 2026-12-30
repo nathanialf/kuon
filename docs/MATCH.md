@@ -1,8 +1,8 @@
 # Matching a function
 
 The unit of work is one function of the base ELF
-(`config/functions.usa.txt`: address and size, from `tools/survey_elf.py`).
-The claim is a row in `config/matched.usa.txt`:
+(`config/functions.aug2.txt`: address and size, from `tools/survey_elf.py`).
+The claim is a row in `config/matched.aug2.txt`:
 
     <lo> <hi> <section> <source>
 
@@ -10,7 +10,7 @@ The proof is `tools/check_elf.py --gate`: the tracked sources are compiled
 by Metrowerks' compiler, every range no row claims is written as a stub
 from the user's own ELF (`tools/gen_link.py`), the whole is linked by
 Metrowerks' linker, and the rebuilt ELF has the SHA-1 of the one on the
-disc (`config/sha1sums.usa.txt`). This document is the method, carried over
+disc (`config/sha1sums.aug2.txt`). This document is the method, carried over
 from the ICO and The Last Guardian projects' matching campaigns and adapted
 to this target. `docs/DECISIONS.md` holds the standard it serves.
 
@@ -18,7 +18,7 @@ to this target. `docs/DECISIONS.md` holds the standard it serves.
 
 C, written at FromSoftware in 2003-2004, compiled for the MIPS R5900 by
 Metrowerks CodeWarrior for PlayStation 2 (`mwcps2-3.0b38-030307`, `-O4,p`;
-`tools/kuon_version.py`, `config/flags.usa.txt`, `docs/DECISIONS.md` D1)
+`tools/kuon_version.py`, `config/flags.aug2.txt`, `docs/DECISIONS.md` D1)
 and linked by its `mwldps2` (D2). The ELF is stripped and has one loaded
 section, so nothing in it names a function or delimits an object
 (`docs/SURVEY.md`). The SCE SDK archives at the start of the text were
@@ -38,13 +38,13 @@ functions and data are in `src/include/unknown.h`.
 Names: a function is `FUN_<8 hex>`, a data object `D_<8 hex>`, lower-case
 hex, the address in the base. `tools/gen_link.py` reads the address out of
 such a name. Any other name needs a row `<name> <address>` in
-`config/symbol_addrs.usa.txt`. A name taken from a string in the image is
+`config/symbol_addrs.aug2.txt`. A name taken from a string in the image is
 a fact; a name invented from context carries `/* derived name */` on its
 definition line.
 
 ## The loop
 
-1. **Pick a function.** `docs/usa/progress.json` and the dashboard show
+1. **Pick a function.** `docs/aug2/progress.json` and the dashboard show
    what is unclaimed; take the smallest unmatched one in the region being
    worked and stay on it until it matches. Parked functions are in the
    queue like any other.
@@ -77,7 +77,7 @@ definition line.
    divergence means spraying; stop and derive.
 
 5. **Claim it.** When `quick_diff.py` reports every function of the file
-   `ok`, it prints the rows; add them to `config/matched.usa.txt`, run
+   `ok`, it prints the rows; add them to `config/matched.aug2.txt`, run
    `tools/build.sh regen` and `.venv/bin/ninja` (or `./build.sh`). The gate
    is the only truth: `quick_diff.py` compares an isolated object with
    relocated fields masked, and can pass a function the link then refutes
@@ -89,7 +89,7 @@ definition line.
    progress files.
 
 6. **Rename when known.** A real name replaces `FUN_<addr>` in the source
-   and its callers, gets its row in `config/symbol_addrs.usa.txt`, and the
+   and its callers, gets its row in `config/symbol_addrs.aug2.txt`, and the
    file moves out of `unknown/` with its row's path updated.
 
 ## What the compiler does (measured)
@@ -99,7 +99,7 @@ named is the evidence. Add to the list only with a measurement.
 
 - Each function is its own `.text` section aligned to 16, so the linker
   pads between functions with zero words (`readelf -S` of any object under
-  `build/usa/obj/`; the gaps in `config/functions.usa.txt`).
+  `build/aug2/obj/`; the gaps in `config/functions.aug2.txt`).
 - Under `-O4,p`, the targets of a jump table and the head of a loop are
   aligned with `nop`s. Builds before 3.0b38 do not do this
   (`FUN_00132610` in the base; `docs/DECISIONS.md` D1).
@@ -170,7 +170,7 @@ used" are not conclusions a function can reach on its own: the build and
 the flags were chosen from measurements over a set of functions
 (`docs/DECISIONS.md` D1), and one function's diff is a hint about that
 evidence, never a verdict. No flag is tried per file or per function;
-`config/flags.usa.txt` is per prefix and changes only by a recorded
+`config/flags.aug2.txt` is per prefix and changes only by a recorded
 decision. When a residual is believed to be the compiler's, the finding
 goes to `docs/NOTES.md` as a classified mechanism (the input, the base's
 bytes, what was compiled) with the function left unclaimed, and the

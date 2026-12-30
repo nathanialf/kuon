@@ -30,7 +30,11 @@ def main() -> int:
     p = kuon_version.paths()
     slug = p["slug"]
     want = p["sha1sums"].read_text().split()[0]
-    if not p["elf"].exists() or hashlib.sha1(p["elf"].read_bytes()).hexdigest() != want:
+    if kuon_version.DISCS[slug].get("gate") == "segment":
+        ok = p["elf"].exists() and base_image(p["elf"])[:3] == base_image(p["baseelf"])[:3]
+    else:
+        ok = p["elf"].exists() and hashlib.sha1(p["elf"].read_bytes()).hexdigest() == want
+    if not ok:
         print(f"progress: build/{slug}/kuon.elf does not pass the gate; nothing written", file=sys.stderr)
         return 1
     lo, hi = kuon_version.DISCS[slug]["text"]
