@@ -351,7 +351,7 @@ Measured 2026-12-30 (`readelf`, `tools/survey_elf.py`):
 - D1 (compiler build 3.0b38, `-O4,p -str readonly`) was measured on the
   retail ELF and is not yet measured on this one.
 
-## D8 The game's flags on aug2: `-inline deferred`
+## D8 The game's flags on aug2: `-inline auto,deferred`
 
 Measured 2026-12-30 on the preview build's `.debug` and `.line` (a
 worker's count, not repeated by the supervisor): in all 209 game source
@@ -373,3 +373,16 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   game file landed under the row is its proof.
 - D1's build (3.0b38) and `-O4,p -str readonly` are still unmeasured on
   this ELF until that file lands.
+
+- `auto` joined the row the same day. A worker measured on
+  `src/Sound/Sec.c`: `ChangeLanguageSound` (0x1a8e10) holds the bodies of
+  four global functions defined earlier in the file; under
+  `-inline deferred` alone the compiler calls them (29 instructions), under
+  `-inline auto,deferred` the function is equal to the base (98
+  instructions) and the object's `.rodata` literals take the base's order.
+  Its count over the image: only 5 functions under 156 bytes are ever
+  called from inside their own file. The supervisor measured that
+  `auto,deferred` keeps the reversed order and keeps two other files equal
+  (`Spirit.c`, `SandEffect.c`, six functions, in scratch); it could not
+  repeat the `Sec.c` result (the worker's file was mid-edit). The gate on
+  `Sec.c` is the proof.
