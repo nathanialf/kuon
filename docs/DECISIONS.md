@@ -298,6 +298,32 @@ developer-native form and the code was not written in C.
   `tools/check_dev_native.py` allows this form (`MACHINE_OPERAND`).
   Unverified: that SCE's source spelled it inline rather than through a
   macro; the bytes cannot tell the two apart.
+- The test the preview build gives (2026-12-30, the maintainer's
+  standard: would the developer have written it that way?). ee-gcc's cc1
+  stamps a local symbol `gcc2_compiled.` into every object it compiles,
+  and the preview build's symbol table keeps it (176 of them). So in that
+  image an SDK or runtime object WITH the marker was compiled from C, and
+  one WITHOUT it was assembled from an assembly source. Measured over the
+  952 SDK and runtime functions below 0x12e620: 153 lie in objects without
+  the marker: the kernel's system-call table (`ResetEE` to
+  `GetMemorySize`), the TLB handlers (`_InitTLB`, `_kTLBException`, ...)
+  and the string and memory routines (`memchr`, `memcmp`, `memcpy`,
+  `memmove`, `memset`, `strcat`, `strchr`, `strcmp`, `strcpy`, ...).
+  Rulings that follow:
+  - An object without the marker is an assembly source and is written as
+    one (`.s`, assembled by the archive's assembler). The ICO disc's own
+    listing names the string routines' sources as newlib
+    `machine/r5900/*.S`, which agrees.
+  - An object with the marker is C. Where its bytes hold an instruction
+    the C of that compiler does not produce there, the developer wrote the
+    one-instruction statement with operands: `cfc2`/`ctc2` (COP2 control
+    registers; C cannot spell them) and libgcc's `multu` (the multiply
+    macro of GCC's own `longlong.h`, the source the runtime was built
+    from; plain C was compiled and differs, the statement is equal). No
+    clobber list, one instruction.
+  - `_sceSDC`, `SyncDCache`, `DIntr` and `sceGsSyncPath` are in marked
+    objects, so they are C; ICO's file-scope assembly for the cache
+    functions stays refused.
 - Not accepted: `libkernl/cache.c` as ICO has it, with `_sceSDC`,
   `SyncDCache`, `_sceIDC` and `InvalidDCache` typed as file-scope assembly.
   `SyncDCache` and `InvalidDCache` have the shape of compiled C (a frame,

@@ -48,7 +48,7 @@ def main() -> int:
     rows = read_matched(p["matched"])
     sources = list(dict.fromkeys(r[3] for r in rows))
     flags = read_flags(p["flags"])
-    on_disk = set(subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "src/*.c"],
+    on_disk = set(subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "src/*.c", "src/*.s"],
                                  cwd=ROOT, capture_output=True, text=True).stdout.split())
     stray = sorted(on_disk - set(sources))
     absent = sorted(s for s in sources if not (ROOT / s).exists())

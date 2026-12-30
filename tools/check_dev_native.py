@@ -22,8 +22,8 @@ Refused, in the staged (or every tracked) source under src/:
      ruling of 2026-12-28, docs/DECISIONS.md D6). A second form passes
      by the same reasoning (D6, 2026-12-30): one instruction C cannot
      spell whose value comes from or goes to a C expression
-     (MACHINE_OPERAND: mfc0, mtc0, cache), with its output and input
-     operands and no clobber list. A clobber list, a second instruction,
+     (MACHINE_OPERAND: mfc0, mtc0, cache, cfc2, ctc2, and libgcc's multu),
+     with its output and input operands and no clobber list. A clobber list, a second instruction,
      an empty template or file-scope assembly is still refused
   2. register pins: `register` storage class, `__asm__("reg")` on a variable
   3. attributes and pragmas that steer codegen: noinline, always_inline,
@@ -98,7 +98,7 @@ MACHINE_ONLY = ("sync", "sync.l", "sync.p", "ei", "di")
 MACHINE_ONLY_RE = re.compile(r"(?<![A-Za-z0-9_])(__asm__|__asm|asm)\s*(volatile\s*|__volatile__\s*)?\(\s*\"\s*("
                              + "|".join(re.escape(m) for m in MACHINE_ONLY) + r")\s*\"\s*\)\s*;")
 # Instructions no C statement produces that carry a C value: operands, never clobbers.
-MACHINE_OPERAND = ("mfc0", "mtc0", "cache")
+MACHINE_OPERAND = ("mfc0", "mtc0", "cache", "cfc2", "ctc2", "multu")
 MACHINE_OPERAND_RE = re.compile(r"(?<![A-Za-z0-9_])(__asm__|__asm|asm)\s*(volatile\s*|__volatile__\s*)?\(\s*\"\s*("
                                 + "|".join(MACHINE_OPERAND) + r")\s[^\";\\]*\"\s*:[^:;]*(:[^:;]*)?\)\s*;")
 VOLATILE_RE = re.compile(r"(?<![A-Za-z0-9_])volatile(?![A-Za-z0-9_])")
