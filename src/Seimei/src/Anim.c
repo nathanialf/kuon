@@ -52,12 +52,12 @@ static MORPH_TARGET MorphTargetMng;
 
 
 
-
-
-
-
-
-
+/* The local matrix of an object.  Never emitted: expanded in PlayNoAnim, whose locals in .debug have
+   none that keeps the address, which only a function's result gives.  Derived name. */
+static sceVu0FVECTOR *GetLocalMat(struct _mdlmng *lpMdlMng, unsigned int Index)
+{
+    return lpMdlMng->lpLocalMat[Index];
+}
 
 void PlayNoAnim(struct _mdlmng *lpMdlMng)
 {
@@ -66,7 +66,7 @@ void PlayNoAnim(struct _mdlmng *lpMdlMng)
     unsigned int i;
 
     for (i = 0; i < lpVmdHead->ObjectNum; i++, lpVmdObj++) {
-        MAKE_MATRIX_AT(lpMdlMng->lpLocalMat[i], lpVmdObj->Position, lpVmdObj->Angle,
+        MAKE_MATRIX_AT(GetLocalMat(lpMdlMng, i), lpVmdObj->Position, lpVmdObj->Angle,
                        lpVmdObj->Scale);
 
     }
