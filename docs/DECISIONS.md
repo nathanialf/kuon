@@ -1807,3 +1807,38 @@ inline`. The bar of `docs/INLINE_PROOF.md` is met (case E; the
 `tools/dev_native_allow.txt`. The evidence is one witness, which F21
 rechecks. `SndVoice.c`'s derived `else` message, named in the records
 above, was removed by worker P74 and is no longer in the tree.
+
+### What was left of `.debug`, and the search for the FPU mask (2026-12-31)
+
+1. Function types are records of `.debug` too: the compiler writes one per
+   spelling of a pointer to a function. `tools/file_report.py` counts them
+   under "types" now. `fslibsd.c` shares one between `s_psrcFunc` and the
+   parameter of `fssdRegister` (a typedef); `fslibhit.c` (three) and
+   `fslibsdsynth.c` (two) have some that no function left uses, so a removed
+   function did. One use for each is written, by the rule of "Link-removed
+   functions".
+2. `SfxDebug_TmrGraph.c`: a file static with an initialiser is listed as a
+   local variable, one without as a global one, and those without come in the
+   order code is generated in, last function first. So the two counts have no
+   initialiser, and a function that used `s_aCPUCountSum` stood last.
+3. `sfx/SfxMatrix.h` (name derived) holds `SFX_ApplyMatrix` and
+   `MakeMatrixFromAngPos`. In `SfxCommon.h` each gave `SfxFileIO.c`,
+   `SfxPLight.c` and `SfxScriptIF.c` a `float[4]` the base lacks. Of the
+   headers the users have in common only `Anim.h` would not contradict the
+   type lists, and it has nothing to do with the effects.
+   `MakeMatrixFromAngPos` is a function and no macro: with its arguments
+   spelled out `P008ActAppear` is two instructions longer and `E032ActAttack`,
+   `E034ActAttack` and `E035ActAttack` differ.
+4. `Rta.c` alone keeps `.debug` from the base's size. `SetMdlObjWMat`'s typed
+   local brings 6 records and 8 arrays, `GetWindVec`'s 1 record. "Rta.c: two
+   helpers stay typed and open" stands.
+5. `.reginfo`: no source for f27 to f31 is found. Ruled out: a member that is
+   linked (no function of the base outside CodeWarrior's objects, which carry
+   no masks, names a register above f26; `libvu0.o`, the one object that
+   reaches f26, is linked whole), the VU0 macro instructions (the assembler
+   counts no `$vf` and no `$vi` as an FPU register), and a trace of the name
+   (`.strtab` has no string without a symbol, and no symbol is undefined).
+   What fits is an archive member nothing calls: an object that names f27 to
+   f31, in an archive or on its own, makes `.reginfo` equal and changes no
+   other section (linked both ways). `setjmp` of libc.a is the likely one,
+   unverified, and by "Rulings on the whole file", 2, it is not added.
