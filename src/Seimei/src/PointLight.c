@@ -1,9 +1,7 @@
 #include "PointLight.h"
+#include "My.h"
 #include "Vmd.h"
 #include "sce/string.h"
-
-/* Defined in other sources. */
-void UpdateMyLump(void);
 
 POINTLIGHTMNG PointLightMng[16];
 static POINTLIGHTMNG DummyPointLightMng;

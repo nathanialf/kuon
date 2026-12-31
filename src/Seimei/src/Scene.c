@@ -1,5 +1,6 @@
 #include "Scene.h"
 #include "Camera.h"
+#include "Fade.h"
 #include "File.h"
 #include "Main.h"
 #include "Map.h"
@@ -9,15 +10,13 @@
 #include "Script.h"
 #include "String.h"
 #include "Tex.h"
+#include "sfx/Sfx.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
 
 /* Defined in other sources. */
-void ReadDramaData(int sceneID, int dramaID, int bSetUp);
 unsigned int GetBindOffsetByName(void *lpBindHead, char *fname);
-void RemapBinderFile(void *lpBuf);
 void FECard_CancelVannishAll(void);
-void SFX_DeleteAll(int bImmediately_);
 int SND_SecLoadMap(int id);
 int SND_SecRemoveMap(void);
 

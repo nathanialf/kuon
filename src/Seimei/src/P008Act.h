@@ -10,6 +10,7 @@
 #include "Anim.h"
 #include "Ene.h"
 #include "Param.h"
+#include "sfx/SfxCommon.h"
 
 /* The player's model. */
 static struct _mdlmng *GetPcMdl(void) /* derived name */
@@ -18,11 +19,5 @@ static struct _mdlmng *GetPcMdl(void) /* derived name */
 }
 
 void P008ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
-
-/* Defined in other sources, declared here until the headers of those sources declare them. */
-void NM_GetPcHeadPos(float *pos_);
-void SfxCalc_PY_To_Dir(float pitch_, float yaw_, sceVu0FVECTOR *pDir_);
-struct _mdlmng *SfxUtil_FindChar_Corn(int bEnemy, float *pos_, float *dir_, float range_,
-                                      float theta_, int bEnableObstacle_);
 
 #endif /* SEIMEI_P008ACT_H */

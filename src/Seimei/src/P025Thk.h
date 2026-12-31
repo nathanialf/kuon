@@ -9,11 +9,8 @@
 
 #include "Anim.h"
 #include "Ene.h"
+#include "sfx/Sfx.h"
 
 void P025ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
-
-/* Defined in other sources, declared here until the headers of those sources declare them. */
-extern float V0[4];
-int SFX_Create_OnAng(unsigned short sfx_idx_, float *vPos_, float *vAng_);
 
 #endif /* SEIMEI_P025THK_H */

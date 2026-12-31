@@ -1,4 +1,5 @@
 #include "Riddle.h"
+#include "menu/MenuTD.h"
 #include "Anim.h"
 #include "Camera.h"
 #include "Draw.h"
@@ -14,13 +15,10 @@
 #include "Model.h"
 #include "Pad.h"
 #include "Param.h"
-#include "SndVoice.h"
+#include "Sound/SndVoice.h"
 #include "Vmd.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
-
-/* Defined in menu/MenuTD.c. */
-int Menu_TD_CallOrder(int msg_id, int flag, int check);
 
 /* RiddleMng's State. Derived names. */
 #define RIDDLE_NONE 0

@@ -1,4 +1,5 @@
 #include "Spirit.h"
+#include "ItemMng.h"
 
 void InitSpiritMng(void) {}
 

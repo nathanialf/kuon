@@ -3,6 +3,7 @@
 #include "File.h"
 #include "Main.h"
 #include "My.h"
+#include "Riddle.h"
 #include "sce/libpad.h"
 #include "sce/stddef.h"
 #include "sce/string.h"
@@ -19,8 +20,6 @@ void fspad_PadSetRepeat(int port, int slot, unsigned short key, unsigned short d
 void fspad_PadSetVibraSepMode(int port, int slot, unsigned short vibrasep_mode);
 void fspad_PadSetVibra(int port, int slot, unsigned char pow);
 void fspad_PadSetSmallVibra(int port, int slot, unsigned short on);
-int GetDramaReadFlag(void);
-int CheckRiddleMode(void);
 int KnMenu_CheckSaveLoadSoftResetOff(void);
 int Menu_TD_IsPlay(void);
 
