@@ -130,8 +130,8 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 
     if (GameSt.KeyConfType == 0) {
         if (!CheckCamDirLock(lpCtrl->key.L3V, lpCtrl->key.L3H)) {
-            float PadAng = Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V) - -lpDrawMng->camAng[1];
-            moveAngle = NORMALIZE_ANGLE(PadAng);
+            float PadAng = Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V);
+            moveAngle = NORMALIZE_ANGLE(PadAng + lpDrawMng->camAng[1]);
         } else
             moveAngle = lpCtrl->moveAngle[0];
 
@@ -266,8 +266,8 @@ static void MyThkPadMukade(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
     moveRange = lpCtrl->key.L3H * lpCtrl->key.L3H + lpCtrl->key.L3V * lpCtrl->key.L3V;
 
 
-    PadAng = Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V) - -lpDrawMng->camAng[1];
-    PadAng = NORMALIZE_ANGLE(PadAng);
+    PadAng = Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V);
+    PadAng = NORMALIZE_ANGLE(PadAng + lpDrawMng->camAng[1]);
 
 
     SetMyMoveParam(lpCtrl, moveRange, PadAng);
@@ -359,8 +359,8 @@ static void MyThkPadTotter(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 
     if (GameSt.KeyConfType == 0) {
         if (!CheckCamDirLock(lpCtrl->key.L3V, lpCtrl->key.L3H)) {
-            float PadAng = Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V) - -lpDrawMng->camAng[1];
-            moveAngle = NORMALIZE_ANGLE(PadAng);
+            float PadAng = Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V);
+            moveAngle = NORMALIZE_ANGLE(PadAng + lpDrawMng->camAng[1]);
         } else
             moveAngle = lpCtrl->moveAngle[0];
     }
