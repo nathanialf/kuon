@@ -17,7 +17,9 @@ struct _KN_MENU_WIND_MNG_ST {
 static struct _KN_MENU_WIND_MNG_ST s_KnMenuWindMng;
 static struct _KN_MENU_WIND_MNG_ST *pKnMenuWindMng = &s_KnMenuWindMng;
 
-static sceVu0FVECTOR win_pos = {0.0f, 0.0f, 30.0f, 1.0f};
+static sceVu0FVECTOR win_pos = {
+#include "KnMenuWind/win_pos.inc"
+};
 static float radius = 15.0f;
 static float rate = 0.1f;
 static float pos_z = 30.0f;

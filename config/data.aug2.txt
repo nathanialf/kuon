@@ -60,3 +60,9 @@ src/Seimei/src/MiniGame/sgh/sghSprite.c sghSprite_Frontend.aWinFeSprite
 src/Seimei/src/MiniGame/sgh/sghSprite.c sghSprite_Frontend.aWinBlSprite
 src/Seimei/src/MemoryCard.c IconSys
 src/Seimei/src/Load.c LoadSceneAndCamera
+src/Seimei/src/Binder.c SetAllBindInfo.prime0 type=int[32] image=@809
+src/Seimei/src/Binder.c SetAllBindInfo.prime1 type=int[32] image=@811
+src/Seimei/src/DepthAlpha.c DrawBlurTexture.ShiftX
+src/Seimei/src/DepthAlpha.c DrawBlurTexture.ShiftY
+src/Seimei/src/menu/KnMenuWind.c win_pos
+src/Seimei/src/sfx/SfxScriptIF.c SfxScriptIF_Initialize.col type=float[4] image=@866
