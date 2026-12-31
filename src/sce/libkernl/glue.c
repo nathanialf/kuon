@@ -10,11 +10,6 @@
 /* whether the tty is open: write and read open it on first use */
 static int ttyinit = 0;
 
-/* sbrk's current break, a static of sbrk's that starts at the end of the
-   program's bss.  It is not defined there yet: its initialiser is the
-   linker's _end, which tools/gen_link.py does not resolve. */
-extern char *heap_ptr;
-
 void sceResetttyinit(void)
 {
     ttyinit = 0;
@@ -120,6 +115,7 @@ long lseek(int fd, long offset, int whence)
 
 void *sbrk(int incr)
 {
+    static char *heap_ptr = _end;
     int eie;
     int st;
     char *old;
