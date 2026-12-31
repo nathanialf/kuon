@@ -1,24 +1,15 @@
 /*
- * Sprite.h (header name derived: the image names only Sprite.c)
+ * Sprite.h
  *
- * A textured rectangle and its drawing packet.
+ * Sprites drawn with one GS packet.
+ * The image does not name its headers: this one's name is derived
+ * from the source's.
  */
-#pragma once
+#ifndef SEIMEI_SPRITE_H
+#define SEIMEI_SPRITE_H
 
-#include "GsReg.h"
+#include "sce/eestruct.h"
 #include "sce/libvu0.h"
-
-typedef struct {
-    unsigned long ATE : 1;
-    unsigned long ATST : 3;
-    unsigned long AREF : 8;
-    unsigned long AFAIL : 2;
-    unsigned long DATE : 1;
-    unsigned long DATM : 1;
-    unsigned long ZTE : 1;
-    unsigned long ZTST : 2;
-    unsigned long pad19 : 45;
-} GSTEST; /* derived name */
 
 typedef struct {
     unsigned short bUse : 1;
@@ -27,20 +18,24 @@ typedef struct {
     unsigned short LoadOff : 1;
     unsigned short unused : 11;
     unsigned short texID;
-    sceVu0IMATRIX ver;
-    sceVu0IMATRIX col;
+    sceVu0IVECTOR ver[4];
+    sceVu0IVECTOR col[4];
 
     union {
-        sceVu0IMATRIX uv;
-        sceVu0FMATRIX st;
+        sceVu0IVECTOR uv[4];
+        sceVu0FVECTOR st[4];
     };
 
-    GSTEX0 tex0;
-    GSTEX1 tex1;
-    GSTEST test;
+    sceGsTex0 tex0;
+    sceGsTex1 tex1;
+    sceGsTest test;
 } SPRITE; /* derived name */
 
 void SetSprite(SPRITE *lpSp, int PosX, int PosY, int w, int h, int *col, unsigned short texID,
                unsigned char Fst);
+void SetSpriteTexRegs(SPRITE *lpSp, sceGsTex0 tex0, sceGsTex1 tex1, int texW, int texH);
+unsigned int *MakeStripPacketUseSpr(SPRITE *lpSp, unsigned int *lpPacket);
 unsigned int *MakeSpritePacketUseSpr(SPRITE *lpSp, unsigned int *lpPacket);
 void MakeAndKickSpritePacket(SPRITE *lpSp);
+
+#endif /* SEIMEI_SPRITE_H */
