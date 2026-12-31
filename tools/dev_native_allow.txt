@@ -16,3 +16,4 @@ src/sce/libkernl/sifcmd.c 1 `__asm__ __volatile__("move $28, %0" : : "r"(gp) : "
 src/sce/libkernl/sifcmd.c 1 `__asm__ __volatile__(".set noreorder\n"` sceSifWriteBackDCache (its body keeps the labels loop1, eight, loop8 and last in the base's table), SDK marked object
 src/sce/libdev/vu1.c 1 `__asm__ __volatile__("cfc2 %0, $vi1\n"` sceVu0MemWriteQ's store to VU0 memory, SDK marked object
 src/sce/libdev/vu1.c 1 `__asm__ __volatile__("cfc2 %1, $vi1\n"` sceVu0MemReadQ's load from VU0 memory, SDK marked object
+src/sce/libgraph/graph002.c 1 `__asm__ __volatile__("cfc2 %0, $vi28\n\tori %0, %0, 0x200\n\tctc2 %0, $vi28\n\tsync.p"` sceGsResetPath's reset of VU1, SDK marked object

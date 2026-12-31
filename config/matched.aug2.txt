@@ -4,6 +4,7 @@
 # build time (tools/gen_link.py). A row that stops matching fails the gate;
 # rows are never removed to pass it.
 00100230 001003cc .text src/sce/libgraph/graph001.c
+001003d0 00100438 .text src/sce/libgraph/graph002.c
 00100438 001004d8 .text src/sce/libgraph/graph003.c
 00100860 0010091c .text src/sce/libgraph/graph004.c
 00100920 001009e8 .text src/sce/libgraph/graph005.c
@@ -265,6 +266,7 @@
 00215590 00215598 .text src/Seimei/src/E023Act.c
 00215770 0021588c .text src/Seimei/src/P036Act.c
 00224700 00224720 .data src/sce/libgraph/graph001.c
+00224720 00224740 .data src/sce/libgraph/graph002.c
 00224740 00224750 .data src/sce/libgraph/graph018.c
 00224750 00224788 .data src/sce/libdma/libdma.c
 002247d0 00224810 .data src/sce/libmpeg/mpc_motion.c
