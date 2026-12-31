@@ -1038,3 +1038,44 @@ little tested. Measured here over our 182 game objects: its flags keep 95
 (3.0b38) and 91 (3.0b52); our row on 3.0b52 keeps 161; without `auto`
 301 functions change. What we have and it does not: `auto`, `bottomup`,
 `-opt nointrinsics`, `-enum min`, and compiled SDK sources.
+
+### `bottomup` and the link alignments, examined as suspects (2026-12-31)
+
+A worker's study (compiler tests on 3.0b38, ablation over the 182 game
+objects, relinks; not rerun by the supervisor).
+
+`bottomup` stays, inferred from the bytes. Without it inlining is
+top-down with a depth set by the callee's raw statement count; with it
+leaves are expanded first and a callee is measured after its own
+expansions. Of the 31 functions that need it, 16 call a callee that is
+small as written and large once expanded (`GetMdlMngIndexByCtrlId`,
+`MakeTexListPacket`, `SifLoadModule` with `LoadModule` fourteen times,
+`UpdateCamera`), and 15 expand deeper than the top-down depth allows. No
+fixed level fits (`RemapHmdPrim` needs 1, `UpdateShadowMatrix` 2,
+`UpdateCamera` more than 3); the compiler's symbol counter agrees with
+the flag and not with a level (a Map.c interval: 362 in the base and
+with the flag, 718 with a level). Definition order is already the base's
+in all 12 files and has no effect under `deferred`. Macros are refuted
+by `.debug`. Supersedes "Open" for `bottomup` above.
+
+The `ALIGNALL` rows are the developer's: Metrowerks' own PS2 linker
+command file (`LinkSegment_PS2.lcf`, "1999-2000 Metrowerks Inc.", seen
+in a public copy inside the GameSpy SDK at
+https://github.com/openmoh/openmohaa/blob/main/code/gamespy/common/ps2/cw/LinkSegment_PS2.lcf;
+cited, never tracked) puts `ALIGNALL(0x8)` before `.text`, `.data`,
+`.rodata`, `.bss`, `COMMON` and `ALIGNALL(0x4)` before `.sdata`, `.sbss`.
+The base's symbol table has that file's symbols with the values its
+formulas give (`_align_segment` 0x80, `_gp` = `ALIGN(128) + 0x7FF0`,
+`__data_size`, `__bss_size`, `__static_init`). Relinking with the file's
+values on every row gives the base's loaded segment. `tools/gen_link.py`
+is to apply them to every section kind and derive `_gp` and the size
+symbols from the formulas. This corrects D2 where it calls the
+developer's command file not recoverable.
+
+A lead on the thirteen called functions, unattested: a prototype written
+inside the caller's body makes this compiler call the function instead
+of expanding it. With one in every same-file caller seven of the held
+files have no differing function. No trace of such a prototype is known
+in bytes, counters or symbols, and none of 477 same-file callees is
+called by one caller and expanded by another, which speaks against a
+per-caller cause. Not adopted.
