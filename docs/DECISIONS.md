@@ -888,3 +888,7 @@ as 3.0b38 does. `pal`'s row of `DISCS` in `tools/kuon_version.py` therefore
 names 3.0b52, for the compiler and the linker. One function separates 3.0b52
 from 3.0b50, so the choice between those two is weak. No flag was varied for
 `pal`: unverified.
+
+The link of stubs alone, on branch `pal`, gives the disc's file. It does so
+with 3.0b38's linker as well, so it says nothing about which linker build the
+developer used.
