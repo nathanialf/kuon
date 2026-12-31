@@ -351,6 +351,16 @@ developer-native form and the code was not written in C.
   `fsvu0_CopyVectorF` (0x14ab30, line 50), which C of this compiler does
   not produce and which names its scratch register in the text, as the
   bytes do.
+- SDK objects with the marker (2026-12-31). Such an object was compiled
+  from Sony's C, so bytes in it that ee-gcc produces from no C (a system
+  call in the middle of a function, a read or write of `gp`, a short VU0
+  or multimedia run) were an inline-assembly statement in that C. The
+  statement is accepted there, as many instructions as the bytes show and
+  with the clobber list equality needs (`sifrpc.c`'s `_request_end` is
+  equal only with a `"memory"` clobber: evidence of the original's list).
+  Each site is a row of `tools/dev_native_allow.txt` naming the function.
+  This is for `src/sce/` only; game code keeps the line-table rule above.
+  An object WITHOUT the marker is never written this way: it is a `.s`.
 - Not accepted: `libkernl/cache.c` as ICO has it, with `_sceSDC`,
   `SyncDCache`, `_sceIDC` and `InvalidDCache` typed as file-scope assembly.
   `SyncDCache` and `InvalidDCache` have the shape of compiled C (a frame,
