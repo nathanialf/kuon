@@ -539,3 +539,7 @@
 00a5aa70 00a5aab4 .bss src/Seimei/src/MiniGame/sgh/sghPad.c
 0020e9c0 0020f74c .text src/Seimei/src/MiniGame/sgh/sghPad.c
 00170930 0017105c .text src/Seimei/src/MyDamage.c
+0013a300 0013af58 .text src/Seimei/src/Main.c
+002530c8 00253294 .rodata src/Seimei/src/Main.c
+002578a4 002578b0 .sbss src/Seimei/src/Main.c
+003a5e10 003a5e40 .bss src/Seimei/src/Main.c
