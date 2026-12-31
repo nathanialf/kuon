@@ -4,6 +4,7 @@
 #include "ClothSimulator.h"
 #include "Dss.h"
 #include "File.h"
+#include "Hmd.h"
 #include "Main.h"
 #include "Map.h"
 #include "MathUtil.h"

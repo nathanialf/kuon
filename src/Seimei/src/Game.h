@@ -31,7 +31,6 @@ void ClearDrawOT(void);                     /* DrawOT.c */
 void DssInit(void);                         /* Dss.c */
 void DamageProc(void);                      /* Damage.c */
 void InitDamageMng(void);                   /* Damage.c */
-void InitHitLine(void);                     /* Hmd.c */
 void DrawDepthOfField(void);                /* DepthAlpha.c */
 int CsMngDraw(void);                        /* ClothSimulator.c */
 int CsMngUpdate(void);                      /* ClothSimulator.c */
