@@ -520,3 +520,48 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   refuses.
 - D6: `mfpc`/`mtpc` (performance counters; one instruction C cannot
   spell, with its operand) join the operand forms.
+
+- D1 and D8, the measured table (2026-12-31, supervisor; the maintainer
+  asked for the flags to be investigated, not assumed). Method: every game
+  file on `main` (115) compiled under a variant and every allocated
+  section of the object compared with the object that gates; the files
+  not yet landed that separate rows (`Font.c`, `fslibsd.c`) compared with
+  the base by `tools/quick_diff.py` in a scratch checkout. A first run of
+  the harness compared only the last function of each object and its
+  results are discarded.
+
+  | variant (build 3.0b38 unless named) | files equal of 115 |
+  |---|---|
+  | the row | 115 |
+  | without `-str readonly` | 102 |
+  | without `-enum min` | 108 |
+  | without `bottomup` (also with `level=8`) | 113 (`E003Thk.c`, `E011Thk.c`) |
+  | without `deferred` | 16 |
+  | without `auto` | 87 |
+  | `-O3,p` | 89 |
+  | `-O4` or `-O4,s` | 12 |
+  | `-str readonly,pool` | 106 |
+  | `-opt full`, `-inline all,...`, `-ansi off` for `-enum min` | 115 (other spellings of the same settings) |
+  | build 3.0b50, 3.0b52 | 109 |
+  | build 3.0.1b44, 3.0.1b119 | 12, 11 |
+  | builds 2.4, 3.0, 3.0.1, 3.0.3 | refuse the options |
+
+  So on the preview build each setting of the row is needed by some file,
+  and build 3.0b38 is the only one of the fifteen that fits (D1, measured
+  here on 115 files; on retail it rested on one function).
+- `-opt nointrinsics` joins the row. `-O4` on the command line means
+  "level 4 and inline intrinsics" (the compiler's `-opt display`), and the
+  base does not inline intrinsics: a worker lists about thirty `strcpy`
+  calls with a literal argument in game code, all calls, where the row
+  expanded the copy. Measured: with it all 115 files stay equal and
+  `Font.c` goes from 9 to 11 of 11. In the compiler's own words the row is
+  now: global optimizer level 4, optimize for speed, no backend-specific
+  options; strings read-only; minimal enums; inlining automatic, deferred,
+  bottom-up. No option but these has evidence, and the image records none.
+- Still open: the automatic inliner. Under `auto` four tiny functions are
+  expanded that the base calls (`_TransBankData_EE2SPU`, `SND_SetMode`,
+  `SND_SqStop`, `KnMenuMng_MenuIdCtrlIdCheck`); under `on` with the
+  developer's `inline` keyword six or seven GLOBAL functions the base
+  expands cannot be expanded and still keep their out-of-line copy (worker
+  measurement). Neither row explains both sets; files that hinge on it are
+  held, with no filler statements.
