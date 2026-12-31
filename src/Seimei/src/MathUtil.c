@@ -2,8 +2,6 @@
 #include "sce/libvu0.h"
 #include "sce/math.h"
 
-#define PI 3.14159265f /* derived name */
-
 sceVu0FVECTOR V1 = {1.0f, 1.0f, 1.0f, 1.0f};
 sceVu0FVECTOR VX = {1.0f, 0.0f, 0.0f, 0.0f};
 sceVu0FVECTOR VY = {0.0f, 1.0f, 0.0f, 0.0f};
@@ -17,11 +15,6 @@ sceVu0FMATRIX MRX1 = {
 };
 sceVu0FVECTOR V0;
 sceVu0FMATRIX MRX0;
-
-/* Brings an angle back into -PI to PI.  Derived name. */
-#define NORM_ANGLE(ang)                                                                            \
-    ((PI + (ang) >= 0.0f) ? (ang) - PI * 2.0f * (int)((PI + (ang)) / (PI * 2.0f))                  \
-                          : PI * 2.0f + ((ang) - PI * 2.0f * (int)((PI + (ang)) / (PI * 2.0f))))
 
 float Math_VectorToAngle(float xx, float zz)
 {
