@@ -577,3 +577,7 @@
 00257af4 00257b04 .sbss src/Seimei/src/sfx/Sfx.c
 00a40da0 00a415b0 .bss src/Seimei/src/sfx/Sfx.c
 001bb880 001bc6c8 .text src/Seimei/src/sfx/Sfx.c
+0024d030 0024f110 .data src/Seimei/src/MiniGame/MGLoad.c
+00257290 00257328 .rodata src/Seimei/src/MiniGame/MGLoad.c
+00257cb4 00257cb8 .sbss src/Seimei/src/MiniGame/MGLoad.c
+001f9a30 001f9c48 .text src/Seimei/src/MiniGame/MGLoad.c
