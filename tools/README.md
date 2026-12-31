@@ -9,7 +9,7 @@
 | `gen_ninja.py` | writes `build.ninja` from `config/matched.<slug>.txt` and `config/flags.<slug>.txt`; fails on a source no row names |
 | `link_kpatch.py` | links the kernel patch code of `src/sce/libkernl/kpatch/` at its address and writes it as an array header under `build/<slug>/kpatch/` |
 | `gen_data_inc.py` | writes the initialisers `config/data.<slug>.txt` names from the user's ELF to `build/<slug>/inc/` ("Values" below) |
-| `test_gen_data_inc.py` | the self-test of `gen_data_inc.py`'s `expr=` and `from=` options, on made-up input |
+| `test_gen_data_inc.py` | the self-test of `gen_data_inc.py`'s `expr=` and `from=` options and of its string pointers, on made-up input |
 | `gen_link.py` | writes the stub objects for unclaimed ranges from the user's ELF, and the linker command file and object list; reads the base's symbol table for the addresses of names, for what the developer's link stripped and for where each kind of section starts |
 | `check_elf.py` | `--gate`: the rebuilt ELF against the base. `aug2`: the loaded segment (address, memory size, every byte); the others: the whole file's SHA-1. On failure the first differing addresses and their owners |
 | `quick_diff.py` | compiles one source and compares each of its functions and initialised variables with the base at its address, relocated fields included (symbol plus addend); names what it could not compare and why; prints the rows to claim |
