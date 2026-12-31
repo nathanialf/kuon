@@ -6,6 +6,7 @@
 #include <sifcmd.h>
 #include <libkernl_internal.h>
 #include <libkernl_timer.h>
+#include <gpreg.h>
 
 /* the clocks until an answer the SIF did not take is sent again */
 #define RPC_RETRY 2048 /* derived name */
@@ -17,24 +18,6 @@ static void _request_call(void *pkt, void *data);
 
 /* sifrpc.o's .data: set once sceSifInitRpc has run, cleared by sceSifExitRpc */
 static int _sceSifInitCheck = 0;
-
-/* the gp register, which handlers run under the value of the module that
-   registered them */
-static inline unsigned int GetGp(void) /* derived name */
-{
-    unsigned int gp;
-
-    __asm__ __volatile__("move %0, $28" : "=r"(gp) : : "memory");
-    return gp;
-}
-
-static inline unsigned int SetGp(unsigned int gp) /* derived name */
-{
-    unsigned int old = GetGp();
-
-    __asm__ __volatile__("move $28, %0" : : "r"(gp) : "memory");
-    return old;
-}
 
 /* The words every RPC packet carries after the command header. */
 typedef struct {         /* field names derived */
@@ -242,7 +225,7 @@ static void _request_end(void *pkt, void *data)
 }
 
 /* the timer alarm that sends an answer again until the SIF takes it */
-static long _alarm_rdata(int id, unsigned long target, unsigned long now, void *arg)
+static long _alarm_rdata(int id, unsigned long target, unsigned long now, void *arg, void *addr)
 {
     int *rend = arg;
 
@@ -341,7 +324,7 @@ static void *_search_svdata(unsigned int sid, SifRpcData *rd)
     return 0;
 }
 
-static long _alarm_bind(int id, unsigned long target, unsigned long now, void *arg)
+static long _alarm_bind(int id, unsigned long target, unsigned long now, void *arg, void *addr)
 {
     return isceSifSendCmd(0x80000008, arg, 0x40, 0, 0, 0) ? 0 : RPC_RETRY;
 }

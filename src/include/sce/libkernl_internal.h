@@ -11,8 +11,9 @@
 #ifndef SCE_LIBKERNL_LIBKERNL_INTERNAL_H
 #define SCE_LIBKERNL_LIBKERNL_INTERNAL_H
 
-int sceSifExecNotifyHandler(int a0, int a1); /* sceSifResetIop's and sceSifSyncIop's callee */
-int Deci2Call(int req, void *args);          /* the spelling at 1 site */
+void sceSifExecNotifyHandler(int system,
+                             int arg0); /* sceSifResetIop's and sceSifSyncIop's callee */
+int Deci2Call(int req, void *args);     /* the spelling at 1 site */
 void *EndOfHeap(void);
 void InitAlarm(void); /* definition in sce/ */
 int InitThread(void); /* definition in sce/ */
@@ -73,21 +74,6 @@ void sceSifInitRebootNotify(void);
 /* the argument area the program loader reads: the words argv points to, then
    the strings they point to; the kernel's, set by InitTLBFunctions */
 extern char **_kExecArg;
-
-/* a function to run when the IOP is reset */
-typedef struct { /* field names derived */
-    int (*func)(int arg0, void *arg);
-    void *arg;
-    int gp; /* the gp it was given under */
-    int pad;
-} ResetEntry; /* derived name */
-
-#define RESET_ENTRIES 32
-
-/* the program's table and its length, and the library's own */
-extern ResetEntry *g_pUserRebootBuf;
-extern int g_iUserRebootSize;
-extern ResetEntry g_SysRebootBuf[RESET_ENTRIES];
 
 void _kTLBException(void);   /* an exception handler, not C */
 void _kDebugException(void); /* an exception handler, not C */

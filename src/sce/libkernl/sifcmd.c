@@ -6,6 +6,7 @@
 #include <sifcmd.h>
 #include <eeregs.h>
 #include <libkernl_internal.h>
+#include <gpreg.h>
 
 /* the two system commands sceSifInitCmd installs handlers for: the IOP moving
    its command buffer, and the IOP setting one of the software registers */
@@ -175,24 +176,6 @@ SifCmdEntry *sceSifSetSysCmdBuffer(SifCmdEntry *tbl, int n)
     SifCmdEntry *old = _data_table.systbl;
     _data_table.systbl = tbl;
     _data_table.nsys = n;
-    return old;
-}
-
-/* the gp register, which handlers run under the value of the module that
-   registered them */
-static inline unsigned int GetGp(void) /* derived name */
-{
-    unsigned int gp;
-
-    __asm__ __volatile__("move %0, $28" : "=r"(gp) : : "memory");
-    return gp;
-}
-
-static inline unsigned int SetGp(unsigned int gp) /* derived name */
-{
-    unsigned int old = GetGp();
-
-    __asm__ __volatile__("move $28, %0" : : "r"(gp) : "memory");
     return old;
 }
 
