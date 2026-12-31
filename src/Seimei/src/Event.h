@@ -6,6 +6,7 @@
 #ifndef SEIMEI_EVENT_H
 #define SEIMEI_EVENT_H
 
+#include "KuonMsg.h"
 #include "MathUtil.h"
 #include "Model.h"
 #include "sce/libvu0.h"
@@ -57,10 +58,6 @@ void SetEventFuncS0085(void);
 int CheckEventFlag(int EventFlag);
 void SetEventFlag(int EventFlag);
 void ResetEventFlag(int EventFlag);
-int KnMsgMng_SendMsg(int id);
-int KnMsgMng_SendMsgEx(int id, int priority, int user_data);
-int KnMsgMng_CheckMsgNone(void);
-int KnMsgMng_GetSelectNum(void);
 void SetBloodDripScroll(int Mode, int Index);
 void SetBloodPoolScale(float Scale);
 int GetRiddleResult(void);

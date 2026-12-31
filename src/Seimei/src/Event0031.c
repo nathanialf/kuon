@@ -69,7 +69,7 @@ static void ActiS0031Event000(EVENT_MNG_ST *lpEvent, unsigned int Id)
     if (!lpEvent->State[0]) {
         if (GameSt.PlayerId != 2) {
             if (!CheckEventFlag(1360)) {
-                KnMsgMng_SendMsgEx(430046, 1, 1);
+                KnMsgMng_SendMsgEx(430046, 1, KUON_MSG__USER_DATA__PLAYER_RESTART_OFF);
                 KnMsgMng_SendMsgEx(430047, 1, 0);
                 lpEvent->State[0] = 1;
             } else {
@@ -220,7 +220,7 @@ static void PlayS0031Event001(EVENT_MNG_ST *lpEvent)
 static void ActiS0031Event001(EVENT_MNG_ST *lpEvent, unsigned int Id)
 {
     if (!lpEvent->State[0]) {
-        KnMsgMng_SendMsgEx(430049, 1, 1);
+        KnMsgMng_SendMsgEx(430049, 1, KUON_MSG__USER_DATA__PLAYER_RESTART_OFF);
         KnMsgMng_SendMsgEx(430050, 1, 0);
         lpEvent->State[0] = 1;
     }

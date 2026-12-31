@@ -12,6 +12,7 @@
 #include "MemoryCard.h"
 #include "Mirror.h"
 #include "Model.h"
+#include "Peep.h"
 #include "Scene.h"
 #include "Sound/SndReverb.h"
 #include "Sound/SndSq.h"
@@ -56,8 +57,6 @@ typedef struct {
 #define REMAP_OFFSET(lpTop, offset) /* derived name */                                             \
     if (offset)                                                                                    \
     (offset) = (unsigned int)((char *)(lpTop) + (offset))
-
-void UpdatePeepCamera(void); /* Peep.c */
 
 static void UpdateTargetCam(CAM_INFO *lpCamInfo, int index, struct _mdlmng *lpTarget);
 static float GetCamFrame(CAM_INFO *lpCamInfo, struct _mdlmng *lpTarget, int CamIndex);
