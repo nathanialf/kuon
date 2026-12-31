@@ -225,7 +225,7 @@ a whole.
 | src/sce/: -O2 | -Os | bytes: first at _start+0x11d; symbols: 6632 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/: eegcc | eegcc296 | bytes: first at _start+0x1e0; symbols: 4345 with another value, size or binding; .line: differs; .debug: differs; .relmain: differs | needed |
 | src/sce/: eegcc | eegcc_as210 | bytes: first at _start+0x11c; symbols: 6142 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| src/sce/crt0/: the row | dropped: src/sce/ holds | bytes: first at _start+0x1b8; symbols: 5 with another value, size or binding; .reginfo: differs | needed |
+| src/sce/crt0/: the row | dropped: src/sce/ holds | bytes: first at _start+0x1b8; symbols: 5 with another value, size or binding | needed |
 | src/sce/crt0/: -nodebug | dropped | .line: differs; .debug: the list of sources: differs | needed |
 | src/sce/libc/: the row | dropped: src/sce/ holds | bytes: first at _start+0x11d; symbols: lacks $L10, $L11, $L12 and 26 more; 5813 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
 | src/sce/libc/: -G 0 | dropped | link: ### mwldps2.exe Linker Error: | needed |
@@ -260,14 +260,14 @@ a whole.
 | src/sce/libdma/: -O2 | -Os | bytes: first at gcc2_compiled.+0x0; symbols: 341 with another value, size or binding; .relmain: differs | breaks |
 | src/sce/libdma/: eegcc_as210 | eegcc | bytes: first at sceDmaReset+0x94; symbols: 2 with another value, size or binding | needed |
 | src/sce/libdma/: eegcc_as210 | eegcc296 | bytes: first at _start+0x11c; symbols: 6688 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| src/sce/libgcc/: the row | dropped: src/sce/ holds | bytes: first at _start+0x11d; symbols: 5775 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
+| src/sce/libgcc/: the row | dropped: src/sce/ holds | compile: src/sce/libgcc/_eh: ../../gcc/jump.c:3791: Internal compiler error in function mark_jump_label | needed |
 | src/sce/libgcc/: -O2 | dropped | bytes: first at _start+0x114; symbols: adds __negdi2, __udivmoddi4, _fpdiv_parts and 6 more; 5873 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
 | src/sce/libgcc/: -O2 | -O1 | bytes: first at _start+0x11d; symbols: 5693 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
 | src/sce/libgcc/: -O2 | -O3 | nothing | ties |
 | src/sce/libgcc/: -O2 | -Os | bytes: first at _start+0x11c; symbols: 5766 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libgcc/: -g | dropped | bytes: first at _start+0x11c; symbols: 5607 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | needed |
-| src/sce/libgcc/: eegcc296 | eegcc | bytes: first at _start+0x11d; symbols: 5775 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
-| src/sce/libgcc/: eegcc296 | eegcc_as210 | bytes: first at _start+0x11d; symbols: 5775 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/sce/libgcc/: eegcc296 | eegcc | compile: src/sce/libgcc/_eh: ../../gcc/jump.c:3791: Internal compiler error in function mark_jump_label | needed |
+| src/sce/libgcc/: eegcc296 | eegcc_as210 | compile: src/sce/libgcc/_eh: ../../gcc/jump.c:3791: Internal compiler error in function mark_jump_label | breaks |
 | src/sce/libgraph/: the row | dropped: src/sce/ holds | bytes: first at _start+0x1e0; symbols: 4473 with another value, size or binding; .line: differs; .debug: differs | needed |
 | src/sce/libgraph/: -O2 | dropped | bytes: first at _start+0x114; symbols: 6992 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
 | src/sce/libgraph/: -O2 | -O1 | bytes: first at _start+0x11c; symbols: 6762 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
@@ -798,7 +798,7 @@ Each line of `config/link.aug2.lcf` and each option of the command line in
 | -nostdlib | taken out | nothing | WITHOUT EFFECT |
 | -main _start | taken out | link: Undefined : "__start" | breaks |
 | -map | taken out | nothing | WITHOUT EFFECT |
-| the order of 429 objects | config/link_order | an address of every object | the image's |
+| the order of 430 objects | config/link_order | an address of every object | the image's |
 <!-- /link -->
 
 ## Assembly outside the SDK
