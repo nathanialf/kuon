@@ -9,6 +9,7 @@
 #   progress-all  progress for every configured target
 #   survey        config/functions.<slug>.txt and docs/SURVEY.md
 #   debug         baserom/<slug>/debug/ from the base's debug sections (never tracked)
+#   lines [FILE]  build/<slug>/line_check.txt: our line tables against the base's (a report)
 #   clean         remove build/<slug>/ and build.ninja
 #
 # The target is VERSION=<slug>, or the first configured one.
@@ -42,6 +43,7 @@ case "${1:-}" in
     progress-all) for v in $(versions); do VERSION="$v" $PY tools/progress.py; done ;;
     survey)       need_base; $PY tools/survey_elf.py --md ;;
     debug)        need_base; $PY tools/debug_dump.py ;;
+    lines)        need_base; shift; $PY tools/line_check.py "$@" ;;
     clean)        rm -rf "build/$(slug)" build.ninja .ninja_log .ninja_deps ;;
-    *)            sed -n '2,14p' "$0"; exit 2 ;;
+    *)            sed -n '2,15p' "$0"; exit 2 ;;
 esac

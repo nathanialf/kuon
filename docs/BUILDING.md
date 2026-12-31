@@ -61,6 +61,20 @@ $EDITOR src/unknown/FUN_00132270.c
 tools/build.sh regen && .venv/bin/ninja
 ```
 
+Equal bytes do not show that the text is the developer's. The base's line
+table shows some of what is still different:
+
+```sh
+tools/build.sh lines src/Seimei/src/Pad.c   # one file, the detail on the terminal
+tools/build.sh lines                        # every landed game file: a summary, and build/aug2/line_check.txt
+```
+
+A `text` verdict means the function is written differently here, whatever the
+line breaks: another statement, a split or a merged one. `unclear` has to be
+looked at. `format` is only `tools/format.sh`'s line breaks, and `rows` only
+the number of lines between rows. It is a report, not part of the gate, and
+equal rows do not prove equal text (the docstring of `tools/line_check.py`).
+
 ## Hooks
 
 `tools/install_hooks.sh` (run by `setup.sh`) installs a pre-commit hook
