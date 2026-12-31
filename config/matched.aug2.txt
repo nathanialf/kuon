@@ -767,3 +767,6 @@
 00257d00 00257d08 .sbss src/Seimei/src/menu/MenuTD.c
 00a5aac0 00a5b060 .bss src/Seimei/src/menu/MenuTD.c
 00212ac0 0021389c .text src/Seimei/src/menu/MenuTD.c
+00249f90 0024d030 .data src/Seimei/src/MiniGame/MGInit.c
+00257ca8 00257cb4 .sbss src/Seimei/src/MiniGame/MGInit.c
+001f7d40 001f9a28 .text src/Seimei/src/MiniGame/MGInit.c

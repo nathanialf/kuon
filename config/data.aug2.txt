@@ -59,3 +59,4 @@ src/Seimei/src/Mirror.c WaterCameraInfo
 src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenuFromGameMenuFade.draw_sw
 src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenuMainFade.draw_sw
 src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenuTutorialFade.draw_sw
+src/Seimei/src/MiniGame/MGInit.c MGInitTexInfo.a_table expr=id:lpTextureInfo->a_sprite[{k}].id from=MGInitTexInfo:lhu/sh:112
