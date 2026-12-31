@@ -1,5 +1,5 @@
 /*
- * sce/libc/stddef.h
+ * sce/stddef.h
  *
  * The null pointer constant, under the public name of the C header for it.
  */

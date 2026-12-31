@@ -1,13 +1,9 @@
 /*
- * sce/libc/locale.h
+ * sce/locale.h
  *
- * Declarations of the entry points this tree calls, under the public name
- * of the newlib header for them (locale.h): the numeric and monetary
- * conventions record and the call that returns the C locale's.  Each one is
- * the signature of the member that defines the symbol in sce/.  Nothing here
- * is copied from an SDK header.
- *
- * Only what this tree uses is declared.
+ * The numeric and monetary conventions record and the calls that return the C
+ * locale's, under the name of newlib's header for them.  Nothing here is copied
+ * from an SDK header.
  */
 #ifndef SCE_LIBC_LOCALE_H
 #define SCE_LIBC_LOCALE_H
@@ -35,7 +31,7 @@ struct lconv {
     char n_sign_posn;
 };
 
-struct lconv *localeconv(void);                  /* definition in sce/ */
-struct lconv *_localeconv_r(struct Reent *data); /* definition in sce/ */
+struct lconv *localeconv(void);
+struct lconv *_localeconv_r(struct Reent *data);
 
 #endif /* SCE_LIBC_LOCALE_H */

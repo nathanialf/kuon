@@ -1,21 +1,19 @@
 /*
- * sce/libc/unistd.h
+ * sce/unistd.h
  *
- * PUBLIC NEWLIB NAMING RUNG, as sce/libc/stdio.h: newlib's header of this
- * name declares the system-call entry points libkernl's glue.c supplies to newlib (close, lseek, read, write, isatty, getpid, sbrk, _exit).
- * Each declaration is the definition's in sce/ where that is C, else the
- * spelling its callers carry.  Only what this tree uses is declared.
+ * The system-call entry points libkernl's glue.c supplies to newlib, under the
+ * name of newlib's header for them.  Nothing here is copied from an SDK header.
  */
 #ifndef SCE_LIBC_UNISTD_H
 #define SCE_LIBC_UNISTD_H
 
-int close(int fd);                            /* definition in sce/ */
-long lseek(int fd, long offset, int whence);  /* definition in sce/ */
-int read(int fd, void *buf, int size);        /* definition in sce/ */
-int write(int fd, const void *buf, int size); /* definition in sce/ */
-int isatty(int fd);                           /* definition in sce/ */
-int getpid(void);                             /* definition in sce/ */
-void *sbrk(int incr);                         /* asm definition in sce/ (glue.c) */
-void _exit(int a0);                           /* the spelling at 1 site */
+int close(int fd);
+long lseek(int fd, long offset, int whence);
+int read(int fd, void *buf, int size);
+int write(int fd, const void *buf, int size);
+int isatty(int fd);
+int getpid(void);
+void *sbrk(int incr);
+void _exit(int a0);
 
 #endif /* SCE_LIBC_UNISTD_H */

@@ -1,5 +1,5 @@
 /*
- * sce/libkernl/eeregs.h
+ * sce/eeregs.h
  *
  * The EE's memory-mapped I/O registers, each defined once as the volatile
  * pointer the tree's accesses use, so `*D4_CHCR = 0x101;` is the same store
@@ -12,9 +12,8 @@
  * of the PS2 SDK header for these registers; nothing is copied from an SDK
  * header.  Names the disc prints or links are unflagged: D1_CHCR, D1_MADR,
  * D1_QWC, D1_TADR, D2_CHCR, D2_MADR, D2_QWC, D2_TADR, VIF1_STAT and GIF_STAT
- * are the labels of graph012.c's register dump, D_CTRL the label of
- * mv_main.c's debug print, and D3_CHCR and D4_CHCR are named by libmpeg's
- * setD3_CHCR and setD4_CHCR.  Every other name is the public EE hardware
+ * are the labels of graph012.c's register dump, and D3_CHCR and D4_CHCR are
+ * named by libmpeg's setD3_CHCR and setD4_CHCR.  Every other name is the public EE hardware
  * map's name for that address, marked per block.
  *
  * It lives in libkernl because the SDK archives are its heaviest users and

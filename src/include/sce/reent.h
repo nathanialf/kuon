@@ -1,5 +1,5 @@
 /*
- * sce/libc/reent.h
+ * sce/reent.h
  *
  * The record shapes this archive's members share, under the public name the
  * archive's own sources use for this header.  The shapes follow the members'
@@ -103,17 +103,17 @@ typedef struct Reent {
     Fil sf[3];                  /* 0x1E4 */
 } Reent;
 
-extern Reent *_impure_ptr;                            /* definition in sce/ (reent/impure.c) */
-int _close_r(Reent *ptr, int fd);                     /* definition in sce/ */
-long _read_r(Reent *ptr, int fd, void *buf, int cnt); /* definition in sce/ */
-long _write_r(Reent *ptr, int fd, const void *buf, int cnt); /* definition in sce/ */
-long _lseek_r(Reent *ptr, int fd, long pos, int whence);     /* definition in sce/ */
+extern Reent *_impure_ptr;
+int _close_r(Reent *ptr, int fd);
+long _read_r(Reent *ptr, int fd, void *buf, int cnt);
+long _write_r(Reent *ptr, int fd, const void *buf, int cnt);
+long _lseek_r(Reent *ptr, int fd, long pos, int whence);
 
 struct stat;
 
-int _fstat_r(Reent *ptr, int fd, struct stat *pstat); /* definition in sce/ */
-void *_sbrk_r(Reent *ptr, int incr);                  /* definition in sce/ */
-int _kill_r(Reent *ptr, int pid, int sig);            /* definition in sce/ */
-int _getpid_r(Reent *ptr);                            /* definition in sce/ */
+int _fstat_r(Reent *ptr, int fd, struct stat *pstat);
+void *_sbrk_r(Reent *ptr, int incr);
+int _kill_r(Reent *ptr, int pid, int sig);
+int _getpid_r(Reent *ptr);
 
 #endif /* SCE_LIBC_REENT_H */

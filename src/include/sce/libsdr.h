@@ -1,12 +1,9 @@
 /*
- * sce/libsdr/libsdr.h
+ * sce/libsdr.h
  *
  * Declarations of the sound driver's remote library, under the public name
- * of the PS2 SDK header for it (libsdr.h).  Each one is the signature of the
- * member that defines the symbol in sce/.  Nothing here is copied from an
- * SDK header.
- *
- * Only what this tree uses is declared.
+ * of the PS2 SDK header for it (libsdr.h).  Nothing here is copied from an SDK
+ * header.
  */
 #ifndef SCE_LIBSDR_LIBSDR_H
 #define SCE_LIBSDR_LIBSDR_H

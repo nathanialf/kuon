@@ -1,12 +1,8 @@
 /*
- * sce/libm/math.h
+ * sce/math.h
  *
- * Declarations of the entry points this tree calls, under the public name
- * of the PS2 SDK and newlib header for them (math.h).  Each one is
- * the signature of the member that defines the symbol in sce/.  Nothing here
- * is copied from an SDK header.
- *
- * Only what this tree uses is declared.
+ * The library's declarations, under the public name of the header for them
+ * (math.h).  Nothing here is copied from an SDK header.
  */
 #ifndef SCE_LIBM_MATH_H
 #define SCE_LIBM_MATH_H
@@ -18,25 +14,24 @@ enum __fdlibm_version { __fdlibm_ieee = -1, __fdlibm_svid, __fdlibm_xopen, __fdl
 #define _LIB_VERSION_TYPE enum __fdlibm_version
 #define _LIB_VERSION __fdlib_version
 
-extern const _LIB_VERSION_TYPE _LIB_VERSION; /* definition in sce/ */
+extern const _LIB_VERSION_TYPE _LIB_VERSION;
 
 #define _IEEE_ __fdlibm_ieee
 #define _SVID_ __fdlibm_svid
 #define _XOPEN_ __fdlibm_xopen
 #define _POSIX_ __fdlibm_posix
 
-float acosf(float x);              /* definition in sce/ */
-float asinf(float x);              /* definition in sce/ */
-float atan2f(float y, float x);    /* definition in sce/ */
-float atanf(float x);              /* definition in sce/ */
-float fabsf(float x);              /* definition in sce/ */
-float floorf(float x);             /* definition in sce/ */
-float fmodf(float x, float y);     /* definition in sce/ */
-float sqrtf(float x);              /* compiled to sqrt.s */
-float sinf(float x);               /* definition in sce/ */
-float sqrtf(float x);              /* compiled to sqrt.s */
-float copysignf(float x, float y); /* definition in sce/ */
-int isnanf(float x);               /* definition in sce/ */
+float acosf(float x);
+float asinf(float x);
+float atan2f(float y, float x);
+float atanf(float x);
+float fabsf(float x);
+float floorf(float x);
+float fmodf(float x, float y);
+float sqrtf(float x); /* compiled to sqrt.s */
+float sinf(float x);
+float copysignf(float x, float y);
+int isnanf(float x);
 
 /* newlib's math.h: the record the wrappers hand matherr */
 struct exception {
@@ -48,16 +43,16 @@ struct exception {
     int err;       /* 0x20 */
 };
 
-int matherr(struct exception *x);    /* definition in sce/ */
-float scalbnf(float x, int n);       /* definition in sce/ */
-int isinf(long long x);              /* definition in sce/ */
-int isnan(long long x);              /* definition in sce/ */
-float cosf(float x);                 /* definition in sce/ */
-float tanf(float x);                 /* definition in sce/ */
-float powf(float x, float y);        /* definition in sce/ */
-double pow(double x, double y);      /* definition in sce/ */
-double fabs(double x);               /* definition in sce/ */
-double copysign(double x, double y); /* definition in sce/ */
-double scalbn(double x, int n);      /* definition in sce/ */
+int matherr(struct exception *x);
+float scalbnf(float x, int n);
+int isinf(long long x);
+int isnan(long long x);
+float cosf(float x);
+float tanf(float x);
+float powf(float x, float y);
+double pow(double x, double y);
+double fabs(double x);
+double copysign(double x, double y);
+double scalbn(double x, int n);
 
 #endif /* SCE_LIBM_MATH_H */

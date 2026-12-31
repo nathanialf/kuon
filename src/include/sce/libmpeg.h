@@ -1,12 +1,8 @@
 /*
- * libmpeg.h
+ * sce/libmpeg.h
  *
- * Declarations of the entry points this tree calls, under the public name
- * of the PS2 SDK and newlib header for them (libmpeg.h).  Each one is
- * the signature of the member that defines the symbol in sce/.  Nothing here
- * is copied from an SDK header.
- *
- * Only what this tree uses is declared.
+ * The library's declarations, under the public name of the header for them
+ * (libmpeg.h).  Nothing here is copied from an SDK header.
  */
 #ifndef SCE_LIBMPEG_LIBMPEG_H
 #define SCE_LIBMPEG_LIBMPEG_H

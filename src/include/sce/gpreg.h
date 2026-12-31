@@ -1,5 +1,5 @@
 /*
- * sce/libkernl/gpreg.h  (derived name: the file name is ours)
+ * sce/gpreg.h  (derived name: the file name is ours)
  *
  * The gp register.  A handler that a program registers with the SDK runs
  * under the gp of the module that registered it.

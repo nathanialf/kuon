@@ -2,9 +2,7 @@
  * sce/libdma.h
  *
  * Declarations of the entry points of libdma.a, under the public name of the
- * PS2 SDK header for them (libdma.h).  Each one is the signature of the
- * member that defines the symbol in src/sce/libdma/.  Nothing here is copied
- * from an SDK header.
+ * PS2 SDK header for them (libdma.h).  Nothing here is copied from an SDK header.
  */
 #ifndef SCE_LIBDMA_LIBDMA_H
 #define SCE_LIBDMA_LIBDMA_H
