@@ -61,7 +61,8 @@ int KnMenuMng_Update(int call_check);
 int KnMenuMng_Draw(void);
 int KnMenuMng_ReLoadMenu(enum _KUON_MENU__RELOAD_FLAG_EN load_flag);
 int KnMenuMng_ReMakeMenu(enum _KUON_MENU__TYPE_EN menu_id);
-int KnMenuMng_CallMenu(enum _KUON_MENU__TYPE_EN menu_id, unsigned char *pMenuMng_Open);
+int KnMenuMng_CallMenu(enum _KUON_MENU__TYPE_EN menu_id, unsigned char *pMenuMng_Open,
+                       unsigned int vari /* derived name */);
 int KnMenuMng_GetCursorId(enum _KUON_MENU__TYPE_EN menu_id, int ctrl);
 int KnMenuMng_CheckCtrlPlay(enum _KUON_MENU__TYPE_EN menu_id, int ctrl);
 int KnMenuMng_CheckCtrlPlayWait(enum _KUON_MENU__TYPE_EN menu_id, int ctrl);

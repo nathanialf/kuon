@@ -57,3 +57,5 @@ src/Seimei/src/Mirror.c WaterInfo_87_4
 src/Seimei/src/Mirror.c WaterInfo_87_8
 src/Seimei/src/Mirror.c WaterCameraInfo
 src/Seimei/src/MiniGame/MGInit.c MGInitTexInfo.a_table expr=id:lpTextureInfo->a_sprite[{k}].id from=MGInitTexInfo:lhu/sh:112
+src/Seimei/src/Title.c TexPosInfo
+src/Seimei/src/Title.c TitleMessageInfo
