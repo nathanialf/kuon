@@ -41,7 +41,7 @@ int sceMcDelete(int port, int slot, char *name);           /* definition in sce/
 int sceMcFlush(int arg);                                   /* definition in sce/ */
 int sceMcFormat(int port, int slot);                       /* definition in sce/ */
 
-int sceMcGetDir(int port, int slot, char *name, int flags, int nblk,
+int sceMcGetDir(int port, int slot, char *name, unsigned int flags, int nblk,
                 struct sceMcTblGetDir *table); /* definition in sce/ */
 
 int sceMcGetInfo(int port, int slot, int *type, int *free, int *format);

@@ -709,3 +709,7 @@
 00228920 00228930 .data src/Seimei/src/MyAct.c
 00257520 00257528 .sdata src/Seimei/src/MyAct.c
 001536c0 00156ea0 .text src/Seimei/src/MyAct.c
+00141df0 00146980 .text src/Seimei/fslib/lib/fslibmc.c
+00253340 00253398 .rodata src/Seimei/fslib/lib/fslibmc.c
+002578d8 00257924 .sbss src/Seimei/fslib/lib/fslibmc.c
+007816c0 00781bdc .bss src/Seimei/fslib/lib/fslibmc.c

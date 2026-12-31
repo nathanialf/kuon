@@ -511,7 +511,8 @@ int sceMcUdCheckNewCard(void)
     return *(int *)retval;
 }
 
-int sceMcGetDir(int port, int slot, char *name, int flags, int nblk, struct sceMcTblGetDir *table)
+int sceMcGetDir(int port, int slot, char *name, unsigned int flags, int nblk,
+                struct sceMcTblGetDir *table)
 {
     sceSifRpcClientData *dev;
     int r;
