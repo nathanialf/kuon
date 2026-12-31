@@ -166,9 +166,9 @@ read from the tree on 2026-12-31: done, partly or open.
   `.reginfo` comes from the base (`config/stubs.usa.txt`, `tools/gen_stubs.py`),
   one byte of the file. It is accepted as named scaffolding (ruling of
   2026-12-31) until the search for its cause was done, and blocks the tag of
-  F11. That search found no source for the bits (`docs/DECISIONS.md`, "What was
-  left of `.debug`, and the search for the FPU mask", 5), so the stub stays
-  open and wants a new ruling. `tools/quick_diff.py` does not work on a stripped ELF.
+  F11. The bits are those of libgcc.a's `_eh.o` (`docs/DECISIONS.md`, "The FPU
+  mask names libgcc's `_eh.o`"); the stub goes when the maintainer rules how
+  GCC's text for it may come in. `tools/quick_diff.py` does not work on a stripped ELF.
 - **F20 The repository's end shape is ICO's** (maintainer, 2026-12-31).
   When the prototype is whole, the other versions follow, one after the
   other, each carrying over as much as possible from those before it

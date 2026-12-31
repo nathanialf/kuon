@@ -1927,3 +1927,55 @@ were before; the image records no header path.
    f31, in an archive or on its own, makes `.reginfo` equal and changes no
    other section (linked both ways). `setjmp` of libc.a is the likely one,
    unverified, and by "Rulings on the whole file", 2, it is not added.
+
+### The FPU mask names libgcc's `_eh.o`; its text is not landed (2026-12-31)
+
+This replaces the guess at `setjmp` in item 5 above. The `.reginfo` of all five
+images has the general mask f7fffffe, the FPU mask ffffffff and zero for the
+other coprocessors. Ours lacks f27 to f31 and nothing else.
+
+1. **The linker's rule.** `mwldps2` joins the mask of every member of every
+   archive it is given, called or not. Two archives of one-register probe
+   members that nothing refers to set exactly their bits, by path and by `-l`,
+   with builds 2.4, 3.0b38, b50, b52 and 3.0.1b103.
+   A caller adds nothing, no probe leaves a symbol, and only `.reginfo`
+   changes. So the bits need no reference from a removed function: they
+   follow from which archives were on the command line.
+2. **The archive.** The image has 27 members of libgcc.a, in the order of
+   GCC's own list (`LIB2FUNCS`, `FPBIT_FUNCS`, `DPBIT_FUNCS` in
+   `gcc/Makefile.in`), with those nothing calls left out. The same Makefile
+   puts `_eh` (`LIB2FUNCS_EH`) into every libgcc.a.
+3. **The member.** `_eh.o` holds `__throw` and `__rethrow`. Both call
+   `__builtin_unwind_init`, for which ee-gcc 2.96 saves every register a
+   function must preserve, f20 to f31. That part of `libgcc2.c` is under
+   `DWARF2_UNWIND_INFO`; this compiler writes `.eh_frame`, so it is on
+   (inferred). GCC's public text (gcc-mirror/gcc at 6ead1e9971df, 2.96
+   20000731), compiled by our ee-gcc 2.96 with four sets of flags, has the FPU
+   mask fff00000 each time.
+4. **The link.** With that object, loose or in an archive, and without the
+   stub, `usa` has the disc's SHA-1 (`daaee747...`), and `aug2`'s `.reginfo`
+   is equal with no other section changed.
+5. **Other candidates.** Of newlib 1.10.0's libm and libc 387 C members compile
+   with ee-gcc 2.96 and none names a register above f26; 17 did not compile
+   here. Of the 33 other parts of `libgcc2.c`, 27 compile and none does; the
+   six 64-bit conversions did not, and all but `_fixsfdi` are in the image.
+   The rest of `fp-bit.c` and `frame-dwarf2.c` were not compiled.
+   `setjmp.S` of the 2.9-ee-991111 toolchain's published newlib
+   (`newlib/libc/machine/r5900`, github.com/ethteck/gcc-kh1) saves no FPU
+   register. The text of 2.96's is not known. No image holds `setjmp`: the one
+   run that saves f20 to f31 is in `DrawSetViewScreenClipMatrix`, a CodeWarrior
+   function, and those objects carry no masks.
+
+What is shown: `_eh.o` was in the developer's link and is enough for the whole
+difference. What is not: that it is the only member with those bits. SDK
+members the game does not call are unmeasured, since the SDK is no input here
+(`docs/LEGAL.md`), and so is 2.96's `setjmp.o`.
+
+Not landed. No byte of the image attests the member's text, so a version
+written here could only be fitted to the mask, and a short function that calls
+`__builtin_unwind_init` would be a crutch. The only known text is GCC's, under
+the GPL with the libgcc exception; this repository is MIT and pastes no
+other project's code (`docs/LEGAL.md`). The stub of `usa` stays until the
+maintainer rules on one of these: GCC's text tracked under its own licence, or
+fetched at a pinned commit by `tools/setup.sh`, as the source of `dvp-as` is,
+and compiled at build time.
