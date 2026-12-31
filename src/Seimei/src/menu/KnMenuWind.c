@@ -30,46 +30,128 @@ static float pos_z = 30.0f;
 static float top_rate = 0.0f;
 static float top_rata_add = 0.0f;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int KnMenuWindMng_Init(void)
 {
-    if (pKnMenuWindMng == 0) {
-        return 0;
-    }
+
+    if (pKnMenuWindMng == 0) { return 0; }
+
+
+
 
     MngState_Init(&pKnMenuWindMng->mng_state);
 
-    if (pKnMenuWindMng == 0) {
-        if (pKnMenuWindMng != 0) {
-            pKnMenuWindMng->mng_state.state = 0;
-        }
+
+    if (pKnMenuWindMng == 0)
+    {
+        if (pKnMenuWindMng != 0) { pKnMenuWindMng->mng_state.state = 0; }
+
         return 0;
     }
+
+
 
     pKnMenuWindMng->mng_state.state = 2;
 
     return 1;
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void KnMenuWindMng_SetTopWindRate(void)
-{
-    top_rate = 1.0f;
-}
-
+{ top_rate = 1.0f; }
 int KnMenuWindMng_Update(void)
 {
-    if (pKnMenuWindMng == 0) {
-        return 0;
-    }
-    if (MngState_UpdateExeCheck(&pKnMenuWindMng->mng_state) != 1) {
-        return 0;
-    }
+
+
+    if (pKnMenuWindMng == 0) { return 0; }
+
+    if (MngState_UpdateExeCheck(&pKnMenuWindMng->mng_state) != 1) { return 0; }
+
+
 
     pos_time = pos_time - 0.025f - 0.00012f * (rand() % 2);
     top_rate -= 0.05f;
-    if (top_rate < 0.0f) {
-        top_rate = 0.0f;
-    }
-    if (pos_time < -3.1415927f) {
+    if (top_rate < 0.0f) { top_rate = 0.0f; }
+    if (pos_time < -3.1415927f)
+    {
         pos_time = 3.1415927f;
         pos_y = 0.1f * (rand() % 10);
         pos_z = 12.5f + (rand() % 10 - 5);
@@ -77,26 +159,84 @@ int KnMenuWindMng_Update(void)
     }
 
     return 1;
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 int KnMenuWindMng_Delete(void)
 {
-    if (pKnMenuWindMng == 0) {
-        return 0;
-    }
+
+
+    if (pKnMenuWindMng == 0) { return 0; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     pKnMenuWindMng->mng_state.state = 0;
-
     return 1;
+
 }
 
+
+
+
+
+
+
+
 int KnMenuWindMng_GetWindVec(float *wind_vec, float *pos, int id)
-{
-    sceVu0FVECTOR tmpvec;
+{ sceVu0FVECTOR tmpvec;
     float tmpf;
     sceVu0FVECTOR pl_pos;
-
     fsvu0_CopyVectorF(wind_vec, g_ZeroVec);
+
 
     power = rate;
 
@@ -105,25 +245,24 @@ int KnMenuWindMng_GetWindVec(float *wind_vec, float *pos, int id)
     win_pos[1] = pos_y;
     win_pos[2] = pos_z;
     tmpf = GetDist_(pos, win_pos);
-    if (tmpf >= radius) {
-        fsvu0_CopyVectorF(wind_vec, g_ZeroVec);
-        return 1;
-    }
-
+    if (tmpf >= radius) { fsvu0_CopyVectorF(wind_vec, g_ZeroVec); return 1; }
     tmpf = tmpf / radius;
     fsvu0_SubVector(tmpvec, pos, win_pos);
     fsvu0_Normalize(tmpvec, tmpvec);
     fsvu0_ScaleVector(tmpvec, tmpvec, (1.0f - tmpf) * power);
     fsvu0_CopyVectorF(wind_vec, tmpvec);
 
-    if (KnMenuMng_CheckCtrlPlay(KUON_MENU__MAIN_MENU, 0)) {
+    if (KnMenuMng_CheckCtrlPlay(KUON_MENU__MAIN_MENU, 0))
+    {
+
         fsvu0_ScaleVector(wind_vec, wind_vec, 0.5f);
         fsvu0_CopyVectorF(pl_pos, PointLightMng[0].Pos);
         pl_pos[1] = -3.0f;
 
         fsvu0_SubVector(tmpvec, pos, pl_pos);
         tmpf = GetDist_(tmpvec, g_ZeroVec);
-        if (tmpf < 4.0f + 5.0f * (1.0f - top_rate)) {
+        if (tmpf < 4.0f + 5.0f * (1.0f - top_rate))
+        {
             tmpf = tmpf / (5.0f + 5.0f * (1.0f - top_rate));
             fsvu0_Normalize(tmpvec, tmpvec);
             fsvu0_ScaleVector(tmpvec, tmpvec, tmpf * (0.2f * top_rate));
@@ -131,9 +270,8 @@ int KnMenuWindMng_GetWindVec(float *wind_vec, float *pos, int id)
         }
     }
 
-    if (id != 19 && id != 7) {
-        fsvu0_ScaleVector(wind_vec, wind_vec, 0.3f);
-    }
+    if (id != 19 && id != 7)
+    { fsvu0_ScaleVector(wind_vec, wind_vec, 0.3f); }
 
     return 1;
 }
