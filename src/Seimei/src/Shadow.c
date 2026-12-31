@@ -791,6 +791,22 @@ static unsigned int *DrawDropShadowObject(unsigned int *lpCurDMA, VMDOBJ *lpVmdO
     return lpCurDMA;
 }
 
+/*
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information lists lpDrawMng as used between the variables of SetShadowTexMatrixPacket and those
+ * of DrawDropShadowObject, where lines 1663 to 1749 are free, and has two int[4] more than there
+ * are variables of that type; that they were this function's is inference. Each of these has the
+ * one use that lists it; the form of the uses and the name are derived, and what the function did
+ * is not known.
+ */
+void DrawShadowSprite(int i) /* derived name */
+{
+    int Pos[4] = {0};
+    int Color[4] = {0};
+
+    lpDrawMng->sprBufID = Pos[i] + Color[i];
+}
+
 static unsigned int *SetShadowTexMatrixPacket(unsigned int *lpCurDMA, struct _mdlmng *lpMyMdlMng)
 {
     sceVu0FMATRIX sh_mat;
