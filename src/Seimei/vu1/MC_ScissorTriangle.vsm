@@ -1,7 +1,8 @@
+/* derived name */
 ; MC_ScissorTriangle.vsm: cuts a triangle at the six planes of the clip volume
 ;
-; The file's name is derived. Written by hand, as MC_Scissor.vsm, which calls it with
-; the clip positions in vf23-vf25, the st in vf17-vf19 and the colours in vf20-vf22.
+; Written by hand, as MC_Scissor.vsm, which calls it with the clip positions in
+; vf23-vf25, the st in vf17-vf19 and the colours in vf20-vf22.
 ;
 ; A polygon is a list of vertices of three quadwords (clip position, st, colour), its
 ; first vertex again at the end. Each plane reads one from one buffer (vi08) and

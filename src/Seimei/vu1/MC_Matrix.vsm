@@ -1,7 +1,8 @@
+/* derived name */
 ; MC_Matrix.vsm: the matrix products the hand-written programs share
 ;
-; The file's name is derived: this text has no label of VCL's that would give it. It
-; stays at 0 in the VU's memory. MC_Scissor.vsm calls it.
+; Written by hand: no label of VCL's, so none that names the file. It stays at 0 in
+; the VU's memory. MC_Scissor.vsm calls it.
 ;
 ; vi01  M          vi02  O, the matrix of an object
 ; vi03  O * M      vi15  the return address

@@ -1,8 +1,8 @@
+/* derived name */
 ; MC_Scissor.vsm: as MC_ClipJointFogLight, the triangles on the border cut, not dropped
 ;
-; The file's name is derived. Written by hand: no label of VCL's, and the
-; instructions wait for each other in place. The subroutines are in MC_Matrix.vsm and
-; MC_ScissorTriangle.vsm.
+; Written by hand: no label of VCL's, and the instructions wait for each other in
+; place. The subroutines are in MC_Matrix.vsm and MC_ScissorTriangle.vsm.
 ;
 ; vf01-vf04  object to screen matrix of the vertex; vf05-vf07 light directions;
 ; vf08-vf11  object to clip
