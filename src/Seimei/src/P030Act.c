@@ -23,7 +23,7 @@ void P030ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 static void P030ActAppear(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     struct _animCtrl *lpAnimCtrl = lpEne->lpAnimCtrl;
-    MYCTRL *lpMyCtrl;
+    MY_CTRL *lpMyCtrl;
 
     EneAppearProc(lpEne, lpCtrl);
 
@@ -70,7 +70,7 @@ static void P030ActDamage(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 static void P030ActDead(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     struct _animCtrl *lpAnimCtrl = lpEne->lpAnimCtrl;
-    MYCTRL *lpMyCtrl;
+    MY_CTRL *lpMyCtrl;
 
     if (lpAnimCtrl->NumFrame <= 30.0f) {
         lpEne->Alpha += 0.04f;
