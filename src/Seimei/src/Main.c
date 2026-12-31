@@ -61,7 +61,7 @@ int gTime;
 static int GoToEndingFlag;
 static int GoToTitleFlag;
 
-static void Timer0Handler(int cause);
+static void Timer0Handler();
 static void SifLoadModule(void);
 static void LoadModule(char *lpName);
 static void RebootIop(void);
@@ -241,7 +241,7 @@ int main(int argc, char **argv)
     return 0;
 }
 
-static void Timer0Handler(int cause)
+static void Timer0Handler()
 {
     gTime++;
     *T0_MODE |= 0x400;

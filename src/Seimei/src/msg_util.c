@@ -102,6 +102,7 @@ void Msg_DrawPageIcon(int pos_x, int pos_y)
     TEX_MNG *pTex;
     int texW, texH;
     int posx, posy;
+    int w, h; /* derived names */
 
     pTex = GetTexMngByName(NULL, "fe_me_0023.tm2");
     if (pTex != NULL) {
@@ -112,15 +113,16 @@ void Msg_DrawPageIcon(int pos_x, int pos_y)
         texH = 1 << pTex->lpTm2->tex0.TH;
         posx = 24.0f * posx / texW * texW;
         posy = 0.0f / texH * texH;
-
+        w = 24.0f / texW * texW;
+        h = 24.0f / texH * texH;
         pSprite.uv[0][0] = posx << 4;
         pSprite.uv[0][1] = posy << 4;
-        pSprite.uv[1][0] = (posx + (int)(24.0f / texW * texW)) << 4;
+        pSprite.uv[1][0] = (posx + w) << 4;
         pSprite.uv[1][1] = posy << 4;
         pSprite.uv[2][0] = posx << 4;
-        pSprite.uv[2][1] = (posy + (int)(24.0f / texH * texH)) << 4;
-        pSprite.uv[3][0] = (posx + (int)(24.0f / texW * texW)) << 4;
-        pSprite.uv[3][1] = (posy + (int)(24.0f / texH * texH)) << 4;
+        pSprite.uv[2][1] = (posy + h) << 4;
+        pSprite.uv[3][0] = (posx + w) << 4;
+        pSprite.uv[3][1] = (posy + h) << 4;
 
         CountUpIconFlick();
         MakeAndKickSpritePacket(&pSprite);

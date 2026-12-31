@@ -53,9 +53,9 @@ static void P020SearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl, int bFailed
 {
     struct _mdlmng *lpTarget;
     ENECTRL *lpTargetCtrl;
-    ENEPARAM *lpEnePrm = lpEne->lpMdlData->lpPrm;
     float xx, zz, angY, dist, distMax;
     float searchMax, searchAng, HitHigh;
+    ENEPARAM *lpEnePrm = lpEne->lpMdlData->lpPrm;
 
     searchMax = lpEnePrm->searchArea[1] / 100.0f;
     searchAng = lpEnePrm->searchAng / 10.0f;

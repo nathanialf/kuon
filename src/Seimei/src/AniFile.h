@@ -30,7 +30,7 @@ typedef struct {
 } JCON_DATA; /* derived name */
 
 typedef struct {
-    int DataNum;
+    int ObjectNum;
     JCON_DATA *lpJconData;
 } JCON_HEAD; /* derived name */
 
