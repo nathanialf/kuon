@@ -106,7 +106,7 @@ int sceSifCallRpc(struct sceSifRpcClientData *cd, unsigned int rpc_number, unsig
                   void *end_param);
 
 int sceSifCheckStatRpc(struct sceSifRpcClientData *cd); /* definition in sce/ */
-int sceSifDmaStat(int h);
+int sceSifDmaStat(unsigned int h);
 void sceSifExecRequest(struct sceSifServeData *sd);
 void sceSifExitCmd(void);        /* definition in sce/ */
 int sceSifFreeIopHeap(int addr); /* definition in sce/ */
