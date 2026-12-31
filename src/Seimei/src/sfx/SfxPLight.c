@@ -55,6 +55,11 @@ void *GetFirstBlastDir(void);
 static char s_data_buff[SFXPLIGHT_NUM * sizeof(struct PLIGHT_ST_)];
 static void *s_pObjList;
 
+static float RandRange(float min, float max) /* derived name */
+{
+    return min + (max - min) * (1.0f / 65535.0f * (SfxCalc_RandU32() & 0xFFFF));
+}
+
 void SfxPLight_Initialize(void)
 {
     s_pObjList = SList_Init(s_data_buff, sizeof(s_data_buff), sizeof(struct PLIGHT_ST_));
@@ -138,11 +143,6 @@ void SfxPLight_DeleteAll(void)
     }
 }
 
-static float RandRange(float min, float max) /* derived name */
-{
-    return min + (max - min) * (1.0f / 65535.0f * (SfxCalc_RandU32() & 0xFFFF));
-}
-
 static void _ApplyBlink(struct PLIGHT_ST_ *pPLight_, float dt_, float *pColor_) /* derived name */
 {
     float ratio;
@@ -222,8 +222,7 @@ void SfxPLight_ActionAll(float dt_)
         hNextElem = SList_GetNextElem(s_pObjList, hElem);
 
         if (pObj->flag.bDisable) {
-            sceVu0FVECTOR black = {0};
-            sceVu0CopyVector(rgba, black);
+            SFX_SET_VECTOR(rgba, 0.0f, 0.0f, 0.0f, 0.0f);
         } else {
             sceVu0CopyVector(rgba, pObj->rgba);
 
