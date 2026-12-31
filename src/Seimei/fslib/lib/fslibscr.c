@@ -2,70 +2,6 @@
 #include "sce/string.h"
 #include "fslibscr.h"
 
-#define SCR_MAX 32         /* derived name */
-#define SCR_FIFO_MAX 12    /* derived name */
-#define SCR_REG_MAX 128    /* derived name */
-#define SCR_STATIC_MAX 512 /* derived name */
-#define SCR_GVALUE_MAX 64  /* derived name */
-#define SCR_FUNC_MAX 400   /* derived name */
-#define SCR_IF_MAX 32      /* derived name */
-
-#define SCR_FIFO_HOLD 0x8000 /* derived name */
-
-/* a word of a script: an operation and a number, or a kind and what it is of (derived names) */
-#define SCR_GET_OP(x) (((x) & 0xffff0000) >> 16)
-#define SCR_GET_NUM(x) ((x) & 0xffff)
-#define SCR_GET_KIND(x) ((x) & 0xff)
-#define SCR_GET_SUB(x) (((x) & 0xffffff00) >> 8)
-#define SCR_GET_TYPE(x) ((unsigned short)(((x) & 0xffff00) >> 8))
-
-/* the script's own operations; those below are the numbers of functions (derived names) */
-enum {
-    SCR_OP_START = SCR_FUNC_MAX,
-    SCR_OP_END,
-    SCR_OP_IF,
-    SCR_OP_BLOCK = 404,
-    SCR_OP_BLOCK_END,
-    SCR_OP_CALC,
-    SCR_OP_JUMP,
-    SCR_OP_DATA = 413
-};
-
-/* where a value is (derived names) */
-enum {
-    SCR_KIND_CONST,
-    SCR_KIND_GAME,
-    SCR_KIND_AUTO,
-    SCR_KIND_STATIC,
-    SCR_KIND_GAME_PTR = 17,
-    SCR_KIND_AUTO_PTR,
-    SCR_KIND_STATIC_PTR
-};
-
-/* what a value is (derived names) */
-enum {
-    SCR_TYPE_S8,
-    SCR_TYPE_U8,
-    SCR_TYPE_S16,
-    SCR_TYPE_U16,
-    SCR_TYPE_S32,
-    SCR_TYPE_U32,
-    SCR_TYPE_F32
-};
-
-/* the words between the values of a calculation (derived names) */
-enum { SCR_CALC_MODE = 4, SCR_CALC_END = 255 };
-
-/* a running script */
-typedef struct {
-    unsigned short on;
-    char pad1[2];
-    unsigned int *ScrNow;
-    char pad2[4];
-    SCR_FIFO fifo[SCR_FIFO_MAX];
-    unsigned char Reg[SCR_REG_MAX];
-} SCR_WORK; /* derived name */
-
 static int ScrSize;
 static unsigned char *SCRP;
 static SCR_WORK *ScrWk;
@@ -86,31 +22,9 @@ static void SetGameValue(SCR_VALUE *rv, int nn, int dd);
 static void SetStaticValue(SCR_VALUE *rv, int nn, int dd);
 static void SetAutoPTRValue(SCR_VALUE *rv, int nn, int dd);
 static void SetAutoValue(SCR_VALUE *rv, SCR_WORK *Sp, int nn, int dd);
+static int ExecFifo(SCR_WORK *Sp);
 static void InitGameValue(void);
 static void InitScriptFunc(void);
-
-/* runs the functions of a script; how many are left (derived name) */
-static int ExecFifo(SCR_WORK *Sp)
-{
-    int i;
-    int cnt = 0;
-
-    for (i = 0; i < SCR_FIFO_MAX; i++) {
-        if (Sp->fifo[i].kind == 0)
-            continue;
-
-        if (Sp->fifo[i].kind & SCR_FIFO_HOLD) {
-            cnt++;
-            continue;
-        }
-
-        if (ScriptFunc[Sp->fifo[i].kind])
-            ScriptFunc[Sp->fifo[i].kind](&Sp->fifo[i]);
-        cnt++;
-    }
-
-    return cnt;
-}
 
 /* the word after an operation (derived name) */
 static unsigned int *NextScript(unsigned int *now)
@@ -143,11 +57,15 @@ static unsigned int *NextScript(unsigned int *now)
     return now;
 }
 
+
 int fsScr_ScriptInit(unsigned char *pBuf, int size)
 {
     SCR_WORK *Sp;
+
     if (pBuf == NULL || size <= 0)
         return 0;
+
+
     SCRP = pBuf;
     ScrSize = size;
     ScrWk = NULL;
@@ -156,16 +74,26 @@ int fsScr_ScriptInit(unsigned char *pBuf, int size)
     for (Sp = SCR; Sp < &SCR[SCR_MAX]; Sp++) {
         Sp->ScrNow = (unsigned int *)SCRP;
     }
+
     InitGameValue();
+
     InitScriptFunc();
+
     return 1;
 }
+
+
+
+
+
 void fsScr_ScriptProc(void)
 {
     SCR_WORK *Sp;
+
     for (Sp = SCR; Sp < &SCR[SCR_MAX]; Sp++) {
         if (Sp->on) {
             ScrWk = Sp;
+
             do {
                 if (ExecFifo(Sp))
                     break; } while (SettingScript(Sp)); }
@@ -197,23 +125,55 @@ int fsScr_ScriptStart(unsigned int num)
     SCR_WORK *Sp;
     unsigned int nn;
     int i;
+
+
+
+
+
+
+
+
+
+
     Sp = GetFreeScript(num);
+
+
+
     if (Sp == NULL) return -1;
+
     Sp->on = num;
     Sp->ScrNow = (unsigned int *)SCRP;
     do {
         nn = SCR_GET_NUM(*Sp->ScrNow);
+
+
         if (SCR_GET_OP(*Sp->ScrNow) == SCR_OP_START && nn == num) goto found;
         Sp->ScrNow = NextScript(Sp->ScrNow);
+
     } while ((unsigned int)Sp->ScrNow - (unsigned int)SCRP < ScrSize);
+
+
+
     Sp->on = 0;
     return 0;
+
 found:
+
     for (i = 0; i < SCR_FIFO_MAX; i++) {
         Sp->fifo[i].kind = 0;
     }
     return Sp - SCR + 1;
 }
+
+
+
+
+
+
+
+
+
+
 void fsScr_SetPointerData(SCR_VALUE *Rp, int data)
 {
     SCR_VALUE Ri;
@@ -222,6 +182,7 @@ void fsScr_SetPointerData(SCR_VALUE *Rp, int data)
     Ri.val = data;
     dd = Rp->val;
     nn = Rp->kind >> 8;
+
     switch (SCR_GET_KIND(Rp->kind)) {
     case SCR_KIND_GAME_PTR:
         SetGameValue(&Ri, nn, dd);
@@ -231,9 +192,24 @@ void fsScr_SetPointerData(SCR_VALUE *Rp, int data)
         break;
     case SCR_KIND_STATIC_PTR:
         SetStaticValue(&Ri, nn, dd);
+
+
+
+
+
         break;
     }
 }
+
+
+
+
+
+
+
+
+
+
 void fsScr_SetPointerDataF(SCR_VALUE *Rp, float data)
 {
     SCR_VALUE Ri;
@@ -242,6 +218,7 @@ void fsScr_SetPointerDataF(SCR_VALUE *Rp, float data)
     Ri.val = *(int *)&data;
     dd = Rp->val;
     nn = Rp->kind >> 8;
+
     switch (SCR_GET_KIND(Rp->kind)) {
     case SCR_KIND_GAME_PTR:
         SetGameValue(&Ri, nn, dd);
@@ -251,6 +228,11 @@ void fsScr_SetPointerDataF(SCR_VALUE *Rp, float data)
         break;
     case SCR_KIND_STATIC_PTR:
         SetStaticValue(&Ri, nn, dd);
+
+
+
+
+
         break;
     }
 }
@@ -278,6 +260,24 @@ static void InitScriptFunc(void) /* derived name */
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void fsScr_SetGameVal(int id, void *addr)
 {
     SCR_GValue[id] = addr;
@@ -293,6 +293,29 @@ void fsScr_SetGameVal(int id, void *addr)
 void fsScr_SetScrFunc(int id, void (*func)())
 {
     ScriptFunc[id] = func;
+}
+
+/* runs the functions of a script; how many are left (derived name) */
+static int ExecFifo(SCR_WORK *Sp)
+{
+    int i;
+    int cnt = 0;
+
+    for (i = 0; i < SCR_FIFO_MAX; i++) {
+        if (Sp->fifo[i].kind == 0)
+            continue;
+
+        if (Sp->fifo[i].kind & SCR_FIFO_HOLD) {
+            cnt++;
+            continue;
+        }
+
+        if (ScriptFunc[Sp->fifo[i].kind])
+            ScriptFunc[Sp->fifo[i].kind](&Sp->fifo[i]);
+        cnt++;
+    }
+
+    return cnt;
 }
 
 /* the first unused place of a script's functions (derived name) */
@@ -327,29 +350,6 @@ static unsigned int *SetFifo(SCR_WORK *Sp, unsigned int *now)
 
     return now;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
