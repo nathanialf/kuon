@@ -51,15 +51,201 @@ REVERB_MNG s_Mng;
 static void _SetReverb(int iMode, signed short sDelay, signed short sFeedback,
                        signed short sVolume);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SND_SetReverbOff(void)
 {
     _SetReverb(SD_REV_MODE_OFF, 0, 0, 0);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SND_SetReverbStudioC(int iVol)
 {
     _SetReverb(SD_REV_MODE_STUDIO_C, 0, 0, iVol);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static void _SetReverb(int iMode, signed short sDelay, signed short sFeedback, signed short sVolume)
 {
@@ -106,6 +292,67 @@ static void _SetEffectVolume(int iVolume) /* derived name */
     fssdsynthSetParam(SD_P_EVOLR | SD_CORE_1, iParam);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SND_ReverbProc(void)
 {
     REVERB_STATUS *pCur = &s_Mng.Current;
@@ -115,19 +362,31 @@ void SND_ReverbProc(void)
         return;
 
     if (pCur->ucType != pNext->ucType) {
+
         if (pCur->ucVolume > 0) {
             pCur->ucVolume--;
             _SetEffectVolume(pCur->ucVolume);
-        } else {
+        }
+        else {
             memcpy(pCur, pNext, sizeof(REVERB_STATUS));
             pCur->ucVolume = 0;
+
+
             _RemoveReverb(1);
+
+
+
+
             _AddReverb(1);
+
+
             _ExecReverb(1);
         }
+
     } else {
         char volcheck = 0;
         char etccheck = 0;
+
 
         if (pCur->ucVolume != pNext->ucVolume) {
             if (pCur->ucVolume > pNext->ucVolume) {
@@ -139,30 +398,78 @@ void SND_ReverbProc(void)
         }
 
         REVERB_STEP(pCur->ucDelay, pNext->ucDelay, etccheck)
+
         REVERB_STEP(pCur->ucFeedback, pNext->ucFeedback, etccheck)
 
+
         if (etccheck > 0) {
+
+
             _AddReverb(1);
-        } else if (volcheck) {
+        }
+        else if (volcheck) {
             _SetEffectVolume(pCur->ucVolume);
         }
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SND_InitReverb(void)
 {
     int i;
+
 
     for (i = 0; i < SND_ARRAY_NUM(g_pSndMng->rid); i++) {
         g_pSndMng->rid[i] = -1;
     }
 
+
     _SetReverb(SD_REV_MODE_OFF, 0, 0, 0);
+
 
     _AddReverb(0);
     _AddReverb(1);
+
     _ExecReverb(0);
     _ExecReverb(1);
+
 }
 
 /*
