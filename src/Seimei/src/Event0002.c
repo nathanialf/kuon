@@ -136,7 +136,9 @@ static void PlayS0002Event001(EVENT_MNG_ST *lpEvent)
         }
         break;
     case 1: {
-        sceVu0FVECTOR Range = {4.0f, 1.7f, 5.0f, 2.3f};
+        sceVu0FVECTOR Range = {
+#include "Event0002/PlayS0002Event001.Range.inc"
+        };
         if (CheckSquareRange(lpMy->Pos, Range)) {
             ChangeAnimParam(lpEvent->lpMdl[1], 1, 0.0f);
             lpEvent->lpMdl[1]->bErase = 0;

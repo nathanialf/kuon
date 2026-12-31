@@ -70,6 +70,14 @@ of `config/matched.aug2.txt`, `config/data.aug2.txt` or
 `tools/build.sh gate-all`, which starts from a clean build directory. Every
 source is recompiled when any header under `src/` changes.
 
+### A typed table is refused
+
+`tools/check_content.py` refuses a definition in the game's source whose
+braces hold more than two numbers other than 0, 1, 127, 128 and 255, or more
+than two strings. A game value goes through `config/data.aug2.txt`; what a
+programmer's logic fixes gets a row, with its reason, in
+`tools/content_allow.txt`. The tool's docstring says what it cannot see.
+
 ### A table whose rows hold a run-time expression
 
 An automatic array can have a member that is an expression in every row
@@ -127,7 +135,7 @@ them (the docstring of `tools/counter_check.py`).
 ## Hooks
 
 `tools/install_hooks.sh` (run by `setup.sh`) installs a pre-commit hook and a
-pre-push hook. Pre-commit runs `check_no_rom.sh`, `check_dev_native.py` and
-`format.sh --check` on staged C, then, when a staged path is under `src/`,
+pre-push hook. Pre-commit runs `check_no_rom.sh`, `check_dev_native.py`,
+`check_content.py` and `format.sh --check` on staged C, then, when a staged path is under `src/`,
 `config/` or `tools/` or is `build.sh`, `tools/build.sh gate-all` and
 `progress-all`. Pre-push runs the gate on the pushed tip.

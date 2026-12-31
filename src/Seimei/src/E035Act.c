@@ -23,7 +23,9 @@ static void E035ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
     if (lpEne->AttackNo == 0) {
         if (CheckAnimNumFrame(lpAnimCtrl, 36.0f)) {
-            sceVu0FVECTOR pos = {0.0f, -0.5f, 1.0f, 1.0f};
+            sceVu0FVECTOR pos = {
+#include "E035Act/E035ActAttack.pos.inc"
+            };
             sceVu0FVECTOR ang;
             sceVu0FMATRIX mEne;
 
@@ -37,7 +39,9 @@ static void E035ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
     if (lpEne->AttackNo == 1) {
         if (CheckAnimNumFrame(lpAnimCtrl, 35.0f)) {
-            sceVu0FVECTOR pos = {0.0f, -0.5f, 1.0f, 1.0f};
+            sceVu0FVECTOR pos = {
+#include "E035Act/E035ActAttack.pos.inc"
+            };
             sceVu0FVECTOR ang;
             sceVu0FMATRIX mEne;
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install the git hooks:
-#   pre-commit  IP scan, crutch check, format check, then the gate of every
+#   pre-commit  IP scan, crutch check, typed-table check, format check, then the gate of every
 #               configured target and a refresh of the progress files
 #   pre-push    the gate again on the tip being pushed (the backstop for a
 #               commit made with --no-verify)
@@ -21,6 +21,9 @@ PY=".venv/bin/python -I"
 
 tools/check_no_rom.sh
 $PY tools/check_dev_native.py
+if [[ -f tools/check_content.py ]]; then  # a branch from before it has none
+    $PY tools/check_content.py
+fi
 
 STAGED_C=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^src/.*\.(c|h)$' || true)
 if [[ -n "$STAGED_C" ]]; then

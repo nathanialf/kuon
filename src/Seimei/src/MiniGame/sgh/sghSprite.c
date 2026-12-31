@@ -46,9 +46,15 @@ void sghSprite_Frontend(void)
 {
     MGPRCSTATUS *pMGProcsts = GetMGPrcStatus();
     SGHINFO *pGmInfo = sghGetGameInfo();
-    unsigned int aWinBgSprite[2][2] = {{6, 7}, {8, 9}};
-    unsigned int aWinFeSprite[2][2] = {{10, 11}, {12, 13}};
-    unsigned int aWinBlSprite[2][2] = {{SPRITE_NONE, SPRITE_NONE}, {SPRITE_NONE, 14}};
+    unsigned int aWinBgSprite[2][2] = {
+#include "sghSprite/sghSprite_Frontend.aWinBgSprite.inc"
+    };
+    unsigned int aWinFeSprite[2][2] = {
+#include "sghSprite/sghSprite_Frontend.aWinFeSprite.inc"
+    };
+    unsigned int aWinBlSprite[2][2] = {
+#include "sghSprite/sghSprite_Frontend.aWinBlSprite.inc"
+    };
 
     if (pGmInfo->ctrlID == 1) {
         sghDrawSprite(4, 0);

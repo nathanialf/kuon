@@ -56,19 +56,7 @@ static unsigned char SavePointID[20];
 static int MCLoadListNum;
 
 static ICON_SYS IconSys = {
-    {'P', 'S', '2', 'D'},
-    0,
-    16,
-    0,
-    110,
-    {{0, 0, 0, 0}, {104, 0, 0, 0}, {0, 0, 0, 0}, {150, 0, 0, 0}},
-    {{0.5f, 0.5f, 0.5f, 0.0f}, {0.0f, -0.4f, -0.1f, 0.0f}, {-0.5f, -0.5f, 0.5f, 0.0f}},
-    {{0.2f, 0.2f, 0.2f, 0.0f}, {0.5f, 0.33f, 0.2f, 0.0f}, {0.14f, 0.14f, 0.38f, 0.0f}},
-    {0.4f, 0.4f, 0.4f, 0.0f},
-    "\x81|\x82j\x82\x95\x82\x8F\x82\x8E\x81|", /* "Kuon" between dashes, Shift JIS */
-    "view.ico",
-    "view.ico",
-    "view.ico",
+#include "MemoryCard/IconSys.inc"
 };
 
 static MEMORY_CARD_MNG *lpMCMng = &MemoryCardMng;

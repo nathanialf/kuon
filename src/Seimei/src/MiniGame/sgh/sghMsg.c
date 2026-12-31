@@ -24,8 +24,12 @@ static void __sghMsg_TurnRest(void);
 static void __sghMsg_GameEnd(void);
 static void PrintPause(void);
 
-static const FONT_COLOR CL_CHOICE = {255, 153, 0, 128};
-static const FONT_COLOR CL_UNCHOICE = {255, 255, 255, 48};
+static const FONT_COLOR CL_CHOICE = {
+#include "sghMsg/CL_CHOICE.inc"
+};
+static const FONT_COLOR CL_UNCHOICE = {
+#include "sghMsg/CL_UNCHOICE.inc"
+};
 
 /* By SGHINFO.modeID. */
 static void (*gSGH_MsgFnc[28])(void) = {
@@ -162,8 +166,7 @@ static void __sghMsg_OrderPlayer(void)
     };
     MGPRCSTATUS *pMGProcsts = GetMGPrcStatus();
     float nameposXtbl[2][2] = {
-        {56.0f, 395.0f},
-        {52.0f, 402.0f},
+#include "sghMsg/__sghMsg_OrderPlayer.nameposXtbl.inc"
     };
 
     MGFontPrintXYSclColShadow(nameposXtbl[pMGProcsts->sgmodeID][0], 105.0f, 0.8f, 0.8f, clFont,

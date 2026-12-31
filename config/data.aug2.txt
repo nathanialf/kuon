@@ -21,3 +21,49 @@ src/Seimei/src/ItemMng.c _InitSequenceData.aP2_Book
 src/Seimei/src/ItemMng.c ItemMng_CallBack_FinishLoadFile_ItemList.aItemList type=@anon9[124] image=@1368
 src/Seimei/src/MCIconData.c KuonIconData
 src/Seimei/src/Object.c BigMonkeyPath
+src/Seimei/src/Event0002.c PlayS0002Event001.Range
+src/Seimei/src/Event0008.c PlayS0008Event001.WaterDropSEPos
+src/Seimei/src/Event0010.c PlayS0010Event000.Range
+src/Seimei/src/Event0010.c PlayS0010Event000.FallPos
+src/Seimei/src/Event0010.c PlayS0010Event002.ComeInPos
+src/Seimei/src/Event0010.c PlayS0010Event002.Range
+src/Seimei/src/Event0010.c PlayS0010Event003.AwayPos
+src/Seimei/src/Event0033.c PlayS0033Event000.Center
+src/Seimei/src/Event0041.c PlayS0041Event000.Range
+src/Seimei/src/Event0041.c PlayS0041Event000.FallPos
+src/Seimei/src/EtcEvent.c EtcEventMng_EneExtGeneEvent_Start_Corpse.pos2
+src/Seimei/src/E022Act.c E022JumpDst
+src/Seimei/src/E032Act.c E032ActAttack.pos image=@861
+src/Seimei/src/E034Act.c E034ActAttack.pos image=@860
+src/Seimei/src/E035Act.c E035ActAttack.pos image=@860
+src/Seimei/src/P008Act.c P008ActAppear.offset image=@866
+src/Seimei/src/Riddle.c R003_BaseButtonPos
+src/Seimei/src/Riddle.c R003_BaseBlockPos
+src/Seimei/src/Riddle.c R003_CurReferBoxId
+src/Seimei/src/Riddle.c PlayRiddle002.OffSet
+src/Seimei/src/Riddle.c InitRiddle003.BasePos
+src/Seimei/src/Riddle.c InitRiddle003.InitPos
+src/Seimei/src/Peep.c PeepCameraInfo
+src/Seimei/src/MiniGame/MiniGame.c InitMiniGameData.pos image=@724
+src/Seimei/src/MiniGame/sgh/sghDice.c DICE_ANIME_INIT_POS
+src/Seimei/src/MiniGame/sgh/sghDice.c DICE_ANIME_INIT_SCALE
+src/Seimei/src/MiniGame/sgh/sghDice.c __sghDice_AnimeCast.aSteptbl
+src/Seimei/src/MiniGame/sgh/sghDice.c __sghDice_AnimeCast.aSlanttbl
+src/Seimei/src/MiniGame/sgh/sghDice.c __sghDice_AnimeCast.aBoundSndtbl
+src/Seimei/src/MiniGame/sgh/sghMap.c sghMap_MainInit.map0 type=@anon0 image=@724
+src/Seimei/src/MiniGame/sgh/sghMap.c sghMap_MainInit.map1 type=@anon0 image=@726
+src/Seimei/src/MiniGame/sgh/sghMsg.c CL_CHOICE
+src/Seimei/src/MiniGame/sgh/sghMsg.c CL_UNCHOICE
+src/Seimei/src/MiniGame/sgh/sghMsg.c __sghMsg_OrderPlayer.nameposXtbl image=@760
+src/Seimei/src/MiniGame/sgh/sghSprite.c sghSprite_Frontend.aWinBgSprite
+src/Seimei/src/MiniGame/sgh/sghSprite.c sghSprite_Frontend.aWinFeSprite
+src/Seimei/src/MiniGame/sgh/sghSprite.c sghSprite_Frontend.aWinBlSprite
+src/Seimei/src/MemoryCard.c IconSys
+src/Seimei/src/Load.c LoadSceneAndCamera
+src/Seimei/src/Binder.c SetAllBindInfo.prime0 type=int[32] image=@809
+src/Seimei/src/Binder.c SetAllBindInfo.prime1 type=int[32] image=@811
+src/Seimei/src/DepthAlpha.c DrawBlurTexture.ShiftX
+src/Seimei/src/DepthAlpha.c DrawBlurTexture.ShiftY
+src/Seimei/src/menu/KnMenuWind.c win_pos
+src/Seimei/src/sfx/SfxScriptIF.c SfxScriptIF_Initialize.col type=float[4] image=@866
+src/Seimei/src/Filter.c DrawGlareFilter.Shift

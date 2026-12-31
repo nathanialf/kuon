@@ -21,6 +21,7 @@
 | `format.sh` | clang-format over `src/` (`--check` in the hook) |
 | `check_no_rom.sh` | IP-safety scan of staged or tracked files |
 | `check_dev_native.py` | refuses compiler-steering constructs in `src/`, and the `inline` keyword outside `src/sce/` and `src/include/`; ruled exceptions in `dev_native_allow.txt`, one row per site |
+| `check_content.py` | refuses a table of game values typed into the game's source; exceptions in `content_allow.txt`, one row per symbol with its reason (`--self-test`) |
 | `install_hooks.sh` | installs the pre-commit and pre-push hooks |
 
 `debug_dump.py` (`tools/build.sh debug`) decodes the Metrowerks debug
