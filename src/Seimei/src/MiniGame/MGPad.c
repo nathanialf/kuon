@@ -773,13 +773,21 @@ static void PadDiceThrowCPU(void)
     }
 }
 
+/* The difference of the two dice. */
+static unsigned char GetSubNum(unsigned char Num0, unsigned char Num1) /* derived name */
+{
+    if (Num0 > Num1) {
+        return Num0 - Num1;
+    } else {
+        return Num1 - Num0;
+    }
+}
+
 static void PadChoisePieceCPU(void)
 {
     MGPIECETBL *pTable = GetPieceTable();
     MGDIEANIME *pDieAnimeInfo = GetDieAnimeInfo();
     MGPIECEANIME *pPieceAnime = GetPieceAnimeInfo(); /* derived name */
-    unsigned char loop;
-    unsigned char MovePlace; /* derived name */
 
     switch (GetAIType()) {
     case 0:
@@ -805,13 +813,8 @@ static void PadChoisePieceCPU(void)
 
         if (pDieAnimeInfo[0].num > 0 && pDieAnimeInfo[1].num > 0) {
             unsigned char AddDieNum = pDieAnimeInfo[0].num + pDieAnimeInfo[1].num;
-            unsigned char SubDieNum; /* derived name */
-
-            if (pDieAnimeInfo[0].num > pDieAnimeInfo[1].num) {
-                SubDieNum = pDieAnimeInfo[0].num - pDieAnimeInfo[1].num;
-            } else {
-                SubDieNum = pDieAnimeInfo[1].num - pDieAnimeInfo[0].num;
-            }
+            /* derived name */
+            unsigned char SubDieNum = GetSubNum(pDieAnimeInfo[0].num, pDieAnimeInfo[1].num);
 
             if (AddDieNum < 12) {
                 if (pTable[11 - AddDieNum].PieceNum > 0) {
@@ -842,7 +845,10 @@ static void PadChoisePieceCPU(void)
         }
         break;
 
-    case 1:
+    case 1: {
+        unsigned char loop;
+        unsigned char MovePlace; /* derived name */
+
         g_ChoiseDiePos = 255;
         g_ChoisePiecePos = 255;
         GameSt.sceneNo = 24;
@@ -865,13 +871,8 @@ static void PadChoisePieceCPU(void)
 
         if (pDieAnimeInfo[0].num > 0 && pDieAnimeInfo[1].num > 0) {
             unsigned char AddDieNum = pDieAnimeInfo[0].num + pDieAnimeInfo[1].num;
-            unsigned char SubDieNum; /* derived name */
-
-            if (pDieAnimeInfo[0].num > pDieAnimeInfo[1].num) {
-                SubDieNum = pDieAnimeInfo[0].num - pDieAnimeInfo[1].num;
-            } else {
-                SubDieNum = pDieAnimeInfo[1].num - pDieAnimeInfo[0].num;
-            }
+            /* derived name */
+            unsigned char SubDieNum = GetSubNum(pDieAnimeInfo[0].num, pDieAnimeInfo[1].num);
 
             if (AddDieNum < 12) {
                 if (pTable[11 - AddDieNum].PieceNum > 0) {
@@ -925,6 +926,7 @@ static void PadChoisePieceCPU(void)
             g_ChoisePiecePos++;
         }
         break;
+    }
     }
 }
 

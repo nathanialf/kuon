@@ -199,8 +199,8 @@ static void MGDieAnimReady(struct _mdlmng *lpMdlMng, unsigned int AniID)
 
 static void MGDieAnimeMain(struct _mdlmng *lpMdlMng, unsigned int AniID)
 {
-    float Die_Ang_X;
     MGDIEANIME *pAnimeInfo = &g_dice_anime[AniID];
+    float Die_Ang_X;
 
     if (pAnimeInfo->height > -(0.01f + 0.05f * AniID)) {
         lpMdlMng->Pos[1] = -0.036000002f;
