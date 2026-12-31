@@ -19,7 +19,7 @@ import debug_dump as dd  # noqa: E402
 import gen_data_inc as g  # noqa: E402
 
 A0, A1, T0, T1, SP = 4, 5, 8, 9, 29
-SOURCE, BASE, CODE, TABLE = "src/Seimei/src/Fake.c", 0x1000, 0x1000, 0x1100
+SOURCE, BASE, CODE, TABLE = "Seimei/src/Fake.c", 0x1000, 0x1000, 0x1100
 FRAME, STEP, NUMBERS = 32, 12, [2, 0, 5, 2]  # a record of 12 bytes, `id` at offset 4
 OPTS = {"image": "@7", "expr": "id:lpInfo->a_part[{k}].id", "from": "Fill:lhu/sh:20+4"}
 
@@ -54,7 +54,7 @@ def writer(words, image=None):
     fill.kids = [local]
     unit = die(dd.UNIT, "Fake.c")
     unit.kids = [record, fill]
-    dump.files = {SOURCE.replace("src/Seimei/", "C:\\cs4\\Seimei\\").replace("/", "\\"): [unit]}
+    dump.files = {SOURCE.replace("Seimei/", "C:\\cs4\\Seimei\\").replace("/", "\\"): [unit]}
     w = g.Writer.__new__(g.Writer)
     w.dump, w.base, w.relocs, w.reloc_at, w.symbols, w.run_time = dump, BASE, [], [], {}, {}
     rows = image or b"".join(struct.pack("<iHxxf", n - 1, 0, n / 2) for n in range(4))

@@ -10,7 +10,7 @@ user's own ELF. The source has the definition and
 `#include "<source>/<symbol>.inc"`, config/data.<slug>.txt has a row
 (tools/README.md, "Values").
 
-Refused, in the staged (or every tracked) source under src/ outside src/sce/
+Refused, in the staged (or every tracked) source under Seimei/ and src/ outside src/sce/
 and src/include/ (Sony's library code): a definition whose braces hold
   - more than NUMBERS numeric literals other than 0, 1, 127, 128 and 255
     (signs are not looked at; flags, unit vectors, identity matrices, plain
@@ -47,7 +47,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 ALLOW = REPO_ROOT / "tools" / "content_allow.txt"
 NUMBERS = 48
 STRINGS = 16
-SRC_RE = re.compile(r"^src/(?!sce/|include/).*\.(c|cc|cpp|h|hpp)$")
+SRC_RE = re.compile(r"^(?:Seimei/|src/(?!sce/|include/)).*\.(c|cc|cpp|h|hpp)$")
 
 TOKEN_RE = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
 NUMBER_RE = re.compile(r"(?<![\w.])(?:0[xX][0-9a-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)[uUlLfF]*(?![\w.])")
@@ -137,7 +137,7 @@ def check_text(text: str, rel: str, allow) -> list[str]:
 def staged_or_tracked() -> list[str]:
     def git(*args):
         return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout.split()
-    return git("diff", "--cached", "--name-only", "--diff-filter=ACMR") or git("ls-files", "--", "src")
+    return git("diff", "--cached", "--name-only", "--diff-filter=ACMR") or git("ls-files", "--", "Seimei", "src")
 
 
 def self_test() -> int:
@@ -179,8 +179,8 @@ def self_test() -> int:
     for count, problems in ((3, 0), (2, 1)):
         expect(f"allowed {count}", len(check_text(text, "src/x.c", {("src/x.c", "t"): (count, "r")})), problems)
     expect("stale row", len(check_text("int t;", "src/x.c", {("src/x.c", "t"): (3, "r")})), 1)
-    expect("scope", [bool(SRC_RE.match(p)) for p in ("src/a/b.c", "src/a/b.h", "src/sce/c.c", "tools/d.c")],
-           [True, True, False, False])
+    expect("scope", [bool(SRC_RE.match(p)) for p in ("Seimei/a/b.c", "src/a/b.c", "src/a/b.h", "src/sce/c.c", "tools/d.c")],
+           [True, True, True, False, False])
     NUMBERS, STRINGS = limits
     for n, item, limit in (("numbers", "7", NUMBERS), ("strings", '"a"', STRINGS)):
         for count in (limit, limit + 1):

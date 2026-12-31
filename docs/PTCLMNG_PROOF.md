@@ -202,7 +202,7 @@ fitted are of the four kinds above.
 
 ## The landed file
 
-`src/Seimei/src/sfx/PtclMng.c` with its five uses written in other ways. All 63
+`Seimei/src/sfx/PtclMng.c` with its five uses written in other ways. All 63
 functions are compared with the image; for 3.0b52 with the landed text, whose 63
 functions were compared with PAL's by hand (equal; that comparison needs the PAL
 image and is not in the driver).

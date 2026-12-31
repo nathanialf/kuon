@@ -72,7 +72,7 @@ def main() -> int:
         for line in tu_map.read_text().splitlines():
             if line and not line[0].isspace():
                 path = line.split("  ")[0]
-                cur = "src/Seimei/" + path.split("/Seimei/", 1)[1] if "/Seimei/" in path else None
+                cur = "Seimei/" + path.split("/Seimei/", 1)[1] if "/Seimei/" in path else None
             elif cur and line.split():
                 try:
                     tu_of[int(line.split()[0], 16)] = cur
@@ -99,9 +99,9 @@ def main() -> int:
             loose.setdefault(addr & ~0xFFFF, []).append(f)
     groups = {}
     for src, fs in sorted(by_src.items()):
-        parts = src.split("/")
-        groups.setdefault(parts[1] if len(parts) > 2 else "src", []).append(
-            node("/".join(parts[2:]) or parts[-1], fs, path=src, funcs=fs))
+        parts = src.removeprefix("src/").split("/")
+        groups.setdefault(parts[0] if len(parts) > 1 else "src", []).append(
+            node("/".join(parts[1:]) or parts[-1], fs, path=src, funcs=fs))
     programmers = []
     for g, tus in sorted(groups.items()):
         fs = [f for t in tus for f in t["funcs"]]

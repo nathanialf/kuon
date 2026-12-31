@@ -36,7 +36,7 @@ it.
 | Variables the link removed | "Stripped data is a finishing matter" (2026-12-31) | |
 | Alignment on a typedef | "Alignment written on a type's typedef" (2026-12-31) | |
 | Derived text without bytes | "Rulings by the heuristic", 4 and 5; "The sound author's compiled-out debug message" and "The sound files landed"; "FontReplaceUnicode landed"; "PtclMng.c landed"; "The prototype has every function from source" (2026-12-31) | the earlier records on `PtclMng.c`; "Three one-function holds" |
-| Planned | `src/Seimei/` to `Seimei/`, not done | |
+| Where the sources stand | "`Seimei/` stands at the root" (2026-12-31) | "Planned: `src/Seimei/` moves to `Seimei/`" |
 | Open | D3b on libkernl's assembler; `-inline` and the row on `usa` (D8) | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
 
 ## D1 The game's compiler: Metrowerks mwccps2 3.0 build 38, `-O4,p`
@@ -845,6 +845,8 @@ No cause is known. The files are held.
 The maintainer agreed to move the game's tree to the root of the repository
 (supervisor's ticket). It is not done: `src/Seimei/` is where the files are,
 and the ticket is F18 of `docs/FINISHING.md` (commit be87f48).
+
+> Superseded 2026-12-31 by "`Seimei/` stands at the root" below: the move is done.
 
 ### Stripped data is a finishing matter (maintainer, 2026-12-31)
 
@@ -1807,3 +1809,24 @@ inline`. The bar of `docs/INLINE_PROOF.md` is met (case E; the
 `tools/dev_native_allow.txt`. The evidence is one witness, which F21
 rechecks. `SndVoice.c`'s derived `else` message, named in the records
 above, was removed by worker P74 and is no longer in the tree.
+
+### `Seimei/` stands at the root (2026-12-31)
+
+`src/Seimei/` is now `Seimei/` (F18). The base's `.debug` names 209 source
+files and every one is under `C:\cs4\Seimei\`: `src` with its five
+subdirectories, `fslib\lib` and `lib` (`tu_map.txt`, written by
+`tools/build.sh debug`); the labels of the VU1 programs name
+`C:\cs4\Seimei\vu1\`. So the root of the repository stands for `C:\cs4`, and
+`tools/compile_game.py` shows it to the compiler there.
+
+`src/fslib/`, `src/sce/` and `src/include/` stay. No path in the base's
+strings lies outside `C:\cs4\Seimei\` (searched for drive letters, `/usr/`
+and `../`), so nothing says where the developer kept Sony's files or the five
+FromSoftware libraries without debug information (`fscconv`, `fsmfstrm`,
+`fsmmo`, `fsmpg`, `fssdivag`). `Seimei/fslib/` is the developer's directory
+and holds only `lib`, whose files `.debug` names; putting the five beside it
+would claim a place nothing attests. `src/` therefore means: placed by us.
+
+Three `#include` lines cross between the two trees and changed with the move:
+`Movie.c`, `VagStm.c` and `fssdivag.c`. Their relative paths are ours, as they
+were before; the image records no header path.

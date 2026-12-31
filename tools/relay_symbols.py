@@ -176,13 +176,13 @@ class Base(Image):
         for line in (d / "tu_map.txt").read_text().splitlines():
             if line and not line[0].isspace():
                 path = line.split("  ")[0]
-                cur = "src/Seimei/" + path.split("/Seimei/", 1)[1] if "/Seimei/" in path else None
+                cur = "Seimei/" + path.split("/Seimei/", 1)[1] if "/Seimei/" in path else None
             elif cur and re.match(r"\s+[0-9a-f]{8} ", line):
                 files[int(line.split()[0], 16)] = cur
         for line in (d / "index.txt").read_text().splitlines():
             m = re.match(r"([0-9a-f]{8})\s+0x\w+ (?:static|global) (\S+)  (\S.*)$", line)
             if m and "," not in m[3] and int(m[1], 16):
-                objs[int(m[1], 16), m[2]] = "src/Seimei/" + m[3]
+                objs[int(m[1], 16), m[2]] = "Seimei/" + m[3]
         return files, objs
 
 

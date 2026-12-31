@@ -2,7 +2,7 @@
 # Format (or check) the tracked C. The game's sources that stand on the base's
 # lines are laid out by tools/layout_lines.py, which uses clang-format within
 # the line; the rest is clang-format's, with the tracked .clang-format.
-#   tools/format.sh            # rewrite every tracked .c and .h under src/
+#   tools/format.sh            # rewrite every tracked .c and .h under Seimei/ and src/
 #   tools/format.sh --check    # exit 1 if any is not formatted (pre-commit)
 #   tools/format.sh FILE...    # just these files
 # Whitespace and line breaks only; run the gate after it all the same.
@@ -19,7 +19,7 @@ cd "$ROOT"
 if [[ $# -gt 0 ]]; then
     files=("$@")
 else
-    mapfile -t files < <(git ls-files --cached --others --exclude-standard 'src/*.c' 'src/*.h')
+    mapfile -t files < <(git ls-files --cached --others --exclude-standard 'Seimei/*.c' 'Seimei/*.h' 'src/*.c' 'src/*.h')
 fi
 [[ ${#files[@]} -gt 0 ]] || exit 0
 owned="$(.venv/bin/python -I tools/layout_lines.py --owns)"

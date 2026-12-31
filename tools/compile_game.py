@@ -24,7 +24,7 @@ compile_sources() below. An object that comes out as it was is not touched.
 gets it: C:\\cs4\\Seimei\\src\\Pad.c on the developer's machine (`source_root` of
 tools/kuon_version.py). wibo reads `C:\\` as the host's `/`, so the compiler
 runs in a user and mount namespace (unshare, util-linux) whose root is the
-host's plus C:\\cs4, bound to src/, and is given the game's sources by the
+host's plus C:\\cs4, bound to the repository, and is given the game's sources by the
 developer's paths. The host's own root is not touched. Where the system
 allows no user namespaces the sources go by the paths they have here, with a
 note: only the names in `.debug` change.
@@ -44,7 +44,7 @@ import kuon_version  # noqa: E402
 from kuon_elf import obj_path  # noqa: E402
 
 ROOT = kuon_version.ROOT
-GAME, SRC = "src/Seimei/", "src"
+GAME = "Seimei/"
 
 
 def compiled_before(slug):
@@ -92,8 +92,8 @@ def compile_sources(p, objects, flags, *extra, include=(), compiler="mwcc"):
         enter, path = [], lambda s: s
         if root and any(s.startswith(GAME) for s in objects) and namespaces():
             (new_root := Path(out) / "root").mkdir()
-            enter = ["unshare", "-Urm", "sh", "-c", NEW_ROOT, "sh", new_root, root[2:].replace("\\", "/"), ROOT / SRC, ROOT]
-            path = lambda s: (root + s.removeprefix(SRC)).replace("/", "\\") if s.startswith(GAME) else s  # noqa: E731
+            enter = ["unshare", "-Urm", "sh", "-c", NEW_ROOT, "sh", new_root, root[2:].replace("\\", "/"), ROOT, ROOT]
+            path = lambda s: f"{root}/{s}".replace("/", "\\") if s.startswith(GAME) else s  # noqa: E731
         r = subprocess.run(
             [*enter, p["wibo"], mwcc, "-c", *flags, *extra, "-I-", "-cwd", "source",
              "-ir", path(GAME), *(x for d in include for x in ("-i", path(d))), "-i", "src/include",

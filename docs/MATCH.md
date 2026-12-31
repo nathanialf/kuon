@@ -63,7 +63,7 @@ prefixes with their own flags (D3, D3a, D3b).
 ## Where a function lives
 
 In the file the debug information names. `C:\cs4\Seimei\src\Pad.c` is
-`src/Seimei/src/Pad.c`; the other directories follow the same way (`src/sfx`,
+`Seimei/src/Pad.c`; the other directories follow the same way (`src/sfx`,
 `src/menu`, `src/Sound`, `src/MiniGame`, `src/FrontEnd`, `fslib/lib`, `lib`).
 `tools/build.sh debug` writes `baserom/aug2/debug/tu_map.txt`: every source
 file with its address range, functions and lines. `src/unknown/`,
@@ -76,7 +76,7 @@ the reverse of their address order (D8: deferred inlining; the exception is
 A declaration belongs to the header of the file that defines the thing:
 `X.h` goes with `X.c`, and other files include it. The image names no header,
 so a header's name is derived from its source and the header says so
-(`src/Seimei/src/Pad.h`). No stand-in prototype where the owner's header
+(`Seimei/src/Pad.h`). No stand-in prototype where the owner's header
 exists.
 
 Names: every function, variable and source file carries the name the image
@@ -324,7 +324,7 @@ available:
   relocations `quick_diff.py` resolves.
 - **Matched siblings.** A function already in the tree with the same shape
   is a worked example of the source form that produces it; grep
-  `docs/COOKBOOK.md` and `src/` before writing C for a shape.
+  `docs/COOKBOOK.md`, `Seimei/` and `src/` before writing C for a shape.
 - **The retail source.** Branch `usa` holds functions written from the
   stripped ELF. They are drafts here: their names and types give way to the
   debug information.
@@ -351,7 +351,7 @@ There is no stall gate, no skip and no floor. A function that did not match
 in one worker's context is resumed by a fresh one from the saved state: the
 source at its best structure-forward form kept in the scratch directory
 (the tree holds only sources the gate proves, since `tools/gen_ninja.py`
-refuses a `.c` under `src/` that the link order, or on a matching branch a
+refuses a `.c` under `Seimei/` or `src/` that the link order, or on a matching branch a
 row, does not name), a round entry in
 `docs/NOTES.md` naming what landed, the exact residual as a map (classes,
 sizes, the mechanism measured for each) and the next reasoned lead, never a

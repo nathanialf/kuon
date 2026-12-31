@@ -113,7 +113,7 @@ class Base:
 
     def owners(self, src):
         """{name: (address, size)} of the functions and of the variables of a file; None without debug information."""
-        tail = "/Seimei/" + src.removeprefix("src/Seimei/")
+        tail = "/" + src
         path = next((q for q in self.dump.files if q.replace("\\", "/").endswith(tail)), None)
         if path is None:
             return None
@@ -249,7 +249,7 @@ def compare(p, named):
     flags = read_flags(p["flags"])
     landed = set(read_link_order())
     row = {s: next((f for pre, f in flags if s.startswith(pre)), ("none", "")) for s in landed | set(named)}
-    sources = named or sorted(s for s in landed if row[s][0] == "mwcc" and s.startswith("src/Seimei/"))
+    sources = named or sorted(s for s in landed if row[s][0] == "mwcc" and s.startswith("Seimei/"))
     for s in named:
         if row[s][0] != "mwcc" or not (ROOT / s).exists():
             raise SystemExit(f"counter_check: {s} is not a game source")
