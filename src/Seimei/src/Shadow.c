@@ -50,9 +50,9 @@ static unsigned int *SetShadowTexMatrixPacket(unsigned int *lpCurDMA, struct _md
 static int CheckInnerShadow(VMDBOUNDBOX *lpBoundBox);
 static int CheckCylinderInnerSquare(short (*MinMaxVertex)[3], float *Pos, float *Vec);
 static int CheckLineInnerCylinder(short (*MinMaxVector)[3], float *Pos, float *Vec, float Radius);
-
-
-
+static void UpdateShadowMatrixNoAnim(struct _mdlmng *lpMdlMng, sceVu0FMATRIX ParentMat);
+static unsigned int *SetShadowMatrixPacket(unsigned int *lpCurDMA, void *lpSmdHeadSt,
+                                           struct _mdlmng *lpMdlMng);
 
 
 
@@ -697,25 +697,10 @@ static unsigned int *MakeAndDrawShadowModel(unsigned int *lpCurDMA, struct _mdlm
     return lpCurDMA;
 }
 
-/* The shadow matrices of a model nothing animates. */
-static void UpdateShadowMatrixNoAnim(struct _mdlmng *lpMdlMng,
-                                     sceVu0FMATRIX ParentMat) /* derived name */
-{
-    unsigned int i;
-    VMDHEAD *lpVmdHead = lpMdlMng->lpMdlData->lpVmdHead;
-    VMDOBJ *lpVmdObj;
 
-    lpVmdObj = lpVmdHead->lpObject;
-    for (i = 0; i < lpVmdHead->ObjectNum; i++, lpVmdObj++) {
-        if (lpVmdObj->ParentObjectId >= 0) {
-            sceVu0MulMatrix(lpMdlMng->lpShadowMat[i],
-                            lpMdlMng->lpShadowMat[lpVmdObj->ParentObjectId],
-                            lpMdlMng->lpLocalMat[i]);
-        } else {
-            sceVu0MulMatrix(lpMdlMng->lpShadowMat[i], ParentMat, lpMdlMng->lpLocalMat[i]);
-        }
-    }
-}
+
+
+
 
 static unsigned int *MakeShadowTexture(unsigned int *lpCurDMA, struct _mdlmng *lpMdlMng)
 {
@@ -724,27 +709,42 @@ static unsigned int *MakeShadowTexture(unsigned int *lpCurDMA, struct _mdlmng *l
     float AngY;
     float ShadowScale = 0.00128f / lpMdlMng->ShadowSize;
     unsigned int ShadowRate;
+
     VMDHEAD *lpVmdHead = lpMdlMng->lpMdlData->lpVmdHead;
+
     if (GameSt.GameMode != 4) {
+
         if (!lpMdlMng->bUseMdlLight) { POINTLIGHTMNG **lpPointLightMng; float Rate;
             if (!CheckPointLightValid(lpMdlMng, NULL, 1)) { return lpCurDMA; }
+
             lpPointLightMng = GetPointLightMng();
+
+
             gShadowDir[0] = lpMdlMng->Pos[0] - lpPointLightMng[0]->Pos[0];
             gShadowDir[1] = lpMdlMng->Pos[1] - 0.25f * lpMdlMng->HitHigh - lpPointLightMng[0]->Pos[1];
             gShadowDir[2] = lpMdlMng->Pos[2] - lpPointLightMng[0]->Pos[2];
+
             if (gShadowDir[1] < 0.01f) { gShadowDir[1] = 0.01f; }
+
             Rate = (gShadowDir[0] * gShadowDir[0] + gShadowDir[1] * gShadowDir[1] + gShadowDir[2] * gShadowDir[2]) / (lpPointLightMng[0]->Radius * lpPointLightMng[0]->Radius);
             Rate = sqrtf(Rate) / 1.5f;
+
             if (Rate > 1.0f) { Rate = 1.0f; }
+
             ShadowRate = 32.0f * (1.0f - Rate);
             if (ShadowRate == 0) { return lpCurDMA; }
+
         } else {
+
+
             gShadowDir[0] = -lpMdlMng->LightDir[0];
             gShadowDir[1] = -lpMdlMng->LightDir[1];
             gShadowDir[2] = -lpMdlMng->LightDir[2];
             ShadowRate = 16;
         }
     } else {
+
+
         gShadowDir[0] = -7.3f;
         gShadowDir[1] = 10.0f;
         gShadowDir[2] = 11.6f;
@@ -920,25 +920,25 @@ static unsigned int *MakeShadowTexture(unsigned int *lpCurDMA, struct _mdlmng *l
 
 
 
+/* The shadow matrices of a model nothing animates. */
+static void UpdateShadowMatrixNoAnim(struct _mdlmng *lpMdlMng,
+                                     sceVu0FMATRIX ParentMat) /* derived name */
+{
+    unsigned int i;
+    VMDHEAD *lpVmdHead = lpMdlMng->lpMdlData->lpVmdHead;
+    VMDOBJ *lpVmdObj;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    lpVmdObj = lpVmdHead->lpObject;
+    for (i = 0; i < lpVmdHead->ObjectNum; i++, lpVmdObj++) {
+        if (lpVmdObj->ParentObjectId >= 0) {
+            sceVu0MulMatrix(lpMdlMng->lpShadowMat[i],
+                            lpMdlMng->lpShadowMat[lpVmdObj->ParentObjectId],
+                            lpMdlMng->lpLocalMat[i]);
+        } else {
+            sceVu0MulMatrix(lpMdlMng->lpShadowMat[i], ParentMat, lpMdlMng->lpLocalMat[i]);
+        }
+    }
+}
 
 
 
@@ -958,44 +958,44 @@ static void UpdateShadowMatrix(struct _mdlmng *lpMdlMng, void *lpAnimCtrlSt,
     }
 }
 
-/* The matrices of the shadow model, carried in the chain, which jumps over them. */
-static unsigned int *SetShadowMatrixPacket(unsigned int *lpCurDMA, void *lpSmdHeadSt,
-                                           struct _mdlmng *lpMdlMng) /* derived name */
-{
-    VMDHEAD *lpSmdHead = lpSmdHeadSt;
-    unsigned int NextAddr =
-        (unsigned int)lpCurDMA + lpSmdHead->MatrixNum * sizeof(sceVu0FMATRIX) + 16;
-    unsigned int i;
 
-    *lpCurDMA++ = DMA_NEXT(0);
-    *lpCurDMA++ = NextAddr;
-    *lpCurDMA++ = 0;
-    *lpCurDMA++ = 0;
 
-    for (i = 0; i < lpSmdHead->ObjectNum; i++) {
-        sceVu0CopyMatrix(*((sceVu0FMATRIX *)lpCurDMA)++, lpMdlMng->lpShadowMat[i]);
-    }
 
-    return lpCurDMA;
-}
+
 
 static unsigned int *DrawShadowModel(unsigned int *lpCurDMA, struct _mdlmng *lpMdlMng)
 {
     unsigned int i;
+
     VMDHEAD *lpSmdHead = lpMdlMng->lpMdlData->lpSmdHead;
     VMDOBJ *lpSmdObj;
     u_long128 *lpMatDMA;
+
+
+
     sceVu0FVECTOR GeomScale = {0.0f};
+
+
+
+
+
+
+
     *lpCurDMA++ = DMA_CNT(4);
     *lpCurDMA++ = 0;
+
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_UNPACK(V4_32, 4, 8);
     sceVu0CopyMatrix(*((sceVu0FMATRIX *)lpCurDMA)++, gShadowLCMat);
+
+
     *lpCurDMA++ = DMA_CNT(4);
     *lpCurDMA++ = 0;
+
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_UNPACK(V4_32, 4, 4);
     sceVu0CopyMatrix(*((sceVu0FMATRIX *)lpCurDMA)++, gShadowVSMat);
+
 
 
     lpCurDMA = SetAmbientLightPacket(lpCurDMA, lpMdlMng->Alpha, NULL);
@@ -1037,26 +1037,26 @@ static unsigned int *DrawShadowModel(unsigned int *lpCurDMA, struct _mdlmng *lpM
 
 
 
+/* The matrices of the shadow model, carried in the chain, which jumps over them. */
+static unsigned int *SetShadowMatrixPacket(unsigned int *lpCurDMA, void *lpSmdHeadSt,
+                                           struct _mdlmng *lpMdlMng) /* derived name */
+{
+    VMDHEAD *lpSmdHead = lpSmdHeadSt;
+    unsigned int NextAddr =
+        (unsigned int)lpCurDMA + lpSmdHead->MatrixNum * sizeof(sceVu0FMATRIX) + 16;
+    unsigned int i;
 
+    *lpCurDMA++ = DMA_NEXT(0);
+    *lpCurDMA++ = NextAddr;
+    *lpCurDMA++ = 0;
+    *lpCurDMA++ = 0;
 
+    for (i = 0; i < lpSmdHead->ObjectNum; i++) {
+        sceVu0CopyMatrix(*((sceVu0FMATRIX *)lpCurDMA)++, lpMdlMng->lpShadowMat[i]);
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return lpCurDMA;
+}
 
 
 
