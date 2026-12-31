@@ -945,3 +945,7 @@
 009b5120 009b5220 .bss src/Seimei/src/Script.c
 0016ba80 0016f2ec .text src/Seimei/src/Script.c
 0020c950 0020cb70 .text src/Seimei/src/MiniGame/sgh/sghMarker.c
+00208b50 0020a804 .text src/Seimei/src/MiniGame/sgh/sghEneThk.c
+00250100 00250139 .data src/Seimei/src/MiniGame/sgh/sghEneThk.c
+00257cf8 00257cfc .sbss src/Seimei/src/MiniGame/sgh/sghEneThk.c
+00a5a1e0 00a5a29c .bss src/Seimei/src/MiniGame/sgh/sghEneThk.c
