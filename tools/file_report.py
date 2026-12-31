@@ -13,9 +13,10 @@ detail, which stays untracked (docs/LEGAL.md).
 The table's columns, for the 209 source files `.debug` describes:
 
 .debug, .line   bytes of the base, and ours less the base's
-types           records and enumerations of the base ours lacks / ours the base
-                lacks, by content: an extra one is a declaration or a header
-                our file uses and the developer's did not, or a member that differs
+types           records, enumerations and types of functions called by pointer:
+                the base's that ours lacks / ours that the base lacks, by content.
+                An extra one is a declaration or a header our file uses and the
+                developer's did not, or a member that differs
 arrays          array types, ours less the base's. The compiler writes one per
                 spelling: `float a[4]` is a type of its own each time, a
                 typedef (`sceVu0FVECTOR a`) is one for all its uses. Too many
@@ -100,6 +101,10 @@ class Unit:
                 elif d.tag == dd.ARRAY:
                     self.arrays += 1
                     self.sequence.append(self.ty(dump.array(d)))
+                elif d.tag == dd.SUBTYPE:  # one per spelling, as an array; without a user where the link took the function
+                    k = "function", "", 0, self.ty(("ref", d.off))
+                    self.types[k] += 1
+                    self.show[k] = d.off
                 elif d.tag in dd.KIND:
                     k = self.record(d)
                     self.types[k] += 1
@@ -173,7 +178,7 @@ def compare_unit(a, b):
     lack, extra = b.types - a.types, a.types - b.types
     for sign, only, u in (("-", lack, b), ("+", extra, a)):
         for k in only:
-            text = u.dump.print_type(u.show[k], u.dump.names)
+            text = [f"function {k[3]}"] if k[0] == "function" else u.dump.print_type(u.show[k], u.dump.names)
             out += [f"  type {sign} {text[0]}", *(f"       {sign} {t}" for t in text[1:])]
     va, vb = a.vars, b.vars
     out += [f"  variable {sign} {' '.join(v)}" for sign, only in (("-", vb - va), ("+", va - vb)) for v in only]

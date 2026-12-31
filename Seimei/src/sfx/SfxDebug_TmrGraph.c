@@ -7,8 +7,8 @@
    (docs/FINISHING.md, F19). */
 static unsigned int s_aCPUCountColor[TMR_NUM] = {0};
 
-static unsigned int s_aCPUCountSum[TMR_NUM] = {0};
-static unsigned int s_aCPUCount[TMR_NUM] = {0};
+static unsigned int s_aCPUCount[TMR_NUM];
+static unsigned int s_aCPUCountSum[TMR_NUM];
 
 
 
@@ -108,4 +108,12 @@ void SfxDebug_TmrGraph_Clear(void)
         s_aCPUCountSum[i] = 0;
         s_aCPUCount[i] = 0;
     }
+}
+
+/* The link removed this function.  The debug information's order of the file's variables has a use of
+   s_aCPUCountSum behind SfxDebug_TmrGraph_Clear.  Name and the form of the statement are derived; the
+   rest of its text is not known. */
+unsigned int SfxDebug_TmrGraph_GetSum(unsigned short id_) /* derived name */
+{
+    return s_aCPUCountSum[id_];
 }

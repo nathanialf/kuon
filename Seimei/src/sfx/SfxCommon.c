@@ -2,7 +2,7 @@
 #include "../Ene.h"
 #include "../Hmd.h"
 #include "../MathUtil.h"
-#include "sce/libvu0.h"
+#include "SfxMatrix.h"
 #include "sce/math.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
