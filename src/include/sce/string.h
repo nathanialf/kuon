@@ -24,6 +24,7 @@ char *strncpy(char *d, const char *s, unsigned int n);
 char *strstr(const char *searchee, const char *lookfor); /* definition in sce/ */
 char *strrchr(const char *s, int i);                     /* definition in sce/ */
 void *memchr(const void *s, int c, int n);
+char *strtok(char *s, const char *delim);                /* definition in sce/ */
 char *strtok_r(char *s, const char *delim, char **last); /* definition in sce/ */
 
 char *strchr(const char *s1, int i); /* definition in sce/ */

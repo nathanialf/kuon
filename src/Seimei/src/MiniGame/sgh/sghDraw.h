@@ -10,11 +10,8 @@
 #include "../../Model.h"
 
 /* Entry points of files whose headers are not in the tree yet. */
-void PlayMi3(struct _mdlmng *lpMdlMng);                /* Anim.c */
-void MasterMove(struct _mdlmng *lpMdlMng);             /* Anim.c */
-unsigned int CheckDrawModel(struct _mdlmng *lpMdlMng); /* Draw.c */
-void DrawModel(struct _mdlmng *lpMdlMng);              /* Draw.c */
-void MGDrawShadow(struct _mdlmng *lpMdlMng);           /* Shadow.c */
+void PlayMi3(struct _mdlmng *lpMdlMng);    /* Anim.c */
+void MasterMove(struct _mdlmng *lpMdlMng); /* Anim.c */
 
 void sghDraw(void);
 

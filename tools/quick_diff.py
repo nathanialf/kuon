@@ -56,7 +56,7 @@ def main() -> int:
     obj.unlink(missing_ok=True)
     compiler, flags = flags
     if compiler == "mwcc":
-        cmd = [str(p["wibo"]), str(p["mwcc"]), "-c", *flags.split(), "-I-", "-cwd", "source", "-i", "src/include", "-o", str(obj), src]
+        cmd = [str(p["wibo"]), str(p["mwcc"]), "-c", *flags.split(), "-I-", "-cwd", "source", "-ir", "src/Seimei", "-i", "src/include", "-o", str(obj), src]
     else:
         cmd = [*EEGCC[compiler].split(), "-c", *flags.split(), "-nostdinc", "-Isrc/include/sce", "-o", str(obj), src]
     r = subprocess.run(cmd, cwd=kuon_version.ROOT, capture_output=True, text=True,

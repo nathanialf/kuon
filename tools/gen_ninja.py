@@ -68,7 +68,7 @@ def main() -> int:
         f"mwld = tools/cc/{kuon_version.COMPILER}/mwldps2.exe",
         "",
         "rule mwcc",
-        "  command = MWCIncludes=src/include $wibo $mwcc -c $flags -I- -cwd source -i src/include -o $out $in",
+        "  command = MWCIncludes=src/include $wibo $mwcc -c $flags -I- -cwd source -ir src/Seimei -i src/include -o $out $in",
         "  description = MWCC $in",
         *(line for name, driver in EEGCC.items() for line in (
             f"rule {name}",

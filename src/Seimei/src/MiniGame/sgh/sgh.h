@@ -17,6 +17,9 @@ typedef struct {
     unsigned char anWin_num[2];   /* 7 */
 } SGHINFO;                        /* derived name */
 
+/* SGHINFO.nowPlayerID. */
+typedef enum { SGH_PLAYER_1, SGH_PLAYER_2 } SGHPLAYER; /* derived names */
+
 SGHINFO *sghGetGameInfo(void);
 
 #endif /* SEIMEI_SGH_H */
