@@ -12,8 +12,9 @@
 | `check_elf.py` | `--gate`: the rebuilt ELF's SHA-1 against the base's; on failure the first differing addresses and their owners |
 | `quick_diff.py` | compiles one source and compares each of its functions and initialised variables with the base at its address; prints the rows to claim |
 | `line_check.py` | a report, not a gate: compiles game sources with `-g` and compares each function's line table with the base's; says where equal bytes hide another text |
+| `counter_check.py` | a report, not a gate: compares the numbers the compiler gave its local symbols (`@<n>`, `<name>$<n>`) with the base's; constructs without bytes or lines count in them |
 | `progress.py` | `docs/<slug>/progress.json` and `PROGRESS.md`, only on a tree that passes the gate |
-| `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `lines`, `clean` |
+| `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `lines`, `counters`, `clean` |
 | `format.sh` | clang-format over `src/` (`--check` in the hook) |
 | `check_no_rom.sh` | IP-safety scan of staged or tracked files |
 | `check_dev_native.py` | refuses compiler-steering constructs in `src/`; exceptions in `dev_native_allow.txt` |
@@ -32,6 +33,13 @@ with `debug_dump.py`'s reader. Its verdicts, the line-break classes it counts
 apart and what it cannot see are in its docstring; the detail goes to
 `build/<slug>/line_check.txt`, which holds the base's line numbers and stays
 untracked.
+
+`counter_check.py` (`tools/build.sh counters [FILE...]`) works the same way on
+the numbers in local symbol names, a third witness beside bytes and lines. It
+is its own tool because it needs neither `-g` nor a line table, reads the
+symbol table and relocations instead, and judges intervals, not functions.
+The cost of each construct and the limits are in its docstring; the detail
+goes to `build/<slug>/counter_check.txt`, untracked.
 
 `../build.sh` runs setup and extraction when needed, then the gate.
 `tools/cc/` is fetched by `setup.sh` and is not tracked.
