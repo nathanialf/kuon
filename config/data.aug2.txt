@@ -5,3 +5,4 @@
 # are described in tools/gen_data_inc.py.
 src/Seimei/src/rta_util.c s_acosf_table
 src/Seimei/src/MiniGame/MGLoad.c szTexFileName
+src/Seimei/src/Ene.c EneAuraSfx

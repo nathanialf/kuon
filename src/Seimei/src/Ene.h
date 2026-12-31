@@ -231,4 +231,24 @@ int SetE042ClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E044ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void SetE044RandomAppear(float *Pos, int Num, int Rate, float Dist);
 
+/* The same of the summoned friends, declared here because their headers cannot be included together. */
+void P004ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P004ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P006ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P007ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P007ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P008ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P018ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P018ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P019ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P019ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P020ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P025ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P025ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P027ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P027ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P030ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P030ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+void P036ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+
 #endif /* SEIMEI_ENE_H */

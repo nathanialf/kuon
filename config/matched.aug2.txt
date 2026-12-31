@@ -625,3 +625,6 @@
 00a00780 00a00908 .bss src/Seimei/src/Drama.c
 00179660 0017b620 .text src/Seimei/src/Drama.c
 00160d70 00162eb4 .text src/Seimei/src/EneAct.c
+00228a40 00228f20 .data src/Seimei/src/Ene.c
+00969a50 00974d80 .bss src/Seimei/src/Ene.c
+0015e900 00160d64 .text src/Seimei/src/Ene.c
