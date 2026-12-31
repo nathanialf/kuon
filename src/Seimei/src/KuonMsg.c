@@ -9,30 +9,125 @@ static int KnMsgMng_Alloc(void);
 static void KnMsgMng_Free(void);
 static int KnMsgMng_Delete(void);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int KnMsgMng_Initialize(void)
 {
     return 1;
 }
-
 int KnMsgMng_Init(void)
 {
+
+
+
+
+
+
+
+
     MngState_Init(&s_KnMsgMng.mng_state);
 
-    if (KnMsgMng_Alloc() != 1) {
+
+    if (KnMsgMng_Alloc() != 1)
+    {
         KnMsgMng_Delete();
+
         return 0;
     }
+
+
 
     s_KnMsgMng.mng_state.state = 2;
 
     return 1;
+
 }
+
+
+
+
+
+
+
+
+
+
+
 
 static int KnMsgMng_Alloc(void)
 {
     sceVu0FVECTOR pos;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     KnMsgMng_Free();
+
+
+
 
     pos[0] = 92.16f;
     pos[1] = 394.24f;
@@ -41,14 +136,10 @@ static int KnMsgMng_Alloc(void)
     MsgFileMng_Init(&s_KnMsgMng.msg_file, 19);
     MsgMng_Initialize(&s_KnMsgMng.msg_mng_test);
     MsgMng_Init(&s_KnMsgMng.msg_mng_test, &s_KnMsgMng.msg_file, 10, 100, pos);
-    if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 1, "msg/english/system_msg.fmg"))
-        return 0;
-    if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 2, "msg/english/item_msg.fmg"))
-        return 0;
-    if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 3, "msg/english/stationed_msg.fmg"))
-        return 0;
-    if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 4, "msg/english/test_msg.fmg"))
-        return 0;
+    if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 1, "msg/english/system_msg.fmg")) return 0;
+    if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 2, "msg/english/item_msg.fmg")) return 0;
+    if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 3, "msg/english/stationed_msg.fmg")) return 0;
+    if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 4, "msg/english/test_msg.fmg")) return 0;
     MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 5, "msg/english/map000_msg.fmg");
     MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 6, "msg/english/map010_msg.fmg");
     MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 7, "msg/english/map020_msg.fmg");
@@ -64,7 +155,9 @@ static int KnMsgMng_Alloc(void)
     MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 17, "msg/english/item_msg4.fmg");
     MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 18, "msg/english/item_msg5.fmg");
 
+
     return 1;
+
 }
 
 /* Derived name: the image has no copy of this function. */
@@ -83,26 +176,89 @@ static int KnMsgMng_Delete(void)
     return 1;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int KnMsgMng_Update(void)
 {
-    if (MngState_UpdateExeCheck(&s_KnMsgMng.mng_state) != 1)
-        return 0;
 
-    if (!GameSt.Pause) {
+
+
+    if (MngState_UpdateExeCheck(&s_KnMsgMng.mng_state) != 1) return 0;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    if (!GameSt.Pause)
+    {
         MsgMng_Update(&s_KnMsgMng.msg_mng_test);
     }
 
     return 1;
+
 }
+
+
+
+
+
+
+
+
+
+
+
 
 int KnMsgMng_Draw(void)
 {
-    if (MngState_DrawExeCheck(&s_KnMsgMng.mng_state) != 1)
-        return 1;
+
+
+
+    if (MngState_DrawExeCheck(&s_KnMsgMng.mng_state) != 1) return 1;
+
+
+
 
     MsgMng_Draw(&s_KnMsgMng.msg_mng_test);
 
     return 1;
+
 }
 
 /* The link removed this function.  The debug information has an array char[256] without an owner, the
@@ -115,39 +271,76 @@ void KnMsgMng_ReadMsgFile(void) /* derived name */
     memset(path, 0, sizeof(path));
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int KnMsgMng_SendMsg(int id)
 {
     return KnMsgMng_SendMsgExEx(id, 1, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f);
 }
-
 int KnMsgMng_SendMsgEx(int id, int priority, enum _KUON_MSG__USER_DATA_EN user_data)
 {
     return KnMsgMng_SendMsgExEx(id, priority, user_data, 0, 0, 0, 0.0f, 0.0f, 0.0f);
 }
-
-int KnMsgMng_SendMsgEx_SetMdlId_AnimId(int id, int priority, enum _KUON_MSG__USER_DATA_EN user_data,
-                                       int mdl_id, int anim_id)
+int KnMsgMng_SendMsgEx_SetMdlId_AnimId(int id, int priority, enum _KUON_MSG__USER_DATA_EN user_data, int mdl_id, int anim_id)
 {
-    return KnMsgMng_SendMsgExEx(id, priority,
-                                user_data | KUON_MSG__USER_DATA__SET_MDL_ANIM_ID_START_PLAY, mdl_id,
-                                anim_id, 0, 0.0f, 0.0f, 0.0f);
+    return KnMsgMng_SendMsgExEx(id, priority, user_data | KUON_MSG__USER_DATA__SET_MDL_ANIM_ID_START_PLAY, mdl_id, anim_id, 0, 0.0f, 0.0f, 0.0f);
 }
-
-int KnMsgMng_SendMsgEx_SetArg3(int id, int priority, enum _KUON_MSG__USER_DATA_EN user_data,
-                               int arg3)
+int KnMsgMng_SendMsgEx_SetArg3(int id, int priority, enum _KUON_MSG__USER_DATA_EN user_data, int arg3)
 {
-    return KnMsgMng_SendMsgExEx(id, priority, user_data | KUON_MSG__USER_DATA__SET_ARG_ID3, 0, 0,
-                                arg3, 0.0f, 0.0f, 0.0f);
+    return KnMsgMng_SendMsgExEx(id, priority, user_data | KUON_MSG__USER_DATA__SET_ARG_ID3, 0, 0, arg3, 0.0f, 0.0f, 0.0f);
 }
-
 int KnMsgMng_SendMsgExEx(int id, int priority, enum _KUON_MSG__USER_DATA_EN user_data, int gene_id1,
                          int gene_id2, int gene_id3, float gene_fdata1, float gene_fdata2,
                          float gene_fdata3)
 {
     struct _MSG_DATA_ST msg_data;
 
-    if (MngState_UpdateExeCheck(&s_KnMsgMng.mng_state) != 1)
-        return 0;
+
+    if (MngState_UpdateExeCheck(&s_KnMsgMng.mng_state) != 1) return 0;
+
+
+
+
+
 
     msg_data.priority = priority;
     msg_data.state = MSG_MNG__MSG_STATE__EXEC_START;
@@ -164,39 +357,71 @@ int KnMsgMng_SendMsgExEx(int id, int priority, enum _KUON_MSG__USER_DATA_EN user
     msg_data.fdata3 = gene_fdata3;
     MsgMng_SendMsg(&s_KnMsgMng.msg_mng_test, msg_data);
 
+
     return 1;
+
 }
+
+
+
+
+
+
+
+
+
 
 unsigned short *KnMsgMng_GetMsgStr(int msg_id)
 {
     if (MngState_UpdateExeCheck(&s_KnMsgMng.mng_state) != 1)
+
+
         return NULL;
+
+
+
 
     return MsgFileMng_GetMsgStr(&s_KnMsgMng.msg_file, msg_id);
 }
+
+
+
+
+
+
+
+
 
 int KnMsgMng_GetSelectNum(void)
 {
     return s_KnMsgMng.msg_mng_test.befor_select;
 }
 
+
 int KnMsgMng_MsgClear(void)
 {
     return MsgMng_MsgClearCounterUp(&s_KnMsgMng.msg_mng_test);
 }
 
+
 int KnMsgMng_MsgAllClear(void)
 {
-    if (!MsgMng_ClearList(&s_KnMsgMng.msg_mng_test)) {
+    if (!MsgMng_ClearList(&s_KnMsgMng.msg_mng_test))
+    {
         TmpMenuMng_SetUDBlackDraw(&g_TmpMenuMng, TMP_MENU__UDDRAW_ORDER__OFF);
     }
     return 1;
+
 }
+
 
 int KnMsgMng_CheckMsgNone(void)
 {
     return s_KnMsgMng.msg_mng_test.now_draw_msg.state == MSG_MNG__MSG_STATE__NONE;
+
 }
+
+
 
 unsigned short **KnMsgMng_GetMapNameMsg(void)
 {

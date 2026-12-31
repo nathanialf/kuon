@@ -37,6 +37,22 @@ unsigned int GlobalLoadTimer = 0;
 static unsigned char RootPath[128];
 static unsigned char ScePath[128];
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void InitFileSystem(void)
 {
     sceSifInitRpc(0);
@@ -47,16 +63,81 @@ void InitFileSystem(void)
     while (!sceCdInit(0))
         ;
 
+
+
+
     sceCdMmode(2);
+
+
 }
+
+
+
+
+
 
 void ReadRootPath(char *lpArg)
 {
+
+
+
+
+
+
+
+
     memset(RootPath, 0, sizeof(RootPath));
     memset(ScePath, 0, sizeof(ScePath));
     sprintf((char *)RootPath, "cdrom0:\\");
     sprintf((char *)ScePath, "cdrom0:\\");
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
+
+
+
+
+
 
 unsigned char *GetRootPath(void)
 {
@@ -73,10 +154,24 @@ unsigned char *GetScePath(void) /* derived name */
     return ScePath;
 }
 
+
+
+
+
+
+
 void InitFileRead(void)
 {
     InitCdvdRead();
 }
+
+
+
+
+
+
+
+
 
 int FileRead(char *filename, int size, unsigned char **lpBuf, unsigned char bSynch, int index,
              int filetype, unsigned int align)
@@ -84,23 +179,76 @@ int FileRead(char *filename, int size, unsigned char **lpBuf, unsigned char bSyn
     return CdvdRead(filename, size, lpBuf, bSynch, index, filetype, align);
 }
 
+
+
+
+
+
+
+
+
+
 void FileReadControl(int bDraw)
 {
     CdvdAsyncProc(bDraw);
 }
+
+
+
+
+
+
+
+
+
 
 void FileBackReadControl(void)
 {
     CdvdBackReadProc();
 }
 
+
+
+
+
+
+
+
+
+
 int FileCheckAsyncBusy(void)
 {
     return CdvdCheckAsyncBusy();
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size)
 {
+
+
+
+
     switch (fileType) {
     case 0:
     case 128:
@@ -108,7 +256,9 @@ void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size)
         SetMdlBndFile(index);
 
         if (GameSt.GameMode != 4) {
+
             if (index == 0) {
+
                 MyAppear(0, &MdlMng[160], VW, 0.0f);
             }
 
@@ -118,8 +268,8 @@ void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size)
                 }
             }
         }
-        break;
 
+        break;
     case 1:
         RemapCamData(lpAddr);
         break;
@@ -130,20 +280,21 @@ void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size)
     case 3:
     case 4:
         break;
+
     case 5:
         RemapMdlLink(lpAddr);
         SetMdlData(index, lpAddr);
         break;
-
     case 6:
         RemapMdlLink(lpAddr);
         SetTexList(lpAddr, 2);
         break;
-
     case 7:
         RemapMdlLink(lpAddr);
         SetTexList(lpAddr, 2);
+
         FsFontSetTexBuf(2, GetTexMngByName(GetGameTexList(), "iconfont.tm2")->lpTm2);
+
         ItemMng_CallBack_FinishLoadFile_ItemList();
         break;
     case 8:
@@ -151,26 +302,23 @@ void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size)
         SetTexList(lpAddr, 1);
         SetMapTexListFile(index);
         break;
-
     case 9:
         RemapMdlLink(lpAddr);
         SetAniData(index, lpAddr);
         break;
-
     case 10:
         RemapMdlLink(lpAddr);
         SetHdlData(index, lpAddr);
         break;
-
     case 11:
         RemapMdlLink(lpAddr);
         SetSdlData(index, lpAddr);
         break;
     case 12:
         break;
-
     case 13:
         RemapBinderFile(lpAddr);
+
         Rta_BndReadEndCallBack();
         break;
     case 14:
@@ -181,13 +329,14 @@ void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size)
         break;
     case 15:
         break;
-
     case 16:
         RemapBinderFile(lpAddr);
+
         if (Menu_GetLastReloadType() == KUON_MENU_RELOAD_FLAG_TITLE) {
             Menu_FileReadCallBack(KUON_MENU_RELOAD_FLAG_TITLE);
             KnMenuMng_ReMakeMenu(KUON_MENU__MAKE_TITLE);
-        } else if (Menu_GetLastReloadType() == KUON_MENU_RELOAD_FLAG_GAME) {
+        }
+        else if (Menu_GetLastReloadType() == KUON_MENU_RELOAD_FLAG_GAME) {
             Menu_FileReadCallBack(KUON_MENU_RELOAD_FLAG_GAME);
             KnMenuMng_ReMakeMenu(KUON_MENU__MAKE_GAME);
 
@@ -204,13 +353,11 @@ void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size)
 
     case 21:
         RemapDramaData(lpAddr);
-        if (index)
-            SetDramaData();
+        if (index) SetDramaData();
         break;
     case 22:
         SND_LoadSecFromFileInMemory(index, lpAddr);
         break;
-
     case 33:
         SND_LoadRandSeFromFileInMemory(lpAddr);
         break;
@@ -235,9 +382,13 @@ void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size)
         break;
     case 30:
         break;
+
     case 31:
         RemapMiz(lpAddr);
         break;
+
+
+
     case 32:
     case 130:
         break;

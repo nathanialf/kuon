@@ -11,10 +11,74 @@ static char szTexFileName[33][255] = {
 
 static void *lpMiniTexList;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void MGLoadTexture(void)
 {
     ReadTexList("mini/mini2.tex", &lpMiniTexList, 6, 0);
 }
+
+
+
+
+
 
 void MGLoadSetTexId(void *lpSpriteDraw)
 {
@@ -24,18 +88,40 @@ void MGLoadSetTexId(void *lpSpriteDraw)
 
     lpSprite = lpSpriteDraw;
 
+
+
+
+
+
+
+
     for (i = 0; i < 33; i++) {
         lpTexMng = GetTexMngByName(0, szTexFileName[i]);
         lpSprite->a_sprite[i].id = lpTexMng->id;
     }
+
+
 }
+
+
+
+
+
 
 void MGFreeTexture(void)
 {
+
     FreeTexList(lpMiniTexList);
+
+
     MemFree(lpMiniTexList);
     lpMiniTexList = 0;
 }
+
+
+
+
+
 
 void MGLoadModel(void)
 {
@@ -48,6 +134,11 @@ void MGLoadModel(void)
     ReadMdlBndFile("mini/komakage.bnd", 6, 0);
     ReadMdlBndFile("mini/ita.bnd", 76, 0);
 }
+
+
+
+
+
 
 void MGFreeModel(void)
 {

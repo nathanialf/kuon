@@ -15,6 +15,24 @@ static void E011ActStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 static void E011ActWalk(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 static void E011ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void E011ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     lpCtrl->func.ActFunc[ENEACT_STAY] = E011ActStay;
@@ -22,19 +40,38 @@ void E011ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     lpCtrl->func.ActFunc[ENEACT_ATTACK] = E011ActAttack;
 }
 
+
+
+
+
+
 static void E011ActStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
-    lpEne->Ang[1] =
-        Math_GotoAngle(lpEne->Ang[1], lpEne->Target.angY,
-                       DEG2RAD(((ENEPARAM *)lpEne->lpMdlData->lpPrm)->angStayCorrect / 10.0f));
+
+
+
+
+    lpEne->Ang[1] = Math_GotoAngle(lpEne->Ang[1], lpEne->Target.angY, DEG2RAD(((ENEPARAM *)lpEne->lpMdlData->lpPrm)->angStayCorrect / 10.0f));
 }
+
+
+
+
+
 
 static void E011ActWalk(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
-    lpEne->Ang[1] =
-        Math_GotoAngle(lpEne->Ang[1], lpEne->Target.angY,
-                       DEG2RAD(((ENEPARAM *)lpEne->lpMdlData->lpPrm)->angMoveCorrect / 10.0f));
+
+
+
+
+    lpEne->Ang[1] = Math_GotoAngle(lpEne->Ang[1], lpEne->Target.angY, DEG2RAD(((ENEPARAM *)lpEne->lpMdlData->lpPrm)->angMoveCorrect / 10.0f));
 }
+
+
+
+
+
 
 static void E011ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
@@ -46,44 +83,46 @@ static void E011ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     case 60:
         if (CheckEneClingOut(lpEne, lpCtrl, 123)) {
             SetEneClingOut(lpEne, lpCtrl, 63);
-            break;
-        }
+            break; }
+
         if (CheckAnimEndFrame(lpAnimCtrl)) {
             ChangeAnimParam(lpEne, 61, 0.0f);
         }
+
         break;
     case 61:
         if (CheckEneClingOut(lpEne, lpCtrl, 123)) {
             SetEneClingOut(lpEne, lpCtrl, 63);
-            break;
-        }
+            break; }
+
         if (CheckAnimEndFrame(lpAnimCtrl)) {
             int rnd = rand() % 100;
             MY_CTRL *lpMyCtrl = lpCtrl->lpCling->lpCtrlSt;
-            int biterate = lpEnePrm->bite_rate;
 
-            if (!biterate) {
-                biterate = 50;
-            }
+
+            int biterate = lpEnePrm->bite_rate;
+            if (!biterate) { biterate = 50; }
+
             if (rnd < biterate && !lpCtrl->attackOff) {
                 ChangeAnimParam(lpEne, 62, 0.0f);
                 SetMyDamage(lpCtrl->lpCling, lpMyCtrl, 122);
             }
         }
+
         break;
     case 62:
         if (CheckEneClingOut(lpEne, lpCtrl, 123)) {
             SetEneClingOut(lpEne, lpCtrl, 63);
-            break;
-        }
+            break; }
+
         if (CheckAnimEndFrame(lpAnimCtrl)) {
-            if (lpCtrl->lpCling->Hp <= 0) {
-                ChangeAnimParam(lpEne, 62, 0.0f);
-            } else {
+            if (lpCtrl->lpCling->Hp <= 0) { ChangeAnimParam(lpEne, 62, 0.0f); } else {
+
                 ChangeAnimParam(lpEne, 61, 0.0f);
                 lpCtrl->attackOff = lpEnePrm->bite_wait_time;
             }
         }
+
         break;
     case 63:
     default:
@@ -95,6 +134,8 @@ static void E011ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             if (lpEne->Target.lpMdl && lpCtrl->attackOff) {
                 SetEneAttackOff(lpEne, lpCtrl);
             } else {
+
+
                 lpCtrl->func.SetActFunc[ENEACT_STAY](lpEne, lpCtrl, 2);
             }
             lpEne->Target.angY = lpEne->Ang[1];
@@ -102,12 +143,16 @@ static void E011ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         break;
     }
 
-    if (lpCtrl->lpCling) {
-        SetEneFrontClingPos(lpEne, lpCtrl);
-    }
+
+    if (lpCtrl->lpCling) { SetEneFrontClingPos(lpEne, lpCtrl); }
 
     lpEne->Ang[1] = Math_GotoAngle(lpEne->Ang[1], lpEne->Target.angY, DEG2RAD(CorrectAng));
 }
+
+
+
+
+
 
 int SetE011ClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
@@ -116,28 +161,28 @@ int SetE011ClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     MY_CTRL *lpMyCtrl;
     float AngDist;
 
-    if (lpEne->Target.lpMdl->lpMdlData->MdlType) {
-        return 0;
-    }
-    if (!lpTargetPrm->clingTarget) {
-        return 0;
-    }
-    if (GetCamCtrlMode() == 2) {
-        return 0;
-    }
+
+    if (lpEne->Target.lpMdl->lpMdlData->MdlType) { return 0; }
+
+
+    if (!lpTargetPrm->clingTarget) { return 0; }
+
+
+    if (GetCamCtrlMode() == 2) { return 0; }
 
     lpMyCtrl = lpEne->Target.lpMdl->lpCtrlSt;
-    if (lpMyCtrl->ClingedDisable) {
-        return 0;
-    }
-    if (ABS(lpEne->Pos[1] - lpEne->Target.lpMdl->Pos[1]) > 0.2f) {
-        return 0;
-    }
-    if (!CheckMyDamage(lpEne->Target.lpMdl, lpEne)) {
-        return 0;
-    }
+
+
+    if (lpMyCtrl->ClingedDisable) { return 0; }
+
+
+    if (ABS(lpEne->Pos[1] - lpEne->Target.lpMdl->Pos[1]) > 0.2f) { return 0; }
+
+
+    if (!CheckMyDamage(lpEne->Target.lpMdl, lpEne)) { return 0; }
 
     AngDist = ABS(Math_GetAngleDist(lpEne->Ang[1], lpEne->Target.lpMdl->Ang[1]));
+
     if (DEG2RAD(150.0f) < AngDist && AngDist < PI) {
         ChangeAnimParam(lpEne, 60, 0.0f);
         lpCtrl->lpCling = lpEne->Target.lpMdl;
@@ -152,10 +197,8 @@ int SetE011ClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         lpCtrl->ClingFree = 0;
     }
 
-    if (!lpEnePrm->breakfollow)
-        lpMyCtrl->BreakFollow = 50;
-    else
-        lpMyCtrl->BreakFollow = lpEnePrm->breakfollow;
+    if (!lpEnePrm->breakfollow) lpMyCtrl->BreakFollow = 50;
+    else lpMyCtrl->BreakFollow = lpEnePrm->breakfollow;
 
     return 1;
 }

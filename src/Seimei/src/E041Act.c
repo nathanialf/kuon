@@ -4,12 +4,41 @@
 static void E041ActDead(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 static void SetE041Dead(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short AnimIndex);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void E041ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     lpCtrl->func.ActFunc[ENEACT_DEAD] = E041ActDead;
 
+
     lpCtrl->func.SetActFunc[ENEACT_DEAD] = (void *)SetE041Dead;
 }
+
+
+
+
+
 
 static void E041ActDead(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
@@ -17,6 +46,7 @@ static void E041ActDead(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
     switch (lpEne->IndexAnim) {
     case 91:
+
         if (CheckAnimNumFrame(lpAnimCtrl, 130.0f)) {
             lpCtrl->bFree = 1;
             EneDeadProc(lpEne, lpCtrl);
@@ -24,6 +54,12 @@ static void E041ActDead(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         break;
     }
 }
+
+
+
+
+
+
 
 static void SetE041Dead(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short AnimIndex)
 {

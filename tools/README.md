@@ -17,11 +17,12 @@
 | `file_report.py` | a report, not a gate: the whole file against the base, one line per header and section, and what `.debug`, `.line` and the symbol numbers differ in per source file; `tools/build.sh report` writes it to `docs/<slug>/WHOLE_FILE.md`, the detail (names and types of the base) to `build/<slug>/file_report.txt`, untracked |
 | `quick_diff.py` | compiles one source and compares each of its functions and initialised variables with the base at its address, relocated fields included (symbol plus addend); names what it could not compare and why |
 | `line_check.py` | a report, not a gate: compiles game sources with `-g` and compares each function's line table with the base's; says where equal bytes hide another text |
+| `layout_lines.py` | puts each function and statement of a game source on the line the base's `.line` gives it, by white space alone, and proves the tokens and the object unchanged; the formatter of record of those sources ("Layout" below) |
 | `counter_check.py` | a report, not a gate: compares the numbers the compiler gave its local symbols (`@<n>`, `<name>$<n>`) with the base's; constructs without bytes or lines count in them |
 | `fidelity.py` | a report, not a gate: runs the two above over every landed game source and prints one table per directory |
 | `progress.py` | `docs/<slug>/progress.json` and `PROGRESS.md` from the link map, only on a tree that passes the gate: the functions, and for each part of the segment the bytes of the objects, of the linker (alignment, command file) and of the content tables |
-| `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `lines`, `counters`, `fidelity`, `report`, `tools`, `missing`, `clean` |
-| `format.sh` | clang-format over `src/` (`--check` in the hook) |
+| `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `lines`, `layout`, `counters`, `fidelity`, `report`, `tools`, `missing`, `clean` |
+| `format.sh` | the formatter over `src/` (`--check` in the hook): `layout_lines.py` for the game's sources it owns, clang-format for the rest |
 | `check_no_rom.sh` | IP-safety scan of staged or tracked files |
 | `check_dev_native.py` | refuses compiler-steering constructs in `src/`, and the `inline` keyword outside `src/sce/` and `src/include/`; ruled exceptions in `dev_native_allow.txt`, one row per site |
 | `proof/inline_proof.py` | the proof behind the 29 `inline` definitions: every option, pragma, keyword, structure and build of the compiler tried in their place, then the landed game sources with other texts; `--check` against `docs/INLINE_PROOF.md` |
@@ -43,6 +44,23 @@ with `debug_dump.py`'s reader. Its verdicts, the line-break classes it counts
 apart and what it cannot see are in its docstring; the detail goes to
 `build/<slug>/line_check.txt`, which holds the base's line numbers and stays
 untracked.
+
+### Layout
+
+`layout_lines.py` (`tools/build.sh layout FILE...`) is the formatter of the
+game's sources, because no clang-format setting can say on which line a
+statement stands. clang-format still gives the indents, the spaces within a
+line and the natural line breaks, with `.clang-format`; from one statement to
+the next the tool then puts in or takes out blank lines and line breaks until
+each stands on the base's line. It reads the base's lines at run time; a source
+carries nothing of them but its layout, and blank lines stand where the
+developer's text is not known. `tools/format.sh FILE` runs it after an edit and
+`tools/format.sh --check`, in the hook, asks that a file is as the tool lays it
+out. Blank lines can be moved by hand between two statements the base places;
+the tool keeps them. `NOT_YET` in the tool names the sources still formatted by
+clang-format alone. Its docstring has the rules and what it refuses: a `room`
+line names a helper, declaration or comment that stands where the developer's
+file had no lines for it, so it stood elsewhere.
 
 `counter_check.py` (`tools/build.sh counters [FILE...]`) works the same way on
 the numbers in local symbol names, a third witness beside bytes and lines. It

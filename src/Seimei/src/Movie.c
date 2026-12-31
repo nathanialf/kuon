@@ -112,14 +112,94 @@ static void ClearMovieMessage(void)
     s_pMovieMessageWork = NULL;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static int CheckMoviePad(void)
 {
     PADDATA *lpPad = lpPadData[GameSt.padport];
 
     PadUpdate();
-
     if (lpPad->edge.bit.start)
         return 1;
+
     return 0;
 }
 
@@ -164,26 +244,38 @@ static int PlayMovie(unsigned char *lpPath)
     return 1;
 }
 
+
+
+
 int SetKuonMovie(int MovieId)
 {
+
     int MovieMessage = MovieId != 0;
     int Play;
+
+
+
 
     if (MovieMessage) {
         LoadMovieMessage(MovieId);
         SetMovieMessageMovie();
     }
 
+
     if (GameSt.VoiceLanguage == 1)
         Play = PlayMovie(MovieFilePathEnglish[MovieId]);
+
     else
         Play = PlayMovie(MovieFilePath[MovieId]);
 
     if (MovieMessage)
         ClearMovieMessage();
 
+
     if (Play) {
+
         TransFontTex();
+
         ResetDraw();
         Vu1SendProg();
     }
@@ -191,11 +283,19 @@ int SetKuonMovie(int MovieId)
     return Play;
 }
 
+
+
+
+
+
 static void _MovieMessage(int)
 {
+
+
     if (!s_pMovieMessageWork && s_MovieMessageEndFlag == 1)
+
         return;
 
-    if (fsmmo_Exec())
-        s_MovieMessageEndFlag = 1;
+
+    if (fsmmo_Exec()) s_MovieMessageEndFlag = 1;
 }

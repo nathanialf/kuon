@@ -7,25 +7,45 @@ unsigned int CheckHitChar(struct _mdlmng *lpChar)
     struct _mdlmng *lpTarget;
     float xx, yy, zz, ww, ll;
 
-    if (lpChar->HitOff) {
-        return 0;
-    }
-    if (lpChar->CharHitOutOff) {
-        return 0;
-    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    if (lpChar->HitOff) { return 0; }
+    if (lpChar->CharHitOutOff) { return 0; }
 
     for (lpTarget = &MdlMng[160]; lpTarget != &MdlMng[219]; lpTarget++) {
         if (lpTarget->bUse && lpTarget != lpChar) {
+
             if (lpTarget->HitOff)
                 continue;
-
             xx = lpTarget->Pos[0] - lpChar->Pos[0];
             yy = lpTarget->Pos[1] - lpChar->Pos[1];
             zz = lpTarget->Pos[2] - lpChar->Pos[2];
             ww = lpTarget->HitSize + lpChar->HitSize;
             ll = xx * xx + zz * zz;
 
+
             if (yy >= -lpTarget->HitHigh && yy <= lpChar->HitHigh)
+
+
                 if (ll <= ww * ww) {
                     if (ll > 0.0001f) {
                         ll = sqrtf(ll);
@@ -33,16 +53,17 @@ unsigned int CheckHitChar(struct _mdlmng *lpChar)
                             lpChar->Pos[0] -= 0.1f * (xx / ll);
                             lpChar->Pos[2] -= 0.1f * (zz / ll);
                         } else {
+
                             lpChar->Pos[0] = lpTarget->Pos[0] - ww * (xx / ll);
                             lpChar->Pos[2] = lpTarget->Pos[2] - ww * (zz / ll);
                         }
                     } else {
+
                         lpChar->Pos[0] = 0.1f + lpTarget->Pos[0];
                     }
-                    return 1;
-                }
-        }
+                    return 1; } }
     }
+
     return 0;
 }
 
@@ -50,12 +71,14 @@ unsigned int CheckHitTargetMdl(struct _mdlmng *lpChar, struct _mdlmng *lpTarget,
 {
     float xx, yy, zz, ww, ll;
 
+
+
+
+
+
     if (HitOffEnable) {
-        if (lpChar->HitOff) {
-            return 0;
-        }
-        if (lpTarget->HitOff)
-            return 0;
+        if (lpChar->HitOff) { return 0; }
+        if (lpTarget->HitOff) return 0;
     }
 
     xx = lpTarget->Pos[0] - lpChar->Pos[0];
@@ -64,12 +87,19 @@ unsigned int CheckHitTargetMdl(struct _mdlmng *lpChar, struct _mdlmng *lpTarget,
     ww = lpTarget->HitSize + lpChar->HitSize;
     ll = xx * xx + zz * zz;
 
-    if (yy < -lpTarget->HitHigh || yy > lpChar->HitHigh) {
-        return 0;
-    }
+
+    if (yy < -lpTarget->HitHigh || yy > lpChar->HitHigh) { return 0; }
+
 
     return !(ll > ww * ww);
+
+
 }
+
+
+
+
+
 
 float CheckHitObstructLine(struct _mdlmng *lpChar, float High, float Length)
 {
@@ -86,14 +116,38 @@ float CheckHitObstructLine(struct _mdlmng *lpChar, float High, float Length)
 
     Rate = CheckHitMapLineGetNormal(&Pos0, &Vec, &HitResult);
 
-    if ((HitResult.Hit & 0x200000) || (HitResult.Hit & 0x400000)) {
-        Rate = 1.0f;
-    }
-    if (HitResult.Hit & 1) {
-        Rate = 1.0f;
-    }
+    if ((HitResult.Hit & 0x200000) || (HitResult.Hit & 0x400000)) { Rate = 1.0f; }
+
+    if (HitResult.Hit & 1) { Rate = 1.0f; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     return Rate;
 }
+
+
+
+
+
 
 float CheckHitObstructMdl(struct _mdlmng *lpChar, struct _mdlmng *lpTarget, float High)
 {
@@ -109,11 +163,24 @@ float CheckHitObstructMdl(struct _mdlmng *lpChar, struct _mdlmng *lpTarget, floa
 
     Rate = CheckHitMapLineGetNormal(&Pos0, &Vec, &HitResult);
 
-    if ((HitResult.Hit & 0x200000) || (HitResult.Hit & 0x400000)) {
-        Rate = 1.0f;
-    }
-    if (HitResult.Hit & 1) {
-        Rate = 1.0f;
-    }
+    if ((HitResult.Hit & 0x200000) || (HitResult.Hit & 0x400000)) { Rate = 1.0f; }
+
+    if (HitResult.Hit & 1) { Rate = 1.0f; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     return Rate;
 }

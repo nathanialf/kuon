@@ -8,10 +8,35 @@
 
 static void E034ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void E034ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     lpCtrl->func.ActFunc[ENEACT_ATTACK] = E034ActAttack;
 }
+
+
+
+
+
 
 static void E034ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
@@ -19,12 +44,12 @@ static void E034ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     ENEPARAM *lpEnePrm = lpEne->lpMdlData->lpPrm;
     float CorrectAng = lpEnePrm->Attack[lpEne->AttackNo].angCorrect / 10.0f;
 
+
     if (lpEne->AttackNo == 2) {
         if (CheckAnimNumFrame(lpAnimCtrl, 53.0f)) {
             sceVu0FVECTOR pos = {0.0f, -0.5f, 0.0f, 1.0f};
             sceVu0FVECTOR ang;
             sceVu0FMATRIX mEne;
-
             sceVu0CopyVector(ang, lpEne->Ang);
             ang[1] += PI;
             MakeMatrixFromAngPos(mEne, ang, lpEne->Pos);
@@ -38,10 +63,13 @@ static void E034ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         if (lpEne->Target.lpMdl && lpCtrl->attackOff) {
             SetEneAttackOff(lpEne, lpCtrl);
         } else {
+
+
             lpCtrl->func.SetActFunc[ENEACT_STAY](lpEne, lpCtrl, 2);
         }
         lpEne->Target.angY = lpEne->Ang[1];
     }
+
 
     lpEne->Ang[1] = Math_GotoAngle(lpEne->Ang[1], lpEne->Target.angY, DEG2RAD(CorrectAng));
 }

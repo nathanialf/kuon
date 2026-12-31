@@ -5,6 +5,41 @@
 /* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
 MORPH_MNG MorphMng[32];
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void RemapMiz(void *lpBuf)
 {
     int i;
@@ -12,7 +47,6 @@ void RemapMiz(void *lpBuf)
     MIZ_HEAD *lpMizHead = lpBuf;
     struct _anim_tbl *lpMizTbl = (struct _anim_tbl *)(lpMizHead + 1);
     MIZ_MORPH_CHAN *lpMizMorphChan;
-
     for (i = 0; i < lpMizHead->ObjNum; i++, lpMizTbl++) {
         REMAP(lpBuf, lpMizTbl->lpTodData);
         REMAP(lpBuf, lpMizTbl->lpMimeData);
@@ -24,6 +58,15 @@ void RemapMiz(void *lpBuf)
         lpMizMorphChan = lpMizTbl->lpMorphChanData;
         for (j = 0; j < lpMizTbl->MorphChanNum; j++, lpMizMorphChan++) {
             REMAP(lpBuf, lpMizMorphChan->lpMorphList);
+
+
+
+
+
+
+
+
+
         }
     }
 }

@@ -9,12 +9,40 @@
 static void E035ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 static void SetE035Dead(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short AnimIndex);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void E035ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     lpCtrl->func.ActFunc[ENEACT_ATTACK] = E035ActAttack;
 
+
     lpCtrl->func.SetActFunc[ENEACT_DEAD] = (void *)SetE035Dead;
 }
+
+
+
+
+
 
 static void E035ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
@@ -22,12 +50,12 @@ static void E035ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     ENEPARAM *lpEnePrm = lpEne->lpMdlData->lpPrm;
     float CorrectAng = lpEnePrm->Attack[lpEne->AttackNo].angCorrect / 10.0f;
 
+
     if (lpEne->AttackNo == 0) {
         if (CheckAnimNumFrame(lpAnimCtrl, 36.0f)) {
             sceVu0FVECTOR pos = {0.0f, -0.5f, 1.0f, 1.0f};
             sceVu0FVECTOR ang;
             sceVu0FMATRIX mEne;
-
             sceVu0CopyVector(ang, lpEne->Ang);
             ang[1] += PI;
             MakeMatrixFromAngPos(mEne, ang, lpEne->Pos);
@@ -36,12 +64,12 @@ static void E035ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         }
     }
 
+
     if (lpEne->AttackNo == 1) {
         if (CheckAnimNumFrame(lpAnimCtrl, 35.0f)) {
             sceVu0FVECTOR pos = {0.0f, -0.5f, 1.0f, 1.0f};
             sceVu0FVECTOR ang;
             sceVu0FMATRIX mEne;
-
             sceVu0CopyVector(ang, lpEne->Ang);
             ang[1] += PI;
             MakeMatrixFromAngPos(mEne, ang, lpEne->Pos);
@@ -55,13 +83,21 @@ static void E035ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         if (lpEne->Target.lpMdl && lpCtrl->attackOff) {
             SetEneAttackOff(lpEne, lpCtrl);
         } else {
+
+
             lpCtrl->func.SetActFunc[ENEACT_STAY](lpEne, lpCtrl, 2);
         }
         lpEne->Target.angY = lpEne->Ang[1];
     }
 
+
     lpEne->Ang[1] = Math_GotoAngle(lpEne->Ang[1], lpEne->Target.angY, DEG2RAD(CorrectAng));
 }
+
+
+
+
+
 
 static void SetE035Dead(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short AnimIndex)
 {

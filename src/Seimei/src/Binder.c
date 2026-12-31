@@ -32,6 +32,14 @@ static ALLBINDINFO AllBindInfo[ALLBIND_MAX];
 
 static unsigned int CalcHash(char *fname);
 
+
+
+
+
+
+
+
+
 void ReadBinderFile(char *filename, void **lplpBuf, int dataindex, int filetype)
 {
     FileRead(filename, -1, (unsigned char **)lplpBuf, 0, dataindex, filetype, 0);
@@ -43,16 +51,38 @@ void RemapBinderFile(void *lpBuf)
     BINDHEAD *lpBindHead;
     BINDOFFSET *lpOffset;
 
+
+
+
+
+
     if (lpBuf == NULL) {
         return;
     }
+
+
+
+
+
+
+
 
     lpBindHead = lpBuf;
     lpOffset = (BINDOFFSET *)(lpBindHead + 1);
     for (i = 0; i < lpBindHead->filenum; i++, lpOffset++) {
         lpOffset->dataoffset += (unsigned int)lpBindHead;
         lpOffset->nameoffset += (unsigned int)lpBindHead;
+
+
+
+
+
+
     }
+
+
+
+
 }
 
 unsigned int GetBindOffsetByIndex(BINDHEAD *lpBindHead, unsigned short Index)
@@ -60,9 +90,12 @@ unsigned int GetBindOffsetByIndex(BINDHEAD *lpBindHead, unsigned short Index)
     unsigned int i;
     BINDOFFSET *lpOffset;
 
-    if (lpBindHead == NULL) {
-        return 0;
-    }
+
+
+
+
+
+    if (lpBindHead == NULL) { return 0; }
 
     lpOffset = (BINDOFFSET *)(lpBindHead + 1);
     for (i = 0; i < lpBindHead->filenum; i++, lpOffset++)
@@ -72,14 +105,17 @@ unsigned int GetBindOffsetByIndex(BINDHEAD *lpBindHead, unsigned short Index)
     return 0;
 }
 
+
+
+
+
+
 unsigned int GetBindOffsetByName(BINDHEAD *lpBindHead, char *fname)
 {
     unsigned int i;
     BINDOFFSET *lpOffset;
 
-    if (lpBindHead == NULL) {
-        return 0;
-    }
+    if (lpBindHead == NULL) { return 0; }
 
     lpOffset = (BINDOFFSET *)(lpBindHead + 1);
     for (i = 0; i < lpBindHead->filenum; i++, lpOffset++)
@@ -89,24 +125,59 @@ unsigned int GetBindOffsetByName(BINDHEAD *lpBindHead, char *fname)
     return 0;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 unsigned int GetBindNum(BINDHEAD *lpBindHead)
 {
     return lpBindHead->filenum;
 }
+
+
+
+
+
 
 void SetAllBindInfo(void)
 {
     int i;
     BINDHEAD *lpBindHead;
     ALLBINDOFFSET *lpOffset;
+
     ALLBINDINFO *lpAllBindInfo = AllBindInfo;
     CdRMode CdRMode = {0, 1, 0, 0};
 
+
     MakeCdvdReadPath(lpCdvd->fname, (char *)GetRootPath(), "All.bnd");
+
     MakeCdvdSearchPath(lpCdvd->sname, "All.bnd");
+
 
     StringCorrectPath4Disc(lpCdvd->fname, 1);
     StringCorrectPath4Disc(lpCdvd->sname, 1);
+
 
     lpCdvd->size = 98304;
     lpCdvd->sector = CDVD_SECTOR(lpCdvd->size);
@@ -116,47 +187,70 @@ void SetAllBindInfo(void)
         while (1) {}
     }
 
+
     while (sceCdSearchFile(&lpCdvd->cdlfile, lpCdvd->sname) == 0) {}
     FlushCache(0);
 
+
     while (sceCdRead(lpCdvd->cdlfile.lsn, lpCdvd->sector, lpCdvd->lpDmyData, &CdRMode) == 0) {}
+
     sceCdSync(0);
 
     memset(AllBindInfo, 0, sizeof(AllBindInfo));
 
+
     lpBindHead = (BINDHEAD *)lpCdvd->lpDmyData;
     lpOffset = (ALLBINDOFFSET *)(lpBindHead + 1);
+
     if (lpBindHead->filenum > ALLBIND_MAX) {
         while (1) {}
     }
 
     AllBindDataNum = lpBindHead->filenum;
     for (i = 0; i < lpBindHead->filenum; i++, lpOffset++, lpAllBindInfo++) {
+
         /* Of the bind file's own names, the place on the disc, the size and the hash are kept. */
         lpOffset->nameoffset += (unsigned int)lpBindHead;
+
         strcpy(lpAllBindInfo->filename, (char *)lpOffset->nameoffset);
         lpAllBindInfo->lsn = (lpOffset->dataoffset >> 11) + lpCdvd->cdlfile.lsn;
         lpAllBindInfo->size = lpOffset->filesize;
+
         lpAllBindInfo->hash = CalcHash(lpAllBindInfo->filename);
+
+
+
+
     }
 
+
     MemFree(lpCdvd->lpDmyData);
+
 }
+
+
+
+
+
 
 void GetAllBindInfo(char *fname, unsigned int *lsn, unsigned int *size)
 {
     int i;
     unsigned int hash;
-
     hash = CalcHash(fname);
+
+
     *lsn = 0;
     *size = 0;
     for (i = 0; i < AllBindDataNum; i++) {
+
         if (hash == AllBindInfo[i].hash) {
+
+
+
             *lsn = AllBindInfo[i].lsn;
             *size = AllBindInfo[i].size;
-            return;
-        }
+            return; }
     }
 }
 

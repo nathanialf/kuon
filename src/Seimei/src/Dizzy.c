@@ -64,15 +64,109 @@ static unsigned int *MakeCircleFrameTexture(unsigned int *lpPacket);
 static int CheckGameOverKey(void);
 static unsigned int *DrawGameOverTexture(unsigned int *lpPacket, unsigned char Alpha);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int SetAppearEffect(float *Pos, float Size)
 {
     sceVu0IVECTOR Screen;
     short SizeH;
     DIZZY_FILTER_MNG *lpDizzyMng;
 
+
     sceVu0RotTransPers(Screen, lpDrawMng->wsMat, Pos, 0);
 
+
+
     SizeH = Size * 2.0f * 4.0f * 8192.0f / (float)Screen[3];
+
 
     lpDizzyMng = SetDizzyFilter(DIZZY_APPEAR, (Screen[0] >> 4) - 1792, (Screen[1] >> 4) - 1824,
                                 SizeH * 4 / 5, SizeH);
@@ -82,6 +176,11 @@ int SetAppearEffect(float *Pos, float Size)
     return lpDizzyMng - DizzyFilterMng;
 }
 
+
+
+
+
+
 void UpdateAppearEffect(int Index, float *Pos, float Size)
 {
     sceVu0IVECTOR Screen;
@@ -90,7 +189,6 @@ void UpdateAppearEffect(int Index, float *Pos, float Size)
     if (Index == -1) {
         return;
     }
-
     sceVu0RotTransPers(Screen, lpDrawMng->wsMat, Pos, 0);
 
     lpDizzyMng->PosX = (Screen[0] >> 4) - 1792;
@@ -98,6 +196,11 @@ void UpdateAppearEffect(int Index, float *Pos, float Size)
     lpDizzyMng->HalfSizeH = Size * 4.0f * 8192.0f / (float)Screen[3];
     lpDizzyMng->HalfSizeW = lpDizzyMng->HalfSizeH * 4 / 5;
 }
+
+
+
+
+
 
 void DeleteAppearEffect(int Index)
 {
@@ -113,15 +216,53 @@ void InitDizzyFilter(void)
 {
     DIZZY_FILTER_MNG *lpDizzyMng;
 
-    for (lpDizzyMng = DizzyFilterMng; lpDizzyMng < &DizzyFilterMng[DIZZY_FILTER_NUM];
-         lpDizzyMng++) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (lpDizzyMng = DizzyFilterMng; lpDizzyMng < &DizzyFilterMng[DIZZY_FILTER_NUM]; lpDizzyMng++) {
         lpDizzyMng->Mode = 0;
     }
+
     GameOverFilterMng.Mode = 0;
 
     LastDizzyMode = 0;
     GameSt.DizzyTest = 0;
 }
+
+
+
+
+
 
 void SetDizzy(int Mode)
 {
@@ -131,19 +272,30 @@ void SetDizzy(int Mode)
     LastDizzyMode = Mode;
 
     if (Mode) {
+
         Menu_TD_CallOrder(120071, 923, 1);
     }
 }
+
+
+
+
+
 
 void SetLightDizzy(int Mode)
 {
     if (Mode) {
         if (!DizzyFilterMng[1].Mode)
             SetDizzyFilter(DIZZY_LIGHT, 256, 224, 512, 448);
-    } else {
+    }
+    else {
         DizzyFilterMng[1].Counter = 1;
     }
 }
+
+
+
+
 
 DIZZY_FILTER_MNG *SetDizzyFilter(unsigned char Mode, short PosX, short PosY, short SizeW,
                                  short SizeH)
@@ -156,11 +308,9 @@ DIZZY_FILTER_MNG *SetDizzyFilter(unsigned char Mode, short PosX, short PosY, sho
         InitDizzyWorm();
         break;
     case DIZZY_APPEAR:
-        for (lpDizzyMng = &DizzyFilterMng[2]; lpDizzyMng < &DizzyFilterMng[DIZZY_FILTER_NUM];
-             lpDizzyMng++) {
+        for (lpDizzyMng = &DizzyFilterMng[2]; lpDizzyMng < &DizzyFilterMng[DIZZY_FILTER_NUM]; lpDizzyMng++) {
             if (!lpDizzyMng->Mode)
-                break;
-        }
+                break; }
         if (lpDizzyMng >= &DizzyFilterMng[DIZZY_FILTER_NUM])
             return NULL;
         break;
@@ -202,8 +352,20 @@ DIZZY_FILTER_MNG *SetDizzyFilter(unsigned char Mode, short PosX, short PosY, sho
     lpDizzyMng->HalfSizeH = SizeH / 2;
     lpDizzyMng->lpMdlMng = NULL;
 
+
+
+
+
+
+
     return lpDizzyMng;
 }
+
+
+
+
+
+
 
 void UpdateDizzyFilter(void)
 {
@@ -213,15 +375,31 @@ void UpdateDizzyFilter(void)
         if (!DizzyFilterMng[0].Mode) {
             SetDizzyFilter(DIZZY_FULL, 256, 224, 512, 448);
         }
-    } else {
+
+
+    }
+    else {
         DizzyFilterMng[0].Counter = 1;
     }
 
-    for (lpDizzyMng = DizzyFilterMng; lpDizzyMng < &DizzyFilterMng[DIZZY_FILTER_NUM];
-         lpDizzyMng++) {
+    for (lpDizzyMng = DizzyFilterMng; lpDizzyMng < &DizzyFilterMng[DIZZY_FILTER_NUM]; lpDizzyMng++) {
         if (!lpDizzyMng->Mode) {
             continue;
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         if (lpDizzyMng->Flag == 0) {
             if ((lpDizzyMng->Rate += lpDizzyMng->Add) >= lpDizzyMng->Max) {
@@ -229,34 +407,49 @@ void UpdateDizzyFilter(void)
                 if (lpDizzyMng->Mode != DIZZY_APPEAR) {
                     lpDizzyMng->Max = -(200.0f * RAND());
                     lpDizzyMng->Add = -(1.0f + RAND());
-                } else {
+                }
+                else {
                     lpDizzyMng->Max = -200.0f;
                     lpDizzyMng->Add = -5.0f;
                 }
             }
-        } else {
+        }
+        else {
             if ((lpDizzyMng->Rate += lpDizzyMng->Add) <= lpDizzyMng->Max) {
                 lpDizzyMng->Flag = 0;
                 if (lpDizzyMng->Mode != DIZZY_APPEAR) {
                     lpDizzyMng->Max = 200.0f * RAND();
                     lpDizzyMng->Add = 1.0f + RAND();
-                } else {
+                }
+                else {
                     lpDizzyMng->Max = 200.0f;
                     lpDizzyMng->Add = 5.0f;
                 }
             }
         }
 
+
         if (lpDizzyMng->Counter == 0) {
             if (++lpDizzyMng->Alpha >= (lpDizzyMng->Mode != DIZZY_LIGHT ? 96 : 64))
                 lpDizzyMng->Counter = 240;
-        } else if (lpDizzyMng->Counter == 1) {
+        }
+        else if (lpDizzyMng->Counter == 1) {
             if (--lpDizzyMng->Alpha == 0) {
                 lpDizzyMng->Mode = 0;
             }
         }
+
+
+
+
+
     }
 }
+
+
+
+
+
 
 void DrawDizzyFilter(void)
 {
@@ -266,32 +459,87 @@ void DrawDizzyFilter(void)
     unsigned int Mode = 0;
     float GapScl = 1.0f; /* derived name */
 
+
+
     if (!GameSt.Pause) {
         UpdateDizzyFilter();
     }
 
-    for (lpDizzyMng = DizzyFilterMng; lpDizzyMng < &DizzyFilterMng[DIZZY_FILTER_NUM];
-         lpDizzyMng++) {
+
+
+    for (lpDizzyMng = DizzyFilterMng; lpDizzyMng < &DizzyFilterMng[DIZZY_FILTER_NUM]; lpDizzyMng++) {
         Mode |= lpDizzyMng->Mode;
     }
+
+
+
+
+
+
+
+
+
+
+
+
     if (!Mode) {
         return;
     }
+
+
+
+
+
+
+
+
 
     if (Mode & DIZZY_APPEAR) {
         lpPacket = MakeCircleFrameTexture(lpPacket);
     }
 
-    for (lpDizzyMng = DizzyFilterMng; lpDizzyMng < &DizzyFilterMng[DIZZY_FILTER_NUM];
-         lpDizzyMng++) {
+
+    for (lpDizzyMng = DizzyFilterMng; lpDizzyMng < &DizzyFilterMng[DIZZY_FILTER_NUM]; lpDizzyMng++) {
         if (!lpDizzyMng->Mode) {
             continue;
         }
 
+
+
+
+
+
+
+
+
         *lpPacket++ = DMA_CNT(17);
         *lpPacket++ = 0;
+
         *lpPacket++ = 0;
         *lpPacket++ = VIF_DIRECTHL(17);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         *lpPacket++ = 8;
         *lpPacket++ = GIF_PRIM(1, 0x54);
@@ -304,21 +552,39 @@ void DrawDizzyFilter(void)
         *((unsigned long *)lpPacket)++ = GS_ZBUF_1;
         *((unsigned long *)lpPacket)++ = 0;
         *((unsigned long *)lpPacket)++ = GS_TEST_1;
+
+
+
+
         if (lpDizzyMng->Mode == DIZZY_APPEAR)
             *((unsigned long *)lpPacket)++ = GS_ALPHA(0, 1, 0, 1, 0);
+
         else
             *((unsigned long *)lpPacket)++ = GS_ALPHA(0, 1, 2, 1, lpDizzyMng->Alpha);
+
         *((unsigned long *)lpPacket)++ = GS_ALPHA_1;
         *((unsigned long *)lpPacket)++ = 0x20;
         *((unsigned long *)lpPacket)++ = GS_TEX1_1;
+
+
         if (lpDizzyMng->Mode == DIZZY_APPEAR)
             *((unsigned long *)lpPacket)++ = GS_SET_TEX0(0x2A00, 8, PSMCT32, 9, 9, 1, 0);
+
+
+
         else
             *((unsigned long *)lpPacket)++ =
                 GS_SET_TEX0(lpDraw->frame1.FBP * 2048 / 64, 8, PSMCT24, 9, 9, 1, 0);
+
+
+
+
+
+
         *((unsigned long *)lpPacket)++ = GS_TEX0_1;
         *((unsigned long *)lpPacket)++ = 5;
         *((unsigned long *)lpPacket)++ = GS_CLAMP_1;
+
         if (lpDizzyMng->Mode == DIZZY_APPEAR)
             *((unsigned long *)lpPacket)++ =
                 GS_SET_RGBAQ(128, 128, 128, lpDizzyMng->Alpha, 0x3F800000);
@@ -346,14 +612,11 @@ void DrawDizzyFilter(void)
             *(float *)&Tex[1][1] = (float)(lpDizzyMng->PosY + lpDizzyMng->HalfSizeH) / 512.0f;
 
             *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][0], Tex[1][0]);
-            *((unsigned long *)lpPacket)++ =
-                GS_SET_XYZ(Pos[0][0] - Gap, Pos[1][0] + Gap, 0xFFFFFFFF);
+            *((unsigned long *)lpPacket)++ = GS_SET_XYZ(Pos[0][0] - Gap, Pos[1][0] + Gap, 0xFFFFFFFF);
             *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][1], Tex[1][0]);
-            *((unsigned long *)lpPacket)++ =
-                GS_SET_XYZ(Pos[0][1] - Gap, Pos[1][0] - Gap, 0xFFFFFFFF);
+            *((unsigned long *)lpPacket)++ = GS_SET_XYZ(Pos[0][1] - Gap, Pos[1][0] - Gap, 0xFFFFFFFF);
             *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][0], Tex[1][1]);
-            *((unsigned long *)lpPacket)++ =
-                GS_SET_XYZ(Pos[0][0] + Gap, Pos[1][1] + Gap, 0xFFFFFFFF);
+            *((unsigned long *)lpPacket)++ = GS_SET_XYZ(Pos[0][0] + Gap, Pos[1][1] + Gap, 0xFFFFFFFF);
             *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][1], Tex[1][1]);
             *((unsigned long *)lpPacket)++ =
                 GS_SET_XYZ(Pos[0][1] + Gap, Pos[1][1] - Gap, 0xFFFFFFFF);
@@ -366,11 +629,36 @@ void DrawDizzyFilter(void)
 
         *((unsigned long *)lpPacket)++ = *(unsigned long *)&lpDraw->zbuf1;
         *((unsigned long *)lpPacket)++ = GS_ZBUF_1;
+
         *((unsigned long *)lpPacket)++ = 0;
         *((unsigned long *)lpPacket)++ = GS_CLAMP_1;
     }
     lpMdlPacketMem = lpPacket;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
+
+
+
+
 
 /* The last frame with a circle for its alpha, for the circles around what appears. */
 static unsigned int *MakeCircleFrameTexture(unsigned int *lpPacket)
@@ -379,26 +667,28 @@ static unsigned int *MakeCircleFrameTexture(unsigned int *lpPacket)
     DIZZY_FILTER_MNG *lpDizzyMng;
     TEX_MNG *lpTexMng;
 
+
     lpTexMng = GetTexMngByName(NULL, "filter01.tm2");
-    if (!lpTexMng) {
-        return lpPacket;
-    }
+    if (!lpTexMng) { return lpPacket; }
+
     lpPacket = MakeTexPacket(lpPacket, lpTexMng);
 
     *lpPacket++ = DMA_CNT(11);
     *lpPacket++ = 0;
+
     *lpPacket++ = 0;
     *lpPacket++ = VIF_DIRECTHL(11);
+
 
     *lpPacket++ = 10;
     *lpPacket++ = 0x10000000;
     *lpPacket++ = 14;
     *lpPacket++ = 0;
 
+
     *((unsigned long *)lpPacket)++ = 0;
     *((unsigned long *)lpPacket)++ = GS_TEXFLUSH;
-    *((unsigned long *)lpPacket)++ =
-        GS_SET_BITBLTBUF(lpDraw->frame1.FBP * 2048 / 64, 8, PSMCT24, 0x2A00, 8, PSMCT24);
+    *((unsigned long *)lpPacket)++ = GS_SET_BITBLTBUF(lpDraw->frame1.FBP * 2048 / 64, 8, PSMCT24, 0x2A00, 8, PSMCT24);
     *((unsigned long *)lpPacket)++ = GS_BITBLTBUF;
     *((unsigned long *)lpPacket)++ = 0;
     *((unsigned long *)lpPacket)++ = GS_TRXPOS;
@@ -417,13 +707,12 @@ static unsigned int *MakeCircleFrameTexture(unsigned int *lpPacket)
     *((unsigned long *)lpPacket)++ = GS_SET_RGBAQ(128, 128, 128, 128, 0x3F800000);
     *((unsigned long *)lpPacket)++ = GS_RGBAQ;
 
-    for (lpDizzyMng = &DizzyFilterMng[1]; lpDizzyMng < &DizzyFilterMng[DIZZY_FILTER_NUM];
-         lpDizzyMng++) {
+    for (lpDizzyMng = &DizzyFilterMng[1]; lpDizzyMng < &DizzyFilterMng[DIZZY_FILTER_NUM]; lpDizzyMng++) {
         if (lpDizzyMng->Mode != DIZZY_APPEAR)
             continue;
-
         *lpPacket++ = DMA_CNT(6);
         *lpPacket++ = 0;
+
         *lpPacket++ = 0;
         *lpPacket++ = VIF_DIRECTHL(6);
 
@@ -454,8 +743,10 @@ static unsigned int *MakeCircleFrameTexture(unsigned int *lpPacket)
 
     *lpPacket++ = DMA_CNT(2);
     *lpPacket++ = 0;
+
     *lpPacket++ = 0;
     *lpPacket++ = VIF_DIRECTHL(2);
+
 
     *lpPacket++ = 1;
     *lpPacket++ = 0x10000000;
@@ -471,13 +762,231 @@ static unsigned int *MakeCircleFrameTexture(unsigned int *lpPacket)
     return lpPacket;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void DrawDizzyMask(void) {}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void InitDizzyWorm(void)
 {
     int i;
     int j;
-
     for (i = 0; i < lpDebugParam->DizzyEffect.Num; i++) {
         for (j = DIZZY_WORM_NUM - 1; j >= 0; j--) {
             DizzyWorm[i][j].Use = 0;
@@ -485,18 +994,12 @@ void InitDizzyWorm(void)
 
         DizzyWormBase[i].Mode = rand() % 2;
         DizzyWormBase[i].Ang = 2.0f * PI * RAND() - PI;
-        DizzyWormBase[i].Range =
-            RAND_RANGE(lpDebugParam->DizzyEffect.RangeMin, lpDebugParam->DizzyEffect.RangeMax);
-        DizzyWormBase[i].Size =
-            RAND_RANGE(lpDebugParam->DizzyEffect.SizeMin, lpDebugParam->DizzyEffect.SizeMax);
-        DizzyWormBase[i].R = RAND_RANGE_INT(lpDebugParam->DizzyEffect.ColorRMin,
-                                            lpDebugParam->DizzyEffect.ColorRMax);
-        DizzyWormBase[i].G = RAND_RANGE_INT(lpDebugParam->DizzyEffect.ColorGMin,
-                                            lpDebugParam->DizzyEffect.ColorGMax);
-        DizzyWormBase[i].B = RAND_RANGE_INT(lpDebugParam->DizzyEffect.ColorBMin,
-                                            lpDebugParam->DizzyEffect.ColorBMax);
-        DizzyWormBase[i].A = RAND_RANGE_INT(lpDebugParam->DizzyEffect.ColorAMin,
-                                            lpDebugParam->DizzyEffect.ColorAMax);
+        DizzyWormBase[i].Range = RAND_RANGE(lpDebugParam->DizzyEffect.RangeMin, lpDebugParam->DizzyEffect.RangeMax);
+        DizzyWormBase[i].Size = RAND_RANGE(lpDebugParam->DizzyEffect.SizeMin, lpDebugParam->DizzyEffect.SizeMax);
+        DizzyWormBase[i].R = RAND_RANGE_INT(lpDebugParam->DizzyEffect.ColorRMin, lpDebugParam->DizzyEffect.ColorRMax);
+        DizzyWormBase[i].G = RAND_RANGE_INT(lpDebugParam->DizzyEffect.ColorGMin, lpDebugParam->DizzyEffect.ColorGMax);
+        DizzyWormBase[i].B = RAND_RANGE_INT(lpDebugParam->DizzyEffect.ColorBMin, lpDebugParam->DizzyEffect.ColorBMax);
+        DizzyWormBase[i].A = RAND_RANGE_INT(lpDebugParam->DizzyEffect.ColorAMin, lpDebugParam->DizzyEffect.ColorAMax);
         DizzyWormBase[i].Cnt = rand() % 4;
     }
 }
@@ -513,6 +1016,119 @@ int UpdateDizzyWorm(void) /* derived name */
     return lpDebugParam->DizzyEffect.Length;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SetGameOver(void)
 {
     if (!GameOverFilterMng.Mode) {
@@ -525,18 +1141,37 @@ void SetGameOver(void)
         SND_SecRemoveMap();
 
         if (!CheckVagStmState(0)) {
+
             PlayBgmVagStm(0, 4);
             GameOverMng.BGM = 1;
-        } else {
+        }
+
+        else {
             SetVagStmFade(0, 1, 60);
             GameOverMng.BGM = 0;
         }
         if (CheckVagStmState(5))
             SetVagStmFade(5, 1, 30);
+
         GameOverMng.Counter = 0;
         GameOverMng.FontAlpha = 0;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void DrawGameOver(void)
 {
@@ -548,7 +1183,6 @@ void DrawGameOver(void)
     if (!GameOverFilterMng.Mode) {
         return;
     }
-
     switch (lpDizzyMng->Flag) {
     case 0:
         if ((lpDizzyMng->Rate += lpDizzyMng->Add) >= lpDizzyMng->Max) {
@@ -589,10 +1223,14 @@ void DrawGameOver(void)
         break;
     }
 
+
+
     if (!GameOverMng.BGM && !CheckVagStmState(0)) {
+
         PlayBgmVagStm(0, 4);
         GameOverMng.BGM = 1;
     }
+
 
     if (lpDizzyMng->Flag) {
         if (lpDizzyMng->Counter < 128)
@@ -600,8 +1238,10 @@ void DrawGameOver(void)
         lpPacket = DrawGameOverTexture(lpPacket, lpDizzyMng->Counter);
     }
 
+
     *lpPacket++ = DMA_CNT(17);
     *lpPacket++ = 0;
+
     *lpPacket++ = 0;
     *lpPacket++ = VIF_DIRECTHL(17);
 
@@ -622,6 +1262,7 @@ void DrawGameOver(void)
     *((unsigned long *)lpPacket)++ = GS_TEX1_1;
     *((unsigned long *)lpPacket)++ =
         GS_SET_TEX0(lpDraw->frame1.FBP * 2048 / 64, 8, PSMCT24, 9, 9, 1, 0);
+
     *((unsigned long *)lpPacket)++ = GS_TEX0_1;
     *((unsigned long *)lpPacket)++ = 5;
     *((unsigned long *)lpPacket)++ = GS_CLAMP_1;
@@ -657,6 +1298,7 @@ void DrawGameOver(void)
         *((unsigned long *)lpPacket)++ = GS_SET_XYZ(Pos[0][1] + Gap, Pos[1][1] - Gap, 0xFFFFFFFF);
     }
 
+
     *lpPacket++ = 0x8000 | 2;
     *lpPacket++ = 0x10000000;
     *lpPacket++ = 14;
@@ -664,16 +1306,24 @@ void DrawGameOver(void)
 
     *((unsigned long *)lpPacket)++ = *(unsigned long *)&lpDraw->zbuf1;
     *((unsigned long *)lpPacket)++ = GS_ZBUF_1;
+
     *((unsigned long *)lpPacket)++ = 0;
     *((unsigned long *)lpPacket)++ = GS_CLAMP_1;
 
     lpMdlPacketMem = lpPacket;
 }
 
+
+
+
+
+
 static unsigned int *DrawGameOverTexture(unsigned int *lpPacket, unsigned char Alpha)
 {
-    TEX_MNG *lpTexMng = GetTexMngByName(NULL, "gameover.tm2");
 
+
+
+    TEX_MNG *lpTexMng = GetTexMngByName(NULL, "gameover.tm2");
     if (!lpTexMng) {
         return lpPacket;
     }
@@ -681,6 +1331,7 @@ static unsigned int *DrawGameOverTexture(unsigned int *lpPacket, unsigned char A
 
     *lpPacket++ = DMA_CNT(10);
     *lpPacket++ = 0;
+
     *lpPacket++ = 0;
     *lpPacket++ = VIF_DIRECTHL(10);
 

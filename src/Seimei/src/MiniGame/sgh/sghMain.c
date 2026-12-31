@@ -22,50 +22,112 @@ static void sghInitGameInfo(void) /* derived name */
 
 static int sghIsEnd(void) /* derived name */
 {
-    if (sghGetGameInfo()->ctrlID == 2) {
+    if (sghGetGameInfo()->ctrlID == 2)
+    {
         return 1;
     }
     return 0;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int sghMainLoop(void)
 {
+
     int BgmStat = CheckVagStmState(5);
     int bBgmOn = 0;
+    if (BgmStat == 1 || BgmStat == 2 || BgmStat == 3 || BgmStat == 4)
+    {
 
-    if (BgmStat == 1 || BgmStat == 2 || BgmStat == 3 || BgmStat == 4) {
+
+
         bBgmOn = 1;
     }
 
+
+
+
     sghInitGameInfo();
 
-    while (1) {
-        if (!bBgmOn) {
-            if (CheckVagStmState(5) == 0) {
+
+
+
+
+    while (1)
+    {
+        if (!bBgmOn)
+        {
+            if (CheckVagStmState(5) == 0)
+            {
                 PlayGeneralVagStm(1);
                 bBgmOn = 1;
             }
         }
 
+
         ClearTime();
         GameSt.SystemCounter++;
+
         KickMdlPacket();
+
 
         sghMode_Execute();
 
-        if (sghIsEnd()) {
+
+        if (sghIsEnd())
+        {
             break;
         }
-
         sghPad_Execute();
+
+
         DrawCalcView();
+
+
+
+
+
+
+
         sghDraw();
+
         sghMsg_Execute();
+
+
+
         SND_Update();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         DrawFrameFilter();
+
         DrawSynch();
         lpDrawMng->frameTime = GetTime();
         FlushCache(0);
+
     }
 
     return 1;

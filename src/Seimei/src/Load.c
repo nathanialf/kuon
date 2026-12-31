@@ -49,51 +49,318 @@ static int LoadDefaultCamera[100] = {0};
 static void DrawLoading(void);
 static void DrawMapTitle(unsigned short MoveFontRange);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void LoadPrevGameLoop(int argc, char **argv)
 {
+
+
+
     InitMyEquip();
+
 
     ReadMyMdl();
     SND_SecLoadPlayer(GameSt.PlayerId + 1);
 
+
+
     KnMenuMng_ReLoadMenu(KUON_MENU_RELOAD_FLAG_GAME);
+
 }
+
+
+
+
+
 
 void FreePrevGameLoop(void)
 {
+
+
+
     KnMenuMng_ReMakeMenu(KUON_MENU__MAKE_NONE);
+
 
     FreeAllMyEquip();
     MyFree();
     SND_SecRemovePlayer();
+
 
     KnMsgMng_MsgAllClear();
 
     TmpMenuMng_SetUDBlackDraw(&g_TmpMenuMng, TMP_MENU__UDDRAW_ORDER__OFF_FORCE);
 }
 
+
+
+
+
+
 void LoadPrevTitleLoop(int argc, char **argv)
 {
     static int Load = 0;
 
+
+
     if (!Load) {
+
         ReadEneParam();
+
 
         LoadDebugParam();
 
+
         LoadGameTexture();
+
+
+
+
+
+
+
+
+
+
+
 
         Load = 1;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void FreePrevTitleLoop(void)
 {
     SFX_DeleteAll(1);
 }
 
+
+
+
+
+
 void LoadMiniGameData(int argc, char **argv)
 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     MGLoadTexture();
 
     MGLoadModel();
@@ -101,8 +368,14 @@ void LoadMiniGameData(int argc, char **argv)
     SND_SecLoadMap(1000);
 }
 
+
+
+
+
+
 void FreeMiniGameData(void)
 {
+
     MGFreeTexture();
 
     MGFreeModel();
@@ -110,8 +383,98 @@ void FreeMiniGameData(void)
     SND_SecRemoveMap();
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SetInitLoadScene(int argc, char **argv)
 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     SetSceneLoad(LoadSceneAndCamera[GameSt.PlayerId][0], LoadSceneAndCamera[GameSt.PlayerId][1]);
 }
 
@@ -125,29 +488,313 @@ void LoadMenuLoop(void) /* derived name */
     lpPadData[0]->edge.set = 0;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void LoadLoadingTexture(void)
 {
     int TextureNo;
 
-    if (GameSt.sceneNo == 90 || GameSt.sceneNo == 41 || GameSt.sceneNo == 36 ||
-        GameSt.GameMode == 4)
+
+
+
+
+    if (GameSt.sceneNo == 90 || GameSt.sceneNo == 41 || GameSt.sceneNo == 36 || GameSt.GameMode == 4)
         TextureNo = 0;
-    else if (GameSt.sceneNo >= 81)
-        TextureNo = 7;
-    else if (GameSt.sceneNo >= 71)
-        TextureNo = 6;
-    else if (GameSt.sceneNo >= 51)
-        TextureNo = 5;
-    else if (GameSt.sceneNo >= 40)
-        TextureNo = 4;
-    else if (GameSt.sceneNo >= 31)
-        TextureNo = 3;
-    else if (GameSt.sceneNo >= 21)
-        TextureNo = 2;
-    else
-        TextureNo = 0;
+    else if (GameSt.sceneNo >= 81) TextureNo = 7;
+    else if (GameSt.sceneNo >= 71) TextureNo = 6;
+    else if (GameSt.sceneNo >= 51) TextureNo = 5;
+    else if (GameSt.sceneNo >= 40) TextureNo = 4;
+    else if (GameSt.sceneNo >= 31) TextureNo = 3;
+    else if (GameSt.sceneNo >= 21) TextureNo = 2;
+    else TextureNo = 0;
 
     sprintf(LoadingFileName, "tex/load/load%03d.tm2", TextureNo);
+
+
+
+
+
+
+
+
+
+
 
     while (!FileRead(LoadingFileName, sizeof(LoadingTm2Buffer[0]), (unsigned char **)&lpLoading1Tm2,
                      1, -1, 129, 0))
@@ -156,47 +803,73 @@ void LoadLoadingTexture(void)
     SetTm2Data(NULL, lpLoading1Tm2, LoadingFileName);
     ResetVramAddr();
 
-    if (!lpLoading2Tm2->size) {
-        while (!FileRead("tex/load/load001.tm2", sizeof(LoadingTm2Buffer[1]),
-                         (unsigned char **)&lpLoading2Tm2, 1, -1, 129, 0))
+
+    if (!lpLoading2Tm2->size) { while (!FileRead("tex/load/load001.tm2", sizeof(LoadingTm2Buffer[1]), (unsigned char **)&lpLoading2Tm2, 1, -1, 129, 0))
             ;
         lpLoading2Tm2->tex0.CLD = 1;
     }
     SetTm2Data(NULL, lpLoading2Tm2, "tex/load/load001.tm2");
     ResetVramAddr();
+
+
+
+
+
 }
+
+
+
+
+
 
 void FreeLoadingTexture(void)
 {
     TEX_MNG *lpTexMng;
 
+
     lpTexMng = GetTexMngByName(NULL, LoadingFileName);
-    if (lpTexMng)
-        lpTexMng->bUse = 0;
+    if (lpTexMng) lpTexMng->bUse = 0;
     lpTexMng = GetTexMngByName(NULL, "tex/load/load001.tm2");
-    if (lpTexMng)
-        lpTexMng->bUse = 0;
+    if (lpTexMng) lpTexMng->bUse = 0;
+
+
+
+
+
+
+
+
+
+
 }
+
+
+
+
+
 
 void LoadingLoop(void)
 {
     unsigned int State = 1;
     unsigned short MoveFontRange = 200;
 
+
+
+
+
     SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+
 
     do {
         KickMdlPacket();
 
         switch (State) {
         case 1:
-            if (CheckFadeEnd())
-                State = 2;
+            if (CheckFadeEnd()) State = 2;
             break;
         case 2:
             if (!FileCheckAsyncBusy()) {
                 SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
-
                 State = 3;
             }
             break;
@@ -208,30 +881,54 @@ void LoadingLoop(void)
             break;
         }
 
+
         PadUpdate();
+
 
         DrawLoading();
 
+
         DrawBrightnessFilter();
+
 
         if (GameSt.GameMode != 4) {
             DrawMapTitle(MoveFontRange);
-            if (MoveFontRange > 2)
-                MoveFontRange -= 2;
-            else
-                MoveFontRange = 0;
+            if (MoveFontRange > 2) MoveFontRange -= 2;
+            else MoveFontRange = 0;
         }
+
 
         UpdateFadeMng();
 
+
         FileBackReadControl();
 
+
+
+
+
+
+
         SND_Update();
+
+
+
+
+
+
+
+
+
 
         DrawSynch();
     } while (State);
     InitFadeControl();
 }
+
+
+
+
+
 
 static void DrawLoading(void)
 {
@@ -241,6 +938,7 @@ static void DrawLoading(void)
     sceVu0IVECTOR col = {128, 128, 128, 128};
     unsigned int *lpPacket = lpMdlPacketMem;
     static float Scroll = 0.0f;
+
 
     lpPacket[0] = 0x10000002;
     lpPacket[1] = 0;
@@ -264,8 +962,7 @@ static void DrawLoading(void)
 
     col[3] = 64;
     Scroll += 0.001f;
-    if (Scroll >= 1.0f)
-        Scroll = 0.0f;
+    if (Scroll >= 1.0f) Scroll = 0.0f;
 
     lpTexMng = GetTexMngByName(NULL, "tex/load/load001.tm2");
     w = 1 << lpTexMng->lpTm2->tex0.TW;
@@ -282,6 +979,11 @@ static void DrawLoading(void)
     lpMdlPacketMem = lpPacket;
 }
 
+
+
+
+
+
 static void DrawMapTitle(unsigned short MoveFontRange)
 {
     unsigned short *lpMsg;
@@ -290,13 +992,31 @@ static void DrawMapTitle(unsigned short MoveFontRange)
     unsigned char Alpha = MoveFontRange / 2;
     float w, h;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     if (Alpha < 127) {
+
+
+
         FontDrawBegin(0);
         FsFontSetScale(1.5f, 1.5f);
         Color.a = Shadow.a = 127 - Alpha;
 
         FsFontSetPiecesParam(2, MoveFontRange);
         if ((lpMsg = (unsigned short *)KnMsgMng_GetMapNameMsg()) != NULL) {
+
             FsFontGetSize(&w, &h, lpMsg, 0);
             SetFontColor(Shadow);
             FsFontSetDisableColor();
@@ -309,5 +1029,4 @@ static void DrawMapTitle(unsigned short MoveFontRange)
         SetFontColor(Color);
         FsFontSetPiecesParam(0, 0);
         FontDrawEnd();
-    }
-}
+    } }

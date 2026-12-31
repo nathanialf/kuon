@@ -17,6 +17,52 @@ static void InitS0031Event001(EVENT_MNG_ST *lpEvent);
 static void PlayS0031Event001(EVENT_MNG_ST *lpEvent);
 static void ActiS0031Event001(EVENT_MNG_ST *lpEvent, unsigned int Id);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SetEventFuncS0031(void)
 {
     EventMngSt[0].InitFunc = InitS0031Event000;
@@ -27,7 +73,20 @@ void SetEventFuncS0031(void)
     EventMngSt[1].ActiFunc = ActiS0031Event001;
 }
 
+
+
+
+
+
+
+
+
 static void InitS0031Event000(EVENT_MNG_ST *lpEvent) {}
+
+
+
+
+
 
 static void PlayS0031Event000(EVENT_MNG_ST *lpEvent)
 {
@@ -39,14 +98,15 @@ static void PlayS0031Event000(EVENT_MNG_ST *lpEvent)
                 SetMyDizzy(0);
                 SetRiddleMode(1);
                 lpEvent->State[0] = 2;
-            } else {
+            }
+            else {
                 lpEvent->State[0] = 0;
             }
         }
         break;
+
     case 2: {
         int Result = GetRiddleResult();
-
         if (Result != -1) {
             if (Result) {
                 SetEventFlag(1360);
@@ -66,21 +126,37 @@ static void PlayS0031Event000(EVENT_MNG_ST *lpEvent)
     }
 }
 
+
+
+
+
+
 static void ActiS0031Event000(EVENT_MNG_ST *lpEvent, unsigned int Id)
 {
+
     if (!lpEvent->State[0]) {
+
+
         if (GameSt.PlayerId != 2) {
             if (!CheckEventFlag(1360)) {
                 KnMsgMng_SendMsgEx(430046, 1, KUON_MSG__USER_DATA__PLAYER_RESTART_OFF);
                 KnMsgMng_SendMsgEx(430047, 1, 0);
                 lpEvent->State[0] = 1;
-            } else {
+            }
+            else {
                 KnMsgMng_SendMsgEx(430071, 1, 0);
             }
-        } else
+        }
+        else
             KnMsgMng_SendMsgEx(430048, 1, 0);
     }
 }
+
+
+
+
+
+
 
 static void InitS0031Event001(EVENT_MNG_ST *lpEvent)
 {
@@ -90,12 +166,18 @@ static void InitS0031Event001(EVENT_MNG_ST *lpEvent)
 
     if (GameSt.PlayerId != 2) {
         if (!CheckEventFlag(1360)) {
+
             SetEventFlag(1027);
             lpEvent->State[1] = 1;
-        } else if (!CheckEventFlag(1361)) {
+        }
+
+        else if (!CheckEventFlag(1361)) {
+
             ResetEventFlag(1027);
             lpEvent->State[1] = 3;
-        } else {
+        }
+
+        else {
             SetEventFlag(1027);
             lpEvent->State[1] = 7;
             ChangeAnimParam(lpEvent->lpMdl[0], 31, 0.0f);
@@ -106,12 +188,24 @@ static void InitS0031Event001(EVENT_MNG_ST *lpEvent)
                 EasyEneAppear(1);
                 lpEvent->lpMdl[1] = &MdlMng[GetMdlMngIndexByCtrlId(2, 1) + MDLMNG_ENE];
             }
-
             if (!CheckEventFlag(1363)) {
                 EasyEneAppear(2);
                 lpEvent->lpMdl[2] = &MdlMng[GetMdlMngIndexByCtrlId(2, 2) + MDLMNG_ENE];
             }
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
     } else {
         struct _mdlmng *lpItem;
 
@@ -119,6 +213,7 @@ static void InitS0031Event001(EVENT_MNG_ST *lpEvent)
         FreeMdlMng(lpItem);
         lpItem = &MdlMng[GetMdlMngIndexByCtrlId(7, 3) + MDLMNG_ITEM];
         FreeMdlMng(lpItem);
+
 
         SetEventFlag(1027);
         lpEvent->State[1] = 7;
@@ -128,6 +223,11 @@ static void InitS0031Event001(EVENT_MNG_ST *lpEvent)
     }
 }
 
+
+
+
+
+
 static void PlayS0031Event001(EVENT_MNG_ST *lpEvent)
 {
     switch (lpEvent->State[0]) {
@@ -136,6 +236,7 @@ static void PlayS0031Event001(EVENT_MNG_ST *lpEvent)
             lpEvent->State[0] = 0;
         break;
     }
+
 
     switch (lpEvent->State[1]) {
     case 1:
@@ -151,20 +252,19 @@ static void PlayS0031Event001(EVENT_MNG_ST *lpEvent)
         }
         break;
     case 3:
-        if (CheckSquareRange(MdlMng[MDLMNG_MY].Pos,
-                             (sceVu0FVECTOR){-29.0f, -14.0f, -26.0f, -9.0f})) {
+        if (CheckSquareRange(MdlMng[MDLMNG_MY].Pos, (sceVu0FVECTOR){-29.0f, -14.0f, -26.0f, -9.0f})) {
             lpEvent->State[1] = 4;
 
             if (!CheckEventFlag(1362)) {
                 EasyEneAppear(1);
                 lpEvent->lpMdl[1] = &MdlMng[GetMdlMngIndexByCtrlId(2, 1) + MDLMNG_ENE];
             }
-
             if (!CheckEventFlag(1363)) {
                 EasyEneAppear(2);
                 lpEvent->lpMdl[2] = &MdlMng[GetMdlMngIndexByCtrlId(2, 2) + MDLMNG_ENE];
             }
         }
+
         break;
     case 4:
         if (MdlMng[MDLMNG_MY].Pos[0] < -29.0f) {
@@ -172,10 +272,10 @@ static void PlayS0031Event001(EVENT_MNG_ST *lpEvent)
         }
         break;
     case 5:
-        if (CheckSquareRange(MdlMng[MDLMNG_MY].Pos,
-                             (sceVu0FVECTOR){-29.0f, -14.0f, -26.0f, -9.0f})) {
+        if (CheckSquareRange(MdlMng[MDLMNG_MY].Pos, (sceVu0FVECTOR){-29.0f, -14.0f, -26.0f, -9.0f})) {
             lpEvent->State[1] = 4;
-        } else if (Math_GetDist2(lpEvent->lpMdl[0]->Pos, MdlMng[MDLMNG_MY].Pos) > 3.0f * 3.0f) {
+        }
+        else if (Math_GetDist2(lpEvent->lpMdl[0]->Pos, MdlMng[MDLMNG_MY].Pos) > 3.0f * 3.0f) {
             int i;
 
             lpEvent->State[1] = 7;
@@ -201,13 +301,18 @@ static void PlayS0031Event001(EVENT_MNG_ST *lpEvent)
             }
         }
         break;
+
+
     case 6:
         if (CheckAnimEndFrame(lpEvent->lpMdl[lpEvent->State[2]]->lpAnimCtrl)) {
+
             ((ENECTRL *)lpEvent->lpMdl[lpEvent->State[2]]->lpCtrlSt)->func.freeEnd = 1;
             lpEvent->State[1] = 7;
         }
+
         break;
     }
+
 
     if (lpEvent->lpMdl[1] && CheckEneDead(lpEvent->lpMdl[1]))
         SetEventFlag(1362);
@@ -215,11 +320,18 @@ static void PlayS0031Event001(EVENT_MNG_ST *lpEvent)
         SetEventFlag(1363);
 }
 
+
+
+
+
+
 static void ActiS0031Event001(EVENT_MNG_ST *lpEvent, unsigned int Id)
 {
+
     if (!lpEvent->State[0]) {
+
+
         KnMsgMng_SendMsgEx(430049, 1, KUON_MSG__USER_DATA__PLAYER_RESTART_OFF);
         KnMsgMng_SendMsgEx(430050, 1, 0);
-        lpEvent->State[0] = 1;
-    }
+        lpEvent->State[0] = 1; }
 }

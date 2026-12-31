@@ -21,6 +21,19 @@
 BLAST_MNG BlastMng[8];
 static int PhantomCounter;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 void InitBlast(void)
 {
     memset(BlastMng, 0, sizeof(BlastMng));
@@ -28,15 +41,35 @@ void InitBlast(void)
     GameSt.NegaPosi = 0;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SetBlast(float power, float frame, float *Pos0, float *Pos1, int HeartAdd)
 {
+
     BLAST_MNG *lpBlast = BlastMng;
     struct _mdlmng *lpMy = &MdlMng[160];
     MY_CTRL *lpCtrl;
+    if (!lpBlast || lpBlast->bUse) { return; }
 
-    if (!lpBlast || lpBlast->bUse) {
-        return;
-    }
     lpBlast->bUse = 1;
     lpBlast->Power = power;
     lpBlast->Frame = frame;
@@ -46,17 +79,20 @@ void SetBlast(float power, float frame, float *Pos0, float *Pos1, int HeartAdd)
     sceVu0Normalize(lpBlast->Dir, lpBlast->Dir);
     sceVu0ScaleVector(lpBlast->Dir, lpBlast->Dir, lpBlast->Power);
 
+
     SFX_Create_OnDir(202, Pos0, lpBlast->Dir);
+
 
     PhantomCounter = 120;
 
-    if (CheckMyDash(lpMy))
-        lpBlast->Dizzy = 1;
-    else
-        lpBlast->Dizzy = 0;
+
+    if (CheckMyDash(lpMy)) lpBlast->Dizzy = 1;
+    else lpBlast->Dizzy = 0;
+
 
     if (!GameSt.GameMode) {
         lpCtrl = lpMy->lpCtrlSt;
+
 
         if (lpCtrl->bClinged) {
             lpCtrl->ClingedDisable = 300;
@@ -66,6 +102,7 @@ void SetBlast(float power, float frame, float *Pos0, float *Pos1, int HeartAdd)
             SetMyBlast(lpMy, 63);
         }
     }
+
 
     SND_Play2D(0, 100, 0);
     switch (GameSt.PlayerId) {
@@ -81,49 +118,50 @@ void SetBlast(float power, float frame, float *Pos0, float *Pos1, int HeartAdd)
     }
 }
 
+
+
+
+
+
 void UpdateBlast(void)
 {
     BLAST_MNG *lpBlast;
     float NowFrame;
     struct _mdlmng *lpMy;
-
     for (lpBlast = BlastMng; lpBlast != &BlastMng[8]; lpBlast++) {
         if (lpBlast->bUse) {
             lpBlast->Frame -= 1.0f;
 
-            if (lpBlast->Frame < 30.0f)
-                lpBlast->Power -= 0.008f;
-            else if (lpBlast->Frame < 60.0f)
-                lpBlast->Power += 0.005f;
-            else
-                lpBlast->Power += 0.0005f;
+            if (lpBlast->Frame < 30.0f) lpBlast->Power -= 0.008f;
+            else if (lpBlast->Frame < 60.0f) lpBlast->Power += 0.005f;
+            else lpBlast->Power += 0.0005f;
 
             NowFrame = lpBlast->MaxFrame - lpBlast->Frame;
-            if (NowFrame < 20.0f)
-                GameSt.NegaPosi = 128;
-            else if (NowFrame < 50.0f)
-                GameSt.NegaPosi = 128 - (int)(NowFrame - 20.0f) * 4;
-            else
-                GameSt.NegaPosi = 0;
+            if (NowFrame < 20.0f) GameSt.NegaPosi = 128;
+            else if (NowFrame < 50.0f) GameSt.NegaPosi = 128 - (int)(NowFrame - 20.0f) * 4;
+            else GameSt.NegaPosi = 0;
 
             sceVu0Normalize(lpBlast->Dir, lpBlast->Dir);
             sceVu0ScaleVector(lpBlast->Dir, lpBlast->Dir, lpBlast->Power);
             if (lpBlast->Frame <= 0.0f) {
                 lpMy = &MdlMng[160];
 
+
                 if (!GameSt.GameMode) {
                     Menu_TD_CallOrder(120068, 922, 1);
                 }
 
+
                 if (lpBlast->Dizzy) {
+
                     ((MY_CTRL *)lpMy->lpCtrlSt)->bFantomDizzy = 1;
                 }
+
 
                 SetHeartRate(lpMy, lpBlast->HeartAdd, 6);
 
                 GameSt.NegaPosi = 0;
-                memset(lpBlast, 0, sizeof(BLAST_MNG));
-            }
+                memset(lpBlast, 0, sizeof(BLAST_MNG)); }
         }
     }
 }
@@ -132,6 +170,11 @@ BLAST_MNG *GetFirstBlastDir(void)
 {
     BLAST_MNG *lpBlast;
 
+
+
+
+
+
     for (lpBlast = BlastMng; lpBlast != &BlastMng[8]; lpBlast++)
         if (lpBlast->bUse) {
             return lpBlast;
@@ -139,14 +182,19 @@ BLAST_MNG *GetFirstBlastDir(void)
     return NULL;
 }
 
+
+
+
+
+
 void DrawPhantomFilter(void)
 {
     unsigned int *lpPacket = lpMdlPacketMem;
+
     unsigned char Alpha = PhantomCounter * 96 / 120;
 
-    if (PhantomCounter) {
-        DRAWENV *lpDrawEnv; /* derived name */
 
+    if (PhantomCounter) { DRAWENV *lpDrawEnv; /* derived name */
         PhantomCounter--;
 
         lpDrawEnv = lpDrawMng->dbBufID ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
@@ -156,6 +204,7 @@ void DrawPhantomFilter(void)
 
         lpPacket[2] = 0;
         lpPacket[3] = VIF_DIRECTHL(10);
+
 
         lpPacket[4] = 6;
         lpPacket[5] = GIF_PRIM(1, 0x156);
@@ -170,6 +219,7 @@ void DrawPhantomFilter(void)
         *(unsigned long *)&lpPacket[18] = GS_ALPHA_1;
         *(unsigned long *)&lpPacket[20] =
             GS_TEX0(lpDrawEnv->frame1.FBP * 2048 / 64, 8, 1, 9, 9, 1, 0);
+
         *(unsigned long *)&lpPacket[22] = GS_TEX0_1;
         *(unsigned long *)&lpPacket[24] = 0x20;
         *(unsigned long *)&lpPacket[26] = GS_TEX1_1;
@@ -187,6 +237,6 @@ void DrawPhantomFilter(void)
         *(unsigned long *)&lpPacket[40] = 0x1B801F80;
         *(unsigned long *)&lpPacket[42] = 0xFFFFFFFF8E009000;
 
-        lpMdlPacketMem = lpPacket + 44;
-    }
+
+        lpMdlPacketMem = lpPacket + 44; }
 }

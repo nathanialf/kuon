@@ -187,6 +187,305 @@ void InitMirror(void)
     int x;
     int z;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     for (x = 0; x < WATER_GRID_NUM; x++) {
         for (z = 0; z < WATER_GRID_NUM; z++) {
             WorldPos[x][z][0] = WATER_GRID_SIZE * ((float)x - 2.5f);
@@ -195,9 +494,12 @@ void InitMirror(void)
             WorldPos[x][z][3] = 1.0f;
             ScreenST[x][z][2] = 1.0f;
             ScreenST[x][z][3] = 0.0f;
+
             ScreenRGBA[x][z][3] = 128;
+
         }
     }
+
     sCurWaterCameraInfo = NULL;
 }
 
@@ -222,35 +524,54 @@ void SetMirror(unsigned char SceneNo, unsigned char CameraNo)
 {
     WATER_INFO *lpWaterInfo;
     int i;
-
     memset(WaterSurfaceMng, 0, sizeof(WaterSurfaceMng));
-
     sCurWaterCameraInfo = WaterCameraInfo;
     while (1) {
-        if (sCurWaterCameraInfo->SceneNo == 0) {
-            sCurWaterCameraInfo = NULL;
-            return;
-        }
-        if (sCurWaterCameraInfo->SceneNo == SceneNo && sCurWaterCameraInfo->CameraNo == CameraNo)
-            break;
+        if (sCurWaterCameraInfo->SceneNo == 0) { sCurWaterCameraInfo = NULL; return; }
+        if (sCurWaterCameraInfo->SceneNo == SceneNo && sCurWaterCameraInfo->CameraNo == CameraNo) break;
         sCurWaterCameraInfo++;
     }
-
     lpWaterInfo = sCurWaterCameraInfo->lpWaterInfo;
     for (i = 0; i < sCurWaterCameraInfo->InfoNum; i++)
         SetWaterSurface(i, &lpWaterInfo[i]);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void DrawMirror(void)
 {
     WATER_SURFACE_MNG *lpWaterMng;
     int i;
 
-    if (sCurWaterCameraInfo == NULL) {
+
+    if (sCurWaterCameraInfo == NULL)
+    {
         return;
     }
 
+
+
+
+
+
     MakeMirrorTexture();
+
 
     lpWaterMng = WaterSurfaceMng;
     for (i = 0; i < WATER_SURFACE_NUM; i++, lpWaterMng++) {
@@ -259,11 +580,23 @@ void DrawMirror(void)
         UpdateWaterSurface(lpWaterMng);
         DrawWaterSurface(lpWaterMng);
     }
+
+
+
+
+
+
+
+
 }
 
+
+
+
+
+
 static void UpdateWaterSurface(WATER_SURFACE_MNG *lpWaterMng)
-{
-    int x;
+{ int x;
     int z;
     int i;
     float Angle;
@@ -273,8 +606,8 @@ static void UpdateWaterSurface(WATER_SURFACE_MNG *lpWaterMng)
     float Rate0;
     float Rate1;
     float Rate2;
-
-    if (!GameSt.Pause) {
+    if (!GameSt.Pause)
+    {
         for (i = 0; i < 2; i++) {
             for (x = 0; x < WATER_GRID_NUM; x++) {
                 Angle = lpWaterMng->Phase[i] +
@@ -285,9 +618,27 @@ static void UpdateWaterSurface(WATER_SURFACE_MNG *lpWaterMng)
         }
     }
 
+
     MAKE_MATRIX_ONCE(lsMat, lpWaterMng->lpWaterInfo->Pos, lpWaterMng->lpWaterInfo->Ang,
                      ((sceVu0FVECTOR){1.0f, 1.0f, 1.0f, 1.0f}));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     sceVu0MulMatrix(lsMat, lpDrawMng->wsMat, lsMat);
+
 
     sceVu0RotTransPersN(ScreenXYZ[0], lsMat, WorldPos[0], WATER_GRID_NUM * WATER_GRID_NUM, 0);
     for (x = 0; x < WATER_GRID_NUM; x++) {
@@ -302,27 +653,33 @@ static void UpdateWaterSurface(WATER_SURFACE_MNG *lpWaterMng)
             Rate1 = 0.5f * ((lpWaterMng->Amplitude[0] + SinTable[x][0]) / lpWaterMng->Amplitude[0]);
             Rate2 = 0.5f * ((lpWaterMng->Amplitude[1] + SinTable[z][1]) / lpWaterMng->Amplitude[1]);
             Rate0 = Rate1 * Rate1 + Rate2 * Rate2;
-            if (Rate0 > 1.0f)
-                Rate0 = 1.0f;
+            if (Rate0 > 1.0f) Rate0 = 1.0f;
             ScreenRGBA[x][z][0] = ScreenRGBA[x][z][1] = ScreenRGBA[x][z][2] =
                 64.0f + 64.0f * (1.0f - Rate0);
 
+
             OuterFlag[x][z] = !IS_INSIDE_SCREEN(ScreenXYZ[x][z]);
+
+
         }
     }
 }
 
+
+
+
+
+
 static void DrawWaterSurface(WATER_SURFACE_MNG *lpWaterMng)
-{
-    unsigned int *lpCurDMA = lpMdlPacketMem;
+{ unsigned int *lpCurDMA = lpMdlPacketMem;
     int i;
     int j;
     int Start;
     int End;
     unsigned int PrimNum;
-
     *lpCurDMA++ = DMA_CNT(7);
     *lpCurDMA++ = 0;
+
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECT(7);
 
@@ -344,9 +701,11 @@ static void DrawWaterSurface(WATER_SURFACE_MNG *lpWaterMng)
     *((unsigned long *)lpCurDMA)++ = 0x3F80000080808080;
     *((unsigned long *)lpCurDMA)++ = GS_RGBAQ;
 
+
     for (i = 0; i < WATER_GRID_NUM - 1; i++) {
         Start = -1;
         End = WATER_GRID_NUM;
+
 
         for (j = 0; j < WATER_GRID_NUM; j++) {
             if (Start == -1 && !OuterFlag[j][i] && !OuterFlag[j][i + 1])
@@ -354,16 +713,23 @@ static void DrawWaterSurface(WATER_SURFACE_MNG *lpWaterMng)
             if (Start != -1 && End == WATER_GRID_NUM && (OuterFlag[j][i] || OuterFlag[j][i + 1]))
                 End = j;
         }
-        if (Start == -1)
-            continue;
+        if (Start == -1) continue;
         PrimNum = End - Start;
+
+
 
         *lpCurDMA++ = DMA_CNT(PrimNum * 2 * 3 + 1);
         *lpCurDMA++ = 0;
+
         *lpCurDMA++ = 0;
         *lpCurDMA++ = VIF_DIRECT(PrimNum * 2 * 3 + 1);
 
         *lpCurDMA++ = PrimNum * 2;
+
+
+
+
+
         *lpCurDMA++ = GIF_PRIM(3, 0x5C);
         *lpCurDMA++ = 0x412;
         *lpCurDMA++ = 0;
@@ -376,10 +742,36 @@ static void DrawWaterSurface(WATER_SURFACE_MNG *lpWaterMng)
             *((u_long128 *)lpCurDMA)++ = *(u_long128 *)ScreenRGBA[Start][i + 1];
             *((u_long128 *)lpCurDMA)++ = *(u_long128 *)ScreenXYZ[Start][i + 1];
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     }
 
     lpMdlPacketMem = lpCurDMA;
 }
+
+
+
+
+
+
 
 static void MakeMirrorTexture(void)
 {
@@ -389,6 +781,7 @@ static void MakeMirrorTexture(void)
 
     *lpCurDMA++ = DMA_CNT(6);
     *lpCurDMA++ = 0;
+
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(6);
 
@@ -408,8 +801,48 @@ static void MakeMirrorTexture(void)
     *((unsigned long *)lpCurDMA)++ = GS_SET_ZBUF(MIRROR_ZBP, PSMZ16, 0);
     *((unsigned long *)lpCurDMA)++ = GS_ZBUF_1;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     *lpCurDMA++ = DMA_CNT(5);
     *lpCurDMA++ = 0;
+
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(5);
 
@@ -433,13 +866,18 @@ static void MakeMirrorTexture(void)
 
     lpMdlPacketMem = lpCurDMA;
 
+
     lpDrawMng->WaterLevel = WaterSurfaceMng[0].lpWaterInfo->Pos[1];
     DrawReverseByOT();
 
     lpCurDMA = lpMdlPacketMem;
 
+
+
+
     *lpCurDMA++ = DMA_CNT(6);
     *lpCurDMA++ = 0;
+
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(6);
 
@@ -461,6 +899,11 @@ static void MakeMirrorTexture(void)
 
     lpMdlPacketMem = lpCurDMA;
 }
+
+
+
+
+
 
 void SetObjectParamMirror(MDL_DATA *lpMdlData)
 {

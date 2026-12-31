@@ -81,12 +81,88 @@ static unsigned char GetSavePointID(unsigned char SceneNo)
 {
     int i;
 
-    for (i = 0; i < 20; i++) {
+    for (i = 0; i < 20; i++)
+    {
         if (SavePointID[i] == SceneNo)
             return i;
     }
     return 200;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void InitMemoryCard(void)
 {
@@ -104,8 +180,28 @@ void InitMemoryCard(void)
     lpMCMng->IconSize[2] = 0;
 }
 
+
+
+
+
+
 int MemoryCardStart(unsigned char Mode, unsigned char Port, unsigned char Data)
 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     if (lpMCMng->State != 0)
         return -1;
 
@@ -118,39 +214,40 @@ int MemoryCardStart(unsigned char Mode, unsigned char Port, unsigned char Data)
     case 0:
         lpMCMng->State = 1;
         lpMCMng->Function = MCProcCheck;
-        lpMCMng->Message[Port] = 0;
-        break;
 
+
+
+
+
+        lpMCMng->Message[Port] = 0;
+
+        break;
     case 6:
         lpMCMng->State = 1;
         lpMCMng->Function = MCProcEasyCheck;
         lpMCMng->Message[Port] = 0;
         break;
-
     case 1:
         lpMCMng->State = 1;
         lpMCMng->Function = MCProcLoadList;
         lpMCMng->Message[Port] = 0;
         break;
-
     case 2:
         lpMCMng->State = 1;
         lpMCMng->Function = MCProcLoadData;
         lpMCMng->Message[Port] = 0;
         break;
-
     case 3:
         lpMCMng->State = 1;
         lpMCMng->Function = MCProcSaveData;
         lpMCMng->Message[Port] = 0;
         break;
-
     case 4:
         lpMCMng->State = 1;
+
         lpMCMng->Function = MCProcLoadList;
         lpMCMng->Message[Port] = 0;
         break;
-
     case 5:
         lpMCMng->State = 1;
         lpMCMng->Function = MCProcFormat;
@@ -161,6 +258,11 @@ int MemoryCardStart(unsigned char Mode, unsigned char Port, unsigned char Data)
     return 0;
 }
 
+
+
+
+
+
 int MemoryCardProc(void)
 {
     int Ret;
@@ -170,12 +272,14 @@ int MemoryCardProc(void)
 
     Ret = lpMCMng->Function();
 
+
     if (Ret != 0) {
         if (Ret > 0 && lpMCMng->Mode == 4 && lpMCMng->Function == MCProcLoadList) {
             lpMCMng->State = 1;
             lpMCMng->Function = MCProcSaveHeader;
             Ret = 0;
-        } else {
+        }
+        else {
             lpMCMng->State = 0;
         }
     }
@@ -183,18 +287,23 @@ int MemoryCardProc(void)
     return Ret;
 }
 
+
+
+
+
+
 static int MCProcCheck(void)
 {
     int Ret;
 
-    switch (lpMCMng->State) {
+    switch (lpMCMng->State)
+    {
     case 1:
         Ret = fsmc_GetFileInfo(lpMCMng->Port, lpMCMng->Slot);
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 2;
@@ -204,18 +313,28 @@ static int MCProcCheck(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
+
+
+
+
+
+
+
+
         if (lpMCMng->Message[lpMCMng->Port] != 0 && lpMCMng->Message[lpMCMng->Port] != 2)
+
             return -1;
+
 
         lpMCMng->State = 4;
 
     case 4:
         Ret = fsmc_GetDir(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON", 0, 8, MCLoadList);
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 5;
@@ -225,6 +344,18 @@ static int MCProcCheck(void)
         if (fsmc_FuncCheck() > 0)
             break;
         MCLoadListNum = fsmc_GetDirPoints();
+
+
+
+
+
+
+
+
+
+
+
+
 
         if (MCLoadListNum == 0 && lpMCMng->Message[lpMCMng->Port] != 2) {
             if (GetNeedCluster(0) > fsmc_GetFreeMemory(lpMCMng->Port, lpMCMng->Slot)) {
@@ -232,24 +363,30 @@ static int MCProcCheck(void)
                 return -1;
             }
         }
+
         return 1;
     }
 
     return 0;
 }
 
+
+
+
+
+
 static int MCProcEasyCheck(void)
 {
     int Ret;
 
-    switch (lpMCMng->State) {
+    switch (lpMCMng->State)
+    {
     case 1:
         Ret = fsmc_GetFileInfo(lpMCMng->Port, lpMCMng->Slot);
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 2;
@@ -259,7 +396,17 @@ static int MCProcEasyCheck(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
+
+
+
+
+
+
+
+
         if (lpMCMng->Message[lpMCMng->Port] != 0 && lpMCMng->Message[lpMCMng->Port] != 2)
+
             return -1;
 
         return 1;
@@ -268,18 +415,23 @@ static int MCProcEasyCheck(void)
     return 0;
 }
 
+
+
+
+
+
 static int MCProcLoadList(void)
 {
     int Ret;
 
-    switch (lpMCMng->State) {
+    switch (lpMCMng->State)
+    {
     case 1:
         Ret = fsmc_GetFileInfo(lpMCMng->Port, lpMCMng->Slot);
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 2;
@@ -289,24 +441,31 @@ static int MCProcLoadList(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
-        if (lpMCMng->Message[lpMCMng->Port] == 3 || lpMCMng->Message[lpMCMng->Port] == 4) {
+
+        if (lpMCMng->Message[lpMCMng->Port] == 3 || lpMCMng->Message[lpMCMng->Port] == 4)
+        {
             lpMCMng->Message[lpMCMng->Port] = 0;
             MCLoadListNum = 0;
+
             memset(&SaveSys, 0, sizeof(SaveSys));
+
+
+
             return 1;
         }
+
         if (lpMCMng->Message[lpMCMng->Port] != 0 && lpMCMng->Message[lpMCMng->Port] != 2)
+
             return -1;
 
         lpMCMng->State = 4;
 
     case 4:
         Ret = fsmc_GetDir(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON", 0, 8, MCLoadList);
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 5;
@@ -317,23 +476,30 @@ static int MCProcLoadList(void)
             break;
         MCLoadListNum = fsmc_GetDirPoints();
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
         if (lpMCMng->Message[lpMCMng->Port] != 0)
             return -1;
 
-        if (MCLoadListNum == 0) {
+        if (MCLoadListNum == 0)
+        {
             memset(&SaveSys, 0, sizeof(SaveSys));
+
+
+
             return 1;
         }
         lpMCMng->State = 6;
 
+
     case 6:
         Ret = fsmc_DataRead(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/BASLUS-21007-KUON",
                             &SaveSys, sizeof(SaveSys));
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+
+
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 7;
@@ -343,6 +509,7 @@ static int MCProcLoadList(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
         if (lpMCMng->Message[lpMCMng->Port] != 72)
             return -1;
 
@@ -352,18 +519,23 @@ static int MCProcLoadList(void)
     return 0;
 }
 
+
+
+
+
+
 static int MCProcLoadData(void)
 {
     int Ret;
 
-    switch (lpMCMng->State) {
+    switch (lpMCMng->State)
+    {
     case 1:
         Ret = fsmc_GetFileInfo(lpMCMng->Port, lpMCMng->Slot);
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 2;
@@ -373,21 +545,19 @@ static int MCProcLoadData(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
         if (lpMCMng->Message[lpMCMng->Port] != 0) {
             return -1;
         }
-
         lpMCMng->State = 8;
 
     case 8:
         sprintf((char *)FileName, "/BASLUS-21007-KUON/BASLUS-21007-KUON%02d", lpMCMng->Data);
-        Ret = fsmc_DataRead(lpMCMng->Port, lpMCMng->Slot, (char *)FileName, &SaveData,
-                            sizeof(SaveData));
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        Ret = fsmc_DataRead(lpMCMng->Port, lpMCMng->Slot, (char *)FileName, &SaveData, sizeof(SaveData));
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 9;
@@ -397,28 +567,37 @@ static int MCProcLoadData(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
         if (lpMCMng->Message[lpMCMng->Port] != 72)
             return -1;
 
         CopyLoadData(lpMCMng->Data);
+
+
+
         return 1;
     }
 
     return 0;
 }
 
+
+
+
+
+
 static int MCProcSaveData(void)
 {
     int Ret;
 
-    switch (lpMCMng->State) {
+    switch (lpMCMng->State)
+    {
     case 1:
         Ret = fsmc_GetFileInfo(lpMCMng->Port, lpMCMng->Slot);
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 2;
@@ -428,13 +607,15 @@ static int MCProcSaveData(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
         if (lpMCMng->Message[lpMCMng->Port] != 0) {
             return -1;
         }
 
-        if (MCLoadListNum != 0) {
-            if (SaveSys.SaveDataHeader[lpMCMng->Data].Use == 0 &&
-                fsmc_GetFreeMemory(lpMCMng->Port, lpMCMng->Slot) < 2) {
+        if (MCLoadListNum != 0)
+        {
+            if (SaveSys.SaveDataHeader[lpMCMng->Data].Use == 0 && fsmc_GetFreeMemory(lpMCMng->Port, lpMCMng->Slot) < 2)
+            {
                 lpMCMng->Message[lpMCMng->Port] = 31;
                 return -1;
             }
@@ -444,11 +625,10 @@ static int MCProcSaveData(void)
 
     case 10:
         Ret = fsmc_MkDir(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON");
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 11;
@@ -457,19 +637,24 @@ static int MCProcSaveData(void)
     case 11:
         if (fsmc_FuncCheck() > 0)
             break;
+
+
+
+
+
+
+
     save:
         MakeSaveData(lpMCMng->Data);
         lpMCMng->State = 14;
 
     case 14:
         sprintf((char *)FileName, "/BASLUS-21007-KUON/BASLUS-21007-KUON%02d", lpMCMng->Data);
-        Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, (char *)FileName, &SaveData,
-                             sizeof(SaveData));
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, (char *)FileName, &SaveData, sizeof(SaveData));
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 15;
@@ -479,19 +664,22 @@ static int MCProcSaveData(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
         if (lpMCMng->Message[lpMCMng->Port] != 62)
             return -1;
 
         lpMCMng->State = 12;
 
+
     case 12:
         Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/BASLUS-21007-KUON",
                              &SaveSys, sizeof(SaveSys));
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+
+
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 13;
@@ -501,21 +689,21 @@ static int MCProcSaveData(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
         if (lpMCMng->Message[lpMCMng->Port] != 62)
             return -1;
+
 
         if (MCLoadListNum != 0)
             return 1;
         lpMCMng->State = 16;
 
     case 16:
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/view.ico",
-                             lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/view.ico", lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 17;
@@ -525,19 +713,18 @@ static int MCProcSaveData(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
         if (lpMCMng->Message[lpMCMng->Port] != 62)
             return -1;
 
         lpMCMng->State = 18;
 
     case 18:
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/icon.sys",
-                             lpMCMng->lpIconSys, sizeof(ICON_SYS));
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/icon.sys", lpMCMng->lpIconSys, sizeof(ICON_SYS));
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 19;
@@ -547,8 +734,10 @@ static int MCProcSaveData(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
         if (lpMCMng->Message[lpMCMng->Port] != 62)
             return -1;
+
 
         MCLoadListNum = 1;
         return 1;
@@ -557,18 +746,23 @@ static int MCProcSaveData(void)
     return 0;
 }
 
+
+
+
+
+
 static int MCProcSaveHeader(void)
 {
     int Ret;
 
-    switch (lpMCMng->State) {
+    switch (lpMCMng->State)
+    {
     case 1:
         Ret = fsmc_GetFileInfo(lpMCMng->Port, lpMCMng->Slot);
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 2;
@@ -578,6 +772,7 @@ static int MCProcSaveHeader(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
         if (lpMCMng->Message[lpMCMng->Port] != 0) {
             return -1;
         }
@@ -588,11 +783,10 @@ static int MCProcSaveHeader(void)
 
     case 10:
         Ret = fsmc_MkDir(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON");
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 11;
@@ -601,18 +795,27 @@ static int MCProcSaveHeader(void)
     case 11:
         if (fsmc_FuncCheck() > 0)
             break;
+
+
+
+
+
+
+
     save:
         SetSaveClear();
         lpMCMng->State = 12;
 
+
     case 12:
         Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/BASLUS-21007-KUON",
                              &SaveSys, sizeof(SaveSys));
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+
+
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 13;
@@ -622,21 +825,21 @@ static int MCProcSaveHeader(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
         if (lpMCMng->Message[lpMCMng->Port] != 62)
             return -1;
+
 
         if (MCLoadListNum != 0)
             return 1;
         lpMCMng->State = 16;
 
     case 16:
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/view.ico",
-                             lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/view.ico", lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 17;
@@ -646,19 +849,18 @@ static int MCProcSaveHeader(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
         if (lpMCMng->Message[lpMCMng->Port] != 62)
             return -1;
 
         lpMCMng->State = 18;
 
     case 18:
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/icon.sys",
-                             lpMCMng->lpIconSys, sizeof(ICON_SYS));
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/icon.sys", lpMCMng->lpIconSys, sizeof(ICON_SYS));
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 19;
@@ -668,8 +870,10 @@ static int MCProcSaveHeader(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
         if (lpMCMng->Message[lpMCMng->Port] != 62)
             return -1;
+
 
         MCLoadListNum = 1;
         return 1;
@@ -678,18 +882,23 @@ static int MCProcSaveHeader(void)
     return 0;
 }
 
+
+
+
+
+
 static int MCProcFormat(void)
 {
     int Ret;
 
-    switch (lpMCMng->State) {
+    switch (lpMCMng->State)
+    {
     case 1:
         Ret = fsmc_GetFileInfo(lpMCMng->Port, lpMCMng->Slot);
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 2;
@@ -699,19 +908,20 @@ static int MCProcFormat(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
         if (lpMCMng->Message[lpMCMng->Port] != 0 && lpMCMng->Message[lpMCMng->Port] != 3 &&
             lpMCMng->Message[lpMCMng->Port] != 4)
+
             return -1;
 
         lpMCMng->State = 20;
 
     case 20:
         Ret = fsmc_Format(lpMCMng->Port, lpMCMng->Slot);
-        if (Ret != 0) {
-            if (Ret < 0)
-                return -1;
-            if (++lpMCMng->Retry >= 10)
-                return -1;
+        if (Ret != 0)
+        {
+            if (Ret < 0) return -1;
+            if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
         lpMCMng->State = 21;
@@ -721,6 +931,7 @@ static int MCProcFormat(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
+
         if (lpMCMng->Message[lpMCMng->Port] != 52)
             return -1;
 
@@ -730,50 +941,99 @@ static int MCProcFormat(void)
     return 0;
 }
 
+
+
+
+
+
+
 int GetMemoryCardMessage(unsigned char Port)
 {
     return lpMCMng->Message[Port];
 }
 
+
+
+
+
+
+
 SAVE_DATA_HEADER *GetSaveDataHeader(int Index)
 {
     return &SaveSys.SaveDataHeader[Index];
+
+
+
 }
+
+
+
+
+
 
 SAVE_SYSTEM *GetSaveSystem(void)
 {
     return &SaveSys;
 }
 
+
+
+
+
+
 SAVE_DATA *GetSaveData(void)
 {
     return &SaveData;
 }
+
+
+
+
+
 
 int GetNeedCluster(int Mode)
 {
     switch (Mode) {
     case 0:
         return (lpMCMng->IconSize[0] + 1023) / 1024 + 7;
-
     case 1:
         return 2;
     }
+
     return 0;
 }
+
+
+
+
+
 
 int ExistKuonData(void)
 {
     return MCLoadListNum;
 }
 
+
+
+
+
+
 int ExistSaveData(int Index)
 {
     return SaveSys.SaveDataHeader[Index].Use;
 }
 
+
+
+
+
+
+
+
 static void CopyLoadData(int Index)
 {
+
+
     GameSt.ClearCount[0] = SaveSys.ClearCount[0];
     GameSt.ClearCount[1] = SaveSys.ClearCount[1];
     GameSt.ClearCount[2] = SaveSys.ClearCount[2];
@@ -792,28 +1052,37 @@ static void CopyLoadData(int Index)
 
     GameSt.VoiceLanguage = SaveSys.VoiceLanguage;
 
+
+
     GameSt.PlayerId = SaveSys.SaveDataHeader[Index].Player;
     GameSt.SystemCounter = SaveSys.SaveDataHeader[Index].Time;
     GameSt.GameLevel = SaveSys.SaveDataHeader[Index].Level;
 
+
+
+
+
     GameSt.PenanceMode = SaveData.PlayerInfo.Penance;
+
 
     memcpy(GameEventFlag, SaveData.GameEventFlag, sizeof(SaveData.GameEventFlag));
 
     ItemMng_SetCollectData(SaveData.ItemData);
 }
 
-static void MakeSaveData(int Index)
-{
-    struct _mdlmng *lpMy;
-    MY_CTRL *lpMyCtrl;
-    MY_EQUIP *lpEquip;
-    int i;
 
+
+
+
+
+static void MakeSaveData(int Index)
+{ struct _mdlmng *lpMy; MY_CTRL *lpMyCtrl; MY_EQUIP *lpEquip;
+    int i;
     SaveSys.ClearCount[0] |= GameSt.ClearCount[0];
     SaveSys.ClearCount[1] |= GameSt.ClearCount[1];
     SaveSys.ClearCount[2] |= GameSt.ClearCount[2];
     SaveSys.ExtraClear |= GameSt.ExtraClear;
+
     SaveSys.Sugoroku |= GameSt.Sugoroku;
 
     SaveSys.KeyConfType = GameSt.KeyConfType;
@@ -826,16 +1095,26 @@ static void MakeSaveData(int Index)
 
     SaveSys.VoiceLanguage = GameSt.VoiceLanguage;
 
+
+
     SaveSys.SaveDataHeader[Index].Use = 1;
     SaveSys.SaveDataHeader[Index].Player = GameSt.PlayerId;
     SaveSys.SaveDataHeader[Index].Map = GetSavePointID(GameSt.sceneNo);
     SaveSys.SaveDataHeader[Index].Level = GameSt.GameLevel;
     SaveSys.SaveDataHeader[Index].Time = GameSt.SystemCounter;
 
+
+
+
+
+
+
+
     memset(&SaveData, 0, sizeof(SaveData));
     SaveData.PlayerInfo.Penance = GameSt.PenanceMode;
     SaveData.PlayerInfo.SceneNo = GameSt.sceneNo;
     SaveData.PlayerInfo.CameraNo = GetCurCamID();
+
 
     lpMy = &MdlMng[160];
     lpMyCtrl = lpMy->lpCtrlSt;
@@ -854,6 +1133,7 @@ static void MakeSaveData(int Index)
     SaveData.PlayerInfo.HeartBeat = lpMyCtrl->HeartBeat;
     SaveData.PlayerInfo.NineHitNum = GameSt.NineHitNum;
 
+
     memcpy(SaveData.GameEventFlag, GameEventFlag, sizeof(SaveData.GameEventFlag));
 
     memcpy(SaveData.ItemData, ItemMng_GetCollectData(), sizeof(SaveData.ItemData));
@@ -870,21 +1150,39 @@ static void SetSaveClear(void)
     SaveSys.Sugoroku |= GameSt.Sugoroku;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void InitSavePointID(void)
 {
     unsigned short *lpMsg;
     int i;
     int SceneNo;
-
     for (i = 0; i < 20; i++) {
         if ((lpMsg = KnMsgMng_GetMsgStr(i + 110100)) != NULL) {
             SceneNo = 0;
-            while (*lpMsg != 0) {
+            while (*lpMsg != 0)
+            {
                 SceneNo = SceneNo * 10 + *lpMsg - '0';
+
+
+
                 lpMsg++;
             }
             SavePointID[i] = SceneNo;
-        } else {
+        }
+        else {
             SavePointID[i] = 200;
         }
     }

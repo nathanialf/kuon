@@ -8,16 +8,84 @@
 static void InitS0083Event000(EVENT_MNG_ST *lpEvent);
 static void PlayS0083Event000(EVENT_MNG_ST *lpEvent);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SetEventFuncS0083(void)
 {
     EventMngSt[0].InitFunc = InitS0083Event000;
     EventMngSt[0].PlayFunc = PlayS0083Event000;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void InitS0083Event000(EVENT_MNG_ST *lpEvent)
 {
     SetBloodDripScroll(0, 5);
 }
+
+
+
+
+
 
 static void PlayS0083Event000(EVENT_MNG_ST *lpEvent)
 {
@@ -28,9 +96,18 @@ static void PlayS0083Event000(EVENT_MNG_ST *lpEvent)
         if (!lpEvent->State[1]) {
             float Scale, x, z;
 
+
+
+
+
+
+
+
             if (lpEvent->State[0] < 14400)
                 lpEvent->State[0]++;
+
             Scale = lpEvent->State[0] / 14400.0f;
+
 
             SetBloodPoolScale(Scale);
 
@@ -42,13 +119,25 @@ static void PlayS0083Event000(EVENT_MNG_ST *lpEvent)
                 if (Scale > 0.5f)
                     Scale = 0.5f;
                 if ((x * x) / 25.0f + (z * z) / 9.0f < Scale * Scale) {
+
+
                     if (!lpMyCtrl->ClingedDisable && !lpMyCtrl->bControlOff) {
                         SetMyPullIn(lpMy);
                         lpEvent->State[1] = 1;
                     }
                 }
             }
+
+
+
+
+
+
+
+
         } else {
+
+
             if (lpMyCtrl->func.actID != 13) {
                 lpEvent->State[1] = 0;
             }

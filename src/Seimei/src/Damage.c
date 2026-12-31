@@ -24,11 +24,25 @@ static void GetDmgMasterPrm(struct _mdlmng *lpMdlMng, short SfxId, DAMAGEPARAM *
 static int CheckFinishAttack(struct _mdlmng *lpMaster, DAMAGEPARAM *lpDmgPrm);
 static int CheckCylinderHit(float *Pos0, float Size0, float *Pos1, float Size1, float High1);
 
+
+
+
+
+
+
+
+
+
+
 void InitDamageMng(void)
 {
     memset(DamageMng, 0, sizeof(DamageMng));
     DamageNum = 0;
 }
+
+
+
+
 
 void SetDamageMng(struct _mdlmng *lpMaster, unsigned char ObjId, sceVu0FVECTOR *lpHitPos,
                   float HitSize, unsigned char TeamNo, void *lpData, void (*lpFunc)(), short DataId,
@@ -39,9 +53,10 @@ void SetDamageMng(struct _mdlmng *lpMaster, unsigned char ObjId, sceVu0FVECTOR *
     if (DamageNum >= DAMAGE_MAX) {
         return;
     }
+
+
     if (GameSt.GameMode)
         return;
-
     lpDamage = &DamageMng[DamageNum];
 
     lpDamage->lpMaster = lpMaster;
@@ -49,6 +64,7 @@ void SetDamageMng(struct _mdlmng *lpMaster, unsigned char ObjId, sceVu0FVECTOR *
         sceVu0ApplyMatrix(lpDamage->Pos, lpMaster->lpObjMat[ObjId], *lpHitPos);
     } else
         sceVu0CopyVector(lpDamage->Pos, *lpHitPos);
+
     lpDamage->Size = HitSize;
     lpDamage->TeamNo = TeamNo;
     lpDamage->AttackNo = AttackNo;
@@ -59,6 +75,11 @@ void SetDamageMng(struct _mdlmng *lpMaster, unsigned char ObjId, sceVu0FVECTOR *
     DamageNum++;
 }
 
+
+
+
+
+
 void DamageProc(void)
 {
     DAMAGEMNG *lpDamage;
@@ -66,21 +87,26 @@ void DamageProc(void)
     DAMAGEPARAM DmgPrm;
 
     for (lpDamage = DamageMng; lpDamage != &DamageMng[DamageNum]; lpDamage++) {
+
+
+
+
+
+
+
+
+
         for (lpTarget = &MdlMng[MDLMNG_MY]; lpTarget != &MdlMng[MDLMNG_ENE]; lpTarget++) {
-            if (!CheckMyDamage(lpTarget, lpDamage->lpMaster))
-                continue;
-            if (lpDamage->lpMaster && lpDamage->lpMaster == lpTarget)
-                continue;
+            if (!CheckMyDamage(lpTarget, lpDamage->lpMaster)) continue;
+            if (lpDamage->lpMaster && lpDamage->lpMaster == lpTarget) continue;
             if (lpTarget->TeamNo == lpDamage->TeamNo)
                 continue;
-            if (!CheckCylinderHit(lpDamage->Pos, lpDamage->Size, lpTarget->Pos, lpTarget->HitSize,
-                                  lpTarget->HitHigh))
+            if (!CheckCylinderHit(lpDamage->Pos, lpDamage->Size, lpTarget->Pos, lpTarget->HitSize, lpTarget->HitHigh))
                 continue;
-
             if (GetCamCtrlMode() == 2) {
+
                 if (!StopPeepCamera())
-                    continue;
-            }
+                    continue; }
 
             memset(&DmgPrm, 0, sizeof(DmgPrm));
             DmgPrm.lpTarget = lpTarget;
@@ -93,24 +119,25 @@ void DamageProc(void)
                 continue;
             SetMyDamageProc(&DmgPrm);
 
-            if (lpDamage->lpFunc) {
-                lpDamage->lpFunc(lpDamage->lpData, lpTarget);
-            }
+            if (lpDamage->lpFunc) { lpDamage->lpFunc(lpDamage->lpData, lpTarget); }
+
         }
 
+
         for (lpTarget = &MdlMng[MDLMNG_ENE]; lpTarget != &MdlMng[MDLMNG_CHAR]; lpTarget++) {
-            if (!CheckEneDamage(lpTarget))
-                continue;
-            if (lpDamage->lpMaster && lpDamage->lpMaster == lpTarget) {
-                continue;
-            }
+            if (!CheckEneDamage(lpTarget)) continue;
+            if (lpDamage->lpMaster && lpDamage->lpMaster == lpTarget) { continue; }
+
+
+
+
+
+
             if (lpTarget->TeamNo == lpDamage->TeamNo) {
                 continue;
             }
-            if (!CheckCylinderHit(lpDamage->Pos, lpDamage->Size, lpTarget->Pos, lpTarget->HitSize,
-                                  lpTarget->HitHigh))
+            if (!CheckCylinderHit(lpDamage->Pos, lpDamage->Size, lpTarget->Pos, lpTarget->HitSize, lpTarget->HitHigh))
                 continue;
-
             memset(&DmgPrm, 0, sizeof(DmgPrm));
             DmgPrm.lpTarget = lpTarget;
             sceVu0CopyVector(DmgPrm.DmgPos, lpDamage->Pos);
@@ -122,11 +149,11 @@ void DamageProc(void)
                 continue;
             SetEneDamageProc(&DmgPrm);
 
-            if (lpDamage->lpFunc) {
-                lpDamage->lpFunc(lpDamage->lpData, lpTarget);
-            }
+            if (lpDamage->lpFunc) { lpDamage->lpFunc(lpDamage->lpData, lpTarget); }
+
         }
     }
+
 
     DamageNum = 0;
 }
@@ -148,13 +175,19 @@ static int CheckCylinderHit(float *Pos0, float Size0, float *Pos1, float Size1, 
     return 1;
 }
 
+
+
+
+
+
+
+
+
 static void GetDmgMasterPrm(struct _mdlmng *lpMdlMng, short SfxId, DAMAGEPARAM *lpDmgPrm)
 {
     ENEPARAM *lpPrm = NULL;
-    float PowerScl = 1.0f;
-    ENECTRL *lpMasterCtrl;
+    float PowerScl = 1.0f; ENECTRL *lpMasterCtrl;
     struct _animCtrl *lpAnimCtrl;
-
     if (lpMdlMng && lpMdlMng->lpMdlData->lpPrm) {
         switch (lpMdlMng->lpMdlData->MdlType) {
         case 1:
@@ -163,19 +196,30 @@ static void GetDmgMasterPrm(struct _mdlmng *lpMdlMng, short SfxId, DAMAGEPARAM *
             lpPrm = lpMdlMng->lpMdlData->lpPrm;
             break;
         }
-    } else if (lpMdlMng == NULL && SfxId >= 0) {
+    }
+    else if (lpMdlMng == NULL && SfxId >= 0) {
+
         lpPrm = GetEneParam(SfxId, lpDmgPrm->TeamNo);
     }
 
     if (lpPrm) {
         lpDmgPrm->lpMasterPrm = lpPrm;
 
+
+
+
+
+
+
         if (lpMdlMng) {
             lpMasterCtrl = lpMdlMng->lpCtrlSt;
+
+
             if (lpPrm->Attack[lpDmgPrm->AttackNo].pauseAt) {
                 lpAnimCtrl = lpMdlMng->lpAnimCtrl;
                 lpDmgPrm->PauseTime = (unsigned int)(lpAnimCtrl->EndFrame - lpAnimCtrl->NumFrame);
             }
+
             switch (lpMdlMng->lpMdlData->MdlType) {
             case 1:
             case 2:
@@ -184,32 +228,34 @@ static void GetDmgMasterPrm(struct _mdlmng *lpMdlMng, short SfxId, DAMAGEPARAM *
             }
         }
         lpDmgPrm->PowerScl = PowerScl;
-    }
-}
+    } }
+
+
+
+
+
 
 static int CheckFinishAttack(struct _mdlmng *lpMaster, DAMAGEPARAM *lpDmgPrm)
 {
     ENECTRL *lpCtrl = lpDmgPrm->lpTarget->lpCtrlSt;
+
     ENEATTACKPARAM *lpAttack = &((ENEPARAM *)lpDmgPrm->lpMasterPrm)->Attack[lpDmgPrm->AttackNo];
 
-    if (lpCtrl->func.actID != ENEACT_REBIRTH) {
-        return 1;
-    }
-    if (!lpAttack->finish) {
-        return 0;
-    }
+
+    if (lpCtrl->func.actID != ENEACT_REBIRTH) { return 1; }
+
+    if (!lpAttack->finish) { return 0; }
 
     /* Of the player's attacks only the finishing one counts. */
     if (lpMaster && lpMaster->lpMdlData->MdlType == 0) {
         if (CheckAnimParam(lpMaster, 53)) {
-            if (lpMaster->IndexAnim != 53) {
-                return 0;
-            }
+            if (lpMaster->IndexAnim != 53) { return 0; }
         }
     }
-    if (!CheckEneFlick(lpDmgPrm->lpTarget)) {
-        return 0;
-    }
+
+
+    if (!CheckEneFlick(lpDmgPrm->lpTarget)) { return 0; }
+
 
     lpCtrl->Rebirth = 0;
     lpDmgPrm->bFinish = 1;

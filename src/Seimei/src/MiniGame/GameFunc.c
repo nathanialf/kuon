@@ -134,7 +134,8 @@ static void (*g_MGTextFuncTbl[77])(void) = {
 
 static char *MGGetDiceMsg(unsigned char num) /* derived name */
 {
-    switch (num) {
+    switch (num)
+    {
     case 1:
         return (char *)KnMsgMng_GetMsgStr(300377);
     case 2:
@@ -152,79 +153,340 @@ static char *MGGetDiceMsg(unsigned char num) /* derived name */
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void MGTextControl(void)
 {
-    if (g_MGTextFuncTbl[GameSt.sceneNo] == 0) {
+
+    if (g_MGTextFuncTbl[GameSt.sceneNo] == 0)
+    {
         return;
     }
+
 
     g_MGTextFuncTbl[GameSt.sceneNo]();
 }
 
+
+
+
+
+
+
+
 static void MGTopMenuText(void)
 {
+
+
+
     unsigned char *MenuPos = GetMenuPos();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     MGFontPrintXYSclColShadow(330.0f, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
                               (FONT_COLOR){0, 0, 0, 127}, (char *)KnMsgMng_GetMsgStr(100551));
+
+
+
+
 }
+
+
+
+
+
+
+
 
 static void MGMainMenuText(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
+
     unsigned char *MenuPos = GetMenuPos();
 
-    if (*MenuPos == 1 && CheckPadEnable(1) == 0) {
+
+    if (*MenuPos == 1 && CheckPadEnable(1) == 0)
+    {
         MGFontPrintXYSclColShadow(48.0f, 379.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                                   (char *)KnMsgMng_GetMsgStr(300300));
+
+
+
+
+
         MGFontPrintXYSclColShadow(48.0f, 401.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                                   (char *)KnMsgMng_GetMsgStr(300301));
+
+
+
+
+
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(330.0f, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
                               (FONT_COLOR){0, 0, 0, 127}, (char *)KnMsgMng_GetMsgStr(100551));
+
+
+
+
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static void MGOrderPlayerText0(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 
+
+
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
+
+
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdOrderSerMsg);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)gsHelpKakunin);
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGOrderPlayerText1(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
+
+
+
+
+
+
+
+
+
+
+
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[0][0], (char *)gsHdPlayerName[0][0]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHelpDiceCast);
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGOrderPlayerText2(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
+
+
+
+
+
+
+
+
+
+
+
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[0][0], (char *)gsHdPlayerName[0][0]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGOrderPlayerText3(void)
 {
@@ -232,15 +494,65 @@ static void MGOrderPlayerText3(void)
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
+
+
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(62.0f, 140.0f, 1.0f, 1.0f, FontCol, ShadowCol, MGGetDiceMsg(pDie[0]));
+
+
+
+
+
+
+
+
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[0][0], (char *)gsHdPlayerName[0][0]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)gsHelpKakunin);
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGOrderCPUText1(void)
 {
@@ -248,14 +560,57 @@ static void MGOrderCPUText1(void)
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
+
+
+
+
+
+
+
+
+
+
+
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[0][1], (char *)gsHdPlayerName[0][1]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(62.0f, 140.0f, 1.0f, 1.0f, FontCol, ShadowCol, MGGetDiceMsg(pDie[0]));
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGOrderCPUText2(void)
 {
@@ -263,53 +618,207 @@ static void MGOrderCPUText2(void)
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
+
+
+
+
+
+
+
+
+
+
+
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[0][1], (char *)gsHdPlayerName[0][1]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(62.0f, 140.0f, 1.0f, 1.0f, FontCol, ShadowCol, MGGetDiceMsg(pDie[0]));
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGOrderCPUText3(void)
 {
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 
+
+
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
+
+
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(62.0f, 140.0f, 1.0f, 1.0f, FontCol, ShadowCol, MGGetDiceMsg(pDie[0]));
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(414.0f, 140.0f, 1.0f, 1.0f, FontCol, ShadowCol,
                               MGGetDiceMsg(pDie[1]));
+
+
+
+
+
 }
+
+
+
+
+
+
+
 
 static void MGOrderLastView(void)
 {
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 
+
+
+
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
+
+
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(62.0f, 140.0f, 1.0f, 1.0f, FontCol, ShadowCol, MGGetDiceMsg(pDie[0]));
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(414.0f, 140.0f, 1.0f, 1.0f, FontCol, ShadowCol,
                               MGGetDiceMsg(pDie[1]));
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)gsHelpKakunin);
-    if (pDie[0] == pDie[1]) {
+
+
+
+
+
+
+
+    if (pDie[0] == pDie[1])
+    {
+
         MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                                   (char *)gsOrderRetryMsg);
-    } else if (pDie[0] > pDie[1]) {
+
+
+
+
+
+    }
+    else if (pDie[0] > pDie[1])
+    {
+
         MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                                   (char *)gsOrderEndMsg[0][0]);
-    } else {
+
+
+
+
+
+    }
+
+    else
+    {
         MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                                   (char *)gsOrderEndMsg[0][1]);
+
+
+
+
+
     }
 }
+
+
+
+
+
+
 
 static void MGDiceThrowPlayer(void)
 {
@@ -318,58 +827,159 @@ static void MGDiceThrowPlayer(void)
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[0][0], (char *)gsHdPlayerName[0][0]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHelpDiceCast);
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGDiceThrowPlayer1(void)
 {
     unsigned char *pDie = GetDiceNum();
+
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[0][0], (char *)gsHdPlayerName[0][0]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGChoisePiecePlayer(void)
 {
+
     unsigned char *pDie = GetDiceNum();
+
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[0][0], (char *)gsHdPlayerName[0][0]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHelpChoiKoma);
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGChoiseDiePlayer(void)
 {
+
     unsigned char *pDie = GetDiceNum();
+
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     char tmp[256];
+
+
 
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[0][0], (char *)gsHdPlayerName[0][0]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHelpChoiDice);
+
+
+
+
+
+
 }
+
+
+
+
+
+
+
 
 static void MGDiceThrowCPU(void)
 {
+
     unsigned char *pDie = GetDiceNum();
+
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[0][1], (char *)gsHdPlayerName[0][1]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
 }
 
 /*
@@ -384,38 +994,188 @@ static void MGDiceThrowCPU1(void) /* derived name */
     char tmp[256] = {0};
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void MGViewResult(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     FONT_COLOR ChoiceCol = {255, 153, 0, 128};
     FONT_COLOR UnchoiceCol = {255, 255, 255, 48};
+
     unsigned char *pDie = GetDiceNum();
     unsigned char *pWinNum = GetWinNum();
     MGPIECETBL *pPieceTable = GetPieceTable();
     unsigned char *MenuPos = GetMenuPos();
     char tmp[256];
 
+
+
     MGFontPrintXYSclColShadow(45.0f, 300.0f, 1.0f, 1.0f, FontCol, ShadowCol,
                               (char *)gsScoreMsg[0][0]);
+
+
+
+
+
+
     FsFontReplaceText(tmp, gsScoreMsg[0][1], (char *)pWinNum[0]);
     MGFontPrintXYSclColShadow(45.0f, 328.0f, 1.0f, 1.0f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
     FsFontReplaceText(tmp, gsScoreMsg[0][2], (char *)pWinNum[1]);
     MGFontPrintXYSclColShadow(45.0f, 356.0f, 1.0f, 1.0f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(320.0f, 300.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsReplayMsg[0]);
-    if (*MenuPos == 0) {
+
+
+
+
+
+    if (*MenuPos == 0)
+    {
         MGFontPrintXYSclColShadow(320.0f, 328.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
                                   (char *)gsReplayMsg[1]);
+
+
+
+
+
+
         MGFontPrintXYSclColShadow(320.0f, 356.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)gsReplayMsg[2]);
-    } else if (*MenuPos == 1) {
+
+
+
+
+
+    }
+    else if (*MenuPos == 1)
+    {
         MGFontPrintXYSclColShadow(320.0f, 328.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)gsReplayMsg[1]);
+
+
+
+
+
+
         MGFontPrintXYSclColShadow(320.0f, 356.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
                                   (char *)gsReplayMsg[2]);
+
+
+
+
+
     }
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void MGComplsionText(void)
 {
@@ -424,147 +1184,258 @@ void MGComplsionText(void)
     FONT_COLOR YesCol = {255, 153, 0, 128};
     FONT_COLOR NoCol = {255, 153, 0, 128};
     FONT_COLOR UnchoiceCol = {255, 255, 255, 48};
+
     unsigned char *MenuPos = GetMenuPos();
 
     MGFontPrintXYSclColShadow(156.0f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsGameEndMsg[0]);
-    if (*MenuPos == 0) {
+
+
+
+
+
+
+    if (*MenuPos == 0)
+    {
         MGFontPrintXYSclColShadow(236.0f, 220.0f, 0.8f, 0.8f, YesCol, ShadowCol,
                                   (char *)gsGameEndMsg[1]);
+
+
+
+
+
+
         MGFontPrintXYSclColShadow(240.0f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)gsGameEndMsg[2]);
-    } else if (*MenuPos == 1) {
+
+
+
+
+
+    }
+    else if (*MenuPos == 1)
+    {
         MGFontPrintXYSclColShadow(236.0f, 220.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)gsGameEndMsg[1]);
+
+
+
+
+
+
         MGFontPrintXYSclColShadow(240.0f, 245.0f, 0.8f, 0.8f, NoCol, ShadowCol,
                                   (char *)gsGameEndMsg[2]);
+
+
+
+
+
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static void MGTutorialText1View(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
 
-    MGFontPrintXYSclColShadow(64.0f, 76.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300317));
+    MGFontPrintXYSclColShadow(64.0f, 76.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300317));
     MGFontPrintXYSclColShadow(64.0f, 104.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300318));
-    MGFontPrintXYSclColShadow(64.0f, 132.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300320));
-    MGFontPrintXYSclColShadow(64.0f, 160.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300321));
-    MGFontPrintXYSclColShadow(64.0f, 188.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300322));
-    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300323));
+    MGFontPrintXYSclColShadow(64.0f, 132.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300320));
+    MGFontPrintXYSclColShadow(64.0f, 160.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300321));
+    MGFontPrintXYSclColShadow(64.0f, 188.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300322));
+    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300323));
     MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300324));
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGTutorialText2View(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
 
-    MGFontPrintXYSclColShadow(64.0f, 76.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300326));
-    MGFontPrintXYSclColShadow(64.0f, 104.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300327));
+    MGFontPrintXYSclColShadow(64.0f, 76.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300326));
+    MGFontPrintXYSclColShadow(64.0f, 104.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300327));
     MGFontPrintXYSclColShadow(64.0f, 132.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300328));
     MGFontPrintXYSclColShadow(64.0f, 160.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300329));
-    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300330));
-    MGFontPrintXYSclColShadow(64.0f, 244.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300331));
-    MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300332));
+
+
+    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300330));
+    MGFontPrintXYSclColShadow(64.0f, 244.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300331));
+    MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300332));
     MGFontPrintXYSclColShadow(64.0f, 300.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300333));
     MGFontPrintXYSclColShadow(64.0f, 328.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300334));
 }
 
+
+
+
+
+
+
 static void MGTutorialText3View(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
-
-    MGFontPrintXYSclColShadow(64.0f, 76.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300335));
+    MGFontPrintXYSclColShadow(64.0f, 76.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300335));
     MGFontPrintXYSclColShadow(64.0f, 104.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300336));
-    MGFontPrintXYSclColShadow(64.0f, 160.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300338));
-    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300340));
-    MGFontPrintXYSclColShadow(64.0f, 244.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300341));
+    MGFontPrintXYSclColShadow(64.0f, 160.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300338));
+    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300340));
+    MGFontPrintXYSclColShadow(64.0f, 244.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300341));
     MGFontPrintXYSclColShadow(64.0f, 300.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300342));
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGTutorialThrowText(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
 
+
     MGFontPrintXYSclColShadow(64.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300344));
-    MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300345));
+
+    MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300345));
 }
 
+
+
+
+
+
+
+
+
+
+
 static void MGTutorialThrowNowText(void) {}
+
+
+
+
+
+
 
 static void MGTutorialChoisePiece(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
 
+
     MGFontPrintXYSclColShadow(64.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300350));
-    MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300351));
+
+    MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300351));
 }
+
+
+
+
+
+
 
 static void MGTutorialChoiseDie(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
 
+
     MGFontPrintXYSclColShadow(64.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300347));
-    MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300348));
+
+    MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300348));
 }
+
+
+
+
+
+
 
 static void MGTutorialText4View(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
 
-    MGFontPrintXYSclColShadow(64.0f, 76.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300353));
-    MGFontPrintXYSclColShadow(64.0f, 104.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300354));
-    MGFontPrintXYSclColShadow(64.0f, 160.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300355));
-    MGFontPrintXYSclColShadow(64.0f, 188.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300356));
-    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300357));
-    MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300358));
-    MGFontPrintXYSclColShadow(64.0f, 300.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300359));
-    MGFontPrintXYSclColShadow(64.0f, 328.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300360));
-    MGFontPrintXYSclColShadow(64.0f, 356.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300361));
+    MGFontPrintXYSclColShadow(64.0f, 76.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300353));
+    MGFontPrintXYSclColShadow(64.0f, 104.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300354));
+    MGFontPrintXYSclColShadow(64.0f, 160.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300355));
+    MGFontPrintXYSclColShadow(64.0f, 188.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300356));
+    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300357));
+    MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300358));
+    MGFontPrintXYSclColShadow(64.0f, 300.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300359));
+    MGFontPrintXYSclColShadow(64.0f, 328.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300360));
+    MGFontPrintXYSclColShadow(64.0f, 356.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300361));
 }
+
+
+
+
+
+
 
 static void MGTutorialOnmoreText(void)
 {
@@ -572,63 +1443,360 @@ static void MGTutorialOnmoreText(void)
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     FONT_COLOR ChoiceCol = {255, 153, 0, 128};
     FONT_COLOR UnchoiceCol = {255, 255, 255, 48};
+
     unsigned char *MenuPos = GetMenuPos();
+
 
     MGFontPrintXYSclColShadow(168.0f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300363));
-    if (*MenuPos == 0) {
+
+
+
+
+
+
+
+
+
+
+
+    if (*MenuPos == 0)
+    {
+
         MGFontPrintXYSclColShadow(194.0f, 220.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
                                   (char *)KnMsgMng_GetMsgStr(300364));
+
+
+
+
+
+
+
+
         MGFontPrintXYSclColShadow(180.0f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)KnMsgMng_GetMsgStr(300365));
-    } else if (*MenuPos == 1) {
+
+
+
+
+
+    }
+    else if (*MenuPos == 1)
+    {
+
         MGFontPrintXYSclColShadow(194.0f, 220.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)KnMsgMng_GetMsgStr(300366));
+
+
+
+
+
+
+
+
         MGFontPrintXYSclColShadow(180.0f, 245.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
                                   (char *)KnMsgMng_GetMsgStr(300367));
+
+
+
+
+
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static void MG2PModeOrderPlayerText0(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 
+
+
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdOrderSerMsg);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)gsHelpKakunin);
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MG2PMode1POrderPlayerText1(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
+
+
+
+
+
+
+
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[1][0], (char *)gsHdPlayerName[1][0]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHelpDiceCast);
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MG2PMode1POrderPlayerText2(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
+
+
+
+
+
+
+
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[1][0], (char *)gsHdPlayerName[1][0]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MG2PMode1POrderPlayerText3(void)
 {
@@ -636,15 +1804,64 @@ static void MG2PMode1POrderPlayerText3(void)
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(62.0f, 140.0f, 1.0f, 1.0f, FontCol, ShadowCol, MGGetDiceMsg(pDie[0]));
+
+
+
+
+
+
+
+
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[1][0], (char *)gsHdPlayerName[1][0]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)gsHelpKakunin);
+
+
+
+
+
+
 }
+
+
+
+
+
+
+
+
+
 
 static void MG2PMode2POrderPlayerText1(void)
 {
@@ -652,16 +1869,61 @@ static void MG2PMode2POrderPlayerText1(void)
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
+
+
+
+
+
+
+
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[1][1], (char *)gsHdPlayerName[1][1]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(62.0f, 140.0f, 1.0f, 1.0f, FontCol, ShadowCol, MGGetDiceMsg(pDie[0]));
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHelpDiceCast);
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MG2PMode2POrderPlayerText2(void)
 {
@@ -669,53 +1931,194 @@ static void MG2PMode2POrderPlayerText2(void)
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
+
+
+
+
+
+
+
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[1][1], (char *)gsHdPlayerName[1][1]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(62.0f, 140.0f, 1.0f, 1.0f, FontCol, ShadowCol, MGGetDiceMsg(pDie[0]));
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MG2PMode2POrderPlayerText3(void)
 {
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 
+
+
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(62.0f, 140.0f, 1.0f, 1.0f, FontCol, ShadowCol, MGGetDiceMsg(pDie[0]));
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(414.0f, 140.0f, 1.0f, 1.0f, FontCol, ShadowCol,
                               MGGetDiceMsg(pDie[1]));
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MG2PModeOrderLastView(void)
 {
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 
+
+
+
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(62.0f, 140.0f, 1.0f, 1.0f, FontCol, ShadowCol, MGGetDiceMsg(pDie[0]));
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(414.0f, 140.0f, 1.0f, 1.0f, FontCol, ShadowCol,
                               MGGetDiceMsg(pDie[1]));
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)gsHelpKakunin);
-    if (pDie[0] == pDie[1]) {
+
+
+
+
+
+
+
+    if (pDie[0] == pDie[1])
+    {
+
         MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                                   (char *)gsOrderRetryMsg);
-    } else if (pDie[0] > pDie[1]) {
+
+
+
+
+
+    }
+    else if (pDie[0] > pDie[1])
+    {
+
         MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                                   (char *)gsOrderEndMsg[1][0]);
-    } else {
+
+
+
+
+
+    }
+
+    else
+    {
         MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                                   (char *)gsOrderEndMsg[1][1]);
+
+
+
+
+
     }
 }
+
+
+
+
+
+
 
 static void MG2PMode1PDiceThrowPlayer(void)
 {
@@ -724,97 +2127,270 @@ static void MG2PMode1PDiceThrowPlayer(void)
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[1][0], (char *)gsHdPlayerName[1][0]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHelpDiceCast);
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MG2PMode1PDiceThrowPlayer1(void)
 {
     unsigned char *pDie = GetDiceNum();
+
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[1][0], (char *)gsHdPlayerName[1][0]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MG2PMode1PChoisePiecePlayer(void)
 {
+
     unsigned char *pDie = GetDiceNum();
+
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[1][0], (char *)gsHdPlayerName[1][0]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHelpChoiKoma);
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MG2PMode1PChoiseDiePlayer(void)
 {
+
     unsigned char *pDie = GetDiceNum();
+
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     char tmp[256];
+
+
 
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[1][0], (char *)gsHdPlayerName[1][0]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHelpChoiDice);
+
+
+
+
+
+
 }
+
+
+
+
+
+
+
 
 static void MG2PMode2PDiceThrowPlayer(void)
 {
+
     unsigned char *pDie = GetDiceNum();
+
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[1][1], (char *)gsHdPlayerName[1][1]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHelpDiceCast);
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MG2PMode2PDiceThrowPlayer1(void)
 {
+
     unsigned char *pDie = GetDiceNum();
+
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[1][1], (char *)gsHdPlayerName[1][1]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MG2PMode2PChoisePiecePlayer(void)
 {
+
     unsigned char *pDie = GetDiceNum();
+
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[1][1], (char *)gsHdPlayerName[1][1]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHelpChoiKoma);
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MG2PMode2PChoiseDiePlayer(void)
 {
+
     unsigned char *pDie = GetDiceNum();
+
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     char tmp[256];
 
+
+
     FsFontReplaceText(tmp, gsHdNowPlayerMsg[1][1], (char *)gsHdPlayerName[1][1]);
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHelpChoiDice);
+
+
+
+
+
+
 }
 
 /*
@@ -834,35 +2410,110 @@ static void MG2PMode2PDiceThrowPlayer2(void) /* derived name */
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void MG2PModeViewResult(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
     FONT_COLOR ChoiceCol = {255, 153, 0, 128};
     FONT_COLOR UnchoiceCol = {255, 255, 255, 48};
+
     unsigned char *pDie = GetDiceNum();
     unsigned char *pWinNum = GetWinNum();
     MGPIECETBL *pPieceTable = GetPieceTable();
     unsigned char *MenuPos = GetMenuPos();
     char tmp[256];
 
+
+
     MGFontPrintXYSclColShadow(45.0f, 300.0f, 1.0f, 1.0f, FontCol, ShadowCol,
                               (char *)gsScoreMsg[1][0]);
+
+
+
+
+
+
     FsFontReplaceText(tmp, gsScoreMsg[1][1], (char *)pWinNum[0]);
     MGFontPrintXYSclColShadow(45.0f, 328.0f, 1.0f, 1.0f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
     FsFontReplaceText(tmp, gsScoreMsg[1][2], (char *)pWinNum[1]);
     MGFontPrintXYSclColShadow(45.0f, 356.0f, 1.0f, 1.0f, FontCol, ShadowCol, tmp);
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(320.0f, 300.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsReplayMsg[0]);
-    if (*MenuPos == 0) {
+
+
+
+
+
+    if (*MenuPos == 0)
+    {
         MGFontPrintXYSclColShadow(320.0f, 328.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
                                   (char *)gsReplayMsg[1]);
+
+
+
+
+
+
         MGFontPrintXYSclColShadow(320.0f, 356.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)gsReplayMsg[2]);
-    } else if (*MenuPos == 1) {
+
+
+
+
+
+    }
+    else if (*MenuPos == 1)
+    {
         MGFontPrintXYSclColShadow(320.0f, 328.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)gsReplayMsg[1]);
+
+
+
+
+
+
         MGFontPrintXYSclColShadow(320.0f, 356.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
                                   (char *)gsReplayMsg[2]);
+
+
+
+
+
     }
 }

@@ -1,19 +1,65 @@
 #include "Spirit.h"
 #include "ItemMng.h"
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void InitSpiritMng(void) {}
+
+
+
+
+
 
 void AddSpiritNum(int Id, short AddNum, unsigned char bApplyEquip)
 {
-    if (bApplyEquip) {
-        ItemMng_Add(3, Id, AddNum);
-    }
+
+
+
+    if (bApplyEquip) { ItemMng_Add(3, Id, AddNum); }
 }
+
+
+
+
+
 
 short GetSpiritNum(int Id)
 {
     return ItemMng_GetItemNum(3, Id);
 }
+
+
+
+
+
 
 int CheckSpiritType(int Id)
 {

@@ -72,17 +72,23 @@ static void ScalePolygon(float *Dst0, float *Dst1, float *Dst2, float *Src0, flo
     sceVu0AddVector(Dst2, Center, Wk);
 }
 
+
 void SetHdlData(int Index, void *lpMdlLink)
 {
     MDL_DATA *lpMdlData = &MdlData[Index];
 
     if (lpMdlLink == NULL)
         return;
-
     lpMdlData->lpHmdHead = ((struct _mdllink *)lpMdlLink)->lpFile;
+
 
     RemapHmdData(lpMdlData->lpHmdHead);
 }
+
+
+
+
+
 
 void RemapHmdData(struct _HMD_HEAD_ST *lpHmdHead)
 {
@@ -101,6 +107,16 @@ void RemapHmdData(struct _HMD_HEAD_ST *lpHmdHead)
         REMAP(lpHmdHead, lpHmdObj->pColor);
 
         RemapHmdPrim(lpHmdObj->pList, (unsigned int)lpHmdHead);
+
+
+
+
+
+
+
+
+
+
     }
 
     lpMaterial = lpHmdHead->pMaterial;
@@ -110,10 +126,14 @@ void RemapHmdData(struct _HMD_HEAD_ST *lpHmdHead)
     }
 }
 
+
+
+
+
+
 void RemapHmdPrim(struct _HMD_PRIMLIST_ST *lpHmdPrimList, unsigned int TopAddr)
 {
-    if (lpHmdPrimList == NULL)
-        return;
+    if (lpHmdPrimList == NULL) return;
     REMAP(TopAddr, lpHmdPrimList->pChild);
     REMAP(TopAddr, lpHmdPrimList->pSibling);
     REMAP(TopAddr, lpHmdPrimList->pParent);
@@ -124,8 +144,62 @@ void RemapHmdPrim(struct _HMD_PRIMLIST_ST *lpHmdPrimList, unsigned int TopAddr)
         RemapHmdPrim(lpHmdPrimList->pSibling, TopAddr);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 unsigned int CheckHitMapGetMdlMng(struct _mdlmng *lpMdlMng, struct _mdlmng **HitMdlMng)
 {
+
+
     unsigned int Ret = CheckHitMap(lpMdlMng);
 
     *HitMdlMng = gHitMdlMng;
@@ -133,13 +207,15 @@ unsigned int CheckHitMapGetMdlMng(struct _mdlmng *lpMdlMng, struct _mdlmng **Hit
     return Ret;
 }
 
+
+
+
+
+
 unsigned int CheckHitMap(struct _mdlmng *lpMdlMng)
-{
-    int i;
+{ int i;
     int j;
-    struct _mdlmng *lpMapMdlMng = MdlMng;
-    struct _HMD_HEAD_ST *lpHmdHead;
-    struct _HMD_OBJECT_ST *lpHmdObj;
+    struct _mdlmng *lpMapMdlMng = MdlMng; struct _HMD_HEAD_ST *lpHmdHead; struct _HMD_OBJECT_ST *lpHmdObj;
     PLAYER_HIT PlayerHit;
     sceVu0FMATRIX w_mat;
     sceVu0FMATRIX l_mat;
@@ -159,15 +235,11 @@ unsigned int CheckHitMap(struct _mdlmng *lpMdlMng)
     gHitMdlMng = NULL;
 
     for (i = 0; i < 144; i++, lpMapMdlMng++) {
-        if (!lpMapMdlMng->bUse)
-            continue;
-        if (!lpMapMdlMng->lpMdlData->lpHmdHead)
-            continue;
-        if (lpMapMdlMng->HitOff)
-            continue;
+        if (!lpMapMdlMng->bUse) continue;
+        if (!lpMapMdlMng->lpMdlData->lpHmdHead) continue;
+        if (lpMapMdlMng->HitOff) continue;
         if ((unsigned int)lpMapMdlMng == (unsigned int)lpMdlMng)
             continue;
-
         MAKE_MATRIX(w_mat, lpMapMdlMng->Pos, lpMapMdlMng->Ang, lpMapMdlMng->Scl);
         Wk = 0;
 
@@ -175,26 +247,33 @@ unsigned int CheckHitMap(struct _mdlmng *lpMdlMng)
         lpHmdObj = lpHmdHead->pObject;
         for (j = 0; j < lpHmdHead->ObjNum; j++, lpHmdObj++) {
             if (lpHmdObj->pList) {
+
+
+
                 MAKE_MATRIX(l_mat, (float *)&lpHmdObj->Position, (float *)&lpHmdObj->Angle,
                             (float *)&lpHmdObj->Scale);
                 sceVu0MulMatrix(l_mat, w_mat, l_mat);
 
                 sceVu0InversMatrix(i_mat, l_mat);
 
+
                 sceVu0ApplyMatrix(PlayerHit.P, i_mat, PlayerHit.P);
+
 
                 Wk |= CheckHitHmdPrimList(lpHmdObj->pList, lpHmdObj->pVertex, lpHmdObj->pNormal,
                                           lpHmdObj->pColor, &PlayerHit);
 
-                sceVu0ApplyMatrix(PlayerHit.P, l_mat, PlayerHit.P);
-            }
+                sceVu0ApplyMatrix(PlayerHit.P, l_mat, PlayerHit.P); }
         }
+
         if (Wk & 1)
             gHitMdlMng = lpMapMdlMng;
         if (lpMapMdlMng->bErase)
             Wk &= ~0x1000;
         Ret |= Wk;
     }
+
+
 
     if (Ret & 1)
         lpMdlMng->Pos[1] = PlayerHit.P[1];
@@ -207,16 +286,16 @@ unsigned int CheckHitMap(struct _mdlmng *lpMdlMng)
     return Ret;
 }
 
+
+
+
+
 unsigned int CheckHitHmdPrimList(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
                                  struct _HMD_VECTOR_ST *lpVertex, struct _HMD_VECTOR_ST *lpNormal,
                                  struct _HMD_COLOR_ST *lpColorTop, PLAYER_HIT *lpPlayerHit)
 {
-    unsigned int Ret = 0;
-    struct _HMD_PRIM_ST *lpHmdPrim;
-    int i;
-    struct __fshit_polygon_st MapHit;
+    unsigned int Ret = 0; struct _HMD_PRIM_ST *lpHmdPrim; int i; struct __fshit_polygon_st MapHit;
     struct _HMD_COLOR_ST *lpColor;
-
     if (lpHmdPrimList->Box.Max.x >= lpPlayerHit->P[0] - lpPlayerHit->R &&
         lpHmdPrimList->Box.Min.x <= lpPlayerHit->P[0] + lpPlayerHit->R &&
         lpHmdPrimList->Box.Max.z >= lpPlayerHit->P[2] - lpPlayerHit->R &&
@@ -225,38 +304,61 @@ unsigned int CheckHitHmdPrimList(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
         lpHmdPrimList->Box.Min.y <= lpPlayerHit->P[1]) {
         lpHmdPrim = (struct _HMD_PRIM_ST *)(lpHmdPrimList + 1);
 
+
         for (i = 0; i < lpHmdPrimList->PrimNum; i++, lpHmdPrim++) {
+
+
             lpColor = &lpColorTop[lpHmdPrim->ColorID];
+
 
             if (lpColor->b == 100)
                 continue;
+
 
             if (lpPlayerHit->Through & 1) {
                 if (lpColor->b == 150)
                     continue;
             } else {
+
                 if (lpColor->b == 50)
                     continue;
             }
 
+
             if ((lpPlayerHit->Through & 2) && lpColor->g == 0)
                 continue;
 
-            sceVu0CopyVector(MapHit.P1,
-                             (float *)((unsigned int)lpVertex + lpHmdPrim->Node[0].VertexID * 16));
-            sceVu0CopyVector(MapHit.P2,
-                             (float *)((unsigned int)lpVertex + lpHmdPrim->Node[1].VertexID * 16));
-            sceVu0CopyVector(MapHit.P3,
-                             (float *)((unsigned int)lpVertex + lpHmdPrim->Node[2].VertexID * 16));
-            sceVu0CopyVector(MapHit.N,
-                             (float *)((unsigned int)lpNormal + lpHmdPrim->NormalID * 16));
+            sceVu0CopyVector(MapHit.P1, (float *)((unsigned int)lpVertex + lpHmdPrim->Node[0].VertexID * 16));
+            sceVu0CopyVector(MapHit.P2, (float *)((unsigned int)lpVertex + lpHmdPrim->Node[1].VertexID * 16));
+            sceVu0CopyVector(MapHit.P3, (float *)((unsigned int)lpVertex + lpHmdPrim->Node[2].VertexID * 16));
+            sceVu0CopyVector(MapHit.N, (float *)((unsigned int)lpNormal + lpHmdPrim->NormalID * 16));
             sceVu0SubVector(MapHit.V12, MapHit.P2, MapHit.P1);
             sceVu0SubVector(MapHit.V13, MapHit.P3, MapHit.P1);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             if (lpColor->r == 0) {
+
                 ScalePolygon(MapHit.P1, MapHit.P2, MapHit.P3, MapHit.P1, MapHit.P2, MapHit.P3);
+
                 Ret |= CheckHitFloor(&MapHit, lpPlayerHit, lpColor->g);
             } else {
+
                 if (lpColor->g == 0) {
                     Ret |= CheckHitWall(&MapHit, lpPlayerHit, lpColor->r);
                 }
@@ -264,14 +366,19 @@ unsigned int CheckHitHmdPrimList(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
         }
 
         if (lpHmdPrimList->pChild)
-            Ret |= CheckHitHmdPrimList(lpHmdPrimList->pChild, lpVertex, lpNormal, lpColorTop,
-                                       lpPlayerHit);
+            Ret |= CheckHitHmdPrimList(lpHmdPrimList->pChild, lpVertex, lpNormal, lpColorTop, lpPlayerHit);
     }
+
     if (lpHmdPrimList->pSibling)
         Ret |= CheckHitHmdPrimList(lpHmdPrimList->pSibling, lpVertex, lpNormal, lpColorTop,
                                    lpPlayerHit);
     return Ret;
 }
+
+
+
+
+
 
 static unsigned int CheckHitWall(struct __fshit_polygon_st *lpMapHit, PLAYER_HIT *lpPlayerHit,
                                  unsigned char Mode)
@@ -285,14 +392,17 @@ static unsigned int CheckHitWall(struct __fshit_polygon_st *lpMapHit, PLAYER_HIT
     int near;
     int i;
 
+
+
+
     if ((lpMapHit->P1[1] >= lpPlayerHit->P[1] && lpMapHit->P2[1] >= lpPlayerHit->P[1] &&
          lpMapHit->P3[1] >= lpPlayerHit->P[1]) ||
         (lpMapHit->P1[1] <= lpPlayerHit->P[1] - lpPlayerHit->H &&
          lpMapHit->P2[1] <= lpPlayerHit->P[1] - lpPlayerHit->H &&
          lpMapHit->P3[1] <= lpPlayerHit->P[1] - lpPlayerHit->H)) {
+
         return 0;
     }
-
     Edge[0][0] = lpMapHit->P2[0] - lpMapHit->P1[0];
     Edge[0][1] = lpMapHit->P2[2] - lpMapHit->P1[2];
     Edge[1][0] = lpMapHit->P3[0] - lpMapHit->P2[0];
@@ -306,44 +416,42 @@ static unsigned int CheckHitWall(struct __fshit_polygon_st *lpMapHit, PLAYER_HIT
     Vec[2][0] = lpPlayerHit->P[0] - lpMapHit->P3[0];
     Vec[2][1] = lpPlayerHit->P[2] - lpMapHit->P3[2];
 
+
     if (Edge[0][0] != 0.0f || Edge[0][1] != 0.0f) {
-        tt = (Vec[0][0] * Edge[0][0] + Vec[0][1] * Edge[0][1]) /
-             (Edge[0][0] * Edge[0][0] + Edge[0][1] * Edge[0][1]);
-        if (tt < 0.0f)
-            tt = 0.0f;
+        tt = (Vec[0][0] * Edge[0][0] + Vec[0][1] * Edge[0][1]) / (Edge[0][0] * Edge[0][0] + Edge[0][1] * Edge[0][1]);
+        if (tt < 0.0f) tt = 0.0f;
         else if (tt > 1.0f)
             tt = 1.0f;
     } else {
         tt = 0.0f;
     }
+
     pos[0][0] = lpMapHit->P1[0] + Edge[0][0] * tt;
     pos[0][2] = lpMapHit->P1[2] + Edge[0][1] * tt;
     pos[0][1] = lpMapHit->P1[1] + tt * (lpMapHit->P2[1] - lpMapHit->P1[1]);
 
     if (Edge[1][0] != 0.0f || Edge[1][1] != 0.0f) {
-        tt = (Vec[1][0] * Edge[1][0] + Vec[1][1] * Edge[1][1]) /
-             (Edge[1][0] * Edge[1][0] + Edge[1][1] * Edge[1][1]);
-        if (tt < 0.0f)
-            tt = 0.0f;
+        tt = (Vec[1][0] * Edge[1][0] + Vec[1][1] * Edge[1][1]) / (Edge[1][0] * Edge[1][0] + Edge[1][1] * Edge[1][1]);
+        if (tt < 0.0f) tt = 0.0f;
         else if (tt > 1.0f)
             tt = 1.0f;
     } else {
         tt = 0.0f;
     }
+
     pos[1][0] = lpMapHit->P2[0] + Edge[1][0] * tt;
     pos[1][2] = lpMapHit->P2[2] + Edge[1][1] * tt;
     pos[1][1] = lpMapHit->P2[1] + tt * (lpMapHit->P3[1] - lpMapHit->P2[1]);
 
     if (Edge[2][0] != 0.0f || Edge[2][1] != 0.0f) {
-        tt = (Vec[2][0] * Edge[2][0] + Vec[2][1] * Edge[2][1]) /
-             (Edge[2][0] * Edge[2][0] + Edge[2][1] * Edge[2][1]);
-        if (tt < 0.0f)
-            tt = 0.0f;
+        tt = (Vec[2][0] * Edge[2][0] + Vec[2][1] * Edge[2][1]) / (Edge[2][0] * Edge[2][0] + Edge[2][1] * Edge[2][1]);
+        if (tt < 0.0f) tt = 0.0f;
         else if (tt > 1.0f)
             tt = 1.0f;
     } else {
         tt = 0.0f;
     }
+
     pos[2][0] = lpMapHit->P3[0] + Edge[2][0] * tt;
     pos[2][2] = lpMapHit->P3[2] + Edge[2][1] * tt;
     pos[2][1] = lpMapHit->P3[1] + tt * (lpMapHit->P1[1] - lpMapHit->P3[1]);
@@ -375,11 +483,22 @@ static unsigned int CheckHitWall(struct __fshit_polygon_st *lpMapHit, PLAYER_HIT
         Dist[1] = lpPlayerHit->P[1] - pos[near][1];
         Dist[2] = lpPlayerHit->P[2] - pos[near][2];
 
+
         if (Dist[1] > 0.0f) {
+
             Dist[1] = sqrtf(dist2[near]);
             lpPlayerHit->P[0] += Dist[0] * (lpPlayerHit->R - Dist[1]) / Dist[1];
             lpPlayerHit->P[2] += Dist[2] * (lpPlayerHit->R - Dist[1]) / Dist[1];
         } else {
+
+
+
+
+
+
+
+
+
             tt = sqrtf(dist2[near]);
             lpPlayerHit->P[0] += Dist[0] * (lpPlayerHit->R - tt) / tt;
             lpPlayerHit->P[2] += Dist[2] * (lpPlayerHit->R - tt) / tt;
@@ -387,17 +506,23 @@ static unsigned int CheckHitWall(struct __fshit_polygon_st *lpMapHit, PLAYER_HIT
         return 0x10000;
     }
 
+
+
+
+
     return 0;
 }
 
+
+
+
+
 static unsigned int CheckHitFloor(struct __fshit_polygon_st *lpMapHit, PLAYER_HIT *lpPlayerHit,
                                   unsigned char Mode)
-{
-    float Edge[3][2];
+{ float Edge[3][2];
     float Vec[3][2];
     float h;
     unsigned int Ret;
-
     Edge[0][0] = lpMapHit->P2[0] - lpMapHit->P1[0];
     Edge[0][1] = lpMapHit->P2[2] - lpMapHit->P1[2];
     Edge[1][0] = lpMapHit->P3[0] - lpMapHit->P2[0];
@@ -405,11 +530,12 @@ static unsigned int CheckHitFloor(struct __fshit_polygon_st *lpMapHit, PLAYER_HI
     Edge[2][0] = lpMapHit->P1[0] - lpMapHit->P3[0];
     Edge[2][1] = lpMapHit->P1[2] - lpMapHit->P3[2];
 
+
     if ((Edge[0][0] == 0.0f && Edge[0][1] == 0.0f) || (Edge[1][0] == 0.0f && Edge[1][1] == 0.0f) ||
         (Edge[2][0] == 0.0f && Edge[2][1] == 0.0f)) {
+
         return 0;
     }
-
     Vec[0][0] = lpPlayerHit->P[0] - lpMapHit->P1[0];
     Vec[0][1] = lpPlayerHit->P[2] - lpMapHit->P1[2];
     Vec[1][0] = lpPlayerHit->P[0] - lpMapHit->P2[0];
@@ -417,71 +543,59 @@ static unsigned int CheckHitFloor(struct __fshit_polygon_st *lpMapHit, PLAYER_HI
     Vec[2][0] = lpPlayerHit->P[0] - lpMapHit->P3[0];
     Vec[2][1] = lpPlayerHit->P[2] - lpMapHit->P3[2];
 
-    if ((Edge[0][0] * Vec[0][1] - Edge[0][1] * Vec[0][0]) *
-                (Edge[0][1] * Edge[2][0] - Edge[0][0] * Edge[2][1]) >=
-            0.0f &&
-        (Edge[1][0] * Vec[1][1] - Edge[1][1] * Vec[1][0]) *
-                (Edge[1][1] * Edge[0][0] - Edge[1][0] * Edge[0][1]) >=
-            0.0f &&
-        (Edge[2][0] * Vec[2][1] - Edge[2][1] * Vec[2][0]) *
-                (Edge[2][1] * Edge[1][0] - Edge[2][0] * Edge[1][1]) >=
-            0.0f &&
-        (Edge[0][1] * Edge[2][0] - Edge[0][0] * Edge[2][1]) != 0.0f) {
-        h = lpMapHit->P1[1] + ((lpMapHit->P2[1] - lpMapHit->P1[1]) *
-                                   (Vec[0][1] * Edge[2][0] - Vec[0][0] * Edge[2][1]) +
-                               (lpMapHit->P3[1] - lpMapHit->P1[1]) *
-                                   (Edge[0][0] * Vec[0][1] - Edge[0][1] * Vec[0][0])) /
-                                  (Edge[0][1] * Edge[2][0] - Edge[0][0] * Edge[2][1]);
 
+    if ((Edge[0][0] * Vec[0][1] - Edge[0][1] * Vec[0][0]) * (Edge[0][1] * Edge[2][0] - Edge[0][0] * Edge[2][1]) >= 0.0f &&
+        (Edge[1][0] * Vec[1][1] - Edge[1][1] * Vec[1][0]) *
+        (Edge[1][1] * Edge[0][0] - Edge[1][0] * Edge[0][1]) >=
+        0.0f &&
+        (Edge[2][0] * Vec[2][1] - Edge[2][1] * Vec[2][0]) *
+        (Edge[2][1] * Edge[1][0] - Edge[2][0] * Edge[1][1]) >=
+        0.0f &&
+        (Edge[0][1] * Edge[2][0] - Edge[0][0] * Edge[2][1]) != 0.0f) {
+        h = lpMapHit->P1[1] + ((lpMapHit->P2[1] - lpMapHit->P1[1]) * (Vec[0][1] * Edge[2][0] - Vec[0][0] * Edge[2][1]) + (lpMapHit->P3[1] - lpMapHit->P1[1]) * (Edge[0][0] * Vec[0][1] - Edge[0][1] * Vec[0][0])) /
+            (Edge[0][1] * Edge[2][0] - Edge[0][0] * Edge[2][1]);
         if (h <= lpPlayerHit->P[1] && h >= lpPlayerHit->P[1] - lpPlayerHit->H) {
             Ret = 0;
-            switch (Mode) {
-            case 200:
+            switch (Mode) { case 200:
                 return 0x1000;
-            case 201:
-                return 0x2000;
-            case 202:
-                return 0x4000;
-            case 203:
-                return 0x8000;
-
-            case 204:
-                Ret = 2;
+            case 201: return 0x2000;
+            case 202: return 0x4000;
+            case 203: return 0x8000;
+            case 204: Ret = 2;
+                break; case 205: Ret = 4;
+                break; case 206: Ret = 8;
+                break; case 207: Ret = 16;
+                break; case 208: Ret = 32;
+                break; case 210: Ret = 64;
+                break; case 220: Ret = 128;
                 break;
-            case 205:
-                Ret = 4;
-                break;
-            case 206:
-                Ret = 8;
-                break;
-            case 207:
-                Ret = 16;
-                break;
-            case 208:
-                Ret = 32;
-                break;
-            case 210:
-                Ret = 64;
-                break;
-            case 220:
-                Ret = 128;
-                break;
-            case 230:
-                Ret = 256;
-                break;
-            }
+            case 230: Ret = 256;
+                break; }
 
             lpPlayerHit->P[1] = h;
             return Ret | 1;
         }
     }
+
     return 0;
 }
+
+
+
+
+
+
 
 void InitHitLine(void)
 {
     gHitLine.Use = 0;
 }
+
+
+
+
+
+
 
 float CheckHitMapLineGetNormal(sceVu0FVECTOR *lpPos, sceVu0FVECTOR *lpVec, HIT_RESULT *lpHitResult)
 {
@@ -497,12 +611,16 @@ float CheckHitMapLineGetNormal(sceVu0FVECTOR *lpPos, sceVu0FVECTOR *lpVec, HIT_R
     return Ret;
 }
 
+
+
+
+
+
+
 float CheckHitMapLine(sceVu0FVECTOR *lpPos, sceVu0FVECTOR *lpVec)
-{
-    int i;
+{ int i;
     int j;
-    struct _mdlmng *lpMapMdlMng = MdlMng;
-    struct _HMD_HEAD_ST *lpHmdHead;
+    struct _mdlmng *lpMapMdlMng = MdlMng; struct _HMD_HEAD_ST *lpHmdHead;
     struct _HMD_OBJECT_ST *lpHmdObj;
     sceVu0FVECTOR WkPos;
     struct __fshit_line_st LineHit;
@@ -511,69 +629,55 @@ float CheckHitMapLine(sceVu0FVECTOR *lpPos, sceVu0FVECTOR *lpVec)
     sceVu0FMATRIX l_mat;
     sceVu0FMATRIX i_mat;
     float Rate;
-    float Ret = 1.0f;
-    struct _HMD_COLOR_ST *lpColor;
+    float Ret = 1.0f; struct _HMD_COLOR_ST *lpColor;
     sceVu0FVECTOR Normal;
-
     sceVu0AddVector(WkPos, *lpPos, *lpVec);
 
     for (i = 0; i < 144; i++, lpMapMdlMng++) {
-        if (!lpMapMdlMng->bUse)
-            continue;
+        if (!lpMapMdlMng->bUse) continue;
         if (!lpMapMdlMng->lpMdlData->lpHmdHead)
             continue;
 
         if (i >= 48 && lpMapMdlMng->HitOff)
             continue;
-
         MAKE_MATRIX(w_mat, lpMapMdlMng->Pos, lpMapMdlMng->Ang, lpMapMdlMng->Scl);
 
         lpHmdHead = lpMapMdlMng->lpMdlData->lpHmdHead;
         lpHmdObj = lpHmdHead->pObject;
         for (j = 0; j < lpHmdHead->ObjNum; j++, lpHmdObj++) {
             if (lpHmdObj->pList) {
+
+
+
                 MAKE_MATRIX(l_mat, (float *)&lpHmdObj->Position, (float *)&lpHmdObj->Angle,
                             (float *)&lpHmdObj->Scale);
                 sceVu0MulMatrix(l_mat, w_mat, l_mat);
 
                 sceVu0InversMatrix(i_mat, l_mat);
 
+
                 sceVu0ApplyMatrix(LineHit.P, i_mat, *lpPos);
                 sceVu0ApplyMatrix(LineHit.V, i_mat, WkPos);
-                if (LineHit.P[0] < LineHit.V[0]) {
-                    LineBox.Min.x = LineHit.P[0];
-                    LineBox.Max.x = LineHit.V[0];
-                } else {
-                    LineBox.Min.x = LineHit.V[0];
-                    LineBox.Max.x = LineHit.P[0];
-                }
-                if (LineHit.P[1] < LineHit.V[1]) {
-                    LineBox.Min.y = LineHit.P[1];
-                    LineBox.Max.y = LineHit.V[1];
-                } else {
-                    LineBox.Min.y = LineHit.V[1];
-                    LineBox.Max.y = LineHit.P[1];
-                }
-                if (LineHit.P[2] < LineHit.V[2]) {
-                    LineBox.Min.z = LineHit.P[2];
-                    LineBox.Max.z = LineHit.V[2];
-                } else {
-                    LineBox.Min.z = LineHit.V[2];
-                    LineBox.Max.z = LineHit.P[2];
-                }
+                if (LineHit.P[0] < LineHit.V[0]) { LineBox.Min.x = LineHit.P[0]; LineBox.Max.x = LineHit.V[0]; }
+                else { LineBox.Min.x = LineHit.V[0]; LineBox.Max.x = LineHit.P[0]; }
+                if (LineHit.P[1] < LineHit.V[1]) { LineBox.Min.y = LineHit.P[1]; LineBox.Max.y = LineHit.V[1]; } else {
+                    LineBox.Min.y = LineHit.V[1]; LineBox.Max.y = LineHit.P[1]; }
+                if (LineHit.P[2] < LineHit.V[2]) { LineBox.Min.z = LineHit.P[2]; LineBox.Max.z = LineHit.V[2]; } else {
+                    LineBox.Min.z = LineHit.V[2]; LineBox.Max.z = LineHit.P[2]; }
                 sceVu0SubVector(LineHit.V, LineHit.V, LineHit.P);
+
 
                 gHitLine.lpHmdPrim = NULL;
                 gHitLine.Rate = 1.0f;
-                Rate =
-                    CheckHitLineHmdPrimList(lpHmdObj->pList, lpHmdObj->pVertex, lpHmdObj->pNormal,
-                                            lpHmdObj->pColor, &LineHit, &LineBox);
+                Rate = CheckHitLineHmdPrimList(lpHmdObj->pList, lpHmdObj->pVertex, lpHmdObj->pNormal, lpHmdObj->pColor, &LineHit, &LineBox);
                 if (Rate < Ret) {
                     lpColor = &lpHmdObj->pColor[gHitLine.lpHmdPrim->ColorID];
                     if (lpColor->b != 255 && lpColor->b != 150 && lpColor->b != 50) {
+
                         if (gHitLine.Use) {
-                            sceVu0CopyVector(
-                                Normal, (float *)&lpHmdObj->pNormal[gHitLine.lpHmdPrim->NormalID]);
+
+
+                            sceVu0CopyVector(Normal, (float *)&lpHmdObj->pNormal[gHitLine.lpHmdPrim->NormalID]);
                             Normal[3] = 1.0f;
                             l_mat[3][0] = 0.0f;
                             l_mat[3][1] = 0.0f;
@@ -639,9 +743,7 @@ float CheckHitMapLine(sceVu0FVECTOR *lpPos, sceVu0FVECTOR *lpVec)
                                 break;
                             }
                         }
-                        Ret = Rate;
-                    }
-                }
+                        Ret = Rate; } }
             }
         }
     }
@@ -649,19 +751,17 @@ float CheckHitMapLine(sceVu0FVECTOR *lpPos, sceVu0FVECTOR *lpVec)
     return Ret;
 }
 
+
+
+
 float CheckHitLineHmdPrimList(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
                               struct _HMD_VECTOR_ST *lpVertex, struct _HMD_VECTOR_ST *lpNormal,
                               struct _HMD_COLOR_ST *lpColorTop, struct __fshit_line_st *lpLineHit,
                               struct _HMD_BOX_ST *lpLineBox)
 {
     float Rate;
-    float Ret = 1.0f;
-    struct _HMD_PRIM_ST *lpHmdPrim;
-    int i;
-    struct __fshit_polygon_st MapHit;
-    struct __fshit_hit_line_st HitReturn __attribute__((aligned(16)));
+    float Ret = 1.0f; struct _HMD_PRIM_ST *lpHmdPrim; int i; struct __fshit_polygon_st MapHit; struct __fshit_hit_line_st HitReturn __attribute__((aligned(16)));
     struct _HMD_COLOR_ST *lpColor; /* derived name: the optimiser left no trace of the variable */
-
     if (lpHmdPrimList->Box.Max.x >= lpLineBox->Min.x &&
         lpHmdPrimList->Box.Min.x <= lpLineBox->Max.x &&
         lpHmdPrimList->Box.Max.z >= lpLineBox->Min.z &&
@@ -670,26 +770,28 @@ float CheckHitLineHmdPrimList(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
         lpHmdPrimList->Box.Min.y <= lpLineBox->Max.y) {
         lpHmdPrim = (struct _HMD_PRIM_ST *)(lpHmdPrimList + 1);
 
+
         for (i = 0; i < lpHmdPrimList->PrimNum; i++, lpHmdPrim++) {
             lpColor = &lpColorTop[lpHmdPrim->ColorID];
+
+
+
 
             if (lpColor->g == 200 || lpColor->g == 201 || lpColor->g == 202 || lpColor->g == 203)
                 continue;
 
-            sceVu0CopyVector(MapHit.P1,
-                             (float *)((unsigned int)lpVertex + lpHmdPrim->Node[0].VertexID * 16));
-            sceVu0CopyVector(MapHit.P2,
-                             (float *)((unsigned int)lpVertex + lpHmdPrim->Node[1].VertexID * 16));
-            sceVu0CopyVector(MapHit.P3,
-                             (float *)((unsigned int)lpVertex + lpHmdPrim->Node[2].VertexID * 16));
-            sceVu0CopyVector(MapHit.N,
-                             (float *)((unsigned int)lpNormal + lpHmdPrim->NormalID * 16));
+
+
+
+            sceVu0CopyVector(MapHit.P1, (float *)((unsigned int)lpVertex + lpHmdPrim->Node[0].VertexID * 16));
+            sceVu0CopyVector(MapHit.P2, (float *)((unsigned int)lpVertex + lpHmdPrim->Node[1].VertexID * 16));
+            sceVu0CopyVector(MapHit.P3, (float *)((unsigned int)lpVertex + lpHmdPrim->Node[2].VertexID * 16));
+            sceVu0CopyVector(MapHit.N, (float *)((unsigned int)lpNormal + lpHmdPrim->NormalID * 16));
             sceVu0SubVector(MapHit.V12, MapHit.P2, MapHit.P1);
             sceVu0SubVector(MapHit.V13, MapHit.P3, MapHit.P1);
 
             if (fsHit_GetHitPolygonLine(&MapHit, lpLineHit, &HitReturn) == 1) {
-                if (HitReturn.t1 < Ret)
-                    Ret = HitReturn.t1;
+                if (HitReturn.t1 < Ret) Ret = HitReturn.t1;
                 if (HitReturn.t1 < gHitLine.Rate) {
                     gHitLine.lpHmdPrim = lpHmdPrim;
                     gHitLine.Rate = Ret;
@@ -698,22 +800,24 @@ float CheckHitLineHmdPrimList(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
         }
 
         if (lpHmdPrimList->pChild) {
-            Rate = CheckHitLineHmdPrimList(lpHmdPrimList->pChild, lpVertex, lpNormal, lpColorTop,
-                                           lpLineHit, lpLineBox);
-            if (Rate < Ret)
-                Ret = Rate;
+            Rate = CheckHitLineHmdPrimList(lpHmdPrimList->pChild, lpVertex, lpNormal, lpColorTop, lpLineHit, lpLineBox);
+            if (Rate < Ret) Ret = Rate;
         }
     }
 
     if (lpHmdPrimList->pSibling) {
-        Rate = CheckHitLineHmdPrimList(lpHmdPrimList->pSibling, lpVertex, lpNormal, lpColorTop,
-                                       lpLineHit, lpLineBox);
-        if (Rate < Ret)
-            Ret = Rate;
+        Rate = CheckHitLineHmdPrimList(lpHmdPrimList->pSibling, lpVertex, lpNormal, lpColorTop, lpLineHit, lpLineBox);
+        if (Rate < Ret) Ret = Rate;
     }
 
     return Ret;
 }
+
+
+
+
+
+
 
 void DrawHmdModel(struct _mdlmng *lpMdlMng, unsigned int Mode)
 {
@@ -722,13 +826,12 @@ void DrawHmdModel(struct _mdlmng *lpMdlMng, unsigned int Mode)
     struct _HMD_OBJECT_ST *lpHmdObj;
     sceVu0FMATRIX w_mat;
     sceVu0FMATRIX l_mat;
+
     unsigned int *lpPacket = lpMdlPacketMem;
 
-    if (!lpMdlMng->bUse)
-        return;
+    if (!lpMdlMng->bUse) return;
     if (!lpMdlMng->lpMdlData->lpHmdHead)
         return;
-
     MAKE_MATRIX(w_mat, lpMdlMng->Pos, lpMdlMng->Ang, lpMdlMng->Scl);
     sceVu0MulMatrix(w_mat, lpDrawMng->wsMat, w_mat);
 
@@ -736,9 +839,23 @@ void DrawHmdModel(struct _mdlmng *lpMdlMng, unsigned int Mode)
     lpHmdObj = lpHmdHead->pObject;
     for (i = 0; i < lpHmdHead->ObjNum; i++, lpHmdObj++) {
         if (lpHmdObj->pList) {
+
+
+
             MAKE_MATRIX(l_mat, (float *)&lpHmdObj->Position, (float *)&lpHmdObj->Angle,
                         (float *)&lpHmdObj->Scale);
             sceVu0MulMatrix(l_mat, w_mat, l_mat);
+
+
+
+
+
+
+
+
+
+
+
 
             lpPacket = DrawHmdPrimListDirect(lpHmdObj->pList, lpHmdObj, l_mat, lpPacket, Mode);
         }
@@ -747,29 +864,96 @@ void DrawHmdModel(struct _mdlmng *lpMdlMng, unsigned int Mode)
     lpMdlPacketMem = lpPacket;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 unsigned int *DrawHmdPrimListDirect(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
                                     struct _HMD_OBJECT_ST *lpHmdObj, sceVu0FMATRIX ls_mat,
                                     unsigned int *lpPacket, unsigned int Mode)
-{
-    struct _HMD_PRIM_ST *lpHmdPrim = (struct _HMD_PRIM_ST *)(lpHmdPrimList + 1);
-    int i;
-    struct _HMD_COLOR_ST *lpColor;
-    sceVu0IVECTOR Vertex0;
+{ struct _HMD_PRIM_ST *lpHmdPrim = (struct _HMD_PRIM_ST *)(lpHmdPrimList + 1); int i; struct _HMD_COLOR_ST *lpColor; sceVu0IVECTOR Vertex0;
     sceVu0IVECTOR Vertex1;
     sceVu0IVECTOR Vertex2;
     sceVu0IVECTOR Color;
     sceVu0FVECTOR SVertex0;
     sceVu0FVECTOR SVertex1;
     sceVu0FVECTOR SVertex2;
-
     for (i = 0; i < lpHmdPrimList->PrimNum; i++, lpHmdPrim++) {
         lpColor = &lpHmdObj->pColor[lpHmdPrim->ColorID];
 
         if (lpColor->r == 0) {
+
             ScalePolygon(SVertex0, SVertex1, SVertex2,
                          (float *)&lpHmdObj->pVertex[lpHmdPrim->Node[0].VertexID],
                          (float *)&lpHmdObj->pVertex[lpHmdPrim->Node[1].VertexID],
                          (float *)&lpHmdObj->pVertex[lpHmdPrim->Node[2].VertexID]);
+
             SVertex0[3] = 1.0f;
             SVertex1[3] = 1.0f;
             SVertex2[3] = 1.0f;
@@ -778,26 +962,35 @@ unsigned int *DrawHmdPrimListDirect(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
             sceVu0RotTransPers(Vertex1, ls_mat, SVertex1, 0);
             sceVu0RotTransPers(Vertex2, ls_mat, SVertex2, 0);
         } else {
-            sceVu0RotTransPers(Vertex0, ls_mat,
-                               (float *)&lpHmdObj->pVertex[lpHmdPrim->Node[0].VertexID], 0);
-            sceVu0RotTransPers(Vertex1, ls_mat,
-                               (float *)&lpHmdObj->pVertex[lpHmdPrim->Node[1].VertexID], 0);
+
+            sceVu0RotTransPers(Vertex0, ls_mat, (float *)&lpHmdObj->pVertex[lpHmdPrim->Node[0].VertexID], 0);
+            sceVu0RotTransPers(Vertex1, ls_mat, (float *)&lpHmdObj->pVertex[lpHmdPrim->Node[1].VertexID], 0);
             sceVu0RotTransPers(Vertex2, ls_mat,
                                (float *)&lpHmdObj->pVertex[lpHmdPrim->Node[2].VertexID], 0);
         }
+
+
+
+
 
         if (Vertex0[0] >= 0 && Vertex0[0] < 0x10000 && Vertex0[1] >= 0 && Vertex0[1] < 0x10000 &&
             Vertex0[2] >= 0 && Vertex0[1] < 0x1000000 && Vertex1[0] >= 0 && Vertex1[0] < 0x10000 &&
             Vertex1[1] >= 0 && Vertex1[1] < 0x10000 && Vertex1[2] >= 0 && Vertex1[1] < 0x1000000 &&
             Vertex2[0] >= 0 && Vertex2[0] < 0x10000 && Vertex2[1] >= 0 && Vertex2[1] < 0x10000 &&
             Vertex2[2] >= 0 && Vertex2[1] < 0x1000000) {
+
+
+
+
+
+
             Color[0] = lpColor->r;
             Color[1] = lpColor->g;
             Color[2] = lpColor->b;
             Color[3] = lpColor->a;
 
-            lpPacket = MakePolygonPacket(&Vertex0, &Vertex1, &Vertex2, &Color, lpPacket, Mode);
-        }
+
+            lpPacket = MakePolygonPacket(&Vertex0, &Vertex1, &Vertex2, &Color, lpPacket, Mode); }
     }
 
     if (lpHmdPrimList->pChild)
@@ -815,11 +1008,15 @@ static unsigned int *MakePolygonPacket(sceVu0IVECTOR *lpVertex0, sceVu0IVECTOR *
 {
     unsigned int qwc = 8;
 
-    if (Mode == 2)
-        qwc = 9;
+
+
+
+    if (Mode == 2) qwc = 9;
+
 
     *lpPacket++ = 0x10000000 | qwc;
     *lpPacket++ = 0;
+
     *lpPacket++ = 0;
     *lpPacket++ = 0x50000000 | qwc;
 
@@ -842,6 +1039,7 @@ static unsigned int *MakePolygonPacket(sceVu0IVECTOR *lpVertex0, sceVu0IVECTOR *
         *lpPacket++ = 0x8004;
         *lpPacket++ = 0x10054000;
     } else {
+
         *lpPacket++ = 0x8003;
         *lpPacket++ = 0x1005c000;
     }

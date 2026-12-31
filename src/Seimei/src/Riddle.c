@@ -123,6 +123,30 @@ static void PlayRiddle003(void);
 static void Riddle003BlockUpdate(void);
 static void Riddle003UpdateAmbient(void);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SetRiddleMode(int RiddleNo)
 {
     SetFadeMng(5, (int[4]){0, 0, 0, 0}, 30, NULL, StartRiddleModeFunc, 0, 0);
@@ -134,9 +158,15 @@ void SetRiddleMode(int RiddleNo)
     FECard_Enable_Draw(0);
 }
 
+
+
+
+
+
 static void StartRiddleModeFunc(void)
 {
     char fname[128];
+
 
     PadVibAllClear();
 
@@ -146,16 +176,28 @@ static void StartRiddleModeFunc(void)
     RiddleMng.State = RIDDLE_LOAD;
 }
 
+
+
+
+
+
 static void EndRiddleModeFunc(void)
 {
     FreeRiddleMdlMng();
     RiddleMng.State = RIDDLE_END;
 }
 
+
+
+
+
+
 void SetRiddleData(void)
 {
+
     PadVibAllClear();
     PadUpdate();
+
 
     GameSt.GameMode = 3;
 
@@ -187,8 +229,14 @@ void SetRiddleData(void)
         break;
     }
 
+
     RiddleMng.State = RIDDLE_START;
 }
+
+
+
+
+
 
 static void FreeRiddleMdlMng(void)
 {
@@ -197,22 +245,21 @@ static void FreeRiddleMdlMng(void)
 
     switch (RiddleMng.No) {
     case 1:
-        for (i = 0; i < 4; i++, lpMdlMng++) {
-            FreeMdlMng(lpMdlMng);
-        }
+        for (i = 0; i < 4; i++, lpMdlMng++) { FreeMdlMng(lpMdlMng); }
         break;
     case 2:
-        for (i = 0; i < 4; i++, lpMdlMng++) {
-            FreeMdlMng(lpMdlMng);
-        }
+        for (i = 0; i < 4; i++, lpMdlMng++) { FreeMdlMng(lpMdlMng); }
         break;
     case 3:
-        for (i = 0; i < 20; i++, lpMdlMng++) {
-            FreeMdlMng(lpMdlMng);
-        }
+        for (i = 0; i < 20; i++, lpMdlMng++) { FreeMdlMng(lpMdlMng); }
         break;
     }
 }
+
+
+
+
+
 
 static void FreeRiddleMdlData(void)
 {
@@ -221,28 +268,28 @@ static void FreeRiddleMdlData(void)
 
     switch (RiddleMng.No) {
     case 1:
-        for (i = 0; i < 4; i++, lpMdlData++) {
-            FreeMdlData(lpMdlData, 0);
-        }
+        for (i = 0; i < 4; i++, lpMdlData++) { FreeMdlData(lpMdlData, 0); }
         break;
     case 2:
-        for (i = 0; i < 4; i++, lpMdlData++) {
-            FreeMdlData(lpMdlData, 0);
-        }
+        for (i = 0; i < 4; i++, lpMdlData++) { FreeMdlData(lpMdlData, 0); }
         break;
     case 3:
-        for (i = 0; i < 14; i++, lpMdlData++) {
-            FreeMdlData(lpMdlData, 0);
-        }
+        for (i = 0; i < 14; i++, lpMdlData++) { FreeMdlData(lpMdlData, 0); }
         break;
     }
     MemFree(RiddleMng.lpRiddleBuf);
     RiddleMng.lpRiddleBuf = NULL;
 }
 
+
+
+
+
+
 void CheckRiddleFree(void)
 {
     if (RiddleMng.State == RIDDLE_FREE) {
+
         FreeRiddleMdlData();
         RiddleMng.State = RIDDLE_NONE;
 
@@ -254,6 +301,11 @@ void CheckRiddleFree(void)
     }
 }
 
+
+
+
+
+
 void CheckFreeRiddleData(void)
 {
     if (RiddleMng.lpRiddleBuf != NULL) {
@@ -264,32 +316,50 @@ void CheckFreeRiddleData(void)
     }
 }
 
+
+
+
+
+
 int GetRiddleFreeState(void)
 {
     return RiddleMng.State == RIDDLE_END || RiddleMng.State == RIDDLE_FREE;
 }
+
+
+
+
+
 
 int GetRiddleResult(void)
 {
     return RiddleMng.Result;
 }
 
+
+
+
+
+
 void PlayRiddle(void)
 {
+
+
+
     switch (RiddleMng.State) {
     case RIDDLE_START:
         if (!CheckNowFade(0)) {
             if (Menu_TD_CallOrder(RiddleMng.TutorialMsgId, RiddleMng.TutorialFlag, 1)) {
                 RiddleMng.State = RIDDLE_TUTORIAL;
-            } else {
+            }
+            else {
                 RiddleMng.State = RIDDLE_INPUT;
                 break;
             }
         }
         return;
     case RIDDLE_TUTORIAL:
-        if (Menu_TD_IsPlay())
-            return;
+        if (Menu_TD_IsPlay()) return;
         RiddleMng.State = RIDDLE_INPUT;
         break;
     }
@@ -306,24 +376,22 @@ void PlayRiddle(void)
         break;
     }
 
-    if (RiddleMng.State == RIDDLE_END) {
-        RiddleMng.State = RIDDLE_FREE;
-    }
+
+    if (RiddleMng.State == RIDDLE_END) { RiddleMng.State = RIDDLE_FREE; }
 }
+
+
+
+
+
 
 static void InitRiddle001(void)
 {
     int i;
     PELORUS *lpPelorus = &RiddleMng.Pelorus;
     struct _mdlmng *lpMdlMng = &MdlMng[MDLMNG_RIDDLE];
-    MDL_DATA *lpMdlData = &MdlData[MDLDATA_RIDDLE];
-    struct _mdlmng *lpMdlMng1;
-    struct _mdlmng *lpMdlMng2;
-    struct _mdlmng *lpMdlMng3;
-    VMDOBJ *lpVmdObj1;
-    VMDOBJ *lpVmdObj2;
+    MDL_DATA *lpMdlData = &MdlData[MDLDATA_RIDDLE]; struct _mdlmng *lpMdlMng1; struct _mdlmng *lpMdlMng2; struct _mdlmng *lpMdlMng3; VMDOBJ *lpVmdObj1; VMDOBJ *lpVmdObj2;
     VMDOBJ *lpVmdObj3;
-
     RemapBinderFile(RiddleMng.lpRiddleBuf);
 
     for (i = 0; i < 4; i++) {
@@ -342,15 +410,19 @@ static void InitRiddle001(void)
         lpMdlMng->AmbientCol[1] = 0.4f;
         lpMdlMng->AmbientCol[2] = 0.4f;
 
-        lpMdlMng->AnimState = 2;
-        lpMdlMng++;
-        lpMdlData++;
-    }
+        lpMdlMng->AnimState = 2; lpMdlMng++;
+        lpMdlData++; }
+
     memset(lpPelorus, 0, sizeof(PELORUS));
+
+
 
     lpMdlMng1 = &MdlMng[MDLMNG_RIDDLE + 1];
     lpMdlMng2 = &MdlMng[MDLMNG_RIDDLE + 2];
     lpMdlMng3 = &MdlMng[MDLMNG_RIDDLE + 3];
+
+
+
     lpVmdObj1 = &((VMDHEAD *)lpMdlMng1->lpMdlData->lpVmdHead)->lpObject[2];
     lpVmdObj2 = &((VMDHEAD *)lpMdlMng2->lpMdlData->lpVmdHead)->lpObject[2];
     lpVmdObj3 = &((VMDHEAD *)lpMdlMng3->lpMdlData->lpVmdHead)->lpObject[2];
@@ -368,7 +440,13 @@ static void InitRiddle001(void)
     lpMdlMng1->AmbientCol[0] = 0.9f;
     lpMdlMng1->AmbientCol[1] = 0.9f;
     lpMdlMng1->AmbientCol[2] = 0.9f;
+
 }
+
+
+
+
+
 
 static void PlayRiddle001(void)
 {
@@ -381,7 +459,6 @@ static void PlayRiddle001(void)
     VMDOBJ *lpVmdObj1;
     VMDOBJ *lpVmdObj2;
     VMDOBJ *lpVmdObj3;
-
     lpVmdObj1 = &((VMDHEAD *)lpMdlMng1->lpMdlData->lpVmdHead)->lpObject[2];
     lpVmdObj2 = &((VMDHEAD *)lpMdlMng2->lpMdlData->lpVmdHead)->lpObject[2];
     lpVmdObj3 = &((VMDHEAD *)lpMdlMng3->lpMdlData->lpVmdHead)->lpObject[2];
@@ -389,99 +466,107 @@ static void PlayRiddle001(void)
     if (!lpPelorus->Disc1Lock) {
         if (RiddleMng.State == RIDDLE_INPUT) {
             if (lpPad->repeat.bit.Lleft || lpPad->repeat.bit.Ldown) {
+
                 RiddleMng.State = RIDDLE_ACTION;
                 RiddleMng.Timer = 0;
                 lpPelorus->Disc1Dir = -1;
-                if (lpPelorus->Disc1Now == 0)
-                    lpPelorus->Disc1Now = 11;
-                else
-                    lpPelorus->Disc1Now--;
+                if (lpPelorus->Disc1Now == 0) lpPelorus->Disc1Now = 11;
+                else lpPelorus->Disc1Now--;
                 SND_Play2D(1063, 100, 0);
-            } else if (lpPad->repeat.bit.Lright || lpPad->repeat.bit.Lup) {
+            }
+            else if (lpPad->repeat.bit.Lright || lpPad->repeat.bit.Lup) {
+
                 RiddleMng.State = RIDDLE_ACTION;
                 RiddleMng.Timer = 0;
                 lpPelorus->Disc1Dir = 1;
-                if (lpPelorus->Disc1Now == 11)
-                    lpPelorus->Disc1Now = 0;
-                else
-                    lpPelorus->Disc1Now++;
+                if (lpPelorus->Disc1Now == 11) lpPelorus->Disc1Now = 0;
+                else lpPelorus->Disc1Now++;
                 SND_Play2D(1063, 100, 0);
-            } else if (lpPad->repeat.bit.Rright) {
+            }
+            else if (lpPad->repeat.bit.Rright) {
+
                 lpPelorus->Disc1Lock = 1;
                 SND_Play2D(1062, 100, 0);
                 lpMdlMng2->AmbientCol[0] = 0.9f;
                 lpMdlMng2->AmbientCol[1] = 0.9f;
                 lpMdlMng2->AmbientCol[2] = 0.9f;
 
+
                 if (lpPelorus->Disc1Now == lpPelorus->Disc2Now) {
                     SND_Play2D(1060, 100, 0);
                 }
-            } else if (lpPad->edge.bit.Rdown) {
+            }
+            else if (lpPad->edge.bit.Rdown) {
+
                 SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
                 RiddleMng.State = RIDDLE_FADEOUT;
                 RiddleMng.Result = 0;
             }
-        } else if (RiddleMng.State == RIDDLE_ACTION) {
+        }
+        else if (RiddleMng.State == RIDDLE_ACTION) {
             if (++RiddleMng.Timer <= 30) {
                 lpVmdObj1->Angle[1] += DEG2RAD((float)lpPelorus->Disc1Dir);
                 if (RiddleMng.Timer == 30) {
                     lpVmdObj1->Angle[1] = DEG2RAD(30.0f * lpPelorus->Disc1Now);
                 }
                 lpVmdObj1->Angle[1] = NORMALIZE_ANGLE(lpVmdObj1->Angle[1]);
-            } else if (RiddleMng.Timer == 35) {
+            }
+            else if (RiddleMng.Timer == 35) {
                 RiddleMng.State = RIDDLE_INPUT;
                 RiddleMng.Timer = 0;
             }
         }
-    } else if (!lpPelorus->Disc2Lock) {
+    }
+    else if (!lpPelorus->Disc2Lock) {
         if (RiddleMng.State == RIDDLE_INPUT) {
             if (lpPad->repeat.bit.Lleft || lpPad->repeat.bit.Ldown) {
+
                 RiddleMng.State = RIDDLE_ACTION;
                 RiddleMng.Timer = 0;
                 lpPelorus->Disc1Dir = -1;
-                if (lpPelorus->Disc1Now == 0)
-                    lpPelorus->Disc1Now = 11;
-                else
-                    lpPelorus->Disc1Now--;
+                if (lpPelorus->Disc1Now == 0) lpPelorus->Disc1Now = 11;
+                else lpPelorus->Disc1Now--;
                 lpPelorus->Disc2Dir = -1;
-                if (lpPelorus->Disc2Now == 0)
-                    lpPelorus->Disc2Now = 11;
-                else
-                    lpPelorus->Disc2Now--;
+                if (lpPelorus->Disc2Now == 0) lpPelorus->Disc2Now = 11;
+                else lpPelorus->Disc2Now--;
                 SND_Play2D(1063, 100, 0);
-            } else if (lpPad->repeat.bit.Lright || lpPad->repeat.bit.Lup) {
+            }
+            else if (lpPad->repeat.bit.Lright || lpPad->repeat.bit.Lup) {
+
                 RiddleMng.State = RIDDLE_ACTION;
                 RiddleMng.Timer = 0;
                 lpPelorus->Disc1Dir = 1;
-                if (lpPelorus->Disc1Now == 11)
-                    lpPelorus->Disc1Now = 0;
-                else
-                    lpPelorus->Disc1Now++;
+                if (lpPelorus->Disc1Now == 11) lpPelorus->Disc1Now = 0;
+                else lpPelorus->Disc1Now++;
                 lpPelorus->Disc2Dir = 1;
-                if (lpPelorus->Disc2Now == 11)
-                    lpPelorus->Disc2Now = 0;
-                else
-                    lpPelorus->Disc2Now++;
+                if (lpPelorus->Disc2Now == 11) lpPelorus->Disc2Now = 0;
+                else lpPelorus->Disc2Now++;
                 SND_Play2D(1063, 100, 0);
-            } else if (lpPad->repeat.bit.Rright) {
+            }
+            else if (lpPad->repeat.bit.Rright) {
+
                 lpPelorus->Disc2Lock = 1;
                 SND_Play2D(1062, 100, 0);
                 lpMdlMng3->AmbientCol[0] = 0.9f;
                 lpMdlMng3->AmbientCol[1] = 0.9f;
                 lpMdlMng3->AmbientCol[2] = 0.9f;
 
+
                 if (lpPelorus->Disc1Now == lpPelorus->Disc2Now &&
                     lpPelorus->Disc2Now == lpPelorus->Disc3Now) {
                     SND_Play2D(1060, 100, 0);
                 }
-            } else if (lpPad->edge.bit.Rdown) {
+            }
+            else if (lpPad->edge.bit.Rdown) {
                 lpPelorus->Disc1Lock = 0;
+
                 SND_Play2D(1061, 100, 0);
                 lpMdlMng2->AmbientCol[0] = 0.4f;
                 lpMdlMng2->AmbientCol[1] = 0.4f;
                 lpMdlMng2->AmbientCol[2] = 0.4f;
             }
-        } else if (RiddleMng.State == RIDDLE_ACTION) {
+        }
+        else if (RiddleMng.State == RIDDLE_ACTION) {
             if (++RiddleMng.Timer <= 30) {
                 lpVmdObj1->Angle[1] += DEG2RAD((float)lpPelorus->Disc1Dir);
                 lpVmdObj2->Angle[1] += DEG2RAD((float)lpPelorus->Disc2Dir);
@@ -491,55 +576,51 @@ static void PlayRiddle001(void)
                 }
                 lpVmdObj1->Angle[1] = NORMALIZE_ANGLE(lpVmdObj1->Angle[1]);
                 lpVmdObj2->Angle[1] = NORMALIZE_ANGLE(lpVmdObj2->Angle[1]);
-            } else if (RiddleMng.Timer == 35) {
+            }
+            else if (RiddleMng.Timer == 35) {
                 RiddleMng.State = RIDDLE_INPUT;
                 RiddleMng.Timer = 0;
             }
         }
-    } else if (!lpPelorus->Disc3Lock) {
+    }
+    else if (!lpPelorus->Disc3Lock) {
         if (RiddleMng.State == RIDDLE_INPUT) {
             if (lpPad->repeat.bit.Lleft || lpPad->repeat.bit.Ldown) {
+
                 RiddleMng.State = RIDDLE_ACTION;
                 RiddleMng.Timer = 0;
                 lpPelorus->Disc1Dir = -1;
-                if (lpPelorus->Disc1Now == 0)
-                    lpPelorus->Disc1Now = 11;
-                else
-                    lpPelorus->Disc1Now--;
+                if (lpPelorus->Disc1Now == 0) lpPelorus->Disc1Now = 11;
+                else lpPelorus->Disc1Now--;
                 lpPelorus->Disc2Dir = -1;
-                if (lpPelorus->Disc2Now == 0)
-                    lpPelorus->Disc2Now = 11;
-                else
-                    lpPelorus->Disc2Now--;
+                if (lpPelorus->Disc2Now == 0) lpPelorus->Disc2Now = 11;
+                else lpPelorus->Disc2Now--;
                 lpPelorus->Disc3Dir = -1;
-                if (lpPelorus->Disc3Now == 0)
-                    lpPelorus->Disc3Now = 11;
-                else
-                    lpPelorus->Disc3Now--;
+                if (lpPelorus->Disc3Now == 0) lpPelorus->Disc3Now = 11;
+                else lpPelorus->Disc3Now--;
                 SND_Play2D(1063, 100, 0);
-            } else if (lpPad->repeat.bit.Lright || lpPad->repeat.bit.Lup) {
+            }
+            else if (lpPad->repeat.bit.Lright || lpPad->repeat.bit.Lup) {
+
                 RiddleMng.State = RIDDLE_ACTION;
                 RiddleMng.Timer = 0;
                 lpPelorus->Disc1Dir = 1;
-                if (lpPelorus->Disc1Now == 11)
-                    lpPelorus->Disc1Now = 0;
-                else
-                    lpPelorus->Disc1Now++;
+                if (lpPelorus->Disc1Now == 11) lpPelorus->Disc1Now = 0;
+                else lpPelorus->Disc1Now++;
                 lpPelorus->Disc2Dir = 1;
-                if (lpPelorus->Disc2Now == 11)
-                    lpPelorus->Disc2Now = 0;
-                else
-                    lpPelorus->Disc2Now++;
+                if (lpPelorus->Disc2Now == 11) lpPelorus->Disc2Now = 0;
+                else lpPelorus->Disc2Now++;
                 lpPelorus->Disc3Dir = 1;
-                if (lpPelorus->Disc3Now == 11)
-                    lpPelorus->Disc3Now = 0;
-                else
-                    lpPelorus->Disc3Now++;
+                if (lpPelorus->Disc3Now == 11) lpPelorus->Disc3Now = 0;
+                else lpPelorus->Disc3Now++;
                 SND_Play2D(1063, 100, 0);
-            } else if (lpPad->repeat.bit.Rright) {
+            }
+            else if (lpPad->repeat.bit.Rright) {
                 SND_Play2D(1062, 100, 0);
                 if (lpPelorus->Disc1Now == 0 && lpPelorus->Disc2Now == 0 &&
                     lpPelorus->Disc3Now == 0) {
+
+
                     RiddleMng.Result = 1;
                     SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
                     RiddleMng.State = RIDDLE_FADEOUT;
@@ -548,14 +629,17 @@ static void PlayRiddle001(void)
                     lpMdlMng0->AmbientCol[1] = 0.9f;
                     lpMdlMng0->AmbientCol[2] = 0.9f;
                 }
-            } else if (lpPad->edge.bit.Rdown) {
+            }
+            else if (lpPad->edge.bit.Rdown) {
                 lpPelorus->Disc2Lock = 0;
+
                 SND_Play2D(1061, 100, 0);
                 lpMdlMng3->AmbientCol[0] = 0.4f;
                 lpMdlMng3->AmbientCol[1] = 0.4f;
                 lpMdlMng3->AmbientCol[2] = 0.4f;
             }
-        } else if (RiddleMng.State == RIDDLE_ACTION) {
+        }
+        else if (RiddleMng.State == RIDDLE_ACTION) {
             if (++RiddleMng.Timer <= 30) {
                 lpVmdObj1->Angle[1] += DEG2RAD((float)lpPelorus->Disc1Dir);
                 lpVmdObj2->Angle[1] += DEG2RAD((float)lpPelorus->Disc2Dir);
@@ -568,13 +652,19 @@ static void PlayRiddle001(void)
                 lpVmdObj1->Angle[1] = NORMALIZE_ANGLE(lpVmdObj1->Angle[1]);
                 lpVmdObj2->Angle[1] = NORMALIZE_ANGLE(lpVmdObj2->Angle[1]);
                 lpVmdObj3->Angle[1] = NORMALIZE_ANGLE(lpVmdObj3->Angle[1]);
-            } else if (RiddleMng.Timer == 35) {
+            }
+            else if (RiddleMng.Timer == 35) {
                 RiddleMng.State = RIDDLE_INPUT;
                 RiddleMng.Timer = 0;
             }
         }
     }
 }
+
+
+
+
+
 
 static void InitRiddle002(void)
 {
@@ -600,18 +690,29 @@ static void InitRiddle002(void)
         lpMdlMng->AmbientCol[1] = 0.7f;
         lpMdlMng->AmbientCol[2] = 0.7f;
 
-        lpMdlMng->AnimState = 2;
-        lpMdlMng++;
-        lpMdlData++;
-    }
+        lpMdlMng->AnimState = 2; lpMdlMng++;
+        lpMdlData++; }
+
     memset(lpBuddhist, 0, sizeof(BUDDHIST));
     lpBuddhist->WoodBoard[2] = lpBuddhist->WoodBoard[1] = lpBuddhist->WoodBoard[0] = 255;
+
 
     lpBuddhist->NailNum = ItemMng_GetItemNum_Direct(14028);
     lpBuddhist->SilkWormNum = ItemMng_GetItemNum_Direct(12018);
     lpBuddhist->CrowNum = ItemMng_GetItemNum_Direct(12019);
     lpBuddhist->BrokenNum = ItemMng_GetItemNum_Direct(12020);
+
+
+
+
+
+
 }
+
+
+
+
+
 
 static void PlayRiddle002(void)
 {
@@ -623,17 +724,20 @@ static void PlayRiddle002(void)
     sceVu0FVECTOR CurPos;
     static float OffSet[3][2] = {{0.0f, -1.538f}, {-0.2f, -0.865f}, {0.2f, -0.865f}};
 
+
     if (!Riddle002CheckMsg()) {
         return;
     }
-
     if (lpBuddhist->WoodBoard[0] == 255) {
         lpWoodMdl = &MdlMng[MDLMNG_RIDDLE + 1];
         lpWoodAnimCtrl = lpWoodMdl->lpAnimCtrl;
-    } else if (lpBuddhist->WoodBoard[1] == 255) {
+    }
+    else if (lpBuddhist->WoodBoard[1] == 255) {
         lpWoodMdl = &MdlMng[MDLMNG_RIDDLE + 2];
+
         lpWoodAnimCtrl = lpWoodMdl->lpAnimCtrl;
-    } else if (lpBuddhist->WoodBoard[2] == 255) {
+    }
+    else if (lpBuddhist->WoodBoard[2] == 255) {
         lpWoodMdl = &MdlMng[MDLMNG_RIDDLE + 3];
         lpWoodAnimCtrl = lpWoodMdl->lpAnimCtrl;
     } else
@@ -641,41 +745,53 @@ static void PlayRiddle002(void)
 
     if (RiddleMng.State == RIDDLE_INPUT) {
         if (lpPad->edge.bit.Lleft) {
-            if (lpBuddhist->NowCur == 2)
-                lpBuddhist->NowCur = 0;
-            else
-                lpBuddhist->NowCur++;
+
+            if (lpBuddhist->NowCur == 2) lpBuddhist->NowCur = 0;
+            else lpBuddhist->NowCur++;
             SND_Play2D(1059, 100, 0);
-        } else if (lpPad->edge.bit.Lright) {
-            if (lpBuddhist->NowCur == 0)
-                lpBuddhist->NowCur = 2;
-            else
-                lpBuddhist->NowCur--;
+        }
+        else if (lpPad->edge.bit.Lright) {
+
+            if (lpBuddhist->NowCur == 0) lpBuddhist->NowCur = 2;
+            else lpBuddhist->NowCur--;
             SND_Play2D(1059, 100, 0);
-        } else if (lpPad->edge.bit.Rright && lpBuddhist->CurState[lpBuddhist->NowCur] == 0) {
+        }
+        else if (lpPad->edge.bit.Rright && lpBuddhist->CurState[lpBuddhist->NowCur] == 0) {
+
             lpWoodMdl->AnimState = 0;
             lpBuddhist->CurState[lpBuddhist->NowCur] = 1;
             RiddleMng.State = RIDDLE_ACTION;
         }
-    } else if (RiddleMng.State == RIDDLE_ACTION) {
+    }
+    else if (RiddleMng.State == RIDDLE_ACTION) {
         if (lpBuddhist->WoodBoard[0] == 255) {
             if (CheckAnimEndFrame(lpWoodAnimCtrl)) {
                 lpBuddhist->WoodBoard[0] = lpBuddhist->NowCur;
                 RiddleMng.State = RIDDLE_INPUT;
                 lpBuddhist->MsgState = 10;
             }
-        } else if (lpBuddhist->WoodBoard[1] == 255) {
+        }
+        else if (lpBuddhist->WoodBoard[1] == 255) {
             if (CheckAnimEndFrame(lpWoodAnimCtrl)) {
                 lpBuddhist->WoodBoard[1] = lpBuddhist->NowCur;
                 RiddleMng.State = RIDDLE_INPUT;
                 lpBuddhist->MsgState = 20;
             }
-        } else if (lpBuddhist->WoodBoard[2] == 255) {
+        }
+        else if (lpBuddhist->WoodBoard[2] == 255) {
             if (CheckAnimEndFrame(lpWoodAnimCtrl)) {
                 lpBuddhist->WoodBoard[2] = lpBuddhist->NowCur;
 
+
+
+
+
+
                 if (lpBuddhist->WoodBoard[0] == 0 && lpBuddhist->WoodBoard[1] == 2 &&
                     lpBuddhist->WoodBoard[2] == 1) {
+
+
+
                     RiddleMng.Result = 1;
 
                     SND_Play2D(1060, 100, 0);
@@ -686,7 +802,9 @@ static void PlayRiddle002(void)
                     ItemMng_Add_Direct(12018, -1);
                     ItemMng_Add_Direct(12019, -1);
                     ItemMng_Add_Direct(12020, -1);
-                } else {
+                }
+
+                else {
                     lpBuddhist->MsgState = 30;
                     RiddleMng.Result = 0;
                 }
@@ -694,12 +812,14 @@ static void PlayRiddle002(void)
         }
     }
 
+
     if (lpWoodMdl != NULL) {
         sceVu0CopyVector(CurPos, lpBaseMdl->Pos);
         CurPos[0] += OffSet[lpBuddhist->NowCur][0];
         CurPos[1] += OffSet[lpBuddhist->NowCur][1];
         sceVu0CopyVector(lpWoodMdl->Pos, CurPos);
     }
+
 
     if (RiddleMng.State != RIDDLE_FADEOUT && RiddleMng.Result != 1) {
         if (lpPad->edge.bit.Rdown) {
@@ -710,6 +830,10 @@ static void PlayRiddle002(void)
     }
 }
 
+
+
+
+
 /* Says what is missing or was done wrong; nonzero when the player may go on. */
 static int Riddle002CheckMsg(void)
 {
@@ -719,12 +843,17 @@ static int Riddle002CheckMsg(void)
     case 0:
         KnMsgMng_SendMsg(450080);
         if (lpBuddhist->SilkWormNum == 0) {
+
             KnMsgMng_SendMsg(450081);
             lpBuddhist->MsgState = 40;
-        } else if (lpBuddhist->NailNum == 0) {
+        }
+        else if (lpBuddhist->NailNum == 0) {
+
             KnMsgMng_SendMsg(450082);
             lpBuddhist->MsgState = 40;
-        } else {
+        }
+
+        else {
             KnMsgMng_SendMsg(450083);
             lpBuddhist->MsgState = 1;
         }
@@ -740,14 +869,19 @@ static int Riddle002CheckMsg(void)
         return 1;
     case 10:
         if (lpBuddhist->CrowNum == 0) {
+
             KnMsgMng_SendMsg(450084);
             KnMsgMng_SendMsg(450087);
             lpBuddhist->MsgState = 40;
-        } else if (lpBuddhist->NailNum == 0) {
+        }
+        else if (lpBuddhist->NailNum == 0) {
+
             KnMsgMng_SendMsg(450085);
             KnMsgMng_SendMsg(450087);
             lpBuddhist->MsgState = 40;
-        } else {
+        }
+
+        else {
             KnMsgMng_SendMsg(450086);
             lpBuddhist->MsgState = 11;
         }
@@ -763,14 +897,19 @@ static int Riddle002CheckMsg(void)
         return 1;
     case 20:
         if (lpBuddhist->BrokenNum == 0) {
+
             KnMsgMng_SendMsg(450088);
             KnMsgMng_SendMsg(450087);
             lpBuddhist->MsgState = 40;
-        } else if (lpBuddhist->NailNum == 0) {
+        }
+        else if (lpBuddhist->NailNum == 0) {
+
             KnMsgMng_SendMsg(450089);
             KnMsgMng_SendMsg(450087);
             lpBuddhist->MsgState = 40;
-        } else {
+        }
+
+        else {
             KnMsgMng_SendMsg(450090);
             lpBuddhist->MsgState = 21;
         }
@@ -791,6 +930,7 @@ static int Riddle002CheckMsg(void)
         return 0;
     case 31:
         if (KnMsgMng_CheckMsgNone()) {
+
             lpBuddhist->MsgState = 40;
         }
         break;
@@ -798,6 +938,7 @@ static int Riddle002CheckMsg(void)
         return 0;
     case 40:
         if (KnMsgMng_CheckMsgNone()) {
+
             SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
             RiddleMng.State = RIDDLE_FADEOUT;
             RiddleMng.Result = 0;
@@ -811,11 +952,17 @@ static int Riddle002CheckMsg(void)
     return 0;
 }
 
+
+
+
+
+
 static void InitRiddle003(void)
 {
     GODSHELF *lpGodShelf = &RiddleMng.GodShelf;
     struct _mdlmng *lpMdlMng;
     MDL_DATA *lpMdlData;
+
     sceVu0FVECTOR BasePos = {0.0f, 0.0f, 1.15f, 1.0f};
     int i;
 
@@ -830,6 +977,7 @@ static void InitRiddle003(void)
 
     lpMdlMng = &MdlMng[MDLMNG_RIDDLE];
     lpMdlData = &MdlData[MDLDATA_RIDDLE];
+
 
     SetMdlMng(lpMdlMng, lpMdlData);
     sceVu0CopyVector(lpMdlMng->Pos, BasePos);
@@ -850,6 +998,7 @@ static void InitRiddle003(void)
         ChangeAnimParam(lpMdlMng, 0, ((struct _animCtrl *)lpMdlMng->lpAnimCtrl)->MaxFrame);
     }
     lpMdlData++;
+
 
     for (i = 0; i < 12; i++, lpMdlMng++, lpMdlData++) {
         SetMdlMng(lpMdlMng, lpMdlData);
@@ -872,6 +1021,23 @@ static void InitRiddle003(void)
     }
 
     memset(lpGodShelf, 0, sizeof(GODSHELF));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     {
         unsigned char InitPos[12] = {0, 5, 2, 7, 9, 6, 11, 4, 8, 1, 10, 3};
@@ -904,33 +1070,27 @@ static void PlayRiddle003(void)
 {
     GODSHELF *lpGodShelf = &RiddleMng.GodShelf;
     PADDATA *lpPad = lpPadData[GameSt.padport];
-
     if (RiddleMng.State == RIDDLE_INPUT) {
         if (lpPad->repeat.bit.Lleft || lpPad->repeat.bit.Ldown) {
-            if (lpGodShelf->NowCur == 0)
-                lpGodShelf->NowCur = 6;
-            else
-                lpGodShelf->NowCur--;
+            if (lpGodShelf->NowCur == 0) lpGodShelf->NowCur = 6;
+            else lpGodShelf->NowCur--;
             SND_Play2D(1059, 100, 0);
         } else if (lpPad->repeat.bit.Lright || lpPad->repeat.bit.Lup) {
-            if (lpGodShelf->NowCur == 6)
-                lpGodShelf->NowCur = 0;
-            else
-                lpGodShelf->NowCur++;
+            if (lpGodShelf->NowCur == 6) lpGodShelf->NowCur = 0;
+            else lpGodShelf->NowCur++;
             SND_Play2D(1059, 100, 0);
         } else if (lpPad->edge.bit.Rright) {
             Riddle003PushButton(lpGodShelf, lpGodShelf->NowCur);
         }
     }
-
     Riddle003BlockUpdate();
-
     if (RiddleMng.State != RIDDLE_FADEOUT && RiddleMng.Result != 1) {
         if (lpPad->edge.bit.Rdown) {
             SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
             RiddleMng.State = RIDDLE_FADEOUT;
             RiddleMng.Result = 0;
         } else if (lpGodShelf->Complete) {
+
             SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
             RiddleMng.State = RIDDLE_FADEOUT;
             lpGodShelf->Complete = 0;
@@ -957,6 +1117,20 @@ static int Riddle003CheckComplete(void) /* derived name */
     return 1;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void Riddle003BlockUpdate(void)
 {
     GODSHELF *lpGodShelf = &RiddleMng.GodShelf;
@@ -965,20 +1139,30 @@ static void Riddle003BlockUpdate(void)
     int CurId = lpGodShelf->NowCur;
     unsigned char TmpBox[4];
 
+
     if (RiddleMng.State == RIDDLE_ACTION) {
+
+
         lpMdlMng = &MdlMng[lpGodShelf->Box[R003_CurReferBoxId[CurId][0]] + MDLMNG_R003_BOX];
+
 
         if (CheckAnimEndFrame(lpMdlMng->lpAnimCtrl)) {
             if (lpMdlMng->IndexAnim == 0) {
+
                 RiddleMng.State = RIDDLE_INPUT;
                 lpGodShelf->Complete = Riddle003CheckComplete();
-            } else {
+            }
+
+            else {
                 if (CurId < 3) {
+
                     TmpBox[0] = lpGodShelf->Box[R003_CurReferBoxId[CurId][3]];
                     TmpBox[1] = lpGodShelf->Box[R003_CurReferBoxId[CurId][0]];
                     TmpBox[2] = lpGodShelf->Box[R003_CurReferBoxId[CurId][1]];
                     TmpBox[3] = lpGodShelf->Box[R003_CurReferBoxId[CurId][2]];
-                } else {
+                }
+
+                else {
                     TmpBox[0] = lpGodShelf->Box[R003_CurReferBoxId[CurId][2]];
                     TmpBox[1] = lpGodShelf->Box[R003_CurReferBoxId[CurId][0]];
                     TmpBox[2] = lpGodShelf->Box[R003_CurReferBoxId[CurId][1]];
@@ -991,15 +1175,17 @@ static void Riddle003BlockUpdate(void)
                                            MDLMNG_R003_BOX];
                         sceVu0CopyVector(lpMdlMng->Pos,
                                          R003_BlockPos[R003_CurReferBoxId[CurId][i]]);
-                        ChangeAnimParam(lpMdlMng, 0, 0.0f);
-                    }
+                        ChangeAnimParam(lpMdlMng, 0, 0.0f); }
                 }
             }
         }
     }
-
     Riddle003UpdateAmbient();
 }
+
+
+
+
 
 /* The button under the cursor and the boxes in their own places are lit. */
 static void Riddle003UpdateAmbient(void)
@@ -1009,18 +1195,21 @@ static void Riddle003UpdateAmbient(void)
     struct _mdlmng *lpMdlMng;
     int SndOn = 0;
 
+
     lpMdlMng = &MdlMng[MDLMNG_R003_BUTTON];
     for (i = 0; i < 7; i++, lpMdlMng++) {
         if (lpGodShelf->NowCur != i) {
             lpMdlMng->AmbientCol[0] = 0.2f;
             lpMdlMng->AmbientCol[1] = 0.2f;
             lpMdlMng->AmbientCol[2] = 0.2f;
-        } else {
+        }
+        else {
             lpMdlMng->AmbientCol[0] = 0.7f;
             lpMdlMng->AmbientCol[1] = 0.7f;
             lpMdlMng->AmbientCol[2] = 0.7f;
         }
     }
+
 
     lpMdlMng = &MdlMng[MDLMNG_R003_BOX];
     for (i = 0; i < 12; i++, lpMdlMng++) {
@@ -1028,7 +1217,8 @@ static void Riddle003UpdateAmbient(void)
             lpMdlMng->AmbientCol[0] = 0.2f;
             lpMdlMng->AmbientCol[1] = 0.2f;
             lpMdlMng->AmbientCol[2] = 0.2f;
-        } else {
+        }
+        else {
             if (lpMdlMng->AmbientCol[0] < 0.3f && !SndOn) {
                 SND_Play2D(1069, 100, 0);
                 SndOn = 1;
@@ -1040,7 +1230,31 @@ static void Riddle003UpdateAmbient(void)
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int CheckRiddleMode(void)
 {
     return RiddleMng.State != RIDDLE_NONE;
+
 }

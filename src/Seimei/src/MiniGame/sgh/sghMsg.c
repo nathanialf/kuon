@@ -57,25 +57,94 @@ static void (*gSGH_MsgFnc[28])(void) = {
     0,
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void sghMsg_Execute(void)
 {
     SGHINFO *pGmInfo = sghGetGameInfo();
     MGPRCSTATUS *pMGProcsts = GetMGPrcStatus();
     char tmp[256];
 
-    if (pMGProcsts->sgmodeID == 2) {
+    if (pMGProcsts->sgmodeID == 2)
+    {
         return;
     }
 
+
     FontDrawBegin(0);
 
-    if (pGmInfo->ctrlID == 1) {
+
+
+    if (pGmInfo->ctrlID == 1)
+    {
         PrintPause();
         FontDrawEnd();
         return;
     }
 
-    switch (pGmInfo->modeID) {
+
+    switch (pGmInfo->modeID)
+    {
     case 6:
         break;
 
@@ -86,22 +155,41 @@ void sghMsg_Execute(void)
         __sghMsg_PrintHeader((char *)gsHdOrderSerMsg);
         break;
 
+
     default:
-        FsFontReplaceText(tmp, gsHdNowPlayerMsg[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID],
-                          (char *)gsHdPlayerName[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID]);
+        FsFontReplaceText(tmp, gsHdNowPlayerMsg[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID], (char *)gsHdPlayerName[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID]);
         __sghMsg_PrintHeader(tmp);
         break;
     }
 
-    if (!gSGH_MsgFnc[pGmInfo->modeID]) {
+
+
+
+
+
+    if (!gSGH_MsgFnc[pGmInfo->modeID])
+    {
         FontDrawEnd();
         return;
     }
 
+
     gSGH_MsgFnc[pGmInfo->modeID]();
+
 
     FontDrawEnd();
 }
+
+
+
+
+
+
+
+
+
+
+
 
 static void __sghMsg_PrintHeader(char *lpFormat, ...)
 {
@@ -112,16 +200,42 @@ static void __sghMsg_PrintHeader(char *lpFormat, ...)
 
     va_start(vlist, lpFormat);
 
-    if (lpFormat) {
+    if (lpFormat)
+    {
+
         FsFontReplaceText(tmp, lpFormat, vlist);
         tmp[511] = '\0';
+
+
+
         tmp[510] = '\0';
-    } else {
+    }
+    else
+    {
         tmp[0] = '\0';
     }
 
+
+
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, clFont, clFontSdw, tmp);
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
+
+
+
+
 
 static void __sghMsg_PrintHelpWindow(char *lpFormat, ...)
 {
@@ -132,20 +246,55 @@ static void __sghMsg_PrintHelpWindow(char *lpFormat, ...)
 
     va_start(vlist, lpFormat);
 
-    if (lpFormat) {
+    if (lpFormat)
+    {
+
         FsFontReplaceText(tmp, lpFormat, vlist);
         tmp[511] = '\0';
+
+
+
         tmp[510] = '\0';
-    } else
-        tmp[0] = '\0';
+    }
+    else tmp[0] = '\0';
+
 
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, clFont, clFontSdw, tmp);
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
+
+
+
+
+
 
 static void __sghMsg_Top(void)
 {
     __sghMsg_PrintHelpWindow((char *)gsHelpKakunin);
 }
+
+
+
+
+
+
+
+
+
+
+
 
 static void __sghMsg_OrderPlayer(void)
 {
@@ -157,27 +306,86 @@ static void __sghMsg_OrderPlayer(void)
         (char *)KnMsgMng_GetMsgStr(300379), (char *)KnMsgMng_GetMsgStr(300380),
         (char *)KnMsgMng_GetMsgStr(300381), (char *)KnMsgMng_GetMsgStr(300382),
     };
+
+
+
+
     MGPRCSTATUS *pMGProcsts = GetMGPrcStatus();
     float nameposXtbl[2][2] = {
         {56.0f, 395.0f},
         {52.0f, 402.0f},
     };
 
+
+
     MGFontPrintXYSclColShadow(nameposXtbl[pMGProcsts->sgmodeID][0], 105.0f, 0.8f, 0.8f, clFont,
                               clFontSdw, (char *)gsHdPlayerName[pMGProcsts->sgmodeID][0]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(62.0f, 140.0f, 1.0f, 1.0f, clFont, clFontSdw,
                               saI2Ntbl[aSpots.spots[0] - 1]);
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(nameposXtbl[pMGProcsts->sgmodeID][1], 105.0f, 0.6f, 0.8f, clFont,
                               clFontSdw, (char *)gsHdPlayerName[pMGProcsts->sgmodeID][1]);
+
+
+
+
+
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(414.0f, 140.0f, 1.0f, 1.0f, clFont, clFontSdw,
                               saI2Ntbl[aSpots.spots[1] - 1]);
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
+
+
+
+
 
 static void __sghMsg_OrderPlayerCast(void)
 {
     __sghMsg_OrderPlayer();
+
     __sghMsg_PrintHelpWindow((char *)gsHelpDiceCast);
 }
+
+
+
+
+
+
+
+
+
+
 
 static void __sghMsg_OrderPlayerEnd(void)
 {
@@ -187,41 +395,112 @@ static void __sghMsg_OrderPlayerEnd(void)
 
     __sghMsg_OrderPlayer();
 
-    if (dice.spots[0] == SPOTS_NONE || dice.spots[1] == SPOTS_NONE) {
+
+    if (dice.spots[0] == SPOTS_NONE || dice.spots[1] == SPOTS_NONE)
+    {
         __sghMsg_PrintHelpWindow((char *)gsHelpKakunin);
         return;
     }
 
-    if (dice.spots[0] == dice.spots[1]) {
+    if (dice.spots[0] == dice.spots[1])
+    {
         __sghMsg_PrintHeader((char *)gsOrderRetryMsg);
-    } else {
+    }
+    else
+    {
         __sghMsg_PrintHeader((char *)gsOrderEndMsg[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID]);
     }
 
+
+
     __sghMsg_PrintHelpWindow((char *)gsHelpKakunin);
 }
+
+
+
+
+
+
+
+
+
+
 
 static void __sghMsg_DiceCast(void)
 {
     __sghMsg_PrintHelpWindow((char *)gsHelpDiceCast);
 }
 
+
+
+
+
+
+
+
+
+
+
 static void __sghMsg_UserChoiceKoma(void)
 {
     __sghMsg_PrintHelpWindow((char *)gsHelpChoiKoma);
 }
+
+
+
+
+
+
+
+
+
+
 
 static void __sghMsg_UserChoiceDice(void)
 {
     __sghMsg_PrintHelpWindow((char *)gsHelpChoiDice);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void __sghMsg_KomaMoveInit(void) {}
+
+
+
+
+
+
+
+
+
+
+
 
 static void __sghMsg_TurnRest(void)
 {
     __sghMsg_PrintHelpWindow((char *)gsHelpTurnRestMsg);
 }
+
+
+
+
+
+
+
+
+
+
 
 static void __sghMsg_GameEnd(void)
 {
@@ -234,30 +513,76 @@ static void __sghMsg_GameEnd(void)
     FONT_COLOR clExit;
     char tmp[256];
 
+
+
+
+
     MGFontPrintXYSclColShadow(45.0f, 300.0f, 1.0f, 1.0f, clFont, clFontSdw,
                               (char *)gsScoreMsg[pMGProcsts->sgmodeID][0]);
+
+
+
+
+
 
     FsFontReplaceText(tmp, gsScoreMsg[pMGProcsts->sgmodeID][1], (char *)pGmInfo->anWin_num[0]);
     MGFontPrintXYSclColShadow(45.0f, 328.0f, 1.0f, 1.0f, clFont, clFontSdw, tmp);
 
+
+
+
+
+
+
     FsFontReplaceText(tmp, gsScoreMsg[pMGProcsts->sgmodeID][2], (char *)pGmInfo->anWin_num[1]);
     MGFontPrintXYSclColShadow(45.0f, 356.0f, 1.0f, 1.0f, clFont, clFontSdw, tmp);
+
+
+
+
+
+
+
+
+
+
 
     MGFontPrintXYSclColShadow(320.0f, 300.0f, 0.8f, 0.8f, clFont, clFontSdw,
                               (char *)gsReplayMsg[0]);
 
-    if (pPadInfo->curposID == 0) {
+
+
+
+
+
+
+    if (pPadInfo->curposID == 0)
+    {
         clAgain = CL_CHOICE;
         clExit = CL_UNCHOICE;
-    } else {
+    }
+    else
+    {
         clAgain = CL_UNCHOICE;
         clExit = CL_CHOICE;
     }
 
     MGFontPrintXYSclColShadow(320.0f, 328.0f, 0.8f, 0.8f, clAgain, clFontSdw,
                               (char *)gsReplayMsg[1]);
+
+
+
+
+
+
     MGFontPrintXYSclColShadow(320.0f, 356.0f, 0.8f, 0.8f, clExit, clFontSdw,
                               (char *)gsReplayMsg[2]);
+
+
+
+
+
+
 }
 
 static void PrintPause(void) /* derived name */
@@ -272,10 +597,13 @@ static void PrintPause(void) /* derived name */
     MGFontPrintXYSclColShadow(156.0f, 175.0f, 0.8f, 0.8f, clFont, clFontSdw,
                               (char *)gsGameEndMsg[0]);
 
-    if (pPadInfo->curposID == 0) {
+    if (pPadInfo->curposID == 0)
+    {
         clAgain = CL_CHOICE;
         clExit = CL_UNCHOICE;
-    } else {
+    }
+    else
+    {
         clAgain = CL_UNCHOICE;
         clExit = CL_CHOICE;
     }

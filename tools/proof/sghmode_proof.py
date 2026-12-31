@@ -19,6 +19,7 @@ from __future__ import annotations
 import collections
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -40,13 +41,16 @@ PARTS = ("image", "compiler", "kinds", "file")
 
 def landed():
     """(text ahead of the function, the function without the derived switch, that switch, the text behind)"""
-    text = (ip.ROOT / SRC).read_text(encoding="latin-1")
+    text = (ip.ROOT / SRC).read_bytes()
+    # The file stands on the developer's lines (tools/layout_lines.py); the pieces below are in clang-format's.
+    text = subprocess.run([ip.ROOT / ".venv/bin/clang-format", f"--assume-filename={ip.ROOT / SRC}"],
+                          input=text, capture_output=True, check=True).stdout.decode("latin-1")
     lo = text.index(f"static void {FN}(void)\n{{")
     hi = text.index("\n}\n", lo) + 3
-    f = text[lo:hi]
+    f = re.sub(r"\n{2,}", "\n", text[lo:hi])
     a = f.index("\n        /*\n         * Derived")
     b = f.index("\n        }\n", f.index("switch (", a)) + len("\n        }\n")
-    return text[:lo], f[:a] + f[b:], f[f.index("        switch (", a):b], text[hi:]
+    return text[:lo], f[:a + 1] + f[b:], f[f.index("        switch (", a):b], text[hi:]
 
 
 HEAD, PLAIN, SWITCH, TAIL = landed()

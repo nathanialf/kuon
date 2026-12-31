@@ -76,6 +76,18 @@ void InitTextureScroll(void)
 {
     TEX_SCROLL_MNG *lpTexScrollMng;
 
+
+
+
+
+
+
+
+
+
+
+
+
     for (lpTexScrollMng = TexScrollMng; lpTexScrollMng < &TexScrollMng[32]; lpTexScrollMng++) {
         lpTexScrollMng->st[0] = 0.0f;
         lpTexScrollMng->st[1] = 0.0f;
@@ -90,48 +102,43 @@ void InitTextureScroll(void)
     }
 }
 
+
+
+
+
+
 void UpdateTextureScroll(void)
 {
     TEX_SCROLL *lpTexScrollPrm = lpDebugParam->TexScroll;
     TEX_SCROLL_MNG *lpTexScrollMng = TexScrollMng;
     int i;
     int j;
-
     if (GameSt.Pause) {
         return;
     }
-
     for (i = 0; i < 32; i++, lpTexScrollPrm++, lpTexScrollMng++) {
         for (j = 0; j < 2; j++) {
             if (lpTexScrollPrm->Type[j]) {
                 switch (lpTexScrollPrm->Type[j]) {
                 case 1:
                     lpTexScrollMng->st[j] += lpTexScrollPrm->Speed[j];
-                    if (lpTexScrollMng->st[j] > 1.0f) {
-                        lpTexScrollMng->st[j] -= 1.0f;
-                    }
-                    if (lpTexScrollMng->st[j] < 0.0f)
-                        lpTexScrollMng->st[j] += 1.0f;
+                    if (lpTexScrollMng->st[j] > 1.0f) { lpTexScrollMng->st[j] -= 1.0f; }
+                    if (lpTexScrollMng->st[j] < 0.0f) lpTexScrollMng->st[j] += 1.0f;
                     break;
                 case 2:
                     lpTexScrollMng->phase[j] += PI * lpTexScrollPrm->Speed[j];
-                    if (lpTexScrollMng->phase[j] > PI)
-                        lpTexScrollMng->phase[j] -= 2.0f * PI;
-                    if (lpTexScrollMng->phase[j] < -PI) {
-                        lpTexScrollMng->phase[j] += 2.0f * PI;
-                    }
-                    lpTexScrollMng->st[j] =
-                        lpTexScrollPrm->Amplitude[j] * sinf(lpTexScrollMng->phase[j]);
+                    if (lpTexScrollMng->phase[j] > PI) lpTexScrollMng->phase[j] -= 2.0f * PI;
+                    if (lpTexScrollMng->phase[j] < -PI) { lpTexScrollMng->phase[j] += 2.0f * PI; }
+                    lpTexScrollMng->st[j] = lpTexScrollPrm->Amplitude[j] * sinf(lpTexScrollMng->phase[j]);
                     break;
                 case 3:
                     lpTexScrollMng->st[j] += lpTexScrollPrm->Speed[j];
-                    if (lpTexScrollMng->st[j] > 2.0f)
-                        lpTexScrollMng->st[j] = 2.0f;
+                    if (lpTexScrollMng->st[j] > 2.0f) lpTexScrollMng->st[j] = 2.0f;
                     if (lpTexScrollMng->st[j] < -1.0f)
                         lpTexScrollMng->st[j] = -1.0f;
-                    break;
-                }
+                    break; }
             } else {
+
                 lpTexScrollMng->st[j] = 0.0f;
             }
             if (lpTexScrollPrm->Wave[j]) {
@@ -142,6 +149,7 @@ void UpdateTextureScroll(void)
                 lpTexScrollMng->SinAmplitude[j] = lpTexScrollPrm->SinAmplitude[j];
                 lpTexScrollMng->SinWavelength[j] = lpTexScrollPrm->SinWavelength[j];
             } else {
+
                 lpTexScrollMng->SinPhase[j] = 0.0f;
                 lpTexScrollMng->SinAmplitude[j] = 0.0f;
                 lpTexScrollMng->SinWavelength[j] = 1.0f;
@@ -150,10 +158,36 @@ void UpdateTextureScroll(void)
     }
 }
 
+
+
+
+
+
+
 TEX_SCROLL_MNG *GetTextureScroll(unsigned int Index)
 {
     return Index < 32 ? &TexScrollMng[Index] : NULL;
+
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void SetBloodDripScroll(int Mode, int Index)
 {
@@ -184,6 +218,41 @@ unsigned int *SetCircleTexture(void) /* derived name */
     return lpMdlPacketMem;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName, float Scale)
 {
     DRAWENV *lpDrawEnv =
@@ -193,15 +262,16 @@ unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName,
     int w;
     int h;
     sceGsTex0 tex0;
-
     lpSrcTexMng = GetTexMngByName(NULL, (char *)FileName);
-    if (lpSrcTexMng == NULL) {
-        return lpCurDMA;
-    }
+    if (lpSrcTexMng == NULL) { return lpCurDMA; }
+
+
     lpAlphaTexMng = GetTexMngByName(NULL, "circle.tm2");
-    if (lpAlphaTexMng == NULL) {
-        return lpCurDMA;
-    }
+
+
+
+    if (lpAlphaTexMng == NULL) { return lpCurDMA; }
+
     lpCurDMA = MakeTexPacket(lpCurDMA, lpSrcTexMng);
 
     tex0 = lpAlphaTexMng->lpTm2->tex0;
@@ -218,6 +288,8 @@ unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName,
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(21);
 
+
+
     *lpCurDMA++ = 11;
     *lpCurDMA++ = GIF_PRIM(1, 0x56);
     *lpCurDMA++ = 14;
@@ -227,6 +299,9 @@ unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName,
     *((unsigned long *)lpCurDMA)++ = GS_TEXFLUSH;
 
     *((unsigned long *)lpCurDMA)++ = FRAME_TEX(lpSrcTexMng->lpTm2->tex0);
+
+
+
     *((unsigned long *)lpCurDMA)++ = GS_FRAME_1;
     *((unsigned long *)lpCurDMA)++ = XYOFFSET(w, h);
     *((unsigned long *)lpCurDMA)++ = GS_XYOFFSET_1;
@@ -236,6 +311,9 @@ unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName,
     *((unsigned long *)lpCurDMA)++ = GS_ZBUF_1;
 
     *((unsigned long *)lpCurDMA)++ = 0;
+
+
+
     *((unsigned long *)lpCurDMA)++ = GS_TEST_1;
     *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpAlphaTexMng->lpTm2->tex0;
     *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
@@ -243,10 +321,15 @@ unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName,
     *((unsigned long *)lpCurDMA)++ = GS_TEX1_1;
     *((unsigned long *)lpCurDMA)++ = 5;
     *((unsigned long *)lpCurDMA)++ = GS_CLAMP_1;
+
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA(2, 0, 2, 1, 128);
+
+
+
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
     *((unsigned long *)lpCurDMA)++ = 0x80808080 | ((unsigned long)0x3f800000 << 32);
     *((unsigned long *)lpCurDMA)++ = GS_RGBAQ;
+
 
     *lpCurDMA++ = 2;
     *lpCurDMA++ = GIF_REGLIST(2);
@@ -259,6 +342,8 @@ unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName,
     *((float *)lpCurDMA)++ = 0.5f + 0.5f / Scale;
     *((float *)lpCurDMA)++ = 0.5f + 0.5f / Scale;
     *((unsigned long *)lpCurDMA)++ = XYZ((w + 2048) * 16, (h + 2048) * 16);
+
+
 
     *lpCurDMA++ = 5;
     *lpCurDMA++ = 0x10000000;
@@ -318,29 +403,60 @@ void InitBloodStain(void)
     TexEffectMng.CrackScale = 0.0f;
     TexEffectMng.FloorScale = 0.0f;
     TexEffectMng.lpCrackTexList = NULL;
-
     if (GameSt.sceneNo == 81 || GameSt.sceneNo == 83)
         ResetBloodStain();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 int CheckBloodStain(void)
 {
     return TexEffectMng.BloodStain;
 }
 
+
+
+
+
+
 void SetBloodPoolScale(float Scale)
 {
     TexEffectMng.FloorScale = Scale;
 }
+
+
+
+
+
 
 unsigned int *MakeBloodStain(unsigned int *lpCurDMA)
 {
     TEX_MNG *lpSrcTexMng = GetTexMngByName(NULL, "s0080_010.tm2");
     TEX_MNG *lpAlphaTexMng = GetTexMngByName(NULL, "s0080_015.tm2");
 
+
     if (!GameSt.Pause)
         UpdateBloodStain();
     lpCurDMA = MakeBloodStainTexture(lpCurDMA, lpSrcTexMng, lpAlphaTexMng);
+
+
 
     if (TexEffectMng.FloorScale < 1.0f) {
         lpSrcTexMng = GetTexMngByName(NULL, "s0080_018.tm2");
@@ -349,25 +465,51 @@ unsigned int *MakeBloodStain(unsigned int *lpCurDMA)
                                     TexEffectMng.FloorScale);
     }
 
+
+
+
+
+
+
+
     return RestoreDrawEnv(lpCurDMA);
+
+
+
+
+
 }
+
+
+
+
+
 
 void SetCrackWall(void *lpTexList)
 {
     TexEffectMng.lpCrackTexList = lpTexList;
 }
 
+
+
+
+
+
 int CheckCrackWall(struct _mdlmng *lpMdlMng)
 {
     if (!TexEffectMng.BloodStain) {
         return 0;
     }
-
     if (lpMdlMng->lpMdlData->lpTexList == TexEffectMng.lpCrackTexList) {
         return 1;
     }
     return 0;
 }
+
+
+
+
+
 
 unsigned int *MakeCrackWall(unsigned int *lpCurDMA)
 {
@@ -380,9 +522,9 @@ unsigned int *MakeCrackWall(unsigned int *lpCurDMA)
     else
         lpAlphaTexMng = GetTexMngByName(NULL, "s0080_019.tm2");
 
+
     lpCurDMA = MakeCrackTexture(lpCurDMA, lpSrcTexMng, lpAlphaTexMng, TexEffectMng.CrackCenter[0],
                                 TexEffectMng.CrackCenter[1], TexEffectMng.CrackScale);
-
     if (!GameSt.Pause) {
         if (CheckEventFlag(424)) {
             TexEffectMng.CrackScale += TexEffectMng.CrackSpeed;
@@ -393,7 +535,13 @@ unsigned int *MakeCrackWall(unsigned int *lpCurDMA)
         }
     }
 
+
     return RestoreDrawEnv(lpCurDMA);
+
+
+
+
+
 }
 
 /* The first stain that is not in use. */
@@ -410,6 +558,15 @@ static BLOOD_STAIN_MNG *GetFreeBloodStain(void) /* derived name */
     return NULL;
 }
 
+
+
+
+
+
+
+
+
+
 static void UpdateBloodStain(void)
 {
     BLOOD_STAIN_MNG *lpStainMng = BloodStainMng;
@@ -420,16 +577,18 @@ static void UpdateBloodStain(void)
     /* The stains fade and shrink. */
     for (i = 0; i < 512; i++, lpStainMng++) {
         if (lpStainMng->Use) {
+
+
             if (lpStainMng->a > 1)
                 lpStainMng->a--;
             else
                 lpStainMng->Use = 0;
             lpStainMng->w -= 8;
-            lpStainMng->h -= 8;
-        }
+            lpStainMng->h -= 8; }
     }
 
     for (i = 0; i < 16; i++, lpBloodMng++) {
+
         lpStainMng = GetFreeBloodStain();
         if (lpStainMng != NULL) {
             lpStainMng->Use = 1;
@@ -443,15 +602,11 @@ static void UpdateBloodStain(void)
             lpStainMng->a = 32;
 
             lpBloodMng->x += (short)(16.0f * cosf(lpBloodMng->Ang));
-            if (lpBloodMng->x > 2048)
-                lpBloodMng->x -= 4096;
-            if (lpBloodMng->x < -2048)
-                lpBloodMng->x += 4096;
+            if (lpBloodMng->x > 2048) lpBloodMng->x -= 4096;
+            if (lpBloodMng->x < -2048) lpBloodMng->x += 4096;
             lpBloodMng->y += (short)(16.0f * sinf(lpBloodMng->Ang));
-            if (lpBloodMng->y > 2048)
-                lpBloodMng->y -= 4096;
-            if (lpBloodMng->y < -2048)
-                lpBloodMng->y += 4096;
+            if (lpBloodMng->y > 2048) lpBloodMng->y -= 4096;
+            if (lpBloodMng->y < -2048) lpBloodMng->y += 4096;
 
             lpBloodMng->Acc += DEG2RAD(0.5f) * RAND_RATE();
             if (lpBloodMng->Acc > DEG2RAD(5.0f))
@@ -473,6 +628,10 @@ static void UpdateBloodStain(void)
     }
 }
 
+
+
+
+
 static unsigned int *MakeBloodStainTexture(unsigned int *lpCurDMA, TEX_MNG *lpSrcTexMng,
                                            TEX_MNG *lpAlphaTexMng)
 {
@@ -485,11 +644,13 @@ static unsigned int *MakeBloodStainTexture(unsigned int *lpCurDMA, TEX_MNG *lpSr
 
     lpCurDMA = ReplaceDrawEnv(lpCurDMA, lpSrcTexMng);
 
+
     *lpCurDMA++ = DMA_CNT(5);
     *lpCurDMA++ = 0;
 
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(5);
+
 
     *lpCurDMA++ = 4;
     *lpCurDMA++ = GIF_PRIM(1, 0x56);
@@ -503,10 +664,13 @@ static unsigned int *MakeBloodStainTexture(unsigned int *lpCurDMA, TEX_MNG *lpSr
     *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpAlphaTexMng->lpTm2->tex1;
     *((unsigned long *)lpCurDMA)++ = GS_TEX1_1;
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA(2, 0, 0, 1, 128);
+
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
 
     for (i = 0; i < 512; i++, lpStainMng++) {
         if (lpStainMng->Use) {
+
+
             *lpCurDMA++ = DMA_CNT(4);
             *lpCurDMA++ = 0;
 
@@ -524,18 +688,21 @@ static unsigned int *MakeBloodStainTexture(unsigned int *lpCurDMA, TEX_MNG *lpSr
             *((float *)lpCurDMA)++ = 0.0f;
             *((unsigned long *)lpCurDMA)++ = XYZ(2048 * 16 + lpStainMng->x - lpStainMng->w,
                                                  2048 * 16 + lpStainMng->y - lpStainMng->h);
-
             *lpCurDMA++ = *(unsigned int *)&lpStainMng->r;
             *((float *)lpCurDMA)++ = 1.0f;
             *((float *)lpCurDMA)++ = 1.0f;
             *((float *)lpCurDMA)++ = 1.0f;
-            *((unsigned long *)lpCurDMA)++ = XYZ(2048 * 16 + lpStainMng->x + lpStainMng->w,
-                                                 2048 * 16 + lpStainMng->y + lpStainMng->h);
-        }
+            *((unsigned long *)lpCurDMA)++ = XYZ(2048 * 16 + lpStainMng->x + lpStainMng->w, 2048 * 16 + lpStainMng->y + lpStainMng->h); }
     }
+
+
+
 
     return lpCurDMA;
 }
+
+
+
 
 static unsigned int *MakeCrackTexture(unsigned int *lpCurDMA, TEX_MNG *lpSrcTexMng,
                                       TEX_MNG *lpAlphaTexMng, float CenterS, float CenterT,
@@ -543,12 +710,12 @@ static unsigned int *MakeCrackTexture(unsigned int *lpCurDMA, TEX_MNG *lpSrcTexM
 {
     int w;
     int h;
-
     if (lpSrcTexMng == NULL || lpAlphaTexMng == NULL) {
         return lpCurDMA;
     }
     w = 1 << lpSrcTexMng->lpTm2->tex0.TW;
     h = 1 << lpSrcTexMng->lpTm2->tex0.TH;
+
 
     lpCurDMA = ReplaceDrawEnv(lpCurDMA, lpSrcTexMng);
 
@@ -557,6 +724,7 @@ static unsigned int *MakeCrackTexture(unsigned int *lpCurDMA, TEX_MNG *lpSrcTexM
 
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(10);
+
 
     *lpCurDMA++ = 6;
     *lpCurDMA++ = GIF_PRIM(1, 0x56);
@@ -576,10 +744,19 @@ static unsigned int *MakeCrackTexture(unsigned int *lpCurDMA, TEX_MNG *lpSrcTexM
     *((unsigned long *)lpCurDMA)++ = 0x80808080 | ((unsigned long)0x3f800000 << 32);
     *((unsigned long *)lpCurDMA)++ = GS_RGBAQ;
 
+
     *lpCurDMA++ = 2;
     *lpCurDMA++ = GIF_REGLIST(2);
     *lpCurDMA++ = 0x42;
     *lpCurDMA++ = 0;
+
+
+
+
+
+
+
+
 
     CenterS /= Scale;
     CenterT /= Scale;
@@ -591,8 +768,16 @@ static unsigned int *MakeCrackTexture(unsigned int *lpCurDMA, TEX_MNG *lpSrcTexM
     *((float *)lpCurDMA)++ = 1.0f + (CenterT + Scale);
     *((unsigned long *)lpCurDMA)++ = XYZ((w + 2048) * 16, (h + 2048) * 16);
 
+
+
+
+
     return lpCurDMA;
 }
+
+
+
+
 
 /* Draws go to the texture until RestoreDrawEnv. */
 static unsigned int *ReplaceDrawEnv(unsigned int *lpCurDMA, TEX_MNG *lpTexMng)
@@ -605,6 +790,7 @@ static unsigned int *ReplaceDrawEnv(unsigned int *lpCurDMA, TEX_MNG *lpTexMng)
 
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(6);
+
 
     *lpCurDMA++ = 5;
     *lpCurDMA++ = 0x10000000;
@@ -625,6 +811,11 @@ static unsigned int *ReplaceDrawEnv(unsigned int *lpCurDMA, TEX_MNG *lpTexMng)
     return lpCurDMA;
 }
 
+
+
+
+
+
 static unsigned int *RestoreDrawEnv(unsigned int *lpCurDMA)
 {
     DRAWENV *lpDrawEnv =
@@ -635,6 +826,7 @@ static unsigned int *RestoreDrawEnv(unsigned int *lpCurDMA)
 
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(7);
+
 
     *lpCurDMA++ = 6;
     *lpCurDMA++ = 0x10000000;
