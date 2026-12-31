@@ -49,6 +49,7 @@ _kTLBException:
 	sq	$30, 480($26)
 	sq	$31, 496($26)
 
+	.set	at
 	mfhi	$2
 	sd	$2, EERH0
 	mfhi1	$2
@@ -59,14 +60,16 @@ _kTLBException:
 	sd	$2, EERL1
 	mfsa	$2
 	sd	$2, EERSA
+	.set	noat
 
 	mfc0	$4, $12
 	mfc0	$5, $13
 	mfc0	$6, $14
 	mfc0	$7, $8
 	la	$8, EEREG
-
+	.set	at
 	sw	$6, EEEPC
+	.set	noat
 
 	lui	$1, %hi(_xlaunch)
 	addiu	$1, $1, %lo(_xlaunch)
@@ -189,6 +192,7 @@ _kDebugException:
 	sq	$30, 480($26)
 	sq	$31, 496($26)
 
+	.set	at
 	mfhi	$2
 	sd	$2, EERH0
 	mfhi1	$2
@@ -199,6 +203,7 @@ _kDebugException:
 	sd	$2, EERL1
 	mfsa	$2
 	sd	$2, EERSA
+	.set	noat
 
 	mfc0	$4, $12
 	mfc0	$5, $13

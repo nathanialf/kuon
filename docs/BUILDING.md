@@ -102,9 +102,20 @@ The second column of `config/flags.aug2.txt` names the program
 | `dvpas` | `dvp-as` | the VU1 programs |
 
 `src/Seimei/vu1/Vu1Prog.dsm` is the one VU1 unit. It includes the `.vsm` texts,
-one per program, and a changed `.vsm` rebuilds it. Its assembly prints two
-"operand out of range" warnings for `MC_Scissor.vsm`; they are expected
-(`docs/MATCH_VU.md`).
+one per program, and a changed `.vsm` rebuilds it.
+
+### The warnings a clean build prints
+
+Three, and each is expected:
+
+- `MC_Scissor.vsm:27` and `:33`, "operand out of range", from `dvp-as`
+  (`docs/MATCH_VU.md`).
+- `src/sce/libc/stdio/vfprintf.c:443`, "cast from pointer to integer of
+  different size", from ee-gcc 2.96: `%p` converts a 32-bit pointer to the
+  64-bit `_uquad`. The bytes are those of the direct conversion, which extends
+  the sign. A cast through `unsigned int` silences the warning and gives other
+  bytes; one through `int` gives equal bytes, but would be there only for the
+  warning (`docs/FINISHING.md`, rule 10).
 
 ### One process for the game
 
