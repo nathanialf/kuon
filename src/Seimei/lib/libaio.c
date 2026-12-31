@@ -6,10 +6,10 @@
 
 extern void *_gp;
 
-AIO aio;
-int tid;
-int ssid;
-int esid;
+static AIO aio;
+static int tid;
+static int ssid;
+static int esid;
 
 int AioCmdSync(int mode, int *cmd, int *result)
 {
