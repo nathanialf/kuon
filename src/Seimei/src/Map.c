@@ -1394,6 +1394,16 @@ int GetMapSfxHdl(int CtrlId)
     return MapSfxSt[CtrlId].SfxHdl;
 }
 
+/*
+ * The link stripped this function: nothing calls it and the image has no code of it. The order of
+ * the file's variables in .debug has a use of MapSeSt behind GetMapSfxHdl, and the lines leave room
+ * for a function of GetMapSfxHdl's size there. That it returns SeHdl is by analogy with GetMapSfxHdl.
+ */
+int GetMapSeHdl(int CtrlId) /* derived name */
+{
+    return MapSeSt[CtrlId].SeHdl;
+}
+
 /* Where the player looks: at a thing of the map or at an enemy. */
 int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVECTOR *lpTargetPos)
 {
