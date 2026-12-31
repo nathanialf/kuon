@@ -94,8 +94,8 @@ static int MenuMng_Alloc(struct _MENU_MNG_ST *pMenuMng, unsigned char *pPath)
     }
 
     pMenuFileHeader = (struct _MENU_FILE_HEADER_ST *)pMenuMng->pMenuFileBuf;
-    pMenuParam =
-        (struct _MENU_PARAM_ST *)((unsigned char *)pMenuFileHeader + pMenuFileHeader->data_offset);
+    pMenuParam = (struct _MENU_PARAM_ST *)((unsigned char *)pMenuMng->pMenuFileBuf +
+                                           pMenuFileHeader->data_offset);
 
     if (!(pMenuMng->pMenuCtrlMng =
               _MemAlloc(pMenuFileHeader->ctrl_num * sizeof(struct _MENU_CTRL_MNG_ST)))) {
