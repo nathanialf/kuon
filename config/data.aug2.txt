@@ -56,32 +56,6 @@ src/Seimei/src/Mirror.c WaterInfo_86_8
 src/Seimei/src/Mirror.c WaterInfo_87_4
 src/Seimei/src/Mirror.c WaterInfo_87_8
 src/Seimei/src/Mirror.c WaterCameraInfo
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGSetSpriteZPos.before_sw image=@675
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGSetSpriteZPos.before_sw_1 type=unsigned_char[108] image=@683
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenu.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitSGHGameMemu.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitTMKGameMenu.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitOrderPlay.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitMainPlay.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitComplsion.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitTutorialTextView.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitTutorialView.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitSGHMenuFromTopMenuFade.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitTMKMenuFromTopMenuFade.draw_sw
 src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenuFromGameMenuFade.draw_sw
 src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenuMainFade.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitMovePieceFade.draw_sw
 src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenuTutorialFade.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitReturnTopMenuMainFade.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitResultWinTexAniFade.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitResultLoseTexAniFade.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitResultWinTexAniFade2.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitResultLoseTexAniFade2.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInit2PModeResultWinTexAniFade.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInit2PModeResultLoseTexAniFade.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInit2PModeResultWinTexAniFade2.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInit2PModeResultLoseTexAniFade2.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitGoTitleFade.draw_sw
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitSpriteForTMKMenu.SpriteDrawList
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitSpriteForTMKMenu.SpriteUnDrawList
-src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitReturnSGHMenuFade.draw_sw

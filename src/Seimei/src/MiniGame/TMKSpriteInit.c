@@ -15,8 +15,10 @@ static void MGSetSpriteZPos(unsigned int id)
     switch (id) {
     case 0: {
         unsigned char before_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGSetSpriteZPos.before_sw.inc"
-        };
+            0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0};
 
         for (i = 0; i < SPRITE_NUM; i++) {
             lpSprite->a_sprite[i].before_sw = before_sw[i];
@@ -25,8 +27,10 @@ static void MGSetSpriteZPos(unsigned int id)
     }
     case 1: {
         unsigned char before_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGSetSpriteZPos.before_sw_1.inc"
-        };
+            0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0};
 
         for (i = 0; i < SPRITE_NUM; i++) {
             lpSprite->a_sprite[i].before_sw = before_sw[i];
@@ -42,8 +46,10 @@ void MGInitTopMenu(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitTopMenu.draw_sw.inc"
-    };
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -69,8 +75,10 @@ void MGInitSGHGameMemu(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitSGHGameMemu.draw_sw.inc"
-    };
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -85,8 +93,10 @@ void MGInitTMKGameMenu(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitTMKGameMenu.draw_sw.inc"
-    };
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -101,8 +111,10 @@ void MGInitOrderPlay(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitOrderPlay.draw_sw.inc"
-    };
+        0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -117,8 +129,10 @@ void MGInitMainPlay(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitMainPlay.draw_sw.inc"
-    };
+        0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -133,8 +147,10 @@ void MGInitComplsion(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitComplsion.draw_sw.inc"
-    };
+        0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -149,8 +165,10 @@ void MGInitTutorialTextView(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitTutorialTextView.draw_sw.inc"
-    };
+        0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -165,8 +183,10 @@ void MGInitTutorialView(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitTutorialView.draw_sw.inc"
-    };
+        0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -181,8 +201,10 @@ void MGInitSGHMenuFromTopMenuFade(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitSGHMenuFromTopMenuFade.draw_sw.inc"
-    };
+        3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
+        7, 7, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 0, 0, 0, 0, 2, 2, 0, 0, 2, 2, 0, 0,
+        2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
+        7, 7, 2, 2, 2, 0, 0, 0, 2, 2, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         if (draw_sw[i] == 7) {
@@ -214,8 +236,10 @@ void MGInitTMKMenuFromTopMenuFade(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitTMKMenuFromTopMenuFade.draw_sw.inc"
-    };
+        3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
+        7, 7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 0, 0, 0, 0, 2, 2, 0, 0, 2, 2, 0, 0,
+        2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
+        7, 7, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         if (draw_sw[i] == 7) {
@@ -313,8 +337,10 @@ void MGInitMovePieceFade(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitMovePieceFade.draw_sw.inc"
-    };
+        0, 0, 1, 3, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -367,8 +393,10 @@ void MGInitReturnTopMenuMainFade(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitReturnTopMenuMainFade.draw_sw.inc"
-    };
+        0, 2, 3, 0, 0, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 0, 0, 0, 0, 2, 2, 0, 0, 2, 2, 0, 0,
+        2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         if (draw_sw[i] == 7) {
@@ -401,8 +429,10 @@ void MGInitResultWinTexAniFade(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitResultWinTexAniFade.draw_sw.inc"
-    };
+        0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -423,8 +453,10 @@ void MGInitResultLoseTexAniFade(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitResultLoseTexAniFade.draw_sw.inc"
-    };
+        0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -445,8 +477,10 @@ void MGInitResultWinTexAniFade2(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitResultWinTexAniFade2.draw_sw.inc"
-    };
+        0, 0, 1, 0, 0, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -467,8 +501,10 @@ void MGInitResultLoseTexAniFade2(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitResultLoseTexAniFade2.draw_sw.inc"
-    };
+        0, 0, 1, 0, 0, 2, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -489,8 +525,10 @@ void MGInit2PModeResultWinTexAniFade(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInit2PModeResultWinTexAniFade.draw_sw.inc"
-    };
+        0, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -511,8 +549,10 @@ void MGInit2PModeResultLoseTexAniFade(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInit2PModeResultLoseTexAniFade.draw_sw.inc"
-    };
+        0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -533,8 +573,10 @@ void MGInit2PModeResultWinTexAniFade2(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInit2PModeResultWinTexAniFade2.draw_sw.inc"
-    };
+        0, 0, 1, 0, 0, 2, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -555,8 +597,10 @@ void MGInit2PModeResultLoseTexAniFade2(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInit2PModeResultLoseTexAniFade2.draw_sw.inc"
-    };
+        0, 0, 1, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
@@ -576,8 +620,10 @@ void MGInitGoTitleFade(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitGoTitleFade.draw_sw.inc"
-    };
+        3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
+        7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
+        7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         if (draw_sw[i] == 7) {
@@ -839,12 +885,10 @@ static void MGInitSpriteForTMKMenu(void)
     MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
     unsigned int i;
 
-    unsigned int SpriteDrawList[18] = {
-#include "TMKSpriteInit/MGInitSpriteForTMKMenu.SpriteDrawList.inc"
-    };
-    unsigned int SpriteUnDrawList[18] = {
-#include "TMKSpriteInit/MGInitSpriteForTMKMenu.SpriteUnDrawList.inc"
-    };
+    unsigned int SpriteDrawList[18] = {32, 33, 34, 35, 36, 37, 50, 51, 52,
+                                       53, 54, 55, 89, 90, 91, 98, 99, 100};
+    unsigned int SpriteUnDrawList[18] = {38, 39, 40, 41, 42, 43, 44, 45, 46,
+                                         47, 48, 49, 92, 93, 94, 95, 96, 97};
 
     for (i = 0; i < 18; i++) {
         lpSprite->a_sprite[SpriteDrawList[i]].pos_x =
@@ -878,8 +922,10 @@ void MGInitReturnSGHMenuFade(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitReturnSGHMenuFade.draw_sw.inc"
-    };
+        0, 2, 3, 0, 0, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 0, 0, 0, 0, 2, 2, 0, 0, 2, 2, 0, 0,
+        2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 2, 2, 2, 0, 0, 0, 2, 2, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         if (draw_sw[i] == 7) {
