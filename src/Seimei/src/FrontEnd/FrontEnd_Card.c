@@ -725,7 +725,7 @@ static void _CardFuncs_Draw_Blood(CARD_WINDOW_ST *pWnd_)
         float aAnimSizeH[2] = {1.0f / s_aNumAnimH[0], 1.0f / s_aNumAnimH[1]};
         float aAnimSizeV[2] = {1.0f / s_aNumAnimV[0], 1.0f / s_aNumAnimV[1]};
         sceVu0FVECTOR size = {42.0f, 82.0f, 1.0f, 1.0f};
-        int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_BLOOD] % (s_aNumAnimH[ANIM_BLOOD] * s_aNumAnimV[ANIM_BLOOD]);
+        int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_BLOOD] % (_GetAnimNumH(ANIM_BLOOD) * _GetAnimNumV(ANIM_BLOOD));
         sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
         sceVu0FVECTOR st;
 
