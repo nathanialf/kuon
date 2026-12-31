@@ -1,6 +1,6 @@
 #include "fslibvu0.h"
 
-void fsvu0_CopyVectorF(float *v0, float *v1)
+void fsvu0_CopyVectorF(float *v0, const float *v1)
 {
     asm("lq $6, 0(%1)\n"
         "sq $6, 0(%0)\n"
@@ -42,7 +42,7 @@ void fsvu0_MulMatrix(float (*m0)[4], float (*m1)[4], float (*m2)[4])
         : "r"(m0), "r"(m1), "r"(m2));
 }
 
-void fsvu0_ApplyMatrix(float *v0, float (*m0)[4], float *v1)
+void fsvu0_ApplyMatrix(float *v0, float (*m0)[4], const float *v1)
 {
     asm("lqc2 $vf1, 0x00(%1)\n"
         "lqc2 $vf2, 0x10(%1)\n"
@@ -58,7 +58,7 @@ void fsvu0_ApplyMatrix(float *v0, float (*m0)[4], float *v1)
         : "r"(v0), "r"(m0), "r"(v1));
 }
 
-void fsvu0_AddVector(float *v0, float *v1, float *v2)
+void fsvu0_AddVector(float *v0, const float *v1, const float *v2)
 {
     asm("lqc2 $vf16, 0x00(%1)\n"
         "lqc2 $vf17, 0x00(%2)\n"
@@ -68,7 +68,7 @@ void fsvu0_AddVector(float *v0, float *v1, float *v2)
         : "r"(v0), "r"(v1), "r"(v2));
 }
 
-void fsvu0_SubVector(float *v0, float *v1, float *v2)
+void fsvu0_SubVector(float *v0, const float *v1, const float *v2)
 {
     asm("lqc2 $vf16, 0x00(%1)\n"
         "lqc2 $vf17, 0x00(%2)\n"
@@ -78,7 +78,7 @@ void fsvu0_SubVector(float *v0, float *v1, float *v2)
         : "r"(v0), "r"(v1), "r"(v2));
 }
 
-void fsvu0_ScaleVector(float *v0, float *v1, float s)
+void fsvu0_ScaleVector(float *v0, const float *v1, float s)
 {
     asm("lqc2 $vf16, 0x00(%1)\n"
         "qmtc2 %2, $vf31\n"
@@ -88,7 +88,7 @@ void fsvu0_ScaleVector(float *v0, float *v1, float s)
         : "r"(v0), "r"(v1), "r"(s));
 }
 
-void fsvu0_OuterProduct(float *op, float *v0, float *v1)
+void fsvu0_OuterProduct(float *op, const float *v0, const float *v1)
 {
     asm("lqc2 $vf16, 0x00(%1)\n"
         "lqc2 $vf17, 0x00(%2)\n"
@@ -99,7 +99,7 @@ void fsvu0_OuterProduct(float *op, float *v0, float *v1)
         : "r"(op), "r"(v0), "r"(v1));
 }
 
-void fsvu0_Normalize(float *v0, float *v1)
+void fsvu0_Normalize(float *v0, const float *v1)
 {
     asm("lqc2 $vf16, 0x00(%1)\n"
         "vmul.xyz $vf17, $vf16, $vf16\n"
