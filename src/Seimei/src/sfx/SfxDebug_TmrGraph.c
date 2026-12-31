@@ -7,8 +7,8 @@
    (docs/FINISHING.md, F19). */
 static unsigned int s_aCPUCountColor[TMR_NUM] = {0};
 
-static unsigned int s_aCPUCount[TMR_NUM];
-static unsigned int s_aCPUCountSum[TMR_NUM];
+static unsigned int s_aCPUCountSum[TMR_NUM] = {0};
+static unsigned int s_aCPUCount[TMR_NUM] = {0};
 
 int SfxDebug_TmrGraph_Start(unsigned short id_)
 {

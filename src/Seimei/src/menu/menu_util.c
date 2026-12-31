@@ -5957,6 +5957,18 @@ struct _MENU_ITEM_FUNC_TABLE_ST g_MapFuncTable[50] = {
      MI_Gene1_Test, MI_Gene2_Test, MI_Evrfrm_Test, MI_Init_Test, MI_Check_Test},
 };
 
+/*
+ * The link removed this function: nothing calls it and the image has no code of it. .debug lists
+ * MI_Set_Dmy and MI_Get_Dmy as variables, between lpPadData and s_MapData: a function that stood
+ * between Menu_GetMapData and Menu_CallMenu named both, and only g_MapFuncTable does in what is
+ * left. What it did with them is not known.
+ */
+int IsDmyFunc(int id) /* derived name */
+{
+    return g_MapFuncTable[id].GetDataFunc == MI_Get_Dmy &&
+           g_MapFuncTable[id].SetDataFunc == MI_Set_Dmy;
+}
+
 int GetMenuFuncId(unsigned char *pItemName)
 {
     int i;

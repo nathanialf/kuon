@@ -86,26 +86,8 @@ static void SetGameValue(SCR_VALUE *rv, int nn, int dd);
 static void SetStaticValue(SCR_VALUE *rv, int nn, int dd);
 static void SetAutoPTRValue(SCR_VALUE *rv, int nn, int dd);
 static void SetAutoValue(SCR_VALUE *rv, SCR_WORK *Sp, int nn, int dd);
-
-static void InitGameValue(void) /* derived name */
-{
-    int i;
-
-    for (i = SCR_GVALUE_MAX - 1; i >= 0; i--)
-        SCR_GValue[i] = NULL;
-}
-
-static void InitScriptFunc(void) /* derived name */
-{
-    int i;
-
-    for (i = SCR_FUNC_MAX - 1; i >= 0; i--)
-        ScriptFunc[i] = NULL;
-
-    ScriptFunc[0] = SCR_NoUse;
-    ScriptFunc[1] = SCR_Wait;
-    ScriptFunc[2] = SCR_CallScript;
-}
+static void InitGameValue(void);
+static void InitScriptFunc(void);
 
 int fsScr_ScriptInit(unsigned char *pBuf, int size)
 {
@@ -298,6 +280,26 @@ void fsScr_SetPointerDataF(SCR_VALUE *Rp, float data)
         SetStaticValue(&Ri, nn, dd);
         break;
     }
+}
+
+static void InitGameValue(void) /* derived name */
+{
+    int i;
+
+    for (i = SCR_GVALUE_MAX - 1; i >= 0; i--)
+        SCR_GValue[i] = NULL;
+}
+
+static void InitScriptFunc(void) /* derived name */
+{
+    int i;
+
+    for (i = SCR_FUNC_MAX - 1; i >= 0; i--)
+        ScriptFunc[i] = NULL;
+
+    ScriptFunc[0] = SCR_NoUse;
+    ScriptFunc[1] = SCR_Wait;
+    ScriptFunc[2] = SCR_CallScript;
 }
 
 void fsScr_SetGameVal(int id, void *addr)
