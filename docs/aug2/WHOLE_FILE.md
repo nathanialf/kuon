@@ -6,17 +6,17 @@ whole file against the base". The columns are explained in the tool's docstring.
 
 | part | against the base |
 |---|---|
-| `ELF header` | e_shoff 5658580, want 5677844 |
+| `ELF header` | e_shoff 5658612, want 5677844 |
 | `program header 0` | equal |
 | `program header 1` | equal |
 | `(null)` | equal |
 | `.shstrtab` | equal |
 | `.strtab` | differs: 96478 bytes, want 97142 |
-| `.symtab` | differs: 112832 bytes, want 112832; 5970 of 7052 symbols equal, 1076 more but for the number in the name, 6 ours only, 6 the base's only; sh_info 4105, want 4109 |
+| `.symtab` | differs: 112832 bytes, want 112832; 5974 of 7052 symbols equal, 1076 more but for the number in the name, 2 ours only, 2 the base's only |
 | `main` | equal |
 | `.relmain` | differs: 366160 bytes, want 366160; 45770 of 45770 equal in offset, type and address; 0 out of order |
 | `heap` | equal |
-| `.debug` | differs: 3031113 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 189 files with the base's types and variables, 16 in its order; functions: 4 differ in names or types, 1 in order, 8 in places |
+| `.debug` | differs: 3031149 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 189 files with the base's types and variables, 15 in its order; functions: 4 differ in names or types, 1 in order, 8 in places |
 | `.line` | differs: 644604 bytes, want 616404; of 2653 tables 4 equal, 750 up to one offset |
 | `.comment` | equal |
 | `.reginfo` | differs: 24 bytes, want 24; FPU mask 07ffffff, want ffffffff |
@@ -53,7 +53,6 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/Map.c | 36710 | -74 | 11604 | +720 | 0 | -2 | 0 | 0 | 0 | 0 | no | 0 / 6 / 22 | 26 |
 | src/sfx/SfxPLight.c | 8691 | +74 | 2550 | +240 | 0 | +1 | 0 | 1 | 0 | 0 | no | 0 / 0 / 15 | 3 |
 | src/Font.c | 11124 | -72 | 2398 | +90 | 0 | -2 | 0 | 0 | 0 | 0 | no | 0 / 2 / 9 | 8 |
-| src/MiniGame/GameFunc.c | 18022 | -72 | 7102 | -60 | 0 | -2 | 0 | 0 | 0 | 0 | no | 0 / 1 / 43 | 109 |
 | src/MiniGame/MGFont.c | 1324 | -72 | 244 | +10 | 0 | -2 | 0 | 0 | 0 | 0 | no | 0 / 2 / 1 | 0 |
 | src/Shadow.c | 38176 | -72 | 9294 | +260 | 0 | -2 | 0 | 0 | 0 | 0 | no | 0 / 0 / 18 | 3 |
 | src/TexEffect.c | 26905 | -45 | 6476 | +150 | 0 | +0 | 1 / 0 | 0 | 0 | 0 | no | 0 / 5 / 12 | 8 |
@@ -68,6 +67,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/Hmd.c | 26798 | -36 | 5730 | +220 | 0 | -1 | 0 | 0 | 0 | 0 | no | 0 / 2 / 13 | 0 |
 | src/ItemMng.c | 18508 | -36 | 3000 | +120 | 0 | -1 | 0 | 0 | 0 | 0 | no | 0 / 8 / 17 | 137 |
 | src/KuonMsg.c | 10145 | -36 | 1468 | +70 | 0 | -1 | 0 | 0 | 0 | 0 | no | 0 / 8 / 8 | 18 |
+| src/MiniGame/GameFunc.c | 18022 | -36 | 7102 | -60 | 0 | -1 | 0 | 0 | 0 | 0 | no | 0 / 1 / 43 | 109 |
 | src/menu/MenuCtrl.c | 22831 | -36 | 4800 | +780 | 0 | -1 | 0 | 0 | 0 | 0 | no | 0 / 2 / 8 | 5 |
 | src/menu/MenuTD.c | 11132 | -36 | 2862 | +240 | 0 | -1 | 0 | 0 | 0 | 0 | no | 0 / 0 / 9 | 7 |
 | src/sfx/Sfx.c | 25402 | -36 | 2562 | +70 | 0 | -1 | 0 | 0 | 0 | 0 | no | 0 / 13 / 16 | 2 |
@@ -145,7 +145,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/List.c | 3444 | +0 | 1470 | +160 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 5 | 2 |
 | src/MCIconData.c | 500 | +0 | 76 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 2 / 0 | 0 |
 | src/Main.c | 6075 | +0 | 1814 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 10 / 3 | 19 |
-| src/MathUtil.c | 4849 | +0 | 2056 | +90 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 3 / 9 | 0 |
+| src/MathUtil.c | 4849 | +0 | 2056 | +90 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 3 / 9 | 0 |
 | src/MdlLink.c | 1015 | +0 | 126 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 2 / 0 | 0 |
 | src/MemoryCard.c | 23943 | +0 | 6730 | +420 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 6 / 14 | 7 |
 | src/Mi2.c | 2152 | +0 | 138 | +10 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 1 | 0 |
