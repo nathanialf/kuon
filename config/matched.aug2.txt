@@ -606,3 +606,6 @@
 0015e2e0 0015e8fc .text src/Seimei/src/Binder.c
 0015ac30 0015b32c .text src/Seimei/src/Damage.c
 00168d80 001693d4 .text src/Seimei/src/DepthAlpha.c
+002537e0 0025385c .rodata src/Seimei/src/Dss.c
+008fa150 008faab0 .bss src/Seimei/src/Dss.c
+00159be0 0015ac24 .text src/Seimei/src/Dss.c
