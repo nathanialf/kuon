@@ -312,12 +312,6 @@ static void DssPlaySfx(struct _mdlmng *lpMdlMng, DSS_SFX *lpDssSfx)
     unsigned short ObjectId;
     unsigned short sfxId;
     ENEPARAM *lpEnePrm = lpMdlMng->lpMdlData->lpPrm;
-    DMY_POLY *lpDmyPoly;
-    char comment[256];
-    MAP_PARTS_INFO *lpParts;
-    struct SFX_ADD_CREATE_DATA_ add_data;
-    float pos[4];
-    float dir[4];
 
     if (GameSt.GameMode == 2) {
         return;
@@ -328,9 +322,12 @@ static void DssPlaySfx(struct _mdlmng *lpMdlMng, DSS_SFX *lpDssSfx)
         lpDir = &VZ;
         ObjectId = 0;
     } else {
-        lpDmyPoly = GetDummyPolyData(lpMdlMng->lpMdlData, 0, lpDssSfx->dmyID);
+        DMY_POLY *lpDmyPoly = GetDummyPolyData(lpMdlMng->lpMdlData, 0, lpDssSfx->dmyID);
+
         if (lpDmyPoly == NULL) {
-            lpParts = lpMdlMng->lpParts;
+            char comment[256];
+            MAP_PARTS_INFO *lpParts = lpMdlMng->lpParts;
+
             if (lpParts) {
                 sprintf(comment, "マップ配置OBJ %d - \"%s\" の設定を確認してください",
                         lpParts->ModelID, lpParts->Name);
@@ -349,15 +346,21 @@ static void DssPlaySfx(struct _mdlmng *lpMdlMng, DSS_SFX *lpDssSfx)
         return;
     }
 
-    add_data.pCreater = lpMdlMng;
-    if (lpDssSfx->noAttach) {
-        sceVu0ApplyMatrix(pos, lpMdlMng->lpObjMat[ObjectId], *lpPos);
-        sceVu0ApplyMatrix(dir, lpMdlMng->lpObjMat[ObjectId], *lpDir);
-        SFX_Create_OnDir_Dmg2(sfxId, pos, dir, lpEnePrm ? lpEnePrm->no : 0, lpMdlMng->AttackNo,
-                              &add_data);
-    } else {
-        SFX_Create_OnDir_Attach2(sfxId, *lpPos, *lpDir, lpMdlMng, ObjectId,
-                                 lpEnePrm ? lpEnePrm->no : 0, lpMdlMng->AttackNo, &add_data);
+    {
+        struct SFX_ADD_CREATE_DATA_ add_data;
+
+        add_data.pCreater = lpMdlMng;
+        if (lpDssSfx->noAttach) {
+            float pos[4], dir[4];
+
+            sceVu0ApplyMatrix(pos, lpMdlMng->lpObjMat[ObjectId], *lpPos);
+            sceVu0ApplyMatrix(dir, lpMdlMng->lpObjMat[ObjectId], *lpDir);
+            SFX_Create_OnDir_Dmg2(sfxId, pos, dir, lpEnePrm ? lpEnePrm->no : 0, lpMdlMng->AttackNo,
+                                  &add_data);
+        } else {
+            SFX_Create_OnDir_Attach2(sfxId, *lpPos, *lpDir, lpMdlMng, ObjectId,
+                                     lpEnePrm ? lpEnePrm->no : 0, lpMdlMng->AttackNo, &add_data);
+        }
     }
 }
 
@@ -523,21 +526,20 @@ static void ChangeFootStepSnd(struct _mdlmng *lpMdlMng, unsigned short *sndIndex
 /* The effect of the weapon in hand; 0 for an effect not to be shown. */
 static int ChangeSfxId(struct _mdlmng *lpMdlMng, unsigned short *sfxIndex)
 {
-    unsigned short index = *sfxIndex;
-
-    if (index == 390 || index == 393) {
+    if (*sfxIndex == 390 || *sfxIndex == 393) {
         if (((MY_CTRL *)lpMdlMng->lpCtrlSt)->func.actID == 3) {
             if (lpMdlMng->lpMdlData->MdlType == 0) {
                 if (((MY_CTRL *)lpMdlMng->lpCtrlSt)->WepId == 0)
                     return 0;
-                *sfxIndex = index + ((MY_CTRL *)lpMdlMng->lpCtrlSt)->WepId;
+                *sfxIndex = *sfxIndex + ((MY_CTRL *)lpMdlMng->lpCtrlSt)->WepId;
             }
         }
-    } else if (index >= 710 && index <= 714) {
+    } else if (*sfxIndex >= 710 && *sfxIndex <= 714) {
         if (lpMdlMng->lpMdlData->MdlType == 1 || lpMdlMng->lpMdlData->MdlType == 2) {
-            if (((ENECTRL *)lpMdlMng->lpCtrlSt)->func.actID == ENEACT_REBIRTH) {
+            ENECTRL *lpCtrl = lpMdlMng->lpCtrlSt;
+
+            if (lpCtrl->func.actID == ENEACT_REBIRTH)
                 return 0;
-            }
         }
     }
     return 1;

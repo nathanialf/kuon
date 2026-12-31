@@ -206,27 +206,31 @@ static int GetE022DamageAnim(void *lpDamageParam)
         } else {
             animID = 96;
         }
-    } else if (lpAttack->blowAt) {
-        if (ABS(Ang) < DEG2RAD(90.0f)) {
-            animID = 30;
-        } else {
-            animID = 32;
-        }
-    } else if (lpDmgPrm->lpTarget->Hp > 0) {
-        if (ABS(Ang) < DEG2RAD(45.0f)) {
-            animID = 22;
-        } else if (ABS(Ang) > DEG2RAD(135.0f)) {
-            animID = 23;
-        } else if (Ang < 0.0f) {
-            animID = 21;
-        } else if (Ang > 0.0f) {
-            animID = 20;
-        }
     } else {
-        if (ABS(Ang) < DEG2RAD(90.0f)) {
-            animID = 40;
+        if (lpAttack->blowAt) {
+            if (ABS(Ang) < DEG2RAD(90.0f)) {
+                animID = 30;
+            } else {
+                animID = 32;
+            }
         } else {
-            animID = 41;
+            if (lpDmgPrm->lpTarget->Hp > 0) {
+                if (ABS(Ang) < DEG2RAD(45.0f)) {
+                    animID = 22;
+                } else if (ABS(Ang) > DEG2RAD(135.0f)) {
+                    animID = 23;
+                } else if (Ang < 0.0f) {
+                    animID = 21;
+                } else if (Ang > 0.0f) {
+                    animID = 20;
+                }
+            } else {
+                if (ABS(Ang) < DEG2RAD(90.0f)) {
+                    animID = 40;
+                } else {
+                    animID = 41;
+                }
+            }
         }
     }
 
