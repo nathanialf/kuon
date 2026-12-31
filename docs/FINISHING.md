@@ -189,6 +189,16 @@ In this order, per region then for the whole:
 - **F18 Root-level `Seimei/`** (planned, not done). `src/Seimei/` moves to
   `Seimei/` at the root of the repository, so that the tree below it is the
   developer's own. Until then every path is under `src/Seimei/`.
+- **F19 Stripped data** (maintainer, 2026-12-31: "stripped data gets named
+  during finishing"). A variable the developer's link removed has a
+  `.debug` entry (name, type, size, address 0) and no contents in the
+  image. Until this ticket the source declares it with the name and type
+  `.debug` gives and no initialiser, under a comment saying its contents
+  are not in the image, and the file lands. The ticket is the last pass
+  over every such declaration: names, types and what can be said of the
+  contents. Known today: `Map.c` `PartsTypeStr`, `Mirror.c` six
+  `WaterInfo_*` arrays, `VagStm.c` `s_strVagFiles` and `s_CurFile`,
+  `Camera.c` `s_aVibrationActDat`, `SfxFlicker.c` `s_zoffset`.
 - **F15 Review.** A code review of `src/` on the newest opus-tier model at
   high effort, fixes applied under the gate, once, after every other
   ticket.

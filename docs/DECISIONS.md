@@ -831,3 +831,24 @@ No cause is known. The files are held.
 The maintainer agreed to move the game's tree to the root of the repository
 (supervisor's ticket). It is not done: `src/Seimei/` is where the files are,
 and the ticket is F18 of `docs/FINISHING.md` (commit be87f48).
+
+### Stripped data is a finishing matter (maintainer, 2026-12-31)
+
+"Stripped data gets named during finishing." A file is not held because
+the developer's link removed one of its variables: the variable is
+declared from its `.debug` entry without an initialiser, commented, and
+the file lands; `docs/FINISHING.md` F19 is the pass that revisits them.
+
+### `inline`: no more asking; look for the natural structure (maintainer, 2026-12-31)
+
+The maintainer's reply to the open question above: asking for the keyword
+avoids looking for the natural C code or structure that fits (headers
+were his example). So the question is closed as asked: the keyword stays
+refused, and the work is to find what structure of the developer's
+project gives the image's traces (binding 13 on 27 functions of
+`SfxFormat.c`; one-line VU0 runs; the string symbol
+`@STRING@RtaMemAlloc__FUi`, whose suffix is a C++ signature for a
+function taking `unsigned int`, base symbol table). Leads to test before
+anything else: definitions that live in headers, a translation unit or
+header compiled as C++ (where a function defined in a class body is
+inline without the keyword), and a project prefix header.
