@@ -199,6 +199,7 @@
 001596a0 00159710 .text src/Seimei/fslib/lib/hit_info.c
 00159710 001597e0 .text src/Seimei/src/Mi2.c
 001652f0 00165864 .text src/Seimei/lib/libaio.c
+00176bc0 00176e98 .text src/Seimei/fslib/lib/FsFontReplace.c
 00176ba0 00176bb4 .text src/Seimei/fslib/lib/FsFontRect.c
 00179640 00179658 .text src/Seimei/src/SandEffect.c
 0017da60 0017db38 .text src/Seimei/src/FsMsg.c
