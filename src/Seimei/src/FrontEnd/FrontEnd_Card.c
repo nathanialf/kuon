@@ -69,10 +69,11 @@ static TEX_MNG *_GetEquipCardTex(unsigned short btn_);
 static unsigned short _GetAnimTime(int anim_);
 static int _GetAnimNumH(int anim_);
 static int _GetAnimNumV(int anim_);
-static float _GetAnimW(int anim_);
 static float _GetAnimH(int anim_);
 static unsigned short _GetTexW(TEX_MNG *pTex_);
 static unsigned short _GetTexH(TEX_MNG *pTex_);
+static TEX_MNG *_GetButtonTex(unsigned short btn_);
+static struct _mdlmng *_GetEne(unsigned short btn_);
 static int _GetMaxHp(const struct _mdlmng *p_);
 
 static const unsigned short s_aNumAnimH[ANIM_MAX] = {
@@ -84,11 +85,9 @@ static const unsigned short s_aNumAnimV[ANIM_MAX] = {
 static const unsigned short s_aAnimTime[ANIM_MAX] = {
 #include "FrontEnd_Card/s_aAnimTime.inc"
 };
-
 /* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
    (docs/FINISHING.md, F19). */
 static float s_aScale[2] = {0.0f};
-
 static CARD_FUNCS_ST s_aCardFuncs[CARD_STATE_MAX] = {
     {_CardFuncs_Act_Stable, _CardFuncs_Draw_Stable},
     {_CardFuncs_Act_Blood, _CardFuncs_Draw_Blood},
@@ -96,34 +95,25 @@ static CARD_FUNCS_ST s_aCardFuncs[CARD_STATE_MAX] = {
     {_CardFuncs_Act_Reload, _CardFuncs_Draw_Reload},
     {_CardFuncs_Act_CrossFade, _CardFuncs_Draw_CrossFade},
 };
-
 static CARD_WINDOW_ST s_aCardWnd[CARD_WINDOW_MAX];
 static FADEMNG_ST s_aFade[FADE_MAX];
 static TEX_MNG *s_apButtonTex[CARD_WINDOW_MAX];
 static TEX_MNG *s_pReloadTex;
 static TEX_MNG *s_apBurnTex[2];
 static int s_bEnableDraw;
-
 /* how many frames an animation lasts (derived name) */
 static unsigned short _GetAnimTime(int anim_)
 {
     return s_aAnimTime[anim_] * (_GetAnimNumH(anim_) * _GetAnimNumV(anim_));
 }
-
-/* how many pictures an animated texture holds each way, and the part of it one takes (derived names) */
+/* how many pictures an animated texture holds each way, and the height of one (derived names) */
 static int _GetAnimNumH(int anim_)
 {
     return s_aNumAnimH[anim_];
 }
-
 static int _GetAnimNumV(int anim_)
 {
     return s_aNumAnimV[anim_];
-}
-
-static float _GetAnimW(int anim_)
-{
-    return 1.0f / s_aNumAnimH[anim_];
 }
 static float _GetAnimH(int anim_)
 {
@@ -137,6 +127,16 @@ static unsigned short _GetTexW(TEX_MNG *pTex_)
 static unsigned short _GetTexH(TEX_MNG *pTex_)
 {
     return 1 << pTex_->lpTm2->tex0.TH;
+}
+/* the picture of a button, and the enemy its card is for: .debug lists no local for either where the value is
+   kept, which only a function's result gives (derived names) */
+static TEX_MNG *_GetButtonTex(unsigned short btn_)
+{
+    return s_apButtonTex[btn_];
+}
+static struct _mdlmng *_GetEne(unsigned short btn_)
+{
+    return &MdlMng[211 + _GetEquipButton(btn_)];
 }
 static int _GetMaxHp(const struct _mdlmng *p_)
 {
@@ -175,19 +175,19 @@ int FECard_Initialize(void)
 {
     int i;
 
-
-
-
-
-    for (i = 0; i < CARD_WINDOW_MAX; i++)
     {
         char szFilename[16];
-        sprintf(szFilename, "fe_%03d.tm2", i);
+        int i;
+
+        for (i = 0; i < CARD_WINDOW_MAX; i++)
+        {
+
+            sprintf(szFilename, "fe_%03d.tm2", i);
 
 
-        s_apButtonTex[i] = GetTexMngByName(GetGameTexList(), szFilename);
+            s_apButtonTex[i] = GetTexMngByName(GetGameTexList(), szFilename);
+        }
     }
-
 
 
 
@@ -198,8 +198,8 @@ int FECard_Initialize(void)
     s_pReloadTex = GetTexMngByName(GetGameTexList(), "pero.tm2");
 
 
+
     {
-        int i;
         unsigned short aBtn[CARD_NUM] = {0, 1};
         for (i = 0; i < CARD_NUM; i++)
         {
@@ -458,12 +458,12 @@ static void _Draw(CARD_WINDOW_ST *pWnd_)
 
             sceVu0FVECTOR size = {20.0f, 20.0f, 1.0f, 1.0f};
             sceVu0FVECTOR offset = {-15.0f, -44.8f, 0.0f, 0.0f};
-            TEX_MNG *pTex = s_apButtonTex[pWnd_->btn]; /* derived name */
+            TEX_MNG *pTex = _GetButtonTex(pWnd_->btn); /* derived name */
             sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA}; unsigned int font_col; char tmp[256];
             if (pTex)
             {
                 sceVu0AddVector(offset, offset, pWnd_->pos);
-                SfxDraw_SetTexture(s_apButtonTex[pWnd_->btn]);
+                SfxDraw_SetTexture(_GetButtonTex(pWnd_->btn));
                 color[0] = color[1] = color[2] = 1.0f + GameSt.Brightness / 128.0f;
                 SfxDraw_DrawSprite_Scr(offset, &size, 0.0f, &color, NULL);
             }
@@ -583,7 +583,7 @@ static void _CardFuncs_Act_Stable(CARD_WINDOW_ST *pWnd_) {}
 static void _CardFuncs_Act_Blood(CARD_WINDOW_ST *pWnd_)
 {
 
-    struct _mdlmng *lpEne = &MdlMng[211 + _GetEquipButton(pWnd_->btn)];
+    struct _mdlmng *lpEne = _GetEne(pWnd_->btn);
     int bCharType = 0;
 
 
@@ -725,13 +725,13 @@ static void _CardFuncs_Draw_Blood(CARD_WINDOW_ST *pWnd_)
         float aAnimSizeH[2] = {1.0f / s_aNumAnimH[0], 1.0f / s_aNumAnimH[1]};
         float aAnimSizeV[2] = {1.0f / s_aNumAnimV[0], 1.0f / s_aNumAnimV[1]};
         sceVu0FVECTOR size = {42.0f, 82.0f, 1.0f, 1.0f};
-        int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_BLOOD] % (_GetAnimNumH(ANIM_BLOOD) * _GetAnimNumV(ANIM_BLOOD));
+        int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_BLOOD] % (s_aNumAnimH[ANIM_BLOOD] * s_aNumAnimV[ANIM_BLOOD]);
         sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
         sceVu0FVECTOR st;
 
-        st[0] = _GetAnimW(ANIM_BLOOD) * (anim_no % _GetAnimNumH(ANIM_BLOOD));
+        st[0] = 1.0f / s_aNumAnimH[ANIM_BLOOD] * (anim_no % _GetAnimNumH(ANIM_BLOOD));
         st[1] = _GetAnimH(ANIM_BLOOD) * (anim_no / _GetAnimNumH(ANIM_BLOOD));
-        st[2] = st[0] + _GetAnimW(ANIM_BLOOD);
+        st[2] = st[0] + 1.0f / s_aNumAnimH[ANIM_BLOOD];
         st[3] = st[1] + _GetAnimH(ANIM_BLOOD);
 
         color[0] = color[1] = color[2] = 1.0f + GameSt.Brightness / 128.0f;
@@ -788,9 +788,9 @@ static void _CardFuncs_Draw_Vanish(CARD_WINDOW_ST *pWnd_)
 
 
 
-        st[0] = _GetAnimW(ANIM_BLOOD) * (anim_no % _GetAnimNumH(ANIM_BLOOD));
+        st[0] = 1.0f / s_aNumAnimH[ANIM_BLOOD] * (anim_no % _GetAnimNumH(ANIM_BLOOD));
         st[1] = _GetAnimH(ANIM_BLOOD) * (anim_no / _GetAnimNumH(ANIM_BLOOD));
-        st[2] = st[0] + _GetAnimW(ANIM_BLOOD);
+        st[2] = st[0] + 1.0f / s_aNumAnimH[ANIM_BLOOD];
         st[3] = st[1] + _GetAnimH(ANIM_BLOOD);
 
 
@@ -809,7 +809,7 @@ static void _CardFuncs_Draw_Vanish(CARD_WINDOW_ST *pWnd_)
         float aAnimSizeH[2] = {1.0f / s_aNumAnimH[0], 1.0f / s_aNumAnimH[1]};
         float aAnimSizeV[2] = {1.0f / s_aNumAnimV[0], 1.0f / s_aNumAnimV[1]};
         sceVu0FVECTOR size = {80.0f, 160.0f, 1.0f, 1.0f};
-        int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_VANISH] % (_GetAnimNumH(ANIM_VANISH) * _GetAnimNumV(ANIM_VANISH));
+        int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_VANISH] % (s_aNumAnimH[ANIM_VANISH] * s_aNumAnimV[ANIM_VANISH]);
         sceVu0FVECTOR st = {aAnimSizeH[1] * (anim_no % s_aNumAnimH[ANIM_VANISH]),
                             aAnimSizeV[1] * (anim_no / s_aNumAnimH[ANIM_VANISH]),
                             aAnimSizeH[1] + aAnimSizeH[1] * (anim_no % s_aNumAnimH[ANIM_VANISH]),
@@ -846,7 +846,7 @@ static void _CardFuncs_Draw_Reload(CARD_WINDOW_ST *pWnd_)
 
 
         sceVu0FVECTOR size = {40.0f, 80.0f, 1.0f, 1.0f};
-        int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_RELOAD] % (_GetAnimNumH(ANIM_RELOAD) * _GetAnimNumV(ANIM_RELOAD));
+        int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_RELOAD] % (s_aNumAnimH[ANIM_RELOAD] * s_aNumAnimV[ANIM_RELOAD]);
         unsigned short w = _GetTexW(s_pReloadTex); /* derived name */
         unsigned short h = _GetTexH(s_pReloadTex); /* derived name */
         sceVu0FVECTOR st = {w * (anim_no % s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimH[ANIM_RELOAD], h * (anim_no / s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimV[ANIM_RELOAD], w / s_aNumAnimH[ANIM_RELOAD] + w * (anim_no % s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimH[ANIM_RELOAD],
