@@ -609,3 +609,7 @@
 002537e0 0025385c .rodata src/Seimei/src/Dss.c
 008fa150 008faab0 .bss src/Seimei/src/Dss.c
 00159be0 0015ac24 .text src/Seimei/src/Dss.c
+0022afb0 0022afc0 .data src/Seimei/src/EneDamage.c
+00253b20 00253b58 .rodata src/Seimei/src/EneDamage.c
+009c8ce0 009c8e48 .bss src/Seimei/src/EneDamage.c
+00171060 0017209c .text src/Seimei/src/EneDamage.c

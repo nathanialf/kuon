@@ -192,12 +192,14 @@ int CheckMyDamage(struct _mdlmng *lpMy, struct _mdlmng *lpEne);
 /* Defined under sfx/, declared here until its headers declare them. */
 extern float V0[4];
 extern float VW[4];
+int SFX_BurnModel(struct _mdlmng *pMdl_);
 int SFX_Delete(int hSfx_, int);
 int SFX_Create_OnAng_Attach(unsigned short sfx_idx_, float *vPos_, float *vAng_,
                             struct _mdlmng *pMdlMng_, unsigned short parts_id_,
                             unsigned char dmg_id_, unsigned char atk_no_);
 int SFX_Create_OnDir_Dmg(unsigned short sfx_idx_, float *vPos_, float *vDir_, unsigned char dmg_id_,
                          unsigned char atk_no_);
+void SfxCalc_Vec2Ang(float *vDir_, float *pElev_, float *pAzim_);
 void SfxCalc_MakeMatrixFromPYR(float (*mrx_)[4], float pitch_, float yaw_, float roll_);
 
 /* A matrix from pitch, yaw and roll, and a position. */
