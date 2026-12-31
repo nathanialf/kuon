@@ -368,6 +368,7 @@
 00a63310 00a63314 COMMON src/sce/libc/reent/sbrkr.c
 00a3ee40 00a3ee54 .bss src/Seimei/src/Sound/SndReverb.c
 00a58cc0 00a58e50 .bss src/Seimei/fslib/lib/fsspummng.c
+00a58e50 00a5a110 .bss src/Seimei/src/Event.c
 0019bb60 0019c06c .text src/Seimei/src/MsgFile.c
 0022c680 0022c780 .data src/Seimei/src/MsgFile.c
 00254f50 00254f6c .rodata src/Seimei/src/MsgFile.c

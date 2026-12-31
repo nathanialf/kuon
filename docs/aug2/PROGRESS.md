@@ -8,7 +8,7 @@ Written by `tools/progress.py` on a tree that passes the gate (the loaded segmen
 | code bytes in functions | 1021688 | 1144544 | 89.27 % |
 | code range from source | 1037592 | 1164852 | 89.08 % |
 | data range from source | 207275 | 242252 | 85.56 % |
-| bss range from source | 8374690 | 8436480 | 99.27 % |
+| bss range from source | 8379490 | 8436480 | 99.32 % |
 
 The function list is the base ELF's own symbol table (`tools/survey_elf.py`), so the totals are that table's. Everything not from source is written from the user's own ELF at build time.
 
