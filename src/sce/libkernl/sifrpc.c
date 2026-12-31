@@ -30,9 +30,9 @@ static inline unsigned int GetGp(void) /* derived name */
 
 static inline unsigned int SetGp(unsigned int gp) /* derived name */
 {
-    unsigned int old;
+    unsigned int old = GetGp();
 
-    __asm__ __volatile__("move %0, $28\n\tmove $28, %1" : "=&r"(old) : "r"(gp) : "memory");
+    __asm__ __volatile__("move $28, %0" : : "r"(gp) : "memory");
     return old;
 }
 
