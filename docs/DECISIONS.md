@@ -14,7 +14,7 @@ it.
 
 | subject | stands | replaced or narrowed |
 |---|---|---|
-| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa` beside it on `main` ("`usa` on `main`", 2026-12-31), gate on the whole file; `pal`, `jpn` and `kor` known, not started, each on its branch ("`pal` is known" and "`jpn` and `kor` are known" under the records of 2026-12-31) | D2 "the gate is the whole file": `usa` only |
+| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa` beside it on `main` ("`usa` on `main`", 2026-12-31), gate on the whole file; `kor` beside them ("`kor` on `main`"); `jpn` in the tree but not configured ("`jpn` on `main`, held by one function"); `pal` known, not started, on its branch ("`pal` is known") | D2 "the gate is the whole file": `usa` only |
 | Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere; the table untracked except the names in the progress data | D4 "named by address": `usa` only. Its rule on other projects stands |
 | Game compiler and flags | D8, "Status of D1 and D8", "the measured table"; "Each element of the game row" and "`bottomup` and the link alignments" (2026-12-31): inferred, 3.0b38, the row of `config/flags.aug2.txt`; `-g` and `cats off` by "The whole file against the base" and "Rulings on the whole file" | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup`, its `-O4,p -opt nointrinsics` by `-Op -opt level=4` |
 | Compiler process | "The developer's compiler process" (2026-12-31): one process in link order, which had compiled `sghKoma.c` before | "The compiler process carries state from file to file": its open study is this record |
@@ -1924,6 +1924,95 @@ sources, by the way "`usa` on `main`" set. What is its own:
 - **Removed functions keep `aug2`'s text.** `FontPrint` and `FontGetSize`
   (`Font.c`) are in no image; their `char[768]` is `aug2`'s debug information's.
   Whether they had 512 in `kor`, as the two that are left, nothing shows.
+
+### `jpn` on `main`, held by one function (2026-12-31)
+
+The Japanese ELF's text and configuration are in the shared tree, in the way
+"`usa` on `main`" set. Of its 3842 functions one is not matched: `RhrCheckHit`
+(`Rta.c`, 0x169940). So `jpn` is not a configured target: `held` in
+`tools/kuon_version.py` keeps it out of `gate-all`, and the checks of the version
+blocks and the link orders still cover it. `VERSION=jpn tools/build.sh gate`
+builds it and fails. When the function is solved, that line goes, nothing else.
+
+**Nothing else is open.** With prototypes of `GetMdlObjWMat` and `GetDist_`
+inside the helper that calls them, the two calls stand, and the gate said
+`OK [jpn] ... SHA-1 da035f4d0075fa441ebb2a202e1d7785f40b5769`. That is a
+measurement, not the text: the ruling of the same day calls it a declaration
+trick, and it is not in the tree.
+
+**What is known of it.** The disc's `RhrCheckHit` has 668 bytes, `aug2`'s word for
+word but for 15 address fields; `GetDist_` (72) and `GetMdlObjWMat` (68) are
+`aug2`'s without a difference. In `aug2` the two are external functions of other
+files (`util.c`, `rta_util.c`), so they are calls everywhere. In `jpn` they stand
+behind `RhrCheckHit` in `Rta.o`, `RtaMngUpdate_CalcRta` and `RtaMngSetMat` have
+them expanded, and `RhrCheckHit` alone calls them, once each (0x169a94,
+0x169af0). Our text gives 348 bytes: the two are expanded into
+`RhrCheckHitSphere`, and `RhrCheckHitParam` becomes a function.
+
+**What was tried**, each compiled and compared; "no change" is the 348 bytes:
+
+| the ruling's point | form | result |
+|---|---|---|
+| (a) depth | 1, 2, 3, 4, 6, 8 static functions between `RhrCheckHitParam` and `RhrCheckHitSphere` | no change |
+| | 1 to 4 between `RhrCheckHit` and `RhrCheckHitParam` | no change |
+| | 1, 2, 3, 5 between `RhrCheckHitSphere` and the two | no change |
+| | the text of one, two or all three helpers in `RhrCheckHit` itself | 788 bytes, both expanded |
+| (b) budget | the bytes of the two and of `RhrCheckHit` against `aug2`'s | no difference that could be other text |
+| | 6 to 200 empty statements in the ground or the block helper or in `RhrCheckHit` | no change |
+| | the same in `RhrCheckHitSphere` | 516 bytes, both still expanded |
+| | the same, 12, in the two themselves | `RhrCheckHit` equal, `RtaMngSetMat` and `RtaMngUpdate_CalcRta` no longer |
+| (c) order, place | 12 orders of the six functions; the two at the top of the file, as from a header, or at its end; the sphere helper, the two, or all behind `RhrCheckHit` | no change |
+| | the helpers static or not, in all 8 combinations; the two static, not static, `inline` | no change |
+| | the two declared again at file scope, with `extern`, without parameter types | no change |
+| | the call's place in the statement (in the `if`, behind a comma, through a pointer) | no change |
+| | `RhrCheckHit` in a source of its own | refuted: `Rta_BndReadEndCallBack` stands before it, and its strings behind `Rta.c`'s first one |
+| (d) process | `Rta.c` in `jpn`'s link order and in `aug2`'s | no change |
+| flags | `level=2` for `bottomup` | equal, but 10 functions of `Anim.c` and 7 of `Map.c` are not |
+| | `level=3`, `4`, `8`; `auto,deferred`, `level=1`, `all` | 788; 436 |
+
+So no property of the caller found so far makes the difference, and no plain text
+that was tried keeps the two calls.
+
+**What is `jpn`'s own:**
+
+- **The game's row is `aug2`'s**, without `-g`, and the build is 3.0b38. One
+  setting changed at a time over the game and the libraries this compiler
+  built. "Functions" are those of 2878 paired by name whose bytes differ from the
+  disc's with relocated fields masked; four more, whose listed size has padding
+  in it, are left out:
+
+  | changed | functions |
+  |---|---:|
+  | nothing | 1 |
+  | without `-Op` | 1726 |
+  | without `-opt level=4` | 2804 |
+  | without `-str readonly` | 60 |
+  | without `-inline auto,deferred,bottomup` | 570 |
+  | without `auto` | 552 |
+  | without `deferred` | 247 |
+  | without `bottomup` | 71 |
+  | without `-enum min` | 176 |
+  | without `-pragma "cats off"` | 1 |
+  | `-g` added to the game | 1 |
+  | the game with 3.0b52 | 121 |
+  | `src/fslib/fsmmo/` with 3.0b38 | 11 |
+
+- **The order of compilation is not the order of the link.** A new process, as
+  `usa`'s. `jpn` links `SfxFileIO.c`, whose helper calls leave the compiler's
+  counter at 1, before `Title.c`; `SetScreenPointLight` has the registers of a
+  counter at 0. In `aug2`'s order `Title.c` comes first, and the function is equal
+  (`compiled_in_order_of`).
+- **The stack and the heap** are -1 in `crt0`'s words (0x1001b0, 0x1001dc): the
+  command file has them as constants.
+- **A block can stand in a VU1 program**, `.vsm`: `tools/version_text.py` writes the
+  target's text to `build/<slug>/vu/`, where `dvp-as` looks first.
+- **`tools/check_content.py` counts each target's text by itself** (ruling of the
+  same day). The tables it finds in the other targets are the same five. A row
+  of `tools/content_allow.txt` gives each count where targets differ.
+- **The proof drivers** (`tools/proof/`) read a source with version blocks as `aug2`'s
+  own text of it, since the image they prove against is `aug2`'s.
+- **`gen_data_inc.py`** takes `at=` with a `type=`, and `from=` with the function's
+  address, for tables no neighbour places.
 
 ### `Seimei/` stands at the root (2026-12-31)
 

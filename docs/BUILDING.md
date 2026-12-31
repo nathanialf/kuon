@@ -3,9 +3,11 @@
 Branch `main` has three targets: `aug2`, the preview build of 2004-08-02,
 `usa`, the USA retail ELF, and `kor`, the Korean one. The steps below are
 written for `aug2`; what the other two have of their own is under "The targets
-`usa` and `kor`". The PAL and Japanese ELFs (`pal`, `jpn`) have a branch each in
-the same way, with no source yet. Their `config/sha1sums.<slug>.txt` is not on `main`, so
-none of them is a configured target here (`tools/kuon_version.py`).
+`usa` and `kor`". The text of the Japanese ELF (`jpn`) is in the tree, but one
+function of it is open, so it is held: not a configured target
+(`tools/kuon_version.py`). `VERSION=jpn tools/build.sh gate` builds it, from
+`baserom/Kuon_JPN.iso`, and fails. The PAL ELF (`pal`) has a branch in the same way,
+with no source yet.
 
 ## Requirements
 

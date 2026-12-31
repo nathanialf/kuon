@@ -5,7 +5,7 @@ source that, compiled and linked with the developer's own tools, gives the
 game's boot ELF.
 
 There are five targets. `main` builds `aug2`, `usa` and `kor` from one set of
-sources; the other two have a branch each (`docs/DECISIONS.md` D7):
+sources, which holds `jpn`'s text too; `pal` has a branch (`docs/DECISIONS.md` D7):
 
 | slug | branch | base ELF | what every commit proves |
 |---|---|---|---|
@@ -13,7 +13,7 @@ sources; the other two have a branch each (`docs/DECISIONS.md` D7):
 | `usa` | `main` | the USA retail disc, SLUS-21007 | the whole file has the disc's SHA-1 |
 | `kor` | `main` | the Korean disc, SLKA-25171 | the same |
 | `pal` | `pal` | the European disc, SLES-53411 | the same; ready, not started: no source yet |
-| `jpn` | `jpn` | the Japanese disc, SLPS-25329 | the same; ready, not started: no source yet |
+| `jpn` | `main` | the Japanese disc, SLPS-25329 | nothing yet: its text is in the tree, one function is open |
 
 Every known release, preview and promotional disc, held or not, is listed in
 `docs/TARGETS.md`, "Known versions".
@@ -61,8 +61,8 @@ temporary. It ends with `gate: OK [aug2]`.
 For the USA retail ELF link your image of that disc as
 `baserom/Kuon_USA.iso` beside the other, which it needs too, and run
 `VERSION=usa ./build.sh`; for the Korean one the same with
-`baserom/Kuon_KOR.iso` and `VERSION=kor`. `pal` and `jpn` have a branch each with
-their own `README.md`. Details: `docs/BUILDING.md`.
+`baserom/Kuon_KOR.iso` and `VERSION=kor`. `pal` has a branch with its
+own `README.md`. Details: `docs/BUILDING.md`.
 
 ## Layout
 
