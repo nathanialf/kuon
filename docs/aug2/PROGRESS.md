@@ -4,17 +4,17 @@ Written by `tools/progress.py` on a tree that passes the gate (the loaded segmen
 
 | | matched | total | |
 |---|---:|---:|---:|
-| functions | 3737 | 3853 | 96.99 % |
-| code bytes in functions | 1072784 | 1144544 | 93.73 % |
-| code range from source | 1089340 | 1164852 | 93.52 % |
-| data range from source | 240448 | 242252 | 99.26 % |
-| bss range from source | 8428834 | 8436480 | 99.91 % |
+| functions | 3744 | 3853 | 97.17 % |
+| code bytes in functions | 1074860 | 1144544 | 93.91 % |
+| code range from source | 1091452 | 1164852 | 93.70 % |
+| data range from source | 240496 | 242252 | 99.28 % |
+| bss range from source | 8428854 | 8436480 | 99.91 % |
 
 The function list is the base ELF's own symbol table (`tools/survey_elf.py`), so the totals are that table's. Everything not from source is written from the user's own ELF at build time.
 
 | directory | functions | bytes |
 |---|---:|---:|
 | Seimei | 2558 / 2653 | 831980 / 893180 |
-| fslib | 227 / 227 | 53184 / 53184 |
+| fslib | 234 / 234 | 55260 / 55260 |
 | sce | 952 / 952 | 187620 / 187620 |
-| unassigned | 0 / 21 | 0 / 10560 |
+| unassigned | 0 / 14 | 0 / 8484 |
