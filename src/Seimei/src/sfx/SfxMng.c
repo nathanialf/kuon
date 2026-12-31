@@ -1837,10 +1837,11 @@ static int __SFXMNG_Spirit_Init(struct SFX_DATA_ST_ *p_sfx)
     p_sfx_data->dist = 0.5f;
 
     pAdd = p_sfx->p_arg;
-    if (pAdd && pAdd->pCreater)
+    if (pAdd && pAdd->pCreater) {
         p_sfx_data->recover = pAdd->pCreater->remnant_HP;
+    }
 
-    return p_sfx->p_matrix != NULL;
+    return p_sfx->p_matrix ? 1 : 0;
 }
 
 static int __SFXMNG_Spirit_Act(struct SFX_DATA_ST_ *p_sfx)
@@ -2107,7 +2108,7 @@ static int __SFXMNG_Karyu_Init(struct SFX_DATA_ST_ *p_sfx)
 
     sceVu0CopyVector((*p_sfx->p_matrix)[3], p_sfx->pb.loc);
 
-    return p_sfx->p_matrix != NULL;
+    return p_sfx->p_matrix ? 1 : 0;
 }
 
 static int __SFXMNG_Karyu_Act(struct SFX_DATA_ST_ *p_sfx)
@@ -2222,7 +2223,7 @@ static int __SFXMNG_WolfCard_Init(struct SFX_DATA_ST_ *p_sfx)
 
     sceVu0CopyVector((*p_sfx->p_matrix)[3], p_sfx->pb.loc);
 
-    return p_sfx->p_matrix != NULL;
+    return p_sfx->p_matrix ? 1 : 0;
 }
 
 static int __SFXMNG_WolfCard_Act(struct SFX_DATA_ST_ *p_sfx)
