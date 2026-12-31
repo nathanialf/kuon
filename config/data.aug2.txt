@@ -67,3 +67,7 @@ src/Seimei/src/DepthAlpha.c DrawBlurTexture.ShiftY
 src/Seimei/src/menu/KnMenuWind.c win_pos
 src/Seimei/src/sfx/SfxScriptIF.c SfxScriptIF_Initialize.col type=float[4] image=@866
 src/Seimei/src/Filter.c DrawGlareFilter.Shift
+src/fslib/fssdivag/fssdivag.c s_SinTable type=short[128]
+src/Seimei/src/FrontEnd/FrontEnd_Card.c s_aNumAnimH
+src/Seimei/src/FrontEnd/FrontEnd_Card.c s_aNumAnimV
+src/Seimei/src/FrontEnd/FrontEnd_Card.c s_aAnimTime
