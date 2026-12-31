@@ -71,35 +71,62 @@ static unsigned int s_ReadNum = 0;
 static unsigned char *s_pWkBuff = NULL;
 static unsigned int s_WkKByte = 0;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static int _fsmc_GetInfo(int port, int slot, int *type, int *free, int *format, int prno)
 {
     int result;
 
-    switch (prno) {
+    switch (prno)
+    {
     case 0:
     case 2:
     case 4:
-        if (sceMcGetInfo(port, slot, type, free, format)) {
+        if (sceMcGetInfo(port, slot, type, free, format))
+        {
+
             if (prno == 4)
                 return -100;
             prno += 2;
-        } else {
-            prno++;
         }
+        else {
+            prno++; }
         break;
-
     case 1:
     case 3:
-        if (sceMcSync(1, 0, &result)) {
-            if (result == 0)
-                prno++;
-            else
-                return result;
+        if (sceMcSync(1, 0, &result))
+        {
+            if (result == 0) prno++;
+            else return result;
         }
         break;
-
     case 5:
-        if (sceMcSync(1, 0, &result)) {
+        if (sceMcSync(1, 0, &result))
+        {
             __MCMNG.result[port][slot] = result;
             return result == 0 ? 0 : result;
         }
@@ -114,25 +141,88 @@ static int _fsmc_InfoErrMess(int result)
     int port;
     int slot;
 
+
+
+
     port = __MCMNG.portno;
     slot = __MCMNG.slotno;
 
-    if (result >= 0) {
-        if (__MCMNG.format[port][slot] == 0) {
+    if (result >= 0)
+    {
+
+        if (__MCMNG.format[port][slot] == 0)
+        {
+
+
+
+
+
             return __MCMNG.type[port][slot] == MC_TYPE_PDA ? 1 : 3;
-        } else {
+
+
+
+
+        }
+
+
+
+
+
+        else
+        {
             return __MCMNG.type[port][slot] == MC_TYPE_PDA;
         }
-    } else if (result == -1) {
-        return __MCMNG.type[port][slot] == MC_TYPE_PDA ? 1 : 2;
-    } else if (result == -2) {
-        return __MCMNG.type[port][slot] == MC_TYPE_PDA ? 1 : 4;
-    } else if (result < -10 || result == -5) {
-        return 1;
-    } else {
-        return 100;
     }
+
+
+
+
+
+    else if (result == -1)
+    {
+
+
+
+
+
+
+        return __MCMNG.type[port][slot] == MC_TYPE_PDA ? 1 : 2;
+    }
+
+
+
+
+    else if (result == -2)
+    {
+
+
+
+
+
+        return __MCMNG.type[port][slot] == MC_TYPE_PDA ? 1 : 4;
+    }
+
+
+
+
+
+
+
+    else if (result < -10 || result == -5)
+    {
+
+        return 1; }
+    else
+    {
+        return 100; }
 }
+
+
+
+
+
+
+
 
 static void _fsmc_OpenErrMess(int result)
 {
@@ -152,30 +242,65 @@ static void _fsmc_OpenErrMess(int result)
         __MCMNG.messno = 1;
     else
         __MCMNG.messno = 100;
+
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static unsigned int _fsmc_SetWriteData(unsigned int *pwtofs)
-{
-    int remain;
-    int wsiz;
-    int wtsiz;
-    unsigned char chk;
-    unsigned char *pbuff;
-    unsigned int buffsize;
+{ int remain; int wsiz; int wtsiz; unsigned char chk; unsigned char *pbuff; unsigned int buffsize;
     unsigned int wtofs;
     int i;
     int j;
     int num;
     int total;
-
     total = 0;
 
-    if (s_pWkBuff) {
+    if (s_pWkBuff)
+    {
         pbuff = s_pWkBuff;
         buffsize = s_WkKByte * 1024;
-        /* the last kilobyte is left for the end mark */
-        num = s_WkKByte - 1;
-    } else {
+        /* the last kilobyte is left for the end mark */ num = s_WkKByte - 1;
+    }
+    else
+    {
         pbuff = rddata;
         buffsize = sizeof(rddata);
         num = 1;
@@ -183,38 +308,51 @@ static unsigned int _fsmc_SetWriteData(unsigned int *pwtofs)
     memset(pbuff, 0, buffsize);
     wtofs = *pwtofs;
 
-    for (i = 0; i < num; i++) {
+
+    for (i = 0; i < num; i++)
+    {
         remain = __MCMNG.dataui - wtofs;
 
-        if (wtofs == 0) {
-            if (remain >= MC_FIRST_MAX)
-                remain = MC_FIRST_MAX;
+        if (wtofs == 0)
+        {
+            if (remain >= MC_FIRST_MAX) remain = MC_FIRST_MAX;
             *(unsigned int *)pbuff = __MCMNG.dataui;
             wtsiz = 4;
-        } else {
-            if (remain >= MC_BLOCK_MAX)
-                remain = MC_BLOCK_MAX;
+        }
+
+        else
+        {
+            if (remain >= MC_BLOCK_MAX) remain = MC_BLOCK_MAX;
             wtsiz = 0;
         }
         wsiz = remain + wtsiz;
 
         chk = 0;
-        if (remain != 0) {
+        if (remain != 0)
+        {
             memcpy(pbuff + wtsiz, (unsigned char *)__MCMNG.datahdc + wtofs, remain);
-            for (j = 0; j < remain; j++) {
+            for (j = 0; j < remain; j++)
+            {
                 chk += (unsigned char)~pbuff[wtsiz + j];
             }
             pbuff[wsiz++] = chk;
         }
 
-        if (wtofs == 0) {
-            if (remain < MC_FIRST_MAX) {
+
+        if (wtofs == 0)
+        {
+            if (remain < MC_FIRST_MAX)
+            {
                 pbuff[wsiz++] = 1;
                 wtofs++;
                 i = num;
             }
-        } else {
-            if (remain < MC_BLOCK_MAX) {
+        }
+
+        else
+        {
+            if (remain < MC_BLOCK_MAX)
+            {
                 pbuff[wsiz++] = 1;
                 wtofs++;
                 i = num;
@@ -222,17 +360,34 @@ static unsigned int _fsmc_SetWriteData(unsigned int *pwtofs)
         }
 
         wtofs += remain;
-        if (wsiz & 31) {
+        if (wsiz & 31)
+        {
             wsiz = (wsiz & ~31) + 32;
         }
 
+
         total += wsiz;
+
         pbuff += wsiz;
     }
     *pwtofs = wtofs;
 
     return total;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static int _fsmc_GetReadData(int *prdofs, int datasize)
 {
@@ -244,44 +399,57 @@ static int _fsmc_GetReadData(int *prdofs, int datasize)
     int j;
     int num;
     int rdofs;
-
-    if (s_pWkBuff) {
+    if (s_pWkBuff)
+    {
         pbuff = s_pWkBuff;
+
         num = s_WkKByte;
-    } else {
+    }
+    else
+    {
         pbuff = rddata;
+
         num = 1;
     }
     rdofs = *prdofs;
 
-    for (i = 0; i < num; i++) {
-        readmax = MC_BLOCK_MAX;
-        if (rdofs == 0)
-            readmax -= 4;
-        remain = datasize - rdofs;
-        if (remain > readmax)
-            remain = readmax;
 
-        if (remain != 0) {
+    for (i = 0; i < num; i++)
+    {
+        readmax = MC_BLOCK_MAX;
+
+        if (rdofs == 0) readmax -= 4;
+        remain = datasize - rdofs;
+
+        if (remain > readmax) remain = readmax;
+
+
+        if (remain != 0)
+        {
+
             chk = 0;
-            for (j = 0; j < remain; j++) {
+            for (j = 0; j < remain; j++)
+            {
                 chk += (unsigned char)~pbuff[j];
             }
-            if (chk != pbuff[remain]) {
+
+            if (chk != pbuff[remain])
+            {
                 return -1;
             }
 
+
             if (datasize > __MCMNG.dataui) {
-                remain = __MCMNG.dataui - rdofs;
-            } else {
-                remain = datasize - rdofs;
-            }
-            if (remain > readmax)
-                remain = readmax;
+                remain = __MCMNG.dataui - rdofs; }
+            else
+            { remain = datasize - rdofs; }
+            if (remain > readmax) remain = readmax;
 
             memcpy((unsigned char *)__MCMNG.datahd + rdofs, pbuff, remain);
 
-            if (remain < readmax) {
+
+            if (remain < readmax)
+            {
                 return 1;
             }
         }
@@ -311,25 +479,28 @@ static unsigned int _fsmc_GetAlignSize(unsigned int size) /* derived name */
     return ALIGN32(_fsmc_GetFileSize(size));
 }
 
-static int fsmc_GetFileInfoFunc(void)
-{
-    int result;
-    int port;
-    int slot;
 
+static int fsmc_GetFileInfoFunc(void)
+{ int result; int port;
+    int slot;
     port = __MCMNG.portno;
     slot = __MCMNG.slotno;
 
-    switch (__MCMNG.transno) {
+    switch (__MCMNG.transno)
+    {
+
     case 0:
         __MCMNG.count = 0;
         __MCMNG.transno++;
         /* fall through */
 
     case 1:
+
         if (sceMcGetInfo(port, slot, &__MCMNG.type[port][slot], &__MCMNG.free[port][slot],
-                         &__MCMNG.format[port][slot])) {
-            if (__MCMNG.count == 2) {
+                         &__MCMNG.format[port][slot]))
+        {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 100;
                 return -10;
             }
@@ -340,35 +511,53 @@ static int fsmc_GetFileInfoFunc(void)
         break;
 
     case 2:
-        if (sceMcSync(1, 0, &result)) {
+        if (sceMcSync(1, 0, &result))
+        {
             __MCMNG.result[port][slot] = result;
 
-            if (result < 0) {
+            if (result < 0)
+            {
+
                 if (result >= -10 || __MCMNG.count == 2) {
                     __MCMNG.messno = _fsmc_InfoErrMess(result);
                     return -10;
                 }
-            } else {
+            }
+            else
+            {
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = _fsmc_InfoErrMess(result);
+
+
                 return __MCMNG.messno == 0 ? 1 : -10;
+
+
+
+
+
             }
             __MCMNG.count++;
-            __MCMNG.transno--;
-        }
+            __MCMNG.transno--; }
         break;
 
     default:
         if (sceMcSync(1, 0, &result)) {
             __MCMNG.funcno = 0;
             __MCMNG.messno = 100;
-            return -10;
-        }
-        break;
-    }
-
+            return -10; }
+        break; }
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
 
 static int fsmc_GetDirFunc(void)
 {
@@ -376,18 +565,27 @@ static int fsmc_GetDirFunc(void)
     int port;
     int slot;
 
+
+
+
     port = __MCMNG.portno;
     slot = __MCMNG.slotno;
 
-    switch (__MCMNG.transno) {
+
+    switch (__MCMNG.transno)
+    {
+
     case 0:
         __MCMNG.count = 0;
         __MCMNG.transno++;
         break;
 
     case 1:
-        if (sceMcGetDir(port, slot, __MCMNG.name, __MCMNG.dataui, __MCMNG.dataui2, __MCMNG.table)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcGetDir(port, slot, __MCMNG.name, __MCMNG.dataui, __MCMNG.dataui2, __MCMNG.table))
+        {
+
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = 100;
                 return -1;
@@ -400,58 +598,74 @@ static int fsmc_GetDirFunc(void)
 
     case 2:
         if (sceMcSync(1, 0, &result)) {
-            if (result >= 0) {
+            if (result >= 0)
+            {
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = 0;
                 __MCMNG.getdir = result;
                 return 1;
             }
-            if (__MCMNG.count == 2) {
+
+
+
+            if (__MCMNG.count == 2)
+            {
                 if (result == -2)
                     __MCMNG.messno = 3;
+
+
                 else
                     __MCMNG.messno = 100;
                 return result;
             }
+
             __MCMNG.transno--;
-            __MCMNG.count++;
-        }
+            __MCMNG.count++; }
         break;
 
     default:
         if (sceMcSync(1, 0, &result)) {
             __MCMNG.funcno = 0;
             __MCMNG.messno = 100;
-            return -1;
-        }
-        break;
-    }
-
+            return -1; }
+        break; }
     return 0;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
 static int fsmc_DataWriteFunc(void)
-{
-    int result;
-    int port;
-    int slot;
-    int flag;
-    int frsize;
-    int size;
-    int wsiz;
+{ int result; int port; int slot; int flag; int frsize; int size; int wsiz;
     int entry;            /* derived name */
     unsigned char *pbuff; /* derived name */
     unsigned int num;     /* derived name */
     static unsigned int allsize;
     static int wtofs;
     static int wsize;
-
     port = __MCMNG.portno;
     slot = __MCMNG.slotno;
 
-    switch (__MCMNG.transno) {
+
+
+
+
+
+    switch (__MCMNG.transno)
+    {
+
     case 0:
         s_WriteNum = 0;
+
         fd = 0;
         wtofs = 0;
         __MCMNG.transno++;
@@ -459,23 +673,34 @@ static int fsmc_DataWriteFunc(void)
         wsize = 0;
         break;
 
+
     case 1:
-        __MCMNG.errorno =
-            _fsmc_GetInfo(port, slot, &__MCMNG.type[port][slot], &__MCMNG.free[port][slot],
-                          &__MCMNG.format[port][slot], __MCMNG.errorno);
-        if (__MCMNG.errorno <= 0) {
+        __MCMNG.errorno = _fsmc_GetInfo(port, slot, &__MCMNG.type[port][slot], &__MCMNG.free[port][slot], &__MCMNG.format[port][slot], __MCMNG.errorno);
+        if (__MCMNG.errorno <= 0)
+        {
+
             __MCMNG.messno = _fsmc_InfoErrMess(__MCMNG.errorno);
             if (__MCMNG.messno != 0) {
                 __MCMNG.funcno = 0;
                 return -1;
             }
-            __MCMNG.transno++;
-        }
+            __MCMNG.transno++; }
         break;
 
+
     case 2:
-        if (__MCMNG.type[port][slot] != MC_TYPE_PS2) {
+        if (__MCMNG.type[port][slot] != MC_TYPE_PS2)
+        {
+
+
+
+
+
+
+
+
             __MCMNG.messno = 1;
+
             __MCMNG.funcno = 0;
             return -4;
         }
@@ -483,9 +708,13 @@ static int fsmc_DataWriteFunc(void)
         __MCMNG.count = 0;
         break;
 
+
     case 3:
-        if (sceMcGetDir(port, slot, __MCMNG.name, 0, 1, &flchk)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcGetDir(port, slot, __MCMNG.name, 0, 1, &flchk))
+        {
+            if (__MCMNG.count == 2)
+            {
+
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = 100;
                 return -1;
@@ -496,17 +725,23 @@ static int fsmc_DataWriteFunc(void)
         __MCMNG.transno++;
         break;
 
+
     case 4:
         if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
                     if (result == -2)
                         __MCMNG.messno = 3;
-                    else if (result == -4) {
+                    else if (result == -4)
+                    {
+
                         flchk.FileSizeByte = 0;
                         __MCMNG.transno++;
                         break;
-                    } else
+                    }
+                    else
                         __MCMNG.messno = 100;
                     return result;
                 }
@@ -514,36 +749,75 @@ static int fsmc_DataWriteFunc(void)
                 __MCMNG.transno--;
                 break;
             }
-            if (result == 0) {
+            if (result == 0)
+            {
                 flchk.FileSizeByte = 0;
             }
-            __MCMNG.transno++;
-        }
+            __MCMNG.transno++; }
         break;
+
+
+
 
     case 5:
         frsize = (flchk.FileSizeByte + 1023) / 1024 + __MCMNG.free[port][slot];
 
+
+
+
+
+
+
+
+
+
+
         if (flchk.FileSizeByte == 0) {
-            if (frsize < 3) {
+            if (frsize < 3)
+            {
                 __MCMNG.messno = 31;
                 __MCMNG.funcno = 0;
                 return -6;
             }
         }
 
+
+
+
         allsize = _fsmc_GetAlignSize(__MCMNG.dataui);
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         size = (allsize + 1023) / 1024;
         if (flchk.FileSizeByte == 0)
             entry = 2;
         else
             entry = 0;
-        if (frsize - entry < size) {
+
+
+
+
+
+
+
+        if (frsize - entry < size)
+        {
             __MCMNG.messno = 31;
             __MCMNG.funcno = 0;
             return -6;
         }
+
 
         __MCMNG.transno = 9;
         break;
@@ -555,10 +829,19 @@ static int fsmc_DataWriteFunc(void)
 
     case 10:
         flag = 3;
+
+
+
+
         if (flchk.FileSizeByte == 0)
             flag |= 0x200;
-        if (sceMcOpen(port, slot, __MCMNG.name, flag)) {
-            if (__MCMNG.count == 2) {
+
+        if (sceMcOpen(port, slot, __MCMNG.name, flag))
+        {
+
+
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 61;
                 __MCMNG.funcno = 0;
                 return -10;
@@ -570,9 +853,13 @@ static int fsmc_DataWriteFunc(void)
         break;
 
     case 11:
-        if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+        if (sceMcSync(1, 0, &result))
+        {
+            if (result < 0)
+            {
+
+                if (__MCMNG.count == 2)
+                {
                     _fsmc_OpenErrMess(result);
                     if (__MCMNG.messno == 100)
                         __MCMNG.messno = 61;
@@ -585,14 +872,20 @@ static int fsmc_DataWriteFunc(void)
             }
             fd = result;
             __MCMNG.count = 0;
-            __MCMNG.transno++;
-        }
+            __MCMNG.transno++; }
         break;
 
     case 12:
-        if (sceMcSeek(fd, allsize - 32, 0)) {
-            if (__MCMNG.count == 2) {
+
+
+
+        if (sceMcSeek(fd, allsize - 32, 0))
+        {
+
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 61;
+
                 __MCMNG.transno = 100;
                 break;
             }
@@ -603,9 +896,13 @@ static int fsmc_DataWriteFunc(void)
         break;
 
     case 13:
-        if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+        if (sceMcSync(1, 0, &result))
+        {
+            if (result < 0)
+            {
+
+                if (__MCMNG.count == 2)
+                {
                     __MCMNG.messno = 61;
                     __MCMNG.transno = 100;
                     break;
@@ -614,8 +911,7 @@ static int fsmc_DataWriteFunc(void)
                 __MCMNG.transno--;
                 break;
             }
-            __MCMNG.transno++;
-        }
+            __MCMNG.transno++; }
         break;
 
     case 14:
@@ -625,8 +921,11 @@ static int fsmc_DataWriteFunc(void)
         /* fall through */
 
     case 15:
-        if (sceMcWrite(fd, rddata, 32)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcWrite(fd, rddata, 32))
+        {
+
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 61;
                 __MCMNG.transno = 100;
                 break;
@@ -638,9 +937,13 @@ static int fsmc_DataWriteFunc(void)
         break;
 
     case 16:
-        if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2 || result == -8) {
+        if (sceMcSync(1, 0, &result))
+        {
+            if (result < 0)
+            {
+
+                if (__MCMNG.count == 2 || result == -8)
+                {
                     __MCMNG.messno = 61;
                     __MCMNG.transno = 100;
                     break;
@@ -650,13 +953,17 @@ static int fsmc_DataWriteFunc(void)
                 break;
             }
             __MCMNG.transno++;
-            __MCMNG.count = 0;
-        }
+            __MCMNG.count = 0; }
         break;
 
+
+
     case 17:
-        if (sceMcSeek(fd, 0, 0)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcSeek(fd, 0, 0))
+        {
+
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 61;
                 __MCMNG.transno = 100;
                 break;
@@ -668,9 +975,13 @@ static int fsmc_DataWriteFunc(void)
         break;
 
     case 18:
-        if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+        if (sceMcSync(1, 0, &result))
+        {
+            if (result < 0)
+            {
+
+                if (__MCMNG.count == 2)
+                {
                     __MCMNG.messno = 61;
                     __MCMNG.transno = 100;
                     break;
@@ -679,16 +990,23 @@ static int fsmc_DataWriteFunc(void)
                 __MCMNG.transno--;
                 break;
             }
+
             __MCMNG.transno = 20;
         }
+
+
         break;
+
 
     case 19:
         if (!sceMcSync(1, 0, &result)) {
-            break;
-        }
-        if (result < 0) {
-            if (__MCMNG.count == 2 || result == -8) {
+            break; }
+        if (result < 0)
+        {
+
+            if (__MCMNG.count == 2 || result == -8)
+            {
+
                 __MCMNG.messno = 61;
                 __MCMNG.transno = 100;
                 break;
@@ -698,17 +1016,22 @@ static int fsmc_DataWriteFunc(void)
             break;
         }
         s_WriteNum += result;
+
         __MCMNG.count = 0;
+
         __MCMNG.transno++;
         /* fall through */
-
     case 20:
-        if (__MCMNG.dataui >= wtofs) {
+        if (__MCMNG.dataui >= wtofs)
+        {
             wsiz = _fsmc_SetWriteData((unsigned int *)&wtofs);
             __MCMNG.transno++;
             __MCMNG.count = 0;
             wsize = wsiz;
-        } else {
+        }
+
+        else
+        {
             __MCMNG.transno = 22;
             break;
         }
@@ -720,9 +1043,11 @@ static int fsmc_DataWriteFunc(void)
         else
             pbuff = rddata;
         num = wsize;
+        if (sceMcWrite(fd, pbuff, num))
+        {
 
-        if (sceMcWrite(fd, pbuff, num)) {
-            if (__MCMNG.count == 2) {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 61;
                 __MCMNG.transno = 100;
                 break;
@@ -731,11 +1056,122 @@ static int fsmc_DataWriteFunc(void)
             break;
         }
         __MCMNG.transno = 19;
+
         break;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     case 22:
-        if (sceMcClose(fd)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcClose(fd))
+        {
+
+            if (__MCMNG.count == 2)
+            {
+
                 __MCMNG.messno = 61;
                 __MCMNG.transno = 100;
                 break;
@@ -747,10 +1183,14 @@ static int fsmc_DataWriteFunc(void)
         break;
 
     case 23:
-        if (sceMcSync(1, 0, &result)) {
+        if (sceMcSync(1, 0, &result))
+        {
             __MCMNG.funcno = 0;
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+            if (result < 0)
+            {
+
+                if (__MCMNG.count == 2)
+                {
                     __MCMNG.messno = 61;
                     return -8;
                 }
@@ -764,20 +1204,27 @@ static int fsmc_DataWriteFunc(void)
         break;
 
     case 100:
-        if (sceMcSync(1, 0, &result)) {
-            if (fd < 0) {
+
+        if (sceMcSync(1, 0, &result))
+        {
+            if (fd < 0)
+            {
                 __MCMNG.messno = 61;
                 __MCMNG.funcno = 0;
                 return __MCMNG.errorno < 0 ? __MCMNG.errorno : -999;
             }
+
             __MCMNG.transno++;
-            __MCMNG.count = 0;
-        }
+            __MCMNG.count = 0; }
         break;
 
     case 101:
-        if (sceMcClose(fd)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcClose(fd))
+        {
+
+            if (__MCMNG.count == 2)
+            {
+
                 __MCMNG.messno = 61;
                 __MCMNG.funcno = 0;
                 return -999;
@@ -789,36 +1236,49 @@ static int fsmc_DataWriteFunc(void)
         break;
 
     case 102:
-        if (sceMcSync(1, 0, &result)) {
+        if (sceMcSync(1, 0, &result))
+        {
+
             __MCMNG.funcno = 0;
             __MCMNG.messno = 61;
-            return __MCMNG.errorno < 0 ? __MCMNG.errorno : -999;
-        }
+            return __MCMNG.errorno < 0 ? __MCMNG.errorno : -999; }
         break;
     }
 
     return 0;
 }
 
+
+
+
+
+
+
+
+
+
+
 static int fsmc_DataReadFunc(void)
-{
-    int result;
-    int port;
-    int slot;
-    int ret;
+{ int result; int port; int slot; int ret;
     unsigned char *pbuff;
     int size;
     static int rdofs;
     static int datasize;
     static int wtchk;
     static int allsize;
-
     port = __MCMNG.portno;
     slot = __MCMNG.slotno;
 
-    switch (__MCMNG.transno) {
+
+
+
+
+    switch (__MCMNG.transno)
+    {
+
     case 0:
         s_ReadNum = 0;
+
         fd = -1;
         __MCMNG.transno++;
         __MCMNG.count = 0;
@@ -826,28 +1286,38 @@ static int fsmc_DataReadFunc(void)
         /* fall through */
 
     case 1:
-        __MCMNG.errorno =
-            _fsmc_GetInfo(port, slot, &__MCMNG.type[port][slot], &__MCMNG.free[port][slot],
-                          &__MCMNG.format[port][slot], __MCMNG.errorno);
-        if (__MCMNG.errorno <= 0) {
+        __MCMNG.errorno = _fsmc_GetInfo(port, slot, &__MCMNG.type[port][slot], &__MCMNG.free[port][slot], &__MCMNG.format[port][slot], __MCMNG.errorno);
+        if (__MCMNG.errorno <= 0)
+        {
+
             __MCMNG.messno = _fsmc_InfoErrMess(__MCMNG.errorno);
             if (__MCMNG.messno != 0) {
                 __MCMNG.funcno = 0;
                 return -10;
             }
-            if (__MCMNG.type[port][slot] != MC_TYPE_PS2) {
+
+            if (__MCMNG.type[port][slot] != MC_TYPE_PS2)
+            {
+
+
+
+
+
+
+
                 __MCMNG.messno = 1;
                 __MCMNG.funcno = 0;
                 return -10;
             }
             __MCMNG.transno++;
-            __MCMNG.count = 0;
-        }
+            __MCMNG.count = 0; }
         break;
 
     case 2:
-        if (sceMcOpen(port, slot, __MCMNG.name, 1)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcOpen(port, slot, __MCMNG.name, 1))
+        {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 71;
                 __MCMNG.funcno = 0;
                 return -10;
@@ -858,10 +1328,13 @@ static int fsmc_DataReadFunc(void)
         __MCMNG.transno++;
         break;
 
+
     case 3:
         if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
                     _fsmc_OpenErrMess(result);
                     if (__MCMNG.messno == 100)
                         __MCMNG.messno = 71;
@@ -874,13 +1347,15 @@ static int fsmc_DataReadFunc(void)
             }
             fd = result;
             __MCMNG.transno++;
-            __MCMNG.count = 0;
-        }
+            __MCMNG.count = 0; }
         break;
 
+
     case 4:
-        if (sceMcRead(fd, &datasize, 4)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcRead(fd, &datasize, 4))
+        {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 71;
                 __MCMNG.transno = 100;
                 break;
@@ -891,10 +1366,13 @@ static int fsmc_DataReadFunc(void)
         __MCMNG.transno++;
         break;
 
+
     case 5:
         if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
                     __MCMNG.messno = 71;
                     __MCMNG.transno = 100;
                     break;
@@ -903,22 +1381,41 @@ static int fsmc_DataReadFunc(void)
                 __MCMNG.count++;
                 break;
             }
-            __MCMNG.transno++;
-        }
+            __MCMNG.transno++; }
         break;
+
+
+
+
 
     case 6:
         allsize = _fsmc_GetFileSize(datasize);
+
+
+
+
+
+
+
+
+
+
         wtchk = allsize - 1;
+
         allsize = ALIGN32(allsize);
         wtchk -= allsize - 32;
+
         __MCMNG.count = 0;
         __MCMNG.transno++;
         break;
 
+
     case 7:
-        if (sceMcSeek(fd, allsize - 32, 0)) {
-            if (__MCMNG.count == 2) {
+
+        if (sceMcSeek(fd, allsize - 32, 0))
+        {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 71;
                 __MCMNG.transno = 100;
                 break;
@@ -928,11 +1425,14 @@ static int fsmc_DataReadFunc(void)
         }
         __MCMNG.transno++;
         break;
+
 
     case 8:
         if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
                     __MCMNG.messno = 71;
                     __MCMNG.transno = 100;
                     break;
@@ -942,13 +1442,15 @@ static int fsmc_DataReadFunc(void)
                 break;
             }
             __MCMNG.transno++;
-            __MCMNG.count = 0;
-        }
+            __MCMNG.count = 0; }
         break;
 
+
     case 9:
-        if (sceMcRead(fd, rddata, 32)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcRead(fd, rddata, 32))
+        {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 71;
                 __MCMNG.transno = 100;
                 break;
@@ -959,10 +1461,13 @@ static int fsmc_DataReadFunc(void)
         __MCMNG.transno++;
         break;
 
+
     case 10:
         if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
                     __MCMNG.messno = 71;
                     __MCMNG.transno = 100;
                     break;
@@ -971,19 +1476,25 @@ static int fsmc_DataReadFunc(void)
                 __MCMNG.transno--;
                 break;
             }
-            if (rddata[wtchk] != 1) {
+            if (rddata[wtchk] != 1)
+            {
                 __MCMNG.messno = 71;
                 __MCMNG.transno = 100;
                 break;
             }
             __MCMNG.transno++;
-            __MCMNG.count = 0;
-        }
+            __MCMNG.count = 0; }
         break;
 
+
+
+
+
     case 11:
-        if (sceMcSeek(fd, 4, 0)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcSeek(fd, 4, 0))
+        {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 71;
                 __MCMNG.transno = 100;
                 break;
@@ -996,8 +1507,10 @@ static int fsmc_DataReadFunc(void)
 
     case 12:
         if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
                     __MCMNG.messno = 71;
                     __MCMNG.transno = 100;
                     break;
@@ -1006,18 +1519,23 @@ static int fsmc_DataReadFunc(void)
                 __MCMNG.transno--;
                 break;
             }
+
             __MCMNG.transno = 14;
+
+
+
             memset(rddata, 0, 1024);
-            __MCMNG.count = 0;
-        }
+            __MCMNG.count = 0; }
         break;
 
+
+
     case 13:
-        if (!sceMcSync(1, 0, &result)) {
-            break;
-        }
-        if (result < 0) {
-            if (__MCMNG.count == 2) {
+        if (!sceMcSync(1, 0, &result)) { break; }
+        if (result < 0)
+        {
+            if (__MCMNG.count == 2)
+            {
                 if (result == -2)
                     __MCMNG.messno = 3;
                 else if (result < -10)
@@ -1034,34 +1552,53 @@ static int fsmc_DataReadFunc(void)
         }
         s_ReadNum += result;
 
+
+
+
         ret = _fsmc_GetReadData(&rdofs, datasize);
-        if (ret < 0) {
+
+        if (ret < 0)
+        {
             __MCMNG.errorno = -399;
             __MCMNG.messno = 71;
             __MCMNG.transno = 100;
             break;
         }
-        if (ret > 0) {
+
+        if (ret > 0)
+        {
             __MCMNG.transno = 15;
             break;
         }
+
         __MCMNG.transno++;
         __MCMNG.count = 0;
         /* fall through */
 
     case 14:
-        if (s_pWkBuff) {
+
+
+
+
+        if (s_pWkBuff)
+        {
             pbuff = s_pWkBuff;
             size = s_WkKByte * 1024;
-        } else {
+        }
+        else
+        {
             pbuff = rddata;
             size = 1024;
         }
+
         memset(pbuff, 0, size);
-        if (rdofs == 0)
-            size -= 4;
-        if (sceMcRead(fd, pbuff, size)) {
-            if (__MCMNG.count == 2) {
+
+        if (rdofs == 0) size -= 4;
+
+        if (sceMcRead(fd, pbuff, size))
+        {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 71;
                 __MCMNG.transno = 100;
                 break;
@@ -1069,8 +1606,111 @@ static int fsmc_DataReadFunc(void)
             __MCMNG.count++;
             break;
         }
+
         __MCMNG.transno = 13;
         break;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     case 15:
         __MCMNG.count = 0;
@@ -1078,8 +1718,11 @@ static int fsmc_DataReadFunc(void)
         break;
 
     case 16:
-        if (sceMcClose(fd)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcClose(fd))
+        {
+            if (__MCMNG.count == 2)
+            {
+
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = 71;
                 return -100;
@@ -1092,8 +1735,10 @@ static int fsmc_DataReadFunc(void)
 
     case 17:
         if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
                     __MCMNG.funcno = 0;
                     __MCMNG.messno = 71;
                     return result;
@@ -1107,9 +1752,9 @@ static int fsmc_DataReadFunc(void)
             return 1;
         }
         break;
-
     case 100:
-        if (fd < 0) {
+        if (fd < 0)
+        {
             __MCMNG.funcno = 0;
             return -100;
         }
@@ -1118,8 +1763,11 @@ static int fsmc_DataReadFunc(void)
         break;
 
     case 101:
-        if (sceMcClose(fd)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcClose(fd))
+        {
+            if (__MCMNG.count == 2)
+            {
+
                 __MCMNG.messno = 71;
                 return -1;
             }
@@ -1130,56 +1778,75 @@ static int fsmc_DataReadFunc(void)
         break;
 
     case 102:
-        if (sceMcSync(1, 0, &result)) {
+        if (sceMcSync(1, 0, &result))
+        {
             __MCMNG.funcno = 0;
-            return -200;
-        }
-        break;
-    }
+
+            return -200; }
+        break; }
 
     return 0;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
 static int fsmc_IconWriteFunc(void)
-{
-    int result;
-    int port;
+{ int result; int port;
     int slot;
     int flag;
     int frsize;
     int entry; /* derived name: kilobytes a new file takes in the directory */
     static int wtofs;
     static int wtsize;
-
     port = __MCMNG.portno;
     slot = __MCMNG.slotno;
 
-    switch (__MCMNG.transno) {
+
+
+
+
+    switch (__MCMNG.transno)
+    {
+
     case 0:
         s_WriteNum = 0;
+
         fd = 0;
         wtofs = 0;
         __MCMNG.transno++;
         break;
 
     case 1:
-        __MCMNG.errorno =
-            _fsmc_GetInfo(port, slot, &__MCMNG.type[port][slot], &__MCMNG.free[port][slot],
-                          &__MCMNG.format[port][slot], __MCMNG.errorno);
-        if (__MCMNG.errorno <= 0) {
+        __MCMNG.errorno = _fsmc_GetInfo(port, slot, &__MCMNG.type[port][slot], &__MCMNG.free[port][slot], &__MCMNG.format[port][slot], __MCMNG.errorno);
+        if (__MCMNG.errorno <= 0)
+        {
+
             __MCMNG.messno = _fsmc_InfoErrMess(__MCMNG.errorno);
-            if (__MCMNG.messno != 0) {
+            if (__MCMNG.messno != 0)
+            {
                 if (__MCMNG.messno == 100)
                     __MCMNG.messno = 61;
                 __MCMNG.funcno = 0;
                 return -10;
             }
-            __MCMNG.transno++;
-        }
+
+            __MCMNG.transno++; }
         break;
 
+
     case 2:
-        if (__MCMNG.type[port][slot] != MC_TYPE_PS2) {
+        if (__MCMNG.type[port][slot] != MC_TYPE_PS2)
+        {
             __MCMNG.funcno = 0;
             __MCMNG.messno = 61;
             return -4;
@@ -1188,9 +1855,13 @@ static int fsmc_IconWriteFunc(void)
         __MCMNG.count = 0;
         break;
 
+
     case 3:
-        if (sceMcGetDir(port, slot, __MCMNG.name, 0, 1, &flchk)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcGetDir(port, slot, __MCMNG.name, 0, 1, &flchk))
+        {
+            if (__MCMNG.count == 2)
+            {
+
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = 100;
                 return -1;
@@ -1201,17 +1872,23 @@ static int fsmc_IconWriteFunc(void)
         __MCMNG.transno++;
         break;
 
+
     case 4:
         if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
                     if (result == -2)
                         __MCMNG.messno = 3;
-                    else if (result == -4) {
+                    else if (result == -4)
+                    {
+
                         flchk.FileSizeByte = 0;
                         __MCMNG.transno++;
                         break;
-                    } else
+                    }
+                    else
                         __MCMNG.messno = 100;
                     return result;
                 }
@@ -1219,44 +1896,75 @@ static int fsmc_IconWriteFunc(void)
                 __MCMNG.transno--;
                 break;
             }
-            if (result == 0) {
+            if (result == 0)
+            {
                 flchk.FileSizeByte = 0;
             }
-            __MCMNG.transno++;
-        }
+            __MCMNG.transno++; }
         break;
+
+
+
 
     case 5:
         frsize = (flchk.FileSizeByte + 1023) / 1024 + __MCMNG.free[port][slot];
 
+
+
+
+
+
+
+
+
+
         if (flchk.FileSizeByte == 0) {
-            if (frsize < 3) {
+            if (frsize < 3)
+            {
                 __MCMNG.messno = 31;
                 __MCMNG.funcno = 0;
                 return -6;
             }
         }
 
+
+
+
+
+
+
+
+
         if (flchk.FileSizeByte == 0)
             entry = 2;
         else
             entry = 0;
-        if (frsize - entry < (__MCMNG.dataui + 1023) / 1024) {
+        if (frsize - entry < (__MCMNG.dataui + 1023) / 1024)
+        {
             __MCMNG.messno = 61;
             __MCMNG.funcno = 0;
             return -101;
         }
 
+
         __MCMNG.count = 0;
         __MCMNG.transno = 8;
         break;
+
+
+
+
 
     case 8:
         flag = 3;
         if (flchk.FileSizeByte == 0)
             flag |= 0x200;
-        if (sceMcOpen(port, slot, __MCMNG.name, flag)) {
-            if (__MCMNG.count == 2) {
+
+        if (sceMcOpen(port, slot, __MCMNG.name, flag))
+        {
+
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = 61;
                 return -11;
@@ -1268,9 +1976,12 @@ static int fsmc_IconWriteFunc(void)
         break;
 
     case 9:
-        if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+        if (sceMcSync(1, 0, &result))
+        {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
                     _fsmc_OpenErrMess(result);
                     if (__MCMNG.messno == 100)
                         __MCMNG.messno = 61;
@@ -1283,19 +1994,27 @@ static int fsmc_IconWriteFunc(void)
                 break;
             }
             fd = result;
-            __MCMNG.transno++;
-        }
+            __MCMNG.transno++; }
         break;
 
     case 10:
+
+
         wtsize = __MCMNG.dataui - wtofs;
+
+
+
+
+
         __MCMNG.transno++;
         __MCMNG.count = 0;
         break;
 
     case 11:
-        if (sceMcWrite(fd, (unsigned char *)__MCMNG.datahdc + wtofs, wtsize)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcWrite(fd, (unsigned char *)__MCMNG.datahdc + wtofs, wtsize))
+        {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.errorno = -1;
                 __MCMNG.transno = 100;
                 break;
@@ -1308,8 +2027,11 @@ static int fsmc_IconWriteFunc(void)
 
     case 12:
         if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2 || result == -8) {
+            if (result < 0)
+            {
+
+                if (__MCMNG.count == 2 || result == -8)
+                {
                     __MCMNG.errorno = -1;
                     __MCMNG.transno = 100;
                     break;
@@ -1319,18 +2041,21 @@ static int fsmc_IconWriteFunc(void)
                 break;
             }
             s_WriteNum += result;
+
             wtofs += result;
             __MCMNG.count = 0;
             if (wtofs >= __MCMNG.dataui)
                 __MCMNG.transno++;
             else
-                __MCMNG.transno = 10;
-        }
+                __MCMNG.transno = 10; }
         break;
 
     case 13:
-        if (sceMcClose(fd)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcClose(fd))
+        {
+            if (__MCMNG.count == 2)
+            {
+
                 __MCMNG.errorno = -1;
                 __MCMNG.transno = 100;
                 break;
@@ -1342,10 +2067,13 @@ static int fsmc_IconWriteFunc(void)
         break;
 
     case 14:
-        if (sceMcSync(1, 0, &result)) {
+        if (sceMcSync(1, 0, &result))
+        {
             __MCMNG.funcno = 0;
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
                     __MCMNG.messno = 61;
                     return result;
                 }
@@ -1357,9 +2085,10 @@ static int fsmc_IconWriteFunc(void)
             return 1;
         }
         break;
-
     case 100:
-        if (fd < 0) {
+
+        if (fd < 0)
+        {
             __MCMNG.funcno = 0;
             __MCMNG.messno = 61;
             return -999;
@@ -1368,9 +2097,13 @@ static int fsmc_IconWriteFunc(void)
         __MCMNG.transno++;
         break;
 
+
     case 101:
-        if (sceMcClose(fd)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcClose(fd))
+        {
+            if (__MCMNG.count == 2)
+            {
+
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = 61;
                 return -999;
@@ -1382,23 +2115,31 @@ static int fsmc_IconWriteFunc(void)
         break;
 
     case 102:
-        if (sceMcSync(1, 0, &result)) {
+        if (sceMcSync(1, 0, &result))
+        {
             __MCMNG.funcno = 0;
             __MCMNG.messno = 61;
-            return -999;
-        }
+            return -999; }
         break;
     }
-
     return 0;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 static int fsmc_IconWriteFileFunc(void)
-{
-    int result;
-    int port;
-    int slot;
-    int flag;
+{ int result; int port; int slot; int flag;
     int frsize;
     unsigned char hostName[64];
     static int src;
@@ -1406,12 +2147,18 @@ static int fsmc_IconWriteFileFunc(void)
     static int allsize;
     static int wtsize;
     int entry; /* derived name: kilobytes a new file takes in the directory */
-
     port = __MCMNG.portno;
     slot = __MCMNG.slotno;
 
-    switch (__MCMNG.transno) {
+
+
+
+
+
+    switch (__MCMNG.transno)
+    {
     case 0:
+
         fd = 0;
         allsize = 0;
         wtsize = 0;
@@ -1420,21 +2167,23 @@ static int fsmc_IconWriteFileFunc(void)
         break;
 
     case 1:
-        __MCMNG.errorno =
-            _fsmc_GetInfo(port, slot, &__MCMNG.type[port][slot], &__MCMNG.free[port][slot],
-                          &__MCMNG.format[port][slot], __MCMNG.errorno);
-        if (__MCMNG.errorno <= 0) {
+        __MCMNG.errorno = _fsmc_GetInfo(port, slot, &__MCMNG.type[port][slot], &__MCMNG.free[port][slot], &__MCMNG.format[port][slot], __MCMNG.errorno);
+        if (__MCMNG.errorno <= 0)
+        {
+
             __MCMNG.messno = _fsmc_InfoErrMess(__MCMNG.errorno);
-            if (__MCMNG.messno != 0) {
+            if (__MCMNG.messno != 0)
+            {
                 __MCMNG.funcno = 0;
                 return -10;
             }
-            __MCMNG.transno++;
-        }
+            __MCMNG.transno++; }
         break;
 
+
     case 2:
-        if (__MCMNG.type[port][slot] != MC_TYPE_PS2) {
+        if (__MCMNG.type[port][slot] != MC_TYPE_PS2)
+        {
             __MCMNG.funcno = 0;
             __MCMNG.messno = 61;
             return -4;
@@ -1442,9 +2191,13 @@ static int fsmc_IconWriteFileFunc(void)
         __MCMNG.transno++;
         break;
 
+
     case 3:
-        if (sceMcGetDir(port, slot, __MCMNG.name, 0, 1, &flchk)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcGetDir(port, slot, __MCMNG.name, 0, 1, &flchk))
+        {
+            if (__MCMNG.count == 2)
+            {
+
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = 100;
                 return -1;
@@ -1455,17 +2208,23 @@ static int fsmc_IconWriteFileFunc(void)
         __MCMNG.transno++;
         break;
 
+
     case 4:
         if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
                     if (result == -2)
                         __MCMNG.messno = 3;
-                    else if (result == -4) {
+                    else if (result == -4)
+                    {
+
                         flchk.FileSizeByte = 0;
                         __MCMNG.transno++;
                         break;
-                    } else
+                    }
+                    else
                         __MCMNG.messno = 100;
                     return result;
                 }
@@ -1473,59 +2232,95 @@ static int fsmc_IconWriteFileFunc(void)
                 __MCMNG.transno--;
                 break;
             }
-            if (result == 0) {
+            if (result == 0)
+            {
                 flchk.FileSizeByte = 0;
             }
-            __MCMNG.transno++;
-        }
+            __MCMNG.transno++; }
         break;
+
+
+
 
     case 5:
         frsize = (flchk.FileSizeByte + 1023) / 1024 + __MCMNG.free[port][slot];
 
+
+
+
+
+
+
+
+
+
+
         if (flchk.FileSizeByte == 0) {
-            if (frsize < 3) {
+            if (frsize < 3)
+            {
                 __MCMNG.messno = 31;
                 __MCMNG.funcno = 0;
                 return -6;
             }
         }
 
+
+
         strcpy((char *)hostName, __MCMNG.name2);
         src = sceOpen((char *)hostName, 1);
-        if (src < 0) {
+        if (src < 0)
+        {
             __MCMNG.funcno = 0;
             __MCMNG.messno = 61;
             return src;
         }
 
         if (__MCMNG.dataui2) {
-            allsize = __MCMNG.dataui2;
-        } else {
+            allsize = __MCMNG.dataui2; }
+        else
+        {
             allsize = sceLseek(src, 0, 2);
+
+
             sceLseek(src, 0, 0);
         }
+
+
+
+
+
+
 
         if (flchk.FileSizeByte == 0)
             entry = 2;
         else
             entry = 0;
-        if (frsize - entry < (allsize + 1023) / 1024) {
+        if (frsize - entry < (allsize + 1023) / 1024)
+        {
             __MCMNG.funcno = 0;
             __MCMNG.messno = 61;
             return -101;
         }
 
+
         __MCMNG.count = 0;
         __MCMNG.transno = 8;
         break;
+
+
+
+
 
     case 8:
         flag = 3;
         if (flchk.FileSizeByte == 0)
             flag |= 0x200;
-        if (sceMcOpen(port, slot, __MCMNG.name, flag)) {
-            if (__MCMNG.count == 2) {
+
+        if (sceMcOpen(port, slot, __MCMNG.name, flag))
+        {
+
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = 61;
                 return -11;
@@ -1537,9 +2332,12 @@ static int fsmc_IconWriteFileFunc(void)
         break;
 
     case 9:
-        if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+        if (sceMcSync(1, 0, &result))
+        {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
                     _fsmc_OpenErrMess(result);
                     if (__MCMNG.messno == 100)
                         __MCMNG.messno = 61;
@@ -1552,13 +2350,13 @@ static int fsmc_IconWriteFileFunc(void)
                 break;
             }
             fd = result;
-            __MCMNG.transno++;
-        }
+            __MCMNG.transno++; }
         break;
 
     case 10:
         size = sceRead(src, rddata, 1024);
-        if (size <= 0) {
+        if (size <= 0)
+        {
             __MCMNG.transno = 13;
             break;
         }
@@ -1567,8 +2365,10 @@ static int fsmc_IconWriteFileFunc(void)
         break;
 
     case 11:
-        if (sceMcWrite(fd, rddata, size)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcWrite(fd, rddata, size))
+        {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.errorno = -1;
                 __MCMNG.transno = 100;
                 break;
@@ -1580,9 +2380,13 @@ static int fsmc_IconWriteFileFunc(void)
         break;
 
     case 12:
-        if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2 || result == -8) {
+        if (sceMcSync(1, 0, &result))
+        {
+            if (result < 0)
+            {
+
+                if (__MCMNG.count == 2 || result == -8)
+                {
                     __MCMNG.errorno = -1;
                     __MCMNG.transno = 100;
                     break;
@@ -1596,8 +2400,7 @@ static int fsmc_IconWriteFileFunc(void)
             if (allsize > wtsize)
                 __MCMNG.transno -= 2;
             else
-                __MCMNG.transno++;
-        }
+                __MCMNG.transno++; }
         break;
 
     case 13:
@@ -1606,8 +2409,11 @@ static int fsmc_IconWriteFileFunc(void)
         break;
 
     case 14:
-        if (sceMcClose(fd)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcClose(fd))
+        {
+            if (__MCMNG.count == 2)
+            {
+
                 __MCMNG.errorno = -1;
                 __MCMNG.transno = 100;
                 break;
@@ -1619,9 +2425,12 @@ static int fsmc_IconWriteFileFunc(void)
         break;
 
     case 15:
-        if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+        if (sceMcSync(1, 0, &result))
+        {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
                     __MCMNG.funcno = 0;
                     __MCMNG.messno = 61;
                     return result;
@@ -1635,11 +2444,12 @@ static int fsmc_IconWriteFileFunc(void)
             return 1;
         }
         break;
-
     case 100:
+
         if (src)
             sceClose(src);
-        if (fd < 0) {
+        if (fd < 0)
+        {
             __MCMNG.messno = 61;
             __MCMNG.funcno = 0;
             return -999;
@@ -1648,8 +2458,11 @@ static int fsmc_IconWriteFileFunc(void)
         break;
 
     case 101:
-        if (sceMcClose(fd)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcClose(fd))
+        {
+            if (__MCMNG.count == 2)
+            {
+
                 __MCMNG.messno = 61;
                 __MCMNG.funcno = 0;
                 return -999;
@@ -1661,16 +2474,27 @@ static int fsmc_IconWriteFileFunc(void)
         break;
 
     case 102:
-        if (sceMcSync(1, 0, &result)) {
+        if (sceMcSync(1, 0, &result))
+        {
             __MCMNG.funcno = 0;
             __MCMNG.messno = 61;
-            return -999;
-        }
-        break;
-    }
-
+            return -999; }
+        break; }
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static int fsmc_IconReadFunc(void)
 {
@@ -1682,36 +2506,43 @@ static int fsmc_IconReadFunc(void)
     port = __MCMNG.portno;
     slot = __MCMNG.slotno;
 
-    switch (__MCMNG.transno) {
+
+    switch (__MCMNG.transno)
+    {
     case 0:
         s_ReadNum = 0;
+
         fd = 0;
         rdofs = 0;
         __MCMNG.transno++;
         __MCMNG.count = 0;
         /* fall through */
 
+
     case 1:
-        __MCMNG.errorno =
-            _fsmc_GetInfo(port, slot, &__MCMNG.type[port][slot], &__MCMNG.free[port][slot],
-                          &__MCMNG.format[port][slot], __MCMNG.errorno);
-        if (__MCMNG.errorno <= 0) {
+        __MCMNG.errorno = _fsmc_GetInfo(port, slot, &__MCMNG.type[port][slot], &__MCMNG.free[port][slot], &__MCMNG.format[port][slot], __MCMNG.errorno);
+        if (__MCMNG.errorno <= 0)
+        {
+
             __MCMNG.messno = _fsmc_InfoErrMess(__MCMNG.errorno);
             if (__MCMNG.messno != 0) {
                 __MCMNG.funcno = 0;
                 return -10;
             }
+
+
             if (__MCMNG.type[port][slot] != MC_TYPE_PS2) {
                 __MCMNG.transno = 100;
                 break;
             }
-            __MCMNG.transno++;
-        }
+            __MCMNG.transno++; }
         break;
 
     case 2:
-        if (sceMcOpen(port, slot, __MCMNG.name, 1)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcOpen(port, slot, __MCMNG.name, 1))
+        {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.transno = 100;
                 break;
             }
@@ -1721,10 +2552,14 @@ static int fsmc_IconReadFunc(void)
         __MCMNG.transno++;
         break;
 
+
     case 3:
         if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
+
                     _fsmc_OpenErrMess(result);
                     if (__MCMNG.messno == 100)
                         __MCMNG.messno = 71;
@@ -1738,9 +2573,10 @@ static int fsmc_IconReadFunc(void)
                 break;
             }
             fd = result;
-            __MCMNG.transno++;
-        }
+            __MCMNG.transno++; }
         break;
+
+
 
     case 4:
         __MCMNG.count = 0;
@@ -1748,8 +2584,10 @@ static int fsmc_IconReadFunc(void)
         break;
 
     case 5:
-        if (sceMcRead(fd, (unsigned char *)__MCMNG.datahd + rdofs, __MCMNG.dataui - rdofs)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcRead(fd, (unsigned char *)__MCMNG.datahd + rdofs, __MCMNG.dataui - rdofs))
+        {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.transno = 100;
                 break;
             }
@@ -1761,8 +2599,10 @@ static int fsmc_IconReadFunc(void)
 
     case 6:
         if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
                     __MCMNG.errorno = result;
                     __MCMNG.transno = 100;
                     break;
@@ -1772,14 +2612,72 @@ static int fsmc_IconReadFunc(void)
                 break;
             }
             s_ReadNum += result;
+
             rdofs += result;
             __MCMNG.count = 0;
             if (rdofs >= __MCMNG.dataui)
                 __MCMNG.transno++;
             else
-                __MCMNG.transno = 4;
-        }
+                __MCMNG.transno = 4; }
         break;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     case 7:
         __MCMNG.transno++;
@@ -1787,8 +2685,11 @@ static int fsmc_IconReadFunc(void)
         break;
 
     case 8:
-        if (sceMcClose(fd)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcClose(fd))
+        {
+            if (__MCMNG.count == 2)
+            {
+
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = 71;
                 return -1;
@@ -1803,7 +2704,8 @@ static int fsmc_IconReadFunc(void)
         if (sceMcSync(1, 0, &result)) {
             __MCMNG.funcno = 0;
             if (result < 0) {
-                if (__MCMNG.count == 2) {
+                if (__MCMNG.count == 2)
+                {
                     __MCMNG.messno = 71;
                     return result;
                 }
@@ -1815,9 +2717,9 @@ static int fsmc_IconReadFunc(void)
             return 1;
         }
         break;
-
     case 100:
-        if (fd < 0) {
+        if (fd < 0)
+        {
             __MCMNG.funcno = 0;
             __MCMNG.messno = 71;
             return __MCMNG.errorno;
@@ -1827,8 +2729,11 @@ static int fsmc_IconReadFunc(void)
         break;
 
     case 101:
-        if (sceMcClose(fd)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcClose(fd))
+        {
+            if (__MCMNG.count == 2)
+            {
+
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = 71;
             }
@@ -1842,32 +2747,40 @@ static int fsmc_IconReadFunc(void)
         if (sceMcSync(1, 0, &result)) {
             __MCMNG.funcno = 0;
             __MCMNG.messno = 71;
-            return -100;
-        }
+            return -100; }
         break;
     }
-
     return 0;
 }
 
-static int fsmc_FormatFunc(void)
-{
-    int result;
-    int port;
-    int slot;
 
+
+
+
+
+
+
+
+
+
+static int fsmc_FormatFunc(void)
+{ int result; int port;
+    int slot;
     port = __MCMNG.portno;
     slot = __MCMNG.slotno;
 
-    switch (__MCMNG.transno) {
+    switch (__MCMNG.transno)
+    {
     case 0:
         __MCMNG.transno++;
         __MCMNG.count = 0;
         break;
 
     case 1:
-        if (sceMcFormat(port, slot)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcFormat(port, slot))
+        {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 50;
                 return -10;
             }
@@ -1885,7 +2798,9 @@ static int fsmc_FormatFunc(void)
                 return 1;
             }
 
-            if (__MCMNG.count == 2) {
+
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = 50;
                 return result;
@@ -1895,28 +2810,37 @@ static int fsmc_FormatFunc(void)
         }
         break;
     }
-
     return 0;
 }
 
-static int fsmc_UnFormatFunc(void)
-{
-    int result;
-    int port;
-    int slot;
 
+
+
+
+
+
+
+
+
+
+static int fsmc_UnFormatFunc(void)
+{ int result; int port;
+    int slot;
     port = __MCMNG.portno;
     slot = __MCMNG.slotno;
 
-    switch (__MCMNG.transno) {
+    switch (__MCMNG.transno)
+    {
     case 0:
         __MCMNG.transno++;
         __MCMNG.count = 0;
         break;
 
     case 1:
-        if (sceMcUnformat(port, slot)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcUnformat(port, slot))
+        {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 55;
                 return -10;
             }
@@ -1934,7 +2858,9 @@ static int fsmc_UnFormatFunc(void)
                 return 1;
             }
 
-            if (__MCMNG.count == 2) {
+
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = 55;
                 return result;
@@ -1944,9 +2870,18 @@ static int fsmc_UnFormatFunc(void)
         }
         break;
     }
-
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
 
 static int fsmc_ChDirFunc(void)
 {
@@ -1954,18 +2889,21 @@ static int fsmc_ChDirFunc(void)
     int port;
     int slot;
 
+
     port = __MCMNG.portno;
     slot = __MCMNG.slotno;
-
-    switch (__MCMNG.transno) {
+    switch (__MCMNG.transno)
+    {
     case 0:
         __MCMNG.transno++;
         __MCMNG.count = 0;
         break;
 
     case 1:
-        if (sceMcChdir(port, slot, __MCMNG.name, __MCMNG.name2)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcChdir(port, slot, __MCMNG.name, __MCMNG.name2))
+        {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 100;
                 return -10;
             }
@@ -1977,15 +2915,19 @@ static int fsmc_ChDirFunc(void)
 
     case 2:
         if (sceMcSync(1, 0, &result)) {
-            if (result == 0) {
+            if (result == 0)
+            {
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = 0;
                 return 1;
             }
 
-            if (__MCMNG.count == 2) {
+
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.funcno = 0;
-                switch (result) {
+                switch (result)
+                {
                 case -2:
                     __MCMNG.messno = 3;
                     break;
@@ -2001,9 +2943,18 @@ static int fsmc_ChDirFunc(void)
         }
         break;
     }
-
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
 
 static int fsmc_MkDirFunc(void)
 {
@@ -2013,16 +2964,18 @@ static int fsmc_MkDirFunc(void)
 
     port = __MCMNG.portno;
     slot = __MCMNG.slotno;
-
-    switch (__MCMNG.transno) {
+    switch (__MCMNG.transno)
+    {
     case 0:
         __MCMNG.transno++;
         __MCMNG.count = 0;
         break;
 
     case 1:
-        if (sceMcMkdir(port, slot, __MCMNG.name)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcMkdir(port, slot, __MCMNG.name))
+        {
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 100;
                 return -10;
             }
@@ -2034,13 +2987,16 @@ static int fsmc_MkDirFunc(void)
 
     case 2:
         if (sceMcSync(1, 0, &result)) {
-            if (result == 0) {
+            if (result == 0)
+            {
                 __MCMNG.messno = 0;
                 __MCMNG.funcno = 0;
                 return 1;
             }
 
-            if (__MCMNG.count == 2) {
+
+            if (__MCMNG.count == 2)
+            {
                 __MCMNG.messno = 100;
                 __MCMNG.funcno = 0;
                 return result;
@@ -2050,28 +3006,40 @@ static int fsmc_MkDirFunc(void)
         }
         break;
     }
-
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
 
 static int fsmc_FileChkFunc(void)
 {
     int result;
     int port;
     int slot;
-
     port = __MCMNG.portno;
     slot = __MCMNG.slotno;
 
-    switch (__MCMNG.transno) {
+    switch (__MCMNG.transno)
+    {
     case 0:
         __MCMNG.transno++;
         __MCMNG.count = 0;
         break;
 
     case 1:
-        if (sceMcGetDir(port, slot, __MCMNG.name, 0, 1, &flchk)) {
-            if (__MCMNG.count == 2) {
+        if (sceMcGetDir(port, slot, __MCMNG.name, 0, 1, &flchk))
+        {
+            if (__MCMNG.count == 2)
+            {
+
                 __MCMNG.funcno = 0;
                 __MCMNG.messno = 100;
                 return -1;
@@ -2084,10 +3052,14 @@ static int fsmc_FileChkFunc(void)
 
     case 2:
         if (sceMcSync(1, 0, &result)) {
-            if (result < 0) {
-                if (__MCMNG.count == 2) {
+            if (result < 0)
+            {
+                if (__MCMNG.count == 2)
+                {
                     if (result == -2)
                         __MCMNG.messno = 3;
+
+
                     else
                         __MCMNG.messno = 100;
                     return result;
@@ -2096,45 +3068,82 @@ static int fsmc_FileChkFunc(void)
                 __MCMNG.transno--;
                 break;
             }
-            if (result > 0) {
+            if (result > 0)
+            {
                 __MCMNG.messno = 46;
             }
-            if (result == 0) {
+            if (result == 0)
+            {
                 __MCMNG.messno = 45;
             }
             __MCMNG.funcno = 0;
-            return 1;
-        }
-        break;
-    }
-
+            return 1; }
+        break; }
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 int fsmc_GetFileInfo(int port, int slot)
 {
     if (__MCMNG.funcno != MC_FUNC_NONE)
         return 1;
 
+
     if (port > 2 || port < 0)
         return -1;
     if (slot > 4 || slot < 0)
         return -1;
-
     __MCMNG.funcno = MC_FUNC_FILEINFO;
     __MCMNG.transno = 0;
 
     __MCMNG.portno = port;
     __MCMNG.slotno = slot;
-
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 int fsmc_GetDir(int port, int slot, char *name, unsigned int mode, unsigned int maxent,
                 sceMcTblGetDir *table)
 {
     if (__MCMNG.funcno != MC_FUNC_NONE)
         return 1;
+
 
     if (port > 2 || port < 0)
         return -1;
@@ -2153,6 +3162,23 @@ int fsmc_GetDir(int port, int slot, char *name, unsigned int mode, unsigned int 
 
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 int fsmc_DataWrite(int port, int slot, char *fname, void *dthead, unsigned int size)
 {
@@ -2175,9 +3201,24 @@ int fsmc_DataWrite(int port, int slot, char *fname, void *dthead, unsigned int s
     __MCMNG.dataui = size;
 
     __MCMNG.messno = 60;
-
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 int fsmc_DataRead(int port, int slot, char *fname, void *dthead, unsigned int size)
 {
@@ -2193,6 +3234,7 @@ int fsmc_DataRead(int port, int slot, char *fname, void *dthead, unsigned int si
     __MCMNG.errorno = 0;
     __MCMNG.transno = 0;
 
+
     __MCMNG.portno = port;
     __MCMNG.slotno = slot;
     __MCMNG.name = fname;
@@ -2200,9 +3242,24 @@ int fsmc_DataRead(int port, int slot, char *fname, void *dthead, unsigned int si
     __MCMNG.dataui = size;
 
     __MCMNG.messno = 70;
-
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 int fsmc_IconWrite(int port, int slot, char *fname, void *dthead, unsigned int size)
 {
@@ -2218,16 +3275,112 @@ int fsmc_IconWrite(int port, int slot, char *fname, void *dthead, unsigned int s
     __MCMNG.errorno = 0;
     __MCMNG.transno = 0;
 
+
     __MCMNG.portno = port;
     __MCMNG.slotno = slot;
     __MCMNG.name = fname;
     __MCMNG.datahdc = dthead;
     __MCMNG.dataui = size;
-
     __MCMNG.messno = 60;
-
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 int fsmc_Format(int port, int slot)
 {
@@ -2246,9 +3399,84 @@ int fsmc_Format(int port, int slot)
     __MCMNG.slotno = slot;
 
     __MCMNG.messno = 51;
-
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 int fsmc_MkDir(int port, int slot, char *dirname)
 {
@@ -2266,15 +3494,54 @@ int fsmc_MkDir(int port, int slot, char *dirname)
     __MCMNG.slotno = slot;
     __MCMNG.portno = port;
     __MCMNG.name = dirname;
-
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 int fsmc_FuncCheck(void)
 {
     int result;
-
-    switch (__MCMNG.funcno) {
+    switch (__MCMNG.funcno)
+    {
     case MC_FUNC_FILEINFO:
         result = fsmc_GetFileInfoFunc();
         break;
@@ -2318,14 +3585,18 @@ int fsmc_FuncCheck(void)
         break;
     }
 
-    if (result < 0) {
+
+    if (result < 0)
+    {
         result = -__MCMNG.funcno;
         __MCMNG.funcno = 0;
         __MCMNG.transno = 0;
         return result == 0 ? -100 : result;
     }
 
-    if (result > 0) {
+
+    if (result > 0)
+    {
         __MCMNG.funcno = 0;
         __MCMNG.transno = 0;
         return 0;
@@ -2334,49 +3605,237 @@ int fsmc_FuncCheck(void)
     return __MCMNG.funcno;
 }
 
-int fsmc_Init(void)
-{
-    int ret;
-    int i;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int fsmc_Init(void)
+{ int ret;
+    int i;
     ret = sceMcInit();
-    if (ret == 0) {
+    if (ret == 0)
+    {
+
         __MCMNG.funcno = 0;
         __MCMNG.transno = 0;
-
-        for (i = 0; i < MC_SLOT_MAX; i++) {
+        for (i = 0; i < MC_SLOT_MAX; i++)
+        {
             __MCMNG.result[0][i] = 0;
             __MCMNG.result[1][i] = 0;
         }
     }
-
     return ret;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 int fsmc_GetFreeMemory(int port, int slot)
 {
     int remain;
 
-    if (__MCMNG.free[port][slot] == 0 && __MCMNG.type[port][slot] == 0) {
+    if (__MCMNG.free[port][slot] == 0 && __MCMNG.type[port][slot] == 0)
+    {
         __MCMNG.messno = 1;
         return -1;
     }
 
     /* two kilobytes are left for the directory */
     remain = __MCMNG.free[port][slot] - 2;
-    if (remain <= 0) {
+    if (remain <= 0)
+    {
         __MCMNG.messno = 30;
         remain = 0;
     }
     __MCMNG.messno = 0;
-
     return remain;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 int fsmc_GetDirPoints(void)
 {
     return __MCMNG.getdir;
 }
+
+
+
+
+
+
 
 int fsmc_MessageCheck(void)
 {

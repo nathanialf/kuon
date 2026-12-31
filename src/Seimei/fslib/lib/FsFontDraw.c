@@ -318,161 +318,574 @@ static void _TransTexture(int texID, unsigned int *pTm2)
 unsigned int FsFont_GetDmaBufferSize(unsigned int uiStrNum, int iUseItalicFlag)
 {
     unsigned int uiSize = 0;
-
     SET_SYSINFO();
-
     if (iUseItalicFlag == 0) {
         uiSize += 7;
     } else {
         uiSize += 9;
     }
-
     uiSize *= uiStrNum;
-
     return (uiSize + 6) * 16;
 }
-
 void FsFont_SetDmaBuffer(void *pDmaBuffer, unsigned int uiDmaBufferSize)
 {
     SET_SYSINFO();
-
     s_pSysInfo->pDmaBuffer = pDmaBuffer;
     s_pSysInfo->uiDmaBufferSize = uiDmaBufferSize;
 }
-
 void FsFont_SetMode(FSFONT_MODE Mode, int iNum)
 {
     SET_SYSINFO();
-
     switch (Mode) {
     case FSFONT_MODE_TRANS:
         s_pSysInfo->bfMode = iNum & 1;
         break;
-
     case FSFONT_MODE_CONTEXT:
         s_pSysInfo->bfConText = iNum & 1;
         break;
-
     case FSFONT_MODE_DMAOVERDRAW:
         s_pSysInfo->bfDmaOverDraw = iNum & 1;
         break;
-
     case FSFONT_MODE_FFMD:
         s_pSysInfo->bfFfmd = iNum & 1;
         break;
     }
 }
-
 void FontDrawRect(int texID, float *pos, unsigned int *color, float *uv, float offsetTop)
 {
     int pieces[2];
-
     SET_SYSINFO();
     _TransTexture(texID, (unsigned int *)sCurrentP->pTex[texID]);
-
     if (offsetTop == 0.0f) {
         if (sCurrentP->piecePixel == 0) {
             _MakeDmaPacketSprite(texID, pos, color, uv);
         } else {
-            pieces[0] =
-                ((int)(pos[2] - pos[0]) + sCurrentP->piecePixel - 1) / sCurrentP->piecePixel;
-            pieces[1] = ((int)((pos[3] - pos[1]) * 0.5f) + sCurrentP->piecePixel - 1) /
-                        sCurrentP->piecePixel;
-            if (pieces[0] < 1)
-                pieces[0] = 1;
-            if (pieces[0] > 8)
-                pieces[0] = 8;
-            if (pieces[1] < 1)
-                pieces[1] = 1;
-            if (pieces[1] > 8)
-                pieces[1] = 8;
+            pieces[0] = ((int)(pos[2] - pos[0]) + sCurrentP->piecePixel - 1) / sCurrentP->piecePixel;
+            pieces[1] = ((int)((pos[3] - pos[1]) * 0.5f) + sCurrentP->piecePixel - 1) / sCurrentP->piecePixel;
+            if (pieces[0] < 1) pieces[0] = 1;
+            if (pieces[0] > 8) pieces[0] = 8;
+            if (pieces[1] < 1) pieces[1] = 1;
+            if (pieces[1] > 8) pieces[1] = 8;
             _MakeDmaPacketSpritePieces(texID, pos, color, uv, pieces, sCurrentP->moveRange);
         }
     } else {
         _MakeDmaPacketTriangleStrip(texID, pos, color, uv, offsetTop);
     }
 }
-
 int FsFontBegin(void)
 {
     SET_SYSINFO();
-
-    if (s_pSysInfo->usBegin++)
-        return 0;
-
+    if (s_pSysInfo->usBegin++) return 0;
     RESET_CODE_BUFFER();
     RESET_DMA_BUFFER();
+
+
     s_pSysInfo->usStrNum = 0;
+
+
     s_pSysInfo->ucBfTransTexId = 255;
+
 
     _SetDrawCondition();
 
     return 0;
 }
 
+
+
+
+
+
+
+
 int FsFontEnd(void)
 {
+
     SET_SYSINFO();
 
-    if (s_pSysInfo->usBegin == 0)
-        return 0;
-    if (--s_pSysInfo->usBegin > 0)
-        return 0;
+
+    if (s_pSysInfo->usBegin == 0) return 0;
+    if (--s_pSysInfo->usBegin > 0) return 0;
+
 
     _CloseDmaPacket();
 
+
     if (s_pSysInfo->bfMode == 1) {
-        if (s_pSysInfo->usEntryStrNum > 0)
-            _SendPacketByDma();
+
+
+        if (s_pSysInfo->usEntryStrNum > 0) _SendPacketByDma();
     }
 
     return 0;
 }
 
+
+
+
+
+
+
+
+
+
 void FsFontReSetSendTexFlag(void)
 {
     s_send_tex_flag = 0;
 }
+int FsFontGetSendTexFlag(void) { return s_send_tex_flag; }
 
-int FsFontGetSendTexFlag(void)
-{
-    return s_send_tex_flag;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static void _SetDrawCondition(void)
 {
     void *pDmaCur;
 
+
+
     SET_SYSINFO();
+
 
     if (s_pSysInfo->pDmaBuffer) {
         pDmaCur = s_pSysInfo->pDmaCurrent;
+
+
+
+
+
+
+
+
+
+
+
+
+
         s_pSysInfo->pDmaLatest = pDmaCur;
+
 
         pDmaCur = _SetDmaTag(pDmaCur, 0x20000000, 5, (unsigned int)pDmaCur + (5 + 1) * 16);
 
+
+
+
+
+
+
         if (!s_pSysInfo->bfMode)
+
+
+
+
+
+
+
+
+
             ((unsigned int *)pDmaCur)[-1] = 0x51000000 | 5;
+
+
+
 
         pDmaCur = _SetGifTag(pDmaCur, 4, 1, NULL, 0, 1, 14);
 
+
         pDmaCur = _SetAD(pDmaCur, 63, 0);
+
 
         pDmaCur = _SetAD(pDmaCur, s_pSysInfo->bfConText ? 9 : 8, 0);
 
+
+
+
+
+
         pDmaCur = _SetAD(pDmaCur, s_pSysInfo->bfConText ? 72 : 71, 0x31001);
+
+
+
+
+
 
         pDmaCur = _SetAD(pDmaCur, s_pSysInfo->bfConText ? 67 : 66, 68);
 
-        s_pSysInfo->pDmaCurrent = pDmaCur;
-    }
+
+
+
+
+        s_pSysInfo->pDmaCurrent = pDmaCur; }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static void _SendPacketByDma(void)
 {
+
     SET_SYSINFO();
 
+
+
+
+
+
     WAIT_GIF();
+
 
     *D2_QWC = 0;
     *D2_MADR = 0;
@@ -480,12 +893,26 @@ static void _SendPacketByDma(void)
 
     FlushCache(0);
 
+
     *D2_CHCR = 0x145;
+
+
 
     WAIT_GIF();
 
+
     RESET_DMA_BUFFER();
 }
+
+
+
+
+
+
+
+
+
+
 
 static void _LoadTm2(unsigned int *pTm2, unsigned long *tex0, unsigned long *tex1)
 {
@@ -496,86 +923,94 @@ static void _LoadTm2(unsigned int *pTm2, unsigned long *tex0, unsigned long *tex
     int m;
 
     thp = (TM2_HEADER *)pTm2;
-
     w = 1 << thp->tex.tex0.tw;
     h = 1 << thp->tex.tex0.th;
 
+
     WAIT_GIF();
 
-    if (thp->tex.tex0.psm == PSM_T8)
-        m = 2;
-    else if (thp->tex.tex0.psm == PSM_T8H)
-        m = 2;
-    else if (thp->tex.tex0.psm == PSM_T4)
-        m = 1;
-    else if (thp->tex.tex0.psm == PSM_T4HH)
-        m = 1;
-    else if (thp->tex.tex0.psm == PSM_T4HL)
-        m = 1;
-    else
-        m = 8;
-
+    if (thp->tex.tex0.psm == PSM_T8) m = 2;
+    else if (thp->tex.tex0.psm == PSM_T8H) m = 2;
+    else if (thp->tex.tex0.psm == PSM_T4) m = 1;
+    else if (thp->tex.tex0.psm == PSM_T4HH) m = 1;
+    else if (thp->tex.tex0.psm == PSM_T4HL) m = 1;
+    else m = 8;
     if (m * (w * h) >= 0x80000) {
         sceGsSetDefLoadImage(&li, thp->tex.tex0.tbp0, thp->tex.tex0.tbw, thp->tex.tex0.psm, 0, 0, w,
                              h / 2);
         FlushCache(0);
         sceGsExecLoadImage(&li, (char *)thp + 32);
+
         WAIT_GIF();
         sceGsSetDefLoadImage(&li, thp->tex.tex0.tbp0, thp->tex.tex0.tbw, thp->tex.tex0.psm, 0,
                              h / 2, w, h / 2);
         FlushCache(0);
         sceGsExecLoadImage(&li, (char *)thp + m * (w * h) / 4 + 32);
         WAIT_GIF();
-    } else {
+    }
+    else {
         sceGsSetDefLoadImage(&li, thp->tex.tex0.tbp0, thp->tex.tex0.tbw, thp->tex.tex0.psm, 0, 0, w,
                              h);
         FlushCache(0);
         sceGsExecLoadImage(&li, (char *)thp + 32);
+
         WAIT_GIF();
     }
 
     if (thp->tex.tex0.psm == PSM_T8) {
         sceGsSetDefLoadImage(&li, thp->tex.tex0.cbp, 1, thp->tex.tex0.cpsm, 0, 0, 16, 16);
+
         FlushCache(0);
         sceGsExecLoadImage(&li, (char *)thp + thp->wnum + 32);
         WAIT_GIF();
-    } else if (thp->tex.tex0.psm == PSM_T8H) {
+    }
+    else if (thp->tex.tex0.psm == PSM_T8H) {
         sceGsSetDefLoadImage(&li, thp->tex.tex0.cbp, 1, thp->tex.tex0.cpsm, 0, 0, 16, 16);
+
         FlushCache(0);
         sceGsExecLoadImage(&li, (char *)thp + thp->wnum + 32);
         WAIT_GIF();
-    } else if (thp->tex.tex0.psm == PSM_T4) {
+    }
+    else if (thp->tex.tex0.psm == PSM_T4) {
         sceGsSetDefLoadImage(&li, thp->tex.tex0.cbp, 1, thp->tex.tex0.cpsm, 0, 0, 8, 2);
+
         FlushCache(0);
         sceGsExecLoadImage(&li, (char *)thp + thp->wnum + 32);
         WAIT_GIF();
-    } else if (thp->tex.tex0.psm == PSM_T4HH) {
+    }
+    else if (thp->tex.tex0.psm == PSM_T4HH) {
         sceGsSetDefLoadImage(&li, thp->tex.tex0.cbp, 1, thp->tex.tex0.cpsm, 0, 0, 8, 2);
+
         FlushCache(0);
         sceGsExecLoadImage(&li, (char *)thp + thp->wnum + 32);
         WAIT_GIF();
-    } else if (thp->tex.tex0.psm == PSM_T4HL) {
+    }
+    else if (thp->tex.tex0.psm == PSM_T4HL) {
         sceGsSetDefLoadImage(&li, thp->tex.tex0.cbp, 1, thp->tex.tex0.cpsm, 0, 0, 8, 2);
+
         FlushCache(0);
         sceGsExecLoadImage(&li, (char *)thp + thp->wnum + 32);
         WAIT_GIF();
     }
 
-    if (tex0)
-        *tex0 = ((unsigned long *)pTm2)[2];
-    if (tex1)
-        *tex1 = ((unsigned long *)pTm2)[3];
+    if (tex0) *tex0 = ((unsigned long *)pTm2)[2];
+    if (tex1) *tex1 = ((unsigned long *)pTm2)[3];
 }
+
+
+
+
+
+
+
+
+
+
+
 
 static void _MakeDmaPacketSpritePieces(int texID, float *pos, unsigned int *color, float *uv,
                                        int *pieces, int range)
-{
-    int countX;
-    int countY;
-    float PosX[9];
-    float PosY[9];
-    float TexS[9];
-    float TexT[9];
+{ int countX; int countY; float PosX[9]; float PosY[9]; float TexS[9]; float TexT[9];
     unsigned int uiTransSize;
     unsigned int uiPacketSize;
     void *pDmaCur;
@@ -583,47 +1018,113 @@ static void _MakeDmaPacketSpritePieces(int texID, float *pos, unsigned int *colo
     unsigned int uiPrim;
     float RandPosX;
     float RandPosY;
-
     uiPacketSize = uiTransSize = pieces[0] * pieces[1] * 2 + 5;
     uiPacketSize++;
     pTm2Head = (struct _FS_TM2_HEADER_ST *)sCurrentP->pTex[texID];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     if (_CheckDmaBuffer(uiPacketSize))
         return;
 
     pDmaCur = s_pSysInfo->pDmaCurrent;
+
+
     s_pSysInfo->pDmaLatest = pDmaCur;
+
 
     pDmaCur = _SetDmaTag(pDmaCur, 0x20000000, uiTransSize,
                          (unsigned int)pDmaCur + (uiTransSize + 1) * 16);
 
+
+
+
+
+
     if (!s_pSysInfo->bfMode) {
+
+
+
+
+
+
+
+
+
         ((unsigned int *)pDmaCur)[-1] = 0x51000000 | uiTransSize;
     }
 
+
+
+
+
     uiPrim = 0x5E | ((unsigned long)s_pSysInfo->bfConText << 9);
+
     pDmaCur = _SetGifTag(pDmaCur, 3, 0, &uiPrim, 0, 1, 14);
+
+
+
+
+
+
+
+
+
+
 
     pDmaCur = _SetAD(pDmaCur, s_pSysInfo->bfConText ? GS_TEX1_2 : GS_TEX1_1,
                      *(long *)&pTm2Head->texinfo.tex1);
 
+
+
+
     pDmaCur = _SetAD(pDmaCur, s_pSysInfo->bfConText ? GS_TEX0_2 : GS_TEX0_1,
                      *(long *)&pTm2Head->texinfo.tex0);
+
+
+
 
     *((unsigned int *)pDmaCur)++ = color[0];
     *((float *)pDmaCur)++ = 1.0f;
     *((long *)pDmaCur)++ = 1;
 
+
+
+
+
+
     pDmaCur = _SetGifTag(pDmaCur, pieces[0] * pieces[1], 1, NULL, 1, 4, 0x5252);
 
-    PosX[0] = pos[0];
-    PosX[pieces[0]] = pos[2];
-    PosY[0] = pos[1];
-    PosY[pieces[1]] = pos[3];
-    TexS[0] = uv[0];
-    TexS[pieces[0]] = uv[2];
-    TexT[0] = uv[1];
-    TexT[pieces[1]] = uv[3];
+
+
+
+
+
+
+
+
+
+
+    PosX[0] = pos[0]; PosX[pieces[0]] = pos[2];
+    PosY[0] = pos[1]; PosY[pieces[1]] = pos[3];
+    TexS[0] = uv[0]; TexS[pieces[0]] = uv[2];
+    TexT[0] = uv[1]; TexT[pieces[1]] = uv[3];
     for (countX = 1; countX < pieces[0]; countX++) {
         PosX[countX] = PosX[0] + countX * (PosX[pieces[0]] - PosX[0]) / pieces[0];
         TexS[countX] = TexS[0] + countX * (TexS[pieces[0]] - TexS[0]) / pieces[0];
@@ -633,130 +1134,500 @@ static void _MakeDmaPacketSpritePieces(int texID, float *pos, unsigned int *colo
         TexT[countY] = TexT[0] + countY * (TexT[pieces[1]] - TexT[0]) / pieces[1];
     }
 
+
     for (countY = 0; countY < pieces[1]; countY++) {
         for (countX = 0; countX < pieces[0]; countX++) {
+
             RandPosX = BugPath[range][(countY + countX * pieces[0]) * 2][0];
             RandPosY = BugPath[range][(countY + countX * pieces[0]) * 2][1];
 
+
+
+
+
+
             pDmaCur = _SetST(pDmaCur, TexS[countX], TexT[countY]);
+
+
             pDmaCur = _SetXYZ2(pDmaCur, RandPosX + PosX[countX], RandPosY + PosY[countY]);
+
+
             pDmaCur = _SetST(pDmaCur, TexS[countX + 1], TexT[countY + 1]);
+
+
             pDmaCur = _SetXYZ2(pDmaCur, RandPosX + PosX[countX + 1], RandPosY + PosY[countY + 1]);
         }
     }
 
     s_pSysInfo->pDmaCurrent = pDmaCur;
+
     s_pSysInfo->usStrNum++;
     s_pSysInfo->usEntryStrNum++;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
 static void _MakeDmaPacketSprite(int texID, float *pos, unsigned int *color, float *uv)
 {
     void *pDmaCur;
+
     struct _FS_TM2_HEADER_ST *pTm2Head = (struct _FS_TM2_HEADER_ST *)sCurrentP->pTex[texID];
     unsigned int uiPrim;
     unsigned long regs;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     if (_CheckDmaBuffer(7))
         return;
 
     pDmaCur = s_pSysInfo->pDmaCurrent;
+
+
     s_pSysInfo->pDmaLatest = pDmaCur;
+
 
     pDmaCur = _SetDmaTag(pDmaCur, 0x20000000, 6, (unsigned int)pDmaCur + (6 + 1) * 16);
 
+
+
+
+
+
+
     if (!s_pSysInfo->bfMode) {
+
+
+
+
+
+
+
+
+
         ((unsigned int *)pDmaCur)[-1] = 0x51000000 | 6;
+
     }
 
+
+
+
     uiPrim = 0x5E | ((unsigned long)s_pSysInfo->bfConText << 9);
+
     pDmaCur = _SetGifTag(pDmaCur, 1, 0, &uiPrim, 0, 1, 14);
+
+
+
+
+
+
+
+
+
+
 
     pDmaCur = _SetAD(pDmaCur, s_pSysInfo->bfConText ? GS_TEX1_2 : GS_TEX1_1,
                      *(long *)&pTm2Head->texinfo.tex1);
+
+
+
+
+
+
 
     regs = 0x525210;
     if (!s_pSysInfo->bfConText)
         regs |= GS_TEX0_1;
     else
         regs |= GS_TEX0_2;
+
     pDmaCur = _SetGifTag(pDmaCur, 1, 1, NULL, 1, 6, regs);
+
+
+
+
+
+
+
+
+
+
 
     *(long *)pDmaCur = *(long *)&pTm2Head->texinfo.tex0;
     pDmaCur = (char *)pDmaCur + 8;
+
     pDmaCur = _SetRGBAQ(pDmaCur, color[0], 1.0f);
 
+
     pDmaCur = _SetST(pDmaCur, uv[0], uv[1]);
+
+
     pDmaCur = _SetXYZ2(pDmaCur, pos[0], pos[1]);
 
+
     pDmaCur = _SetST(pDmaCur, uv[2], uv[3]);
+
+
     pDmaCur = _SetXYZ2(pDmaCur, pos[2], pos[3]);
 
     s_pSysInfo->pDmaCurrent = pDmaCur;
+
     s_pSysInfo->usStrNum++;
     s_pSysInfo->usEntryStrNum++;
 }
+
+
+
+
+
+
+
+
+
+
+
 
 static void _MakeDmaPacketTriangleStrip(int texID, float *pos, unsigned int *color, float *uv,
                                         float offsetTop)
 {
     void *pDmaCur;
+
     struct _FS_TM2_HEADER_ST *pTm2Head = (struct _FS_TM2_HEADER_ST *)sCurrentP->pTex[texID];
     unsigned int uiPrim;
     unsigned long regs;
+
+
+
+
+
+
+
+
+
+
+
+
 
     if (_CheckDmaBuffer(9))
         return;
 
     pDmaCur = s_pSysInfo->pDmaCurrent;
+
+
     s_pSysInfo->pDmaLatest = pDmaCur;
+
 
     pDmaCur = _SetDmaTag(pDmaCur, 0x20000000, 8, (unsigned int)pDmaCur + (8 + 1) * 16);
 
+
+
+
+
+
+
     if (!s_pSysInfo->bfMode) {
+
+
+
+
+
+
+
+
+
         ((unsigned int *)pDmaCur)[-1] = 0x51000000 | 8;
+
     }
 
+
+
+
     uiPrim = 0x5C | ((unsigned long)s_pSysInfo->bfConText << 9);
+
     pDmaCur = _SetGifTag(pDmaCur, 1, 0, &uiPrim, 0, 1, 14);
+
+
+
+
+
+
+
+
+
+
 
     pDmaCur = _SetAD(pDmaCur, s_pSysInfo->bfConText ? GS_TEX1_2 : GS_TEX1_1,
                      *(long *)&pTm2Head->texinfo.tex1);
+
+
+
+
+
+
 
     regs = 0x5252525210;
     if (!s_pSysInfo->bfConText)
         regs |= GS_TEX0_1;
     else
         regs |= GS_TEX0_2;
+
     pDmaCur = _SetGifTag(pDmaCur, 1, 1, NULL, 1, 10, regs);
+
+
+
+
+
+
+
+
+
+
 
     *(long *)pDmaCur = *(long *)&pTm2Head->texinfo.tex0;
     pDmaCur = (char *)pDmaCur + 8;
+
     pDmaCur = _SetRGBAQ(pDmaCur, color[0], 1.0f);
 
+
+
     pDmaCur = _SetST(pDmaCur, uv[0], uv[1]);
+
+
     pDmaCur = _SetXYZ2(pDmaCur, pos[0] + offsetTop, pos[1]);
 
+
+
     pDmaCur = _SetST(pDmaCur, uv[2], uv[1]);
+
+
     pDmaCur = _SetXYZ2(pDmaCur, pos[2] + offsetTop, pos[1]);
 
+
+
     pDmaCur = _SetST(pDmaCur, uv[0], uv[3]);
+
+
     pDmaCur = _SetXYZ2(pDmaCur, pos[0], pos[3]);
 
+
+
     pDmaCur = _SetST(pDmaCur, uv[2], uv[3]);
+
+
     pDmaCur = _SetXYZ2(pDmaCur, pos[2], pos[3]);
 
     s_pSysInfo->pDmaCurrent = pDmaCur;
+
     s_pSysInfo->usStrNum++;
     s_pSysInfo->usEntryStrNum++;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void FontSetRefCurrentPtr(struct _FS_FONT_ST *pCurrent)
 {
     sCurrentP = pCurrent;
 }
 
+
+
+
+
+
+
+
+
 void FontSetRefStatePtr(struct _FS_FONT_DRAW_STATE_ST *pState) {}
+
+
+
+
+
+
 
 void FsFontInitBugPath(void)
 {
@@ -764,7 +1635,6 @@ void FsFontInitBugPath(void)
     int j;
     int k;
     float Pos;
-
     for (k = 0; k < 2; k++) {
         for (j = 0; j < 64; j++) {
             Pos = 0.0f;
@@ -777,4 +1647,5 @@ void FsFontInitBugPath(void)
             }
         }
     }
+
 }

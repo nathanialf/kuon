@@ -41,7 +41,8 @@ static int _GetInfo(void) /* derived name */
     Index = s_SMemMng.info.top;
     pInfo = &s_SMemInfo[Index];
     s_SMemMng.info.top = pInfo->next;
-    if (pInfo->next != -1) {
+    if (pInfo->next != -1)
+    {
         pNext = &s_SMemInfo[pInfo->next];
         pNext->prev = -1;
     }
@@ -78,6 +79,169 @@ static void _RemoveInfo(SPU_MEM_LIST *pList, int Index) /* derived name */
     pInfo->next = -1;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* puts a free block in address order, and joins it with the blocks it touches */
 static void _SortInsertInfo(SPU_MEM_LIST *pList, int Index)
 {
@@ -85,10 +249,10 @@ static void _SortInsertInfo(SPU_MEM_LIST *pList, int Index)
     SPU_MEM_INFO *pNext;
     SPU_MEM_INFO *pPrev;
     signed short Idx;
-
     Idx = pList->top;
 
-    if (Idx == -1) {
+    if (Idx == -1)
+    {
         pList->top = Index;
         pList->num++;
         pInfo->prev = -1;
@@ -96,7 +260,8 @@ static void _SortInsertInfo(SPU_MEM_LIST *pList, int Index)
         return;
     }
 
-    while (Idx != -1) {
+    while (Idx != -1)
+    {
         pNext = &s_SMemInfo[Idx];
 
         if (pInfo->iSpuAddr < pNext->iSpuAddr)
@@ -104,7 +269,8 @@ static void _SortInsertInfo(SPU_MEM_LIST *pList, int Index)
         Idx = pNext->next;
     }
 
-    if (Idx == -1) {
+    if (Idx == -1)
+    {
         pNext->next = Index;
         if (pNext->prev != -1)
             pInfo->prev = s_SMemInfo[pNext->prev].next;
@@ -113,12 +279,16 @@ static void _SortInsertInfo(SPU_MEM_LIST *pList, int Index)
         pInfo->next = -1;
         pList->num++;
 
-        if (pInfo->iSpuAddr == pNext->iSpuAddr + pNext->iSize) {
+
+        if (pInfo->iSpuAddr == pNext->iSpuAddr + pNext->iSize)
+        {
             pNext->iSize += pInfo->iSize;
             _RemoveInfo(pList, Index);
             _InsertInfo(&s_SMemMng.info, Index);
         }
-    } else {
+    }
+    else
+    {
         pInfo->next = Idx;
         pInfo->prev = pNext->prev;
         pNext->prev = Index;
@@ -128,9 +298,12 @@ static void _SortInsertInfo(SPU_MEM_LIST *pList, int Index)
         if (pList->top == Idx)
             pList->top = Index;
 
-        if (pInfo->prev != -1) {
+
+        if (pInfo->prev != -1)
+        {
             pPrev = &s_SMemInfo[pInfo->prev];
-            if (pInfo->iSpuAddr == pPrev->iSpuAddr + pPrev->iSize) {
+            if (pInfo->iSpuAddr == pPrev->iSpuAddr + pPrev->iSize)
+            {
                 pPrev->iSize += pInfo->iSize;
                 _RemoveInfo(pList, Index);
                 _InsertInfo(&s_SMemMng.info, Index);
@@ -138,7 +311,8 @@ static void _SortInsertInfo(SPU_MEM_LIST *pList, int Index)
             }
         }
 
-        if (pNext->iSpuAddr == pInfo->iSpuAddr + pInfo->iSize) {
+        if (pNext->iSpuAddr == pInfo->iSpuAddr + pInfo->iSize)
+        {
             pInfo->iSize += pNext->iSize;
             _RemoveInfo(pList, Idx);
             _InsertInfo(&s_SMemMng.info, Idx);
@@ -146,15 +320,29 @@ static void _SortInsertInfo(SPU_MEM_LIST *pList, int Index)
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
 void FsSpuMmng_Init(void)
 {
     int i;
     SPU_MEM_INFO *pInfo;
 
+
     memset(&s_SMemMng, 0, sizeof(s_SMemMng));
     memset(s_SMemInfo, 0, sizeof(s_SMemInfo));
 
-    for (i = 0; i < FSSPUMMNG_ID_MAX; i++) {
+    for (i = 0; i < FSSPUMMNG_ID_MAX; i++)
+    {
         s_SMemMng.free[i].top = -1;
         s_SMemMng.free[i].num = 0;
         s_SMemMng.alloc[i].top = -1;
@@ -163,9 +351,9 @@ void FsSpuMmng_Init(void)
     s_SMemMng.info.top = 0;
     s_SMemMng.info.num = FSSPUMMNG_INFO_MAX;
 
-    for (i = 0; i < FSSPUMMNG_INFO_MAX; i++) {
+    for (i = 0; i < FSSPUMMNG_INFO_MAX; i++)
+    {
         pInfo = &s_SMemInfo[i];
-
         pInfo->iSpuAddr = 0;
         pInfo->iSize = 0;
         pInfo->next = i + 1;
@@ -179,14 +367,28 @@ void FsSpuMmng_AddMemBlock(int id, int iSpuAddr, int iSize)
     int Index;
     SPU_MEM_INFO *pInfo;
 
+
+
+
+
+
+
+
+
+
     if (id < 0 || id >= FSSPUMMNG_ID_MAX)
+
+
         return;
+
+
 
     Index = _GetInfo();
 
     pInfo = &s_SMemInfo[Index];
     pInfo->iSpuAddr = iSpuAddr;
     pInfo->iSize = iSize;
+
 
     _InsertInfo(&s_SMemMng.free[id], Index);
 }
@@ -198,47 +400,74 @@ int FsSpuMmng_Alloc(int id, int iSize)
     SPU_MEM_INFO *pInfo;
     SPU_MEM_INFO *pAlloc = NULL;
 
+
+
+
+
+
+
+
+
     if (id < 0 || id >= FSSPUMMNG_ID_MAX)
+
+
         return 0;
 
-    if (iSize <= 0)
-        return 0;
 
-    if (s_SMemMng.free[id].num == 0)
-        return 0;
+    if (iSize <= 0) return 0;
+
+
+    if (s_SMemMng.free[id].num == 0) return 0;
+
 
     Index = s_SMemMng.free[id].top;
-    while (Index != -1) {
+    while (Index != -1)
+    {
         pInfo = &s_SMemInfo[Index];
-
-        if (pInfo->iSize >= iSize) {
-            if (pInfo->iSize == iSize) {
+        if (pInfo->iSize >= iSize)
+        {
+            if (pInfo->iSize == iSize)
+            {
                 _RemoveInfo(&s_SMemMng.free[id], Index);
                 _InsertInfo(&s_SMemMng.alloc[id], Index);
                 return pInfo->iSpuAddr;
             }
 
             NewIndex = _GetInfo();
-            if (NewIndex == -1)
-                return 0;
+            if (NewIndex == -1) return 0;
             pAlloc = &s_SMemInfo[NewIndex];
 
             pAlloc->iSpuAddr = pInfo->iSpuAddr;
             pAlloc->iSize = iSize;
             pInfo->iSpuAddr += iSize;
             pInfo->iSize -= iSize;
-            /* list 0 whatever the id: FsSpuMmng_Free looks in the id's own list */
-            _InsertInfo(s_SMemMng.alloc, NewIndex);
-
+            /* list 0 whatever the id: FsSpuMmng_Free looks in the id's own list */ _InsertInfo(
+                s_SMemMng.alloc, NewIndex);
             break;
         }
+
         Index = pInfo->next;
     }
 
+
+
+
     if (pAlloc == NULL)
         return 0;
+
+
+
+
+
     return pAlloc->iSpuAddr;
 }
+
+
+
+
+
+
+
 
 void FsSpuMmng_Free(int id, int iSpuAddr)
 {
@@ -246,20 +475,34 @@ void FsSpuMmng_Free(int id, int iSpuAddr)
     SPU_MEM_INFO *pInfo;
 
     if (id < 0 || id >= FSSPUMMNG_ID_MAX)
+
+
         return;
+
 
     if (s_SMemMng.alloc[id].top == -1)
         return;
-
     Index = s_SMemMng.alloc[id].top;
-    while (Index != -1) {
+    while (Index != -1)
+    {
         pInfo = &s_SMemInfo[Index];
-
-        if (pInfo->iSpuAddr == iSpuAddr) {
+        if (pInfo->iSpuAddr == iSpuAddr)
+        {
             _RemoveInfo(&s_SMemMng.alloc[id], Index);
             _SortInsertInfo(&s_SMemMng.free[id], Index);
             return;
         }
         Index = pInfo->next;
     }
+
+
+
+
+
+
+
+
+
+
+
 }
