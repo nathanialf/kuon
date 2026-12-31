@@ -89,10 +89,8 @@ typedef struct {
 
 PADMNG __PADMNG;
 
-static PAD_SDATA *_fspad_GetSdata(int port, int slot) /* derived name */
-{
-    return &__PADMNG.sdata[port * PAD_SLOT_MAX + slot];
-}
+#define PAD_GET_SDATA(port, slot)                                                                  \
+    (&__PADMNG.sdata[(port) * PAD_SLOT_MAX + (slot)]) /* derived name */
 
 static int _fspad_SetButtonData(PAD_SDATA *sdp, int port, int slot)
 {
@@ -226,7 +224,7 @@ int fspad_PadPortOpen(int port, int slot)
 {
     __PADMNG.open_slot[port] |= 1 << slot;
 
-    return scePadPortOpen(port, slot, _fspad_GetSdata(port, slot)->work);
+    return scePadPortOpen(port, slot, PAD_GET_SDATA(port, slot)->work);
 }
 
 void fspad_PadUpdate(void)
@@ -246,7 +244,7 @@ void fspad_PadUpdate(void)
             if (!(__PADMNG.open_slot[port] & (1 << slot)))
                 continue;
 
-            sdp = _fspad_GetSdata(port, slot);
+            sdp = PAD_GET_SDATA(port, slot);
 
             sdp->state = scePadGetState(port, slot);
             if (sdp->state == scePadStateDiscon)
@@ -513,14 +511,14 @@ void fspad_PadUpdate(void)
 
 PADDATA *fspad_PadRead(int port, int slot)
 {
-    return &_fspad_GetSdata(port, slot)->pdata;
+    return &PAD_GET_SDATA(port, slot)->pdata;
 }
 
 void fspad_PadSetRepeat(int port, int slot, unsigned short key, unsigned short delay,
                         unsigned short interval)
 {
     int ct;
-    PAD_SDATA *sdp = _fspad_GetSdata(port, slot);
+    PAD_SDATA *sdp = PAD_GET_SDATA(port, slot);
 
     sdp->repeat_state.repeat_key |= key;
     for (ct = 0; ct < PAD_KEY_MAX; ct++) {
@@ -535,7 +533,7 @@ void fspad_PadSetRepeat(int port, int slot, unsigned short key, unsigned short d
 
 void fspad_PadSetVibra(int port, int slot, unsigned char pow)
 {
-    PAD_SDATA *sdp = _fspad_GetSdata(port, slot);
+    PAD_SDATA *sdp = PAD_GET_SDATA(port, slot);
 
     if (sdp->vibrasep_mode == 0) {
         if (pow > 0) {
@@ -550,7 +548,7 @@ void fspad_PadSetVibra(int port, int slot, unsigned char pow)
 
 void fspad_PadSetSmallVibra(int port, int slot, unsigned short on)
 {
-    PAD_SDATA *sdp = _fspad_GetSdata(port, slot);
+    PAD_SDATA *sdp = PAD_GET_SDATA(port, slot);
 
     if (sdp->vibrasep_mode)
         sdp->act_data[0] = on;
@@ -558,12 +556,14 @@ void fspad_PadSetSmallVibra(int port, int slot, unsigned short on)
 
 void fspad_PadSetVibraSepMode(int port, int slot, unsigned short vibrasep_mode)
 {
-    _fspad_GetSdata(port, slot)->vibrasep_mode = vibrasep_mode;
+    PAD_SDATA *sdp = PAD_GET_SDATA(port, slot);
+
+    sdp->vibrasep_mode = vibrasep_mode;
 }
 
 int fspad_PadModeAnalog(int port, int slot, int lock)
 {
-    PAD_SDATA *sdp = _fspad_GetSdata(port, slot);
+    PAD_SDATA *sdp = PAD_GET_SDATA(port, slot);
 
     if (!(sdp->type & PAD_TYPE_MODE))
         return 0;
@@ -576,6 +576,8 @@ int fspad_PadModeAnalog(int port, int slot, int lock)
 
 int fspad_PadSetAnalogEdgeMode(int port, int slot, unsigned char mode)
 {
-    _fspad_GetSdata(port, slot)->analog_edge = mode;
+    PAD_SDATA *sdp = PAD_GET_SDATA(port, slot);
+
+    sdp->analog_edge = mode;
     return 1;
 }

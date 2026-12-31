@@ -277,6 +277,12 @@ static TEX_MNG *_GetEquipCardTex(unsigned short btn_)
     return _GetCardTex(_GetEquipCard(btn_));
 }
 
+/* the picture of the button a window belongs to (derived name) */
+static TEX_MNG *_GetButtonTex(unsigned short btn_)
+{
+    return s_apButtonTex[btn_];
+}
+
 /* the button of the game that a card shows (derived name) */
 static unsigned short _GetEquipButton(unsigned short btn_)
 {
@@ -298,14 +304,14 @@ static void _Draw(CARD_WINDOW_ST *pWnd_)
         {
             float size[4] = {20.0f, 20.0f, 1.0f, 1.0f};
             float offset[4] = {-15.0f, -44.8f, 0.0f, 0.0f};
-            TEX_MNG *pTex = s_apButtonTex[pWnd_->btn]; /* derived name */
+            TEX_MNG *pTex = _GetButtonTex(pWnd_->btn); /* derived name */
             float color[4] = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
             unsigned int font_col;
             char tmp[256];
 
             if (pTex) {
                 sceVu0AddVector(offset, offset, pWnd_->pos);
-                SfxDraw_SetTexture(s_apButtonTex[pWnd_->btn]);
+                SfxDraw_SetTexture(_GetButtonTex(pWnd_->btn));
                 color[0] = color[1] = color[2] = 1.0f + GameSt.Brightness / 128.0f;
                 SfxDraw_DrawSprite_Scr(offset, (float (*)[4])size, 0.0f, (float (*)[4])color, NULL);
             }
