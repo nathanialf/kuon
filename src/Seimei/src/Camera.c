@@ -100,7 +100,7 @@ void InitCamera(void)
     CamCtrlMode = CAM_CTRL_PATH;
 
     if (GameSt.GameMode == 4) {
-        memset(lpCamInfo, 0, sizeof(CAM_INFO));
+        memset(&GameCamInfo, 0, sizeof(CAM_INFO));
         SetCameraPos((sceVu0FVECTOR){0.0f, -0.5f, -5.0f, 1.0f});
         SetCameraAng((sceVu0FVECTOR){0.0f, 0.0f, 0.0f, 1.0f});
     } else {
