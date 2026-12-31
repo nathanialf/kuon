@@ -19,6 +19,7 @@ src/Seimei/src/sfx/SfxFormat.c 1 `inline float erp_ei(float itp)` symbol binding
 src/Seimei/src/sfx/SfxFormat.c 1 `inline float erp_eo(float itp)` symbol binding 13 (docs/INLINE_PROOF.md, case A)
 src/Seimei/src/sfx/SfxFormat.c 1 `inline float erp_sei(float itp)` symbol binding 13 (docs/INLINE_PROOF.md, case A)
 src/Seimei/src/sfx/SfxFormat.c 1 `inline float erp_seo(float itp)` symbol binding 13 (docs/INLINE_PROOF.md, case A)
+src/Seimei/src/Rta.c 1 `inline void *RtaMemAlloc(unsigned int size)` the symbol @STRING@RtaMemAlloc__FUi, binding 13 (docs/INLINE_PROOF.md, case B)
 # docs/DECISIONS.md D6, "SDK objects with the marker": inline assembly in a
 # src/sce member whose object in the base carries gcc2_compiled., so Sony's
 # source for it was C; the bytes hold what ee-gcc makes from no C.
