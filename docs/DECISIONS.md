@@ -1742,3 +1742,25 @@ attested item, in the simplest statement that makes our `.debug` list
 it as the base does; the form of that statement is derived and the
 comment says so. A bare declaration reproduces no witness and is an
 orphan local: not kept.
+
+### Layout follows the base's line rows; counters stay a measure (2026-12-31)
+
+1. Layout. A `.line` table gives the line of the developer's file each
+   statement stood on. The source's layout follows it: each function
+   and statement on the base's line, blank lines where the developer's
+   file had text we cannot know (no invented comments), line breaks
+   where the rows prove them. Only whitespace moves. Where the
+   formatter's rules and the rows disagree, the rows win (worker P68
+   builds the tool and the format check).
+2. Counters. The numbers in compiler-made symbol names (1076 symbols
+   differ only in that number, `docs/aug2/WHOLE_FILE.md`) count
+   statements and declarations that leave no bytes. After the
+   link-removed functions were cut to what witnesses fix, the game's
+   files keep intervals below the base (worker reports P62, P63, P64,
+   P66: e.g. `Map.c` 205, `Anim.c` 316, `Dizzy.c` 217). Text is not
+   written to fill them. So `.symtab` cannot become equal by attested
+   text alone, and the whole-file gate on `aug2` is bounded by that:
+   the gate covers every part that attested text makes equal, and the
+   report names the rest with its cause. An interval closes only when
+   a witness for the missing text is found (another image's bytes, a
+   type, a variable, a row).
