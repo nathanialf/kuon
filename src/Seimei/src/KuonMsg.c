@@ -6,6 +6,7 @@ struct _KUON_MSG_MNG_ST s_KnMsgMng;
 
 static int KnMsgMng_Alloc(void);
 static void KnMsgMng_Free(void);
+static int KnMsgMng_Delete(void);
 
 int KnMsgMng_Initialize(void)
 {
@@ -17,21 +18,13 @@ int KnMsgMng_Init(void)
     MngState_Init(&s_KnMsgMng.mng_state);
 
     if (KnMsgMng_Alloc() != 1) {
-        KnMsgMng_Free();
-        s_KnMsgMng.mng_state.state = 0;
+        KnMsgMng_Delete();
         return 0;
     }
 
     s_KnMsgMng.mng_state.state = 2;
 
     return 1;
-}
-
-/* Derived name: the image has no copy of this function. */
-static void KnMsgMng_Free(void)
-{
-    MsgMng_Delete(&s_KnMsgMng.msg_mng_test);
-    MsgFileMng_Delete(&s_KnMsgMng.msg_file);
 }
 
 static int KnMsgMng_Alloc(void)
@@ -70,6 +63,22 @@ static int KnMsgMng_Alloc(void)
     MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 17, "msg/english/item_msg4.fmg");
     MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 18, "msg/english/item_msg5.fmg");
 
+    return 1;
+}
+
+/* Derived name: the image has no copy of this function. */
+static void KnMsgMng_Free(void)
+{
+    MsgMng_Delete(&s_KnMsgMng.msg_mng_test);
+    MsgFileMng_Delete(&s_KnMsgMng.msg_file);
+}
+
+/* Derived name: the image has no copy of this function. */
+static int KnMsgMng_Delete(void)
+{
+    KnMsgMng_Free();
+
+    s_KnMsgMng.mng_state.state = 0;
     return 1;
 }
 

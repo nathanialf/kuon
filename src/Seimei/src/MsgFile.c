@@ -20,8 +20,7 @@ int MsgFileMng_Init(struct _MSG_FILE_MNG_ST *pMsgFileMng, unsigned int msg_file_
     pMsgFileMng->tex_id = -1;
 
     if (MsgFileMng_Alloc(pMsgFileMng) != 1) {
-        MsgFileMng_Free(pMsgFileMng);
-        pMsgFileMng->mng_state.state = 0;
+        MsgFileMng_Delete(pMsgFileMng);
         return 0;
     }
 

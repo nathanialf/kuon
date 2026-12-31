@@ -163,15 +163,14 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
             float PadAng =
                 Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V) - -lpDrawMng->camAng[1];
             moveAngle = NORMALIZE_ANGLE(PadAng);
-        } else {
+        } else
             moveAngle = lpCtrl->moveAngle[0];
-        }
         lpCtrl->bBackDisable = 0;
     } else if (GameSt.KeyConfType == 1) {
         float PadAng = Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V);
-        if (ABS(PadAng) > DEG2RAD(150)) {
+        if (ABS(PadAng) > DEG2RAD(150))
             moveAngle = lpMy->Ang[1];
-        } else if (ABS(PadAng) < DEG2RAD(20)) {
+        else if (ABS(PadAng) < DEG2RAD(20)) {
             if (lpCtrl->func.actID == 2)
                 moveAngle = lpCtrl->backAngle;
             else
@@ -214,9 +213,8 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
             else
                 SetMyCrouch(lpMy);
         }
-    } else {
+    } else
         lpCtrl->bCrouch = 0;
-    }
 
     if (lpCtrl->key.lpPad->button.bit.Rdown && !lpCtrl->bDashDisable &&
         lpCtrl->moveRange[0] > PAD_PUSH)
@@ -247,8 +245,10 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
             if (lpAnimCtrl->NumFrame >= 0.0f) {
                 lpCtrl->func.actID = 0;
             }
-        } else if (CheckMyChangeWeapon(lpMy, lpCtrl)) {
-            lpCtrl->func.actID = 7;
+        } else {
+            if (CheckMyChangeWeapon(lpMy, lpCtrl)) {
+                lpCtrl->func.actID = 7;
+            }
         }
         break;
     case 2:

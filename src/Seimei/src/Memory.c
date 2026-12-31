@@ -162,8 +162,7 @@ static void *AllocateMemory(unsigned int size, unsigned int align, const char *l
     unsigned int AlignSize;
     unsigned int OldEndAddr;
 
-    lpBaseMng = SearchFreeMemory(size, align);
-    if (lpBaseMng) {
+    if ((lpBaseMng = SearchFreeMemory(size, align)) != NULL) {
         lpBaseMng->bFree = 0;
 
         AlignAddr = ~(align - 1) & (lpBaseMng->addrB + align - 1);
@@ -264,7 +263,7 @@ static unsigned int FreeMemory(void *lpMem)
                         lpLinkMng = lpAllocMng->next;
                     }
 
-                    if (lpLinkMng == lpBaseMng) {
+                    if (lpAllocMng->next == lpBaseMng) {
                         lpBaseMng->size += lpBaseMng->addr - lpAllocMng->addrB;
                         lpBaseMng->addr = lpAllocMng->addrB;
                         lpBaseMng->addrB = lpBaseMng->addr;
