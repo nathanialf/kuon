@@ -22,6 +22,14 @@ row `<name> <addr>` of config/symbol_addrs.<slug>.txt. The needed names are
 read from the compiled objects' undefined symbols, so this runs after the
 compiles and before the link. `_start` is always defined.
 
+The command file has the structure of Metrowerks' own for the PlayStation 2
+(docs/DECISIONS.md D2): one alignment per kind of section, and `_gp`, the
+sizes and the start and end symbols computed by the linker from the layout.
+Where one kind ends and the next begins (script_steps) is read from the base's
+symbol table, because the stubs beside it have fixed addresses; a base
+without a table gives only the place of `_gp`. Bytes the linker itself writes
+(alignment fill, the words of the command file) go into no stub.
+
 Outputs: build/<slug>/stubs/*.o, build/<slug>/kuon.lcf and
 build/<slug>/link.rsp (the linker's object list).
 """
@@ -31,6 +39,7 @@ import os
 import re
 import struct
 import sys
+from typing import NamedTuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from elftools.elf.elffile import ELFFile  # noqa: E402
@@ -91,27 +100,91 @@ def base_symbols(elf_path):
     return out
 
 
-def linker_symbols(elf_path):
-    """name -> value of the base's symbols that lie in no loaded byte: the
-    absolute ones and those at or past the segment's end. They are the
-    developer's linker script's own (`_stack_size`, `_heap_size`, `_stack`,
-    `__bss_size`, `_end`, ...), so the command file defines them."""
-    out = {}
+def align_up(value, n):
+    return -(-value // n) * n
+
+
+def script_symbols(elf_path):
+    """(symbols, starts) from the base's symbol table: name -> value of the
+    globals without a type, the developer's command file's own among them, and
+    section name -> address of the first object's section of that name. Both
+    are empty for a stripped base."""
+    symbols, starts = {}, {}
     with open(elf_path, "rb") as f:
-        e = ELFFile(f)
-        tab = e.get_section_by_name(".symtab")
-        seg = next(s for s in e.iter_segments() if s["p_type"] == "PT_LOAD" and s["p_filesz"])
-        lo, hi = seg["p_vaddr"], seg["p_vaddr"] + seg["p_memsz"]
+        tab = ELFFile(f).get_section_by_name(".symtab")
         for sym in (tab.iter_symbols() if tab else ()):
-            if not sym.name or sym["st_info"]["bind"] == "STB_LOCAL" or sym["st_shndx"] == "SHN_UNDEF":
-                continue
-            # The linker gives its own symbols a section index, so a value
-            # inside the segment needs the name: `_stack_size` is 0x100000,
-            # the segment's first address.
-            if (sym["st_shndx"] == "SHN_ABS" or not lo <= sym["st_value"] < hi
-                    or sym.name in ("_stack_size", "_stack", "_heap_size", "_fbss")):
-                out[sym.name] = sym["st_value"]
-    return out
+            kind, value = sym["st_info"]["type"], sym["st_value"]
+            if kind == "STT_SECTION" and sym.name:
+                starts[sym.name] = min(value, starts.get(sym.name, value))
+            elif kind == "STT_NOTYPE" and sym["st_info"]["bind"] == "STB_GLOBAL" and sym["st_shndx"] != "SHN_UNDEF":
+                symbols[sym.name] = value
+    return symbols, starts
+
+
+# The least alignment the developer's command file gives every object's
+# section of a kind (docs/DECISIONS.md D2). crt0's .text stands before the
+# first of them.
+SECTION_ALIGN = {
+    ".text": 8, ".vutext": 8, ".data": 8, ".vudata": 8, ".rodata": 8, ".rdata": 8,
+    ".init": 4, ".ctor": 4, ".vtables": 4, ".sdata": 4, ".sbss": 4, ".scommon": 4, "SCOMMON": 4,
+    ".bss": 8, ".common": 8, "COMMON": 8, ".vubss": 8,
+}
+
+
+class Step(NamedTuple):
+    """A place where the command file does more than list objects."""
+    at: int  # the location counter before the lines
+    to: int  # and after them
+    lead: int  # the alignment the lines begin with
+    kind: str  # the kind of section that follows
+    lines: list
+    fill: bytes  # what the linker writes in [at, to)
+
+
+def script_steps(symbols, starts, rows, funcs_end, vaddr, mem_end, gp):
+    """The steps in address order. Each formula's result is known from the
+    base (or from the step's own addresses) and compared here, so a wrong
+    formula stops the build and not only a wrong byte."""
+    small = gp - 0x7FF0  # _gp's formula, read backwards
+    if small % 0x80:
+        raise SystemExit(f"gen_link: the base's _gp {gp:#x} is not ALIGN(0x80) + 0x7ff0")
+    set_gp = "_gp = ALIGN(0x80) + 0x7ff0;"
+    if "__data_start" not in symbols:
+        return [Step(small, small, 0x80, "", [set_gp, ". = ALIGN(0x80);"], b"")]
+    steps = []
+
+    def step(at, to, lead, kind, *lines, words=()):
+        fill = struct.pack("<%dI" % len(words), *words)
+        steps.append(Step(at, to, lead, kind, list(lines), fill + bytes(to - at - len(fill))))
+
+    if rows and rows[0][0] == vaddr:  # crt0, the one object placed by name
+        step(rows[0][1], align_up(rows[0][1], 0x10), 0x10, ".text", ". = ALIGN(0x10);")
+    # The two words after the last function are the file's, "for the EE pipeline".
+    if align_up(funcs_end + 8, 0x80) == starts[".vutext"]:
+        step(funcs_end, starts[".vutext"], 1, ".vutext", "WRITEW 0x0;", "WRITEW 0x0;", ". = ALIGN(0x80);",
+             words=(0, 0))
+    data = symbols["__data_start"]
+    step(data, starts[".data"], 1, ".data", "__data_start = .;", ". = ALIGN(0x80);")
+    step(starts[".rodata"], starts[".rodata"], 0x80, ".rodata", ". = ALIGN(0x80);")
+    tables = symbols["__static_init"]
+    step(tables, small, 0x10, ".sdata", ". = ALIGN(0x10);", "__static_init = .;", "__static_init_end = .;",
+         "__exception_table_start__ = .;", "__exception_table_end__ = .;", "_overlay_group_addresses = .;",
+         "WRITEW ADDR(.main);", "__data_end = .;", "__data_size = __data_end - __data_start;", set_gp,
+         ". = ALIGN(0x80);", words=(vaddr,))
+    step(symbols["_fbss"], symbols["_fbss"], 0x80, ".sbss", ". = ALIGN(0x80);", "_fbss = .;")
+    bss = symbols["__bss_start"]
+    step(bss, starts[".bss"], 1, ".bss", "__bss_start = .;", ". = ALIGN(0x80);")
+    step(mem_end, mem_end, 0x80, "", ". = ALIGN(0x80);", "__bss_end = .;", "__bss_size = __bss_end - __bss_start;")
+
+    values = {"__static_init_end": tables, "__exception_table_start__": tables, "__exception_table_end__": tables,
+              "_overlay_group_addresses": tables, "__data_end": tables + 4, "__data_size": tables + 4 - data,
+              "_gp": gp, "__bss_end": mem_end, "__bss_size": mem_end - bss, "end": mem_end, "_end": mem_end}
+    wrong = [n for n, v in values.items() if symbols.get(n) != v]
+    wrong += [f"the step at {s.at:#x}" for s in steps
+              if s.to not in (s.at, align_up(s.at, 0x10), align_up(s.at + 4 * sum("WRITEW" in x for x in s.lines), 0x80))]
+    if wrong:
+        raise SystemExit("gen_link: the command file's formulas do not give the base's value for " + ", ".join(wrong))
+    return steps
 
 
 def all_symbols(p):
@@ -187,13 +260,15 @@ def main() -> int:
 
     # A symbol the base's own table lacks was stripped by the developer's
     # link (an unused variable), so it is not forced (the preview build; a
-    # stripped base has no table and every symbol is forced).
+    # stripped base has an empty table and every symbol is forced).
     with open(p["baseelf"], "rb") as f:
         tab = ELFFile(f).get_section_by_name(".symtab")
-        kept = {sym.name for sym in tab.iter_symbols()} if tab else None
+        table = [s for s in tab.iter_symbols() if s.name] if tab else []
+    kept = {s.name for s in table} or None
+    funcs_end = max((s["st_value"] + s["st_size"] for s in table if s["st_info"]["type"] == "STT_FUNC"), default=0)
 
     # What the sources need, and what they define themselves.
-    need, have = {"_start"}, set()
+    need, have, aligns = {"_start"}, set(), {}
     for src in dict.fromkeys(r[3] for r in rows):
         o = obj_path(build, src)
         claimed = {r[2] for r in rows if r[3] == src}
@@ -209,6 +284,7 @@ def main() -> int:
                     st = e.get_section(rel["sh_link"])
                     reached |= {st.get_symbol(x["r_info_sym"])["st_shndx"] for x in rel.iter_relocations()}
             for i, sec in enumerate(e.iter_sections()):
+                aligns.setdefault((src, sec.name), set()).add(sec["sh_addralign"])
                 if sec["sh_flags"] & 2 and sec["sh_size"] and sec.name not in claimed and i in reached:
                     raise SystemExit(f"gen_link: {src} emits {sec.name} ({sec['sh_size']} bytes) "
                                      f"and {p['matched'].name} has no row for it")
@@ -216,15 +292,21 @@ def main() -> int:
                 if not sym.name or sym["st_info"]["bind"] == "STB_LOCAL":
                     continue
                 (need if sym["st_shndx"] == "SHN_UNDEF" else have).add(sym.name)
-    wanted, script = {}, {}
-    linker = linker_symbols(p["baseelf"])
-    for name in sorted(need - have):
+    # What the command file defines itself. The typed constants are the
+    # developer's choices, which only the base's symbol table records.
+    symbols, starts = script_symbols(p["baseelf"])
+    steps = script_steps(symbols, starts, rows, funcs_end, vaddr, mem_end, gp)
+    typed = [n for n in ("_heap_size", "_stack", "_stack_size", "_align_segment") if n in symbols]
+    heap_size = "_heap_size" in typed and symbols["_heap_size"] == symbols.get("_stack", 0) - mem_end
+    if heap_size:
+        typed.remove("_heap_size")
+    defined = {line.split(" = ")[0] for s in steps for line in s.lines if " = " in line}
+    defined |= {"end", "_end", "_heap_size" if heap_size else "end", *typed}
+
+    wanted = {}
+    for name in sorted(need - have - defined):
         m = ADDR_NAME.match(name)
-        if name in ("end", "_end", "_gp"):
-            continue  # the command file defines them below
-        if name in linker:
-            script[name] = linker[name]
-        elif m:
+        if m:
             wanted[name] = int(m.group(1), 16)
         elif name in named:
             wanted[name] = named[name]
@@ -232,23 +314,54 @@ def main() -> int:
             raise SystemExit(f"gen_link: {name} is undefined: no source defines it and "
                              f"{p['symbols'].name} has no row for it")
 
-    # The gaps between the rows, cut at the end of the file's data.
-    gaps, at = [], vaddr
-    for lo, hi, _, _ in rows + [(mem_end, mem_end, "", "")]:
-        if lo < at or hi > mem_end:
-            raise SystemExit(f"gen_link: row {lo:#x}-{hi:#x} lies outside the segment")
-        if at < lo:
-            if at < file_end < lo:
-                gaps += [(at, file_end), (file_end, lo)]
-            else:
-                gaps.append((at, lo))
-        at = hi
-    order = sorted([(g[0], "gap", g) for g in gaps] + [(r[0], "row", r) for r in rows])
+    def linkers_own(at, to, fill=b""):
+        """Whether [at, to) holds what the linker writes there by itself."""
+        want = fill or bytes(to - at)
+        return (image[at - vaddr:to - vaddr] == want[:max(0, file_end - at)]
+                and not any(at <= a < to for a in wanted.values()))
+
+    for s in steps:
+        if not linkers_own(s.at, s.to, s.fill):
+            raise SystemExit(f"gen_link: the base's bytes {s.at:#x}-{s.to:#x} are not what the command file writes")
+
+    # Rows and steps in address order, and a stub for each gap between them,
+    # cut at the end of the file's data. A gap that is only the alignment of
+    # what follows is the linker's; a stub starts where the kind's alignment
+    # puts it when the bytes before that are fill.
+    order, align, at, gaps = [], 1, vaddr, 0
+    events = sorted([(r[0], 1, r) for r in rows] + [(s.at, 0, s) for s in steps] + [(mem_end, 2, None)],
+                    key=lambda x: x[:2])
+    for start, what, item in events:
+        if start < at or start > mem_end or (what == 1 and item[1] > mem_end):
+            raise SystemExit(f"gen_link: {start:#x} lies outside the segment or inside a claimed range")
+        kind = item[2] if what == 1 else item.kind if what == 0 else ""
+        # crt0 comes before the first ALIGNALL.
+        kind_align = SECTION_ALIGN[kind] if kind and start != vaddr else align
+        # (An object can have several sections of one name, each with its own
+        # alignment; the gate shows which of them comes first.)
+        leads = {item.lead} if what == 0 else {1} if what == 2 else {
+            max(kind_align, a) for a in aligns.get((item[3], kind), {1})}
+        if at < start and not (start in {align_up(at, a) for a in leads} and linkers_own(at, start)):
+            for lo, hi in ((at, min(start, file_end)), (max(at, file_end), start)):
+                if lo < hi:
+                    first = align_up(lo, align)
+                    if first < hi and linkers_own(lo, first):
+                        lo = first
+                    order.append(("gap", (lo, hi), align if lo % align == 0 else 4))
+                    gaps += 1
+        align = kind_align
+        if what == 1:
+            order.append(("row", item, align))
+            at = item[1]
+        elif what == 0:
+            order.append(("step", item, align))
+            at = item.to
 
     lcf = ["MEMORY", "{", "\tmain\t(RWX)\t: ORIGIN = 0x%x,\tLENGTH = 0x0" % vaddr,
            "\theap\t(RW)\t: ORIGIN = AFTER(main),\tLENGTH = 0x0", "}", "",
-           "KEEP_SECTION", "{", "\t.stub,", "\t.stubbss", "}", "",
-           "SECTIONS", "{", "\t.main\t:", "\t{", "\t\t. = ALIGN(0x80);"]
+           "KEEP_SECTION", "{", "\t.vutext,", "\t.vudata,", "\t.vubss,", "\t.stub,", "\t.stubbss", "}", "",
+           "SECTIONS", "{", *(f"\t{n} = {symbols[n]:#x};" for n in typed),
+           "\t.main\t:", "\t{", "\t\t. = ALIGN(0x80);"]
     link_objs = []
     # The linker strips what nothing refers to, as the developer's link did.
     # While stubs exist the callers of a matched function may be stub bytes,
@@ -257,20 +370,18 @@ def main() -> int:
     active = sorted(n for n in have if kept is None or n in kept)
     first = True
     placed = set()
-    for _, kind, item in order:
+    align = 1
+    for kind, item, wants in order:
+        lines = [f"\t\t{line}" for line in item.lines] if kind == "step" else []
+        # A step's ALIGNALL follows its lines, as in the developer's file.
+        lcf += lines + ([f"\t\tALIGNALL({wants:#x});"] if wants != align else [])
+        align = wants
+        if kind == "step":
+            continue
         if kind == "row":
             lo, hi, section, src = item
             o = obj_path(build, src)
-            # The base's .rodata objects all lie on 8 bytes where the
-            # compiler asks for 4 (docs/DECISIONS.md D2).
-            if section == ".rodata" and kept is not None:
-                lcf += ["\t\tALIGNALL(8);", f"\t\t{o.name} ({section})", "\t\tALIGNALL(1);"]
-            # Likewise .sbss: the compiler gives a one-byte variable a section
-            # aligned 1, and the base has every one of them on 4 bytes.
-            elif section == ".sbss" and kept is not None:
-                lcf += ["\t\tALIGNALL(4);", f"\t\t{o.name} ({section})", "\t\tALIGNALL(1);"]
-            else:
-                lcf.append(f"\t\t{o.name} ({section})")
+            lcf.append(f"\t\t{o.name} ({section})")
             if o not in link_objs:
                 link_objs.append(o)
             continue
@@ -291,16 +402,16 @@ def main() -> int:
         link_objs.append(o)
     missing = sorted(set(wanted) - placed)
     if missing:
-        raise SystemExit("gen_link: these symbols lie inside a claimed range but its source "
-                         "does not define them: " + ", ".join(missing))
-    lcf += ["\t\t. = ALIGN(0x80);", "\t}\t>\tmain", "", "\t_gp = 0x%x;" % gp,
-            *("\t%s = 0x%x;" % kv for kv in sorted(script.items())), "",
-            "\t.heap\t:", "\t{", "\t\tend = .;", "\t\t_end = .;", "\t}\t>\theap", "}", ""]
+        raise SystemExit("gen_link: these symbols lie inside a claimed range whose source "
+                         "does not define them, or in the linker's own fill: " + ", ".join(missing))
+    lcf += ["\t\t. = ALIGN(%s);" % ("_align_segment" if "_align_segment" in typed else "0x80"),
+            "\t}\t>\tmain", "", "\t.heap\t:", "\t{", "\t\tend = .;", "\t\t_end = .;",
+            *(["\t\t_heap_size = _stack - _end;"] if heap_size else []), "\t}\t>\theap", "}", ""]
     at = lcf.index("SECTIONS")
     lcf[at:at] = ["FORCE_ACTIVE", "{", ",\n".join("\t" + a for a in active), "}", ""]
     (build / "kuon.lcf").write_text("\n".join(lcf))
     (build / "link.rsp").write_text("\n".join(str(o) for o in link_objs) + "\n")
-    print(f"gen_link: {len(rows)} claimed range(s), {len(gaps)} stub(s), {len(wanted)} stub symbol(s)")
+    print(f"gen_link: {len(rows)} claimed range(s), {gaps} stub(s), {len(wanted)} stub symbol(s)")
     return 0
 
 

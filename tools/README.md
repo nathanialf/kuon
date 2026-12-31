@@ -10,7 +10,7 @@
 | `link_kpatch.py` | links the kernel patch code of `src/sce/libkernl/kpatch/` at its address and writes it as an array header under `build/<slug>/kpatch/` |
 | `gen_data_inc.py` | writes the initialisers `config/data.<slug>.txt` names from the user's ELF to `build/<slug>/inc/` ("Values" below) |
 | `test_gen_data_inc.py` | the self-test of `gen_data_inc.py`'s `expr=` and `from=` options, on made-up input |
-| `gen_link.py` | writes the stub objects for unclaimed ranges from the user's ELF, and the linker command file and object list; reads the base's symbol table for the addresses of names, for what the developer's link stripped and for the linker script's own symbols |
+| `gen_link.py` | writes the stub objects for unclaimed ranges from the user's ELF, and the linker command file and object list; reads the base's symbol table for the addresses of names, for what the developer's link stripped and for where each kind of section starts |
 | `check_elf.py` | `--gate`: the rebuilt ELF against the base. `aug2`: the loaded segment (address, memory size, every byte); the others: the whole file's SHA-1. On failure the first differing addresses and their owners |
 | `quick_diff.py` | compiles one source and compares each of its functions and initialised variables with the base at its address; prints the rows to claim |
 | `line_check.py` | a report, not a gate: compiles game sources with `-g` and compares each function's line table with the base's; says where equal bytes hide another text |
@@ -87,16 +87,26 @@ include its file, and `check_no_rom.sh` any tracked `.inc`.
 ## What the generated link follows
 
 Facts of the developer's `aug2` link, measured on the base's symbol table
-(`docs/DECISIONS.md`, "D2, link" and "D2 link fact, `.sbss`"), that
+(`docs/DECISIONS.md`, "D2, link", "D2 link fact, `.sbss`" and "The generated
+command file has the developer's structure"), that
 `gen_link.py` writes into `build/aug2/kuon.lcf`:
 
-- each `.rodata` row is placed under `ALIGNALL(8)` and each `.sbss` row under
-  `ALIGNALL(4)`;
+- the order and the alignments of Metrowerks' command file: crt0, then
+  `.text`, `.vutext`, `.data`, `.rodata` under `ALIGNALL(8)`, `.sdata` and
+  `.sbss` under `ALIGNALL(4)`, `.bss` and `COMMON` under `ALIGNALL(8)`, with
+  the words that file writes itself. A stub that has to start off its kind's
+  alignment gets `ALIGNALL(4)`, which means a claim beside it is incomplete;
+- `_gp`, `_heap_size`, `_fbss`, `__data_*`, `__bss_*` and the rest are
+  formulas the linker computes; the tool stops when a formula does not give
+  the value in the base's symbol table;
+- alignment fill is the linker's and goes into no stub;
 - a variable the sources define and the base's table lacks was stripped, so
   it is not named in `FORCE_ACTIVE`;
-- `_stack_size`, `_stack`, `_heap_size` and the base's other symbols outside
-  the loaded bytes are the linker script's, and the command file defines the
-  ones the sources use.
+- `_stack`, `_stack_size` and `_align_segment` are constants in the
+  developer's file too; their values are read from the base's symbol table.
+
+A stripped base (`usa`, `pal`) has no symbol table to give the places: there
+only `_gp`'s formula and the alignment of the claimed kinds are written.
 
 ## config
 
