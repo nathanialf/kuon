@@ -1,66 +1,112 @@
 # Matching a function
 
 The unit of work is one function of the base ELF
-(`config/functions.aug2.txt`: address and size, from `tools/survey_elf.py`).
-The claim is a row in `config/matched.aug2.txt`:
+(`config/functions.aug2.txt`: address and size, from the base's own symbol
+table by `tools/survey_elf.py`). A file lands whole, all its functions and data
+together; that is a review rule, no tool checks it. The claim is a row in
+`config/matched.aug2.txt`:
 
     <lo> <hi> <section> <source>
 
-The proof is `tools/check_elf.py --gate`: the tracked sources are compiled
-by Metrowerks' compiler, every range no row claims is written as a stub
-from the user's own ELF (`tools/gen_link.py`), the whole is linked by
-Metrowerks' linker, and the rebuilt ELF has the SHA-1 of the one on the
-disc (`config/sha1sums.aug2.txt`). This document is the method, carried over
-from the ICO and The Last Guardian projects' matching campaigns and adapted
-to this target. `docs/DECISIONS.md` holds the standard it serves.
+The proof of the bytes is `tools/check_elf.py --gate`: the tracked sources
+are compiled, every range no row claims is written as a stub from the user's
+own ELF (`tools/gen_link.py`), the whole is linked by Metrowerks' linker, and
+the rebuilt ELF's loaded segment equals the base's in address, size and every
+byte. On branch `usa` the gate is the whole file's SHA-1. This document is
+the method, carried over from the ICO and The Last Guardian projects'
+matching campaigns and adapted to this target. `docs/DECISIONS.md` holds the
+standard it serves; where the two differ, the later ruling there wins.
+
+## The standard
+
+The aim is the developer's source AND the developer's bytes
+(`docs/DECISIONS.md`, D6, 2026-12-31). A source that merely compiles to the
+bytes is not accepted. Equal bytes are necessary, not sufficient. The other
+witnesses, all in the base:
+
+- **Lines.** `.line` gives the source line of every instruction of the game.
+  `tools/build.sh lines <source.c>` compares our table with it. A `text`
+  verdict is another text and is worked like a byte difference; `unclear` is
+  looked at.
+- **The compiler's counter.** The numbers in local symbol names (`@<n>`,
+  `<name>$<n>`) count constructs that leave no byte and no line.
+  `tools/build.sh counters <source.c>` compares the gaps between them.
+- **Locals and types.** `.debug` gives each function's parameters, locals
+  and types, as `baserom/aug2/debug/` lists them.
+- **Binding.** The symbol table says which functions are static, and gives
+  28 symbols a third binding, 13 ("Open questions" below).
+
+`lines` and `counters` are reports, not gates. What each cannot see is in its
+docstring.
+
+A file that is equal only with something added to steer the compiler (an
+`inline` keyword, a filler statement) does not land. It is held and
+reported.
 
 ## The target in one paragraph
 
 C, written at FromSoftware in 2003-2004, compiled for the MIPS R5900 by
-Metrowerks CodeWarrior for PlayStation 2 (`mwcps2-3.0b38-030307`, `-O4,p`;
-`tools/kuon_version.py`, `config/flags.aug2.txt`, `docs/DECISIONS.md` D1)
-and linked by its `mwldps2` (D2). The ELF is stripped and has one loaded
-section, so nothing in it names a function or delimits an object
-(`docs/SURVEY.md`). The SCE SDK archives at the start of the text were
-compiled by Sony with ee-gcc, not by Metrowerks; they are a separate
-region with their own flags row when their sources arrive.
+Metrowerks CodeWarrior for PlayStation 2 (`mwcps2-3.0b38-030307`;
+`tools/kuon_version.py`; flags in `config/flags.aug2.txt`; `docs/DECISIONS.md`
+D1, D8) and linked by its `mwldps2` (D2). The build and flags are inferred
+from the bytes, not recorded in the image (D8). The base is the preview build
+of 2004-08-02 and is not stripped: `.symtab`, `.debug` and `.line` give every
+game function's name, file and lines (D7). The retail ELF on branch `usa` is
+stripped and has none of this. The SCE SDK and the C runtime at the start of
+the text were compiled with ee-gcc, not by Metrowerks; they are separate
+prefixes with their own flags (D3, D3a, D3b).
 
 ## Where a function lives
 
-The image names six source files in its strings: `PtclMng.c`,
-`SfxDomanString.c`, `SfxDraw.c`, `SfxFileIO.c`, `SfxMng.c`, `SfxFog.c`
-(`docs/SURVEY.md`). A function that loads a string naming its own file
-goes in that file, with the others that do. Every other function goes in
-`src/unknown/`, one function per file named `FUN_<addr>.c`, until a
-string, a caller or the link order places it. Declarations for unplaced
-functions and data are in `src/include/unknown.h`.
+In the file the debug information names. `C:\cs4\Seimei\src\Pad.c` is
+`src/Seimei/src/Pad.c`; the other directories follow the same way (`src/sfx`,
+`src/menu`, `src/Sound`, `src/MiniGame`, `src/FrontEnd`, `fslib/lib`, `lib`).
+`tools/build.sh debug` writes `baserom/aug2/debug/tu_map.txt`: every source
+file with its address range, functions and lines. `src/unknown/`,
+`src/include/unknown.h` and one-function files exist on branch `usa` only.
 
-Names: a function is `FUN_<8 hex>`, a data object `D_<8 hex>`, lower-case
-hex, the address in the base. `tools/gen_link.py` reads the address out of
-such a name. Any other name needs a row `<name> <address>` in
-`config/symbol_addrs.aug2.txt`. A name taken from a string in the image is
-a fact; a name invented from context carries `/* derived name */` on its
-definition line.
+In the file, functions stand in the order of their source lines, which is
+the reverse of their address order (D8: deferred inlining; the exception is
+`sfx/SfxFormat.c` from line 387 on).
+
+A declaration belongs to the header of the file that defines the thing:
+`X.h` goes with `X.c`, and other files include it. The image names no header,
+so a header's name is derived from its source and the header says so
+(`src/Seimei/src/Pad.h`). No stand-in prototype where the owner's header
+exists.
+
+Names: every function, variable and source file carries the name the image
+gives (D7 as amended). `tools/gen_link.py` reads the addresses from the
+base's symbol table at build time, so a name needs no row. A row in
+`config/symbol_addrs.aug2.txt` is only for a name the table does not give, or
+gives to more than one address. What the image does not name (type tags it
+leaves out, macros, headers) gets a name derived from context, with
+`/* derived name */` on its definition line. The debug information does not
+record typedef names, `const` or `volatile` (`tools/debug_dump.py`). `FUN_<8
+hex>` remains for the few kernel-side functions no image names (D6). The
+dumps themselves are never tracked (`docs/LEGAL.md`).
 
 ## The loop
 
-1. **Pick a function.** `docs/aug2/progress.json` and the dashboard show
-   what is unclaimed; take the smallest unmatched one in the region being
-   worked and stay on it until it matches. Parked functions are in the
-   queue like any other.
+1. **Pick a file.** `docs/aug2/progress.json` and the dashboard show what is
+   unclaimed. Within the file take the smallest unmatched function and stay
+   on it until it matches. Parked functions are in the queue like any other.
 
 2. **Recover the data model and the purpose before the first diff.** Read
-   the function's disassembly and its callers and callees. Name what each
-   offset means (a pointer at +96, a count at +0, a 4-float row at +64),
-   find the same offsets in sibling functions, learn the callees' real
-   signatures from their bodies, and state in one line what the function
-   does. The developer wrote toward that purpose in C, not toward a diff.
+   the function's disassembly, its entry in `baserom/aug2/debug/`
+   (parameters, locals, lines, the records it uses) and its callers and
+   callees. Say what each offset means, find the same offsets in sibling
+   functions, take the callees' signatures from their own debug entries, and
+   state in one line what the function does. The developer wrote toward that
+   purpose in C, not toward a diff.
 
 3. **Write the C as the developer would have.** Typed members, not offset
-   casts; the game's own types in `src/include/`, grown one verified field
-   at a time (offset and width from the load or store that touches it).
-   Callees are `FUN_<addr>` until named, data `D_<addr>`: the link resolves
-   both to those addresses and the gate checks the result.
+   casts; the records with the members and offsets the debug information
+   gives, in the header of the file that owns them; the locals it lists. The
+   line rows show where statements start and in what order. Tables of game
+   content are never typed in: the definition includes a file the build
+   writes, and `config/data.aug2.txt` gets its row (`tools/README.md`,
+   "Values").
 
 4. **Diff, then reason.** `.venv/bin/python -I tools/quick_diff.py
    <source.c>` compiles the file with its prefix's flags and compares each
@@ -76,27 +122,41 @@ definition line.
    fix the model, not the spelling. More than about six compiles on one
    divergence means spraying; stop and derive.
 
-5. **Claim it.** When `quick_diff.py` reports every function of the file
-   `ok`, it prints the rows; add them to `config/matched.aug2.txt`, run
-   `tools/build.sh regen` and `.venv/bin/ninja` (or `./build.sh`). The gate
-   is the only truth: `quick_diff.py` compares an isolated object with
-   relocated fields masked, and can pass a function the link then refutes
-   (a wrong relocation target, a size shortfall, a section that lands
-   elsewhere). A data section the object also emits (a jump table,
-   strings, an initialised global) needs its own row at the address the
-   base holds it; `quick_diff.py` lists such sections and they are placed
-   by hand. Commit; the pre-commit hook runs the gate and refreshes the
-   progress files.
+5. **Check the other witnesses.** `tools/build.sh lines <source.c>` and
+   `tools/build.sh counters <source.c>` ("The standard" above). They need no
+   row, so they run before the claim.
 
-6. **Rename when known.** A real name replaces `FUN_<addr>` in the source
-   and its callers, gets its row in `config/symbol_addrs.aug2.txt`, and the
-   file moves out of `unknown/` with its row's path updated.
+6. **Claim it.** When `quick_diff.py` reports every function of the file `ok`,
+   it prints the rows; add them to `config/matched.aug2.txt`, run
+   `tools/build.sh regen` and `.venv/bin/ninja` (or `./build.sh`). The gate is
+   the only proof of the bytes: `quick_diff.py` compares an isolated object
+   with relocated fields masked, and can pass a function the link then refutes
+   (a wrong relocation target, a size shortfall, a section that lands
+   elsewhere). A data section the object also emits (a jump table, strings, an
+   initialised global) needs its own row at the address the base holds it;
+   `quick_diff.py` lists such sections and they are placed by hand. `.rodata`
+   rows start on 8 bytes and `.sbss` rows on 4, as the developer's link placed
+   them; a variable the base's table lacks was stripped by that link (D2).
+   Rows are never removed to pass the gate, and the hash in
+   `config/sha1sums.aug2.txt` is never edited. Commit; the pre-commit hook
+   runs the gate and refreshes the progress files.
 
 ## What the compiler does (measured)
 
-Each of these was measured in this tree against the base; the function
-named is the evidence. Add to the list only with a measurement.
+Each of these was measured against a base; the function or file named is the
+evidence. A `FUN_<addr>` and a file under `src/unknown/` are on branch `usa`
+and its addresses are the retail ELF's. Add to the list only with a
+measurement.
 
+- Functions come out in the reverse of their source order (`-inline
+  deferred`; D8).
+- The automatic inliner expands a function that is small enough, wherever it
+  is defined in the file. The measured limit is 15 statements (D6). It does
+  not explain every call and expansion of the base ("Open questions").
+- Inlining is bottom-up: `CheckE003StayState` calls `CheckE003RollState`
+  instead of expanding it (`E003Thk.c`; D8).
+- `strcpy` with a literal argument stays a call (`-opt nointrinsics`; D8).
+- An enumeration is as small as its values allow (`-enum min`; D8).
 - Each function is its own `.text` section aligned to 16, so the linker
   pads between functions with zero words (`readelf -S` of any object under
   `build/aug2/obj/`; the gaps in `config/functions.aug2.txt`).
@@ -117,8 +177,8 @@ named is the evidence. Add to the list only with a measurement.
 
 A change the compiler can see: a type (int or struct or union or pointer,
 signed or unsigned, the width), aliasing, liveness (what is live across
-which call), factoring (inline helper or out-of-line call, same file or
-not), the algorithm, the control-flow shape, the signature (parameter
+which call), factoring (a helper of its own or the statements in place, same
+file or not), the algorithm, the control-flow shape, the signature (parameter
 count and types, a struct returned by value). Respellings the front end
 folds to the same thing are one hypothesis in several costumes; when every
 variant gives the same result, the axis is wrong, not the number of tries.
@@ -143,23 +203,74 @@ moves it away is a regression whatever else improves.
 ## Crutches
 
 A crutch is anything that emits no bytes of its own and exists to steer the
-compiler rather than to express what the code does. The ban is a test, not
-a list: `register` pins, `asm` blocks in a function that was compiled C,
+compiler rather than to express what the code does. The ban is a test, not a
+list: `register` pins, `asm` blocks in a function that was compiled C,
 `#pragma` codegen controls (`optimization_level`, `opt_*`, `dont_inline`,
 `inline_depth`, `peephole`, `scheduling`, `push`/`pop` and the rest),
-`__declspec`, dead stores after the last read, orphan carrier locals, an
-empty `do { } while (0)`, `volatile` applied to a value the program never
-treats as volatile, a declaration trick that changes the calling
+`__declspec`, the `inline` keyword in game code, filler statements that keep
+the inliner off a function, dead stores after the last read, orphan carrier
+locals, an empty `do { } while (0)`, `volatile` applied to a value the program
+never treats as volatile, a declaration trick that changes the calling
 convention, a block scope or storage class that exists only to move a live
-range. A barrier may be used once as a throwaway diagnostic, then
-reproduced in real code before anything is saved. Legitimate: `volatile`
-on data the hardware or another thread writes, with its reason in a
-comment; `#pragma once`, `pack` and `options align` (layout facts); the
-game's own idioms. The question for every line: would the game's
-programmer have written this to express what the function does?
-`tools/check_dev_native.py` refuses the spellings a tool can see in the
-pre-commit hook; the rest is the reviewer's test, and a new spelling that
-gets through joins the tool's list.
+range. A barrier may be used once as a throwaway diagnostic, then reproduced
+in real code before anything is saved. Legitimate: `volatile` on data the
+hardware or another thread writes, with its reason in a comment; `#pragma
+once`, `pack` and `options align` (layout facts); the game's own idioms. The
+question for every line: would the game's programmer have written this to
+express what the function does? `tools/check_dev_native.py` refuses the
+spellings a tool can see in the pre-commit hook; the rest is the reviewer's
+test, and a new spelling that gets through joins the tool's list.
+
+`inline` is refused because the image records no compiler options, so a
+keyword deduced from how the compiler behaves under an inferred row is not
+the developer's text (D6, the maintainer's withdrawal of 2026-12-31).
+
+## Assembly
+
+Accepted only where it is the developer-native form (D6). Which form depends
+on what the base shows:
+
+- **An SDK or runtime object without the `gcc2_compiled.` symbol** was
+  assembled from an assembly source. It is written as a `.s` and assembled by
+  its archive's assembler. `crt0.s` is assembled by CodeWarrior's own
+  assembler (`mwas` in `config/flags.aug2.txt`; D3).
+- **An SDK object with that symbol** was compiled from C. It is C. A single
+  instruction C cannot spell is a statement of its own, with operands and no
+  clobber list where it carries a C value (`sync`, `mfc0`, `cfc2`, `mfpc`;
+  the full lists are `MACHINE_ONLY` and `MACHINE_OPERAND` in
+  `tools/check_dev_native.py`). A longer run that ee-gcc makes from no C is
+  one statement with a row in `tools/dev_native_allow.txt`. A register named
+  in a declaration also needs a row, and only `src/sce/` may have one.
+- **Game code** with VU0 instructions in a function the compiler made: one
+  statement holding exactly the instructions the line table shows, C
+  operands, no clobber list, and a row in the allow file naming the function
+  and the lines that attest it.
+- **Kernel code carried as data** (`tlbsrc`, `osdsrc`, `srcfile`) is C, built
+  and linked at its own address at build time
+  (`src/sce/libkernl/kpatch/`, `tools/link_kpatch.py`).
+
+## Open questions
+
+Stated as open in `docs/DECISIONS.md`. A function that hinges on one is held
+and reported, not worked around.
+
+- **The inliner.** Some small functions are called in the base where the row
+  expands them (`SND_SetMode`, `_TransBankData_EE2SPU`; D8, D6), and some
+  functions over the automatic limit are expanded in the base (`Rta.c`; D6).
+  No row measured explains both.
+- **The `inline` keyword.** The base gives 28 symbols binding 13: 27
+  functions of `sfx/SfxFormat.c` and the string of `RtaMemAlloc`
+  (`readelf -s` on the base). Build 3.0b38 gives that binding to a function
+  declared `inline` whose out-of-line copy is kept, and to no plain function
+  beside it (one small test file, 2026-12-31). Whether this admits the
+  keyword anywhere is the maintainer's ruling to make. Until then it stays
+  refused.
+- **Formatting.** `tools/format.sh` breaks lines the developer kept whole
+  (`if (x) return;`, one statement in braces on one line). `lines` counts
+  these as `format`.
+- **Absolute line numbers.** Few files stand at the developer's absolute
+  lines (`tools/build.sh lines` prints how many); the comments and blank
+  lines are not in the image.
 
 ## The compiler is fixed inside the loop
 
@@ -168,7 +279,7 @@ are fixed, and a residual is a source shape not yet found. "This build
 would never emit that", "needs another build", "a flag the developer
 used" are not conclusions a function can reach on its own: the build and
 the flags were chosen from measurements over a set of functions
-(`docs/DECISIONS.md` D1), and one function's diff is a hint about that
+(`docs/DECISIONS.md` D1, D8), and one function's diff is a hint about that
 evidence, never a verdict. No flag is tried per file or per function;
 `config/flags.aug2.txt` is per prefix and changes only by a recorded
 decision. When a residual is believed to be the compiler's, the finding
@@ -177,9 +288,9 @@ bytes, what was compiled) with the function left unclaimed, and the
 question is decided across the region. A matched sibling of the same shape
 under the same flags is the usual proof that the shape exists.
 
-D1's open question (builds 3.0b38, 3.0b50 and 3.0b52 tied) was settled
-that way: `FUN_00134d00` separated them and was reported as evidence, the
-supervisor measured it over every build and every claimed row, and the
+D1's question on the retail ELF (builds 3.0b38, 3.0b50 and 3.0b52 tied) was
+settled that way: `FUN_00134d00` separated them and was reported as evidence,
+the supervisor measured it over every build and every claimed row, and the
 build changed by decision, not by a function's workaround.
 
 ## Asking the compiler
@@ -198,6 +309,9 @@ available:
 - **Matched siblings.** A function already in the tree with the same shape
   is a worked example of the source form that produces it; grep
   `docs/COOKBOOK.md` and `src/` before writing C for a shape.
+- **The retail source.** Branch `usa` holds functions written from the
+  stripped ELF. They are drafts here: their names and types give way to the
+  debug information.
 - **The base's bytes.** What the developer's build emitted for other
   functions of the same file or the same idiom.
 
