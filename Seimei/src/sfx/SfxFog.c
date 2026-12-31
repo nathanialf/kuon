@@ -80,15 +80,15 @@ int SfxFog_CheckActive(void)
 
 void SfxFog_Initialize(void)
 {
-
+    int i;
 
 
     memset(&s_mng, 0, sizeof(s_mng));
 
 
 
-
-    s_mng.prm_stt[0].hModel = s_mng.prm_stt[1].hModel = s_mng.prm_stt[2].hModel = SFXMDL_NONE;
+    for (i = 0; i < FOG_MODEL_NUM; i++)
+        s_mng.prm_stt[i].hModel = SFXMDL_NONE;
 
 }
 

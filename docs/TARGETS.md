@@ -4,12 +4,12 @@
 |---|---|---|---|---:|---|
 | `aug2` | `main` | preview build of 2004-08-02, `VER = 1.00` | `SLUS_210.07` | 5678284 | `7124b436f61ebbe5944e4b50b7d4c04475711c11` |
 | `usa` | `main` | USA retail, SLUS-21007, `VER = 1.02` | `SLUS_210.07` | 1409200 | `daaee74780e8294dd27f06c8649a1d08a141734b` |
-| `pal` | `pal`, no source yet | PAL retail, SLES-53411, `VER = 1.01` | `SLES_534.11` | 1434928 | `bd495fc0bb5b905b2459ac2441622d19c33bad42` |
+| `pal` | `main` | PAL retail, SLES-53411, `VER = 1.01` | `SLES_534.11` | 1434928 | `bd495fc0bb5b905b2459ac2441622d19c33bad42` |
 | `jpn` | `main`, held: one function open | Japanese retail, SLPS-25329, `VER = 1.10` | `SLPS_253.29` | 1394992 | `da035f4d0075fa441ebb2a202e1d7785f40b5769` |
 | `kor` | `main` | Korean retail, SLKA-25171, `VER = 1.01` | `SLKA_251.71` | 1404592 | `681ff3bb7e34d5c147d1d99aea4a01cf01a223e8` |
 
 `main` rebuilds the preview build by the maintainer's ruling of 2026-12-30
-(`docs/DECISIONS.md` D7), and `usa` and `kor` from the same sources (F12). Branch `usa`
+(`docs/DECISIONS.md` D7), and `usa`, `pal` and `kor` from the same sources (F12). Branch `usa`
 has the earlier single-target tree. The `SYSTEM.CNF` of `aug2` and `usa` reads `BOOT2 =
 cdrom0:\SLUS_210.07;1` (read by `tools/extract_elf.py`). The retail disc's
 volume date is 2004-09-21.
@@ -82,6 +82,17 @@ types and names of the content tables come from `aug2`'s ELF, since this one
 has none, so building `usa` needs both discs. What the two ELFs differ in is in
 `docs/usa/DIFFERENCES.md`.
 
+### `pal`
+
+The same rows (`config/flags.pal.txt`), without the game's `-g`, under another
+build of the compiler: 3.0b52 for the game as well as for `src/fslib/fsmmo/`.
+All 3863 functions come out equal and the whole file has the disc's SHA-1. With
+3.0b38 for the game 136 of them differ, with 3.0b50 two, `MyActCrouch` and
+`FontReplaceUnicode` (`docs/DECISIONS.md`, "`pal` on `main`"). The compiler's process is `aug2`'s
+(`sghKoma.c` before the game), the linker's `-keeplocal off` is `usa`'s, and the
+types and names of the content tables come from `aug2`'s ELF, so building `pal`
+needs both discs. What it differs in is in `docs/pal/DIFFERENCES.md`.
+
 ### `kor`
 
 The same tools and the same rows (`config/flags.kor.txt`), without the game's
@@ -106,11 +117,10 @@ in `docs/jpn/DIFFERENCES.md`. Building it needs `aug2`'s disc too.
 
 ## Other targets
 
-`pal` is known and not started: its branch holds its
-configuration and no source. Every other known version is under "Known versions". The FromSoftware
+Every other known version is under "Known versions". The FromSoftware
 IRX modules on the disc (`FSSD.IRX`, `FSSDIVAG.IRX`, `FSSDSYTH.IRX`,
 `FSMFSTRM.IRX`) are candidates too; `aug2`, `jpn` and `kor` carry them with
-their symbol tables ("Known versions"). `usa` and `kor` have joined `main`, their
+their symbol tables ("Known versions"). `usa`, `pal` and `kor` have joined `main`, their
 differences inline in the shared files as `VERSION_<SLUG>` blocks, never a
 per-target copy (D7, `docs/FINISHING.md` F12); any later target joins the same
 way.
@@ -163,14 +173,9 @@ with each ELF under the same masks (970 functions):
 them as 3.0b52 writes them and none as 3.0b38 does. The other three, and 29
 more, equal neither: their text changed, or something else did. One function
 alone (`MyActCrouch`) tells 3.0b52 from 3.0b50. So `pal`'s row in
-`tools/kuon_version.py` names 3.0b52. Unverified: that it is that build and not
-a later 3.0 one the archive does not have, and that the flags are the same.
-
-What is still needed before the first source lands on `pal`: names of
-functions in `config/symbol_addrs.pal.txt` as sources call them (the ELF has
-none; "Names for the other targets" below), and
-the content tables' types from `aug2`'s ELF (`described_by` in
-`tools/kuon_version.py`, as `usa` has it).
+`tools/kuon_version.py` names 3.0b52. The whole file has settled the build and the
+flags since ("Toolchain", `pal`), as far as the archive's builds go: that it is
+not a later 3.0 one the archive does not have is unverified.
 
 ## The Japanese and Korean ELFs (`jpn`, `kor`)
 
@@ -289,7 +294,9 @@ source): of 577 rows of `config/symbol_addrs.usa.txt` 568 agree, 6 differ and 3
 have no counterpart.
 
 The equal functions (`a` and `b`) are the ones whose `aug2` source should carry
-over as it is; for `pal` that still depends on its other compiler. The files
+over as it is; for `pal`, whose compiler is another, most did, and where they
+did not the text was corrected for all targets (`docs/DECISIONS.md`, "`pal` on
+`main`"). The files
 with the most functions that are not equal or not paired:
 
 | target | files (functions not equal or not paired, of all) |
@@ -321,7 +328,7 @@ as its only source, or sources that disagree.
 | Korea | 구원, YBM Sisa.com [d, e]; publisher field `YBMSISA.COM` (read) | SLKA-25171 (read, d) | 2004-06-24 [d, e] | DVD-5 [d] | Korean text, Japanese voices [d] | `kor`, branch `main` |
 | preview | no title on the disc; publisher field `AGETEC` (read) | SLUS-21007 (read, from the boot file's name) | none; built 2004-08-02 (read, f) | DVD-R [f] | English text (read, the font's path in the ELF) | `aug2`, branch `main`: the main target |
 | USA | Kuon, Agetec [g] | SLUS-21007 (read, g) | 2004-12-07 [f, h] or 2004-12-16 [g], *unverified* | DVD-5 [g] | English text (read); English and Japanese voices [g] | `usa`, branch `main` |
-| Europe | Kuon, Indie Games Productions and Nobilis [h, i] | SLES-53411 (read, i) | *unverified*, below | DVD-5 [i] | English, French, German text (read, i); English and Japanese voices [i] | `pal`, branch `pal`: ready, not started |
+| Europe | Kuon, Indie Games Productions and Nobilis [h, i] | SLES-53411 (read, i) | *unverified*, below | DVD-5 [i] | English, French, German text (read, i); English and Japanese voices [i] | `pal`, branch `main` |
 | Europe, promotional disc | Kuon, Indie Games Productions [j, p] | SLES-53411, the retail code [p]; none given in [j] | 2004 as cataloged [j], *unverified*; the label has a 1997-2005 notice [p] | PAL PlayStation 2 DVD [j, p] | English [j] | not held; see below |
 
 What the held discs show, all read from them:

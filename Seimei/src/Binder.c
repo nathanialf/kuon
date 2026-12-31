@@ -7,7 +7,9 @@
 #include "sce/libcdvd.h"
 #include "sce/string.h"
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+#define ALLBIND_MAX 3216 /* derived name */
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
 #define ALLBIND_MAX 2240 /* derived name */
 #else
 #define ALLBIND_MAX 3200 /* derived name */

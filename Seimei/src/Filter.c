@@ -251,10 +251,9 @@ static void MakeGrayImage(unsigned char *lpImage, int Num)
 
     while (Num--) {
         Gray = (lpPixel[0] * 299 + lpPixel[1] * 587 + lpPixel[2] * 114) / 1000;
-        lpPixel[0] = Gray;
-        lpPixel[1] = Gray;
-        lpPixel[2] = Gray;
-        lpPixel += 3;
+        *lpPixel++ = Gray;
+        *lpPixel++ = Gray;
+        *lpPixel++ = Gray;
     }
 }
 
@@ -278,6 +277,7 @@ static void SwapFadedFrame(void)
     sceGsExecLoadImage(&gs_limage, FrameBuffer[FrameID]);
     sceGsSyncPath(0, 0);
 }
+
 
 
 

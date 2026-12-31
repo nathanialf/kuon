@@ -784,7 +784,22 @@ void LoadLoadingTexture(void)
     else if (GameSt.sceneNo >= 21) TextureNo = 2;
     else TextureNo = 0;
 
+#ifdef VERSION_PAL
+    switch (GameSt.TextLanguage)
+    {
+    case TEXT_FRENCH:
+        sprintf(LoadingFileName, "tex/load/F/load%03dF.tm2", TextureNo);
+        break;
+    case TEXT_GERMAN:
+        sprintf(LoadingFileName, "tex/load/G/load%03dG.tm2", TextureNo);
+        break;
+    default:
+        sprintf(LoadingFileName, "tex/load/load%03d.tm2", TextureNo);
+        break;
+    }
+#else
     sprintf(LoadingFileName, "tex/load/load%03d.tm2", TextureNo);
+#endif
 
 
 
@@ -940,24 +955,24 @@ static void DrawLoading(void)
     static float Scroll = 0.0f;
 
 
-    lpPacket[0] = 0x10000002;
-    lpPacket[1] = 0;
-    lpPacket[2] = 0;
-    lpPacket[3] = 0x51000002;
+    *lpPacket++ = 0x10000002;
+    *lpPacket++ = 0;
+    *lpPacket++ = 0;
+    *lpPacket++ = 0x51000002;
 
-    lpPacket[4] = 0x8001;
-    lpPacket[5] = 0x10000000;
-    lpPacket[6] = 14;
-    lpPacket[7] = 0;
+    *lpPacket++ = 0x8001;
+    *lpPacket++ = 0x10000000;
+    *lpPacket++ = 14;
+    *lpPacket++ = 0;
 
-    *(unsigned long *)&lpPacket[8] = 0;
-    *(unsigned long *)&lpPacket[10] = 8;
+    *((unsigned long *)lpPacket)++ = 0;
+    *((unsigned long *)lpPacket)++ = 8;
 
     lpTexMng = GetTexMngByName(NULL, LoadingFileName);
     w = 1 << lpTexMng->lpTm2->tex0.TW;
     h = 1 << lpTexMng->lpTm2->tex0.TH;
     SetSprite(&SpriteData, -w / 2, -h / 2, w, h, col, lpTexMng->id, 0);
-    lpPacket = MakeTexPacket(&lpPacket[12], lpTexMng);
+    lpPacket = MakeTexPacket(lpPacket, lpTexMng);
     lpPacket = MakeSpritePacketUseSpr(&SpriteData, lpPacket);
 
     col[3] = 64;

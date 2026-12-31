@@ -81,7 +81,15 @@ void SetEventFuncS0031(void)
 
 
 
+#ifdef VERSION_PAL
+static void InitS0031Event000(EVENT_MNG_ST *lpEvent)
+{
+    SetEventFlag(1360);
+    SetEventFlag(1026);
+}
+#else
 static void InitS0031Event000(EVENT_MNG_ST *lpEvent) {}
+#endif
 
 
 

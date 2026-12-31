@@ -30,7 +30,7 @@
 #include "Title.h"
 #include "TmpMenu.h"
 #include "Vu1.h"
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
 #include "sce/ck01.h"
 #endif
 #include "sce/eekernel.h"
@@ -134,7 +134,7 @@ int main(int argc, char **argv)
     int LoopRet = 0;
     int FirstRead;
     unsigned char MovieId;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
     int CheckId;     /* derived name */
     int CheckResult; /* derived name */
 #endif
@@ -159,7 +159,7 @@ int main(int argc, char **argv)
 
     RebootIop();
 
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
     CheckId = ck01Check(&CheckResult);
 #endif
 
@@ -254,6 +254,9 @@ int main(int argc, char **argv)
 
 
     FontInit(0);
+#ifdef VERSION_PAL
+    SelectLanguage();
+#endif
 
 
 
@@ -298,7 +301,7 @@ int main(int argc, char **argv)
 
     SND_SecLoadCommon();
 
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
     if (0 <= CheckId && CheckResult)
     {
         return 0;
@@ -651,8 +654,13 @@ static void InitGameSt(int argc, char **argv)
 
 
 
-#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
     GameSt.VoiceLanguage = GameSt.LastLanguage = 1;
+#ifdef VERSION_PAL
+    GameSt.TextLanguage = TEXT_ENGLISH;
+    GameSt.Pal50Hz = 1;
+    ResetDraw();
+#endif
 #endif
 
 

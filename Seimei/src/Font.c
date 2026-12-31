@@ -99,12 +99,15 @@ void FontInit(int Type)
 
 
 
-#ifdef VERSION_KOR
-    strcpy(ccmstr, "font/Hangle/Font.ccm");
-    strcpy(tm2str, "font/Hangle/Font%.2d.tm2");
+#ifdef VERSION_PAL
+    strcpy(ccmstr, "font/Europe/Font.ccm");
+    strcpy(tm2str, "font/Europe/Font%.2d.tm2");
 #elif defined(VERSION_JPN)
     strcpy(ccmstr, "font/Font.ccm");
     strcpy(tm2str, "font/Font%.2d.tm2");
+#elif defined(VERSION_KOR)
+    strcpy(ccmstr, "font/Hangle/Font.ccm");
+    strcpy(tm2str, "font/Hangle/Font%.2d.tm2");
 #else
     strcpy(ccmstr, "font/English/Font.ccm");
     strcpy(tm2str, "font/English/Font%.2d.tm2");
@@ -215,10 +218,12 @@ static unsigned int *MakeFontTexPacket(unsigned int *lpCurDMA)
 
 
     if (CurrentFont == 0) {
-#ifdef VERSION_KOR
-        strcpy(tm2str, "font/Hangle/Font%.2d.tm2");
+#ifdef VERSION_PAL
+        strcpy(tm2str, "font/Europe/Font%.2d.tm2");
 #elif defined(VERSION_JPN)
         strcpy(tm2str, "font/Font%.2d.tm2");
+#elif defined(VERSION_KOR)
+        strcpy(tm2str, "font/Hangle/Font%.2d.tm2");
 #else
         strcpy(tm2str, "font/English/Font%.2d.tm2");
 #endif
@@ -235,12 +240,12 @@ static unsigned int *MakeFontTexPacket(unsigned int *lpCurDMA)
     }
 
 
-    lpCurDMA[0] = 0x60000000;
-    lpCurDMA[1] = 0;
-    lpCurDMA[2] = 0;
-    lpCurDMA[3] = 0;
+    *lpCurDMA++ = 0x60000000;
+    *lpCurDMA++ = 0;
+    *lpCurDMA++ = 0;
+    *lpCurDMA++ = 0;
 
-    return lpCurDMA + 4;
+    return lpCurDMA;
 }
 
 
@@ -333,16 +338,16 @@ void FontDrawEnd(void)
 
 
 
-        lpCurDMA[0] = 0x50000000;
-        lpCurDMA[1] = (unsigned int)lpFontDmaBuf[CurrentFont][FontDmaID[CurrentFont]];
-        lpCurDMA[2] = 0;
-        lpCurDMA[3] = 0;
+        *lpCurDMA++ = 0x50000000;
+        *lpCurDMA++ = (unsigned int)lpFontDmaBuf[CurrentFont][FontDmaID[CurrentFont]];
+        *lpCurDMA++ = 0;
+        *lpCurDMA++ = 0;
 
 
-        lpCurDMA[4] = 0x70000000;
-        lpCurDMA[5] = 0;
-        lpCurDMA[6] = 0;
-        lpCurDMA[7] = 0;
+        *lpCurDMA++ = 0x70000000;
+        *lpCurDMA++ = 0;
+        *lpCurDMA++ = 0;
+        *lpCurDMA++ = 0;
 
         FlushCache(0);
         while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100))
@@ -475,7 +480,7 @@ void FontPrint(void) /* derived name */
 void FontPrintXY(float x, float y, char *lpFormat, ...)
 {
     va_list vlist;
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#if defined(VERSION_JPN) || defined(VERSION_KOR)
     char tmp[512];
 #else
     char tmp[768];
@@ -486,16 +491,16 @@ void FontPrintXY(float x, float y, char *lpFormat, ...)
         va_start(vlist, lpFormat);
         if (lpFormat != NULL)
         {
-#ifdef VERSION_KOR
+#ifdef VERSION_JPN
+            vsnprintf(tmp, 512, lpFormat, vlist);
+            tmp[511] = 0;
+#elif defined(VERSION_KOR)
             FsFontReplaceText(tmp, lpFormat, vlist);
             tmp[511] = 0;
 
 
 
             tmp[510] = 0;
-#elif defined(VERSION_JPN)
-            vsnprintf(tmp, 512, lpFormat, vlist);
-            tmp[511] = 0;
 #else
             FsFontReplaceText(tmp, lpFormat, vlist);
             tmp[767] = 0;
@@ -587,15 +592,15 @@ void FontGetSize(void) /* derived name */
 void TransFontTex(void)
 {
     static unsigned int DMABuf[8] __attribute__((aligned(16)));
+    unsigned int *lpCurDMA = DMABuf;
+
+    *lpCurDMA++ = 0x50000000; *lpCurDMA++ = (unsigned int)FontTexPacket[CurrentFont]; *lpCurDMA++ = 0; *lpCurDMA++ = 0;
 
 
-    DMABuf[0] = 0x50000000; DMABuf[1] = (unsigned int)FontTexPacket[CurrentFont]; DMABuf[2] = 0; DMABuf[3] = 0;
-
-
-    DMABuf[4] = 0x70000000;
-    DMABuf[5] = 0;
-    DMABuf[6] = 0;
-    DMABuf[7] = 0;
+    *lpCurDMA++ = 0x70000000;
+    *lpCurDMA++ = 0;
+    *lpCurDMA++ = 0;
+    *lpCurDMA++ = 0;
 
     FlushCache(0);
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100))

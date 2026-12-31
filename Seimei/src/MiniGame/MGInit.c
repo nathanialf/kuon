@@ -409,6 +409,19 @@ void MGInitTexInfo(MG_SPRITE_DRAW *lpSprite, MG_SPRITE_DRAW *lpTextureInfo)
     for (i = 0; i < SPRITE_NUM; i++)
     {
         lpSprite->a_sprite[i] = a_table[i];
+#ifdef VERSION_PAL
+    }
+    if (GameSt.TextLanguage == TEXT_GERMAN)
+    {
+        MG_SPRITE_INFO a_tableG[12] = {
+#include "MGInit/MGInitTexInfo.a_tableG.inc"
+        };
+
+        for (i = 0; i < 12; i++)
+        {
+            lpSprite->a_sprite[i + 89] = a_tableG[i];
+        }
+#endif
     }
 }
 

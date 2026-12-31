@@ -19,12 +19,12 @@ Seimei/src/ItemMng.c _InitSequenceData.aP2_Tool
 Seimei/src/ItemMng.c _InitSequenceData.aP2_Card
 Seimei/src/ItemMng.c _InitSequenceData.aP2_Weapon
 Seimei/src/ItemMng.c _InitSequenceData.aP2_Book
-Seimei/src/ItemMng.c ItemMng_CallBack_FinishLoadFile_ItemList.aItemList type=@anon9[124] image=@1368 at=0x22d050
+Seimei/src/ItemMng.c ItemMng_CallBack_FinishLoadFile_ItemList.aItemList type=@anon9[124] at=0x22d050
 Seimei/src/MCIconData.c KuonIconData
 Seimei/src/Object.c BigMonkeyPath
 Seimei/src/MiniGame/sgh/sghMap.c sghMap_MainInit.map0 type=@anon0 image=@724
 Seimei/src/MiniGame/sgh/sghMap.c sghMap_MainInit.map1 type=@anon0 image=@726
-Seimei/src/MemoryCard.c IconSys at=0x22fa90
+Seimei/src/MemoryCard.c IconSys type=@anon17 at=0x22fa90
 Seimei/src/FrontEnd/FrontEnd_Card.c s_aNumAnimH
 Seimei/src/FrontEnd/FrontEnd_Card.c s_aNumAnimV
 Seimei/src/FrontEnd/FrontEnd_Card.c s_aAnimTime
@@ -57,11 +57,11 @@ Seimei/src/Mirror.c WaterInfo_86_8
 Seimei/src/Mirror.c WaterInfo_87_4
 Seimei/src/Mirror.c WaterInfo_87_8
 Seimei/src/Mirror.c WaterCameraInfo
-Seimei/src/MiniGame/MGInit.c MGInitTexInfo.a_table type=@anon29[82] at=0x228cb0 expr=id:lpTextureInfo->a_sprite[{k}].id from=MGInitTexInfo@0x1a8510:lhu/sh:112
+Seimei/src/MiniGame/MGInit.c MGInitTexInfo.a_table type=@anon29[82] at=0x228cb0 expr=id:lpTextureInfo->a_sprite[{k}].id from=0x1a8510-0x1a89b4/0:lhu/sh:112
 Seimei/src/Title.c TexPosInfo type=@anon5[99] at=0x22d5e0
 Seimei/src/Title.c TitleMessageInfo type=@anon32[63] at=0x22dc10
 Seimei/fslib/lib/fslibsdsynth.c s_SinTable
 Seimei/fslib/lib/FsFont.c OptFontGlyph
 Seimei/src/menu/menu_util.c s_MenuFileList
 Seimei/src/menu/menu_util.c s_tex_id_table text=aTexListName,aTexFileName
-Seimei/src/Title.c CursorInfo at=0x22de10
+Seimei/src/Title.c CursorInfo type=@anon18[5] at=0x22de10

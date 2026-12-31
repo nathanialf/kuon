@@ -223,7 +223,7 @@ void Menu_TD_SetPos(float *pos) /* derived name */
     sceVu0CopyVector(tmp, pos);
 }
 int Menu_TD_CallOrder(int msg_id, int flag, int check)
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
 {
     if (msg_id == 120052 || msg_id == 120055)
     {
@@ -458,24 +458,26 @@ static int Menu_TD_DrawDialog(void)
         rect.top = 26.0f;
         rect.right = 600.0f + rect.left + 2.0f;
         rect.bottom = 400.0f + rect.top + 2.0f;
-        FsFontSetDisableColor();
-        FsFontDrawTextInRect(&rect, (unsigned short *)pMenuTdMng->aMsg);
-        FsFontSetEnableColor();
-        color.r = 127; color.g = 127; color.b = 127; color.a = 127;
-        SetFontColor(color);
-        rect.left -= 2.0f; rect.top -= 2.0f;
-        rect.right -= 2.0f; rect.bottom -= 2.0f;
-        FsFontDrawTextInRect(&rect, (unsigned short *)pMenuTdMng->aMsg);
 #else
         rect[0] = 22.0f;
         rect[1] = 26.0f;
         rect[2] = 624.0f;
         rect[3] = 428.0f;
+#endif
         FsFontSetDisableColor();
+#ifdef VERSION_JPN
+        FsFontDrawTextInRect(&rect, (unsigned short *)pMenuTdMng->aMsg);
+#else
         FontPrintInRect(rect[0], rect[1], rect[2], rect[3], (char *)pMenuTdMng->aMsg);
+#endif
         FsFontSetEnableColor();
         color.r = 127; color.g = 127; color.b = 127; color.a = 127;
         SetFontColor(color);
+#ifdef VERSION_JPN
+        rect.left -= 2.0f; rect.top -= 2.0f;
+        rect.right -= 2.0f; rect.bottom -= 2.0f;
+        FsFontDrawTextInRect(&rect, (unsigned short *)pMenuTdMng->aMsg);
+#else
         rect[0] -= 2.0f; rect[1] -= 2.0f;
         rect[2] -= 2.0f; rect[3] -= 2.0f;
         FontPrintInRect(rect[0], rect[1], rect[2], rect[3], (char *)pMenuTdMng->aMsg);

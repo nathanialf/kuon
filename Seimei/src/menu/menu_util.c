@@ -106,7 +106,7 @@ void MI_Decide_Top(union _VARIABLE_UN *pVariable, int id)
 
         if (!CheckItemHave(1))
         {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100068), 0, 0, 0);
 #else
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100068), 0, 0);
@@ -117,7 +117,7 @@ void MI_Decide_Top(union _VARIABLE_UN *pVariable, int id)
     case 3:
         if (!CheckItemHave(2))
         {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100069), 0, 0, 0); }
 #else
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100069), 0, 0); }
@@ -417,7 +417,7 @@ void MI_Check_KeyType(union _VARIABLE_UN *pVariable, int id) { pVariable->_s32 =
 
 
 
-#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
 void MI_Get_LangType(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Set_LangType(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Decide_LangType(union _VARIABLE_UN *pVariable, int id) {}
@@ -1309,7 +1309,7 @@ void MI_Decide_ItemScrl(union _VARIABLE_UN *pVariable, int id)
         if (now_equip_button == MENU_EQUIP_BUTTON_MARU)
         {
             Menu_SND_Play2D(22, 100, 0);
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100378), 0, 0, 0);
 #else
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100378), 0, 0);
@@ -1327,7 +1327,7 @@ void MI_Decide_ItemScrl(union _VARIABLE_UN *pVariable, int id)
         struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
         if (ItemMng_GetItemNum_Direct(vari._s32) == 0)
         {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100318), 0, 0, 0);
 #else
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100318), 0, 0);
@@ -1345,7 +1345,7 @@ void MI_Decide_ItemScrl(union _VARIABLE_UN *pVariable, int id)
 
                     if (((MY_CTRL *)lpMy->lpCtrlSt)->WepId == next_wep_id)
                     {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                         Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100317), 0, 0, 0);
 #else
                         Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100317), 0, 0);
@@ -1371,7 +1371,7 @@ void MI_Decide_ItemScrl(union _VARIABLE_UN *pVariable, int id)
                 {
                     s_EquipFaile = 1;
                     Menu_SND_Play2D(22, 100, 0);
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                     Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100317), 0, 0, 0);
 #else
                     Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100317), 0, 0);
@@ -1394,7 +1394,7 @@ void MI_Decide_ItemScrl(union _VARIABLE_UN *pVariable, int id)
                 vari = GetItemData(id, MENU_ITEM_DATA_TYPE_ID);
                 if (ItemMng_GetItemNum_Direct(vari._s32) == 0)
                 {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                     Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100318), 0, 0, 0);
 #else
                     Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100318), 0, 0);
@@ -1409,7 +1409,7 @@ void MI_Decide_ItemScrl(union _VARIABLE_UN *pVariable, int id)
                     {
                     case 0: s_item_use_check = 0;
                         Menu_SND_Play2D(22, 100, 0);
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                         if (vari._s32 == 14029) Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(120037), 0, 0, 0);
                         else Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(120031), 0, 0, 0); break; case 1: s_item_use_check = 1;
 #else
@@ -1438,7 +1438,7 @@ void MI_Decide_ItemScrl(union _VARIABLE_UN *pVariable, int id)
                 vari = GetItemData(id, MENU_ITEM_DATA_TYPE_ID);
                 if (ItemMng_GetItemNum_Direct(vari._s32) == 0)
                 {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                     Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100318), 0, 0, 0);
 #else
                     Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100318), 0, 0);
@@ -2041,7 +2041,7 @@ void MI_Decide_Equip(union _VARIABLE_UN *pVariable, int id)
 
         if (!CheckItemHave(3))
         {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100067), 0, 0, 0);
 #else
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100067), 0, 0);
@@ -2053,7 +2053,7 @@ void MI_Decide_Equip(union _VARIABLE_UN *pVariable, int id)
     case MENU_CNGTEX_TYPE__EQUIP_BUKI:
         if (!CheckItemHave(4))
         {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100070), 0, 0, 0);
 #else
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100070), 0, 0);
@@ -2479,7 +2479,7 @@ void MI_Evrfrm_ItemStr(union _VARIABLE_UN *pVariable, int id)
                     msg_id = 100071;
                 if (KnMenuMng_CheckCtrlPlay(KUON_MENU__ITEM_MENU, 1))
                     msg_id = 100076;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsgStr(MENU_DIALOG_RESULT__PAGE_CHECK, (unsigned char *)KnMsgMng_GetMsgStr(msg_id), 0, 0, 17, 0);
 #else
                 Menu_SetDialogMsgStr(MENU_DIALOG_RESULT__PAGE_CHECK, (unsigned char *)KnMsgMng_GetMsgStr(msg_id), 0, 0, 17);
@@ -2938,7 +2938,7 @@ static int Menu_CallMemocaStateDialog(void)
 
 
     Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(100500 + Menu_CheckSetMemocaState()),
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                       dialog_arg, 0, 0);
 #else
                       dialog_arg, 0);
@@ -3047,7 +3047,7 @@ void MI_Get_Memoca(union _VARIABLE_UN *pVariable, int id)
         case MENU_MEMOCA_REAL_TIME_CHECK_STATE_FIRST_IN:
             Menu_MemocaCheckStart(0, 0);
             s_memoca_real_time_check_state = MENU_MEMOCA_REAL_TIME_CHECK_STATE_FIRST0;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(120038), 0, MENU_DIALOG_CALL__NO_PAD, 0);
 #else
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(120038), 0, MENU_DIALOG_CALL__NO_PAD);
@@ -3077,7 +3077,7 @@ void MI_Get_Memoca(union _VARIABLE_UN *pVariable, int id)
 
             if (s_check_next_msg_id)
             {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(s_check_next_msg_id), 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(s_check_next_msg_id), 0, 0);
@@ -3110,7 +3110,7 @@ void MI_Get_Memoca(union _VARIABLE_UN *pVariable, int id)
             MemocaMng.list_ok = 0;
             if (!use_memoca_slot)
             {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(100519), 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(100519), 0, 0);
@@ -3120,7 +3120,7 @@ void MI_Get_Memoca(union _VARIABLE_UN *pVariable, int id)
 
 
             Menu_MemocaCheckProc(1, (unsigned char)(use_memoca_slot - 1), &Ret);
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(120038), 0, MENU_DIALOG_CALL__NO_PAD, 0);
 #else
             Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(120038), 0, MENU_DIALOG_CALL__NO_PAD);
@@ -3167,7 +3167,7 @@ void MI_Get_Memoca(union _VARIABLE_UN *pVariable, int id)
                         {
 
                             s_check_next_state = MENU_MEMOCA_REAL_TIME_CHECK_STATE_TOGGLE_CHECK_IN_FRONT;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                             Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(100519), 0, 0, 0);
                             s_check_next_msg_id = 0;
 #elif defined(VERSION_JPN)
@@ -3191,12 +3191,13 @@ void MI_Get_Memoca(union _VARIABLE_UN *pVariable, int id)
 
 
                             Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                               (unsigned char *)KnMsgMng_GetMsgStr(100498), 0, 0, 0);
+                        }
+#elif defined(VERSION_JPN)
+                                              (unsigned char *)KnMsgMng_GetMsgStr(100498), 0, 0);
 #else
                                               (unsigned char *)KnMsgMng_GetMsgStr(100498), 0, 0);
-#endif
-#ifndef VERSION_JPN
                         }
 #endif
 
@@ -3257,7 +3258,7 @@ void MI_Get_Memoca(union _VARIABLE_UN *pVariable, int id)
                         if (MEMOCA_IS_LACKING())
                         {
                             s_check_next_state = MENU_MEMOCA_REAL_TIME_CHECK_STATE_TOGGLE_CHECK_IN_FRONT;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                             Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
                                               (unsigned char *)KnMsgMng_GetMsgStr(100498), 0, 0, 0);
                             s_check_next_msg_id = 0;
@@ -3283,12 +3284,13 @@ void MI_Get_Memoca(union _VARIABLE_UN *pVariable, int id)
 
 
                             Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                               (unsigned char *)KnMsgMng_GetMsgStr(100498), 0, 0, 0);
+                        }
+#elif defined(VERSION_JPN)
+                                              (unsigned char *)KnMsgMng_GetMsgStr(100498), 0, 0);
 #else
                                               (unsigned char *)KnMsgMng_GetMsgStr(100498), 0, 0);
-#endif
-#ifndef VERSION_JPN
                         }
 #endif
 
@@ -3353,19 +3355,19 @@ void MI_Get_Memoca(union _VARIABLE_UN *pVariable, int id)
         case MENU_MEMOCA_REAL_TIME_CHECK_STATE_END_CHECK_IN:
 
             if (KnMenuMng_CheckCtrlPlay(KUON_MENU__LOAD_MENU, 0))
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(100072), 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(100072), 0, 0);
 #endif
             else if (KnMenuMng_CheckCtrlPlay(KUON_MENU__SAVE_MENU, 0))
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(100073), 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(100073), 0, 0);
 #endif
             else
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(100074), 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(100074), 0, 0);
@@ -3560,7 +3562,7 @@ void MI_Decide_Memoca(union _VARIABLE_UN *pVariable, int id)
         unsigned char *pMemocaNothing = (unsigned char *)KnMsgMng_GetMsgStr(100527);
         s_memoca_state_msg_id = M_MMC_SM__SLOT12_NONE;
         if (!pMemocaNothing) pMemocaNothing = aDmy;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
         Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, pMemocaNothing, 0, 0, 0);
 #else
         Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, pMemocaNothing, 0, 0);
@@ -4098,13 +4100,13 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
             case MENU_MEMOCA_DECIDE_STATE__SAVE_UNFORMAT_CHECK_MC_IN:
                 s_next_mode = 0;
                 if (!KnMenuMng_CheckCtrlPlay(KUON_MENU__END_SAVE_MENU, 0))
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                     Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                     Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(120038), 0,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   MENU_DIALOG_CALL__NO_PAD, 0);
 #else
                                   MENU_DIALOG_CALL__NO_PAD);
@@ -4181,13 +4183,13 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
 
             case MENU_MEMOCA_DECIDE_STATE__SAVE_FORMAT_PLAY_CHECK_US_IN:
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   (unsigned char *)KnMsgMng_GetMsgStr(100504), 0, 0, 1);
 #else
                                   (unsigned char *)KnMsgMng_GetMsgStr(100504), 0, 0);
@@ -4212,14 +4214,14 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
             case MENU_MEMOCA_DECIDE_STATE__SAVE_FORMAT_OK_CHECK_MC_IN:
 
                 s_next_mode = 5;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
                                   (unsigned char *)KnMsgMng_GetMsgStr(100505), 0,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   MENU_DIALOG_CALL__NO_PAD, 0);
 #else
                                   MENU_DIALOG_CALL__NO_PAD);
@@ -4246,7 +4248,7 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
                         { s_memoca_decide_state = MENU_MEMOCA_DECIDE_STATE__SAVELOAD_ADVANCE_IMPOSSIBLE_US_IN; break; }
 
 
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                         Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                         Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
@@ -4278,13 +4280,13 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
 
             case MENU_MEMOCA_DECIDE_STATE__END_SAVE_UPDATE_SAVE_CHECK_US_IN:
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   (unsigned char *)KnMsgMng_GetMsgStr(100509), 0, 0, 0);
 #else
                                   (unsigned char *)KnMsgMng_GetMsgStr(100509), 0, 0);
@@ -4307,14 +4309,14 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
             case MENU_MEMOCA_DECIDE_STATE__END_SAVE_SAVE_MC_IN:
                 ItemMng_Add_Direct(14029, -1);
                 s_next_mode = 4; s_memoca_decide_state++;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
                                   (unsigned char *)KnMsgMng_GetMsgStr(100510), 0,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   MENU_DIALOG_CALL__NO_PAD, 0);
 #else
                                   MENU_DIALOG_CALL__NO_PAD);
@@ -4341,7 +4343,7 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
                     else
                     {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                         Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                         Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
@@ -4378,13 +4380,13 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
 
             case MENU_MEMOCA_DECIDE_STATE__SAVE_UPDATE_SAVE_CHECK_US_IN:
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   (unsigned char *)KnMsgMng_GetMsgStr(100509), 0, 0, 0);
 #else
                                   (unsigned char *)KnMsgMng_GetMsgStr(100509), 0, 0);
@@ -4408,13 +4410,13 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
             case MENU_MEMOCA_DECIDE_STATE__SAVE_LISTLOAD_CHECK_MC_IN:
                 s_next_mode = 1;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(100510), 0,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   MENU_DIALOG_CALL__NO_PAD, 0);
 #else
                                   MENU_DIALOG_CALL__NO_PAD);
@@ -4459,14 +4461,14 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
             case MENU_MEMOCA_DECIDE_STATE__SAVE_SAVE_MC_IN:
                 ItemMng_Add_Direct(14029, -1);
                 s_next_mode = 3; s_memoca_decide_state++;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
                                   (unsigned char *)KnMsgMng_GetMsgStr(100510), 0,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   MENU_DIALOG_CALL__NO_PAD, 0);
 #else
                                   MENU_DIALOG_CALL__NO_PAD);
@@ -4495,7 +4497,7 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
                     else
                     {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                         Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                         Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
@@ -4532,13 +4534,13 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
 
             case MENU_MEMOCA_DECIDE_STATE__SAVE_SAVE_END_CHECK_US_IN:
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   (unsigned char *)KnMsgMng_GetMsgStr(100512), 0, 0, 0);
 #else
                                   (unsigned char *)KnMsgMng_GetMsgStr(100512), 0, 0);
@@ -4565,13 +4567,13 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
             case MENU_MEMOCA_DECIDE_STATE__PLAY_LOAD_IN:
                 s_next_mode = 1;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(120038), 0,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   MENU_DIALOG_CALL__NO_PAD, 0);
 #else
                                   MENU_DIALOG_CALL__NO_PAD);
@@ -4618,13 +4620,13 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
 
             case MENU_MEMOCA_DECIDE_STATE__LOAD_DATA_CHECK_US_IN:
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   (unsigned char *)KnMsgMng_GetMsgStr(100519), 0, 0, 0);
 #else
                                   (unsigned char *)KnMsgMng_GetMsgStr(100519), 0, 0);
@@ -4652,13 +4654,13 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
             case MENU_MEMOCA_DECIDE_STATE__LOAD_UPDATE_LOAD_CHECK_US_IN:
 
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   (unsigned char *)KnMsgMng_GetMsgStr(100515), 0, 0, 0);
 #else
                                   (unsigned char *)KnMsgMng_GetMsgStr(100515), 0, 0);
@@ -4682,14 +4684,14 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
             case MENU_MEMOCA_DECIDE_STATE__LOAD_LISTLOAD_CHECK_MC_IN:
                 s_memoca_decide_state++; s_next_mode = 1;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
                                   (unsigned char *)KnMsgMng_GetMsgStr(100516), 0,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   MENU_DIALOG_CALL__NO_PAD, 0);
 #else
                                   MENU_DIALOG_CALL__NO_PAD);
@@ -4731,14 +4733,14 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
             case MENU_MEMOCA_DECIDE_STATE__LOAD_LOAD_MC_IN:
                 s_memoca_decide_state++; s_next_mode = 2;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
                                   (unsigned char *)KnMsgMng_GetMsgStr(100516), 0,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   MENU_DIALOG_CALL__NO_PAD, 0);
 #else
                                   MENU_DIALOG_CALL__NO_PAD);
@@ -4768,7 +4770,7 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
                     else
                     {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                         Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                         Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
@@ -4799,13 +4801,13 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
 
             case MENU_MEMOCA_DECIDE_STATE__LOAD_LOAD_END_CHECK_US_IN:
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   (unsigned char *)KnMsgMng_GetMsgStr(100517), 0, 0, 0);
 #else
                                   (unsigned char *)KnMsgMng_GetMsgStr(100517), 0, 0);
@@ -4838,7 +4840,7 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
                 { s_memoca_decide_state = MENU_MEMOCA_DECIDE_STATE__SAVELOAD_ADVANCE_IMPOSSIBLE_US_IN; break; }
 
 
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
@@ -4863,14 +4865,14 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
 
 
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
 
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   (unsigned char *)KnMsgMng_GetMsgStr(s_fixed_fail_msg_id), 0, 0, 0);
 #else
                                   (unsigned char *)KnMsgMng_GetMsgStr(s_fixed_fail_msg_id), 0, 0);
@@ -4893,13 +4895,13 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
             case MENU_MEMOCA_DECIDE_STATE__FIXED_FAILE_AFTER_ADVANCE_IMPOSSIBLE_MC_IN:
                 s_next_mode = 0;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(120038), 0,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   MENU_DIALOG_CALL__NO_PAD, 0);
 #else
                                   MENU_DIALOG_CALL__NO_PAD);
@@ -4919,7 +4921,7 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
                     {
                         MEMOCA_USE_MSG();
                         s_memoca_decide_state = MENU_MEMOCA_DECIDE_STATE__NOTHING;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                         Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                         Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
@@ -4932,13 +4934,13 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 
 
             case MENU_MEMOCA_DECIDE_STATE__SAVELOAD_ADVANCE_IMPOSSIBLE_US_IN:
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0, 0);
 #else
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, 0, 0, 0);
 #endif
                 Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA, (unsigned char *)KnMsgMng_GetMsgStr(100500 + (enum _MENU_MEMOCA_STATE_MSG_TYPE_EN)(M_MMC_SM__SLOT1_EXTRACTED + MemocaMng.checking_port)),
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                                   0, 0, 0);
 #else
                                   0, 0);
@@ -5146,7 +5148,7 @@ void Menu_SettingStore(void)
     stg_str_voice = GetVagMasterVolume(1);
     stg_str_kido = GameSt.Brightness;
     stg_str_SndMode = g_pSndMng->SndMode;
-#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
     stg_str_lang = GameSt.VoiceLanguage;
 #endif
 }
@@ -5160,7 +5162,7 @@ void Menu_SettingStore(void)
     SetVagMasterVolume(1, stg_str_voice);
     GameSt.Brightness = stg_str_kido;
     g_pSndMng->SndMode = stg_str_SndMode;
-#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
     GameSt.VoiceLanguage = stg_str_lang;
 #endif
 }
@@ -5192,7 +5194,7 @@ void MI_Gene1_Setting(union _VARIABLE_UN *pVariable, int id)
     SetVagMasterVolume(1, 16383);
     GameSt.Brightness = 0;
     g_pSndMng->SndMode = SND_MODE_SURROUND;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
     GameSt.VoiceLanguage = 1;
 #endif
 }
@@ -5245,7 +5247,7 @@ void MI_Evrfrm_GoTtl(union _VARIABLE_UN *pVariable, int id)
     case MENU_GOTO_TITLE_STATE__CHECK_IN:
         Menu_ResetDialog(MENU_DIALOG_RESULT__MEMOCA);
         Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100075), 0,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                           0, 0);
 #else
                           0);
@@ -5656,12 +5658,12 @@ void MI_Evrfrm_HelpStr(union _VARIABLE_UN *pVariable, int id)
                 case 12: msg_id = 100367; break;
                 case 16: msg_id = 100369; break;
                 case 17: msg_id = 100370; break;
-#ifdef VERSION_KOR
-                case 18: msg_id = 100371; break;
-                }
-#elif defined(VERSION_JPN)
+#ifdef VERSION_JPN
                 case 18: msg_id = 100371;
                     break; }
+#elif defined(VERSION_KOR)
+                case 18: msg_id = 100371; break;
+                }
 #else
                 case 18: msg_id = 100371; break;
                 case 72: msg_id = 100368;
@@ -5846,7 +5848,14 @@ void MI_Evrfrm_BtnGuide(union _VARIABLE_UN *pVariable, int id)
         {
             MsgStrCpy((unsigned short *)aTmpBtnGuide[id], (unsigned short *)pTmpStr);
         }
+#ifdef VERSION_PAL
+        else {
+            aTmpBtnGuide[id][0] = 0;
+            aTmpBtnGuide[id][1] = 0;
+        }
+#else
         else { sprintf((char *)aTmpBtnGuide[id], ""); }
+#endif
 
         pVariable->_p8 = aTmpBtnGuide[id]; }
 }
@@ -6322,7 +6331,32 @@ static int Menu_ReLoadSetTex(enum _MENU_RELOAD_MAP_TYPE_EN type,
 
     else
     {
+#ifdef VERSION_PAL
+        char FileName[64];
+
+        if (next_tex_id != 501)
+        {
+            switch (GameSt.TextLanguage)
+            {
+            case TEXT_FRENCH:
+                sprintf(FileName, "menu/tex/map/map%02d_%02d_F.tex", next_tex_id / 10, next_tex_id % 10);
+                break;
+            case TEXT_GERMAN:
+                sprintf(FileName, "menu/tex/map/map%02d_%02d_G.tex", next_tex_id / 10, next_tex_id % 10);
+                break;
+            default:
+                sprintf(FileName, "menu/tex/map/map%02d_%02d.tex", next_tex_id / 10, next_tex_id % 10);
+                break;
+            }
+        }
+        else
+        {
+            sprintf(FileName, "menu/tex/map/map50_01.tex");
+        }
+        ReadTexList(FileName, &Menu_GetTexInfo(next_tex_id)->pTexList, FILETYPE_TEX_LIST, 0);
+#else
         ReadTexList((char *)Menu_GetTexInfo(next_tex_id)->aTexListName, &Menu_GetTexInfo(next_tex_id)->pTexList, FILETYPE_TEX_LIST, 0);
+#endif
         while (FileCheckAsyncBusy() == 1) FileBackReadControl();
         Menu_GetTexInfo(next_tex_id)->pTexMng =
             GetTexMngByBaseName(Menu_GetTexInfo(next_tex_id)->pTexList,
@@ -6613,7 +6647,7 @@ struct _MENU_ITEM_FUNC_TABLE_ST g_MapFuncTable[50] = {
     {"KeyType", MI_Get_KeyType, MI_Set_KeyType, MI_Decide_KeyType, MI_CntUp_KeyType,
      MI_CntDown_KeyType, MI_Gene1_KeyType, MI_Gene2_KeyType, MI_Evrfrm_KeyType, MI_Init_KeyType,
      MI_Check_KeyType},
-#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
     {"LangType", MI_Get_LangType, MI_Set_LangType, MI_Decide_LangType, MI_CntUp_LangType,
      MI_CntDown_LangType, MI_Gene1_LangType, MI_Gene2_LangType, MI_Evrfrm_LangType,
      MI_Init_LangType, MI_Check_LangType},
@@ -7096,7 +7130,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_SET, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_SET);
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#if defined(VERSION_JPN) || defined(VERSION_KOR)
             }
 #else
             }
@@ -7338,12 +7372,52 @@ int MenuReLoadFile(enum _KUON_MENU__RELOAD_FLAG_EN _type)
     {
     case KUON_MENU_RELOAD_FLAG_TITLE:
 
+#ifdef VERSION_PAL
+    {
+        char FileName[32];
+
+        switch (GameSt.TextLanguage)
+        {
+        case TEXT_FRENCH:
+            strcpy(FileName, "menu\\m_title_F.bnd");
+            break;
+        case TEXT_GERMAN:
+            strcpy(FileName, "menu\\m_title_G.bnd");
+            break;
+        default:
+            strcpy(FileName, "menu\\m_title.bnd");
+            break;
+        }
+        FileRead(FileName, -1, &s_MenuFileBndBuf, 0, -1, FILETYPE_MENU_BND, 0);
+    }
+#else
         FileRead("menu\\m_title.bnd", -1, &s_MenuFileBndBuf, 0, -1, FILETYPE_MENU_BND, 0);
+#endif
 
         break;
     case KUON_MENU_RELOAD_FLAG_GAME:
 
+#ifdef VERSION_PAL
+    {
+        char FileName[32];
+
+        switch (GameSt.TextLanguage)
+        {
+        case TEXT_FRENCH:
+            strcpy(FileName, "menu\\m_game_F.bnd");
+            break;
+        case TEXT_GERMAN:
+            strcpy(FileName, "menu\\m_game_G.bnd");
+            break;
+        default:
+            strcpy(FileName, "menu\\m_game.bnd");
+            break;
+        }
+        FileRead(FileName, -1, &s_MenuFileBndBuf, 0, -1, FILETYPE_MENU_BND, 0);
+    }
+#else
         FileRead("menu\\m_game.bnd", -1, &s_MenuFileBndBuf, 0, -1, FILETYPE_MENU_BND, 0);
+#endif
 
         break;
 
@@ -7402,7 +7476,7 @@ static int s_now_dialog_id = 0;
 static int s_dialog_state = 0;
 static int s_DialogUseCounter = 0;
 static int s_no_pad_check = 0;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
 static int s_nokoribi = 0;
 static int s_key_swap = 0; /* derived name */
 #endif
@@ -7425,12 +7499,12 @@ void Menu_DialogUpdate(void)
     if (s_DialogUseCounter == 1) {
         if (!s_no_pad_check)
         {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
             int ok = GetKeyState(MENU__KEY_TYPE__DIALOG_OK);         /* derived name */
             int cancel = GetKeyState(MENU__KEY_TYPE__DIALOG_CANCEL); /* derived name */
 #endif
 
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
             if (s_key_swap)
             {
                 int tmp = ok; /* derived name */
@@ -7447,7 +7521,7 @@ void Menu_DialogUpdate(void)
                 s_aDialogResult[s_now_dialog_id] = 1;
                 Menu_SND_Play2D(17, 100, 0);
             }
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
             else if (cancel)
 #else
             else if (GetKeyState(MENU__KEY_TYPE__DIALOG_CANCEL))
@@ -7461,7 +7535,7 @@ void Menu_DialogUpdate(void)
     }
 }
 
-#ifndef VERSION_USA
+#if !defined(VERSION_USA) && !defined(VERSION_PAL)
 static int s_nokoribi = 0;
 #endif
 
@@ -7596,13 +7670,13 @@ void Menu_DialogDraw(void)
     }
 }
 void Menu_SetDialogMsg(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr, int arg,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                        enum _MENU_DIALOG_CALL_TYPE_EN type, int key_swap)
 #else
                        enum _MENU_DIALOG_CALL_TYPE_EN type)
 #endif
 {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
     Menu_SetDialogMsgStr(id, pMsgStr, arg, type, -1, key_swap);
 #else
     Menu_SetDialogMsgStr(id, pMsgStr, arg, type, -1);
@@ -7610,7 +7684,7 @@ void Menu_SetDialogMsg(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr, i
 }
 /* Derived names: the image has no copy of these functions. */
 void Menu_SetDialogMsgStr(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr, int arg,
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
                           enum _MENU_DIALOG_CALL_TYPE_EN type, int iSndId, int key_swap)
 #else
                           enum _MENU_DIALOG_CALL_TYPE_EN type, int iSndId)
@@ -7631,7 +7705,7 @@ void Menu_SetDialogMsgStr(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr
         s_DialogUseCounter = 10;
         s_aDialogResult[id] = 0;
         s_no_pad_check = 0;
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
         s_key_swap = key_swap;
 #endif
         if (type & MENU_DIALOG_CALL__NO_PAD)

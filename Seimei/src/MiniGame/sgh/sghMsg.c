@@ -338,18 +338,33 @@ static void __sghMsg_OrderPlayer(void)
 
 
     MGPRCSTATUS *pMGProcsts = GetMGPrcStatus();
-    float nameposXtbl[2][2] = {
-#ifdef VERSION_KOR
-        {56.0f, 408.0f},
-        {64.0f, 416.0f},
+#ifdef VERSION_PAL
+    float nameposXtbl[2][2];
+    float Width;
+    float Height;
+
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[pMGProcsts->sgmodeID][0], 0);
+    nameposXtbl[pMGProcsts->sgmodeID][0] = 74.0f - Width * 0.5f;
+    FsFontSetScale(0.6f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[pMGProcsts->sgmodeID][1], 0);
+    nameposXtbl[pMGProcsts->sgmodeID][1] = 426.0f - Width * 0.5f;
 #elif defined(VERSION_JPN)
+    float nameposXtbl[2][2] = {
         {46.0f, 408.0f},
         {64.0f, 416.0f},
+    };
+#elif defined(VERSION_KOR)
+    float nameposXtbl[2][2] = {
+        {56.0f, 408.0f},
+        {64.0f, 416.0f},
+    };
 #else
+    float nameposXtbl[2][2] = {
         {56.0f, 395.0f},
         {52.0f, 402.0f},
-#endif
     };
+#endif
 
 
 
@@ -371,7 +386,7 @@ static void __sghMsg_OrderPlayer(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#if defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(nameposXtbl[pMGProcsts->sgmodeID][1], 105.0f, 0.8f, 0.8f, clFont,
 #else
     MGFontPrintXYSclColShadow(nameposXtbl[pMGProcsts->sgmodeID][1], 105.0f, 0.6f, 0.8f, clFont,
@@ -644,11 +659,19 @@ static void PrintPause(void) /* derived name */
     FONT_COLOR clFontSdw = {0, 0, 0, 128};
     FONT_COLOR clAgain;
     FONT_COLOR clExit;
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
 
-#ifdef VERSION_KOR
-    MGFontPrintXYSclColShadow(146.0f, 175.0f, 0.8f, 0.8f, clFont, clFontSdw,
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsGameEndMsg[0], 0);
+    MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 175.0f, 0.8f, 0.8f, clFont, clFontSdw,
 #elif defined(VERSION_JPN)
     MGFontPrintXYSclColShadow(116.0f, 175.0f, 0.8f, 0.8f, clFont, clFontSdw,
+#elif defined(VERSION_KOR)
+    MGFontPrintXYSclColShadow(146.0f, 175.0f, 0.8f, 0.8f, clFont, clFontSdw,
 #else
     MGFontPrintXYSclColShadow(156.0f, 175.0f, 0.8f, 0.8f, clFont, clFontSdw,
 #endif
@@ -665,13 +688,21 @@ static void PrintPause(void) /* derived name */
         clExit = CL_CHOICE;
     }
 
-#ifdef VERSION_KOR
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsGameEndMsg[1], 0);
+    MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 220.0f, 0.8f, 0.8f, clAgain, clFontSdw,
+#elif defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(244.0f, 220.0f, 0.8f, 0.8f, clAgain, clFontSdw,
 #else
     MGFontPrintXYSclColShadow(236.0f, 220.0f, 0.8f, 0.8f, clAgain, clFontSdw,
 #endif
                               (char *)gsGameEndMsg[1]);
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsGameEndMsg[2], 0);
+    MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 245.0f, 0.8f, 0.8f, clExit, clFontSdw,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(229.0f, 245.0f, 0.8f, 0.8f, clExit, clFontSdw,
 #else
     MGFontPrintXYSclColShadow(240.0f, 245.0f, 0.8f, 0.8f, clExit, clFontSdw,

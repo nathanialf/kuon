@@ -8,7 +8,7 @@ written down before the first region is complete so the end state is the
 standard from the start.
 
 It is written for `aug2`, the preview build on `main` (`docs/DECISIONS.md`
-D7). `usa` and `kor`, stripped retail ELFs, are built from the same sources; their
+D7). `usa`, `pal` and `kor`, stripped retail ELFs, are built from the same sources; their
 gate is the whole file. Branch `usa` is the earlier single-target tree.
 
 ## Phase 1 ended on 2026-12-31 (`aug2`)
@@ -161,7 +161,9 @@ read from the tree on 2026-12-31: done, partly or open.
   (`docs/usa/PROGRESS.md`), the whole file's SHA-1 as the gate, 16 functions
   with `VERSION_USA` blocks (`docs/usa/DIFFERENCES.md`). Done for `kor`: 3842 of
   3842 (`docs/kor/PROGRESS.md`), the same gate, its differences in
-  `docs/kor/DIFFERENCES.md`. Each target is compiled
+  `docs/kor/DIFFERENCES.md`. Done for `pal`: 3863 of 3863
+  (`docs/pal/PROGRESS.md`), the same gate, its differences in
+  `docs/pal/DIFFERENCES.md`. Each target is compiled
   from its own text (`tools/version_text.py`), so a block for one moves no
   line of another. The stub `usa` and `kor` had, the register masks of `.reginfo`, is gone
   (`docs/DECISIONS.md`, "libgcc's `_eh.o` lands from GCC's text"); a target that
@@ -181,8 +183,8 @@ read from the tree on 2026-12-31: done, partly or open.
   into them; they share the build layer). Names reach the stripped
   targets from the prototype's symbol table by pairing
   (`docs/TARGETS.md`), as far as the evidence carries. Open: the pairing tool is
-  there (`tools/relay_symbols.py`) and `usa` and `kor` are done (F12); `jpn` is in
-  the tree and held by one function, `RhrCheckHit` (`Rta.c`); `pal` has no source.
+  there (`tools/relay_symbols.py`) and `usa`, `kor` and `pal` are done (F12); `jpn` is in
+  the tree and held by one function, `RhrCheckHit` (`Rta.c`).
 - **F21 Audit every exception as a crutch** (maintainer, 2026-12-31). At
   finishing, each thing that is not plain C written from the image is
   treated as a crutch until proven otherwise, and the proof is rerun, not

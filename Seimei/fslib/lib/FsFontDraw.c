@@ -622,7 +622,7 @@ static void *_SetGifTag(void *p, int nloop, int eop, unsigned int *pPrim, int fl
     pTag->flg = flg;
     pTag->nreg = nreg;
     pTag->regs = regs;
-    return (char *)p + 16;
+    return pTag + 1;
 }
 
 /* a register's value and its address; derived name */

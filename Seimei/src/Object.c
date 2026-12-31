@@ -82,7 +82,7 @@ void SetObjFunc(void)
 
 
 
-    for (i = 49; i >= 0; i--) {
+    for (i = 0; i < 50; i++) {
         ObjPrmInitFunc[i] = NULL;
         ObjPrmProcFunc[i] = NULL;
     }

@@ -1676,6 +1676,9 @@ static void SCR_GetItem(SCR_FIFO *ss)
 
 static void SCR_GetItem2(SCR_FIFO *ss)
 {
+#ifdef VERSION_PAL
+    if (ss->arg[0].val != 20045)
+#endif
     ItemMng_GetItemProc(ss->arg[0].val, ss->arg[1].val, 7, ss->arg[2].val, ss->arg[3].val);
     ss->kind = 0;
 }

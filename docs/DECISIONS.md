@@ -14,7 +14,7 @@ it.
 
 | subject | stands | replaced or narrowed |
 |---|---|---|
-| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa` beside it on `main` ("`usa` on `main`", 2026-12-31), gate on the whole file; `kor` beside them ("`kor` on `main`"); `jpn` in the tree but not configured ("`jpn` on `main`, held by one function"); `pal` known, not started, on its branch ("`pal` is known") | D2 "the gate is the whole file": `usa` only |
+| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa`, `kor` and `pal` beside it on `main` ("`usa` on `main`", "`kor` on `main`", "`pal` on `main`", 2026-12-31), gate on the whole file; `jpn` in the tree but not configured ("`jpn` on `main`, held by one function") | D2 "the gate is the whole file": `usa` only |
 | Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere; the table untracked except the names in the progress data | D4 "named by address": `usa` only. Its rule on other projects stands |
 | Game compiler and flags | D8, "Status of D1 and D8", "the measured table"; "Each element of the game row" and "`bottomup` and the link alignments" (2026-12-31): inferred, 3.0b38, the row of `config/flags.aug2.txt`; `-g` and `cats off` by "The whole file against the base" and "Rulings on the whole file" | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup`, its `-O4,p -opt nointrinsics` by `-Op -opt level=4` |
 | Compiler process | "The developer's compiler process" (2026-12-31): one process in link order, which had compiled `sghKoma.c` before | "The compiler process carries state from file to file": its open study is this record |
@@ -1925,6 +1925,66 @@ sources, by the way "`usa` on `main`" set. What is its own:
   (`Font.c`) are in no image; their `char[768]` is `aug2`'s debug information's.
   Whether they had 512 in `kor`, as the two that are left, nothing shows.
 
+### `pal` on `main`, from the shared sources (2026-12-31)
+
+`VERSION=pal tools/build.sh gate` gives the European file's SHA-1 from `main`'s
+sources, by the way "`usa` on `main`" set. What is its own:
+
+- **The game's compiler is 3.0b52**, with `aug2`'s row without `-g`. Measured on
+  the whole link, one setting changed at a time; "functions" are those of 3861
+  paired by name that no longer equal the base's with address and constant fields
+  masked:
+
+  | changed | gate | functions |
+  |---|---|---:|
+  | nothing | OK | 0 |
+  | without `-Op` | fails | 1790 |
+  | without `-opt level=4` | fails | 2108 of 3067 |
+  | without `-str readonly` | fails | 60 |
+  | without `-inline auto,deferred,bottomup` | fails | 605 |
+  | without `auto` | fails | 587 |
+  | without `deferred` | fails | 251 |
+  | without `bottomup` | fails | 74 of 3852 |
+  | without `-enum min` | fails | 166 |
+  | without `-pragma "cats off"` | OK | 0 |
+  | `-g` added to the game | OK | 0 |
+  | compiler and linker 3.0b38 | fails | 136 |
+  | compiler and linker 3.0b50 | fails | 2 |
+  | the linker alone 3.0b38 | OK | 0 |
+  | `src/fslib/fsmmo/` with 3.0b38 | fails | 12 |
+
+  So `cats off` and `-g` have their evidence in `aug2` alone, here too, and
+  nothing tells the linker's build. The two functions that tell 3.0b52 from
+  3.0b50 are `MyActCrouch` and `FontReplaceUnicode`. Two of the 12 of the last
+  row are those of `tlbtrap.s`, by an address the linker places.
+- **The compiler's process** is `aug2`'s, as "The developer's compiler process"
+  derived: `compiled_before` `sghKoma.c`. One new process leaves four functions
+  unlike, `usa`'s way (`sghKoma.c` again at the end) three.
+- **The linker** has `usa`'s `-keeplocal off`; with `-g`, or with neither, the
+  file has 2021060 or 2021044 bytes for 1434928.
+- **The second build corrected shared text.** Several texts of one meaning give
+  `aug2` its bytes under 3.0b38, and only one of them gives `pal` its own under
+  3.0b52. That one stands now for every target: loops that run up, where the
+  text ran down or was a chain of stores (3.0b38 turns the loop round, 3.0b52
+  does not); `*p++ =` for a packet's words, where the text had indices; a
+  pointer's step in the head of its loop. 13 files changed (commit "Shared text
+  corrected by a second compiler build"). `aug2`'s line rows and debug
+  information are as they were (`docs/aug2/WHOLE_FILE.md`).
+- **`ChangeAnimParam` and `GetAnimParam` (`Anim.c`) have blocks and equal
+  meaning.** `pal`'s text gives `aug2` its bytes as well, but with it `aug2`'s
+  `.debug` lists names the base's has not. So the two texts were different.
+- **Blocks that name two targets.** Where `usa` differs from `aug2`, `pal` has
+  `usa`'s text, and the block names both.
+- **The save's name is a macro**, `SAVE_NAME` (name derived), in place of the
+  directory typed at 13 places. With three discs the literals would be three
+  arms at each.
+- **Three tables are found by address.** `MGInitTexInfo.a_table`, its German
+  sister and `TexPosInfo` have values of their own and nothing in the ELF names
+  them: `at=` in `config/data.pal.txt`, for a stripped target's C source only.
+- **Two rows of `tools/content_allow.txt`** are the movie file names of
+  `Movie.c`, 24 and 30 strings: the program's own table by display, voice and
+  language, with no content in it.
+
 ### `jpn` on `main`, held by one function (2026-12-31)
 
 The Japanese ELF's text and configuration are in the shared tree, in the way
@@ -1969,6 +2029,7 @@ them expanded, and `RhrCheckHit` alone calls them, once each (0x169a94,
 | (d) process | `Rta.c` in `jpn`'s link order and in `aug2`'s | no change |
 | flags | `level=2` for `bottomup` | equal, but 10 functions of `Anim.c` and 7 of `Map.c` are not |
 | | `level=3`, `4`, `8`; `auto,deferred`, `level=1`, `all` | 788; 436 |
+| compiler | 3.0b52 for 3.0b38 | not equal either |
 
 So no property of the caller found so far makes the difference, and no plain text
 that was tried keeps the two calls.
@@ -2011,8 +2072,8 @@ that was tried keeps the two calls.
   of `tools/content_allow.txt` gives each count where targets differ.
 - **The proof drivers** (`tools/proof/`) read a source with version blocks as `aug2`'s
   own text of it, since the image they prove against is `aug2`'s.
-- **`gen_data_inc.py`** takes `at=` with a `type=`, and `from=` with the function's
-  address, for tables no neighbour places.
+- **`gen_data_inc.py`** writes a `char *` in an object `at=` names as its string: the
+  item list of `ItemMng.c` has such a member.
 
 ### `Seimei/` stands at the root (2026-12-31)
 
@@ -2148,8 +2209,8 @@ would be fitting.
   mask is the same.
 - The stubs of `usa` and `kor`, their `config/stubs.<slug>.txt` and
   `tools/gen_stubs.py` are gone. Both whole files are built from source, and
-  `aug2`'s `.reginfo` is equal (`docs/aug2/WHOLE_FILE.md`). `jpn` and `pal` need
-  the one line in their link order.
+  `aug2`'s `.reginfo` is equal (`docs/aug2/WHOLE_FILE.md`). `jpn` needs
+  the one line in its link order; `pal` has it.
 - A build without the fetched files stops and names them; there is no stand-in.
 - What is not proven stays on the audit list (`docs/FINISHING.md`, F21).
 

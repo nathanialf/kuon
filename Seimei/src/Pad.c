@@ -394,13 +394,13 @@ void GetAnalogPad(PADDATA *lpPadData, unsigned short *stick)
     if (lpPadData->l3v < 15) { *stick |= 0x10; }
     if (lpPadData->l3v > 240) { *stick |= 0x40; }
     if (lpPadData->r3h < 15) { *stick |= 0x8000; }
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#if defined(VERSION_JPN) || defined(VERSION_KOR)
     if (lpPadData->r3h > 240) { *stick |= 0x2000; }
 #else
     if (lpPadData->r3h > 240) { *stick |= 0x4000; }
 #endif
     if (lpPadData->r3v < 15) { *stick |= 0x1000; }
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#if defined(VERSION_JPN) || defined(VERSION_KOR)
     if (lpPadData->r3v > 240) { *stick |= 0x4000; }
 #else
     if (lpPadData->r3v > 240) { *stick |= 0x2000; }
@@ -430,8 +430,16 @@ static void PadPause(void) /* derived name */
     unsigned short stick;
 
     GetAnalogPad(lpPad, &stick);
+#ifdef VERSION_PAL
+    if (CheckPauseEnable()) {
+        if (lpPad->edge.bit.start)
+            GameSt.Pause = !GameSt.Pause;
+        else if (!GameSt.Pause && fspad_PadGetState(GameSt.padport, 0) == scePadStateDiscon)
+            GameSt.Pause = 1;
+#else
     if (CheckPauseEnable() && lpPad->edge.bit.start) {
         GameSt.Pause = !GameSt.Pause;
+#endif
     }
 }
 

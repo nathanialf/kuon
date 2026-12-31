@@ -87,7 +87,7 @@ int RtaMngInitialize(void) {
         s_RtaMng.pRtaFileBuf[i] = NULL;
         s_RtaMng.pRhrFileBuf[i] = NULL;
     }
-    for (i = 769; i >= 0; i--)
+    for (i = 0; i < 770; i++)
     {
         s_RtaMng.pRtaDataBuf[i] = NULL;
     }

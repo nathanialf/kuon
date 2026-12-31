@@ -199,7 +199,9 @@ void sghSprite_Tutorial(void)
 
     if (pGmInfo->modeID > 26)
     {
-#ifdef VERSION_JPN
+#ifdef VERSION_PAL
+        sghDrawSprite(pPadInfo->tutorialID + 109, 0);
+#elif defined(VERSION_JPN)
         sghDrawSprite(pPadInfo->tutorialID + 75, 0);
 #else
         sghDrawSprite(pPadInfo->tutorialID + 101, 0);

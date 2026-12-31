@@ -1,4 +1,7 @@
 #include "GameFunc.h"
+#ifdef VERSION_PAL
+#include "FsFont.h"
+#endif
 #include "../KuonMsg.h"
 #include "../Main.h"
 #include "../Pad.h"
@@ -231,13 +234,17 @@ void MGTextControl(void)
 
 
 
-#if defined(VERSION_AUG2) || defined(VERSION_USA)
+#ifndef VERSION_JPN
 static void MGTopMenuText(void)
 {
 
 
 
     unsigned char *MenuPos = GetMenuPos();
+#ifdef VERSION_PAL
+    unsigned short *lpMsg;
+    float Width;
+    float Height;
 
 
 
@@ -254,20 +261,12 @@ static void MGTopMenuText(void)
 
 
 
-    MGFontPrintXYSclColShadow(330.0f, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
-                              (FONT_COLOR){0, 0, 0, 127}, (char *)KnMsgMng_GetMsgStr(100551));
-
-
-
-
-}
+    lpMsg = KnMsgMng_GetMsgStr(100551);
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, lpMsg, 0);
+    MGFontPrintXYSclColShadow(480.0f - Width, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
+                              (FONT_COLOR){0, 0, 0, 127}, (char *)lpMsg);
 #elif defined(VERSION_KOR)
-static void MGTopMenuText(void)
-{
-
-
-
-    unsigned char *MenuPos = GetMenuPos();
 
 
 
@@ -286,6 +285,26 @@ static void MGTopMenuText(void)
 
     MGFontPrintXYSclColShadow(350.0f, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
                               (FONT_COLOR){0, 0, 0, 127}, (char *)KnMsgMng_GetMsgStr(100551));
+#else
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    MGFontPrintXYSclColShadow(330.0f, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
+                              (FONT_COLOR){0, 0, 0, 127}, (char *)KnMsgMng_GetMsgStr(100551));
+#endif
 
 
 
@@ -306,6 +325,11 @@ static void MGMainMenuText(void)
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
 
     unsigned char *MenuPos = GetMenuPos();
+#ifdef VERSION_PAL
+    unsigned short *lpMsg;
+    float Width;
+    float Height;
+#endif
 
 
     if (*MenuPos == 1 && CheckPadEnable(1) == 0)
@@ -370,12 +394,20 @@ static void MGMainMenuText(void)
 
 
 
-#if defined(VERSION_AUG2) || defined(VERSION_USA)
-    MGFontPrintXYSclColShadow(330.0f, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
-                              (FONT_COLOR){0, 0, 0, 127}, (char *)KnMsgMng_GetMsgStr(100551));
+#ifndef VERSION_JPN
+#ifdef VERSION_PAL
+    lpMsg = KnMsgMng_GetMsgStr(100551);
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, lpMsg, 0);
+    MGFontPrintXYSclColShadow(480.0f - Width, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
+                              (FONT_COLOR){0, 0, 0, 127}, (char *)lpMsg);
 #elif defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(350.0f, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
                               (FONT_COLOR){0, 0, 0, 127}, (char *)KnMsgMng_GetMsgStr(100551));
+#else
+    MGFontPrintXYSclColShadow(330.0f, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
+                              (FONT_COLOR){0, 0, 0, 127}, (char *)KnMsgMng_GetMsgStr(100551));
+#endif
 #endif
 
 
@@ -414,10 +446,18 @@ static void MGMainMenuText(void)
 static void MGOrderPlayerText0(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
 
 
 
-#ifdef VERSION_JPN
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN)
     MGFontPrintXYSclColShadow(46.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -430,7 +470,11 @@ static void MGOrderPlayerText0(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.6f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
@@ -479,11 +523,19 @@ static void MGOrderPlayerText1(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 #ifndef VERSION_JPN
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
     char tmp[256];
 #endif
 
 
-#ifdef VERSION_JPN
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN)
     MGFontPrintXYSclColShadow(46.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -496,7 +548,11 @@ static void MGOrderPlayerText1(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.6f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
@@ -550,11 +606,19 @@ static void MGOrderPlayerText2(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 #ifndef VERSION_JPN
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
     char tmp[256];
 #endif
 
 
-#ifdef VERSION_JPN
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN)
     MGFontPrintXYSclColShadow(46.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -567,7 +631,11 @@ static void MGOrderPlayerText2(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.6f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
@@ -613,11 +681,19 @@ static void MGOrderPlayerText3(void)
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 #ifndef VERSION_JPN
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
     char tmp[256];
 #endif
 
 
-#ifdef VERSION_JPN
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN)
     MGFontPrintXYSclColShadow(46.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -630,7 +706,11 @@ static void MGOrderPlayerText3(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.6f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
@@ -694,11 +774,19 @@ static void MGOrderCPUText1(void)
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 #ifndef VERSION_JPN
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
     char tmp[256];
 #endif
 
 
-#ifdef VERSION_JPN
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN)
     MGFontPrintXYSclColShadow(46.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -711,7 +799,11 @@ static void MGOrderCPUText1(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.6f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
@@ -767,11 +859,19 @@ static void MGOrderCPUText2(void)
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 #ifndef VERSION_JPN
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
     char tmp[256];
 #endif
 
 
-#ifdef VERSION_JPN
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN)
     MGFontPrintXYSclColShadow(46.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -784,7 +884,11 @@ static void MGOrderCPUText2(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.6f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
@@ -838,10 +942,18 @@ static void MGOrderCPUText3(void)
 {
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
 
 
 
-#ifdef VERSION_JPN
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN)
     MGFontPrintXYSclColShadow(46.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -854,7 +966,11 @@ static void MGOrderCPUText3(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.6f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
@@ -900,11 +1016,19 @@ static void MGOrderLastView(void)
 {
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
 
 
 
 
-#ifdef VERSION_JPN
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN)
     MGFontPrintXYSclColShadow(46.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(56.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -917,7 +1041,11 @@ static void MGOrderLastView(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.6f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[0][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
@@ -1426,13 +1554,22 @@ void MGComplsionText(void)
     FONT_COLOR UnchoiceCol = {255, 255, 255, 48};
 
     unsigned char *MenuPos = GetMenuPos();
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
 
-#ifdef VERSION_KOR
-    MGFontPrintXYSclColShadow(146.0f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsGameEndMsg[0], 0);
+    MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsGameEndMsg[0]);
 #elif defined(VERSION_JPN)
     MGFontPrintXYSclColShadow(116.0f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               gsGameEndMsg[0]);
+#elif defined(VERSION_KOR)
+    MGFontPrintXYSclColShadow(146.0f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)gsGameEndMsg[0]);
 #else
     MGFontPrintXYSclColShadow(156.0f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsGameEndMsg[0]);
@@ -1445,7 +1582,11 @@ void MGComplsionText(void)
 
     if (*MenuPos == 0)
     {
-#ifdef VERSION_KOR
+#ifdef VERSION_PAL
+        FsFontSetScale(0.8f, 0.8f);
+        FsFontGetSize(&Width, &Height, (unsigned short *)gsGameEndMsg[1], 0);
+        MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 220.0f, 0.8f, 0.8f, YesCol, ShadowCol,
+#elif defined(VERSION_KOR)
         MGFontPrintXYSclColShadow(244.0f, 220.0f, 0.8f, 0.8f, YesCol, ShadowCol,
 #else
         MGFontPrintXYSclColShadow(236.0f, 220.0f, 0.8f, 0.8f, YesCol, ShadowCol,
@@ -1457,12 +1598,17 @@ void MGComplsionText(void)
 
 
 
-#ifdef VERSION_KOR
-        MGFontPrintXYSclColShadow(229.0f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
+#ifdef VERSION_PAL
+        FsFontSetScale(0.8f, 0.8f);
+        FsFontGetSize(&Width, &Height, (unsigned short *)gsGameEndMsg[2], 0);
+        MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)gsGameEndMsg[2]);
 #elif defined(VERSION_JPN)
         MGFontPrintXYSclColShadow(229.0f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   gsGameEndMsg[2]);
+#elif defined(VERSION_KOR)
+        MGFontPrintXYSclColShadow(229.0f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
+                                  (char *)gsGameEndMsg[2]);
 #else
         MGFontPrintXYSclColShadow(240.0f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)gsGameEndMsg[2]);
@@ -1475,7 +1621,11 @@ void MGComplsionText(void)
     }
     else if (*MenuPos == 1)
     {
-#ifdef VERSION_KOR
+#ifdef VERSION_PAL
+        FsFontSetScale(0.8f, 0.8f);
+        FsFontGetSize(&Width, &Height, (unsigned short *)gsGameEndMsg[1], 0);
+        MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 220.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
+#elif defined(VERSION_KOR)
         MGFontPrintXYSclColShadow(244.0f, 220.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
 #else
         MGFontPrintXYSclColShadow(236.0f, 220.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
@@ -1487,12 +1637,17 @@ void MGComplsionText(void)
 
 
 
-#ifdef VERSION_KOR
-        MGFontPrintXYSclColShadow(229.0f, 245.0f, 0.8f, 0.8f, NoCol, ShadowCol,
+#ifdef VERSION_PAL
+        FsFontSetScale(0.8f, 0.8f);
+        FsFontGetSize(&Width, &Height, (unsigned short *)gsGameEndMsg[2], 0);
+        MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 245.0f, 0.8f, 0.8f, NoCol, ShadowCol,
                                   (char *)gsGameEndMsg[2]);
 #elif defined(VERSION_JPN)
         MGFontPrintXYSclColShadow(229.0f, 245.0f, 0.8f, 0.8f, NoCol, ShadowCol,
                                   gsGameEndMsg[2]);
+#elif defined(VERSION_KOR)
+        MGFontPrintXYSclColShadow(229.0f, 245.0f, 0.8f, 0.8f, NoCol, ShadowCol,
+                                  (char *)gsGameEndMsg[2]);
 #else
         MGFontPrintXYSclColShadow(240.0f, 245.0f, 0.8f, 0.8f, NoCol, ShadowCol,
                                   (char *)gsGameEndMsg[2]);
@@ -1604,16 +1759,27 @@ static void MGTutorialText2View(void)
     MGFontPrintXYSclColShadow(64.0f, 104.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300327));
 #endif
     MGFontPrintXYSclColShadow(64.0f, 132.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-#ifdef VERSION_KOR
+#ifdef VERSION_PAL
                               (char *)KnMsgMng_GetMsgStr(300328));
-    MGFontPrintXYSclColShadow(64.0f, 188.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+    MGFontPrintXYSclColShadow(64.0f, 160.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300329));
-    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300330));
-    MGFontPrintXYSclColShadow(64.0f, 244.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300331));
-    MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300332));
+
+
+    if (GameSt.TextLanguage != TEXT_ENGLISH)
+    {
+        MGFontPrintXYSclColShadow(64.0f, 188.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                                  (char *)KnMsgMng_GetMsgStr(300330));
+        MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                                  (char *)KnMsgMng_GetMsgStr(300331));
+        MGFontPrintXYSclColShadow(64.0f, 244.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                                  (char *)KnMsgMng_GetMsgStr(300332));
+        MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                                  (char *)KnMsgMng_GetMsgStr(300333));
+        return;
+    }
+    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300330));
+    MGFontPrintXYSclColShadow(64.0f, 244.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300331));
+    MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300332));
 #elif defined(VERSION_JPN)
                               "両者同じ目が出た場合は投げ直します。");
     MGFontPrintXYSclColShadow(64.0f, 188.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -1624,6 +1790,16 @@ static void MGTutorialText2View(void)
                               "目の数だけ進めます。");
     MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               "連続して同じコマを選んでも");
+#elif defined(VERSION_KOR)
+                              (char *)KnMsgMng_GetMsgStr(300328));
+    MGFontPrintXYSclColShadow(64.0f, 188.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300329));
+    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300330));
+    MGFontPrintXYSclColShadow(64.0f, 244.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300331));
+    MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300332));
 #else
                               (char *)KnMsgMng_GetMsgStr(300328));
     MGFontPrintXYSclColShadow(64.0f, 160.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -1635,10 +1811,10 @@ static void MGTutorialText2View(void)
     MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300332));
 #endif
     MGFontPrintXYSclColShadow(64.0f, 300.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-#ifdef VERSION_KOR
-                              (char *)KnMsgMng_GetMsgStr(300333));
-#elif defined(VERSION_JPN)
+#ifdef VERSION_JPN
                               "構\いません。");
+#elif defined(VERSION_KOR)
+                              (char *)KnMsgMng_GetMsgStr(300333));
 #else
                               (char *)KnMsgMng_GetMsgStr(300333));
     MGFontPrintXYSclColShadow(64.0f, 328.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -1663,16 +1839,21 @@ static void MGTutorialText3View(void)
     MGFontPrintXYSclColShadow(64.0f, 76.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300335));
 #endif
     MGFontPrintXYSclColShadow(64.0f, 104.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-#ifdef VERSION_KOR
+#ifdef VERSION_PAL
                               (char *)KnMsgMng_GetMsgStr(300336));
-    MGFontPrintXYSclColShadow(64.0f, 132.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300337));
-    MGFontPrintXYSclColShadow(64.0f, 188.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300338));
-    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300339));
-    MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300340));
+    if (GameSt.TextLanguage != TEXT_ENGLISH)
+    {
+        MGFontPrintXYSclColShadow(64.0f, 132.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                                  (char *)KnMsgMng_GetMsgStr(300337));
+    }
+    MGFontPrintXYSclColShadow(64.0f, 160.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300338));
+    if (GameSt.TextLanguage != TEXT_ENGLISH)
+    {
+        MGFontPrintXYSclColShadow(64.0f, 188.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                                  (char *)KnMsgMng_GetMsgStr(300339));
+    }
+    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300340));
+    MGFontPrintXYSclColShadow(64.0f, 244.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300341));
 #elif defined(VERSION_JPN)
                               "コマやサイを選択する場合、");
     MGFontPrintXYSclColShadow(64.0f, 132.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -1683,6 +1864,16 @@ static void MGTutorialText3View(void)
                               "解除することが出来ます。　");
     MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               "また、ゲーム中にＳＴＡＲＴボタンで、");
+#elif defined(VERSION_KOR)
+                              (char *)KnMsgMng_GetMsgStr(300336));
+    MGFontPrintXYSclColShadow(64.0f, 132.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300337));
+    MGFontPrintXYSclColShadow(64.0f, 188.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300338));
+    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300339));
+    MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300340));
 #else
                               (char *)KnMsgMng_GetMsgStr(300336));
     MGFontPrintXYSclColShadow(64.0f, 160.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300338));
@@ -1690,14 +1881,14 @@ static void MGTutorialText3View(void)
     MGFontPrintXYSclColShadow(64.0f, 244.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300341));
 #endif
     MGFontPrintXYSclColShadow(64.0f, 300.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-#ifdef VERSION_KOR
-                              (char *)KnMsgMng_GetMsgStr(300341));
-    MGFontPrintXYSclColShadow(64.0f, 356.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300342));
-#elif defined(VERSION_JPN)
+#ifdef VERSION_JPN
                               "メニューに戻ることが出来ます。");
     MGFontPrintXYSclColShadow(64.0f, 356.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               "では、実際にやってみましょう。");
+#elif defined(VERSION_KOR)
+                              (char *)KnMsgMng_GetMsgStr(300341));
+    MGFontPrintXYSclColShadow(64.0f, 356.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300342));
 #else
                               (char *)KnMsgMng_GetMsgStr(300342));
 #endif
@@ -1851,14 +2042,25 @@ static void MGTutorialOnmoreText(void)
     FONT_COLOR UnchoiceCol = {255, 255, 255, 48};
 
     unsigned char *MenuPos = GetMenuPos();
+#ifdef VERSION_PAL
+    unsigned short *lpMsg;
+    float Width;
+    float Height;
+#endif
 
 
-#ifdef VERSION_KOR
-    MGFontPrintXYSclColShadow(86.0f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              (char *)KnMsgMng_GetMsgStr(300363));
+#ifdef VERSION_PAL
+    lpMsg = KnMsgMng_GetMsgStr(300363);
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, lpMsg, 0);
+    MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)lpMsg);
 #elif defined(VERSION_JPN)
     MGFontPrintXYSclColShadow(116.0f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               "　以上で「試戯」を終了します");
+#elif defined(VERSION_KOR)
+    MGFontPrintXYSclColShadow(86.0f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300363));
 #else
     MGFontPrintXYSclColShadow(168.0f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300363));
@@ -1877,11 +2079,17 @@ static void MGTutorialOnmoreText(void)
     if (*MenuPos == 0)
     {
 
-#ifdef VERSION_KOR
-        MGFontPrintXYSclColShadow(214.0f, 220.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
-                                  (char *)KnMsgMng_GetMsgStr(300364));
+#ifdef VERSION_PAL
+        lpMsg = KnMsgMng_GetMsgStr(300364);
+        FsFontSetScale(0.8f, 0.8f);
+        FsFontGetSize(&Width, &Height, lpMsg, 0);
+        MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 220.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
+                                  (char *)lpMsg);
 #elif defined(VERSION_JPN)
         MGTutorialMenuText(ChoiceCol, UnchoiceCol, ShadowCol);
+#elif defined(VERSION_KOR)
+        MGFontPrintXYSclColShadow(214.0f, 220.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
+                                  (char *)KnMsgMng_GetMsgStr(300364));
 #else
         MGFontPrintXYSclColShadow(194.0f, 220.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
                                   (char *)KnMsgMng_GetMsgStr(300364));
@@ -1894,12 +2102,20 @@ static void MGTutorialOnmoreText(void)
 
 
 
-#if defined(VERSION_AUG2) || defined(VERSION_USA)
-        MGFontPrintXYSclColShadow(180.0f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
-                                  (char *)KnMsgMng_GetMsgStr(300365));
+#ifndef VERSION_JPN
+#ifdef VERSION_PAL
+        lpMsg = KnMsgMng_GetMsgStr(300365);
+        FsFontSetScale(0.8f, 0.8f);
+        FsFontGetSize(&Width, &Height, lpMsg, 0);
+        MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
+                                  (char *)lpMsg);
 #elif defined(VERSION_KOR)
         MGFontPrintXYSclColShadow(169.0f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)KnMsgMng_GetMsgStr(300365));
+#else
+        MGFontPrintXYSclColShadow(180.0f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
+                                  (char *)KnMsgMng_GetMsgStr(300365));
+#endif
 #endif
 
 
@@ -1910,11 +2126,17 @@ static void MGTutorialOnmoreText(void)
     else if (*MenuPos == 1)
     {
 
-#ifdef VERSION_KOR
-        MGFontPrintXYSclColShadow(214.0f, 220.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
-                                  (char *)KnMsgMng_GetMsgStr(300366));
+#ifdef VERSION_PAL
+        lpMsg = KnMsgMng_GetMsgStr(300366);
+        FsFontSetScale(0.8f, 0.8f);
+        FsFontGetSize(&Width, &Height, lpMsg, 0);
+        MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 220.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
+                                  (char *)lpMsg);
 #elif defined(VERSION_JPN)
         MGTutorialMenuText(UnchoiceCol, ChoiceCol, ShadowCol);
+#elif defined(VERSION_KOR)
+        MGFontPrintXYSclColShadow(214.0f, 220.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
+                                  (char *)KnMsgMng_GetMsgStr(300366));
 #else
         MGFontPrintXYSclColShadow(194.0f, 220.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)KnMsgMng_GetMsgStr(300366));
@@ -1927,12 +2149,20 @@ static void MGTutorialOnmoreText(void)
 
 
 
-#if defined(VERSION_AUG2) || defined(VERSION_USA)
-        MGFontPrintXYSclColShadow(180.0f, 245.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
-                                  (char *)KnMsgMng_GetMsgStr(300367));
+#ifndef VERSION_JPN
+#ifdef VERSION_PAL
+        lpMsg = KnMsgMng_GetMsgStr(300367);
+        FsFontSetScale(0.8f, 0.8f);
+        FsFontGetSize(&Width, &Height, lpMsg, 0);
+        MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 245.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
+                                  (char *)lpMsg);
 #elif defined(VERSION_KOR)
         MGFontPrintXYSclColShadow(169.0f, 245.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
                                   (char *)KnMsgMng_GetMsgStr(300367));
+#else
+        MGFontPrintXYSclColShadow(180.0f, 245.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
+                                  (char *)KnMsgMng_GetMsgStr(300367));
+#endif
 #endif
 
 
@@ -2106,10 +2336,18 @@ static void MGTutorialMenuText(FONT_COLOR MenuCol, FONT_COLOR AgainCol,
 static void MG2PModeOrderPlayerText0(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -2122,7 +2360,11 @@ static void MG2PModeOrderPlayerText0(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -2167,11 +2409,19 @@ static void MG2PMode1POrderPlayerText1(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 #ifndef VERSION_JPN
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
     char tmp[256];
 #endif
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -2184,7 +2434,11 @@ static void MG2PMode1POrderPlayerText1(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -2234,11 +2488,19 @@ static void MG2PMode1POrderPlayerText2(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 #ifndef VERSION_JPN
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
     char tmp[256];
 #endif
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -2251,7 +2513,11 @@ static void MG2PMode1POrderPlayerText2(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -2293,11 +2559,19 @@ static void MG2PMode1POrderPlayerText3(void)
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 #ifndef VERSION_JPN
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
     char tmp[256];
 #endif
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -2310,7 +2584,11 @@ static void MG2PMode1POrderPlayerText3(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -2373,11 +2651,19 @@ static void MG2PMode2POrderPlayerText1(void)
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 #ifndef VERSION_JPN
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
     char tmp[256];
 #endif
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -2390,7 +2676,11 @@ static void MG2PMode2POrderPlayerText1(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -2450,11 +2740,19 @@ static void MG2PMode2POrderPlayerText2(void)
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
 #ifndef VERSION_JPN
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
     char tmp[256];
 #endif
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -2467,7 +2765,11 @@ static void MG2PMode2POrderPlayerText2(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -2517,10 +2819,18 @@ static void MG2PMode2POrderPlayerText3(void)
 {
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -2533,7 +2843,11 @@ static void MG2PMode2POrderPlayerText3(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -2574,11 +2888,19 @@ static void MG2PModeOrderLastView(void)
 {
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128}, ShadowCol = {0, 0, 0, 128};
+#ifdef VERSION_PAL
+    float Width;
+    float Height;
+#endif
 
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][0], 0);
+    MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
@@ -2591,7 +2913,11 @@ static void MG2PModeOrderLastView(void)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#ifdef VERSION_PAL
+    FsFontSetScale(0.8f, 0.8f);
+    FsFontGetSize(&Width, &Height, (unsigned short *)gsHdPlayerName[1][1], 0);
+    MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#elif defined(VERSION_JPN) || defined(VERSION_KOR)
     MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
 #else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,

@@ -15,6 +15,7 @@
 | `aug2/PROGRESS.md`, `aug2/progress.json` | the target's progress, written by `tools/progress.py` |
 | `usa/PROGRESS.md`, `usa/progress.json`, `usa/SURVEY.md` | the same for `usa` |
 | `usa/DIFFERENCES.md` | what `usa` differs from `aug2` in |
+| `pal/PROGRESS.md`, `pal/progress.json`, `pal/SURVEY.md`, `pal/DIFFERENCES.md` | the same four for `pal` |
 | `kor/PROGRESS.md`, `kor/progress.json`, `kor/SURVEY.md`, `kor/DIFFERENCES.md` | the same four for `kor` |
 | `jpn/SURVEY.md`, `jpn/DIFFERENCES.md` | the same two for `jpn`, which is held (one function open), so it has no progress files |
 | `aug2/WHOLE_FILE.md` | the whole rebuilt file against the base, written by `tools/build.sh report` |

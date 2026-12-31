@@ -15,12 +15,14 @@
 #include "sce/stddef.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
-#ifdef VERSION_KOR
-#define MC_NAME "BKSLKA-25171-KUON" /* derived name */
+#ifdef VERSION_PAL
+#define SAVE_NAME "BESLES-53411-KUON" /* derived name */
 #elif defined(VERSION_JPN)
-#define MC_NAME "BISLPS-25329-KUON" /* derived name */
+#define SAVE_NAME "BISLPS-25329-KUON" /* derived name */
+#elif defined(VERSION_KOR)
+#define SAVE_NAME "BKSLKA-25171-KUON" /* derived name */
 #else
-#define MC_NAME "BASLUS-21007-KUON" /* derived name */
+#define SAVE_NAME "BASLUS-21007-KUON" /* derived name */
 #endif
 /* The vector of icon.sys, which has the alignment of its float.  Derived name. */
 typedef float ICON_FVECTOR[4];
@@ -336,7 +338,7 @@ static int MCProcCheck(void)
         lpMCMng->State = 4;
 
     case 4:
-        Ret = fsmc_GetDir(lpMCMng->Port, lpMCMng->Slot, "/" MC_NAME, 0, 8, MCLoadList);
+        Ret = fsmc_GetDir(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME, 0, 8, MCLoadList);
         if (Ret != 0)
         {
             if (Ret < 0) return -1;
@@ -471,7 +473,7 @@ static int MCProcLoadList(void)
         lpMCMng->State = 4;
 
     case 4:
-        Ret = fsmc_GetDir(lpMCMng->Port, lpMCMng->Slot, "/" MC_NAME, 0, 8, MCLoadList);
+        Ret = fsmc_GetDir(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME, 0, 8, MCLoadList);
         if (Ret != 0)
         {
             if (Ret < 0) return -1;
@@ -502,7 +504,7 @@ static int MCProcLoadList(void)
 
 
     case 6:
-        Ret = fsmc_DataRead(lpMCMng->Port, lpMCMng->Slot, "/" MC_NAME "/" MC_NAME, &SaveSys,
+        Ret = fsmc_DataRead(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/" SAVE_NAME, &SaveSys,
                             sizeof(SaveSys));
 
 
@@ -562,7 +564,7 @@ static int MCProcLoadData(void)
         lpMCMng->State = 8;
 
     case 8:
-        sprintf((char *)FileName, "/" MC_NAME "/" MC_NAME "%02d", lpMCMng->Data);
+        sprintf((char *)FileName, "/" SAVE_NAME "/" SAVE_NAME "%02d", lpMCMng->Data);
         Ret = fsmc_DataRead(lpMCMng->Port, lpMCMng->Slot, (char *)FileName, &SaveData, sizeof(SaveData));
         if (Ret != 0)
         {
@@ -634,7 +636,7 @@ static int MCProcSaveData(void)
         lpMCMng->State = 10;
 
     case 10:
-        Ret = fsmc_MkDir(lpMCMng->Port, lpMCMng->Slot, "/" MC_NAME);
+        Ret = fsmc_MkDir(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME);
         if (Ret != 0)
         {
             if (Ret < 0) return -1;
@@ -659,7 +661,7 @@ static int MCProcSaveData(void)
         lpMCMng->State = 14;
 
     case 14:
-        sprintf((char *)FileName, "/" MC_NAME "/" MC_NAME "%02d", lpMCMng->Data);
+        sprintf((char *)FileName, "/" SAVE_NAME "/" SAVE_NAME "%02d", lpMCMng->Data);
         Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, (char *)FileName, &SaveData, sizeof(SaveData));
         if (Ret != 0)
         {
@@ -682,7 +684,7 @@ static int MCProcSaveData(void)
 
 
     case 12:
-        Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, "/" MC_NAME "/" MC_NAME, &SaveSys,
+        Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/" SAVE_NAME, &SaveSys,
                              sizeof(SaveSys));
 
 
@@ -709,7 +711,7 @@ static int MCProcSaveData(void)
         lpMCMng->State = 16;
 
     case 16:
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" MC_NAME "/view.ico", lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
+        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/view.ico", lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
         if (Ret != 0)
         {
             if (Ret < 0) return -1;
@@ -730,7 +732,7 @@ static int MCProcSaveData(void)
         lpMCMng->State = 18;
 
     case 18:
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" MC_NAME "/icon.sys", lpMCMng->lpIconSys, sizeof(ICON_SYS));
+        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/icon.sys", lpMCMng->lpIconSys, sizeof(ICON_SYS));
         if (Ret != 0)
         {
             if (Ret < 0) return -1;
@@ -792,7 +794,7 @@ static int MCProcSaveHeader(void)
         lpMCMng->State = 10;
 
     case 10:
-        Ret = fsmc_MkDir(lpMCMng->Port, lpMCMng->Slot, "/" MC_NAME);
+        Ret = fsmc_MkDir(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME);
         if (Ret != 0)
         {
             if (Ret < 0) return -1;
@@ -818,7 +820,7 @@ static int MCProcSaveHeader(void)
 
 
     case 12:
-        Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, "/" MC_NAME "/" MC_NAME, &SaveSys,
+        Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/" SAVE_NAME, &SaveSys,
                              sizeof(SaveSys));
 
 
@@ -845,7 +847,7 @@ static int MCProcSaveHeader(void)
         lpMCMng->State = 16;
 
     case 16:
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" MC_NAME "/view.ico", lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
+        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/view.ico", lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
         if (Ret != 0)
         {
             if (Ret < 0) return -1;
@@ -866,7 +868,7 @@ static int MCProcSaveHeader(void)
         lpMCMng->State = 18;
 
     case 18:
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" MC_NAME "/icon.sys", lpMCMng->lpIconSys, sizeof(ICON_SYS));
+        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/icon.sys", lpMCMng->lpIconSys, sizeof(ICON_SYS));
         if (Ret != 0)
         {
             if (Ret < 0) return -1;
@@ -1060,7 +1062,7 @@ static void CopyLoadData(int Index)
     SND_SetVol(SND_VOLKIND_SE, SaveSys.SEVolume);
     g_pSndMng->SndMode = SaveSys.SndMode;
 
-#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
     GameSt.VoiceLanguage = SaveSys.VoiceLanguage;
 #endif
 
@@ -1105,7 +1107,7 @@ static void MakeSaveData(int Index)
     SaveSys.SEVolume = SND_GetVol(SND_VOLKIND_SE);
     SaveSys.SndMode = g_pSndMng->SndMode;
 
-#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
     SaveSys.VoiceLanguage = GameSt.VoiceLanguage;
 #endif
 

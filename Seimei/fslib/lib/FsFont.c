@@ -279,7 +279,7 @@ int FsFontInit(struct _FS_FONT_ST *p)
         mask.a = 0;
         sState.colorMask = mask.color;
 
-#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
         sState.maxChar = 100000.0f;
         sState.lastAlpha = 127;
 #endif
@@ -425,7 +425,7 @@ struct _FS_CCM_GLYPH_ST *FontFindGlyph(unsigned short code)
 
 
 
-#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
 int FsFontSetMaxChar(float n)
 {
     sState.maxChar = n;
@@ -916,7 +916,7 @@ int FontGetLineSize(float *pWidth, float *pHeight, float *pLine, unsigned short 
 
         pGlyph = FontFindGlyph(code);
         if (!pGlyph)
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#if defined(VERSION_JPN) || defined(VERSION_KOR)
             return FSFONT_ERR_NO_GLYPH;
 #else
             continue;
@@ -1277,7 +1277,7 @@ int FontDrawTextInRect(struct _FS_FONT_RECT_ST *pRect, unsigned short *str, floa
     int saveRet;
     float width;
 
-#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
     float charCount = 0.0f;
 #endif
 
@@ -1300,7 +1300,7 @@ int FontDrawTextInRect(struct _FS_FONT_RECT_ST *pRect, unsigned short *str, floa
     {
 
 
-#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
         if (charCount >= sState.maxChar)
             return FSFONT_OK;
 #endif
@@ -1345,7 +1345,7 @@ int FontDrawTextInRect(struct _FS_FONT_RECT_ST *pRect, unsigned short *str, floa
             break;
         }
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#if defined(VERSION_JPN) || defined(VERSION_KOR)
         ret = FontDrawChar(code, lineWidthAry);
 #else
         ret = FontDrawChar(code, sState.maxChar - charCount < 1.0f);
@@ -1417,7 +1417,7 @@ int FsFontReplaceText(void *dstStr, void *srcStr, ...)
 
 
 
-#if defined(VERSION_KOR) || defined(VERSION_JPN)
+#if defined(VERSION_JPN) || defined(VERSION_KOR)
 int FontDrawChar(unsigned short code, float *lineWidthAry)
 #else
 int FontDrawChar(unsigned short code, unsigned int isLast)
@@ -1431,7 +1431,7 @@ int FontDrawChar(unsigned short code, unsigned int isLast)
     unsigned int color[4];
     unsigned char *pColorElement;
     int i;
-#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
     union _COLOR_UN tmp;
 #endif
     int wk;
@@ -1530,7 +1530,7 @@ int FontDrawChar(unsigned short code, unsigned int isLast)
                 sState.flag.isBold;
 
 
-#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
     tmp.color = 0;
     tmp.a = sState.lastAlpha;
     for (i = 0; i < 4; i++)
@@ -1756,11 +1756,11 @@ void FontInitTable(void)
 
 
     memset(sState.tb, TB_NOT_HEX, sizeof(sState.tb));
-    for (i = '9'; i >= '0'; i--)
+    for (i = '0'; i <= '9'; i++)
         sState.tb[i] = i - '0';
-    for (i = 'f'; i >= 'a'; i--)
+    for (i = 'a'; i <= 'f'; i++)
         sState.tb[i] = i - 'a' + 10;
-    for (i = 'F'; i >= 'A'; i--)
+    for (i = 'A'; i <= 'F'; i++)
         sState.tb[i] = i - 'A' + 10;
 
 

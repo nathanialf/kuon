@@ -12,6 +12,9 @@
 #ifdef VERSION_JPN
 #define SPRITE_NUM 82 /* derived name */
 #define TEX_NUM 30    /* derived name */
+#elif defined(VERSION_PAL)
+#define SPRITE_NUM 116 /* derived name */
+#define TEX_NUM 33     /* derived name */
 #else
 #define SPRITE_NUM 108 /* derived name */
 #define TEX_NUM 33     /* derived name */
