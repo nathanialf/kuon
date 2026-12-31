@@ -7,9 +7,10 @@
 | `extract_elf.py` | reads the boot ELF from the user's disc image into `baserom/<slug>/` and checks or records its SHA-1 |
 | `survey_elf.py` | scans the stripped ELF for function boundaries: `config/functions.<slug>.txt`, and `docs/SURVEY.md` with `--md` |
 | `gen_ninja.py` | writes `build.ninja` from `config/matched.<slug>.txt` and `config/flags.<slug>.txt`; fails on a source no row names |
+| `gen_data_inc.py` | writes the initialisers `config/data.<slug>.txt` names from the user's ELF to `build/<slug>/inc/` ("Values" below) |
 | `gen_link.py` | writes the stub objects for unclaimed ranges from the user's ELF, and the linker command file and object list |
 | `check_elf.py` | `--gate`: the rebuilt ELF's SHA-1 against the base's; on failure the first differing addresses and their owners |
-| `quick_diff.py` | compiles one source and compares each of its functions with the base at its address; prints the rows to claim |
+| `quick_diff.py` | compiles one source and compares each of its functions and initialised variables with the base at its address; prints the rows to claim |
 | `progress.py` | `docs/<slug>/progress.json` and `PROGRESS.md`, only on a tree that passes the gate |
 | `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `clean` |
 | `format.sh` | clang-format over `src/` (`--check` in the hook) |
@@ -28,6 +29,39 @@ itself against the ELF's symbol table.
 `../build.sh` runs setup and extraction when needed, then the gate.
 `tools/cc/` is fetched by `setup.sh` and is not tracked.
 
+## Values
+
+A table of game content or a long run of values is never committed
+(`docs/LEGAL.md`). The source keeps the definition and includes the values:
+
+```c
+static float s_acosf_table[2001] = {
+#include "rta_util/s_acosf_table.inc"
+};
+```
+
+and `config/data.aug2.txt` has one row for it, which holds names only:
+
+```
+src/Seimei/src/rta_util.c s_acosf_table
+```
+
+The path is `<source's base name>/<symbol>.inc`. The type, the record layout,
+the enumerators and the count come from the base's debug information, the
+values from its bytes, pointers and strings from its relocations. An array or
+record a function initialises is `<function>.<local>`, in the row and in the
+path (`"ItemMng/_InitSequenceData.aP0_Tool.inc"`), inside the function's own
+braces. `hex=<member>` writes a member in hex (`hex=*`: every integer),
+`text=<member>` an `unsigned char` array as a string. `type=` and `image=`
+are for what the debug information does not describe; they, and what the tool
+refuses, are in its docstring. A variable the developer's link stripped
+(address 0 in the debug dump) has no values in the image: no row can name it.
+
+`quick_diff.py` writes the source's files before it compiles; `ninja` writes
+them all before the compiles that include them. After adding a row run
+`tools/build.sh regen`. `gen_ninja.py` refuses a row whose source does not
+include its file, and `check_no_rom.sh` any tracked `.inc`.
+
 ## config
 
 | file | what it holds |
@@ -36,4 +70,5 @@ itself against the ELF's symbol table.
 | `matched.aug2.txt` | `<lo> <hi> <section> <source>`: the ranges tracked source produces |
 | `functions.aug2.txt` | `<address> <size>`: the function table from `survey_elf.py` |
 | `symbol_addrs.aug2.txt` | `<name> <address>` for names that are not `FUN_<addr>` or `D_<addr>` |
+| `data.aug2.txt` | `<source> <symbol> [options]`: the definitions whose values are written at build time |
 | `flags.aug2.txt` | compiler (`mwcc` or `eegcc`) and flags by source path prefix |

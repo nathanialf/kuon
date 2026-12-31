@@ -23,6 +23,9 @@
 #   7. Base-ELF bytes typed into a tracked file as assembler data: a run of
 #      four or more hex .word/.half/.byte lines. (The stubs themselves are
 #      objects under build/<slug>/stubs/, caught by 1, 4 and 6.)
+#   8. An initialiser file (.inc): the build writes them from the user's ELF
+#      under build/<slug>/inc/ (tools/gen_data_inc.py); none is ever tracked,
+#      under any name.
 #
 # Exit non-zero on any hit.
 # =============================================================================
@@ -146,6 +149,16 @@ for f in "${files[@]}"; do
     case "$f" in *.s|*.S|*.c|*.h|*.inc|config/*.txt) ;; *) continue ;; esac
     if awk '/^[[:space:]]*\.(word|half|byte)[[:space:]]+0x/{if(++c>=4)hit=1;next}{c=0}END{exit !hit}' "$f"; then
         note "run of hex .word/.half/.byte lines (bytes of the base ELF?): $f"
+    fi
+done
+
+# --- 8. generated initialisers ---
+for f in "${files[@]}"; do
+    [[ -z "$f" ]] && continue
+    if [[ "${f,,}" == *.inc ]]; then
+        note "initialiser file (values are written at build time): $f"
+    elif [[ -f "$f" ]] && grep -q '^/\* Written by tools/gen_data_inc\.py' "$f"; then
+        note "output of tools/gen_data_inc.py: $f"
     fi
 done
 
