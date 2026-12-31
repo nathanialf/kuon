@@ -10,7 +10,7 @@
 #include "Anim.h"
 #include "Ene.h"
 #include "Param.h"
-#include "sfx/SfxCommon.h"
+#include "sfx/SfxMatrix.h"
 
 /* The player's model. */
 static struct _mdlmng *GetPcMdl(void) /* derived name */
