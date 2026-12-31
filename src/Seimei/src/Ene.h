@@ -173,7 +173,7 @@ void EneLifeCutProc(struct _mdlmng *lpEne);
 void SetChainDamage(struct _mdlmng *lpEne);
 
 /* Degrees to radians, with the constant the enemies' code uses. */
-#define DEG2RAD(deg) ((deg) * 0.01745f) /* derived name */
+#define DEG2RAD(deg) ((float)(deg) * 0.01745f) /* derived name */
 
 #define PI 3.14159265f /* derived name */
 

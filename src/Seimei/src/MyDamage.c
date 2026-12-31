@@ -11,8 +11,6 @@
 #include "sce/stddef.h"
 #include "sce/string.h"
 
-#define RADIAN(deg) ((deg) * 0.01745f) /* derived name */
-
 static int GetMyDamageAnim(void *lpDamageParam);
 
 int CheckMyDamage(struct _mdlmng *lpMy, struct _mdlmng *lpEne)
@@ -129,9 +127,9 @@ static int GetMyDamageAnim(void *lpDamageParam)
 
     if (!lpAttack->blowAt) {
         if (lpMy->Hp > 0) {
-            if (ABS(Ang) < RADIAN(45.0f))
+            if (ABS(Ang) < DEG2RAD(45.0f))
                 return 15;
-            if (ABS(Ang) > RADIAN(135.0f)) {
+            if (ABS(Ang) > DEG2RAD(135.0f)) {
                 return 16;
             } else {
                 if (Ang < 0.0f) {
@@ -142,7 +140,7 @@ static int GetMyDamageAnim(void *lpDamageParam)
                 }
             }
         } else {
-            if (ABS(Ang) < RADIAN(90.0f)) {
+            if (ABS(Ang) < DEG2RAD(90.0f)) {
                 return 30;
             } else {
                 return 31;
