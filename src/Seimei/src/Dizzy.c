@@ -308,29 +308,26 @@ void DrawDizzyFilter(void)
         *((unsigned long *)lpPacket)++ = GS_ZBUF_1;
         *((unsigned long *)lpPacket)++ = 0;
         *((unsigned long *)lpPacket)++ = GS_TEST_1;
-        if (lpDizzyMng->Mode == DIZZY_APPEAR) {
+        if (lpDizzyMng->Mode == DIZZY_APPEAR)
             *((unsigned long *)lpPacket)++ = GS_ALPHA(0, 1, 0, 1, 0);
-        } else {
+        else
             *((unsigned long *)lpPacket)++ = GS_ALPHA(0, 1, 2, 1, lpDizzyMng->Alpha);
-        }
         *((unsigned long *)lpPacket)++ = GS_ALPHA_1;
         *((unsigned long *)lpPacket)++ = 0x20;
         *((unsigned long *)lpPacket)++ = GS_TEX1_1;
-        if (lpDizzyMng->Mode == DIZZY_APPEAR) {
+        if (lpDizzyMng->Mode == DIZZY_APPEAR)
             *((unsigned long *)lpPacket)++ = GS_SET_TEX0(0x2A00, 8, PSMCT32, 9, 9, 1, 0);
-        } else {
+        else
             *((unsigned long *)lpPacket)++ =
                 GS_SET_TEX0(lpDraw->frame1.FBP * 2048 / 64, 8, PSMCT24, 9, 9, 1, 0);
-        }
         *((unsigned long *)lpPacket)++ = GS_TEX0_1;
         *((unsigned long *)lpPacket)++ = 5;
         *((unsigned long *)lpPacket)++ = GS_CLAMP_1;
-        if (lpDizzyMng->Mode == DIZZY_APPEAR) {
+        if (lpDizzyMng->Mode == DIZZY_APPEAR)
             *((unsigned long *)lpPacket)++ =
                 GS_SET_RGBAQ(128, 128, 128, lpDizzyMng->Alpha, 0x3F800000);
-        } else {
+        else
             *((unsigned long *)lpPacket)++ = GS_SET_RGBAQ(128, 128, 128, 128, 0x3F800000);
-        }
         *((unsigned long *)lpPacket)++ = GS_RGBAQ;
 
         *lpPacket++ = 4;
@@ -470,11 +467,10 @@ static unsigned int *MakeCircleFrameTexture(unsigned int *lpPacket)
     *lpPacket++ = 14;
     *lpPacket++ = 0;
 
-    if (lpDrawMng->dbBufID == 0) {
+    if (lpDrawMng->dbBufID == 0)
         *((unsigned long *)lpPacket)++ = *(unsigned long *)&lpDrawMng->dbBuf.draw0.frame1;
-    } else {
+    else
         *((unsigned long *)lpPacket)++ = *(unsigned long *)&lpDrawMng->dbBuf.draw1.frame1;
-    }
     *((unsigned long *)lpPacket)++ = GS_FRAME_1;
 
     return lpPacket;
@@ -528,9 +524,8 @@ void SetGameOver(void)
             SetVagStmFade(0, 1, 60);
             GameOverMng.BGM = 0;
         }
-        if (CheckVagStmState(5)) {
+        if (CheckVagStmState(5))
             SetVagStmFade(5, 1, 30);
-        }
         GameOverMng.Counter = 0;
         GameOverMng.FontAlpha = 0;
     }
@@ -594,9 +589,8 @@ void DrawGameOver(void)
     }
 
     if (lpDizzyMng->Flag) {
-        if (lpDizzyMng->Counter < 128) {
+        if (lpDizzyMng->Counter < 128)
             lpDizzyMng->Counter++;
-        }
         lpPacket = DrawGameOverTexture(lpPacket, lpDizzyMng->Counter);
     }
 

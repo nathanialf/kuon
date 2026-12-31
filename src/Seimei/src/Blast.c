@@ -50,11 +50,10 @@ void SetBlast(float power, float frame, float *Pos0, float *Pos1, int HeartAdd)
 
     PhantomCounter = 120;
 
-    if (CheckMyDash(lpMy)) {
+    if (CheckMyDash(lpMy))
         lpBlast->Dizzy = 1;
-    } else {
+    else
         lpBlast->Dizzy = 0;
-    }
 
     if (!GameSt.GameMode) {
         lpCtrl = lpMy->lpCtrlSt;

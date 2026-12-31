@@ -270,11 +270,10 @@ void EneAppear(int EneId, int EneDataIndex, struct _mdlmng *lpEne, float *Pos, f
             EneInitFunc[EneId + 50][1](lpEne, lpCtrl);
         }
 
-        if (lpCtrl->AppearTypeAlpha) {
+        if (lpCtrl->AppearTypeAlpha)
             lpEne->Alpha = 0.0f;
-        } else {
+        else
             lpEne->Scl[0] = lpEne->Scl[1] = lpEne->Scl[2] = 0.0f;
-        }
         lpEne->HitOff = 1;
     }
 
