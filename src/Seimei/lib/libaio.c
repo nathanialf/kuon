@@ -57,12 +57,17 @@ static int AioSetCommand(AIO_COMMAND command) /* derived name */
     return r;
 }
 
+/* takes the command slot, or leaves the function with the refusal; derived name */
+#define AIO_SET_COMMAND(command)                                                                   \
+    {                                                                                              \
+        int r = AioSetCommand(command);                                                            \
+        if (r < 0)                                                                                 \
+            return r;                                                                              \
+    }
+
 int AioCdSearchFile(char *filename, sceCdlFILE *buf)
 {
-    int r = AioSetCommand(AIOC_CD_SEARCHFILE);
-
-    if (r < 0)
-        return r;
+    AIO_SET_COMMAND(AIOC_CD_SEARCHFILE)
     strcpy(aio.name0, filename);
     aio.a[0] = (int)buf;
     SignalSema(ssid);

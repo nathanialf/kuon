@@ -305,11 +305,11 @@ void fspad_PadUpdate(void)
                 if (scePadInfoPressMode(port, slot) == 1)
                     sdp->type |= PAD_TYPE_PRESS;
 
-                if ((sdp->type & PAD_TYPE_MODE) &&
-                    (sdp->modechg == PAD_MODE_ANALOG || sdp->modechg == PAD_MODE_PRESS)) {
-                    sdp->phase = PAD_PHASE_SET_ANALOG;
-                    continue;
-                }
+                if (sdp->type & PAD_TYPE_MODE)
+                    if (sdp->modechg == PAD_MODE_ANALOG || sdp->modechg == PAD_MODE_PRESS) {
+                        sdp->phase = PAD_PHASE_SET_ANALOG;
+                        continue;
+                    }
 
                 if (sdp->modechg == PAD_MODE_DIGITAL) {
                     sdp->phase = PAD_PHASE_SET_DIGITAL;
@@ -538,10 +538,11 @@ void fspad_PadSetVibra(int port, int slot, unsigned char pow)
     PAD_SDATA *sdp = _fspad_GetSdata(port, slot);
 
     if (sdp->vibrasep_mode == 0) {
-        if (pow > 0)
+        if (pow > 0) {
             sdp->act_data[0] = 1;
-        else
+        } else {
             sdp->act_data[0] = 0;
+        }
     }
 
     sdp->act_data[1] = pow;

@@ -25,6 +25,27 @@ typedef struct {
     REVERB_CMD Cmd;
 } REVERB_MNG; /* derived name */
 
+#define REVERB_IS_ID(id) ((id) >= 0 && (id) < FSSD_SYNTH_REVERB_MAX) /* derived name */
+
+/* derived name */
+#define REVERB_SET_STATUS(st, type, vol, delay, feedback)                                          \
+    {                                                                                              \
+        (st).ucType = (type);                                                                      \
+        (st).ucVolume = (vol);                                                                     \
+        (st).ucDelay = (delay);                                                                    \
+        (st).ucFeedback = (feedback);                                                              \
+    }
+
+/* moves cur one step toward next and counts the change; derived name */
+#define REVERB_STEP(cur, next, count)                                                              \
+    if ((cur) != (next)) {                                                                         \
+        if ((cur) > (next))                                                                        \
+            (cur)--;                                                                               \
+        else                                                                                       \
+            (cur)++;                                                                               \
+        (count)++;                                                                                 \
+    }
+
 REVERB_MNG s_Mng;
 
 static void _SetReverb(int iMode, signed short sDelay, signed short sFeedback,
@@ -46,35 +67,29 @@ static void _SetReverb(int iMode, signed short sDelay, signed short sFeedback, s
     SND_CLAMP(sFeedback, 0, 127)
     SND_CLAMP(sVolume, 0, 127)
 
-    s_Mng.Next.ucType = iMode;
-    s_Mng.Next.ucVolume = sVolume;
-    s_Mng.Next.ucDelay = sDelay;
-    s_Mng.Next.ucFeedback = sFeedback;
+    REVERB_SET_STATUS(s_Mng.Next, iMode, sVolume, sDelay, sFeedback)
 }
 
 /* the reverb unit of one core, from the current state */
 static void _AddReverb(int iCore) /* derived name */
 {
-    g_pSndMng->rid[SND_REVERB_SECORE0 + iCore] = fssdsynthAddReverb(
-        s_Mng.Current.ucType, s_Mng.Current.ucVolume * 129, s_Mng.Current.ucVolume * 129,
-        s_Mng.Current.ucDelay, s_Mng.Current.ucFeedback, s_Mng.Current.ucVolume * 129,
-        s_Mng.Current.ucVolume * 129, iCore);
+    signed short sVol = s_Mng.Current.ucVolume * 129;
+
+    g_pSndMng->rid[SND_REVERB_SECORE0 + iCore] =
+        fssdsynthAddReverb(s_Mng.Current.ucType, sVol, sVol, s_Mng.Current.ucDelay,
+                           s_Mng.Current.ucFeedback, sVol, sVol, iCore);
 }
 
 static void _ExecReverb(int iCore) /* derived name */
 {
-    int iHandle = g_pSndMng->rid[SND_REVERB_SECORE0 + iCore];
-
-    if (iHandle >= 0 && iHandle < FSSD_SYNTH_REVERB_MAX)
-        fssdsynthSetReverb(iHandle);
+    if (REVERB_IS_ID(g_pSndMng->rid[SND_REVERB_SECORE0 + iCore]))
+        fssdsynthSetReverb(g_pSndMng->rid[SND_REVERB_SECORE0 + iCore]);
 }
 
 static void _RemoveReverb(int iCore) /* derived name */
 {
-    int iHandle = g_pSndMng->rid[SND_REVERB_SECORE0 + iCore];
-
-    if (iHandle >= 0 && iHandle < FSSD_SYNTH_REVERB_MAX) {
-        fssdsynthRemoveReverb(iHandle);
+    if (REVERB_IS_ID(g_pSndMng->rid[SND_REVERB_SECORE0 + iCore])) {
+        fssdsynthRemoveReverb(g_pSndMng->rid[SND_REVERB_SECORE0 + iCore]);
         g_pSndMng->rid[SND_REVERB_SECORE0 + iCore] = -1;
     }
 }
@@ -123,20 +138,8 @@ void SND_ReverbProc(void)
             volcheck = 1;
         }
 
-        if (pCur->ucDelay != pNext->ucDelay) {
-            if (pCur->ucDelay > pNext->ucDelay)
-                pCur->ucDelay--;
-            else
-                pCur->ucDelay++;
-            etccheck++;
-        }
-        if (pCur->ucFeedback != pNext->ucFeedback) {
-            if (pCur->ucFeedback > pNext->ucFeedback)
-                pCur->ucFeedback--;
-            else
-                pCur->ucFeedback++;
-            etccheck++;
-        }
+        REVERB_STEP(pCur->ucDelay, pNext->ucDelay, etccheck)
+        REVERB_STEP(pCur->ucFeedback, pNext->ucFeedback, etccheck)
 
         if (etccheck > 0) {
             _AddReverb(1);

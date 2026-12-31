@@ -235,7 +235,9 @@ int FsSpuMmng_Alloc(int id, int iSize)
         Index = pInfo->next;
     }
 
-    return pAlloc == NULL ? 0 : pAlloc->iSpuAddr;
+    if (pAlloc == NULL)
+        return 0;
+    return pAlloc->iSpuAddr;
 }
 
 void FsSpuMmng_Free(int id, int iSpuAddr)

@@ -415,8 +415,8 @@ static unsigned int *SCR_IfCheck(SCR_WORK *Sp, unsigned int *now)
 
     num = (*now & 0xff00) >> 8;
     tp = *now & 0xff;
-    nomach = now[1];
-    now += 2;
+    now++;
+    nomach = *now++;
 
     for (i = 0; i < num; i++) {
         GetValueData(Sp, now, &arg1);
@@ -617,10 +617,10 @@ static void GetValueData(SCR_WORK *Sp, unsigned int *np, SCR_VALUE *rv)
     int dd;
     int gg;
 
-    gg = np[0];
-    mm = SCR_GET_OP(gg);
-    nn = SCR_GET_SUB(gg);
+    mm = SCR_GET_OP(np[0]);
+    nn = SCR_GET_SUB(np[0]);
     dd = np[1];
+    gg = np[0];
 
     switch (SCR_GET_KIND(gg)) {
     case SCR_KIND_GAME:
