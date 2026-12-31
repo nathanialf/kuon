@@ -1342,3 +1342,31 @@ macro where their free lines and counter gaps call for it; this is the
 attested form of the "debug statement" cause that was only plausible
 before. For the finishing audit: the macro's name and body are derived,
 and some placements tie.
+
+### PtclMng.c: the integer conversion stays refused; the counter says why (2026-12-31)
+
+Five Act functions of `PtclMng.c` equal the base only when the address
+of `MRX1` passes through an integer conversion (the compiler's
+loop-invariant pass takes a conversion and never a bare object address;
+read in the compiler at 0x4d5320 by worker P35). The base has no
+integer use of that address: its one use per function is the second
+argument of a rotation call. About 80 constructs were compiled under
+both builds; none that matches is attested. Ruling: the cast is not
+adopted. The reason is in the symbol counter: over the three intervals
+that hold these functions the base counts 1611 / 201 / 2546 and our
+text 1500 / 194 / 2303 at best, so some 360 units of the developer's
+text that leave no bytes are missing from this file. The construct that
+carries the conversion is to be looked for in that missing text (the
+same witness that found the sound author's debug message), not chosen
+among spellings. The file stays held until its intervals are solved.
+
+### Alignment written on a type's typedef (2026-12-31)
+
+An alignment attribute after a typedef's name also aligns file-scope
+pointers to that type and arrays of them (compiled, P35). `MDLMNG` in
+`Model.h` carries `aligned(16)` on that evidence: both file-scope
+pointers to the record stand on 16 in all five images. The same
+pattern hides behind gap stubs elsewhere (`s_pSfxMng` on 64,
+`g_pSndMng` on 16, `StmThreadBuf` on 64): a `gap_*.stubbss` entry with
+no symbol before the next object marks a declaration whose alignment
+the source does not yet state.
