@@ -1384,3 +1384,14 @@ bodies tie), the count of thirteen messages in
 `_TransBankData_EE2SPU` (fitted to the inliner's units and the
 counter), one `else` message in `SndVoice.c`, and `s_aFadeInfo`'s
 alignment (64; 128 fits all five images too).
+
+### PtclMng.c: the early address, widened (2026-12-31)
+
+Correction to the record above: an integer conversion is not the only
+text that forms `MRX1`'s address before the loop. An address plus an
+offset the optimiser reduces to zero does too (`&MRX1[i][j]`,
+`(char *)MRX1 + i * 16` with the index zero; equal in aug2 and PAL on
+the functions tested, worker P36). None is attested yet. Of the 775
+counter units the held text lacked, 356 were helper placement (derived
+helpers stood above the first anchor) and the rest is still missing
+text; the file stays held.
