@@ -1408,3 +1408,21 @@ native form; the base's labels name the `.GSP` sources under
 `C:\cs4\Seimei\vu1\`). They are reconstructed from the bytes as
 assembler sources under a prefix of their own and assembled at build
 time, as in ICO. LEGAL.md is corrected to say so.
+
+### The movie message library was built with a later CodeWarrior (2026-12-31)
+
+`src/fslib/fsmmo/` (FromSoftware's prebuilt movie message and font
+library; no `.debug`, unlike the game's files) has a flags row of its
+own with the compiler word `mwcc52` (3.0b52-030722) and the game's
+flags. Evidence (worker P30; the gate passes with it): 40 functions of
+`fsmmo.c`, `MmoFsFont.c` and `MmoFsCConv.c` are equal under 3.0b50 and
+3.0b52, and four of them (`MmoFontInitTable`, `fsmmo_DrawSprite`, both
+`MmoFsCConv.c` functions) are not under the game's 3.0b38. The two later
+builds give the same bytes for the whole library; b52 is named because
+the PAL game shows the company had it. This is a per-prefix compiler,
+which the rules allow, for a product built apart from the game. For
+F21: recheck the four under 3.0b38 with other text before the row is
+final, and b50 against b52 when `MmoFsFontDraw.c` lands.
+The movie player `src/fslib/fsmpg/` is prebuilt too and the game's row
+gives its bytes; `mpgCallback.c` is its own file (mpg.o calls its
+functions where the automatic inliner would have expanded them).

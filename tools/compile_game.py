@@ -42,16 +42,17 @@ def compiled_before(slug):
     return [f for f in files if (ROOT / f).exists()], [f for f in files if not (ROOT / f).exists()]
 
 
-def compile_sources(p, objects, flags, *extra, include=()):
+def compile_sources(p, objects, flags, *extra, include=(), compiler="mwcc"):
     """Compile the sources {source: object to write} in order, in one process."""
     if len({os.path.basename(s).lower() for s in objects}) != len(objects):
         raise SystemExit("compile_game: two sources share a base name; one output directory cannot hold both")
     build = p["build"]
     build.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="cc_", dir=build) as out:
-        before, _ = compiled_before(p["slug"])
+        before = compiled_before(p["slug"])[0] if compiler == "mwcc" else []
+        mwcc = ROOT / "tools" / "cc" / kuon_version.MWCC[compiler] / "mwccps2.exe"
         r = subprocess.run(
-            [str(p["wibo"]), str(p["mwcc"]), "-c", *flags, *extra, "-I-", "-cwd", "source",
+            [str(p["wibo"]), str(mwcc), "-c", *flags, *extra, "-I-", "-cwd", "source",
              "-ir", "src/Seimei", *(x for d in include for x in ("-i", d)), "-i", "src/include",
              "-i", os.path.relpath(build / "inc", ROOT), "-o", os.path.relpath(out, ROOT) + "/", *before, *objects],
             cwd=ROOT, capture_output=True, text=True, errors="replace", env={**os.environ, "MWCIncludes": "src/include"})
@@ -65,12 +66,12 @@ def compile_sources(p, objects, flags, *extra, include=()):
 
 
 def main() -> int:
-    if len(sys.argv) < 3:
+    if len(sys.argv) < 4:
         print(__doc__)
         return 2
     p = kuon_version.paths()
     sources = Path(sys.argv[1]).read_text().split()
-    r = compile_sources(p, {s: obj_path(p["build"], s) for s in sources}, sys.argv[2:])
+    r = compile_sources(p, {s: obj_path(p["build"], s) for s in sources}, sys.argv[3:], compiler=sys.argv[2])
     sys.stdout.write(r.stdout + r.stderr)
     return r.returncode
 

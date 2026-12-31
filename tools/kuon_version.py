@@ -88,6 +88,10 @@ def version() -> str:
 # D1, D2), unless the target's row of DISCS names its own.
 COMPILER = DISCS[version()].get("compiler", "mwcps2-3.0b38-030307")
 
+# The compiler words of config/flags.<slug>.txt that are an mwccps2 build: the
+# target's own, and the build a prebuilt library was made with.
+MWCC = {"mwcc": COMPILER, "mwcc52": "mwcps2-3.0b52-030722"}
+
 
 def paths(slug: str | None = None) -> dict[str, Path]:
     s = slug or version()

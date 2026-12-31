@@ -17,3 +17,4 @@ src/sce/libdev/ eegcc_as210 -G 0 -O2
 src/fslib/fscconv/ eegcc296 -G 0 -O2
 src/sce/crt0/ mwas -gnu
 src/sce/libkernl/kpatch/ eegcc_as210 -G 0 -O2
+src/fslib/fsmmo/ mwcc52 -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min

@@ -242,10 +242,10 @@ def main() -> int:
     obj.unlink(missing_ok=True)
     generated = gen_data_inc.generate(src)
     compiler, flags = flags
-    if compiler == "mwcc":
+    if compiler in kuon_version.MWCC:
         for f in compiled_before(p["slug"])[1]:
             print(f"note: {f} is not in the tree, so the compiler's state is not the developer's (tools/compile_game.py)")
-        r = compile_sources(p, {src: obj}, flags.split())
+        r = compile_sources(p, {src: obj}, flags.split(), compiler=compiler)
     else:
         cmd = [*EEGCC[compiler].split(), "-c", *flags.split(), "-nostdinc", "-Isrc/include/sce", "-o", str(obj), src]
         r = subprocess.run(cmd, cwd=kuon_version.ROOT, capture_output=True, text=True)

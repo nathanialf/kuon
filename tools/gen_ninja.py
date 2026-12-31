@@ -56,7 +56,7 @@ def read_flags(path):
         line = line.split("#")[0].strip()
         if line:
             prefix, compiler, flags = line.split(None, 2)
-            if compiler != "mwcc" and compiler not in EEGCC:
+            if compiler not in kuon_version.MWCC and compiler not in EEGCC:
                 raise SystemExit(f"{path.name}: unknown compiler {compiler}")
             rows.append((prefix, (compiler, flags)))
     return sorted(rows, key=lambda r: -len(r[0]))
@@ -97,7 +97,7 @@ def main() -> int:
         f"mwld = tools/cc/{kuon_version.COMPILER}/mwldps2.exe",
         "",
         "rule mwcc",
-        f"  command = VERSION={slug} {py} tools/compile_game.py $rsp $flags",
+        f"  command = VERSION={slug} {py} tools/compile_game.py $rsp $compiler $flags",
         "  rspfile = $rsp",
         "  rspfile_content = $in",
         "  description = MWCC $count sources in one process",
@@ -148,19 +148,19 @@ def main() -> int:
             print(f"gen_ninja: no row of {p['flags'].name} covers {s}", file=sys.stderr)
             return 1
         objs.append(o)
-        if fl[0] == "mwcc":
-            game.setdefault(fl[1], []).append(s)
+        if fl[0] in kuon_version.MWCC:
+            game.setdefault(fl, []).append(s)
             continue
         out += [f"build {o}: {fl[0]} {s} | {' '.join(headers + incs.get(s, []))}".rstrip(" |"), f"  flags = {fl[1]}"]
     text = {}
     for lo, _, section, s in rows:
         if section.startswith(".text"):
             text[s] = min(lo, text.get(s, lo))
-    for n, (fl, group) in enumerate(game.items()):
+    for n, ((word, fl), group) in enumerate(game.items()):
         group.sort(key=lambda s: text.get(s, 1 << 32))
         o = " ".join(str(obj_path(p["build"], s).relative_to(ROOT)) for s in group)
         needs = headers + [i for s in group for i in incs.get(s, [])] + ["tools/compile_game.py", "tools/kuon_version.py"]
-        out += [f"build {o}: mwcc {' '.join(group)} | {' '.join(needs)}", f"  flags = {fl}", f"  count = {len(group)}", f"  rsp = {b}/game{n}.rsp"]
+        out += [f"build {o}: mwcc {' '.join(group)} | {' '.join(needs)}", f"  flags = {fl}", f"  compiler = {word}", f"  count = {len(group)}", f"  rsp = {b}/game{n}.rsp"]
     for s in compiled_before(slug)[1]:
         print(f"gen_ninja: note: {s} is not in the tree; the game is compiled without it before the rest "
               "(tools/compile_game.py)")
