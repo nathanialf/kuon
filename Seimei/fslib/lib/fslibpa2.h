@@ -79,6 +79,9 @@ typedef struct {
 int fspad_PadInit(int mode);
 int fspad_PadPortOpen(int port, int slot);
 void fspad_PadUpdate(void);
+#ifdef VERSION_PAL
+int fspad_PadGetState(int port, int slot); /* derived name */
+#endif
 PADDATA *fspad_PadRead(int port, int slot);
 void fspad_PadSetRepeat(int port, int slot, unsigned short key, unsigned short delay,
                         unsigned short interval);

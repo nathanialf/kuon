@@ -422,9 +422,18 @@ static void PadPause(void) /* derived name */
     unsigned short stick;
 
     GetAnalogPad(lpPad, &stick);
+#ifdef VERSION_PAL
+    if (CheckPauseEnable()) {
+        if (lpPad->edge.bit.start)
+            GameSt.Pause = !GameSt.Pause;
+        else if (!GameSt.Pause && fspad_PadGetState(GameSt.padport, 0) == scePadStateDiscon)
+            GameSt.Pause = 1;
+    }
+#else
     if (CheckPauseEnable() && lpPad->edge.bit.start) {
         GameSt.Pause = !GameSt.Pause;
     }
+#endif
 }
 
 

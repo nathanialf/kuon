@@ -10,4 +10,8 @@ void TitleLoop(int AfterClear);
 void FreeTitleTexture(void);
 void LoadTitleTexture(void);
 
+#ifdef VERSION_PAL
+void SelectLanguage(void); /* derived name */
+#endif
+
 #endif /* SEIMEI_TITLE_H */

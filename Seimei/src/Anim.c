@@ -37,7 +37,11 @@ static void SetMorphTarget(VMDHEAD *lpVmdHead);
 static struct _animCtrl *GetObjAnimCtrl(struct _animCtrl *lpAnimCtrl, int Index);
 static void SetAnimLink(struct _animCtrl *lpAnimCtrl, struct _mi3_object_st *lpMi3Obj,
                         short ObjNum);
+#ifdef VERSION_PAL
+static void *GetAnimParam(struct _mdlmng *lpMdlMng, int AnimID);
+#else
 static ANIM_PARAM *GetAnimParam(struct _mdlmng *lpMdlMng, int AnimID);
+#endif
 
 static MORPH_TARGET MorphTargetMng;
 
@@ -788,7 +792,11 @@ void PlayMi3(struct _mdlmng *lpMdlMng)
 }
 
 /* The parameters of an animation, or NULL.  Derived name: expanded where it is called. */
+#ifdef VERSION_PAL
+static void *GetAnimParam(struct _mdlmng *lpMdlMng, int AnimID)
+#else
 static ANIM_PARAM *GetAnimParam(struct _mdlmng *lpMdlMng, int AnimID)
+#endif
 {
     int High, Low, Mid;
     ANIM_PARAM *lpAnimParam = lpMdlMng->lpMdlData->lpAnimParam;
@@ -979,11 +987,19 @@ unsigned int ChangeAnimParam(struct _mdlmng *lpMdlMng, int AnimDataID, float Sta
     MI3_INDEX *lpMi3Index = lpMdlMng->lpMdlData->lpMi3Index;
     MI3HEAD *lpMi3Head;
     struct _mi3_object_st *lpMi3Obj;
+#ifdef VERSION_PAL
+    ANIM_PARAM *lpAnimParam;
+    struct _animCtrl *lpAnimCtrl;
+    int i;
+    float StartFrame, EndFrame;
+    float CurFrame;
+#else
     struct _animCtrl *lpAnimCtrl;
     int i;
     float CurFrame;
     float StartFrame, EndFrame;
     ANIM_PARAM *lpAnimParam;
+#endif
 
     if (!lpMdlMng->lpMdlData->lpAniHead) return 0;
 
@@ -1019,8 +1035,21 @@ unsigned int ChangeAnimParam(struct _mdlmng *lpMdlMng, int AnimDataID, float Sta
 
 
 
+#ifdef VERSION_PAL
+    if (lpAnimParam->StartFrame.FrmType == 0)
+        StartFrame = (lpAnimParam->StartFrame.Value == FLT_MAX) ? lpMi3Head->FrameNum
+                                                                : lpAnimParam->StartFrame.Value;
+    else
+        StartFrame = 0.0f;
+    if (lpAnimParam->EndFrame.FrmType == 0)
+        EndFrame = (lpAnimParam->EndFrame.Value == FLT_MAX) ? lpMi3Head->FrameNum
+                                                                : lpAnimParam->EndFrame.Value;
+    else
+        EndFrame = 0.0f;
+#else
     StartFrame = PARAM_FRAME(lpAnimParam->StartFrame, lpMi3Head->FrameNum);
     EndFrame = PARAM_FRAME(lpAnimParam->EndFrame, lpMi3Head->FrameNum);
+#endif
 
     lpMdlMng->IndexAnim = AnimDataID;
     lpMdlMng->lpMi3Head = lpMi3Head;

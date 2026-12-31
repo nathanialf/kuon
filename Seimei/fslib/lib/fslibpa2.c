@@ -572,6 +572,13 @@ void fspad_PadUpdate(void)
 
 
 
+#ifdef VERSION_PAL
+int fspad_PadGetState(int port, int slot) /* derived name */
+{
+    return PAD_GET_SDATA(port, slot)->state;
+}
+
+#endif
 PADDATA *fspad_PadRead(int port, int slot)
 {
     return &PAD_GET_SDATA(port, slot)->pdata;

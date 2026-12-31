@@ -11,7 +11,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | `program header 1` | equal |
 | `(null)` | equal |
 | `.shstrtab` | equal |
-| `.strtab` | differs: 96456 bytes, want 97142 |
+| `.strtab` | differs: 96459 bytes, want 97142 |
 | `.symtab` | differs: 112832 bytes, want 112832; 5974 of 7052 symbols equal, 1078 more but for the number in the name, 0 ours only, 0 the base's only |
 | `main` | equal |
 | `.relmain` | differs: 366160 bytes, want 366160; 45770 of 45770 equal in offset, type and address; 0 out of order |

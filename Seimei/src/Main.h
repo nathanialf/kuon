@@ -44,8 +44,20 @@ typedef struct {
     unsigned char ExtraClear;
     unsigned char VoiceLanguage;
     unsigned char LastLanguage;
+#ifdef VERSION_PAL
+    unsigned char TextLanguage; /* derived name */
+    unsigned char Pal50Hz;      /* derived name */
+#else
     unsigned char unused[2];
+#endif
 } GAME_ST; /* derived name */
+
+#ifdef VERSION_PAL
+/* GameSt.TextLanguage (derived names) */
+#define TEXT_ENGLISH 1
+#define TEXT_FRENCH 2
+#define TEXT_GERMAN 3
+#endif
 
 extern GAME_ST GameSt;
 

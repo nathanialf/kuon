@@ -66,6 +66,11 @@ DISCS = {
         # (docs/TARGETS.md, "The PAL ELF").
         "compiler": "mwcps2-3.0b52-030722",
         "text": (0x100000, 0x22140C),
+        # The process had compiled this file before, as aug2's had.
+        "compiled_before": ("Seimei/src/MiniGame/sgh/sghKoma.c",),
+        # As usa's.
+        "described_by": "aug2",
+        "ldflags": "-keeplocal off",
     },
     # The build of `aug2` and `usa` in both: 65 of the 66 functions that
     # separate it from pal's (docs/TARGETS.md, "The Japanese and Korean ELFs").

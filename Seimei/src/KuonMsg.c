@@ -136,6 +136,70 @@ static int KnMsgMng_Alloc(void)
     MsgFileMng_Init(&s_KnMsgMng.msg_file, 19);
     MsgMng_Initialize(&s_KnMsgMng.msg_mng_test);
     MsgMng_Init(&s_KnMsgMng.msg_mng_test, &s_KnMsgMng.msg_file, 10, 100, pos);
+#ifdef VERSION_PAL
+    switch (GameSt.TextLanguage) {
+    case TEXT_FRENCH:
+        if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 1, "msg/french/system_msgF.fmg")) return 0;
+        if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 2, "msg/french/item_msgF.fmg")) return 0;
+        if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 3, "msg/french/stationed_msgF.fmg")) return 0;
+        if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 4, "msg/french/test_msgF.fmg")) return 0;
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 5, "msg/french/map000_msgF.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 6, "msg/french/map010_msgF.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 7, "msg/french/map020_msgF.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 8, "msg/french/map030_msgF.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 9, "msg/french/map040_msgF.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 10, "msg/french/map050_msgF.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 11, "msg/french/map060_msgF.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 12, "msg/french/map070_msgF.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 13, "msg/french/map080_msgF.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 14, "msg/french/map090_msgF.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 15, "msg/french/item_msg2F.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 16, "msg/french/item_msg3F.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 17, "msg/french/item_msg4F.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 18, "msg/french/item_msg5F.fmg");
+        break;
+    case TEXT_GERMAN:
+        if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 1, "msg/german/system_msgG.fmg")) return 0;
+        if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 2, "msg/german/item_msgG.fmg")) return 0;
+        if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 3, "msg/german/stationed_msgG.fmg")) return 0;
+        if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 4, "msg/german/test_msgG.fmg")) return 0;
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 5, "msg/german/map000_msgG.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 6, "msg/german/map010_msgG.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 7, "msg/german/map020_msgG.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 8, "msg/german/map030_msgG.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 9, "msg/german/map040_msgG.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 10, "msg/german/map050_msgG.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 11, "msg/german/map060_msgG.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 12, "msg/german/map070_msgG.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 13, "msg/german/map080_msgG.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 14, "msg/german/map090_msgG.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 15, "msg/german/item_msg2G.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 16, "msg/german/item_msg3G.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 17, "msg/german/item_msg4G.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 18, "msg/german/item_msg5G.fmg");
+        break;
+    default:
+        if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 1, "msg/english/system_msg.fmg")) return 0;
+        if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 2, "msg/english/item_msg.fmg")) return 0;
+        if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 3, "msg/english/stationed_msg.fmg")) return 0;
+        if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 4, "msg/english/test_msg.fmg")) return 0;
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 5, "msg/english/map000_msg.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 6, "msg/english/map010_msg.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 7, "msg/english/map020_msg.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 8, "msg/english/map030_msg.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 9, "msg/english/map040_msg.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 10, "msg/english/map050_msg.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 11, "msg/english/map060_msg.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 12, "msg/english/map070_msg.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 13, "msg/english/map080_msg.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 14, "msg/english/map090_msg.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 15, "msg/english/item_msg2.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 16, "msg/english/item_msg3.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 17, "msg/english/item_msg4.fmg");
+        MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 18, "msg/english/item_msg5.fmg");
+        break;
+    }
+#else
     if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 1, "msg/english/system_msg.fmg")) return 0;
     if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 2, "msg/english/item_msg.fmg")) return 0;
     if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 3, "msg/english/stationed_msg.fmg")) return 0;
@@ -154,6 +218,7 @@ static int KnMsgMng_Alloc(void)
     MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 16, "msg/english/item_msg3.fmg");
     MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 17, "msg/english/item_msg4.fmg");
     MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 18, "msg/english/item_msg5.fmg");
+#endif
 
 
     return 1;
