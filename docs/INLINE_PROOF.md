@@ -1130,7 +1130,7 @@ The name `GetAlpha` is derived. That it is one function and not two is not shown
 | GetAlpha | plain, the buffer of a typedef of its own | types the image lacks: char[256] | breaks |
 | GetAlpha | plain, the buffer `static` | bytes: _MakePacket_DrawSprite2, _MakePacket_DrawSprite; types the image lacks: char[256]; locals: _MakePacket_DrawSprite2 has szFile | breaks |
 | GetAlpha | plain, the buffer in a record | types the image lacks: char[256], struct without a tag | breaks |
-| GetAlpha | plain, the buffer of two dimensions | types the image lacks: char[256], char[1][256] | breaks |
+| GetAlpha | plain, the buffer of two dimensions | types the image lacks: char[1][256], char[256] | breaks |
 | GetAlpha | plain, the buffer `unsigned char` | types the image lacks: unsigned char[256] | breaks |
 | GetAlpha | plain, the buffer 16 quadwords | types the image lacks: mw_a510_128bit[16] | breaks |
 | GetAlpha | plain, the buffer 4 matrices | types the image lacks: float[4][4][4] | breaks |

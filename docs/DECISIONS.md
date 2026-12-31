@@ -23,7 +23,7 @@ it.
 | `crt0` | "D3, `crt0` settled": CodeWarrior's assembler | "D3, open: `crt0`" |
 | Assembly | D6: the `gcc2_compiled.` marker test, the operand forms, the VU0 statements, SDK statements with a row (several instructions and clobbers, `src/sce/` only) | D6 "one instruction, no clobber list" for marked SDK objects; D6 "Not accepted: `libkernl/cache.c`" was about ICO's file-scope assembly; the file has since landed as C |
 | Kernel patch code | "D6 corrected": C, built at build time, 2.9 compiler with the 2.10 assembler | the paragraph before it, "written as assembly source" |
-| `inline` in game code | refused but for 29 definitions: "The bar for an `inline` exception" and "Rulings by the heuristic", 1 (2026-12-31); `docs/INLINE_PROOF.md` | "D6, the `inline` keyword in game code"; its withdrawal, "Open: the `inline` keyword" and "`inline`: no more asking", as far as the 29 go |
+| `inline` in game code | refused but for 30 definitions: "The bar for an `inline` exception" and "Rulings by the heuristic", 1 (2026-12-31); `docs/INLINE_PROOF.md` | "D6, the `inline` keyword in game code"; its withdrawal, "Open: the `inline` keyword" and "`inline`: no more asking", as far as the 30 go |
 | Prebuilt libraries | "The movie message library was built with a later CodeWarrior", "The prebuilt libraries are whole" (2026-12-31) | |
 | VU1 programs | "VU1 microprograms are source" (2026-12-31) | |
 | Publishing | D5; of names, "D7 amended" and "Rulings by the heuristic", 2 | |
@@ -1305,7 +1305,7 @@ heuristic, not handed back. Each is subject to the finishing audit (F21).
    matrix product in SfxCommon.h the same author, in the same directory,
    used the keyword 27 times and no pragma is attested anywhere in the
    game: the product is an `inline` function too. The exception is those
-   29 definitions and no other; each has a row in
+   29 definitions (30 with `GetAlpha`, ruled below) and no other; each has a row in
    `tools/dev_native_allow.txt`. Not accepted: the four-function split of
    DrawOT.c's product (a steer), and PtclMng.c's cast through `int` on a
    matrix address (a steer; the file stays held).
@@ -1788,3 +1788,22 @@ keyword is not added because a spelling without it reaches the base
 (the bar of `docs/INLINE_PROOF.md` is not met), and the untyped local
 is not written because nothing attests it and its only effect is on
 `.debug`. The surplus types are a named open difference of `Rta.c`.
+
+### `GetAlpha` is the 30th `inline` definition (2026-12-31)
+
+`GetAlpha` (`SfxDraw.c`, derived name) holds the author's message macro
+with its 256-byte buffer: the bytes of its two users show the buffer.
+The base's `.debug` lists one `char[256]` in the file where a plain
+`static` function gives two, and lists no such local in the users, so
+it was neither a plain function nor a macro. Worker P75 compiled 27
+other spellings (plain, global, macro, written out, other buffers);
+25 break bytes, types or locals. The two that equal the base are
+`static inline` and a plain `static` between `#pragma sym off` and
+`on`; no pragma is attested anywhere in the game and a pragma that
+only steers debug output is refused by the rule. `inline` alone adds
+two `@STRING@GetAlpha__FUi` symbols the base lacks, so it is `static
+inline`. The bar of `docs/INLINE_PROOF.md` is met (case E; the
+`minimal` table reports 30 of 30 needed) and the row is in
+`tools/dev_native_allow.txt`. The evidence is one witness, which F21
+rechecks. `SndVoice.c`'s derived `else` message, named in the records
+above, was removed by worker P74 and is no longer in the tree.

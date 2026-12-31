@@ -267,7 +267,7 @@ says what else could give the same bytes. Each study is a program that can be
 run again and a document that holds its tables:
 
 ```sh
-.venv/bin/python -I tools/proof/inline_proof.py --check    # docs/INLINE_PROOF.md: the `inline` keyword, 29 definitions
+.venv/bin/python -I tools/proof/inline_proof.py --check    # docs/INLINE_PROOF.md: the `inline` keyword, 30 definitions
 .venv/bin/python -I tools/proof/ptclmng_proof.py --check   # docs/PTCLMNG_PROOF.md: the conversion in PtclMng.c, 5 uses
 .venv/bin/python -I tools/proof/sghmode_proof.py --check   # docs/SGHMODE_PROOF.md: the emptied `switch` in sghMode.c
 ```

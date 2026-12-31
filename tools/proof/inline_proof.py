@@ -1131,7 +1131,7 @@ def told(src, over):
     def name(k):
         m = re.match(r"((?:\[\d+\])+)(\d+)$", k) if isinstance(k, str) else None
         return dd.FUND[int(m[2])][0] + m[1] if m else k if isinstance(k, str) else f"{k[0]} {k[1] or 'without a tag'}"
-    d["types the image lacks"] = [f"{name(k)}{f' ({n} times)' if n > 1 else ''}" for k, n in (a - b).items()]
+    d["types the image lacks"] = sorted(f"{name(k)}{f' ({n} times)' if n > 1 else ''}" for k, n in (a - b).items())
     d["types missing"] = [f"{name(k)}{f' ({n} times)' if n > 1 else ''}" for k, n in (b - a).items()]
     view = file_report.Unit.__new__(file_report.Unit)
 

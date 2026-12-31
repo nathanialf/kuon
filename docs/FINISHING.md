@@ -202,7 +202,7 @@ read from the tree on 2026-12-31: done, partly or open.
     `'d'` cases, which leaves no code (80 variants tie).
   - The sound files: `SND_CHECK` and `DEBUG_PRINT()` in `Snd.h`, their names,
     bodies and places; the thirteen messages of `_TransBankData_EE2SPU`; the
-    `else` message in `SndVoice.c`; the alignment of `s_aFadeInfo`.
+    alignment of `s_aFadeInfo` (the `else` message in `SndVoice.c` is removed).
   - Initialisers at the declaration that no byte of their own shows:
     `sghKoma_UpdatePos` (one subset fits), `sghMarker_SetTgtPos`,
     `__sghEneThk_GetGoalByAddSai`, `FontFindGlyph`.
@@ -309,7 +309,7 @@ as a stub) is documented as such in F8's terms and released as
 rule for its held branches was no F1, no F11, no F12 until the last row
 matched, and it holds here.
 
-A file that is equal only with an `inline` keyword outside the ruled 29
+A file that is equal only with an `inline` keyword outside the ruled 30
 definitions, a filler statement or another steer is a hold too, not a match (D6,
 2026-12-31). On `aug2` no file is held: the inliner residuals named in D8 and D6
 (`Rta.c`, `Snd.c`, `SndSq.c`, `SndVoice.c`, `KuonMenu.c`) have landed, on the
