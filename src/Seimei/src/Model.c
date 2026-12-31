@@ -347,27 +347,12 @@ void KickMdlPacket(void)
     lpMdlPacketMem = MDL_PACKET_HALF(MdlPacketMemID);
 }
 
-/* Adds a model to the count of polygons drawn.  The link removed this function
-   (docs/DECISIONS.md, "Rulings by the heuristic", 3): the debug information lists lpDrawMng as
-   used between KickMdlPacket and RemakeTexPacket, where nothing left does.  That it is the count is
-   derived from TotalPolyNum, which DrawInit clears and nothing left adds to; the loops are
-   SetDummyPolyData's, the name is derived. */
-void AddMdlPolyNum(MDL_DATA *lpMdlData) /* derived name */
+/* The link removed this function.  The debug information's order of the file's variables has a use of
+   lpDrawMng here.  Name, member and the form of the statement are derived; the rest of its text is not
+   known. */
+void AddMdlPolyNum(void) /* derived name */
 {
-    int i, j;
-    VMDHEAD *lpVmdHead = lpMdlData->lpVmdHead;
-    VMDOBJ *lpVmdObj;
-    struct _vmdprimhead *lpPrimHead;
-
-    lpVmdObj = lpVmdHead->lpObject;
-    for (i = 0; i < lpVmdHead->ObjectNum; i++) {
-        lpPrimHead = lpVmdObj->lpPrimHead;
-        for (j = 0; j < lpVmdObj->PrimListNum; j++) {
-            lpDrawMng->TotalPolyNum += lpPrimHead->PrimNum;
-            lpPrimHead = lpPrimHead->lpNext;
-        }
-        lpVmdObj++;
-    }
+    lpDrawMng->TotalPolyNum++;
 }
 
 static void RemakeTexPacket(MDL_DATA *lpMdlData)

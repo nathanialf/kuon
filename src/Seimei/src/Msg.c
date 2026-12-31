@@ -42,19 +42,12 @@ static void MsgData_Init(struct _MSG_DATA_ST *pMsgData)
     pMsgData->fdata3 = 0.0f;
 }
 
-/* Empties a node.  The link removed this function (docs/DECISIONS.md, "Rulings by the heuristic",
-   3): the debug information has the node's record in this file, and only a function that takes or
-   returns one puts it there.  Name, place and body are derived. */
-int MsgNode_Init(struct _MSG_NODE_ST *pMsgNode) /* derived name */
+/* The link removed this function.  The debug information has the node's record in this file, which only
+   a function that takes or returns one gives.  Name, place and the form of the statement are derived;
+   the rest of its text is not known. */
+void MsgNode_Init(struct _MSG_NODE_ST *pMsgNode) /* derived name */
 {
-    if (pMsgNode == NULL)
-        return 0;
-
     pMsgNode->next = 0;
-    pMsgNode->prev = 0;
-    MsgData_Init(&pMsgNode->msg_data);
-
-    return 1;
 }
 
 int MsgMng_Initialize(struct _MSG_MNG_ST *pMsgMng)

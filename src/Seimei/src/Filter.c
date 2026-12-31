@@ -397,39 +397,25 @@ void DrawBlurFilter(void)
     lpMdlPacketMem = lpCurDMA;
 }
 
-/* Turns the blur of one model on.  The link removed this function (docs/DECISIONS.md, "Rulings by
-   the heuristic", 3): the debug information lists ModelBlurMng as used between BlendFrameFilter
-   and CheckDarkFilter, and nothing left uses it.  Name and body are derived; what drew the blur is
-   not in the image. */
-void SetModelBlur(struct _mdlmng *lpMdlMng) /* derived name */
+/* The link removed this function.  The debug information's order of the file's variables has a use of
+   ModelBlurMng here, and it has an array char[13] without an owner: the __FUNCTION__ of a name of 12
+   letters, which MemAlloc takes.  Name and the form of the statement are derived; the rest of its text
+   is not known. */
+void SetModelBlur(void) /* derived name */
 {
-    MODEL_BLUR_MNG *lpBlurMng;
-
-    for (lpBlurMng = ModelBlurMng; lpBlurMng != &ModelBlurMng[4]; lpBlurMng++) {
-        if (!lpBlurMng->Use) {
-            lpBlurMng->Use = 1;
-            lpBlurMng->MakeTexture = 1;
-            lpBlurMng->lpMdlMng = lpMdlMng;
-            lpBlurMng->lpImage = MemAlloc(sizeof(FrameBuffer[0]));
-            break;
-        }
-    }
+    ModelBlurMng[0].lpImage = MemAlloc(sizeof(FrameBuffer[0]));
 }
 
-/* Sends the image of a blurred model to the GS.  The link removed this function too: of the two
-   arrays char[13] and char[21] that no function left owns, the first is the __FUNCTION__ of
-   SetModelBlur, the second that of a name of 20 letters; the third, unsigned int[64], is a packet
-   like the DMABuf of the functions here.  Name and body are derived. */
-void MakeModelBlurTexture(MODEL_BLUR_MNG *lpBlurMng) /* derived name */
+/* The link removed this function.  The debug information has two more arrays without an owner: char[21],
+   the __FUNCTION__ of a name of 20 letters, and unsigned int[64], a packet like the DMABuf of the
+   functions here.  Names, place and the form of the statements are derived; the rest of its text is
+   not known. */
+void MakeModelBlurTexture(void) /* derived name */
 {
     static unsigned int DMABuf[64];
-    unsigned char *lpWork = MemAlloc(sizeof(FrameBuffer[0]));
 
-    memcpy(lpWork, lpBlurMng->lpImage, sizeof(FrameBuffer[0]));
-    LoadImage(BUF_BP, 2, PSMCT24, 0, 0, 128, 112, lpWork, sizeof(FrameBuffer[0]), DMABuf);
-    lpBlurMng->MakeTexture = 0;
-
-    MemFree(lpWork);
+    DMABuf[0] = 0;
+    MemAlloc(sizeof(FrameBuffer[0]));
 }
 
 /* Darkens everything but the characters. Derived name. */
