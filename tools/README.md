@@ -7,19 +7,20 @@
 | `extract_elf.py` | reads the boot ELF from the user's disc image into `baserom/<slug>/` and checks or records its SHA-1 |
 | `survey_elf.py` | the function list `config/functions.<slug>.txt`, and `docs/SURVEY.md` with `--md`. A base with a symbol table (`aug2`) gives the list itself; a stripped one (`usa`) is scanned for boundaries |
 | `gen_ninja.py` | writes `build.ninja` from `config/link_order.<slug>.txt` and `config/flags.<slug>.txt`; fails on a source the link order does not list and on a `.vsm` no `.dsm` includes |
-| `compile_game.py` | compiles the game's sources in one `mwccps2` process, in link order and in the state the developer's process had; `quick_diff.py` and `line_check.py` compile single files through it |
+| `compile_game.py` | compiles the game's sources in one `mwccps2` process, in link order and in the state the developer's process had, by the developer's paths; `quick_diff.py` and `line_check.py` compile single files through it |
 | `link_kpatch.py` | links the kernel patch code of `src/sce/libkernl/kpatch/` at its address and writes it as an array header under `build/<slug>/kpatch/` |
 | `gen_data_inc.py` | writes the initialisers `config/data.<slug>.txt` names from the user's ELF to `build/<slug>/inc/` ("Values" below) |
 | `test_gen_data_inc.py` | the self-test of `gen_data_inc.py`'s `expr=` and `from=` options and of its string pointers, on made-up input |
 | `kuon_elf.py` | what the other tools read from the base ELF (segment, symbol table), from the link order, and from the link map: which source each address comes from |
 | `relay_symbols.py` | pairs `aug2`'s functions and data objects with those of a stripped target and writes the names it can place, with a class per row ("Names for the other targets" below) |
-| `check_elf.py` | `--gate`: the rebuilt ELF against the base. `aug2`: the loaded segment (address, memory size, every byte); the others: the whole file's SHA-1. On failure the first differing addresses and their owners. `--report`: the whole file against the base, header by header and section by section (a report, not a gate) |
+| `check_elf.py` | `--gate`: the rebuilt ELF against the base. `aug2`: the loaded segment (address, memory size, every byte); the others: the whole file's SHA-1. On failure the first differing addresses and their owners. `--report` runs `file_report.py` |
+| `file_report.py` | a report, not a gate: the whole file against the base, one line per header and section, and what `.debug`, `.line` and the symbol numbers differ in per source file; `tools/build.sh report` writes it to `docs/<slug>/WHOLE_FILE.md`, the detail (names and types of the base) to `build/<slug>/file_report.txt`, untracked |
 | `quick_diff.py` | compiles one source and compares each of its functions and initialised variables with the base at its address, relocated fields included (symbol plus addend); names what it could not compare and why |
 | `line_check.py` | a report, not a gate: compiles game sources with `-g` and compares each function's line table with the base's; says where equal bytes hide another text |
 | `counter_check.py` | a report, not a gate: compares the numbers the compiler gave its local symbols (`@<n>`, `<name>$<n>`) with the base's; constructs without bytes or lines count in them |
 | `fidelity.py` | a report, not a gate: runs the two above over every landed game source and prints one table per directory |
 | `progress.py` | `docs/<slug>/progress.json` and `PROGRESS.md` from the link map, only on a tree that passes the gate: the functions, and for each part of the segment the bytes of the objects, of the linker (alignment, command file) and of the content tables |
-| `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `lines`, `counters`, `fidelity`, `clean` |
+| `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `lines`, `counters`, `fidelity`, `report`, `clean` |
 | `format.sh` | clang-format over `src/` (`--check` in the hook) |
 | `check_no_rom.sh` | IP-safety scan of staged or tracked files |
 | `check_dev_native.py` | refuses compiler-steering constructs in `src/`, and the `inline` keyword outside `src/sce/` and `src/include/`; ruled exceptions in `dev_native_allow.txt`, one row per site |
@@ -131,4 +132,4 @@ know when the gate fails after a change:
 | `link.aug2.lcf` | the linker command file |
 | `functions.aug2.txt` | `<address> <size>`: the function list from `survey_elf.py` |
 | `data.aug2.txt` | `<source> <symbol> [options]`: the definitions whose values are written at build time |
-| `flags.aug2.txt` | compiler word and flags by source path prefix, the longest prefix wins: `mwcc`, `mwcc52` (the later CodeWarrior build of `src/fslib/fsmmo/`), `mwas` (CodeWarrior's assembler), `eegcc`, `eegcc_as210`, `eegcc296`, `dvpas` (the VU assembler) (`gen_ninja.py`) |
+| `flags.aug2.txt` | compiler word and flags by source path prefix (`-g` where the base has debug information), the longest prefix wins: `mwcc`, `mwcc52` (the later CodeWarrior build of `src/fslib/fsmmo/`), `mwas` (CodeWarrior's assembler), `eegcc`, `eegcc_as210`, `eegcc296`, `dvpas` (the VU assembler) (`gen_ninja.py`) |

@@ -4,7 +4,11 @@
 # ee-gcc 2.9-991111 (SCE's prebuilt SDK archives, D3). Per prefix only, never
 # per file or function; a change is a decision in docs/DECISIONS.md,
 # justified over the region.
-src/ mwcc -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min
+# `-g` stands where the base has debug information: its 209 source files, all
+# under the developer's Seimei directory; the libraries built apart have none.
+# `cats off` and `-nodebug`: the base has no .mwcats and nothing from crt0.
+src/ mwcc -pragma "cats off" -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min
+src/Seimei/ mwcc -g -pragma "cats off" -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min
 src/sce/ eegcc -G 0 -O2
 src/sce/libc/ eegcc296 -G 0 -O2 -g -fno-builtin
 src/sce/libm/ eegcc296 -G 0 -O2 -g -fno-builtin
@@ -15,7 +19,7 @@ src/sce/libdma/ eegcc_as210 -G 0 -O2
 src/sce/libcdvd/ eegcc_as210 -G 0 -O2
 src/sce/libdev/ eegcc_as210 -G 0 -O2
 src/fslib/fscconv/ eegcc296 -G 0 -O2
-src/sce/crt0/ mwas -gnu
+src/sce/crt0/ mwas -gnu -nodebug
 src/Seimei/vu1/ dvpas -no-abicalls -mabi=64
 src/sce/libkernl/kpatch/ eegcc_as210 -G 0 -O2
-src/fslib/fsmmo/ mwcc52 -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min
+src/fslib/fsmmo/ mwcc52 -pragma "cats off" -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min

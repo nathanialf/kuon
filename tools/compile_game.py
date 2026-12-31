@@ -19,9 +19,19 @@ Nothing else passes from file to file, so a single file behind the same
 `compiled_before` gives the object the whole process gives: the tools that
 compile one file (quick_diff.py, line_check.py, counter_check.py) use
 compile_sources() below. An object that comes out as it was is not touched.
+
+`-g` writes a source's full path into the debug information, as the compiler
+gets it: C:\\cs4\\Seimei\\src\\Pad.c on the developer's machine (`source_root` of
+tools/kuon_version.py). wibo reads `C:\\` as the host's `/`, so the compiler
+runs in a user and mount namespace (unshare, util-linux) whose root is the
+host's plus C:\\cs4, bound to src/, and is given the game's sources by the
+developer's paths. The host's own root is not touched. Where the system
+allows no user namespaces the sources go by the paths they have here, with a
+note: only the names in `.debug` change.
 """
 from __future__ import annotations
 
+import functools
 import os
 import shutil
 import subprocess
@@ -34,6 +44,7 @@ import kuon_version  # noqa: E402
 from kuon_elf import obj_path  # noqa: E402
 
 ROOT = kuon_version.ROOT
+GAME, SRC = "src/Seimei/", "src"
 
 
 def compiled_before(slug):
@@ -42,19 +53,51 @@ def compiled_before(slug):
     return [f for f in files if (ROOT / f).exists()], [f for f in files if not (ROOT / f).exists()]
 
 
+# $1 an empty directory for the root, $2 the developer's directory as wibo sees
+# it, $3 what stands there, $4 the working directory; then the command.
+NEW_ROOT = """set -e
+mount -t tmpfs none "$1"
+for d in /*; do
+    if [ -L "$d" ]; then ln -s "$(readlink "$d")" "$1$d"
+    elif [ -d "$d" ]; then mkdir "$1$d"; mount --rbind "$d" "$1$d"; fi
+done
+mkdir -p "$1$2"; mount --rbind "$3" "$1$2"
+r="$1" w="$4"; shift 4
+exec unshare -R "$r" -w "$w" -- "$@"
+"""
+
+
+@functools.lru_cache(None)
+def namespaces():
+    """Whether this system lets a user make a mount namespace."""
+    try:
+        ok = subprocess.run(["unshare", "-Urm", "true"], capture_output=True).returncode == 0
+    except FileNotFoundError:
+        ok = False
+    if not ok:
+        print("compile_game: note: no user namespaces here: .debug names this machine's paths, not the developer's")
+    return ok
+
+
 def compile_sources(p, objects, flags, *extra, include=(), compiler="mwcc"):
     """Compile the sources {source: object to write} in order, in one process."""
     if len({os.path.basename(s).lower() for s in objects}) != len(objects):
         raise SystemExit("compile_game: two sources share a base name; one output directory cannot hold both")
     build = p["build"]
     build.mkdir(parents=True, exist_ok=True)
+    root = kuon_version.DISCS[p["slug"]].get("source_root")
     with tempfile.TemporaryDirectory(prefix="cc_", dir=build) as out:
         before = compiled_before(p["slug"])[0] if compiler == "mwcc" else []
         mwcc = ROOT / "tools" / "cc" / kuon_version.MWCC[compiler] / "mwccps2.exe"
+        enter, path = [], lambda s: s
+        if root and any(s.startswith(GAME) for s in objects) and namespaces():
+            (new_root := Path(out) / "root").mkdir()
+            enter = ["unshare", "-Urm", "sh", "-c", NEW_ROOT, "sh", new_root, root[2:].replace("\\", "/"), ROOT / SRC, ROOT]
+            path = lambda s: (root + s.removeprefix(SRC)).replace("/", "\\") if s.startswith(GAME) else s  # noqa: E731
         r = subprocess.run(
-            [str(p["wibo"]), str(mwcc), "-c", *flags, *extra, "-I-", "-cwd", "source",
-             "-ir", "src/Seimei", *(x for d in include for x in ("-i", d)), "-i", "src/include",
-             "-i", os.path.relpath(build / "inc", ROOT), "-o", os.path.relpath(out, ROOT) + "/", *before, *objects],
+            [*enter, p["wibo"], mwcc, "-c", *flags, *extra, "-I-", "-cwd", "source",
+             "-ir", path(GAME), *(x for d in include for x in ("-i", path(d))), "-i", "src/include",
+             "-i", os.path.relpath(build / "inc", ROOT), "-o", os.path.relpath(out, ROOT) + "/", *map(path, [*before, *objects])],
             cwd=ROOT, capture_output=True, text=True, errors="replace", env={**os.environ, "MWCIncludes": "src/include"})
         if r.returncode == 0:
             for source, obj in objects.items():
