@@ -489,3 +489,24 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   hold objects at 4 mod 8. The command file wraps each `.rodata` row in
   `ALIGNALL(8)`. That the developer's file said `ALIGNALL` is an
   inference; the bytes show only the alignment.
+
+- Status of D1 and D8 (2026-12-31, the maintainer's caution): the image
+  does not record the compiler's options. Searched: the only compiler
+  string is `.comment` = `MW MIPS C Compiler (2.4.1.01)`, `PlayStation2`,
+  which the LINKER writes (our link, whose game objects are stamped
+  `(3.0.0)` by build 3.0b38, carries the same 43 bytes), and the producer
+  attribute in `.debug` has no version. So the build and the flags row are
+  INFERRED from the bytes they reproduce, never attested, and anything
+  read through them inherits that: a keyword or spelling deduced from how
+  the compiler behaves under the row (the `inline` of `RtaMemAlloc` from
+  its `@STRING@...__FUi` symbol; which functions the "auto" inliner takes)
+  is a hypothesis about the developer's text, not a fact, until a
+  region-wide measurement excludes the other rows. Open and being
+  measured: `-inline auto` against `-inline on` with the developer's own
+  `inline` keywords. Evidence for the latter: that symbol shows the
+  developers did write `inline`; three or four tiny functions (8 to 176
+  bytes) are CALLED in the base where `auto` expands them, and the only
+  way to stop `auto` is statements that emit nothing, which this tree
+  refuses.
+- D6: `mfpc`/`mtpc` (performance counters; one instruction C cannot
+  spell, with its operand) join the operand forms.

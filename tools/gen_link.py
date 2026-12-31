@@ -181,6 +181,13 @@ def main() -> int:
     file_end = vaddr + len(image)
     gp = struct.unpack("<I", base_reg[20:24])[0]
 
+    # A symbol the base's own table lacks was stripped by the developer's
+    # link (an unused variable), so it is not forced (the preview build; a
+    # stripped base has no table and every symbol is forced).
+    with open(p["baseelf"], "rb") as f:
+        tab = ELFFile(f).get_section_by_name(".symtab")
+        kept = {sym.name for sym in tab.iter_symbols()} if tab else None
+
     # What the sources need, and what they define themselves.
     need, have = {"_start"}, set()
     for src in dict.fromkeys(r[3] for r in rows):
@@ -192,7 +199,7 @@ def main() -> int:
             # reaches is dead: the linker strips it, as the developer's did
             # (newlib's float constant tables, loaded as immediates).
             reached = {s["st_shndx"] for s in e.get_section_by_name(".symtab").iter_symbols()
-                       if s["st_info"]["bind"] != "STB_LOCAL"}
+                       if s["st_info"]["bind"] != "STB_LOCAL" and (kept is None or s.name in kept)}
             for rel in e.iter_sections():
                 if rel["sh_type"] in ("SHT_REL", "SHT_RELA"):
                     st = e.get_section(rel["sh_link"])
@@ -243,12 +250,6 @@ def main() -> int:
     # While stubs exist the callers of a matched function may be stub bytes,
     # which refer to nothing, so every symbol the sources define is forced
     # active, and every stub too.
-    # A symbol the base's own table lacks was stripped by the developer's
-    # link (an unused variable), so it is not forced (the preview build; a
-    # stripped base has no table and every symbol is forced).
-    with open(p["baseelf"], "rb") as f:
-        tab = ELFFile(f).get_section_by_name(".symtab")
-        kept = {sym.name for sym in tab.iter_symbols()} if tab else None
     active = sorted(n for n in have if kept is None or n in kept)
     first = True
     placed = set()
