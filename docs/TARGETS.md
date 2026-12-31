@@ -47,7 +47,7 @@ it there are only the symbol table's names.
 
 | part | tool | source |
 |---|---|---|
-| game and FromSoftware's libraries | `mwccps2.exe`, 3.0 build 38, `-O4,p -opt nointrinsics -str readonly -inline auto,deferred,bottomup -enum min` | decompme/compilers `mwcps2-3.0b38-030307`; D1, D8 |
+| game and FromSoftware's libraries | `mwccps2.exe`, 3.0 build 38, `-Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min` | decompme/compilers `mwcps2-3.0b38-030307`; D1, D8 |
 | linker | `mwldps2.exe`, whose banner reads 3.0 build 25 | the same archive; D2 |
 | loader | wibo 1.3.0 (`wibo-i686`) | https://github.com/decompals/wibo |
 | SDK libraries | `ee-gcc` 2.9-991111, `-G 0 -O2` | decompme/compilers `ee-gcc2.9-991111-01`; D3 |

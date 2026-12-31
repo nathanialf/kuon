@@ -156,7 +156,7 @@ measurement.
   not explain every call and expansion of the base ("Open questions").
 - Inlining is bottom-up: `CheckE003StayState` calls `CheckE003RollState`
   instead of expanding it (`E003Thk.c`; D8).
-- `strcpy` with a literal argument stays a call (`-opt nointrinsics`; D8).
+- `strcpy` with a literal argument stays a call (intrinsics are off by default at `-opt level=4`; D8).
 - An enumeration is as small as its values allow (`-enum min`; D8).
 - Each function is its own `.text` section aligned to 16, so the linker
   pads between functions with zero words (`readelf -S` of any object under

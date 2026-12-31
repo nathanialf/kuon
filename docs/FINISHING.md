@@ -157,6 +157,18 @@ In this order, per region then for the whole:
   its differences inline in the shared files as `VERSION_<SLUG>` blocks, never
   a per-target copy; its slug in `tools/kuon_version.py`; its progress on the
   dashboard.
+- **F20 The repository's end shape is ICO's** (maintainer, 2026-12-31).
+  When the prototype is whole, the other versions follow, one after the
+  other, each carrying over as much as possible from those before it
+  (nearest first by the pairing table of `docs/TARGETS.md`: `usa`, `kor`,
+  `jpn`, `pal`). At the end `main` is ONE codebase that builds every
+  target, the differences as `VERSION_<SLUG>` blocks (F12), and each
+  target, the prototype `aug2` included, has its own branch holding its
+  single-target tree as history, as `/primary/dev/ico` has (`README.md`,
+  "Targets and branches": branches are not merged into `main` nor `main`
+  into them; they share the build layer). Names reach the stripped
+  targets from the prototype's symbol table by pairing
+  (`docs/TARGETS.md`), as far as the evidence carries.
 - **F13 Names.** The last pass over every `FUN_`, `D_` and derived name:
   each either attested, or derived and marked, with the evidence in the
   report. On `main` the first two are left only where no image has a name

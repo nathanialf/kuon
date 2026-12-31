@@ -1097,3 +1097,55 @@ files have no differing function. No trace of such a prototype is known
 in bytes, counters or symbols, and none of 477 same-file callees is
 called by one caller and expanded by another, which speaks against a
 per-caller cause. Not adopted.
+
+### Each element of the game row: a setting or source text (2026-12-31)
+
+A worker's study on build 3.0b38 over the 182 landed game objects and the
+base's own tables (not rerun by the supervisor, but the row below was
+gated by the supervisor). Verdicts:
+
+- `-inline auto`: a setting. 99 functions with an ordinary GLOBAL symbol
+  are expanded into same-file callers (43 files, 266 sites); every form
+  that marks a function `inline` leaves no out-of-line body or one with
+  binding 13, so a keyword cannot give them. The size cut is sharp: 443
+  callees under 15 units are expanded, 0 of 368 at 15 or more. No callee
+  is expanded at one site and called at another.
+- `deferred`: a setting. 99 expanded pairs have the callee on a later
+  line than its caller by the base's `.line`.
+- Intrinsics: off is the compiler's DEFAULT; `-O4` on the command line
+  switches them on as a side effect. The row is therefore written
+  `-Op -opt level=4` and `-opt nointrinsics` is gone. Evidence for off:
+  the base calls `abs` twice in `GetKeyState` (0x1da7b0) and no source
+  form keeps that call with intrinsics on. Correction to the record
+  above: `strcpy` does have ordinary forms that stay called (a pointer
+  local holding the literal), so Font.c alone does not prove it.
+- `-enum min`: a setting. All 43 tagged enumerations in `.debug` have the
+  smallest size that fits (39 of one byte, 4 of two); no source form
+  shrinks an enumeration.
+- `-str readonly`: a setting. 231 literals in 51 files, all separate
+  objects in `.rodata`.
+- Level 4, speed: a setting (`-O3,p` keeps 107, `-O4,s` 13).
+- Debug information was ON in the developer's build and was missing from
+  our row: the base's source names are full paths, which `-g` writes. Not
+  added to the row yet: with `-g` Draw.c keeps a 4-byte `.sbss` object
+  that the link otherwise drops (one of the two stripped variables of
+  F19), so the claim that it changes no allocated byte is wrong for that
+  file and the link generator refuses it. Open, with F19.
+- Char signedness and the small-data threshold are the defaults.
+
+The row is now `-Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min`.
+
+What `auto` leaves unexplained: the thirteen called functions. Ten of
+them measure 10 to 14 units in our text (chance 3e-5 against the
+population), which says our text of those ten is 1 to 5 units short of
+the developer's: missing statements are to be looked for, not a mark on
+the function. `SND_SetMode` (6), `_TransBankData_EE2SPU` (1) and
+`KnMenuMng_MenuIdCtrlIdCheck` (0) stay unexplained.
+
+The `inline` keyword in SfxFormat.c, new evidence: with it on exactly the
+27 binding-13 functions, the bindings, all 29 bodies AND the function
+order (the 18 "rising" neighbours D8 lists as unexplained) come out as
+in the base; plain text gives the wrong order. The 28-instruction matrix
+product (31 units, 63 sites) cannot be expanded under `auto` and needs
+the keyword or a raised limit. The keyword remains forbidden in game
+code by the maintainer's ruling; this evidence is for the maintainer.
