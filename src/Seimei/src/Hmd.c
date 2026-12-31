@@ -2,6 +2,7 @@
 #include "DrawMng.h"
 #include "MathUtil.h"
 #include "MdlLink.h"
+#include "Memory.h"
 #include "Model.h"
 #include "Remap.h"
 #include "fslibhit.h"
@@ -9,8 +10,6 @@
 #include "sce/libvu0.h"
 #include "sce/math.h"
 #include "sce/string.h"
-
-#define NULL 0
 
 /* How far a floor polygon is grown so that its neighbours overlap.  Derived name. */
 #define FLOOR_SCALE 1.05f
@@ -71,6 +70,7 @@ static void ScalePolygon(float *Dst0, float *Dst1, float *Dst2, float *Src0, flo
     sceVu0ScaleVectorXYZ(Wk, Src2, FLOOR_SCALE);
     sceVu0AddVector(Dst2, Center, Wk);
 }
+
 
 
 void SetHdlData(int Index, void *lpMdlLink)
@@ -187,14 +187,14 @@ void RemapHmdPrim(struct _HMD_PRIMLIST_ST *lpHmdPrimList, unsigned int TopAddr)
 
 
 
-
-
-
-
-
-
-
-
+/* The link removed this function.  The debug information has an array char[20] without an owner: the
+   __FUNCTION__ of a name of 19 letters, which MemAlloc takes.  No variable of the game is a char[20],
+   its name buffers are 16, 32, 64 and 128 long.  Name, place and the form of the statement are
+   derived; the rest of its text is not known. */
+void *AllocHitPolygonList(int Size) /* derived name */
+{
+    return MemAlloc(Size);
+}
 
 unsigned int CheckHitMapGetMdlMng(struct _mdlmng *lpMdlMng, struct _mdlmng **HitMdlMng)
 {

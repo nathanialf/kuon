@@ -360,17 +360,17 @@ static int AioSetCommand(AIO_COMMAND command) /* derived name */
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+/*
+ * The link removed this function: nothing refers to it. .debug has the records sce_dirent and
+ * sce_stat, which nothing left here has a parameter or a variable of, so a function took the first,
+ * which holds the second. threadmain reads the directory entry's address for AIOC_DREAD from a[1],
+ * and what stood in the free lines above AioCdSearchFile stored it there. It has the one use that
+ * lists the records; the rest of its text is not known.
+ */
+void AioDread(struct sce_dirent *buf) /* derived name */
+{
+    aio.a[1] = (int)buf;
+}
 
 int AioCdSearchFile(char *filename, sceCdlFILE *buf)
 {
