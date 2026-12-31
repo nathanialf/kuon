@@ -3,3 +3,4 @@
 # One row per `#include "<source's base name>/<symbol>.inc"` of a tracked
 # source: names and types only, never a value (docs/LEGAL.md). The columns
 # are described in tools/gen_data_inc.py.
+src/Seimei/src/rta_util.c s_acosf_table

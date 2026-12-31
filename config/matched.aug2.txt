@@ -559,3 +559,5 @@
 0019b310 0019b910 .text src/fslib/fsmpg/voBuf.c
 0019b910 0019bb60 .text src/fslib/fsmpg/fsmpg.c
 00a332f0 00a33330 .bss src/fslib/fsmpg/fsmpg.c
+0016b930 0016ba78 .text src/Seimei/src/rta_util.c
+00229000 0022af44 .data src/Seimei/src/rta_util.c
