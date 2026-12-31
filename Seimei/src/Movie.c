@@ -9,7 +9,7 @@
 #include "String.h"
 #include "VagStm.h"
 #include "Vu1.h"
-#include "../../fslib/fsmpg/fsmpg.h"
+#include "../../src/fslib/fsmpg/fsmpg.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
 

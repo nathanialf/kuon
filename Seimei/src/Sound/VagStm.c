@@ -10,7 +10,7 @@
 #include "SndVoice.h"
 #include "String.h"
 #include "fsmfstrm.h"
-#include "../../../fslib/fssdivag/fssdivag.h"
+#include "../../../src/fslib/fssdivag/fssdivag.h"
 #include "sce/libvu0.h"
 #include "sce/math.h"
 #include "sce/stdio.h"

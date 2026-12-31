@@ -4,7 +4,7 @@
  */
 #include "fssdivag.h"
 #include "../fsmfstrm/fsmfstrm.h"
-#include "../../Seimei/fslib/lib/fslibsd.h"
+#include "../../../Seimei/fslib/lib/fslibsd.h"
 #include "sce/string.h"
 
 /* the driver's number among the sound modules */

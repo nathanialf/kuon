@@ -31,7 +31,7 @@ import line_check  # noqa: E402
 from elftools.elf.elffile import ELFFile  # noqa: E402
 
 DOC = ip.ROOT / "docs/PTCLMNG_PROOF.md"
-SRC = "src/Seimei/src/sfx/PtclMng.c"
+SRC = "Seimei/src/sfx/PtclMng.c"
 B52 = "mwcps2-3.0b52-030722"
 Row = ip.Row
 FIVE = ("__SFX_ActDefault", "__SFX_ActSprite", "__SFX_ActConnectedSprite", "__SFX_ActAnimSprite", "__SFX_ActAnimSprite2")
@@ -104,7 +104,7 @@ def part_image():
         return [Row(SRC, "compile", msg[-120:], "UNTESTED")]
     code, obj, at = base.file(SRC), line_check.Obj(path), address_of(path)
     path.unlink()
-    unit = next(u for p, u in base.dump.files.items() if p.replace("\\", "/").endswith(SRC.removeprefix("src")))
+    unit = next(u for p, u in base.dump.files.items() if p.replace("\\", "/").endswith("/" + SRC))
     dies = {d.name(): (d, lines) for d, lines in dd.functions(base.dump, unit)}
 
     def pointers(die):

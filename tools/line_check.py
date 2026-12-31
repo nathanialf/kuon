@@ -313,7 +313,7 @@ class Text:
 def check(p, dump, image, src, flags, landed):
     """(problem or None, results, facts of the file)."""
     unit = next((u for path, u in dump.files.items() if path.replace("\\", "/").endswith(
-        "/Seimei/" + src.removeprefix("src/Seimei/"))), None)
+        "/" + src)), None)
     if unit is None:
         return "no such source file in the base's .debug", [], {}
     plain = Obj(obj_path(p["build"], src) if landed else compile_g(p, src, flags, None, "plain", ()))
@@ -411,7 +411,7 @@ def compare(p, named):
     landed = set(read_link_order())
     row = {s: next((f for pre, f in flags if s.startswith(pre)), ("none", "")) for s in landed | set(named)}
     game = [s for s in sorted(landed) if row[s][0] == "mwcc"]
-    sources = named or [s for s in game if s.startswith("src/Seimei/")]
+    sources = named or [s for s in game if s.startswith("Seimei/")]
     for s in named:
         if row[s][0] != "mwcc" or not (ROOT / s).exists():
             raise SystemExit(f"line_check: {s} is not a game source")
@@ -477,7 +477,7 @@ def main() -> int:
         for s in sorted(ok, key=lambda s: score(s), reverse=True)[:10]:
             print("  {}: {} {} {}  of {}".format(s, *score(s), len(done[s][1])))
         print(f"detail: {(p['build'] / 'line_check.txt').relative_to(ROOT)} (untracked); not checked, no debug information in the base: "
-              f"{len(game) - len(sources)} mwcc source(s) outside src/Seimei/")
+              f"{len(game) - len(sources)} mwcc source(s) outside Seimei/")
     return 1 if len(ok) != len(sources) else 0
 
 
