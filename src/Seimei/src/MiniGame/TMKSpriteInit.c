@@ -271,8 +271,10 @@ void MGInitTopMenuFromGameMenuFade(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitTopMenuFromGameMenuFade.draw_sw.inc"
-    };
+        2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 2, 0, 2,
+        2, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+        7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 2, 2, 0, 2, 0, 2,
+        2, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         if (draw_sw[i] == 7) {
@@ -304,8 +306,10 @@ void MGInitTopMenuMainFade(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitTopMenuMainFade.draw_sw.inc"
-    };
+        0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+        7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0,
+        0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         if (draw_sw[i] == 7) {
@@ -360,8 +364,10 @@ void MGInitTopMenuTutorialFade(void)
     int i;
 
     unsigned char draw_sw[SPRITE_NUM] = {
-#include "TMKSpriteInit/MGInitTopMenuTutorialFade.draw_sw.inc"
-    };
+        0, 3, 2, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+        7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0,
+        0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0};
 
     for (i = 0; i < SPRITE_NUM; i++) {
         if (draw_sw[i] == 7) {
