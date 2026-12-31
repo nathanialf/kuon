@@ -8,21 +8,26 @@ covers, never on one function's diff.
 
 Rulings are kept as they were written, in the order they were made within a
 section, so an early paragraph can be replaced by a later one. This table
-says which one stands. It decides nothing itself.
+says which one stands. It decides nothing itself. A passage that a later one
+replaced carries a line `> Superseded <date> by <where>: ...` directly after
+it.
 
 | subject | stands | replaced or narrowed |
 |---|---|---|
 | Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa` on its branch, gate on the whole file | D2 "the gate is the whole file": `usa` only |
-| Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere | D4 "named by address": `usa` only. Its rule on other projects stands |
-| Game compiler and flags | D8, "Status of D1 and D8", "the measured table" and `-opt nointrinsics`: inferred, 3.0b38, the row of `config/flags.aug2.txt` | D1's flags are the `usa` row; D8's `level=3` was replaced by `bottomup` |
+| Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere; the table untracked except the names in the progress data | D4 "named by address": `usa` only. Its rule on other projects stands |
+| Game compiler and flags | D8, "Status of D1 and D8", "the measured table" and `-opt nointrinsics`: inferred, 3.0b38, the row of `config/flags.aug2.txt` | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup` |
 | Link | D2; under D8 "D2, link" (`.rodata` on 8, stripped symbols) and "D2 link fact, `.sbss`" (on 4) | |
-| SDK compilers | D3, D3a, D3b | D3a "Open", the `multu` members: accepted in D6 |
+| SDK compilers | D3, D3a, D3b; the rows of libdev, fscconv and kpatch under "Records added 2026-12-31" | D3 "Open"; D3a "Open", the `multu` members: accepted in D6 |
 | `crt0` | "D3, `crt0` settled": CodeWarrior's assembler | "D3, open: `crt0`" |
-| Assembly | D6: the `gcc2_compiled.` marker test, the operand forms, the VU0 statements, SDK statements with a row | D6 "Not accepted: `libkernl/cache.c`" was about ICO's file-scope assembly; the file has since landed as C |
-| Kernel patch code | "D6 corrected": C, built at build time | the paragraph before it, "written as assembly source" |
-| `inline` in game code | withdrawn (maintainer, 2026-12-31): refused | "D6, the `inline` keyword in game code" |
+| Assembly | D6: the `gcc2_compiled.` marker test, the operand forms, the VU0 statements, SDK statements with a row (several instructions and clobbers, `src/sce/` only) | D6 "one instruction, no clobber list" for marked SDK objects; D6 "Not accepted: `libkernl/cache.c`" was about ICO's file-scope assembly; the file has since landed as C |
+| Kernel patch code | "D6 corrected": C, built at build time, 2.9 compiler with the 2.10 assembler | the paragraph before it, "written as assembly source" |
+| `inline` in game code | withdrawn (maintainer, 2026-12-31): refused; a new ruling is awaited ("Open: the `inline` keyword") | "D6, the `inline` keyword in game code" |
 | Publishing | D5 | |
-| Open | the inliner residual (D8 "Still open", D6); D3b on libkernl's assembler; `-inline` and the row on `usa` (D8) | |
+| Witnesses | line table and counter: reports, not gates ("Records added 2026-12-31") | |
+| Steering the inliner | nothing is added ("Records added 2026-12-31") | |
+| Planned | `src/Seimei/` to `Seimei/`, not done | |
+| Open | the `inline` keyword; the eleven functions the base calls and the row expands ("Records added 2026-12-31"); D3b on libkernl's assembler; `-inline` and the row on `usa` (D8) | |
 
 ## D1 The game's compiler: Metrowerks mwccps2 3.0 build 38, `-O4,p`
 
@@ -52,6 +57,7 @@ the compiler.
 - Chosen: `mwcps2-3.0b38-030307`, `-O4,p` (`tools/kuon_version.py`,
   `config/flags.usa.txt`). Until 2026-12-30 the tree used build 52, a
   choice among three builds that tied.
+  > Superseded 2026-12-31 by D8 "`-opt nointrinsics` joins the row": on `aug2` the build is the same and the flags are the `src/` row of `config/flags.aug2.txt`; `-O4,p` alone describes `usa`.
 - Settled 2026-12-30 by `FUN_00134d00` (a `switch` over cases 3 to 10):
   the base biases the jump-table index with `addi v0,v0,-3` (0x134d30).
   The same source compiled by all fifteen builds at `-O4,p` gives `addi`
@@ -74,8 +80,10 @@ the compiler.
   `FUN_0014fb80`'s literal takes the base's addressing and every row
   claimed at that date passes the gate. Not yet shown by a claimed
   function that holds such a literal; the first one landed is the proof.
+  > Superseded 2026-12-31 by D8 "Status of D1 and D8" and "the measured table": the flag is inferred, not proven; without it 102 of 115 `aug2` files stay equal.
 - Open: other flags (`-inline`, `-sdatathreshold`, `-fp`, `-str reuse`
   and `pool`) are at their defaults and unmeasured.
+  > Superseded 2026-12-31 by D8 "the measured table", for `aug2`: `-inline` and `-str readonly,pool` are measured; `-sdatathreshold`, `-fp` and `-str reuse` have no entry there and stay unmeasured.
 - The ELF's `.comment`, `MW MIPS C Compiler (2.4.1.01)`, does not name the
   compiler: every `mwldps2.exe` from 2.4 to 3.0.1b119 holds that string
   (`strings`), and objects from build 52 carry `(3.0.0)`. The linker writes
@@ -98,6 +106,8 @@ the empty `.symtab` and `.strtab`, the unnamed section headers, `.comment`
 and `.reginfo` included. So the developer's link is reproducible and the
 gate is the whole file from the first commit.
 
+> Superseded 2026-12-30 by D7: on `aug2` the gate is the loaded segment (address, memory size, every byte); the whole file is the gate on `usa` only.
+
 - `-keeplocal off` is what empties the symbol table and the output
   sections' names. Without it the file is 148 bytes longer.
 - `.reginfo` is the union of the inputs' register masks, and its `gp` word
@@ -110,6 +120,7 @@ gate is the whole file from the first commit.
   is a constant. Each goes when the range it covers is source.
   (`-nodead` is not used: with it the linker refuses an ee-gcc object's
   empty `.data` and `.bss` as "referenced but not written".)
+  > Superseded 2026-12-30 by D8 "D2, link": on `aug2` a variable the sources define and the base's symbol table lacks is not listed under `FORCE_ACTIVE`.
 - Open: the developer's own command file (segment names, how `_gp`, the
   stack and the heap were set) is not recoverable from the ELF beyond what
   the bytes fix.
@@ -140,11 +151,13 @@ address immediates masked, all SDK, libc, libmpeg and libipu.
   two libc members (need the libc prefix's `-fno-builtin` row and
   headers); five members that carry data sections (each needs its data
   placed).
+  > Superseded 2026-12-30 by commit 5d8c55b and D3a: `libkernl/cache.c` has landed as C and libc has its own row; `graph029` is still not in the tree.
 - Open: these functions do not fix the compiler release or flags of an
   SDK 2.8.0 archive (ICO's 2.2.x archives were 2.9-991111; SCE moved to
   later ee-gcc releases), nor the assembler. Each archive is measured as
   its functions land. The libc at 0x124000 and up (ICO's `strlen`,
   `strcmp`, `atoi`, `_Bfree` are found there) is not yet attributed.
+  > Superseded 2026-12-30 by D3a and D3b: the C runtime is ee-gcc 2.96, and the assembler is measured per archive.
 - A library function's name is a fact when its bytes equal a build of
   source that carries the name. The callees a matched function names
   (`sceGsGetGParam`, `VSync`, `VSync2` in `config/symbol_addrs.usa.txt`)
@@ -233,9 +246,12 @@ candidate compiler and flag set and compare each with the base at its row
   `multu` statement with operands. D6 admits an instruction C cannot spell;
   C spells `multu` as a widening product, and that was compiled and
   differs. A ruling is needed; their sources are held out of the tree.
+  > Superseded 2026-12-30 by D6 "The test the preview build gives": the `multu` statement with operands is accepted and all five members have rows in `config/matched.aug2.txt`.
 - `__ieee754_asinf` 0x11f280: right size, one register choice (x in $f12)
   open.
+  > Superseded 2026-12-30 by its row in `config/matched.aug2.txt`: `src/sce/libm/math/ef_asin.c` has landed and is gated.
 - Whether the SDK's other archives are also 2.96: not measured here.
+  > Superseded 2026-12-30 by D3b: the whole 2.96 toolchain loses landed members in the nine archives measured there, so those are not 2.96.
 
 ## D3b The assembler of libgraph, libdma and libmpeg: 2.10-ee-001003-1
 
@@ -280,6 +296,8 @@ by address until a string in the image or byte equality with a build of
 known source names them (`CLAUDE.md`, "Names"). Names from other
 decompilation projects are not imported.
 
+> Superseded 2026-12-31 by D7 and "D7 amended": on `aug2` every function, variable and source file carries the name the image gives; naming by address holds on `usa` only, and the rule on other projects stands on both.
+
 What was read from Mulberry (https://github.com/weirdbeardgame/Mulberry),
 2026-12-28, and nothing else: its README, `configure.py` (compiler build,
 flags, that it links with `mwldps2` and a command file), the first forty
@@ -318,6 +336,7 @@ developer-native form and the code was not written in C.
   `tools/check_dev_native.py` allows this form (`MACHINE_OPERAND`).
   Unverified: that SCE's source spelled it inline rather than through a
   macro; the bytes cannot tell the two apart.
+  > Superseded 2026-12-31 by "SDK objects with the marker" below: in `src/sce/` a statement may hold several instructions and a clobber list, one allow-file row per site; one instruction without clobbers is the form that needs no row.
 - The test the preview build gives (2026-12-30, the maintainer's
   standard: would the developer have written it that way?). ee-gcc's cc1
   stamps a local symbol `gcc2_compiled.` into every object it compiles,
@@ -341,6 +360,7 @@ developer-native form and the code was not written in C.
     macro of GCC's own `longlong.h`, the source the runtime was built
     from; plain C was compiled and differs, the statement is equal). No
     clobber list, one instruction.
+    > Superseded 2026-12-31 by "SDK objects with the marker" below: under `src/sce/` only, several instructions and a clobber list are accepted with an allow-file row per site.
   - `_sceSDC`, `SyncDCache`, `DIntr` and `sceGsSyncPath` are in marked
     objects, so they are C; ICO's file-scope assembly for the cache
     functions stays refused.
@@ -389,6 +409,7 @@ developer-native form and the code was not written in C.
   but the source form is not established. They stay stubs until they are
   matched as C or evidence of an assembly source is found. Their names
   remain in `config/symbol_addrs.usa.txt` (byte equality with ICO's build).
+  > Superseded 2026-12-30 by commit 5d8c55b: `src/sce/libkernl/cache.c` has landed as C, with one-instruction statements; the refusal of ICO's file-scope assembly stands.
 
 ## D5 Publishing
 
@@ -425,6 +446,7 @@ Measured 2026-12-30 (`readelf`, `tools/survey_elf.py`):
   ticket.
 - The symbol table is read from the user's own ELF at build time
   (`tools/gen_link.py` `base_symbols`); it is not tracked.
+  > Superseded 2026-12-31 by "D7 amended": the table itself stays untracked, and the one ruled exception is each function's name, address, size and file in `docs/aug2/progress.json` (`docs/LEGAL.md`).
 - 151 SDK and C-runtime sources matched on the retail ELF produce the
   same bytes here at this ELF's addresses (185 rows, gate green). The
   rest are on `usa` until ported.
@@ -433,8 +455,11 @@ Measured 2026-12-30 (`readelf`, `tools/survey_elf.py`):
   rule stands: nothing is copied from it.
 - D1 (compiler build 3.0b38, `-O4,p -str readonly`) was measured on the
   retail ELF and is not yet measured on this one.
+  > Superseded 2026-12-31 by D8 "the measured table": build and flags are measured on 115 files of this ELF, and remain inferred.
 
 ## D8 The game's flags on aug2: `-inline auto,deferred`
+
+> Superseded 2026-12-31 by D8 "`-opt nointrinsics` joins the row": the row is now `-O4,p -opt nointrinsics -str readonly -inline auto,deferred,bottomup -enum min` (`config/flags.aug2.txt`); the title and the paragraphs below record the steps to it.
 
 Measured 2026-12-30 on the preview build's `.debug` and `.line` (a
 worker's count, not repeated by the supervisor): in all 209 game source
@@ -454,8 +479,10 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   branch's row is to be measured the same way.
 - Not tried: whether another option reverses the order. The first whole
   game file landed under the row is its proof.
+  > Superseded 2026-12-31 by "Status of D1 and D8": a file that lands supports the row and does not prove it; the row is inferred.
 - D1's build (3.0b38) and `-O4,p -str readonly` are still unmeasured on
   this ELF until that file lands.
+  > Superseded 2026-12-31 by "the measured table" below: both are measured on 115 files.
 
 - `auto` joined the row the same day. A worker measured on
   `src/Sound/Sec.c`: `ChangeLanguageSound` (0x1a8e10) holds the bodies of
@@ -469,6 +496,7 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   (`Spirit.c`, `SandEffect.c`, six functions, in scratch); it could not
   repeat the `Sec.c` result (the worker's file was mid-edit). The gate on
   `Sec.c` is the proof.
+  > Superseded 2026-12-31 by "Status of D1 and D8" below: the gate on `Sec.c` is evidence for `auto`, not proof; the row is inferred.
 
 - `-enum min` joined the row the same day. Measured by the supervisor over
   the whole `.debug` section: all 67 enumeration types have a byte size of
@@ -481,6 +509,7 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
 - `Sound/Sec.c` (nine functions, with its `.rodata`) is the first whole
   game file gated under the row: the proof for the build of D1
   (3.0b38), `-O4,p -str readonly` and `-inline auto,deferred` on this ELF.
+  > Superseded 2026-12-31 by "Status of D1 and D8" below: `Sec.c` is evidence for the build and the flags, not proof; both are inferred from bytes and never attested.
 
 - Inline depth: `level=3` joined the row the same day, as the smallest
   setting that fits, with the question open. A worker measured on
@@ -496,6 +525,7 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   each, so nothing landed separates them. Open: which of `level=3` to 8
   or `bottomup` the developer set; a function that separates them is
   evidence for this decision and is reported, not worked around.
+  > Superseded 2026-12-30 by the next paragraph: the depth is `bottomup`, not `level=3`.
 
 - Inline depth settled the same day: `bottomup`, replacing `level=3`.
   A worker measured `E003Thk.c` and `E011Thk.c`: `CheckE003StayState`
@@ -506,6 +536,7 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   case fits `bottomup` as well. The supervisor gated every game file
   landed at that date under `bottomup` (all pass). The row is
   `-O4,p -str readonly -inline auto,deferred,bottomup -enum min`.
+  > Superseded 2026-12-31 by "`-opt nointrinsics` joins the row" below: the row also has `-opt nointrinsics`.
 
 - D2, link (2026-12-30, preview build). Two facts of the developer's link
   that the generated command file now follows. (1) A variable the sources
@@ -538,6 +569,7 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   bytes) are CALLED in the base where `auto` expands them, and the only
   way to stop `auto` is statements that emit nothing, which this tree
   refuses.
+  > Superseded 2026-12-31 by "The `inline` keyword in game code is withdrawn" below: the symbol does not show that the developers wrote `inline`; it is a hypothesis, the keyword is refused, and the state is in "Open: the `inline` keyword" at the end.
 - D6: `mfpc`/`mtpc` (performance counters; one instruction C cannot
   spell, with its operand) join the operand forms.
 
@@ -585,6 +617,7 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   expands cannot be expanded and still keep their out-of-line copy (worker
   measurement). Neither row explains both sets; files that hinge on it are
   held, with no filler statements.
+  > Superseded 2026-12-31 by "Open: functions the base calls and the row expands" at the end: the list is eleven functions, not four.
 
 - D6, the `inline` keyword in game code (2026-12-31). It is written where
   the base expands a function the automatic inliner does not take (too
@@ -599,6 +632,7 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   stops the inliner) and measured the limit (15 statements; a compiled-out
   `assert` counts 1, an empty macro 0), and no natural form explains
   `SND_SetMode` or `_TransBankData_EE2SPU`. No stand-in statements.
+  > Superseded 2026-12-31 by "The `inline` keyword in game code is withdrawn" below: the keyword is refused in game code, `Rta.c` included; the residual is eleven functions, not six ("Open: functions the base calls and the row expands"). No stand-in statements still holds.
 - D6, SDK: a register named in a declaration is accepted in `src/sce/`
   where a marked (C) object keeps a C variable in a register the compiler
   never chooses for it (`InitTLB32MB` keeps its counter in `t9` across
@@ -607,10 +641,12 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   carries as data (`tlbsrc`, `osdsrc`, `srcfile`) is machine code Sony
   wrote as assembly and is written as assembly source, never as data
   words.
+  > Superseded 2026-12-31 by "D6 corrected" below: `tlbsrc`, `osdsrc` and `srcfile` are compiled C, except the routines in `usercall.s` and `eenull.s`; the ruling on a register named in a declaration stands.
 - D3, open: `crt0` is byte-equal as a `.s` but for three `move`s that the
   base encodes as `or` and the 2.9 assembler as `daddu`; the 2.96
   assembler with `-mgp32` gives `or`. Which assembler and mode built the
   2.8.0 start-up module is not settled; it stays a stub.
+  > Superseded 2026-12-31 by "D3, `crt0` settled" below: CodeWarrior's assembler gives it byte-equal and `src/sce/crt0/crt0.s` has landed.
 
 - The `inline` keyword in game code is withdrawn (maintainer, 2026-12-31),
   and the paragraph above that accepted it for `Rta.c` no longer stands.
@@ -663,3 +699,135 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   `.sbss` rows in `ALIGNALL(4)` as it wraps `.rodata` rows in
   `ALIGNALL(8)`. Measured by a worker on MGPad.c (gate OK with, fails
   without); the gate over everything landed is unchanged by it.
+
+## Records added 2026-12-31
+
+Rulings and measurements of the session that stood only in commits, tools or
+the supervisor's instructions, and the state of what is open. "Supervisor's
+ticket" is the written instruction for this documentation pass
+(2026-12-31); it is not in the repository.
+
+### D7 amended: the ruled exception for names
+
+The maintainer's words, as the supervisor's ticket gives them: "use the real
+names for everything", and "symbol table is untracked but we use it to inform
+the code". So the symbol table and the debug listings are never tracked, with
+one ruled exception: `docs/aug2/progress.json` publishes each function's
+name, address, size and source file, unmatched functions included (3853
+functions; `publish_unmatched_names` in `tools/kuon_version.py`, commit
+978b5ab). `docs/LEGAL.md` words it the same way: "The one ruled exception is
+the function names in the progress data".
+
+### Flags row `src/sce/libdev/`: `eegcc_as210 -G 0 -O2`
+
+Added by commit dc44f12, which gives no measurement. Measured 2026-12-31 for
+this entry with `tools/quick_diff.py` in a scratch copy, functions equal to
+the base:
+
+| compiler word | `vu1.c` (15) | `vif0.c` (8) | `vif1.c` (9) |
+|---|---:|---:|---:|
+| `eegcc_as210` (2.9 compiler, 2.10 assembler) | 15 | 8 | 9 |
+| `eegcc` (2.9 compiler and assembler) | 15 | 3 | 4 |
+| `eegcc296` | 7 | 2 | 2 |
+
+So the assembler is chosen by byte equality, as in D3b. `-G 0` and `-O2` were
+not varied: unverified for this archive.
+
+### Flags row `src/fslib/fscconv/`: `eegcc296 -G 0 -O2`
+
+Added by commit eea71a3 with `fscconv.c`, which calls it a prebuilt library.
+Measured the same way on its two functions: both are equal under `eegcc296`
+and neither under `eegcc` or `eegcc_as210`. `-O1` loses both. `-O3`, `-g`,
+`-fno-builtin` and leaving out `-G 0` change neither function, so those
+settings are not fixed by the bytes: `-G 0 -O2` is a choice, unverified. That
+the file is a library of its own is an inference; the base has no debug record
+for it.
+
+### Flags row `src/sce/libkernl/kpatch/`: `eegcc_as210 -G 0 -O2`
+
+Added by commit b06d62d. "D6 corrected" says the code was built with the 2.9
+compiler; the row pairs that compiler with the 2.10 assembler
+(`tools/gen_ninja.py`), while the rest of libkernl stays on the 2.9 assembler
+(D3b). The assembler is chosen by byte equality. Measured the same way, on the
+arrays `tools/link_kpatch.py` writes: with the 2.9 assembler `tlbsrc` and
+`osdsrc` are the same and `srcfile` differs from the array that passes the
+gate; under `eegcc296` all three differ. `-G 0` and `-O2` were not varied:
+unverified.
+
+### The line table and the counter are witnesses, not gates
+
+`tools/line_check.py` (commit 5a5bf3c) compares the line tables, and
+`tools/counter_check.py` (commit 291645b) the numbers in local symbol names.
+Both are reports: a difference shows that our text is not the developer's,
+and does not fail a build. The gate is still D7's. `tools/build.sh fidelity`
+(commit 79f7f78) prints both as one table per directory. What each cannot see
+is in its docstring; the use is in `docs/MATCH.md`, "The standard". The detail
+files hold the base's numbers and stay untracked (`docs/LEGAL.md`).
+
+### Nothing is added to move the inliner
+
+A local the optimiser removes, a filler statement or an empty
+`do { } while (0)` check is not written to make a function too large to
+expand, or for any other effect on the inliner. `docs/MATCH.md`, "Crutches",
+and `docs/FINISHING.md`, "What a hold looks like", state the ban;
+`tools/check_dev_native.py` refuses the empty `do { } while (0)`, and the rest
+is review. Such a construct is written only where the image itself shows it
+(supervisor's ticket): the debug information lists the local, or a line row or
+the counter shows the statement. That it would make the bytes equal is not
+such evidence. A file equal only with one is held.
+
+### Open: the `inline` keyword
+
+Awaiting the maintainer. The keyword stays refused in game code until he
+rules. The evidence gathered since the withdrawal:
+
+- The base's symbol table gives 28 symbols binding 13: 27 functions of
+  `sfx/SfxFormat.c` and `@STRING@RtaMemAlloc__FUi` (read again from the base
+  ELF's `.symtab` for this entry). In tests the compiler produces that binding
+  only for `inline` without `static` (measured by a worker, not rerun by the
+  supervisor; `docs/MATCH.md`, "Open questions", describes one such test).
+- Functions are expanded in the base although they are over the automatic
+  limit: `MakeLocalMatrix`, 22 units against a limit of about 14, and a helper
+  of `Rta.c` in the hit check (measured by a worker, not rerun by the
+  supervisor). The base has no symbol `MakeLocalMatrix`. The ticket names the
+  second one `RhrCheckHit`, but the base calls `RhrCheckHit` (0x169950) twice
+  from `RtaMngUpdate_CalcRta`; in the held source (commit 3916d82) the
+  expanded function is a helper inside it, `RhrCheckHitParam`, a name of ours.
+  The limit was given as 15 statements in D6; the two counts are not
+  reconciled here.
+- The base has 39 runs of VU0 instructions that stand on one source line. A
+  macro would give that too, but the symbol counter rules it out where it
+  gives a lower bound: around `SfxDomanString_Draw` the base's gap is 7, and
+  a macro needs at least 18 (measured by a worker, not rerun by the
+  supervisor).
+
+All of this is read through the inferred build and row ("Status of D1 and
+D8"), so it is a hypothesis about the developer's text.
+
+### Open: functions the base calls and the row expands
+
+The supervisor's ticket speaks of ten and names eleven; all eleven are listed.
+Each is called with `jal` from another function of its own file in the base
+(read from the base ELF for this entry). That the row expands them is measured
+by a worker, not rerun by the supervisor. None of the nine files has a row in
+`config/matched.aug2.txt`.
+
+| function | file |
+|---|---|
+| `_Proc2D`, `_Proc3D` | `src/Sound/SndVoice.c` |
+| `SND_SqStop` | `src/Sound/SndSq.c` |
+| `SND_SetMode`, `_TransBankData_EE2SPU` | `src/Sound/Snd.c` |
+| `PauseVagStm` | `src/Sound/VagStm.c` |
+| `FontFindGlyph` | `fslib/lib/FsFont.c` |
+| `sub_SeStreamNoteOn` | `fslib/lib/fslibsdsynth.c` |
+| `CheckP019AttackState` | `src/P019Thk.c` |
+| `KnMenuMng_MenuIdCtrlIdCheck` | `src/menu/KuonMenu.c` |
+| `sghMarker_SetTgtPos` | `src/MiniGame/sgh/sghMarker.c` |
+
+No cause is known. The files are held.
+
+### Planned: `src/Seimei/` moves to `Seimei/`
+
+The maintainer agreed to move the game's tree to the root of the repository
+(supervisor's ticket). It is not done: `src/Seimei/` is where the files are,
+and the ticket is F18 of `docs/FINISHING.md` (commit be87f48).
