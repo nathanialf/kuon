@@ -7,3 +7,48 @@ src/Seimei/fslib/lib/fslibvu0.c 1 `asm("lq $6, 0(%1)\n"` fsvu0_CopyVectorF, .lin
 src/Seimei/fslib/lib/fslibvu0.c 2 `asm("lqc2 $vf1, 0x00(%1)\n"` fsvu0_MulMatrix, .line 499-526; fsvu0_ApplyMatrix, .line 544-553 (the last store is in the return's delay slot)
 src/Seimei/fslib/lib/fslibvu0.c 5 `asm("lqc2 $vf16, 0x00(%1)\n"` fsvu0_AddVector, .line 666-669; fsvu0_SubVector, .line 706-709; fsvu0_ScaleVector, .line 747-750; fsvu0_OuterProduct, .line 789-793; fsvu0_Normalize, .line 840-850 (the last store is in the return's delay slot)
 src/Seimei/src/MathUtil.c 1 `    __asm__ __volatile__("` Math_GetDist, .line 133-142
+# docs/DECISIONS.md D6, "SDK objects with the marker": inline assembly in a
+# src/sce member whose object in the base carries gcc2_compiled., so Sony's
+# source for it was C; the bytes hold what ee-gcc makes from no C.
+src/sce/libkernl/filestub.c 1 `__asm__ __volatile__("sw $28, %0" : "=m"(sceCbPoff_Gp));` scePowerOffHandler's store of gp, SDK marked object
+src/sce/libkernl/filestub.c 1 `__asm__ __volatile__("move %0, $28\n\tlw $28, %1" : "=&r"(old) : "m"(sceCbPoff_Gp));` _sceFs_Poff_Intr's switch to the handler's gp, SDK marked object
+src/sce/libkernl/filestub.c 1 `__asm__ __volatile__("move $28, %0" : : "r"(old));` _sceFs_Poff_Intr's switch back, SDK marked object
+src/sce/libkernl/sifcmd.c 1 `__asm__ __volatile__(".set noreorder\n"` sceSifWriteBackDCache (its body keeps the labels loop1, eight, loop8 and last in the base's table), SDK marked object
+src/sce/libdev/vu1.c 1 `__asm__ __volatile__("cfc2 %0, $vi1\n"` sceVu0MemWriteQ's store to VU0 memory, SDK marked object
+src/sce/libdev/vu1.c 1 `__asm__ __volatile__("cfc2 %1, $vi1\n"` sceVu0MemReadQ's load from VU0 memory, SDK marked object
+src/sce/libgraph/graph002.c 1 `__asm__ __volatile__("cfc2 %0, $vi28\n\tori %0, %0, 0x200\n\tctc2 %0, $vi28\n\tsync.p"` sceGsResetPath's reset of VU1, SDK marked object
+src/sce/libkernl/thread.c 2 `__asm__ __volatile__("li $3, -47\n\tsyscall\n\tmove %0, $2" : "=r"(tid));` the thread id iWakeupThread and iSuspendThread ask the kernel for, SDK marked object
+src/sce/libkernl/initsys.c 1 `__asm__ __volatile__("li $3, 90\n\tsyscall");` Copy, a system call's thunk, SDK marked object
+src/sce/libkernl/initsys.c 1 `__asm__ __volatile__("li $3, 131\n\tsyscall");` FindAddress, a system call's thunk, SDK marked object
+src/sce/libkernl/initsys.c 1 `__asm__ __volatile__("li $3, 116\n\tsyscall");` setup, a system call's thunk, SDK marked object
+src/sce/libkernl/exec.c 1 `__asm__ __volatile__("li $3, 90\n\tsyscall");` Copy, a system call's thunk, SDK marked object
+src/sce/libkernl/exec.c 1 `__asm__ __volatile__("li $3, 116\n\tsyscall");` setup, a system call's thunk, SDK marked object
+src/sce/libkernl/diei.c 1 `__asm__ __volatile__("di\n\tsync.p\n\tmfc0 %0, $12" : "=r"(st));` DIntr's loop; the assembler's short-loop padding counts the three as one statement, SDK marked object
+src/sce/libkernl/pc.c 1 `__asm__ __volatile__("di\n\tsync.p\n\tmfc0 %0, $12" : "=r"(st));` scePcStart's loop, as DIntr's, SDK marked object
+src/sce/libkernl/pc.c 1 `__asm__ __volatile__(".set noreorder\n"` scePcStart's start of the counters by eret, SDK marked object
+src/sce/libkernl/pc.c 1 `__asm__ __volatile__("mfps %0, 0" : "=r"(pccr));` scePcStop's read of PCCR, SDK marked object
+src/sce/libkernl/pc.c 1 `__asm__ __volatile__("or %0, %0, %1\n\txor %0, %0, %1\n\tmtps %0, 0"` scePcStop's write; the allocation gives the constant v0 only when the two or/xor are in the statement, SDK marked object
+src/sce/libkernl/timer.c 1 `__asm__ __volatile__("di\n\tsync.p\n\tmfc0 %0, $12" : "=r"(st));` SetT2's loop, as DIntr's, SDK marked object
+src/sce/libkernl/timer.c 2 `__asm__ __volatile__(".set noreorder\n"` SetT2's write and eret; and the read of the timer, whose t0, t1 and t2 are the same where it is inlined, SDK marked object
+src/sce/libkernl/timer.c 1 `__asm__ __volatile__("lw $28, %0" : : "m"(p->gp));` cbTimerHandler loads gp from the counter, SDK marked object
+src/sce/libkernl/timer.c 1 `__asm__ __volatile__("sw $28, %0" : "=m"(p->gp) : : "memory");` iSetTimerHandler stores gp in the counter, SDK marked object
+src/include/sce/gpreg.h 1 `__asm__ __volatile__("move %0, $28" : "=r"(gp) : : "memory");` the read of gp in the members that keep a handler's gp, SDK marked objects
+src/include/sce/gpreg.h 1 `__asm__ __volatile__("move %0, $28\n\tmove $28, %1" : "=&r"(old) : "r"(gp) : "memory");` the switch of gp round a handler; sceSifExecNotifyHandler's allocation shows the two moves in one statement, SDK marked objects
+src/sce/libcdvd/cdvd000.c 1 `__asm__ __volatile__("sw $28, %0" : "=m"(sceCdCb_Gp));` sceCdCallback's store of gp, SDK marked object
+src/sce/libcdvd/cdvd000.c 1 `__asm__ __volatile__("move %0, $28\n\tlw $28, %1" : "=&r"(old) : "m"(sceCdCb_Gp));` _Cdvd_cbLoop's switch to the callback's gp, SDK marked object
+src/sce/libcdvd/cdvd000.c 2 `__asm__ __volatile__("move $28, %0" : : "r"(old));` the switches back in _Cdvd_cbLoop and _sceCd_Poff_Intr, SDK marked object
+src/sce/libcdvd/cdvd000.c 1 `__asm__ __volatile__("sw $28, %0" : "=m"(sceCdCbPoff_Gp));` sceCdPOffCallback's store of gp, SDK marked object
+src/sce/libcdvd/cdvd000.c 1 `__asm__ __volatile__("move %0, $28\n\tlw $28, %1" : "=&r"(old) : "m"(sceCdCbPoff_Gp));` _sceCd_Poff_Intr's switch to the callback's gp, SDK marked object
+src/sce/libmpeg/pack.c 2 `__asm__ __volatile__("move %0, $28\n\tmove $28, %1"` sceMpegDemuxPssRing's switches to the callback's gp, SDK marked object
+src/sce/libmpeg/pack.c 2 `__asm__ __volatile__("move $28, %0" : : "r"(old) : "memory");` sceMpegDemuxPssRing's switches back, SDK marked object
+src/sce/libmpeg/pack.c 1 `__asm__ __volatile__("move %0, $28" : "=r"(tbl[i].gp) : : "memory");` sceMpegAddStrCallback's store of gp, SDK marked object
+src/sce/libmpeg/mpeg.c 1 `__asm__ __volatile__("move %0, $28" : "=r"(p->cb[type].gp) : : "memory");` sceMpegAddCallback's store of gp, SDK marked object
+src/sce/libmpeg/mpeg.c 1 `__asm__ __volatile__("move %0, $28\n\tmove $28, %1"` _dispatchMpegCallback's switch to the callback's gp, SDK marked object
+src/sce/libmpeg/mpeg.c 1 `__asm__ __volatile__("move $28, %0" : : "r"(old) : "memory");` _dispatchMpegCallback's switch back, SDK marked object
+src/sce/libvu0/libvu0.c 10 `__asm__ __volatile__("lqc2 $vf4, 0x00(%1)\n"` the VU0 macro-mode statements of ApplyMatrix, OuterProduct, Normalize, the Add, Sub and MulVector, the FTOI and ITOF functions, SDK marked object
+src/sce/libvu0/libvu0.c 19 `__asm__ __volatile__(".set noreorder\n"` the VU0 macro-mode statements whose branches or register moves are ordered by hand, one a function; their labels are in the base's table, SDK marked object
+src/sce/libvu0/libvu0.c 1 `__asm__ __volatile__("lq $8, 0x00(%1)\n"` TransposeMatrix, the 128-bit integer unit, SDK marked object
+src/sce/libvu0/libvu0.c 1 `__asm__ __volatile__("lqc2 $vf4, 0x00(%2)\n"` TransMatrix, VU0 macro mode, SDK marked object
+src/sce/libvu0/libvu0.c 2 `__asm__ __volatile__("lq $6, 0x00(%1)\n"` CopyVector and CopyMatrix, 128-bit moves, SDK marked object
+src/sce/libvu0/libvu0.c 1 `__asm__ __volatile__("vsub.xyzw $vf4, $vf0, $vf0\n"` UnitMatrix, VU0 macro mode, SDK marked object
+src/sce/libvu0/libvu0.c 1 `__asm__ __volatile__("cfc2 $8, $vi28\n\tori $8, $8, 0x2\n\tctc2 $8, $vi28\n\tsync.p"` sceVpu0Reset's reset of VU0; the clobber of t0 is what the allocation needs, SDK marked object

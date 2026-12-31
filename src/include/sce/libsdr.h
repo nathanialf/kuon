@@ -24,8 +24,21 @@
 #define SD_C_SPDIF_MODE 0x0a
 #define SD_SPDIF_MEDIA_DVD 0x0800
 
-int sceSdRemote(int wait, int func, ...);
 int sceSdRemoteInit(void);
 int sceSdTransToIOP(unsigned int src, unsigned int dest, int size, int block);
+void (*sceSdCallBack(void (*func)(void *)))(void *);
+int sceSdRemote(int block, ...);
+
+/* the handlers of the SPU2's two transfer interrupts and of its own, each
+   with its argument and the gp it was given under */
+extern int _sce_sdr_transIntr0Hdr;
+extern int _sce_sdr_transIntr1Hdr;
+extern int _sce_sdr_spu2IntrHdr;
+extern int _sce_sdr_transIntr0Arg;
+extern int _sce_sdr_transIntr1Arg;
+extern int _sce_sdr_spu2IntrArg;
+extern unsigned int _sce_sdr_transIntr0Gp;
+extern unsigned int _sce_sdr_transIntr1Gp;
+extern unsigned int _sce_sdr_spu2IntrGp;
 
 #endif /* SCE_LIBSDR_LIBSDR_H */

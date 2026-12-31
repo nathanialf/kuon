@@ -229,9 +229,6 @@ void _alalcSetDynamic(MpegHeap *heap);
 void _clearEach(MpegSys *p);
 void _clearOnce(MpegSys *p);
 int _decPicture(MpegSys *p);
-int _decodeOrSkip(sceMpeg *mp, int count, int limit);
-int _decodeOrSkipField(sceMpeg *mp, int count, int limit);
-int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit);
 int _defRestartDMA(sceMpeg *mp, void *cbdata, void *data);
 int _defStopDMA(sceMpeg *mp, void *cbdata, void *data);
 void _dispRefImage(MpegSys *p, RefImage *img, int frame);
@@ -239,7 +236,6 @@ void _dispRefImageField(MpegSys *p, RefImage *top, RefImage *bot, int frame);
 int _dispatchMpegCallback(sceMpeg *mp, int *cbdata);
 int _dispatchMpegCbNodata(sceMpeg *mp);
 void _extensionAndUserData(MpegSys *p);
-int _getpic(sceMpeg *mp);
 
 void _initSeq(sceMpeg *mp);
 void _initSeqAgain(MpegSys *p);

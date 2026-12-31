@@ -41,10 +41,6 @@ typedef struct {           /* field names derived */
     unsigned short vi[16]; /* 0x21C */
 } Vu1State;                /* derived name */
 
-int sceVuCheckBusy(void);
-void sceVu0MemWriteQ(unsigned short addr, VuQword val);
-VuQword sceVu0MemReadQ(unsigned short addr);
-
 void sceDevVu1Reset(void);
 int sceDevVu1Pause(void);
 int sceDevVu1Continue(void);

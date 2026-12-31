@@ -39,19 +39,7 @@ int sceCdNcmdDiskReady(void);
 /* volatile: the SIF interrupt and the callback thread write these two */
 extern volatile int _sceCd_c_cb_sem;
 extern volatile int sceCdCbfunc_number; /* volatile: as above */
-extern int cb_thid;                     /* the callback thread, or 0 */
-extern volatile int cb_semid; /* volatile, as the other handles: the semaphore it waits on */
-extern volatile int
-    _sceCd_rcmd_semid;  /* volatile, as the other handles: sceCdDiskReady's semaphore */
-extern int sceCdCbfunc; /* the user's callback, or 0 */
-extern int my_thid;     /* the thread that started the callback thread */
-extern struct ThreadParam my_th_info; /* its status */
-extern struct ThreadParam cb_tp;      /* the callback thread's parameters */
 void _Cdvd_cbLoop(void *arg);
-void cmd_sem_init(void);
-void cdvd_exit(void);
-void _sceCd_Poff_Intr(void);
-int PowerOffCB(void);
 int sceCdSync(int mode);
 int sceCdSyncS(int mode);
 

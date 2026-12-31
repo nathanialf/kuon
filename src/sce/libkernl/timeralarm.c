@@ -43,12 +43,12 @@ static inline void free_record(AlarmRecord *p)
 
 /* the counters' handler: runs the alarm's, and frees the alarm unless that
    asked to be run again */
-static long AlarmHandler(int id, unsigned long target, unsigned long now, void *arg)
+static long AlarmHandler(int id, unsigned long target, unsigned long now, void *arg, void *addr)
 {
     AlarmRecord *p = arg;
     long ret;
 
-    ret = p->handler(ALARM_HANDLE(p, id), target, now, p->arg);
+    ret = p->handler(ALARM_HANDLE(p, id), target, now, p->arg, addr);
     if (ret == 0) {
         free_record(p);
         return -1;

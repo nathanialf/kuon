@@ -33,7 +33,6 @@
 #include "sfx/Sfx.h"
 
 /* libdev.h, as far as this file uses it. */
-int sceVpu0Reset(void);
 int sceDevVif0Reset(void);
 
 /* sceCdReadClock's answer, in BCD (libcdvd.h). */
