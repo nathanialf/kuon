@@ -12,11 +12,14 @@ A tracked .c under src/ that no row names is an error: nothing sits in the
 tree that the link does not hold. The initialisers config/data.<slug>.txt
 names are written before the source that includes them is compiled
 (tools/gen_data_inc.py); a row whose source does not include its file, or is
-not in the link, is an error too.
+not in the link, is an error too. The VU1 programs are one assembler source
+(.dsm) and the program texts it includes (.vsm): dvp-as assembles the first, in
+whose directory it finds the others; a .vsm nothing includes is an error.
 """
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 
@@ -27,7 +30,7 @@ from gen_data_inc import include_name, read_schema, schema_path  # noqa: E402
 from gen_link import obj_path, read_matched  # noqa: E402
 
 ROOT = kuon_version.ROOT
-# Compiler word of config/flags.<slug>.txt -> the ee-gcc driver it names.
+# Compiler word of config/flags.<slug>.txt -> the program it names.
 EEGCC = {
     "eegcc": "tools/cc/ee-gcc2.9-991111/bin/ee-gcc",
     "eegcc296": "tools/cc/ee-gcc2.96/bin/ee-gcc",
@@ -35,7 +38,13 @@ EEGCC = {
     # (2.10-ee-001003-1): -B puts that as ahead of the driver's own.
     "mwas": f"tools/cc/wibo tools/cc/{kuon_version.COMPILER}/asm_r5900_elf.exe",
     "eegcc_as210": "tools/cc/ee-gcc2.9-991111/bin/ee-gcc -Btools/cc/ee-gcc2.96/ee/bin/",
+    # ps2dev's DVP assembler, built by tools/setup.sh: the VU1 programs.
+    "dvpas": "tools/cc/dvp-as/bin/dvp-as",
 }
+# The assemblers: what follows the flags on the command line of the others is
+# for a C compiler.
+ASSEMBLERS = {"mwas": "", "dvpas": " -I$dir"}
+VU_INCLUDE = re.compile(r'^\s*\.include\s+"([^"]+)"', re.M)
 
 
 # Kernel code three libkernl members carry as an array of words: the array's
@@ -68,14 +77,18 @@ def main() -> int:
     rows = read_matched(p["matched"])
     sources = list(dict.fromkeys(r[3] for r in rows))
     flags = read_flags(p["flags"])
-    on_disk = set(subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "src/*.c", "src/*.s"],
+    on_disk = set(subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "src/*.c", "src/*.s", "src/*.dsm", "src/*.vsm"],
                                  cwd=ROOT, capture_output=True, text=True).stdout.split())
     patch_sources = [f"{KPATCH_DIR}/{f}" for _, _, files in KPATCH for f in files]
-    stray = sorted(on_disk - set(sources) - set(patch_sources))
     absent = sorted(s for s in sources if not (ROOT / s).exists())
+    vu_texts = {s: [f"{os.path.dirname(s)}/{f}" for f in VU_INCLUDE.findall((ROOT / s).read_text())]
+                for s in sources if s.endswith(".dsm") and s not in absent}
+    stray = sorted(on_disk - set(sources) - set(patch_sources) - {t for v in vu_texts.values() for t in v})
     if stray or absent:
         for s in stray:
-            print(f"gen_ninja: {s} is in the tree but no row of {p['matched'].name} names it", file=sys.stderr)
+            print(f"gen_ninja: {s} is in the tree but "
+                  + ("no .dsm includes it" if s.endswith(".vsm") else f"no row of {p['matched'].name} names it"),
+                  file=sys.stderr)
         for s in absent:
             print(f"gen_ninja: {p['matched'].name} names {s}, which does not exist", file=sys.stderr)
         return 1
@@ -104,7 +117,7 @@ def main() -> int:
         "  restat = 1",
         *(line for name, driver in EEGCC.items() for line in (
             f"rule {name}",
-            f"  command = {driver} $flags -o $out $in" if name == "mwas" else f"  command = {driver} -c $flags -nostdinc -Isrc/include/sce -Ibuild/{slug}/kpatch -o $out $in",
+            f"  command = {driver} $flags{ASSEMBLERS[name]} -o $out $in" if name in ASSEMBLERS else f"  command = {driver} -c $flags -nostdinc -Isrc/include/sce -Ibuild/{slug}/kpatch -o $out $in",
             f"  description = {name.upper()} $in")),
         "rule geninc",
         f"  command = VERSION={slug} {py} tools/gen_data_inc.py",
@@ -150,6 +163,10 @@ def main() -> int:
         objs.append(o)
         if fl[0] == "mwcc":
             game.setdefault(fl[1], []).append(s)
+            continue
+        if s in vu_texts:
+            out += [f"build {o}: {fl[0]} {s} | {' '.join(vu_texts[s])}".rstrip(" |"), f"  flags = {fl[1]}",
+                    f"  dir = {os.path.dirname(s)}"]
             continue
         out += [f"build {o}: {fl[0]} {s} | {' '.join(headers + incs.get(s, []))}".rstrip(" |"), f"  flags = {fl[1]}"]
     text = {}

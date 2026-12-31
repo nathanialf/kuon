@@ -16,4 +16,5 @@ src/sce/libcdvd/ eegcc_as210 -G 0 -O2
 src/sce/libdev/ eegcc_as210 -G 0 -O2
 src/fslib/fscconv/ eegcc296 -G 0 -O2
 src/sce/crt0/ mwas -gnu
+src/Seimei/vu1/ dvpas -no-abicalls -mabi=64
 src/sce/libkernl/kpatch/ eegcc_as210 -G 0 -O2

@@ -1,0 +1,46 @@
+/* derived name */
+; Vu1Prog.dsm: the VU1 microprograms, one VIF packet each
+;
+; Vu1SendProg (Vu1.c) and the drawing code send a packet by its symbol: a DMA ret tag
+; whose MPG loads the program at an address of VU1's micro memory. Programs that take
+; each other's place have the same address; GetMicroCodeMPG has them in C.
+;
+; One assembly unit: dvp-as numbers its local labels (.dma.N, .vif.N, .vu.N) through all
+; the programs without starting again, and MC_Scissor.vsm branches into two others.
+
+	.global Vu1ProgMCMatrix
+Vu1ProgMCMatrix:
+	DMAret *
+	STCYCL 4, 4
+	STMASK 0
+	STMOD direct
+	BASE 304
+	OFFSET 360
+	MPG 0x0, *
+	.include "MC_Matrix.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCClipAmbi
+Vu1ProgMCClipAmbi:
+	DMAret *
+	MPG 0x40, *
+	.include "MC_ClipFogAmbi.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCScrollClipAmbi
+Vu1ProgMCScrollClipAmbi:
+	DMAret *
+	MPG 0x40, *
+	.include "MC_ScrollClipFogAmbi.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCEnvClipAmbi
+Vu1ProgMCEnvClipAmbi:
+	DMAret *
+	MPG 0x40, *
+	.include "MC_EnvClipFogAmbi.vsm"
+	.EndMPG
+	.EndDmaData

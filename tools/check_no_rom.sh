@@ -155,7 +155,7 @@ done < <(printf "%s\n" "${files[@]}")
 for f in "${files[@]}"; do
     [[ -z "$f" ]] && continue
     [[ ! -f "$f" ]] && continue
-    case "$f" in *.s|*.S|*.c|*.h|*.inc|config/*.txt) ;; *) continue ;; esac
+    case "$f" in *.s|*.S|*.dsm|*.vsm|*.c|*.h|*.inc|config/*.txt) ;; *) continue ;; esac
     if awk '/^[[:space:]]*\.(word|half|byte)[[:space:]]+0x/{if(++c>=4)hit=1;next}{c=0}END{exit !hit}' "$f"; then
         note "run of hex .word/.half/.byte lines (bytes of the base ELF?): $f"
     fi
