@@ -670,3 +670,6 @@
 002575bc 002575c0 .sdata src/Seimei/src/MemoryCard.c
 00257a78 00257a7c .sbss src/Seimei/src/MemoryCard.c
 00a33330 00a33958 .bss src/Seimei/src/MemoryCard.c
+00156ea0 001593f8 .text src/Seimei/src/MyThk.c
+00228930 00228940 .data src/Seimei/src/MyThk.c
+00253780 002537d8 .rodata src/Seimei/src/MyThk.c
