@@ -4,24 +4,12 @@
 #include "Main.h"
 #include "My.h"
 #include "Riddle.h"
+#include "fslibpa2.h"
+#include "menu/KuonMenu.h"
 #include "menu/MenuTD.h"
 #include "sce/libpad.h"
 #include "sce/stddef.h"
 #include "sce/string.h"
-
-/* Defined in other sources. */
-int fspad_PadInit(int mode);
-int fspad_PadPortOpen(int port, int slot);
-void fspad_PadUpdate(void);
-PADDATA *fspad_PadRead(int port, int slot);
-int fspad_PadModeAnalog(int port, int slot, int lock);
-int fspad_PadSetAnalogEdgeMode(int port, int slot, unsigned char mode);
-void fspad_PadSetRepeat(int port, int slot, unsigned short key, unsigned short delay,
-                        unsigned short interval);
-void fspad_PadSetVibraSepMode(int port, int slot, unsigned short vibrasep_mode);
-void fspad_PadSetVibra(int port, int slot, unsigned char pow);
-void fspad_PadSetSmallVibra(int port, int slot, unsigned short on);
-int KnMenu_CheckSaveLoadSoftResetOff(void);
 
 typedef struct {
     float NowLPower;
@@ -54,51 +42,63 @@ static void UpdatePadVibPlan(void);
 static int CheckPauseEnable(void);
 static PADVIBPLAN *GetFreePadVibPlan(void);
 static void ClearPadVibPlan(int no);
+static void ClearPadLargeVib(int port);
+static void ClearPadSmallVib(int port);
+static void PadPause(void);
 
-/* The two below are derived: the line table gives their expansions one source line each. */
-static void ClearPadLargeVib(int port) /* derived name */
-{
-    PADVIB *lpPadVib = &PadVib[port];
-
-    fspad_PadSetVibra(port, 0, 0);
-    lpPadVib->NowLPower = 0.0f;
-    lpPadVib->AddLPower = 0.0f;
-    lpPadVib->LargeFrame = 0.0f;
-}
-
-static void ClearPadSmallVib(int port) /* derived name */
-{
-    PADVIB *lpPadVib = &PadVib[port];
-
-    fspad_PadSetSmallVibra(port, 0, 0);
-    lpPadVib->SmallFrame = 0.0f;
-}
 
 void InitPad(void)
 {
     int i;
     PADVIB *lpPadVib = PadVib;
+
     fspad_PadInit(0);
+
     for (i = 0; i < 2; i++, lpPadVib++) {
+
         fspad_PadPortOpen(i, 0);
+
+
+
         fspad_PadSetAnalogEdgeMode(i, 0, 1);
+
+
+
         fspad_PadSetVibraSepMode(i, 0, 1);
+
+
         fspad_PadSetVibra(i, 0, 0);
+
         fspad_PadSetSmallVibra(i, 0, 0);
         memset(lpPadVib, 0, sizeof(PADVIB));
         memset(PadVibPlan, 0, sizeof(PadVibPlan));
+
         lpPadData[i] = fspad_PadRead(i, 0);
+
         lpPadData[i]->l3h = 127;
         lpPadData[i]->l3v = 127;
         lpPadData[i]->r3h = 127;
         lpPadData[i]->r3v = 127;
     }
+
+
     SetPadDefaultRepeat();
 }
+
+
+
+
+
+
 void SetPadDefaultRepeat(void)
 {
     int i;
+
     for (i = 0; i < 2; i++) {
+
+
+
+
 
 
         fspad_PadSetRepeat(i, 0, 0xF000, 45, 10);
@@ -289,11 +289,19 @@ static void UpdatePadVibPlan(void)
     }
 }
 
-static void ClearPadVibPlan(int no) /* derived name */
+
+
+
+
+/* The two below are derived: the line table gives their expansions one source line each. */
+static void ClearPadLargeVib(int port) /* derived name */
 {
-    if (no < 8) {
-        memset(&PadVibPlan[no], 0, sizeof(PADVIBPLAN));
-    }
+    PADVIB *lpPadVib = &PadVib[port];
+
+    fspad_PadSetVibra(port, 0, 0);
+    lpPadVib->NowLPower = 0.0f;
+    lpPadVib->AddLPower = 0.0f;
+    lpPadVib->LargeFrame = 0.0f;
 }
 
 
@@ -301,27 +309,19 @@ static void ClearPadVibPlan(int no) /* derived name */
 
 
 
-
-
-
-
-
-
-
-
-
-
-/* Derived: the line table gives its expansion one source line. */
-static void PadPause(void) /* derived name */
+static void ClearPadSmallVib(int port) /* derived name */
 {
-    PADDATA *lpPad = lpPadData[GameSt.padport];
-    unsigned short stick;
+    PADVIB *lpPadVib = &PadVib[port];
 
-    GetAnalogPad(lpPad, &stick);
-    if (CheckPauseEnable() && lpPad->edge.bit.start) {
-        GameSt.Pause = !GameSt.Pause;
-    }
+    fspad_PadSetSmallVibra(port, 0, 0);
+    lpPadVib->SmallFrame = 0.0f;
 }
+
+
+
+
+
+
 
 void PadUpdate(void)
 {
@@ -404,28 +404,28 @@ void GetAnalogPad(PADDATA *lpPadData, unsigned short *stick)
 
 
 
+static void ClearPadVibPlan(int no) /* derived name */
+{
+    if (no < 8) {
+        memset(&PadVibPlan[no], 0, sizeof(PADVIBPLAN));
+    }
+}
 
 
 
 
 
+/* Derived: the line table gives its expansion one source line. */
+static void PadPause(void) /* derived name */
+{
+    PADDATA *lpPad = lpPadData[GameSt.padport];
+    unsigned short stick;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    GetAnalogPad(lpPad, &stick);
+    if (CheckPauseEnable() && lpPad->edge.bit.start) {
+        GameSt.Pause = !GameSt.Pause;
+    }
+}
 
 
 
