@@ -1579,3 +1579,21 @@ five uses. F21 audits it as a crutch and reruns the driver. Also for
 F21: eight of the file's ten counter intervals are short (+82 +47 +3
 +124 +3 +47 +1 +25), so text that leaves no bytes is still missing
 there, and the truth about these five uses may lie in it.
+
+### The prototype has every function from source; sghMode.c is derived text (2026-12-31)
+
+`sghMode.c` landed, and with it 3853 of 3853 functions and a link with
+no stubs. Its last function, `__sghMode_OrderPlayerEnd`, is equal with
+a dead `switch` behind the last `return`
+(`docs/SGHMODE_PROOF.md`, `tools/proof/sghmode_proof.py`): read in the
+compiler (worker P53), the base needs the widened `spots1` as a
+variable, which `CommonSubs` (0x531d10) creates when `spots1` is read
+again behind the test, and a dead decision survives the clean-up only
+through a hole in label chaining (0x525f40). Sixteen kinds of text
+were compiled under both builds; two fit and the image attests
+neither: the dead `switch` (chosen: it uses only the function's own
+names, on lines 390 to 405 that the base leaves free) and an emptied
+`switch` plus a helper that returns its argument (larger; refused).
+Like `PtclMng.c`'s conversion this is derived text inside a proven
+class, not the developer's attested text, and F21 audits it as a
+crutch.
