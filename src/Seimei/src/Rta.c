@@ -218,7 +218,11 @@ int RtaMngRtaSetMat(unsigned int data_id, unsigned int mdl_handle, sceVu0FMATRIX
     return 1;
 }
 
-/* Never emitted: the four are expanded in RtaMngUpdate_CalcRta, SetMdlObjWMat in RtaMngSetMat too. */
+/*
+ * Never emitted: the four are expanded in RtaMngUpdate_CalcRta, SetMdlObjWMat in RtaMngSetMat too.
+ * Open: the locals lpMdlMng and lpBlast add struct _mdlmng and BLAST_MNG to .debug, which lists
+ * neither for this file.
+ */
 static void SetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id, unsigned int buf_id,
                           sceVu0FMATRIX mat) /* derived name */
 {
@@ -856,11 +860,15 @@ typedef struct {
     float m[4][4];
 } RHR_MATRIX; /* derived name */
 
-/* Never emitted: the three are expanded in RhrCheckHit. */
+/*
+ * Never emitted: the three are expanded in RhrCheckHit. .debug lists neither _RHR_PARAM_ST nor
+ * RHR_MATRIX, as it would for a parameter or a local of a static function: the parameter block is
+ * passed on as the unsigned char * that RhrCheckHit holds, and the locals have the SDK's types.
+ */
 static void RhrCheckHitGround(float *new_pos, float *old_pos, unsigned int mdl_handle,
                               float rebound_k, int *pHit) /* derived name */
 {
-    float pos[4];
+    sceVu0FVECTOR pos;
     float pos_y;
     float len;
 
@@ -877,26 +885,28 @@ static void RhrCheckHitGround(float *new_pos, float *old_pos, unsigned int mdl_h
     }
 }
 
-static void RhrCheckHitSphere(float *new_pos, float *old_pos, struct _RHR_PARAM_ST *pParam,
+static void RhrCheckHitSphere(float *new_pos, float *old_pos, unsigned char *pRhrParam,
                               unsigned int mdl_handle, unsigned int buf_id, float rebound_k,
                               int *pHit) /* derived name */
 {
-    RHR_MATRIX mat;
-    float pos[4];
-    float vec[4];
+    sceVu0FMATRIX mat;
+    sceVu0FVECTOR pos;
+    sceVu0FVECTOR vec;
     float dist;
     float len;
     float new_dist;
 
-    mat = *(RHR_MATRIX *)GetMdlObjWMat(mdl_handle, pParam->obj_id, buf_id);
-    fsvu0_ApplyMatrix(pos, mat.m, pParam->pos);
+    *(RHR_MATRIX *)mat = *(RHR_MATRIX *)GetMdlObjWMat(
+        mdl_handle, ((struct _RHR_PARAM_ST *)pRhrParam)->obj_id, buf_id);
+    fsvu0_ApplyMatrix(pos, mat, ((struct _RHR_PARAM_ST *)pRhrParam)->pos);
     fsvu0_SubVector(vec, old_pos, pos);
     dist = GetDist_(g_ZeroVec, vec);
-    if (dist < pParam->radius) {
-        len = pParam->radius;
+    if (dist < ((struct _RHR_PARAM_ST *)pRhrParam)->radius) {
+        len = ((struct _RHR_PARAM_ST *)pRhrParam)->radius;
         len -= dist;
         len *= rebound_k;
-        new_dist = dist + pParam->rebound * (pParam->radius - dist);
+        new_dist = dist + ((struct _RHR_PARAM_ST *)pRhrParam)->rebound *
+                              (((struct _RHR_PARAM_ST *)pRhrParam)->radius - dist);
         fsvu0_Normalize(vec, vec);
         fsvu0_ScaleVector(vec, vec, new_dist + len);
         fsvu0_AddVector(new_pos, pos, vec);
@@ -904,18 +914,18 @@ static void RhrCheckHitSphere(float *new_pos, float *old_pos, struct _RHR_PARAM_
     }
 }
 
-static int RhrCheckHitParam(float *new_pos, float *old_pos, struct _RHR_PARAM_ST *pParam,
+static int RhrCheckHitParam(float *new_pos, float *old_pos, unsigned char *pRhrParam,
                             unsigned int mdl_handle, unsigned int buf_id,
                             float rebound_k) /* derived name */
 {
     int hit = 0;
 
-    switch (pParam->type) {
+    switch (((struct _RHR_PARAM_ST *)pRhrParam)->type) {
     case 2:
         RhrCheckHitGround(new_pos, old_pos, mdl_handle, rebound_k, &hit);
         break;
     case 7:
-        RhrCheckHitSphere(new_pos, old_pos, pParam, mdl_handle, buf_id, rebound_k, &hit);
+        RhrCheckHitSphere(new_pos, old_pos, pRhrParam, mdl_handle, buf_id, rebound_k, &hit);
         break;
     }
     return hit;
@@ -960,8 +970,8 @@ unsigned int RhrCheckHit(struct _RTA_MNG_ST *pRtaMng, unsigned int rhr_file_id, 
                 pRhrParam =
                     (unsigned char *)pRhrFileHeader + pRhrFileHeader->param_offset[i].offset;
                 for (j = 0; j < pRhrFileHeader->param_offset[i].num; j++) {
-                    hit = RhrCheckHitParam(new_pos, old_pos, (struct _RHR_PARAM_ST *)pRhrParam,
-                                           mdl_handle, s_RtaMng.buf_id, rebound_k);
+                    hit = RhrCheckHitParam(new_pos, old_pos, pRhrParam, mdl_handle, s_RtaMng.buf_id,
+                                           rebound_k);
                     if (hit == 1)
                         check_hit = 1;
                     fsvu0_CopyVectorF(old_pos, new_pos);
