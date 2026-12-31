@@ -14,9 +14,7 @@ static struct PARAMS_ST_ s_params;
 
 static unsigned int GetDefaultBugColor(void) /* derived name */
 {
-    float col[4] = {
-#include "SfxScriptIF/SfxScriptIF_Initialize.col.inc"
-    };
+    float col[4] = {0.3f, 0.3f, 0.3f, 1.0f};
 
     return COLOR_TO_RGBA(col);
 }

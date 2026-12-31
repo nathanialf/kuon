@@ -42,9 +42,7 @@ static void InitS0033Event000(EVENT_MNG_ST *lpEvent)
 static void PlayS0033Event000(EVENT_MNG_ST *lpEvent)
 {
     struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
-    sceVu0FVECTOR Center = {
-#include "Event0033/PlayS0033Event000.Center.inc"
-    };
+    sceVu0FVECTOR Center = {4.1f, 0.0f, -28.0f, 1.0f};
 
     switch (lpEvent->State[0]) {
     case 0:

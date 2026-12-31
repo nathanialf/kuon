@@ -103,10 +103,11 @@ dumps themselves are never tracked (`docs/LEGAL.md`).
 3. **Write the C as the developer would have.** Typed members, not offset
    casts; the records with the members and offsets the debug information
    gives, in the header of the file that owns them; the locals it lists. The
-   line rows show where statements start and in what order. Tables of game
-   content are never typed in: the definition includes a file the build
-   writes, and `config/data.aug2.txt` gets its row (`tools/README.md`,
-   "Values").
+   line rows show where statements start and in what order. The values
+   a file with code initialises (a position, an area, a colour, a small
+   table) are typed as the developer wrote them. Only a bulk content table
+   is not: the definition includes a file the build writes, and
+   `config/data.aug2.txt` gets its row (`tools/README.md`, "Values").
 
 4. **Diff, then reason.** `.venv/bin/python -I tools/quick_diff.py
    <source.c>` compiles the file with its prefix's flags and compares each

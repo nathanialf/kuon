@@ -17,7 +17,8 @@ static int CalcE022Damage(void *lpDamageParam);
 static int GetE022DamageAnim(void *lpDamageParam);
 
 float E022JumpDst[2][4] = {
-#include "E022Act/E022JumpDst.inc"
+    {-123.6f, -9.352f, 2.6f, 1.0f},
+    {-119.5f, -8.0f, 1.8f, 1.0f},
 };
 
 void E022ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)

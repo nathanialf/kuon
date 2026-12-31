@@ -44,7 +44,7 @@ the whole base ELF's, and identifies your input.
    under `src/` that no row names (the kernel patch sources of step 3 are
    listed in the tool).
 2. `tools/gen_data_inc.py` writes, from your own base ELF, the initialisers
-   no tracked source holds (`config/data.aug2.txt` names them) to
+   of the content tables, which no tracked source holds (`config/data.aug2.txt` names them) to
    `build/aug2/inc/`; the sources include them.
 3. The kernel code that three libkernl members carry as arrays, and
    `eenull.s`, are built from `src/sce/libkernl/kpatch/` and linked by
@@ -70,13 +70,16 @@ of `config/matched.aug2.txt`, `config/data.aug2.txt` or
 `tools/build.sh gate-all`, which starts from a clean build directory. Every
 source is recompiled when any header under `src/` changes.
 
-### A typed table is refused
+### Constants are typed, a bulk content table is refused
 
-`tools/check_content.py` refuses a definition in the game's source whose
-braces hold more than two numbers other than 0, 1, 127, 128 and 255, or more
-than two strings. A game value goes through `config/data.aug2.txt`; what a
-programmer's logic fixes gets a row, with its reason, in
-`tools/content_allow.txt`. The tool's docstring says what it cannot see.
+The values a source file with code initialises are typed, as the developer
+wrote them: positions, areas, colours, ids, small tables. A content table
+(bulk records, a file-name list, the save icon) goes through
+`config/data.aug2.txt` (`docs/LEGAL.md`, "Content tables and constants in
+code"). `tools/check_content.py` refuses a definition in the game's source
+whose braces hold more than 48 numbers other than 0, 1, 127, 128 and 255, or
+more than 16 strings; a large table that is the program's own gets a row, with
+its reason, in `tools/content_allow.txt`. The tool's docstring says what it cannot see.
 
 ### A table whose rows hold a run-time expression
 

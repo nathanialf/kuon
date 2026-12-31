@@ -35,7 +35,9 @@ static TM2_PICTURE *lpLoading2Tm2 = (TM2_PICTURE *)LoadingTm2Buffer[1];
 
 /* The scene and camera each player's story starts at. */
 static int LoadSceneAndCamera[3][2] = {
-#include "Load/LoadSceneAndCamera.inc"
+    {36, 0},
+    {90, 0},
+    {87, 0},
 };
 
 static void DrawLoading(void);

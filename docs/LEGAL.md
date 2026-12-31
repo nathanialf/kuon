@@ -42,7 +42,7 @@ Interactive Entertainment Inc., or any of their affiliates. *Kuon* and
   its bytes; the IOP modules under the disc's `IOP/` directory.
 - Audio, video, images, textures, models, text or other assets from the
   disc (`ALL.BND`, the `.PSS` movies).
-- The game's data tables (next section).
+- The game's content tables (next section).
 - Symbol tables, strings or other identifier tables, and any debug
   string, asset or code blob, copied verbatim or in bulk out of the ELF or
   the disc. That includes the listings `tools/debug_dump.py`,
@@ -66,12 +66,25 @@ produces is taken from the user's own ELF at build time:
 is gitignored. Nothing of those bytes is tracked, as C, as assembly or
 otherwise.
 
-The game's content (tables, strings in bulk, VU microcode, the IOP modules
-embedded in the image's data) is never committed in any form. Where a
-data-only range has to come from somewhere, it is generated at build time from
-the user's own ELF, as the sibling ICO project does, with only types, counts
-and names committed (`config/data.aug2.txt`, `tools/gen_data_inc.py`, into
-`build/`). A count or size derived from a table is an ordinary fact about it.
+### Content tables and constants in code
+
+The line is the sibling ICO project's (maintainer's ruling of 2026-12-31,
+`docs/DECISIONS.md`): between content tables and constants in code.
+
+- **Content tables** are bulk records with no program in them to re-derive:
+  item lists, file-name lists, the save icon and its record, layouts, strings
+  in bulk, VU microcode, the IOP modules embedded in the image's data. Their
+  values are never committed in any form. They are generated at build time
+  from the user's own ELF, with only types, counts and names committed
+  (`config/data.aug2.txt`, `tools/gen_data_inc.py`, into `build/`).
+- **Constants in code** are the values the developer initialised in a source
+  file beside the functions that use them: a position, an area, a colour, an
+  offset, a pair of ids, a small table. They are part of the code and are
+  typed in its C, as the instructions' own constants are.
+
+A count or size derived from a table is an ordinary fact about it.
+`tools/check_content.py` refuses a bulk table typed into a source; its limits
+are not the rule, and a content table under them is still generated.
 
 ## The SDK libraries in the ELF
 

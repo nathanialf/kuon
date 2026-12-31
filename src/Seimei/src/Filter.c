@@ -702,7 +702,14 @@ void DrawGlareFilter(void)
     unsigned int Fbp;
     unsigned int Tbp;
     static float Shift[8][2] = {
-#include "Filter/DrawGlareFilter.Shift.inc"
+        {0.02f, 0.0f},
+        {-0.02f, 0.0f},
+        {0.0f, 0.02f},
+        {0.0f, -0.02f},
+        {0.0115470054f, 0.0115470054f},
+        {-0.0115470054f, -0.0115470054f},
+        {0.0115470054f, -0.0115470054f},
+        {-0.0115470054f, 0.0115470054f},
     };
 
     if (GameSt.GlareId == 0) {

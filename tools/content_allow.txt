@@ -1,15 +1,3 @@
-# tools/content_allow.txt: definitions tools/check_content.py lets hold typed values.
+# tools/content_allow.txt: definitions tools/check_content.py lets hold more typed values than its limits.
 #   <path> <symbol> <count> <reason>
-# Fixed by a programmer's logic, a format or arithmetic:
-src/Seimei/src/AniFile.c RemapInfo 5 the four-character tags of the file's chunks, each with its handlers
-src/Seimei/src/Drama.c PlayDramaEtcCtrl.Col 4 run-time expressions: three per cent values divided by 100
-src/Seimei/src/Font.c SetFontColorRGBA.col 3 shifts that take a colour apart
-src/Seimei/src/Shadow.c SetShadowTexMatrixPacket.TexCoordMatrix 3 the matrix from clip space to texture space
-src/fslib/fscconv/fscconv.c FsCConvUTF8To16.table 4 the bytes that follow each UTF-8 lead byte
-# Open: values the generator cannot write yet. Each row goes when it can.
-src/Seimei/src/EtcEvent.c EtcEventMng_EneExtGeneEvent_Start_Room.pos 7 OPEN: a position made of run-time expressions, no constant in the image
-src/Seimei/src/Event0010.c PlayS0010Event002.Range 4 OPEN: the second local named Range of the function; a row can name only the first
-src/Seimei/src/MiniGame/sgh/sghMsg.c __sghMsg_OrderPlayer.saI2Ntbl 6 OPEN: message ids as arguments of run-time calls
-src/Seimei/src/Movie.c MovieFilePath 5 OPEN: string literals in an unsigned char pointer array need a cast the generator does not write
-src/Seimei/src/Movie.c MovieFilePathEnglish 5 OPEN: as MovieFilePath
-src/Seimei/src/Movie.c MovieMessagePath 5 OPEN: as MovieFilePath
+src/fslib/fssdivag/fssdivag.c s_SinTable 127 a sine table the sound library computes with; its comment has the formula

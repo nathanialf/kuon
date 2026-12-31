@@ -167,12 +167,11 @@ static unsigned int CalcHash(char *fname)
 {
     unsigned int hash = 0;
     unsigned int i = 0;
-    int prime0[32] = {
-#include "Binder/SetAllBindInfo.prime0.inc"
-    };
-    int prime1[32] = {
-#include "Binder/SetAllBindInfo.prime1.inc"
-    };
+    int prime0[32] = {2,  3,  5,  7,  11, 13, 17, 19, 23, 29,  31,  37,  41,  43,  47,  53,
+                      59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131};
+    int prime1[32] = {127,  353,  607,  877,  1153, 1453, 1741, 2063, 2371,  2689, 3001,
+                      3343, 3659, 4001, 4327, 4663, 5009, 5393, 5701, 6067,  6373, 6763,
+                      7109, 7507, 7841, 8221, 8599, 8933, 9293, 9643, 10009, 10357};
 
     while (*fname) {
         i++;
