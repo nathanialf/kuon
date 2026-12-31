@@ -6,3 +6,5 @@
 int SetVagStmFade(unsigned char track, unsigned char type, int timer);
 int PlayVoiceVagStm(int id);
 void StopVagStm(unsigned char track);
+void SetVagMasterVolume(unsigned char Type, unsigned short Vol);
+unsigned short GetVagMasterVolume(unsigned char Type);

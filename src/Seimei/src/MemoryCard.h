@@ -62,3 +62,19 @@ int GetNeedCluster(int Mode);
 int ExistKuonData(void);
 int ExistSaveData(int Index);
 void InitSavePointID(void);
+
+/* The memory card library's entry points, whose header is not in the tree yet (fslibmc.c). */
+struct sceMcTblGetDir;
+int fsmc_Init(void);
+int fsmc_FuncCheck(void);
+int fsmc_MessageCheck(void);
+int fsmc_GetDirPoints(void);
+int fsmc_GetFreeMemory(int port, int slot);
+int fsmc_GetFileInfo(int port, int slot);
+int fsmc_GetDir(int port, int slot, char *name, unsigned int mode, unsigned int maxent,
+                struct sceMcTblGetDir *table);
+int fsmc_DataWrite(int port, int slot, char *fname, void *dthead, unsigned int size);
+int fsmc_DataRead(int port, int slot, char *fname, void *dthead, unsigned int size);
+int fsmc_IconWrite(int port, int slot, char *fname, void *dthead, unsigned int size);
+int fsmc_Format(int port, int slot);
+int fsmc_MkDir(int port, int slot, char *dirname);
