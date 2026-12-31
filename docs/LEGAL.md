@@ -15,12 +15,20 @@ Interactive Entertainment Inc., or any of their affiliates. *Kuon* and
 - Build scripts and tooling written for this project.
 - Documentation written for this project.
 - Configuration that describes how the user's own disc image is checked
-  and how the rebuilt ELF is compared: the SHA-1 of the expected ELF
-  (`config/sha1sums.usa.txt`), the list of the ELF's functions as address
-  and size (`config/functions.usa.txt`), the address ranges tracked source
-  produces (`config/matched.usa.txt`), names with their addresses
-  (`config/symbol_addrs.usa.txt`), and the compiler flags per source
-  prefix (`config/flags.usa.txt`).
+  and how the rebuilt ELF is compared. `<slug>` is `aug2` on `main` and
+  `usa` on branch `usa`: the SHA-1 of the expected ELF
+  (`config/sha1sums.<slug>.txt`), the list of the ELF's functions as address
+  and size (`config/functions.<slug>.txt`), the address ranges tracked
+  source produces (`config/matched.<slug>.txt`), the few names with their
+  addresses that the base's own table does not give
+  (`config/symbol_addrs.<slug>.txt`), the compiler flags per source prefix
+  (`config/flags.<slug>.txt`), and the names of the variables whose values
+  are written at build time (`config/data.<slug>.txt`, on `main`).
+- The progress data (`docs/<slug>/progress.json`): each function's address
+  and size, and whether source produces it. On `aug2` it also gives each
+  function's name and source file, unmatched functions included, by the
+  maintainer's ruling of 2026-12-31 (`docs/DECISIONS.md` D7 amended;
+  `publish_unmatched_names` in `tools/kuon_version.py`).
 - The survey of the ELF's structure (`docs/SURVEY.md`): sizes, counts, the
   SDK archive versions and the source file names the image's strings
   carry. Those are facts about the file, in the way a linker map's
@@ -30,14 +38,18 @@ Interactive Entertainment Inc., or any of their affiliates. *Kuon* and
 
 - The disc image (`.iso`, `.bin`, `.cue` or any other form), in whole or
   in part.
-- The boot ELF (`SLUS_210.07`) in any form, or any part of its bytes; the
-  IOP modules under the disc's `IOP/` directory.
+- A boot ELF (`SLUS_210.07`, retail or preview) in any form, or any part of
+  its bytes; the IOP modules under the disc's `IOP/` directory.
 - Audio, video, images, textures, models, text or other assets from the
   disc (`ALL.BND`, the `.PSS` movies).
 - The game's data tables (next section).
 - Symbol tables, strings or other identifier tables, and any debug
   string, asset or code blob, copied verbatim or in bulk out of the ELF or
-  the disc.
+  the disc. That includes the listings `tools/debug_dump.py`,
+  `tools/line_check.py` and `tools/counter_check.py` write from the preview
+  build's symbol table, `.debug` and `.line`: they go under `baserom/` and
+  `build/`, which are gitignored. The one ruled exception is the function
+  names in the progress data, above.
 - Any code believed to derive from leaked source, a leaked SDK, or a
   leaked SDK header.
 
@@ -50,21 +62,20 @@ tagged `legal`.
 
 While the tree is incomplete, every address range no tracked source
 produces is taken from the user's own ELF at build time:
-`tools/gen_link.py` writes it as an object under `build/usa/stubs/`, which
+`tools/gen_link.py` writes it as an object under `build/<slug>/stubs/`, which
 is gitignored. Nothing of those bytes is tracked, as C, as assembly or
 otherwise.
 
 The game's content (tables, strings in bulk, VU microcode, the IOP modules
 embedded in the image's data) is never committed in any form. Where a
-data-only range has to come from somewhere, it is generated at build time
-from the user's own ELF, as the sibling ICO project does, with only types,
-counts and names committed (`config/data.aug2.txt`,
-`tools/gen_data_inc.py`, into `build/`). A count or size derived from a table is an
-ordinary fact about it.
+data-only range has to come from somewhere, it is generated at build time from
+the user's own ELF, as the sibling ICO project does, with only types, counts
+and names committed (`config/data.aug2.txt`, `tools/gen_data_inc.py`, into
+`build/`). A count or size derived from a table is an ordinary fact about it.
 
 ## The SDK libraries in the ELF
 
-The start of the ELF's code is Sony's SDK for the PlayStation 2 (the
+The start of either ELF's code is Sony's SDK for the PlayStation 2 (the
 archives and versions are listed in `docs/SURVEY.md`), linked in by the
 developer. This project has no licence to that SDK and uses none of it: no
 headers, no libraries, no documentation, in any version, however obtained.
@@ -113,8 +124,7 @@ identifiers in bulk.
   code.
 - **Forbidden:** committing the disc image, the ELF, asset bytes, or a
   symbol, string or debug table in whole or in bulk; and any use of leaked
-  source, leaked SDKs, or leaked prototype or debug builds (below). A
-  retail disc you own is never in that category.
+  source or leaked SDKs (below).
 
 ## Forbidden inputs
 
@@ -126,34 +136,40 @@ These may never be used as inputs to this project, even indirectly:
 - Paid asset extractors that bundle game data.
 
 Pre-release builds of the game are not in that list (maintainer's ruling,
-2026-12-30): a preview or prototype disc the user holds is read the way the
-retail disc is, its ELF's own symbol table and debug sections included, at
-build time and never tracked. The names its table gives are facts about
-that file and enter the tree one at a time, in the source that defines
-them; the table itself is not committed.
+2026-12-30, `docs/DECISIONS.md` D7): a preview or prototype disc the user
+holds is read the way the retail disc is, its ELF's own symbol table and
+debug sections included, at build time and never tracked. The names they
+give are facts about that file. They inform the code: a function, a variable
+and a source file carry the name the image gives (D7 as amended 2026-12-31).
+The table and the debug listings themselves are not committed.
 
 If you have ever read any of the above, say so on your first pull request
 so your contributions can be reviewed for provenance.
 
-## The disc and the ELF (`usa`)
+## The discs and the ELFs
 
-The target is the USA retail disc, `SLUS-21007`, published by Agetec. The
-build reads two files of the user's own image (`tools/extract_elf.py`):
-`SYSTEM.CNF`, to find the boot file, and the boot ELF it names,
-`SLUS_210.07`, which it hashes, writes under gitignored `baserom/usa/` and
-compares the rebuilt ELF against. The disc's other files are never read.
+`main` targets the preview build of 2004-08-02 (`aug2`); branch `usa`
+targets the USA retail disc, `SLUS-21007`, published by Agetec (`usa`). For
+either, the build reads two files of the user's own image
+(`tools/extract_elf.py`): `SYSTEM.CNF`, to find the boot file, and the boot
+ELF it names, `SLUS_210.07`, which it hashes, writes under gitignored
+`baserom/<slug>/` and compares the rebuilt ELF against. The disc's other
+files are never read.
 
-The ELF is stripped: it has no symbol table. Names in this tree come from
-facts in the image (strings, source file names) or are derived and marked
-`/* derived name */`. No address is copied from any file other than the
-user's own ELF: every address under `config/` was found in it by this
-tree's tools.
+The preview build's ELF is not stripped. Its symbol table and debug sections
+are read from the user's copy at build time, and names in this tree come from
+them. The retail ELF is stripped; on `usa`, names come from facts in the
+image (strings, source file names, byte equality with a build of known
+source). On both, a name invented from context is marked `/* derived name
+*/`. No address is copied from any file other than the user's own ELF: every
+address under `config/` was found in it by this tree's tools.
 
 ## What you need to build
 
-You must legally own a copy of *Kuon* for the PlayStation 2 and supply the
-disc image yourself. The build checks the boot ELF's SHA-1 before it
-proceeds and refuses any other file (`config/sha1sums.usa.txt`). A SHA-1
+You must legally own a copy of the build you want to rebuild (the preview
+build for `main`, the USA retail disc of *Kuon* for branch `usa`) and supply
+the disc image yourself. The build checks the boot ELF's SHA-1 before it
+proceeds and refuses any other file (`config/sha1sums.<slug>.txt`). A SHA-1
 is a fingerprint, not a copy of the work; the disc and the ELF remain the
 property of their rightsholders.
 
