@@ -117,9 +117,10 @@ void EasyEneAppear(int CtrlId)
     MAP_PARTS_INFO *lpParts = GetMapPartsInfoByCtrlId(2, CtrlId);
     int MdlMngIndex = GetMdlMngIndexByCtrlId(2, CtrlId);
     struct _mdlmng *lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_ENE];
-
+    int EneDataIndex;
     int EneNo = lpParts->MdlKindId;
-    int EneDataIndex = GetMdlDataIndexFromMapMdlInfo(2, EneNo);
+
+    EneDataIndex = GetMdlDataIndexFromMapMdlInfo(2, EneNo);
 
     if (lpParts && EneDataIndex != -1) {
         EneAppear(EneNo, EneDataIndex, lpMdlMng, lpParts->Pos, lpParts->Ang[1], lpParts->Scl, 1,
@@ -132,9 +133,10 @@ void EasyEneAppearEx(int CtrlId, unsigned short AnimId, unsigned char bLogicFree
     MAP_PARTS_INFO *lpParts = GetMapPartsInfoByCtrlId(2, CtrlId);
     int MdlMngIndex = GetMdlMngIndexByCtrlId(2, CtrlId);
     struct _mdlmng *lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_ENE];
-
+    int EneDataIndex;
     int EneNo = lpParts->MdlKindId;
-    int EneDataIndex = GetMdlDataIndexFromMapMdlInfo(2, EneNo);
+
+    EneDataIndex = GetMdlDataIndexFromMapMdlInfo(2, EneNo);
 
     if (lpParts && EneDataIndex != -1) {
         EneAppear(EneNo, EneDataIndex, lpMdlMng, lpParts->Pos, lpParts->Ang[1], lpParts->Scl, 1,

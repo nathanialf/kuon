@@ -22,17 +22,16 @@ int CsMngInitialize(void)
 int CsMngInit(void)
 {
     struct _mdlmng *lpMdlMng;
-    int cloth_id;
 
     if (RtaMngInit() != 1) {
         return 0;
     }
 
     for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
-        cloth_id = GetClothDataId(lpMdlMng);
-        if (cloth_id >= 0) {
+        int cloth_id = GetClothDataId(lpMdlMng);
+
+        if (cloth_id >= 0)
             CsMngMakeRtaData((unsigned int)lpMdlMng);
-        }
     }
     return 1;
 }

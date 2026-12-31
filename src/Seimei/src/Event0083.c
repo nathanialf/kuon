@@ -28,9 +28,8 @@ static void PlayS0083Event000(EVENT_MNG_ST *lpEvent)
         if (!lpEvent->State[1]) {
             float Scale, x, z;
 
-            if (lpEvent->State[0] < 14400) {
+            if (lpEvent->State[0] < 14400)
                 lpEvent->State[0]++;
-            }
             Scale = lpEvent->State[0] / 14400.0f;
 
             SetBloodPoolScale(Scale);

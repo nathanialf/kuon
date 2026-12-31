@@ -85,8 +85,7 @@ static void PlayS0035Event000(EVENT_MNG_ST *lpEvent)
 
     switch (lpEvent->State[0]) {
     case 1:
-        CamIndex = GetCamInfo()->nowIndex;
-        if (CamIndex == 0) {
+        if (GetCamInfo()->nowIndex == 0) {
             lpEvent->State[0] = 2;
         }
         break;

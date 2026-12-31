@@ -301,7 +301,6 @@ static void PlayS0051Event002(EVENT_MNG_ST *lpEvent)
         break;
     }
 
-    if (lpEvent->lpMdl[1] && CheckEneDead(lpEvent->lpMdl[1])) {
+    if (lpEvent->lpMdl[1] && CheckEneDead(lpEvent->lpMdl[1]))
         SetEventFlag(1739);
-    }
 }

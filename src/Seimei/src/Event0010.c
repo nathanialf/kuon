@@ -159,8 +159,6 @@ static void PlayS0010Event001(EVENT_MNG_ST *lpEvent)
 
 static void ActiS0010Event001(EVENT_MNG_ST *lpEvent, unsigned int Id)
 {
-    struct _mdlmng *lpObj;
-
     switch (Id) {
     case 1:
         if (!lpEvent->State[1]) {
@@ -168,7 +166,7 @@ static void ActiS0010Event001(EVENT_MNG_ST *lpEvent, unsigned int Id)
                 KnMsgMng_SendMsg(410065);
                 SetEventFlag(1730);
             } else if (!CheckEventFlag(1731)) {
-                lpObj = &MdlMng[GetMdlMngIndexByCtrlId(1, 43) + MDLMNG_OBJ];
+                struct _mdlmng *lpObj = &MdlMng[GetMdlMngIndexByCtrlId(1, 43) + MDLMNG_OBJ];
                 SND_Play3D(2124, 64, 0, &lpObj->Pos, 100.0f);
 
                 lpEvent->State[9] = 0;
@@ -210,7 +208,6 @@ static void PlayS0010Event002(EVENT_MNG_ST *lpEvent)
     struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
     int EventMdlMngIndex;
     struct _mdlmng *lpEne;
-    float xx, zz, Angle;
     sceVu0FVECTOR ComeInPos = {46.0f, -1.0f, -7.2f};
 
     switch (lpEvent->State[2]) {
@@ -224,6 +221,8 @@ static void PlayS0010Event002(EVENT_MNG_ST *lpEvent)
     case 1: {
         sceVu0FVECTOR Range = {34.0f, -2.4f, 36.5f, -1.7f};
         if (CheckSquareRange(lpMy->Pos, Range)) {
+            float xx, zz, Angle;
+
             lpEvent->State[2] = 2;
 
             EasyEneAppearEx(4, 11, 1);

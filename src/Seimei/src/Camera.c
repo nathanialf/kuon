@@ -809,9 +809,9 @@ void StartCamVibration(float sec, int type)
 
 static void UpdateCamVib(void)
 {
-    float coeff;
-
     if (0.0f < s_vibration_act.max_timer) {
+        float coeff;
+
         if (s_vibration_act.curr_timer < s_vibration_act.max_timer) {
             s_vibration_act.curr_timer += FRAME_SEC;
             if (s_vibration_act.max_timer < s_vibration_act.curr_timer) {
