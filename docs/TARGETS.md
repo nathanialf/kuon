@@ -20,9 +20,10 @@ volume date is 2004-09-21.
 | `aug2` | the loaded segment: address, size in memory, every byte (`"gate": "segment"` in `tools/kuon_version.py`, `tools/check_elf.py`) |
 | `usa`, `pal`, `jpn`, `kor` | the whole file's SHA-1 |
 
-The whole `aug2` file cannot be the gate while stubs exist, because a stub
-carries no symbol, line or debug record (D7). Whole-file equality is a
-finishing ticket (`docs/FINISHING.md` F17).
+The rebuilt `aug2` file differs from the base outside the loaded segment, in
+its symbol table, `.debug`, `.line`, `.relmain` and `.reginfo`
+(`docs/DECISIONS.md`, "The whole file against the base"). Whole-file equality
+is a finishing ticket (`docs/FINISHING.md` F17).
 
 ## The ELFs
 

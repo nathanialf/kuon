@@ -13,45 +13,17 @@ the whole file, names come from strings and byte equality only, and the
 placeholders `FUN_<addr>`, `D_<addr>`, `src/unknown/` and
 `src/include/unknown.h` still exist and have to go.
 
-## Phase 1 ends when
+## Phase 1 ended on 2026-12-31
 
-`config/matched.aug2.txt` covers the whole loaded segment, so
-`tools/gen_link.py` writes no stub, and the link runs without the
-scaffolding the stubs needed. Each of these is replaced by what the
-developer's link did, or recorded in `docs/DECISIONS.md` as something the
-bytes cannot fix:
-
-- the `FORCE_ACTIVE` block: its `stub_<addr>` symbols go with the stubs,
-  and the source symbols it lists go when the link keeps every function
-  without it (what stays stripped or kept is then the developer's link's
-  own behaviour, tested against the gate);
-- the command file's lists of objects. `_gp`, `_heap_size` and the start, end
-  and size symbols are computed by the linker (`docs/DECISIONS.md`, "The
-  generated command file has the developer's structure"), but
-  `tools/gen_link.py` still names every object and stub in address order,
-  where the developer's file takes each kind from the whole object list;
-- the places where one kind of section ends and the next begins, read from
-  the base's symbol table (from its `.reginfo` when it is stripped) to cut the
-  stubs there: a stub is one block of the base's bytes and does not know what
-  kinds it holds. With the kinds claimed on both sides the place follows from
-  the objects;
-- the register masks the first stub carries;
-- the reading of `_stack` (0x1f00000), `_stack_size` (0x100000) and
-  `_align_segment` (0x80) from the base's symbol table: these are constants in
-  the developer's file too, and are typed when the command file is tracked
-  (F14);
-- the segment's origin, 0x100000, read from the base for the same reason;
-- the lookups of names in the base's symbol table, which go with the last
-  undefined name.
-
-The `ALIGNALL` of each kind of section (8, and 4 for the small-data kinds) is
-not scaffolding: it is the developer's command file's (`docs/DECISIONS.md`,
-"`bottomup` and the link alignments, examined as suspects").
-
-The dashboard then reads 100 %. Until then the tickets below run per region
-as it completes (the SDK libraries first, since the game depends on their
-types), never on a held function: a region held at its last unmatched rows
-gets no finishing pass; it gets the rows matched.
+Every function and variable of the loaded segment comes from a tracked source
+file, no stub is written, and the scaffolding of the stubs is gone
+(`docs/DECISIONS.md`, "The command file is tracked"): the stub writer
+(`tools/gen_link.py`), the `FORCE_ACTIVE` list, the address-ordered lists of
+objects, the places, constants and names read from the base's symbol table, the
+claimed ranges (`config/matched.aug2.txt`) and the address file
+(`config/symbol_addrs.aug2.txt`). The link is `config/link.aug2.lcf` over
+`config/link_order.aug2.txt`. The matching branches keep their own copy of the
+old tools; a target that joins while it has stubs needs them back from there.
 
 ## Standing rules for a finishing worker
 
@@ -136,8 +108,8 @@ supervisor harvests, gates and commits.
 
 In this order, per region then for the whole:
 
-- **F1 Idle stubs.** `config/matched.aug2.txt` covers the region (then the
-  segment); no stub is written. What is still read from the base at build
+- **F1 Idle stubs.** Done on `aug2` (2026-12-31): no stub is written, and the
+  link reads nothing from the base. What is still read from the base at build
   time is the values `config/data.aug2.txt` names, which are never committed
   (`docs/LEGAL.md`), and the bytes the gate compares with.
 - **F2 to F5 Review sweeps**, one ticket per source root (`src/sce/<lib>`,
@@ -197,10 +169,9 @@ In this order, per region then for the whole:
   each either attested, or derived and marked, with the evidence in the
   report. On `main` the first two are left only where no image has a name
   (kernel-side functions, D6).
-- **F14 Retire the matching scaffolding.** The stub writer and the
-  generated command file's stub parts in `tools/gen_link.py` (the command
-  file becomes a tracked file, the developer's link script as far as the
-  bytes fix it), `build/<slug>/quick/` and `tools/quick_diff.py`, the
+- **F14 Retire the matching scaffolding.** Done on `aug2` (2026-12-31): the
+  stub writer, and the command file, which is tracked. Left:
+  `build/<slug>/quick/` and `tools/quick_diff.py`, the
   candidate compiler builds under `tools/cc/` that D1 did not choose, the
   match-era notes. `docs/DECISIONS.md` stays as the record.
 - **F16 Build rules.** Every flag in `config/flags.aug2.txt` and every
@@ -216,10 +187,10 @@ In this order, per region then for the whole:
   the decision records which pass.
 - **F17 Whole-file equality** (`aug2`). The rebuilt file equals the base in
   its symbol table, `.debug`, `.line` and `.relmain` as well as in its loaded
-  segment, and the gate becomes the whole file's SHA-1 (D7). Today the link
-  writes none of the four: it runs with `-keeplocal off` and nothing is
-  compiled with `-g` but the C runtime (`tools/gen_ninja.py`,
-  `config/flags.aug2.txt`). It needs, among others, the developer's absolute
+  segment, and the gate becomes the whole file's SHA-1 (D7). The state
+  and what is missing, section by section, is in `docs/DECISIONS.md`, "The
+  whole file against the base"; `tools/check_elf.py --report` measures it. It
+  needs, among others, the developer's absolute
   line numbers, which the bytes of the segment do not fix and `lines` reports
   as an offset. Open: whether they can be reached for every file.
 - **F18 Root-level `Seimei/`** (planned, not done). `src/Seimei/` moves to

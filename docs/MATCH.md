@@ -3,15 +3,12 @@
 The unit of work is one function of the base ELF
 (`config/functions.aug2.txt`: address and size, from the base's own symbol
 table by `tools/survey_elf.py`). A file lands whole, all its functions and data
-together; that is a review rule, no tool checks it. The claim is a row in
-`config/matched.aug2.txt`:
-
-    <lo> <hi> <section> <source>
+together; that is a review rule, no tool checks it. The claim is the file's
+line in `config/link_order.aug2.txt`: the link holds every source listed there
+and nothing else.
 
 The proof of the bytes is `tools/check_elf.py --gate`: the tracked sources
-are compiled, every range no row claims is written as a stub from the user's
-own ELF (`tools/gen_link.py`), the whole is linked by Metrowerks' linker, and
-the rebuilt ELF's loaded segment equals the base's in address, size and every
+are compiled and linked by Metrowerks' linker, and the rebuilt ELF's loaded segment equals the base's in address, size and every
 byte. On branch `usa` the gate is the whole file's SHA-1. This document is
 the method, carried over from the ICO and The Last Guardian projects'
 matching campaigns and adapted to this target. `docs/DECISIONS.md` holds the
@@ -76,10 +73,8 @@ so a header's name is derived from its source and the header says so
 exists.
 
 Names: every function, variable and source file carries the name the image
-gives (D7 as amended). `tools/gen_link.py` reads the addresses from the
-base's symbol table at build time, so a name needs no row. A row in
-`config/symbol_addrs.aug2.txt` is only for a name the table does not give, or
-gives to more than one address. What the image does not name (type tags it
+gives (D7 as amended). `tools/quick_diff.py` reads the addresses from the
+base's symbol table; no address is tracked beside a name. What the image does not name (type tags it
 leaves out, macros, headers) gets a name derived from context, with
 `/* derived name */` on its definition line. The debug information does not
 record typedef names, `const` or `volatile` (`tools/debug_dump.py`). `FUN_<8
@@ -124,22 +119,19 @@ dumps themselves are never tracked (`docs/LEGAL.md`).
    divergence means spraying; stop and derive.
 
 5. **Check the other witnesses.** `tools/build.sh lines <source.c>` and
-   `tools/build.sh counters <source.c>` ("The standard" above). They need no
-   row, so they run before the claim.
+   `tools/build.sh counters <source.c>` ("The standard" above). They
+   do not need the file in the link order, so they run before the claim.
 
 6. **Claim it.** When `quick_diff.py` reports every function of the file `ok`,
-   it prints the rows; add them to `config/matched.aug2.txt`, run
-   `tools/build.sh regen` and `.venv/bin/ninja` (or `./build.sh`). The gate is
+   run `.venv/bin/ninja` (or `./build.sh`). A new file first gets its line in
+   `config/link_order.aug2.txt`, where its code stands between its neighbours',
+   and `tools/build.sh regen`. The gate is
    the only proof of the bytes: `quick_diff.py` compares an isolated object
    and can pass a function the link then refutes (a size shortfall, a section
    that lands elsewhere). It compares every relocated field with the address of
    its symbol plus addend, and prints a function it could not compare as `not
-   compared` with the reason. A data section the object also emits (a jump table, strings, an
-   initialised global) needs its own row at the address the base holds it;
-   `quick_diff.py` lists such sections and they are placed by hand. `.rodata`
-   rows start on 8 bytes and `.sbss` rows on 4, as the developer's link placed
-   them; a variable the base's table lacks was stripped by that link (D2).
-   Rows are never removed to pass the gate, and the hash in
+   compared` with the reason. A variable the base's table lacks was stripped by
+   the developer's link (D2). The hash in
    `config/sha1sums.aug2.txt` is never edited. Commit; the pre-commit hook
    runs the gate and refreshes the progress files.
 

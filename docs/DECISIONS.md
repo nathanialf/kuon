@@ -18,7 +18,7 @@ it.
 | Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere; the table untracked except the names in the progress data | D4 "named by address": `usa` only. Its rule on other projects stands |
 | Game compiler and flags | D8, "Status of D1 and D8", "the measured table" and `-opt nointrinsics`: inferred, 3.0b38, the row of `config/flags.aug2.txt` | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup` |
 | Compiler process | "The developer's compiler process" (2026-12-31, last section): one process in link order, which had compiled `sghKoma.c` before | "The compiler process carries state from file to file": its open study is this record |
-| Link | D2; under D8 "D2, link" (`.rodata` on 8, stripped symbols) and "D2 link fact, `.sbss`" (on 4) | |
+| Link | "The command file is tracked" (2026-12-31); D2; under D8 "D2, link" (`.rodata` on 8, stripped symbols) and "D2 link fact, `.sbss`" (on 4) | D2 on stubs and `FORCE_ACTIVE`, "The generated command file has the developer's structure" on what the tool writes: the matching branches only |
 | SDK compilers | D3, D3a, D3b; the rows of libdev, fscconv and kpatch under "Records added 2026-12-31" | D3 "Open"; D3a "Open", the `multu` members: accepted in D6 |
 | `crt0` | "D3, `crt0` settled": CodeWarrior's assembler | "D3, open: `crt0`" |
 | Assembly | D6: the `gcc2_compiled.` marker test, the operand forms, the VU0 statements, SDK statements with a row (several instructions and clobbers, `src/sce/` only) | D6 "one instruction, no clobber list" for marked SDK objects; D6 "Not accepted: `libkernl/cache.c`" was about ICO's file-scope assembly; the file has since landed as C |
@@ -1597,3 +1597,100 @@ names, on lines 390 to 405 that the base leaves free) and an emptied
 Like `PtclMng.c`'s conversion this is derived text inside a proven
 class, not the developer's attested text, and F21 audits it as a
 crutch.
+
+### The command file is tracked (2026-12-31)
+
+With no stub left the link reads nothing from the base. `tools/gen_link.py` is
+gone; `mwldps2` links the objects in the order of `config/link_order.aug2.txt`
+with `config/link.aug2.lcf`, which has the structure of Metrowerks'
+`LinkSegment_PS2.lcf` (cited under "`bottomup` and the link alignments") with a
+wildcard for every kind of section. `gate-all` passes.
+
+- What went, each without effect on the segment: `FORCE_ACTIVE`, the lists of
+  objects, the claimed ranges and `config/symbol_addrs.aug2.txt`. A claim said
+  where a source's section lands. Now the link says it: its map gives every
+  object's sections, `tools/progress.py` and the gate's messages read it
+  (`tools/kuon_elf.py`), the gate compares every byte, and `gen_ninja.py`
+  refuses a source the link order does not list. ICO's finished tree has the
+  same two files and no list of ranges.
+- `KEEP_SECTION { .vutext, .vudata, .vubss }` stays. It is in Metrowerks' file,
+  it changes no byte of the segment, and the base's symbol table attests
+  it: the table's 301 section symbols come out only with `.vubss` kept;
+  without it `.vubss` is missing.
+- `-keeplocal off` left the command line. It empties the symbol table and drops
+  `.relmain`; the base has both. The stripped targets need it (D2).
+- Each line of the file taken out alone, segment and symbol table compared:
+  the image needs the constants, the wildcards of the kinds that have
+  input, every symbol, the `ALIGN` lines after crt0 and before `.vutext`,
+  `.data`, `.rdata`, `.sbss`, `.bss` and `.vubss`, the `ALIGNALL(0x4)` before
+  `.sdata` and the word with the segment's address. The rest shows no effect
+  here: the kinds without input (`.vudata`, `.rdata`, `.init`, `.ctor`,
+  `.vtables`, `.scommon`, `SCOMMON`, `.common`, `LITERAL`), an `ALIGNALL` that
+  repeats the one in force or that the objects' own alignment covers, an `ALIGN`
+  that falls on an aligned address, the two zero words after `.text`. They are
+  written because they are in Metrowerks' file, and are inferred.
+- `-nostdlib` changes no byte either; it only stops the linker from asking for
+  its own library path. `-main _start` is needed (the default is `__start`).
+- The order is one order for every kind of section. Six files without code
+  stand where their data does.
+
+### The whole file against the base (2026-12-31)
+
+`tools/check_elf.py --report [ELF]` prints the comparison. "As built" is the
+tree's build; "with debug" is a scratch build of the same sources with
+`-g -pragma "cats off"` added to the two CodeWarrior C rows and `-g` to the
+linker, which passes the gate's comparison too.
+
+| part | as built | with debug |
+|---|---|---|
+| ELF header | section count and table offset differ | table offset differs |
+| program headers | equal | equal |
+| `main` (the loaded segment), `heap`, `.comment` | equal | equal |
+| `.shstrtab` | `.debug` and `.line` missing, `.mwcats` too many | equal |
+| `.symtab` | 7049 symbols, want 7052; 7014 equal but for the compiler's numbers in local names | the same |
+| `.strtab` | 96463 bytes, want 97142 | the same |
+| `.relmain` | 45770 relocations as in the base; equal in offset, type and address | the same |
+| `.debug` | absent | 3452381 bytes, want 3077898 |
+| `.line` | absent | 692910 bytes, want 616404 |
+| `.mwcats` | in ours, not in the base | absent |
+| `.reginfo` | FPU mask 07ffffff, want ffffffff | the same |
+
+What a whole-file gate needs:
+
+- **`-g` on the game's row.** It breaks nothing now. With it every allocated
+  section of the 231 CodeWarrior objects is what it is without. The 4 bytes of
+  `.sbss` recorded under "Each element of the game row" are `Draw.c`'s `RegsNum`
+  (F19), a static nothing uses. They are in the object with and without `-g`,
+  and the linker strips them in both. The refusal came from `gen_link.py`, which
+  took a relocation from `.debug` for a use. F19's variables are no obstacle to
+  the flag.
+- **`cats off`.** The compiler writes a `.mwcats` section per function by
+  default, with or without `-g`; the base has none. `#pragma cats off` gives
+  that and changes no allocated byte. A setting for the whole row, inferred.
+- **No debug information for the libraries.** Ours describes 232 files, the base
+  209, in the same order. The 23 too many are the 22 of `src/fslib/` and
+  `crt0.s`.
+- **The developer's paths**: `C:\cs4\Seimei\...` in `.debug`, where the
+  compiler writes the path the file has here.
+- **Lines**: of the base's 2653 line tables 3 are equal and 743 more up to one
+  offset for the function. The rest differ in line breaks or text (`tools/build.sh
+  lines`).
+- **The compiler's numbers**: 1075 local names differ only in them
+  (`tools/build.sh counters`).
+- **35 symbols**: 5 functions of libgraph and libmpeg and 18 variables of
+  the game and its library that are static in the base and global here; three
+  libcdvd buffers and three libdma tables declared larger than the base has
+  them; `init_mp3`, a static inside a function there; `_sprtagdata`; three
+  libkernl handlers without type and size; a 2-byte constant that is 4 bytes
+  here. The base has three `$L` labels more. The report lists them.
+- **`.reginfo`**: the linker joins the masks of every input object, a stripped one
+  included, and an archive member that nothing calls too (tested with an object
+  that uses f31: the segment stays equal, the mask gets the bit). CodeWarrior's
+  objects carry no masks. Of ours only `libvu0.c` sets FPU bits, 07ffffff, under
+  each of the three ee-gcc assemblers used here, so no flag of ours is the
+  cause, and every linker build gives the same. All five images have ffffffff.
+  Inference: the developer's link was given a library member that uses f27 to
+  f31 and stripped it. Which one is unknown.
+
+The rows of `config/flags.aug2.txt` are unchanged; `-g` and `cats off` are for
+F17.
