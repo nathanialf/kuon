@@ -1557,3 +1557,25 @@ the source and the module is never tracked. Rule of thumb recorded:
 where an address plus zero survives in the bytes, look for a volatile
 object. `__sghMode_OrderPlayerEnd` stays held: all five images have
 the same 72 words, so history gives no tail.
+
+### PtclMng.c landed: derived text inside a proven class (2026-12-31)
+
+The proof closed with one addition (worker P50; `docs/PTCLMNG_PROOF.md`,
+`tools/proof/ptclmng_proof.py`): the four unread passes cannot make the
+temporary from plain text, `volatile` is refuted (the plain uses stop
+compiling; with a cast the address stays in place; `ActSprite2` passes
+the same matrix to the same function in place), and a fifth pass,
+scalarisation (0x526840), gives a fourth cast-free kind: a one-member
+struct local set in the `for`. So the developer's text is of one of
+four kinds, all of which compile to the image and none of which the
+image attests: an integer conversion at the argument, two variable
+zero indices, a scalarised struct, a getter with a local plus a
+`switch`. The literal bar "nothing else at all" is therefore NOT met,
+and this is not an exception of the `inline` kind. It is landed as
+derived text, like the other bytes-less choices made today: the kind
+is proven to be one of four, and the smallest member that adds no
+name, type or variable is written, `(sceVu0FVECTOR *)(int)MRX1` at the
+five uses. F21 audits it as a crutch and reruns the driver. Also for
+F21: eight of the file's ten counter intervals are short (+82 +47 +3
++124 +3 +47 +1 +25), so text that leaves no bytes is still missing
+there, and the truth about these five uses may lie in it.
