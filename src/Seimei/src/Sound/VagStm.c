@@ -20,14 +20,6 @@
 #define VAGSTM_PAN_FRONT 256        /* derived name */
 #define VAGSTM_ANG_STEP (PI / 8.0f) /* derived name */
 
-/*
- * A debug message, compiled out. The text of the messages is not in the image;
- * that there were such statements is read from it: the compiler's numbers count
- * else blocks without code (PlayBgmVagStm, SetVagMasterVolume and others), and
- * the lines they stood on are free. Derived name.
- */
-#define DEBUG_PRINT() ((void)0)
-
 /* Brings an angle back into -PI to PI.  Derived name. */
 #define WRAP_ANGLE(ang)                                                                            \
     ((PI + (ang) >= 0.0f) ? (ang) - PI * 2.0f * (int)((PI + (ang)) / (PI * 2.0f))                  \
