@@ -111,7 +111,8 @@ our source defines.
 The game was built with Metrowerks CodeWarrior for PlayStation 2. The
 compiler and linker builds this tree uses, and `wibo` to run them, are
 downloaded by `tools/setup.sh` from the public `decompme/compilers` and
-`decompals/wibo` repositories into gitignored `tools/cc/`. They are not
+`decompals/wibo` repositories into gitignored `tools/cc/`; the VU assembler
+`dvp-as` is built there from the public `ps2dev/binutils-gdb` sources. They are not
 part of this repository and are not redistributed by it.
 
 ## Other projects
