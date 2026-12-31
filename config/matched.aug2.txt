@@ -337,3 +337,7 @@
 0013d120 0013df00 .text src/Seimei/src/Pad.c
 002578b8 002578d8 .sbss src/Seimei/src/Pad.c
 006f51d0 006f5390 .bss src/Seimei/src/Pad.c
+00168360 00168b70 .text src/Seimei/src/Scene.c
+00257530 00257538 .sdata src/Seimei/src/Scene.c
+00253938 00253964 .rodata src/Seimei/src/Scene.c
+00257978 00257988 .sbss src/Seimei/src/Scene.c
