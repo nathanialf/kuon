@@ -870,3 +870,43 @@ Disabled debug statements were tested as the cause: plausible, not
 attested (no disabled form is visible in the image; retail shows no
 function that flips between called and expanded; line gaps do not
 correlate with the shortfall). Nothing is written on that basis.
+
+### The search for a natural structure behind the `inline` traces (2026-12-31)
+
+Done at the maintainer's direction; measured by a worker with build 3.0b38
+under the game row, not rerun by the supervisor (tables and variants:
+the session's scratch notes; the image facts below are from the base ELF).
+
+Image: all 2862 compile units are DWARF language 2 (C), one producer, 209
+source names, all `.c`; `.line` has no file field; the 27 binding-13
+functions have plain names and lie inside SfxFormat.c's own range
+(0x1c5bd0 to 0x1c68cc), each once; a function emitted from a header gets a
+unit named after the header, and the base has none. 39 functions in 8
+files hold 73 one-line VU0 products (63 matrix products, 5 apply-matrix,
+5 outer products), each with fslibvu0.c's exact text.
+
+Refuted as the cause of binding 13: C++ units and C++ islands (language
+becomes 4, or names are mangled), class-body, friend and template
+functions, plain functions in headers (LOCAL or GLOBAL, never 13), weak
+declarations (WEAK), precompiled headers, about 230 pragmas, 100 other
+keywords and attributes, and the eleven compiler builds that accept the
+row. Only `inline`, `__inline` and `__inline__` (without `static`) give
+it, and plain C `inline void *RtaMemAlloc(unsigned int)` gives exactly
+`@STRING@RtaMemAlloc__FUi`, so that suffix is not evidence of C++.
+
+Found without the keyword: a function holding inline assembly IS expanded
+automatically when small enough (the earlier note that it never is, was
+wrong; an instruction costs one unit, an operand one). The 5-instruction
+outer product (8 units) and the 10-instruction apply-matrix (13) expand as
+plain `static` functions in a header: `_DrawCross` is byte-equal with the
+exact counter gap (54). The 28-instruction matrix product (31 units) does
+not; for it the only fits are the keyword or a pragma raising the limit
+around the helper, which is compiler steering and leaves no trace.
+Refuted for it: GNU and CodeWarrior assembly macros, CodeWarrior asm
+functions and blocks, a split into smaller helpers. A macro reading of
+`MakeLocalMatrix` and `MakeRotMatrix` is refuted by `.debug`, which would
+list the macro's block locals and lists none.
+
+Standing: the keyword remains refused. The small products are written as
+header statics. Files that need the matrix product, SfxFormat.c and
+Rta.c stay held.
