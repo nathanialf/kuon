@@ -46,66 +46,47 @@ static void ObjPrmProcFunc_CaveFace(struct _mdlmng *lpObj);
 static void ObjMovePathProc(struct _mdlmng *lpObj);
 static void ObjTalkProc(struct _mdlmng *lpObj);
 static void ObjFollowTargetProc(struct _mdlmng *lpObj);
-
-/* The door event an object carries.
-   Derived name: the image has no copy of this function. */
-static struct _EVT_DATA_ST *GetDoorEvent(struct _mdlmng *lpObj)
-{
-    if (lpObj->lpEventData && ((struct _EVT_DATA_ST *)lpObj->lpEventData)->EventKind == 3)
-        return lpObj->lpEventData;
-    return NULL;
-}
-
-/* Gives the camera back once the door has swung.
-   Derived name: the image has no copy of this function. */
-static void ObjDoorProc(struct _mdlmng *lpObj)
-{
-    struct _EVT_DATA_ST *lpEvent = GetDoorEvent(lpObj);
-    struct _animCtrl *lpAnimCtrl = lpObj->lpAnimCtrl;
-
-    if (lpEvent) {
-        switch (lpObj->IndexAnim) {
-        case 1:
-        case 2:
-        case 10:
-        case 11:
-        case 20:
-        case 21:
-            if (CheckAnimEndFrame(lpAnimCtrl)) {
-                SetCamCtrlMode(0);
-                ChangeAnimParam(lpObj, 0, 0.0f);
-                if (lpObj->Target.lpMdl) {
-                    ChangeAnimParam(lpObj->Target.lpMdl, 0, 0.0f);
-                    lpObj->Target.lpMdl = NULL;
-                }
-            }
-            break;
-        }
-    }
-}
-
-/* Derived name: the image has no copy of this function. */
-static void ObjAppearProc(struct _mdlmng *lpObj)
-{
-    struct _mdlmng *lpMy = &MdlMng[160];
-    struct _animCtrl *lpAnimCtrl = lpObj->lpAnimCtrl;
-
-    if (lpObj->CtrlMode == OBJ_CTRL_APPEAR && CheckAnimEndFrame(lpAnimCtrl)) {
-        ChangeAnimParam(lpObj, (unsigned short)(lpObj->IndexAnim + 1), 0.0f);
-        lpObj->CtrlMode = 0;
-        SetE044RandomAppear(lpMy->Pos, lpObj->State[8], lpObj->State[8], 2.0f);
-        SetBlast(0.03f, 120.0f, lpObj->Pos, lpMy->Pos, 40);
-    }
-}
+static void ObjDoorProc(struct _mdlmng *lpObj);
+static struct _EVT_DATA_ST *GetDoorEvent(struct _mdlmng *lpObj);
+static void ObjAppearProc(struct _mdlmng *lpObj);
 
 void SetObjFunc(void)
 {
     int i;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     for (i = 49; i >= 0; i--) {
         ObjPrmInitFunc[i] = NULL;
         ObjPrmProcFunc[i] = NULL;
     }
+
     ObjPrmInitFunc[11] = ObjPrmInitFunc_SaveBoat;
     ObjPrmProcFunc[11] = ObjPrmProcFunc_SaveBoat;
     ObjPrmInitFunc[22] = ObjPrmInitFunc_BigMonkey;
@@ -113,10 +94,17 @@ void SetObjFunc(void)
     ObjPrmInitFunc[24] = ObjPrmInitFunc_CaveFace;
     ObjPrmProcFunc[24] = ObjPrmProcFunc_CaveFace;
 }
+
+
+
+
+
+
 void InitObjFunc(void)
 {
     struct _mdlmng *lpObj;
     ENEPARAM *lpPrm;
+
     for (lpObj = &MdlMng[48]; lpObj != &MdlMng[144]; lpObj++) {
         if (!lpObj->bUse) continue;
         lpPrm = lpObj->lpMdlData->lpPrm;
@@ -126,10 +114,19 @@ void InitObjFunc(void)
         }
     }
 }
+
+
+
+
+
+
 void ObjAppear(int ObjDataIndex, struct _mdlmng *lpObj, float *Pos, float *Ang, float *Scl)
 {
     ENEPARAM *lpPrm;
+
+
     if (SetMdlMng(lpObj, &MdlData[ObjDataIndex + 76])) {
+
         sceVu0CopyVector(lpObj->Pos, Pos);
         lpObj->Pos[3] = 1.0f;
         sceVu0CopyVector(lpObj->PosB, lpObj->Pos);
@@ -137,7 +134,10 @@ void ObjAppear(int ObjDataIndex, struct _mdlmng *lpObj, float *Pos, float *Ang, 
         sceVu0CopyVector(lpObj->AngB, lpObj->Ang);
         sceVu0CopyVector(lpObj->Scl, Scl);
         lpObj->hSfxPLight = 0xffff;
+
+
         lpObj->lpParts = GetMapPartsInfo(1, lpObj - &MdlMng[48]);
+
 
         lpPrm = lpObj->lpMdlData->lpPrm;
         if (lpPrm == NULL) {
@@ -568,45 +568,45 @@ static int CheckDoorSeal(void *lpEventData)
 
 
 
+/* Gives the camera back once the door has swung.
+   Derived name: the image has no copy of this function. */
+static void ObjDoorProc(struct _mdlmng *lpObj)
+{
+    struct _EVT_DATA_ST *lpEvent = GetDoorEvent(lpObj);
+    struct _animCtrl *lpAnimCtrl = lpObj->lpAnimCtrl;
+
+    if (lpEvent) {
+        switch (lpObj->IndexAnim) {
+        case 1:
+        case 2:
+        case 10:
+        case 11:
+        case 20:
+        case 21:
+            if (CheckAnimEndFrame(lpAnimCtrl)) {
+                SetCamCtrlMode(0);
+                ChangeAnimParam(lpObj, 0, 0.0f);
+                if (lpObj->Target.lpMdl) {
+                    ChangeAnimParam(lpObj->Target.lpMdl, 0, 0.0f);
+                    lpObj->Target.lpMdl = NULL;
+                }
+            }
+            break;
+        }
+    }
+}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* The door event an object carries.
+   Derived name: the image has no copy of this function. */
+static struct _EVT_DATA_ST *GetDoorEvent(struct _mdlmng *lpObj)
+{
+    if (lpObj->lpEventData && ((struct _EVT_DATA_ST *)lpObj->lpEventData)->EventKind == 3)
+        return lpObj->lpEventData;
+    return NULL;
+}
 
 
 
@@ -1156,19 +1156,19 @@ static void ObjFollowTargetProc(struct _mdlmng *lpObj)
 
 
 
+/* Derived name: the image has no copy of this function. */
+static void ObjAppearProc(struct _mdlmng *lpObj)
+{
+    struct _mdlmng *lpMy = &MdlMng[160];
+    struct _animCtrl *lpAnimCtrl = lpObj->lpAnimCtrl;
 
-
-
-
-
-
-
-
-
-
-
-
-
+    if (lpObj->CtrlMode == OBJ_CTRL_APPEAR && CheckAnimEndFrame(lpAnimCtrl)) {
+        ChangeAnimParam(lpObj, (unsigned short)(lpObj->IndexAnim + 1), 0.0f);
+        lpObj->CtrlMode = 0;
+        SetE044RandomAppear(lpMy->Pos, lpObj->State[8], lpObj->State[8], 2.0f);
+        SetBlast(0.03f, 120.0f, lpObj->Pos, lpMy->Pos, 40);
+    }
+}
 
 
 
