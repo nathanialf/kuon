@@ -1,6 +1,7 @@
 #include "Riddle.h"
 #include "Anim.h"
 #include "Camera.h"
+#include "Draw.h"
 #include "DrawMng.h"
 #include "Ene.h"
 #include "Fade.h"
@@ -20,9 +21,6 @@
 
 /* Defined in menu/MenuTD.c. */
 int Menu_TD_CallOrder(int msg_id, int flag, int check);
-
-/* Defined in Draw.c. */
-void DrawSetViewRange(void);
 
 /* RiddleMng's State. Derived names. */
 #define RIDDLE_NONE 0

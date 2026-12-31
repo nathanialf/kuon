@@ -597,3 +597,7 @@
 00248200 002483fc .data src/Seimei/src/Riddle.c
 002550d0 002550e4 .rodata src/Seimei/src/Riddle.c
 00a37ef0 00a38068 .bss src/Seimei/src/Riddle.c
+00165870 00168354 .text src/Seimei/src/Shadow.c
+00228f20 00228f80 .data src/Seimei/src/Shadow.c
+00257974 00257978 .sbss src/Seimei/src/Shadow.c
+009782f0 009783c0 .bss src/Seimei/src/Shadow.c
