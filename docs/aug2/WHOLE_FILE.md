@@ -6,7 +6,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 
 | part | against the base |
 |---|---|
-| `ELF header` | e_shoff 5700596, want 5677844 |
+| `ELF header` | e_shoff 5683796, want 5677844 |
 | `program header 0` | equal |
 | `program header 1` | equal |
 | `(null)` | equal |
@@ -16,8 +16,8 @@ whole file against the base". The columns are explained in the tool's docstring.
 | `main` | equal |
 | `.relmain` | differs: 366160 bytes, want 366160; 45770 of 45770 equal in offset, type and address; 0 out of order |
 | `heap` | equal |
-| `.debug` | differs: 3083288 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 206 files with the base's types and variables, 21 in its order; functions: 1 differ in names or types, 0 in order, 3 in places |
-| `.line` | differs: 634434 bytes, want 616404; of 2653 tables 1703 equal, 361 up to one offset |
+| `.debug` | differs: 3083294 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 206 files with the base's types and variables, 21 in its order; functions: 1 differ in names or types, 0 in order, 0 in places |
+| `.line` | differs: 617634 bytes, want 616404; of 2653 tables 2618 equal, 8 up to one offset |
 | `.comment` | equal |
 | `.reginfo` | differs: 24 bytes, want 24; FPU mask 07ffffff, want ffffffff |
 
@@ -26,27 +26,26 @@ whole file against the base". The columns are explained in the tool's docstring.
 | source | .debug | ± | .line | ± | types | arrays | variables | names | order | places | sequence | lines | numbers |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | src/Rta.c | 15029 | +5543 | 4990 | +730 | 0 / 7 | +8 | 0 | 0 | 0 | 0 | no | 0 / 3 / 12 | 8 |
-| fslib/lib/fslibhit.c | 2201 | -263 | 118 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 1 / 0 | 0 |
-| fslib/lib/fslibsd.c | 7190 | +93 | 1414 | +40 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 4 / 9 | 1 |
-| fslib/lib/fslibsdsynth.c | 19498 | -72 | 9110 | +90 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 12 / 28 | 4 |
-| src/menu/MenuItem.c | 18222 | -49 | 6514 | +930 | 0 | +0 | 1 / 0 | 1 | 0 | 0 | no | 0 / 1 / 7 | 11 |
-| src/sfx/SfxDraw.c | 23812 | +36 | 12558 | +210 | 0 | +1 | 0 | 0 | 0 | 0 | no | 0 / 2 / 24 | 6 |
-| src/sfx/SfxFileIO.c | 5563 | +36 | 1102 | +30 | 0 | +1 | 0 | 0 | 0 | 0 | no | 1 / 4 / 4 | 21 |
-| src/sfx/SfxPLight.c | 8691 | +36 | 2550 | +240 | 0 | +1 | 0 | 0 | 0 | 0 | no | 0 / 0 / 15 | 3 |
-| src/sfx/SfxScriptIF.c | 2175 | +36 | 464 | +10 | 0 | +1 | 0 | 0 | 0 | 0 | no | 0 / 1 / 2 | 2 |
-| src/sfx/SfxBugs.c | 12571 | -6 | 1976 | +30 | 0 | +0 | 0 | 0 | 0 | 1 | no | 0 / 0 / 7 | 3 |
-| fslib/lib/FsFont.c | 14519 | +0 | 6454 | +150 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 5 / 23 | 0 |
-| fslib/lib/FsFontDraw.c | 16165 | +0 | 5256 | +150 | 0 | +0 | 0 | 0 | 0 | 0 | no | 1 / 4 / 12 | 0 |
-| fslib/lib/FsFontRect.c | 597 | +0 | 58 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 1 / 0 | 0 |
-| fslib/lib/FsFontReplace.c | 928 | +0 | 658 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 0 / 1 | 0 |
-| fslib/lib/fslibmc.c | 12640 | +0 | 18132 | +80 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 2 / 27 | 16 |
-| fslib/lib/fslibpa2.c | 7167 | +0 | 3346 | +160 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 6 / 6 | 0 |
-| fslib/lib/fslibscr.c | 8945 | +0 | 3708 | +1410 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 3 / 18 | 9 |
-| fslib/lib/fslibvu0.c | 2231 | +0 | 824 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 8 / 0 | 0 |
-| fslib/lib/fsspummng.c | 2317 | +0 | 1460 | +30 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 5 | 0 |
-| fslib/lib/hit_basic.c | 819 | +0 | 218 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 0 / 1 | 0 |
-| fslib/lib/hit_calc.c | 852 | +0 | 154 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 3 / 0 | 0 |
-| fslib/lib/hit_info.c | 531 | +0 | 88 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 1 / 0 | 0 |
+| fslib/lib/fslibhit.c | 2201 | -263 | 118 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 1 / 0 / 0 | 0 |
+| fslib/lib/fslibsd.c | 7190 | +93 | 1414 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 13 / 0 / 0 | 1 |
+| fslib/lib/fslibsdsynth.c | 19498 | -72 | 9110 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 39 / 0 / 1 | 4 |
+| src/menu/MenuItem.c | 18222 | -49 | 6514 | +500 | 0 | +0 | 1 / 0 | 1 | 0 | 0 | no | 7 / 0 / 1 | 11 |
+| src/sfx/SfxDraw.c | 23812 | +36 | 12558 | +0 | 0 | +1 | 0 | 0 | 0 | 0 | no | 24 / 1 / 1 | 6 |
+| src/sfx/SfxFileIO.c | 5563 | +36 | 1102 | +0 | 0 | +1 | 0 | 0 | 0 | 0 | no | 9 / 0 / 0 | 21 |
+| src/sfx/SfxPLight.c | 8691 | +36 | 2550 | +0 | 0 | +1 | 0 | 0 | 0 | 0 | no | 15 / 0 / 0 | 3 |
+| src/sfx/SfxScriptIF.c | 2175 | +36 | 464 | +0 | 0 | +1 | 0 | 0 | 0 | 0 | no | 3 / 0 / 0 | 2 |
+| fslib/lib/FsFont.c | 14519 | +0 | 6454 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 28 / 0 / 0 | 0 |
+| fslib/lib/FsFontDraw.c | 16165 | +0 | 5256 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 17 / 0 / 0 | 0 |
+| fslib/lib/FsFontRect.c | 597 | +0 | 58 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 1 / 0 / 0 | 0 |
+| fslib/lib/FsFontReplace.c | 928 | +0 | 658 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 1 / 0 / 0 | 0 |
+| fslib/lib/fslibmc.c | 12640 | +0 | 18132 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 29 / 0 / 0 | 16 |
+| fslib/lib/fslibpa2.c | 7167 | +0 | 3346 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 0 | 0 |
+| fslib/lib/fslibscr.c | 8945 | +0 | 3708 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 16 / 0 / 5 | 9 |
+| fslib/lib/fslibvu0.c | 2231 | +0 | 824 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 8 / 0 / 0 | 0 |
+| fslib/lib/fsspummng.c | 2317 | +0 | 1460 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 0 |
+| fslib/lib/hit_basic.c | 819 | +0 | 218 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 1 / 0 / 0 | 0 |
+| fslib/lib/hit_calc.c | 852 | +0 | 154 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 3 / 0 / 0 | 0 |
+| fslib/lib/hit_info.c | 531 | +0 | 88 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 1 / 0 / 0 | 0 |
 | lib/libaio.c | 4331 | +0 | 1182 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 4 |
 | src/AniFile.c | 5585 | +0 | 764 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 8 / 0 / 0 | 0 |
 | src/Anim.c | 33984 | +0 | 5158 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 31 / 0 / 0 | 2 |
@@ -55,7 +54,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/Camera.c | 33455 | +0 | 5240 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 35 / 0 / 0 | 4 |
 | src/Cdvd.c | 3613 | +0 | 1574 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 8 / 0 / 0 | 7 |
 | src/CharHit.c | 7529 | +0 | 902 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 0 |
-| src/ClothSimulator.c | 13384 | +0 | 868 | +130 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 3 / 8 | 0 |
+| src/ClothSimulator.c | 13384 | +0 | 868 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 11 / 0 / 0 | 0 |
 | src/Damage.c | 20006 | +0 | 1090 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 0 |
 | src/Debug.c | 4085 | +0 | 1196 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 2 / 0 / 0 | 3 |
 | src/DepthAlpha.c | 12452 | +0 | 2382 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 4 |
@@ -211,26 +210,27 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/Vmd.c | 19180 | +0 | 5544 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 8 / 0 / 0 | 4 |
 | src/Vram.c | 10669 | +0 | 1086 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 0 | 0 |
 | src/Vu1.c | 4102 | +0 | 504 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 1 / 1 / 1 | 0 |
-| src/menu/KnMenuModel.c | 32715 | +0 | 8312 | +1830 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 3 / 11 | 55 |
-| src/menu/KnMenuWind.c | 6362 | +0 | 940 | +150 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 5 | 0 |
-| src/menu/KuonMenu.c | 29553 | +0 | 3032 | +100 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 8 / 16 | 2 |
-| src/menu/Menu.c | 15100 | +0 | 2066 | +690 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 12 | 2 |
-| src/menu/MenuCtrl.c | 22831 | +0 | 4800 | +780 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 2 / 8 | 5 |
-| src/menu/MenuTD.c | 11132 | +0 | 2862 | +230 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 9 | 7 |
-| src/menu/menu_util.c | 103970 | +0 | 36494 | +6670 | 0 | +0 | 0 | 0 | 0 | 2 | no | 3 / 212 / 93 | 89 |
+| src/menu/KnMenuModel.c | 32715 | +0 | 8312 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 14 / 0 / 0 | 55 |
+| src/menu/KnMenuWind.c | 6362 | +0 | 940 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 0 |
+| src/menu/KuonMenu.c | 29553 | +0 | 3032 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 24 / 0 / 0 | 2 |
+| src/menu/Menu.c | 15100 | +0 | 2066 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 0 | 2 |
+| src/menu/MenuCtrl.c | 22831 | +0 | 4800 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 10 / 0 / 0 | 5 |
+| src/menu/MenuTD.c | 11132 | +0 | 2862 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 9 / 0 / 0 | 7 |
+| src/menu/menu_util.c | 103970 | +0 | 36494 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 299 / 3 / 6 | 89 |
 | src/msg_util.c | 14125 | +0 | 980 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 2 |
 | src/rta_util.c | 6162 | +0 | 236 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 2 / 0 / 0 | 0 |
-| src/sfx/PtclMng.c | 65181 | +0 | 23864 | +1130 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 5 / 58 | 11 |
-| src/sfx/Sfx.c | 25402 | +0 | 2562 | +70 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 13 / 16 | 2 |
-| src/sfx/SfxCommon.c | 32475 | +0 | 6404 | +190 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 11 / 27 | 1 |
-| src/sfx/SfxDebug_TmrGraph.c | 1094 | +0 | 184 | +0 | 0 | +0 | 2 / 2 | 0 | 0 | 0 | yes | 0 / 2 / 1 | 0 |
-| src/sfx/SfxDomanString.c | 20073 | +0 | 2126 | +10 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 4 / 3 | 14 |
-| src/sfx/SfxFlicker.c | 16738 | +0 | 5282 | +280 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 1 / 13 | 5 |
-| src/sfx/SfxFog.c | 13003 | +0 | 908 | +50 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 6 | 5 |
-| src/sfx/SfxFormat.c | 13289 | +0 | 1422 | +30 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 27 / 2 | 0 |
-| src/sfx/SfxMng.c | 50023 | +0 | 17220 | +750 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 2 / 63 | 15 |
-| src/sfx/SfxModel.c | 11391 | +0 | 2428 | +270 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 16 | 0 |
-| src/sfx/SfxPostEffect.c | 2505 | +0 | 1198 | +80 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 2 / 4 | 0 |
-| src/sfx/SfxTracer.c | 18968 | +0 | 3158 | +190 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 11 | 4 |
-| src/sfx/StaticList.c | 3239 | +0 | 1162 | +110 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 4 / 5 | 0 |
+| src/sfx/PtclMng.c | 65181 | +0 | 23864 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 63 / 0 / 0 | 11 |
+| src/sfx/Sfx.c | 25402 | +0 | 2562 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 29 / 0 / 0 | 2 |
+| src/sfx/SfxBugs.c | 12571 | +0 | 1976 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 0 | 3 |
+| src/sfx/SfxCommon.c | 32475 | +0 | 6404 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 38 / 0 / 0 | 1 |
+| src/sfx/SfxDebug_TmrGraph.c | 1094 | +0 | 184 | +0 | 0 | +0 | 2 / 2 | 0 | 0 | 0 | yes | 3 / 0 / 0 | 0 |
+| src/sfx/SfxDomanString.c | 20073 | +0 | 2126 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 0 | 14 |
+| src/sfx/SfxFlicker.c | 16738 | +0 | 5282 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 14 / 0 / 0 | 5 |
+| src/sfx/SfxFog.c | 13003 | +0 | 908 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 6 / 0 / 0 | 5 |
+| src/sfx/SfxFormat.c | 13289 | +0 | 1422 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 29 / 0 / 0 | 0 |
+| src/sfx/SfxMng.c | 50023 | +0 | 17220 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 65 / 0 / 0 | 15 |
+| src/sfx/SfxModel.c | 11391 | +0 | 2428 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 16 / 0 / 0 | 0 |
+| src/sfx/SfxPostEffect.c | 2505 | +0 | 1198 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 6 / 0 / 0 | 0 |
+| src/sfx/SfxTracer.c | 18968 | +0 | 3158 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 11 / 0 / 0 | 4 |
+| src/sfx/StaticList.c | 3239 | +0 | 1162 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 9 / 0 / 0 | 0 |
 | src/util.c | 2887 | +0 | 562 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 9 / 0 / 0 | 2 |
