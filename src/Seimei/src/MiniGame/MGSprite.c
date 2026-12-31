@@ -13,56 +13,60 @@ static MG_SPRITE_DRAW g_stSpriteDraw;
 
 static void BlinkAlpha(int *col) /* derived name */
 {
-    if (col[3] >= 255) {
+    if (col[3] >= 255)
+    {
         g_MenuAnimDir = -1;
     }
-    if (col[3] <= 128) {
+    if (col[3] <= 128)
+    {
         g_MenuAnimDir = 1;
     }
     col[3] += (int)(4.27f * g_MenuAnimDir);
-    if (col[3] >= 255) {
+    if (col[3] >= 255)
+    {
         col[3] = 255;
     }
-    if (col[3] <= 128) {
+    if (col[3] <= 128)
+    {
         col[3] = 128;
     }
 }
+
 
 void DrawBackSprite(MG_SPRITE_DRAW *lpSprite)
 {
     int i;
     SPRITE SpTest;
     TEX_MNG *lpTexMng;
+
     unsigned int *lpPacket = lpMdlPacketMem;
 
-    for (i = 0; i < SPRITE_NUM; i++) {
-        if (lpSprite->a_sprite[i].before_sw) {
-            continue;
-        }
-        if (lpSprite->a_sprite[i].draw_sw == 0) {
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+
+
+        if (lpSprite->a_sprite[i].before_sw)
+        {
             continue;
         }
 
-        if (lpSprite->a_sprite[i].draw_sw == 1) {
-            MGSetSprite(&SpTest, lpSprite->a_sprite[i].pos_x, lpSprite->a_sprite[i].pos_y,
-                        lpSprite->a_sprite[i].width, lpSprite->a_sprite[i].height,
-                        lpSprite->a_sprite[i].col, lpSprite->a_sprite[i].id, 0,
-                        lpSprite->a_sprite[i].tex_x, lpSprite->a_sprite[i].tex_y,
-                        lpSprite->a_sprite[i].tex_w, lpSprite->a_sprite[i].tex_h,
+        if (lpSprite->a_sprite[i].draw_sw == 0)
+        {
+            continue;
+        }
+        if (lpSprite->a_sprite[i].draw_sw == 1)
+        {
+            MGSetSprite(&SpTest, lpSprite->a_sprite[i].pos_x, lpSprite->a_sprite[i].pos_y, lpSprite->a_sprite[i].width, lpSprite->a_sprite[i].height, lpSprite->a_sprite[i].col, lpSprite->a_sprite[i].id, 0, lpSprite->a_sprite[i].tex_x, lpSprite->a_sprite[i].tex_y, lpSprite->a_sprite[i].tex_w, lpSprite->a_sprite[i].tex_h,
                         lpSprite->a_sprite[i].alpha);
-        } else if (lpSprite->a_sprite[i].draw_sw == 2 || lpSprite->a_sprite[i].draw_sw == 3) {
-            MGSetSprite(&SpTest, lpSprite->a_sprite[i].pos_x, lpSprite->a_sprite[i].pos_y,
-                        lpSprite->a_sprite[i].width, lpSprite->a_sprite[i].height,
-                        lpSprite->a_sprite[i].anime_col, lpSprite->a_sprite[i].id, 0,
-                        lpSprite->a_sprite[i].tex_x, lpSprite->a_sprite[i].tex_y,
-                        lpSprite->a_sprite[i].tex_w, lpSprite->a_sprite[i].tex_h,
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2 || lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            MGSetSprite(&SpTest, lpSprite->a_sprite[i].pos_x, lpSprite->a_sprite[i].pos_y, lpSprite->a_sprite[i].width, lpSprite->a_sprite[i].height, lpSprite->a_sprite[i].anime_col, lpSprite->a_sprite[i].id, 0, lpSprite->a_sprite[i].tex_x, lpSprite->a_sprite[i].tex_y, lpSprite->a_sprite[i].tex_w, lpSprite->a_sprite[i].tex_h,
                         lpSprite->a_sprite[i].alpha);
-        } else if (lpSprite->a_sprite[i].draw_sw == 4) {
-            MGSetSprite(&SpTest, lpSprite->a_sprite[i].pos_x, lpSprite->a_sprite[i].pos_y,
-                        lpSprite->a_sprite[i].width, lpSprite->a_sprite[i].height,
-                        lpSprite->a_sprite[i].col, lpSprite->a_sprite[i].id, 0,
-                        lpSprite->a_sprite[i].tex_x, lpSprite->a_sprite[i].tex_y,
-                        lpSprite->a_sprite[i].tex_w, lpSprite->a_sprite[i].tex_h,
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 4)
+        {
+            MGSetSprite(&SpTest, lpSprite->a_sprite[i].pos_x, lpSprite->a_sprite[i].pos_y, lpSprite->a_sprite[i].width, lpSprite->a_sprite[i].height, lpSprite->a_sprite[i].col, lpSprite->a_sprite[i].id, 0, lpSprite->a_sprite[i].tex_x, lpSprite->a_sprite[i].tex_y, lpSprite->a_sprite[i].tex_w, lpSprite->a_sprite[i].tex_h,
                         lpSprite->a_sprite[i].alpha);
             BlinkAlpha(lpSprite->a_sprite[i].col);
         }
@@ -70,46 +74,52 @@ void DrawBackSprite(MG_SPRITE_DRAW *lpSprite)
         lpTexMng = GetTexMngByID(SpTest.texID);
         lpPacket = MakeTexPacket(lpPacket, lpTexMng);
         lpPacket = MakeSpritePacketUseSpr(&SpTest, lpPacket);
+
     }
 
     lpMdlPacketMem = lpPacket;
 }
+
+
+
+
+
+
 
 void DrawSprite(MG_SPRITE_DRAW *lpSprite)
 {
     int i;
     SPRITE SpTest;
     TEX_MNG *lpTexMng;
+
     unsigned int *lpPacket = lpMdlPacketMem;
 
-    for (i = 0; i < SPRITE_NUM; i++) {
-        if (!lpSprite->a_sprite[i].before_sw) {
-            continue;
-        }
-        if (lpSprite->a_sprite[i].draw_sw == 0) {
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+
+
+        if (!lpSprite->a_sprite[i].before_sw)
+        {
             continue;
         }
 
-        if (lpSprite->a_sprite[i].draw_sw == 1) {
-            MGSetSprite(&SpTest, lpSprite->a_sprite[i].pos_x, lpSprite->a_sprite[i].pos_y,
-                        lpSprite->a_sprite[i].width, lpSprite->a_sprite[i].height,
-                        lpSprite->a_sprite[i].col, lpSprite->a_sprite[i].id, 0,
-                        lpSprite->a_sprite[i].tex_x, lpSprite->a_sprite[i].tex_y,
-                        lpSprite->a_sprite[i].tex_w, lpSprite->a_sprite[i].tex_h,
+        if (lpSprite->a_sprite[i].draw_sw == 0)
+        {
+            continue;
+        }
+        if (lpSprite->a_sprite[i].draw_sw == 1)
+        {
+            MGSetSprite(&SpTest, lpSprite->a_sprite[i].pos_x, lpSprite->a_sprite[i].pos_y, lpSprite->a_sprite[i].width, lpSprite->a_sprite[i].height, lpSprite->a_sprite[i].col, lpSprite->a_sprite[i].id, 0, lpSprite->a_sprite[i].tex_x, lpSprite->a_sprite[i].tex_y, lpSprite->a_sprite[i].tex_w, lpSprite->a_sprite[i].tex_h,
                         lpSprite->a_sprite[i].alpha);
-        } else if (lpSprite->a_sprite[i].draw_sw == 2 || lpSprite->a_sprite[i].draw_sw == 3) {
-            MGSetSprite(&SpTest, lpSprite->a_sprite[i].pos_x, lpSprite->a_sprite[i].pos_y,
-                        lpSprite->a_sprite[i].width, lpSprite->a_sprite[i].height,
-                        lpSprite->a_sprite[i].anime_col, lpSprite->a_sprite[i].id, 0,
-                        lpSprite->a_sprite[i].tex_x, lpSprite->a_sprite[i].tex_y,
-                        lpSprite->a_sprite[i].tex_w, lpSprite->a_sprite[i].tex_h,
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2 || lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            MGSetSprite(&SpTest, lpSprite->a_sprite[i].pos_x, lpSprite->a_sprite[i].pos_y, lpSprite->a_sprite[i].width, lpSprite->a_sprite[i].height, lpSprite->a_sprite[i].anime_col, lpSprite->a_sprite[i].id, 0, lpSprite->a_sprite[i].tex_x, lpSprite->a_sprite[i].tex_y, lpSprite->a_sprite[i].tex_w, lpSprite->a_sprite[i].tex_h,
                         lpSprite->a_sprite[i].alpha);
-        } else if (lpSprite->a_sprite[i].draw_sw == 4) {
-            MGSetSprite(&SpTest, lpSprite->a_sprite[i].pos_x, lpSprite->a_sprite[i].pos_y,
-                        lpSprite->a_sprite[i].width, lpSprite->a_sprite[i].height,
-                        lpSprite->a_sprite[i].col, lpSprite->a_sprite[i].id, 0,
-                        lpSprite->a_sprite[i].tex_x, lpSprite->a_sprite[i].tex_y,
-                        lpSprite->a_sprite[i].tex_w, lpSprite->a_sprite[i].tex_h,
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 4)
+        {
+            MGSetSprite(&SpTest, lpSprite->a_sprite[i].pos_x, lpSprite->a_sprite[i].pos_y, lpSprite->a_sprite[i].width, lpSprite->a_sprite[i].height, lpSprite->a_sprite[i].col, lpSprite->a_sprite[i].id, 0, lpSprite->a_sprite[i].tex_x, lpSprite->a_sprite[i].tex_y, lpSprite->a_sprite[i].tex_w, lpSprite->a_sprite[i].tex_h,
                         lpSprite->a_sprite[i].alpha);
             BlinkAlpha(lpSprite->a_sprite[i].col);
         }
@@ -121,6 +131,12 @@ void DrawSprite(MG_SPRITE_DRAW *lpSprite)
 
     lpMdlPacketMem = lpPacket;
 }
+
+
+
+
+
+
 
 void MGSetSprite(SPRITE *lpSp, int PosX, int PosY, int W, int H, int *col, unsigned short texID,
                  unsigned char Fst, int TexPosX, int TexPosY, int TexW, int TexH,
@@ -166,7 +182,9 @@ void MGSetSprite(SPRITE *lpSp, int PosX, int PosY, int W, int H, int *col, unsig
     lpSp->Fst = Fst;
     lpSp->Alpha = Alpha;
 
-    if (lpSp->texID != 0) {
+
+    if (lpSp->texID != 0)
+    {
         lpTexMng = GetTexMngByID(texID);
 
         lpSp->tex0 = lpTexMng->lpTm2->tex0;
@@ -181,7 +199,8 @@ void MGSetSprite(SPRITE *lpSp, int PosX, int PosY, int W, int H, int *col, unsig
             lpSp->uv[2][1] = (TexPosY + TexH) << 4;
             lpSp->uv[3][0] = (TexPosX + TexW) << 4;
             lpSp->uv[3][1] = (TexPosY + TexH) << 4;
-        } else {
+        }
+        else {
             lpSp->st[0][0] = 0.0f;
             lpSp->st[0][1] = 0.0f;
             lpSp->st[0][2] = 1.0f;
@@ -193,7 +212,6 @@ void MGSetSprite(SPRITE *lpSp, int PosX, int PosY, int W, int H, int *col, unsig
             lpSp->st[2][2] = 1.0f;
             lpSp->st[3][0] = 1.0f;
             lpSp->st[3][1] = 1.0f;
-            lpSp->st[3][2] = 1.0f;
-        }
+            lpSp->st[3][2] = 1.0f; }
     }
 }

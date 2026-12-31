@@ -139,80 +139,319 @@ static unsigned char g_AIType;
 static unsigned char g_WinNum[2];
 static unsigned char g_WinFlag;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 unsigned char GetAIType(void)
 {
     return g_AIType;
 }
+
+
+
+
+
+
 
 unsigned char *GetWinNum(void)
 {
     return g_WinNum;
 }
 
+
+
+
+
+
+
+
 void SetWinNumAdd(unsigned char Side)
 {
     g_WinNum[Side]++;
-    if (g_WinNum[Side] > 99) {
-        g_WinNum[Side] = 99;
-    }
+    if (g_WinNum[Side] > 99) { g_WinNum[Side] = 99; }
 }
+
+
+
+
+
+
 
 unsigned char GetWinFlag(void)
 {
     return g_WinFlag;
 }
 
+
+
+
+
+
+
 void SetWinFlag(unsigned char flag)
 {
     g_WinFlag = flag;
 }
 
+
+
+
+
+
+
 void MGInitControl(void)
 {
-    if (g_MGInitFuncTbl[GameSt.sceneNo] == 0) {
+
+    if (g_MGInitFuncTbl[GameSt.sceneNo] == 0)
+    {
         return;
     }
 
+
     g_MGInitFuncTbl[GameSt.sceneNo]();
 }
+
+
+
+
+
+
 
 void MGInitTexInfo(MG_SPRITE_DRAW *lpSprite, MG_SPRITE_DRAW *lpTextureInfo)
 {
     int i;
 
+
     MG_SPRITE_INFO a_table[108] = {
 #include "MGInit/MGInitTexInfo.a_table.inc"
     };
 
-    for (i = 0; i < 108; i++) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < 108; i++)
+    {
         lpSprite->a_sprite[i] = a_table[i];
     }
 }
+
+
+
+
+
+
 
 void MGInitMdlInfo(void)
 {
     struct _mdlmng *lpMdlMng = &MdlMng[211];
     unsigned char komaNum;
 
+
+
+
     /* the dice */
     SetMdlMng(lpMdlMng, &MdlData[0]);
     lpMdlMng++;
+
+
     SetMdlMng(lpMdlMng, &MdlData[0]);
 
     /* the pieces */
     lpMdlMng = &MdlMng[161];
-    for (komaNum = 0; komaNum < 15; komaNum++) {
+    for (komaNum = 0; komaNum < 15; komaNum++)
+    {
         SetMdlMng(lpMdlMng, &MdlData[1]);
         lpMdlMng++;
     }
-    for (komaNum = 0; komaNum < 15; komaNum++) {
+
+
+    for (komaNum = 0; komaNum < 15; komaNum++)
+    {
         SetMdlMng(lpMdlMng, &MdlData[2]);
         lpMdlMng++;
     }
 
     /* their shadows */
     lpMdlMng = &MdlMng[0];
-    for (komaNum = 0; komaNum < PIECE_NUM; komaNum++) {
+    for (komaNum = 0; komaNum < PIECE_NUM; komaNum++)
+    {
         SetMdlMng(lpMdlMng, &MdlData[6]);
         lpMdlMng++;
     }
@@ -237,15 +476,29 @@ void MGInitMdlInfo(void)
     lpMdlMng->Scl[2] *= 5.0f;
 }
 
+
+
+
+
+
+
+
 void MGFreeMdlInfo(void)
 {
     FreeAllMdlMng();
 }
 
+
+
+
+
+
+
 void MGInitCamData(void)
 {
     sceVu0FVECTOR camPos = {0.0f, -1.6f, -1.5f, 1.0f};
     sceVu0FVECTOR camAng = {-0.9010764f, 0.0f, 0.0f, 1.0f};
+
 
     InitCamera();
     SetCameraPos(camPos);
@@ -253,6 +506,12 @@ void MGInitCamData(void)
     lpDrawMng->fov = 1.1f;
     DrawSetViewRange();
 }
+
+
+
+
+
+
 
 void MGInitPieceTbl(MGPIECETBL *pPieceTable)
 {
@@ -267,33 +526,49 @@ void MGInitPieceTbl(MGPIECETBL *pPieceTable)
     unsigned char countY; /* derived name */
     unsigned char countZ;
 
-    for (count = 0; count < sizeof(aPosX) / sizeof(float); count++) {
+
+
+
+
+
+    for (count = 0; count < sizeof(aPosX) / sizeof(float); count++)
+    {
         aPosX[count] = 0.68f + -0.124f * count;
+
     }
 
-    for (count = 0; count < sizeof(aPosY) / sizeof(float); count++) {
+
+    for (count = 0; count < sizeof(aPosY) / sizeof(float); count++)
+    {
         aPosY[count] = -0.015f + -0.027f * count;
+
     }
 
-    for (count = 0; count < sizeof(aPosZ) / sizeof(float); count++) {
+
+    for (count = 0; count < sizeof(aPosZ) / sizeof(float); count++)
+    {
         aPosZ[count] = -0.17f + -0.1f * count;
     }
 
-    for (TableNum = 0; TableNum < 2; TableNum++) {
-        for (TablePos = 0; TablePos < 12; TablePos++) {
+
+    for (TableNum = 0; TableNum < 2; TableNum++)
+    {
+        for (TablePos = 0; TablePos < 12; TablePos++)
+        {
             countY = 0;
             countZ = 0;
 
             pTable = &pPieceTable[TablePos + TableNum * 12];
             pTable->PieceNum = 0;
-            for (PieceListNum = 0; PieceListNum < 16; PieceListNum++) {
+            for (PieceListNum = 0; PieceListNum < 16; PieceListNum++)
+            {
                 pTable->PieceID[PieceListNum] = 255;
                 pTable->PiecePos[PieceListNum][0] = aPosX[TablePos];
                 pTable->PiecePos[PieceListNum][1] = aPosY[countY];
-                pTable->PiecePos[PieceListNum][2] =
-                    TableNum == 0 ? -aPosZ[countZ] - 0.02f : aPosZ[countZ] - 0.02f;
+                pTable->PiecePos[PieceListNum][2] = TableNum == 0 ? -aPosZ[countZ] - 0.02f : aPosZ[countZ] - 0.02f;
                 countZ++;
-                if (countZ == 4) {
+                if (countZ == 4)
+                {
                     countY++;
                     countZ = 0;
                 }
@@ -302,18 +577,19 @@ void MGInitPieceTbl(MGPIECETBL *pPieceTable)
     }
 }
 
+
+
+
+
+
+
+
 static void MGInitGameStart(void)
-{
-    MGPIECETBL *pPieceTable;
-    MGPIECETBL *pTable;
-    MGPIECEANIME *pPieceAnime;
-    MGDIEANIME *pDieAnime;
-    struct _mdlmng *lpMdlMng;
+{ MGPIECETBL *pPieceTable; MGPIECETBL *pTable; MGPIECEANIME *pPieceAnime; MGDIEANIME *pDieAnime; struct _mdlmng *lpMdlMng;
     unsigned char TablePos;
     unsigned char PieceNum;
     unsigned char *MenuPos;
     MG_SPRITE_DRAW *lpSprite;
-
     gsHdOrderSerMsg = (unsigned short **)KnMsgMng_GetMsgStr(300402);
 
     gsHdPlayerName[0][0] = (unsigned short **)KnMsgMng_GetMsgStr(300403);
@@ -321,10 +597,15 @@ static void MGInitGameStart(void)
     gsHdPlayerName[1][0] = (unsigned short **)KnMsgMng_GetMsgStr(300405);
     gsHdPlayerName[1][1] = (unsigned short **)KnMsgMng_GetMsgStr(300406);
 
+
     gsHdNowPlayerMsg[0][0] = (unsigned short **)KnMsgMng_GetMsgStr(300407);
     gsHdNowPlayerMsg[0][1] = (unsigned short **)KnMsgMng_GetMsgStr(300408);
     gsHdNowPlayerMsg[1][0] = (unsigned short **)KnMsgMng_GetMsgStr(300409);
     gsHdNowPlayerMsg[1][1] = (unsigned short **)KnMsgMng_GetMsgStr(300410);
+
+
+
+
 
     gsOrderEndMsg[0][0] = (unsigned short **)KnMsgMng_GetMsgStr(300411);
     gsOrderEndMsg[0][1] = (unsigned short **)KnMsgMng_GetMsgStr(300412);
@@ -334,6 +615,8 @@ static void MGInitGameStart(void)
     gsOrderRetryMsg = (unsigned short **)KnMsgMng_GetMsgStr(300415);
 
     gsHelpTurnRestMsg = (unsigned short **)KnMsgMng_GetMsgStr(300416);
+
+
 
     gsScoreMsg[0][0] = (unsigned short **)KnMsgMng_GetMsgStr(300417);
     gsScoreMsg[0][1] = (unsigned short **)KnMsgMng_GetMsgStr(300418);
@@ -358,40 +641,66 @@ static void MGInitGameStart(void)
 
     gsHelpChoiDice = (unsigned short **)KnMsgMng_GetMsgStr(300432);
 
+
+
+
     pPieceTable = GetPieceTable();
 
     pPieceAnime = GetPieceAnimeInfo();
     pDieAnime = GetDieAnimeInfo();
 
+
+
+
     MenuPos = GetMenuPos();
     lpSprite = GetSpriteDraw();
 
+
     *MenuPos = 0;
 
-    for (TablePos = 0; TablePos < TABLE_NUM; TablePos++) {
+
+
+
+
+
+
+
+    for (TablePos = 0; TablePos < TABLE_NUM; TablePos++)
+    {
         pPieceTable[TablePos].PieceNum = 0;
     }
+
 
     pDieAnime[0].IndexAnim = 0;
     pDieAnime[1].IndexAnim = 0;
 
-    for (PieceNum = 0; PieceNum < PIECE_NUM; PieceNum++) {
+
+    for (PieceNum = 0; PieceNum < PIECE_NUM; PieceNum++)
+    {
         pPieceAnime[PieceNum].IndexAnim = 0;
     }
 
+
+
     lpMdlMng = &MdlMng[161];
     pTable = &pPieceTable[0];
-    for (PieceNum = 0; PieceNum < 15; PieceNum++) {
+
+    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    {
         pTable->PieceID[PieceNum] = PieceNum;
         pTable->PieceNum++;
+
 
         lpMdlMng->Pos[0] = pTable->PiecePos[PieceNum][0];
         lpMdlMng->Pos[1] = pTable->PiecePos[PieceNum][1];
         lpMdlMng->Pos[2] = pTable->PiecePos[PieceNum][2];
 
+
+
         lpMdlMng->Ang[0] = 0.0f;
         lpMdlMng->Ang[1] = 0.0f;
         lpMdlMng->Ang[2] = 0.0f;
+
 
         lpMdlMng->Scl[0] = 2.3f;
         lpMdlMng->Scl[1] = 2.3f;
@@ -399,7 +708,10 @@ static void MGInitGameStart(void)
 
         lpMdlMng->bErase = 0;
 
+
+
         ChangeAnimParam(lpMdlMng, 0, 0.0f);
+
 
         lpMdlMng->HitHigh = 0.0f;
         lpMdlMng->ShadowSize = 0.1f;
@@ -409,25 +721,33 @@ static void MGInitGameStart(void)
     lpMdlMng = &MdlMng[176];
     pTable = &pPieceTable[12];
 
-    for (PieceNum = 0; PieceNum < 15; PieceNum++) {
+    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    {
         pTable->PieceID[PieceNum] = PieceNum + 15;
         pTable->PieceNum++;
+
 
         lpMdlMng->Pos[0] = pTable->PiecePos[PieceNum][0];
         lpMdlMng->Pos[1] = pTable->PiecePos[PieceNum][1];
         lpMdlMng->Pos[2] = pTable->PiecePos[PieceNum][2];
 
+
+
         lpMdlMng->Ang[0] = 0.0f;
         lpMdlMng->Ang[1] = 0.0f;
         lpMdlMng->Ang[2] = 0.0f;
+
 
         lpMdlMng->Scl[0] = 2.3f;
         lpMdlMng->Scl[1] = 2.3f;
         lpMdlMng->Scl[2] = 2.3f;
 
+
         ChangeAnimParam(lpMdlMng, 0, 0.0f);
 
+
         lpMdlMng->bErase = 0;
+
 
         lpMdlMng->HitHigh = 0.0f;
         lpMdlMng->ShadowSize = 0.1f;
@@ -436,38 +756,54 @@ static void MGInitGameStart(void)
     }
 
     lpMdlMng = &MdlMng[191];
-    for (PieceNum = 0; PieceNum < 2; PieceNum++) {
+
+
+    for (PieceNum = 0; PieceNum < 2; PieceNum++)
+    {
         lpMdlMng->Scl[0] = 2.3f;
         lpMdlMng->Scl[1] = 2.3f;
         lpMdlMng->Scl[2] = 2.3f;
+
+
 
         lpMdlMng->Ang[0] = 0.0f;
         lpMdlMng->Ang[1] = 0.0f;
         lpMdlMng->Ang[2] = 0.0f;
 
+
         lpMdlMng->Alpha = 0.18f;
 
+
         lpMdlMng->bErase = 1;
+
 
         lpMdlMng->HitHigh = 0.0f;
         lpMdlMng->ShadowSize = 0.1f;
         lpMdlMng++;
     }
 
+
+
     lpMdlMng = &MdlMng[211];
-    for (PieceNum = 0; PieceNum < 2; PieceNum++) {
+
+    for (PieceNum = 0; PieceNum < 2; PieceNum++)
+    {
         lpMdlMng->bErase = 1;
         lpMdlMng->Scl[0] = 1.0f;
         lpMdlMng->Scl[1] = 1.0f;
         lpMdlMng->Scl[2] = 1.0f;
 
+
         lpMdlMng->HitHigh = 0.0f;
         lpMdlMng->ShadowSize = 0.1f;
         lpMdlMng++;
     }
 
+
+
     lpMdlMng = &MdlMng[213];
-    for (PieceNum = 0; PieceNum < 2; PieceNum++) {
+    for (PieceNum = 0; PieceNum < 2; PieceNum++)
+    {
         lpMdlMng->Pos[1] = -0.7f;
         lpMdlMng->Pos[2] = -1.0f;
         lpMdlMng->Ang[0] = -0.9010764f;
@@ -475,107 +811,227 @@ static void MGInitGameStart(void)
         lpMdlMng->Ang[2] = 0.0f;
         lpMdlMng->bErase = 1;
 
+
         lpMdlMng->HitHigh = 0.0f;
         lpMdlMng->ShadowSize = 0.1f;
         lpMdlMng++;
     }
 
+
+
+
+
+
+
+
+
+
+
+
+
     g_AIType = rand() % 2;
+
 
     g_WinNum[0] = 0;
     g_WinNum[1] = 0;
 
+
     InitCatchUpMode();
+
 
     MGInitTopMenu();
 
+
     SetMenuPos(0);
 
+
     MGTopMenuChoise(*GetMenuPos());
+
 }
+
+
+
+
+
+
 
 static void MGInitTopPageMainFade(void)
 {
     SetTimerFrameNum(128);
     MGInitTopMenuMainFade();
+
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGInitOrder0(void)
 {
     MGTutorialTextMode();
 
+
     MGInitOrderPlay();
 }
+
+
+
+
+
+
 
 static void MGInitOrder(void)
 {
+
+
+
     MGDiceAnimeStart(1, 1);
+
 
     MGInitOrderPlay();
 }
+
+
+
+
+
+
 
 static void MGInitOrderCPU(void)
 {
+
+
+
     SetTimerFrameNum(20);
+
 
     MGDiceAnimeStart(1, 1);
 
+
     MGInitOrderPlay();
 }
+
+
+
+
+
+
+
 
 static void MGInitOrderThrow(void)
 {
     MGDiceAnimeStart(1, 2);
 }
 
+
+
+
+
+
+
 static void MGInitMainGame(void)
 {
+
     MGInitMainPlay();
+
 
     MGDiceAnimeStart(2, 1);
 }
+
+
+
+
+
+
 
 static void MGInitMainGameCPU(void)
 {
+
     MGInitMainPlay();
 
+
     SetTimerFrameNum(20);
+
 
     MGDiceAnimeStart(2, 1);
 }
 
+
+
+
+
+
+
 static void MGInitDiceThrow(void)
 {
+
     MGInitMainPlay();
 
     MGDiceAnimeStart(2, 2);
 }
 
+
+
+
+
+
+
 static void MGInitResultAnime1(void)
 {
     struct _mdlmng *lpMdlMng = &MdlMng[213 + g_WinFlag];
+
 
     SetTimerFrameNum(80);
 
     lpMdlMng->bErase = 0;
 
+
+
     ChangeAnimParam(lpMdlMng, 3, 0.0f);
 }
+
+
+
+
+
+
 
 static void MGInitResultAnime2(void)
 {
     struct _mdlmng *lpMdlMng = &MdlMng[213 + g_WinFlag];
 
+
     SetTimerFrameNum(128);
+
 
     ChangeAnimParam(lpMdlMng, 0, 0.0f);
 
-    if (g_WinFlag == 0) {
+
+    if (g_WinFlag == 0)
+    {
         MGInitResultWinTexAniFade();
-    } else if (g_WinFlag == 1) {
+    }
+    else if (g_WinFlag == 1)
+    {
         MGInitResultLoseTexAniFade();
     }
+
 }
+
+
+
+
+
+
 
 static void MGInitResultAnime3(void)
 {
@@ -583,33 +1039,59 @@ static void MGInitResultAnime3(void)
     unsigned char PieceNum;
     unsigned char *pMenuPos = GetMenuPos();
 
+
     lpMdlMng = &MdlMng[161];
-    for (PieceNum = 0; PieceNum < 15; PieceNum++) {
+    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    {
+
         lpMdlMng->bErase = 1;
+
         lpMdlMng++;
     }
 
     lpMdlMng = &MdlMng[176];
-    for (PieceNum = 0; PieceNum < 15; PieceNum++) {
+    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    {
+
         lpMdlMng->bErase = 1;
+
         lpMdlMng++;
     }
 
-    if (g_WinFlag == 0) {
+
+    if (g_WinFlag == 0)
+    {
         MGInitResultWinTexAniFade2();
-    } else if (g_WinFlag == 1) {
+    }
+    else if (g_WinFlag == 1)
+    {
         MGInitResultLoseTexAniFade2();
     }
 
+
     SetTimerFrameNum(128);
+
 
     *pMenuPos = 0;
 }
+
+
+
+
+
+
+
 
 static void MGInitDiceTutorialThrow(void)
 {
     MGDiceAnimeStart(2, 2);
 }
+
+
+
+
+
+
 
 static void MGInitReturnTopPageMainFade(void)
 {
@@ -618,7 +1100,13 @@ static void MGInitReturnTopPageMainFade(void)
 
     *pMenuPos = 0;
 
+
+
+
+
+
     SetMenuPos(0);
+
 
     MGTMKMenuChoise(*GetMenuPos());
 
@@ -626,14 +1114,42 @@ static void MGInitReturnTopPageMainFade(void)
 
     MGInitReturnTopMenuMainFade();
 
+
     InitCatchUpMode();
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGInitTopPageTutorialFade(void)
 {
     SetTimerFrameNum(158);
     MGInitTopMenuTutorialFade();
+
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGTutorialTextMode(void)
 {
@@ -644,43 +1160,67 @@ static void MGTutorialTextMode(void)
     struct _mdlmng *lpMdlMng;
     unsigned char TablePos;
     unsigned char PieceNum;
+
     unsigned char *MenuPos = GetMenuPos();
     MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
 
+
     *MenuPos = 0;
 
-    for (TablePos = 0; TablePos < TABLE_NUM; TablePos++) {
+
+
+
+
+
+
+
+    for (TablePos = 0; TablePos < TABLE_NUM; TablePos++)
+    {
         pPieceTable[TablePos].PieceNum = 0;
     }
+
 
     pDieAnime[0].IndexAnim = 0;
     pDieAnime[1].IndexAnim = 0;
 
-    for (PieceNum = 0; PieceNum < PIECE_NUM; PieceNum++) {
+
+    for (PieceNum = 0; PieceNum < PIECE_NUM; PieceNum++)
+    {
         pPieceAnime[PieceNum].IndexAnim = 0;
     }
 
+
+
     lpMdlMng = &MdlMng[161];
     pTable = &pPieceTable[0];
-    for (PieceNum = 0; PieceNum < 15; PieceNum++) {
+
+    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    {
         pTable->PieceID[PieceNum] = PieceNum;
         pTable->PieceNum++;
+
 
         lpMdlMng->Pos[0] = pTable->PiecePos[PieceNum][0];
         lpMdlMng->Pos[1] = pTable->PiecePos[PieceNum][1];
         lpMdlMng->Pos[2] = pTable->PiecePos[PieceNum][2];
 
+
+
         lpMdlMng->Ang[0] = 0.0f;
         lpMdlMng->Ang[1] = 0.0f;
         lpMdlMng->Ang[2] = 0.0f;
+
 
         lpMdlMng->Scl[0] = 2.3f;
         lpMdlMng->Scl[1] = 2.3f;
         lpMdlMng->Scl[2] = 2.3f;
 
+
         ChangeAnimParam(lpMdlMng, 0, 0.0f);
 
+
         lpMdlMng->bErase = 0;
+
 
         lpMdlMng->HitHigh = 0.0f;
         lpMdlMng->ShadowSize = 0.1f;
@@ -691,25 +1231,33 @@ static void MGTutorialTextMode(void)
     lpMdlMng = &MdlMng[176];
     pTable = &pPieceTable[12];
 
-    for (PieceNum = 0; PieceNum < 15; PieceNum++) {
+    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    {
         pTable->PieceID[PieceNum] = PieceNum + 15;
         pTable->PieceNum++;
+
 
         lpMdlMng->Pos[0] = pTable->PiecePos[PieceNum][0];
         lpMdlMng->Pos[1] = pTable->PiecePos[PieceNum][1];
         lpMdlMng->Pos[2] = pTable->PiecePos[PieceNum][2];
 
+
+
         lpMdlMng->Ang[0] = 0.0f;
         lpMdlMng->Ang[1] = 0.0f;
         lpMdlMng->Ang[2] = 0.0f;
+
 
         lpMdlMng->Scl[0] = 2.3f;
         lpMdlMng->Scl[1] = 2.3f;
         lpMdlMng->Scl[2] = 2.3f;
 
+
         ChangeAnimParam(lpMdlMng, 0, 0.0f);
 
+
         lpMdlMng->bErase = 0;
+
 
         lpMdlMng->HitHigh = 0.0f;
         lpMdlMng->ShadowSize = 0.1f;
@@ -718,26 +1266,37 @@ static void MGTutorialTextMode(void)
     }
 
     lpMdlMng = &MdlMng[191];
-    for (PieceNum = 0; PieceNum < 2; PieceNum++) {
+
+
+    for (PieceNum = 0; PieceNum < 2; PieceNum++)
+    {
         lpMdlMng->Scl[0] = 2.3f;
         lpMdlMng->Scl[1] = 2.3f;
         lpMdlMng->Scl[2] = 2.3f;
+
+
 
         lpMdlMng->Ang[0] = 0.0f;
         lpMdlMng->Ang[1] = 0.0f;
         lpMdlMng->Ang[2] = 0.0f;
 
+
         lpMdlMng->Alpha = 0.25f;
 
+
         lpMdlMng->bErase = 1;
+
 
         lpMdlMng->HitHigh = 0.0f;
         lpMdlMng->ShadowSize = 0.1f;
         lpMdlMng++;
     }
 
+
+
     lpMdlMng = &MdlMng[213];
-    for (PieceNum = 0; PieceNum < 2; PieceNum++) {
+    for (PieceNum = 0; PieceNum < 2; PieceNum++)
+    {
         lpMdlMng->Pos[1] = -0.7f;
         lpMdlMng->Pos[2] = -1.0f;
         lpMdlMng->Ang[0] = -0.9010764f;
@@ -747,33 +1306,60 @@ static void MGTutorialTextMode(void)
         lpMdlMng++;
     }
 
+
+
     lpMdlMng = &MdlMng[211];
-    for (PieceNum = 0; PieceNum < 2; PieceNum++) {
+
+    for (PieceNum = 0; PieceNum < 2; PieceNum++)
+    {
         lpMdlMng->bErase = 1;
         lpMdlMng->Scl[0] = 1.0f;
         lpMdlMng->Scl[1] = 1.0f;
         lpMdlMng->Scl[2] = 1.0f;
+
 
         lpMdlMng->HitHigh = 0.0f;
         lpMdlMng->ShadowSize = 0.1f;
         lpMdlMng++;
     }
 
+
+
     MGInitTutorialTextView();
 }
 
+
+
+
+
+
+
 static void MGTutorialMode(void)
 {
+
     MGInitTutorialView();
+
 
     MGDiceAnimeStart(2, 1);
 }
+
+
+
+
+
+
 
 static void MGInitMovePieceFadeMode(void)
 {
     SetTimerFrameNum(128);
     MGInitMovePieceFade();
 }
+
+
+
+
+
+
 
 static void MGInitReturnTopPageTutorialFade(void)
 {
@@ -782,14 +1368,35 @@ static void MGInitReturnTopPageTutorialFade(void)
 
     *pMenuPos = 0;
 
+
+
+
+
+
     SetMenuPos(0);
+
 
     MGTMKMenuChoise(*GetMenuPos());
 
     SetTimerFrameNum(128);
 
     MGInitReturnTopMenuMainFade();
+
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
+
 
 static void MGInitComplsionFade(void)
 {
@@ -801,52 +1408,107 @@ static void MGInitComplsionFade(void)
 
     *pMenuPos = 0;
 
+
+
+
+
+
     SetMenuPos(0);
 
+
     MGTMKMenuChoise(*GetMenuPos());
+
 
     SetTimerFrameNum(128);
 
     MGInitReturnTopMenuMainFade();
 
+
+
     pDieAnime[0].IndexAnim = 0;
     pDieAnime[1].IndexAnim = 0;
 
-    for (PieceNum = 0; PieceNum < PIECE_NUM; PieceNum++) {
+
+    for (PieceNum = 0; PieceNum < PIECE_NUM; PieceNum++)
+    {
         pPieceAnime[PieceNum].IndexAnim = 0;
     }
+
+
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
+
 
 static void MGInit2PMode2POrder(void)
 {
     SetTimerFrameNum(25);
 }
 
+
+
+
+
+
+
 static void MGInit2PModeResultAnime1(void)
 {
     struct _mdlmng *lpMdlMng = &MdlMng[213];
+
 
     SetTimerFrameNum(80);
 
     lpMdlMng->bErase = 0;
 
+
+
     ChangeAnimParam(lpMdlMng, 3, 0.0f);
 }
+
+
+
+
+
+
 
 static void MGInit2PModeResultAnime2(void)
 {
     struct _mdlmng *lpMdlMng = &MdlMng[213];
 
+
     SetTimerFrameNum(128);
+
 
     ChangeAnimParam(lpMdlMng, 0, 0.0f);
 
-    if (g_WinFlag == 0) {
+
+    if (g_WinFlag == 0)
+    {
         MGInit2PModeResultWinTexAniFade();
-    } else if (g_WinFlag == 1) {
+    }
+    else if (g_WinFlag == 1)
+    {
         MGInit2PModeResultLoseTexAniFade();
     }
+
 }
+
+
+
+
+
+
 
 static void MGInit2PModeResultAnime3(void)
 {
@@ -854,107 +1516,218 @@ static void MGInit2PModeResultAnime3(void)
     unsigned char PieceNum;
     unsigned char *pMenuPos = GetMenuPos();
 
+
     lpMdlMng = &MdlMng[161];
-    for (PieceNum = 0; PieceNum < 15; PieceNum++) {
+    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    {
+
         lpMdlMng->bErase = 1;
+
         lpMdlMng++;
     }
 
     lpMdlMng = &MdlMng[176];
-    for (PieceNum = 0; PieceNum < 15; PieceNum++) {
+    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    {
+
         lpMdlMng->bErase = 1;
+
         lpMdlMng++;
     }
 
-    if (g_WinFlag == 0) {
+
+    if (g_WinFlag == 0)
+    {
         MGInit2PModeResultWinTexAniFade2();
-    } else if (g_WinFlag == 1) {
+    }
+    else if (g_WinFlag == 1)
+    {
         MGInit2PModeResultLoseTexAniFade2();
     }
 
+
     SetTimerFrameNum(128);
+
 
     *pMenuPos = 0;
 }
+
+
+
+
+
+
 
 static void MGInit2PModeTopPageMainFade(void)
 {
     SetTimerFrameNum(128);
     MGInitTopMenuMainFade();
+
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGInitGoTitle(void)
 {
     SetTimerFrameNum(128);
     MGInitGoTitleFade();
+
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
 
 static void MGInitGoTMKMenuFromTopFade(void)
 {
+
     SetMenuPos(0);
 
+
     MGTMKMenuChoise(*GetMenuPos());
+
 
     MGInitTMKMenuFromTopMenuFade();
 
+
     SetTimerFrameNum(128);
 }
+
+
+
+
+
+
 
 static void MGInitTMKMenu(void)
 {
+
     MGInitTMKGameMenu();
 
+
     SetMenuPos(0);
+
 
     MGTMKMenuChoise(*GetMenuPos());
 
+
     g_WinNum[0] = 0;
     g_WinNum[1] = 0;
+
+
 }
+
+
+
+
+
+
 
 static void MGInitGoTopMenuFromTMKFade(void)
 {
+
     SetMenuPos(0);
+
 
     MGTopMenuChoise(*GetMenuPos());
 
+
     MGInitTopMenuFromGameMenuFade();
+
 
     SetTimerFrameNum(128);
 }
 
+
+
+
+
+
+
 static void MGInitGoSGHMenuFromTopFade(void)
 {
+
     SetMenuPos(0);
+
+
 
     MGTMKMenuChoise(*GetMenuPos());
 
     MGInitSGHMenuFromTopMenuFade();
 
+
     SetTimerFrameNum(128);
 }
 
+
+
+
+
+
+
 static void MGInitSGHMenu(void)
 {
+
+
     MGTutorialTextMode();
+
 
     MGInitSGHGameMemu();
 
+
     SetMenuPos(0);
+
+
 
     MGTMKMenuChoise(*GetMenuPos());
 }
 
+
+
+
+
+
+
 static void MGInitGoTopMenuFromSGHFade(void)
 {
+
     SetMenuPos(0);
+
 
     MGTopMenuChoise(*GetMenuPos());
 
+
     MGInitTopMenuFromGameMenuFade();
+
 
     SetTimerFrameNum(128);
 }
+
+
+
+
+
+
 
 static void MGInitGoSGHMenuFade(void)
 {
@@ -963,7 +1736,9 @@ static void MGInitGoSGHMenuFade(void)
 
     *pMenuPos = 0;
 
+
     SetMenuPos(0);
+
 
     MGTMKMenuChoise(*GetMenuPos());
 
@@ -971,5 +1746,14 @@ static void MGInitGoSGHMenuFade(void)
 
     MGInitReturnSGHMenuFade();
 
+
     InitCatchUpMode();
+
+
+
+
+
+
+
+
 }

@@ -37,29 +37,128 @@ static void (*gSGH_KomaAnimeFnc[3])(struct _mdlmng *) = {
 
 static SGHKOMAINFO gKomaInfo[KOMA_NUM] = {0};
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void sghKoma_Init(void)
 {
     memset(gKomaInfo, 0, sizeof(gKomaInfo));
 }
 
+
+
+
+
+
+
+
+
+
+
 void sghKoma_AnimeExecute(struct _mdlmng *lpMdlMng)
 {
     int mdlID = lpMdlMng - &MdlMng[KOMA_MDLMNG_TOP];
 
-    if (gSGH_KomaAnimeFnc[gKomaInfo[mdlID].animeID]) {
+    if (gSGH_KomaAnimeFnc[gKomaInfo[mdlID].animeID])
+    {
+
+
+
         gSGH_KomaAnimeFnc[gKomaInfo[mdlID].animeID](lpMdlMng);
-    }
-}
+    } }
+
+
+
+
+
+
+
+
+
+
+
 
 void sghKoma_SetMoveAnimeInit(unsigned char startID_, unsigned char endID_, unsigned char playerID_)
 {
+
+
     int komaID = sghKoma_MapIDtoKomaID(startID_, playerID_);
+
 
     gKomaInfo[komaID].animeID = 2;
 
+
     __sghKoma_SetMoveAnimeStartPos(komaID, startID_, playerID_);
+
+
     __sghKoma_SetMoveAnimeTgtPos(komaID, endID_, playerID_);
 }
+
+
+
+
+
+
+
+
+
+
+
 
 void sghKoma_UpdatePos(void)
 {
@@ -73,12 +172,23 @@ void sghKoma_UpdatePos(void)
     unsigned int i = 0;
     struct _mdlmng *lpMdlMng;
 
+
+
+
+
     lpMdlMng = &MdlMng[KOMA_MDLMNG_TOP + KOMA_PLAYER_NUM];
-    for (i = 1; i < MAP_NUM; i++) {
+    for (i = 1; i < MAP_NUM; i++)
+    {
+
         knum = paMap_w->knum[i];
         pPos = paPosList[i];
 
-        for (knum_c = 1; knum_c < knum + 1; knum_c++) {
+        for (knum_c = 1; knum_c < knum + 1; knum_c++)
+        {
+
+
+
+
             lpMdlMng->Pos[0] = pPos[0];
             lpMdlMng->Pos[1] = pPos[1] - KOMA_HIGH * (int)((knum_c - 1) / KOMA_STACK);
             lpMdlMng->Pos[2] = pPos[2] - KOMA_WIDTH * (int)((knum_c - 1) % KOMA_STACK);
@@ -87,9 +197,12 @@ void sghKoma_UpdatePos(void)
         }
     }
 
+
     knum = paMap_w->knum[0];
     pPos = paPosList[0];
-    for (knum_c = 0; knum_c < knum; knum_c++) {
+    for (knum_c = 0; knum_c < knum; knum_c++)
+    {
+
         lpMdlMng->Pos[0] = pPos[0];
         lpMdlMng->Pos[1] = pPos[1] - KOMA_HIGH * knum_c;
         lpMdlMng->Pos[2] = pPos[2];
@@ -97,12 +210,31 @@ void sghKoma_UpdatePos(void)
         lpMdlMng++;
     }
 
+
+
+
+
+
+
+
+
+
+
+
+
     lpMdlMng = &MdlMng[KOMA_MDLMNG_TOP];
-    for (i = 1; i < MAP_NUM; i++) {
+    for (i = 1; i < MAP_NUM; i++)
+    {
+
         knum = paMap_b->knum[i];
         pPos = paPosList[MAP_NUM - i];
 
-        for (knum_c = 1; knum_c < knum + 1; knum_c++) {
+        for (knum_c = 1; knum_c < knum + 1; knum_c++)
+        {
+
+
+
+
             lpMdlMng->Pos[0] = pPos[0];
             lpMdlMng->Pos[1] = pPos[1] - KOMA_HIGH * (int)((knum_c - 1) / KOMA_STACK);
             lpMdlMng->Pos[2] = pPos[2] - KOMA_WIDTH * (int)((knum_c - 1) % KOMA_STACK);
@@ -111,16 +243,44 @@ void sghKoma_UpdatePos(void)
         }
     }
 
+
     knum = paMap_b->knum[0];
     pPos = paPosList[0];
-    for (knum_c = 0; knum_c < knum; knum_c++) {
+    for (knum_c = 0; knum_c < knum; knum_c++)
+    {
+
         lpMdlMng->Pos[0] = pPos[0];
         lpMdlMng->Pos[1] = pPos[1] - KOMA_HIGH * knum_c;
         lpMdlMng->Pos[2] = pPos[2] - KOMA_WIDTH;
         lpMdlMng->Pos[3] = pPos[3];
         lpMdlMng++;
     }
+
+
+
+
+
+
+
+
+
+
+
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 int sghKoma_MapIDtoKomaID(unsigned char mapID_, unsigned char playerID_)
 {
@@ -130,14 +290,16 @@ int sghKoma_MapIDtoKomaID(unsigned char mapID_, unsigned char playerID_)
     int i;
     int tgtKomaID;
 
-    if (mapID_ == 0) {
+
+    if (mapID_ == 0)
+    {
         if (playerID_ == 0)
             return 29;
-        else
-            return 14;
-    }
+        else return 14; }
 
-    for (i = 1; i < mapID_ + 1; i++) {
+
+    for (i = 1; i < mapID_ + 1; i++)
+    {
         koma_cnt += paKnum->knum[i];
     }
 
@@ -146,6 +308,23 @@ int sghKoma_MapIDtoKomaID(unsigned char mapID_, unsigned char playerID_)
 
     return tgtKomaID;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static void __sghKoma_SetMoveAnimeStartPos(unsigned char komaID_, unsigned char mapID_,
                                            unsigned char playerID_)
@@ -157,23 +336,50 @@ static void __sghKoma_SetMoveAnimeStartPos(unsigned char komaID_, unsigned char 
     int h;
     int d = 0;
 
+
     knum = pMap->knumlist.map[playerID_].knum[mapID_];
-    if (mapID_ != 0) {
+
+
+
+
+
+
+
+
+
+    if (mapID_ != 0)
+    {
+
         h = (knum - 1) / KOMA_STACK;
         d = (knum - 1) % KOMA_STACK;
+
         pPos = paPosList[(playerID_ == 0) ? mapID_ : MAP_NUM - mapID_];
-    } else {
+    }
+    else
+    {
         h = knum - 1;
         pPos = paPosList[0];
     }
+
 
     gKomaInfo[komaID_].s_pos[0] = pPos[0];
     gKomaInfo[komaID_].s_pos[1] = pPos[1] - KOMA_HIGH * h;
     gKomaInfo[komaID_].s_pos[2] = pPos[2] - KOMA_WIDTH * d;
     gKomaInfo[komaID_].s_pos[3] = pPos[3];
 
+
+
     gKomaInfo[komaID_].frm_cnt = 0;
 }
+
+
+
+
+
+
+
+
+
 
 static void __sghKoma_SetMoveAnimeTgtPos(unsigned char komaID_, unsigned char mapID_,
                                          unsigned char playerID_)
@@ -182,17 +388,20 @@ static void __sghKoma_SetMoveAnimeTgtPos(unsigned char komaID_, unsigned char ma
     sceVu0FVECTOR *paPosList = pMap->kposlist;
     float *pPos;
     SGHKNUM *paKnum = &pMap->knumlist.map[playerID_];
-    unsigned int knum = paKnum->knum[mapID_];
-    int posID;
+
+
+
+
+    unsigned int knum = paKnum->knum[mapID_]; int posID;
     int h = knum / KOMA_STACK;
     int d = knum % KOMA_STACK;
-
     if (playerID_ == 0) {
-        posID = mapID_;
-    } else {
-        posID = MAP_NUM - mapID_;
-    }
+        posID = mapID_; }
+    else
+    {
+        posID = MAP_NUM - mapID_; }
     pPos = paPosList[posID];
+
 
     gKomaInfo[komaID_].e_pos[0] = pPos[0];
     gKomaInfo[komaID_].e_pos[1] = pPos[1] - KOMA_HIGH * h;
@@ -200,7 +409,34 @@ static void __sghKoma_SetMoveAnimeTgtPos(unsigned char komaID_, unsigned char ma
     gKomaInfo[komaID_].e_pos[3] = pPos[3];
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void __sghKoma_AnimeSelect(struct _mdlmng *lpMdlMng) {}
+
+
+
+
+
+
+
+
+
+
 
 static void __sghKoma_AnimeMove(struct _mdlmng *lpMdlMng)
 {
@@ -210,16 +446,29 @@ static void __sghKoma_AnimeMove(struct _mdlmng *lpMdlMng)
     float *p_bpos;
     float *p_epos;
 
-    if (gKomaInfo[mdlID].frm_cnt == MOVE_FRAME) {
+    if (gKomaInfo[mdlID].frm_cnt == MOVE_FRAME)
+    {
+
         SND_Play2D(5002, 127, 0);
+
+
         gKomaInfo[mdlID].animeID = 0;
+
+
         pGmInfo->modeID = 21;
         return;
     }
 
+
+
+
+
+
     p_bpos = gKomaInfo[mdlID].s_pos;
     p_epos = p_bpos + 4;
     frm = gKomaInfo[mdlID].frm_cnt;
+
+
 
     lpMdlMng->Pos[0] = p_bpos[0] + (p_epos[0] - p_bpos[0]) * 0.04f * frm;
     lpMdlMng->Pos[1] = p_bpos[1] + (p_epos[1] - p_bpos[1]) * 0.04f * frm;
@@ -229,8 +478,19 @@ static void __sghKoma_AnimeMove(struct _mdlmng *lpMdlMng)
     /* The piece jumps: up and down again in the 25 frames. */
     lpMdlMng->Pos[1] += (float)(0.002 * frm * (frm - MOVE_FRAME));
 
+
     gKomaInfo[mdlID].frm_cnt++;
 }
+
+
+
+
+
+
+
+
+
+
 
 void sghKoma_SetAnime(unsigned char animeID_, unsigned char mapID_, unsigned char playerID_)
 {
@@ -240,20 +500,29 @@ void sghKoma_SetAnime(unsigned char animeID_, unsigned char mapID_, unsigned cha
     unsigned int knum;
     int h;
 
+
     mdlID = sghKoma_MapIDtoKomaID(mapID_, playerID_);
     lpMdlMng = &MdlMng[KOMA_MDLMNG_TOP + mdlID];
 
+
     knum = pMap->knumlist.map[playerID_].knum[mapID_];
-    if (mapID_ != 0) {
+
+    if (mapID_ != 0)
+    {
         h = (knum - 1) / KOMA_STACK;
-    } else {
+    }
+    else
+    {
         h = knum - 1;
     }
+
+
 
     lpMdlMng->Ang[0] = 0.0f;
     lpMdlMng->Ang[1] = 0.0f;
     lpMdlMng->Ang[2] = 0.0f;
     lpMdlMng->Pos[1] = -0.015f - h * KOMA_HIGH;
+
 
     ChangeAnimParam(lpMdlMng, animeID_, 0.0f);
 }
