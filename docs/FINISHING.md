@@ -169,6 +169,19 @@ In this order, per region then for the whole:
   into them; they share the build layer). Names reach the stripped
   targets from the prototype's symbol table by pairing
   (`docs/TARGETS.md`), as far as the evidence carries.
+- **F21 Audit every exception as a crutch** (maintainer, 2026-12-31). At
+  finishing, each thing that is not plain C written from the image is
+  treated as a crutch until proven otherwise, and the proof is rerun, not
+  cited: every `inline` exception granted (`docs/DECISIONS.md`, "The bar
+  for an `inline` exception"), every element of every flags row, every
+  row of `tools/dev_native_allow.txt` and `tools/content_allow.txt`,
+  every assembly statement (D6), every link setting and every derived
+  helper, macro or local. For each: the complete inventory of what the
+  compiler and linker offer is tested again on the finished tree, and
+  the exception stays only if it is shown that it can be literally
+  nothing else and that it is minimal (removing it from any one place
+  breaks a named byte, row or symbol). One that fails the audit is
+  removed and its files go back to open. The audit's tables are tracked.
 - **F13 Names.** The last pass over every `FUN_`, `D_` and derived name:
   each either attested, or derived and marked, with the evidence in the
   report. On `main` the first two are left only where no image has a name
