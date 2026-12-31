@@ -157,7 +157,7 @@ static ESM_DATA s_esmData;
 static SIF_DMA_PACKET s_sddSeTrans;
 static SE_SURROUND s_svpBuf[SE_SURROUND_MAX] __attribute__((aligned(64)));
 static int s_iPortSpuMap[16];
-VOICE_INFO g_voice;
+VOICE_INFO g_voice __attribute__((aligned(64)));
 unsigned char g_ucSeVoiceState[8];
 
 /* a quarter of a sine wave */
