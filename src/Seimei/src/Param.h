@@ -75,8 +75,4 @@ typedef struct {
 void ReadEneParam(void);
 ENEPARAM *GetEneParam(int EneID, unsigned char TeamNo);
 
-/* Defined in other sources, declared here until the headers of those sources declare them. */
-unsigned int GetBindOffsetByIndex(void *lpBindHead, unsigned short Index);
-void ReadBinderFile(char *filename, void **lplpBuf, int dataindex, int filetype);
-
 #endif /* SEIMEI_PARAM_H */

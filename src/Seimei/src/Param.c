@@ -1,4 +1,5 @@
 #include "Param.h"
+#include "Binder.h"
 
 static unsigned char *lpEneParamBuf;
 
@@ -13,7 +14,7 @@ ENEPARAM *GetEneParam(int EneID, unsigned char TeamNo)
         return 0;
     }
     if (TeamNo == 1) {
-        return (ENEPARAM *)GetBindOffsetByIndex(lpEneParamBuf, EneID);
+        return (ENEPARAM *)GetBindOffsetByIndex((BINDHEAD *)lpEneParamBuf, EneID);
     }
-    return (ENEPARAM *)GetBindOffsetByIndex(lpEneParamBuf, EneID + 50);
+    return (ENEPARAM *)GetBindOffsetByIndex((BINDHEAD *)lpEneParamBuf, EneID + 50);
 }

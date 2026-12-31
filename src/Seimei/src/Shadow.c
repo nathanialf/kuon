@@ -13,9 +13,6 @@
 #include "sce/libvu0.h"
 #include "sce/math.h"
 
-extern unsigned int Vu1ProgMCShadowMake[];
-extern unsigned int Vu1ProgMCShadowDraw[];
-
 /* The models a drop shadow falls on: the map's, then the objects'. Derived names. */
 #define MDLMNG_MAP 0
 #define MDLMNG_OBJ 48
