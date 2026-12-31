@@ -5,7 +5,7 @@
     inline_proof.py --write        run all and fill the tables of docs/INLINE_PROOF.md
     inline_proof.py --check        run all and fail when the tables of the document differ
 
-Parts: image, binary, pragmas, keywords, options, structures, builds, linker, files, minimal.
+Parts: image, binary, pragmas, keywords, options, structures, builds, linker, files, alpha, minimal.
 
 Every inventory is read from the compiler (pinned by SHA-1), from its -help or
 from the image, never typed here. What is typed here is how an item with an
@@ -23,7 +23,8 @@ A third stands in the tables of the game's sources, column "Types in `.debug`":
 a plain function lists the record and array types of the parameters and locals
 it uses in its file's debug information even when every call is expanded, one
 with the keyword lists none. So a type that a form adds and the image's list
-lacks says the function was not written in that form (`type_witness`).
+lacks says the function was not written in that form (`type_witness`). Part
+alpha rests on it alone: the bytes of case E are the same without the keyword.
 """
 from __future__ import annotations
 
@@ -69,7 +70,7 @@ def row_of(src):
 GAME_ROW = row_of("src/Seimei/x")
 ROW = GAME_ROW[1]
 CC = ROOT / "tools/cc"
-PARTS = ("image", "binary", "pragmas", "keywords", "options", "structures", "builds", "linker", "files", "minimal")
+PARTS = ("image", "binary", "pragmas", "keywords", "options", "structures", "builds", "linker", "files", "alpha", "minimal")
 Row = collections.namedtuple("Row", "item test result verdict types", defaults=("",))
 KEYWORD = re.compile(r"(?m)^[^/*#]*\b(?:__)?inline(?:__)?\b")
 
@@ -853,9 +854,13 @@ def types_of(dump, units):
                                for u in units for d in u.kids if d.tag == dd.ARRAY or d.tag in dd.KIND)
 
 
-def quiet(text):
-    """Every static function with the keyword, so that the one in question alone can add a type."""
-    return re.sub(r"(?m)^([ \t]*)static (?!inline\b)([^;={}#]*?\([^;{}]*\)[^;={}()]*\{)", r"\1static inline \2", text)
+PLAIN = re.compile(r"(?m)^([ \t]*)static (?!inline\b)([^;={}#]*?\([^;{}]*\)[^;={}()]*\{)")
+
+
+def quiet(text, tree):
+    """Every function that is plain `static` in the tree's text with the keyword, so that the one in question alone can add a type."""
+    own = {m[2].split("(")[0] for m in PLAIN.finditer(tree)}
+    return PLAIN.sub(lambda m: f"{m[1]}static inline {m[2]}" if m[2].split("(")[0] in own else m[0], text)
 
 
 def users_of(src):
@@ -870,12 +875,16 @@ def users_of(src):
 
 
 def type_witness(src, forms):
-    """{form: what the image's type lists say}, for texts of `src` that spell a function otherwise than the tree does."""
-    users = users_of(src)
-    jobs = [(k, u) for k in (None, *forms) for u in users]
+    """{form: what the image's type lists say}, for texts of `src` that spell a function otherwise than the tree does.
+    Each text is compiled twice: as it is, and with the other static functions under the keyword (`quiet`). A record is
+    listed once for all its users, so only the second shows what the one function adds; but there its own users are
+    expanded too, and what it lists goes with them, so an array of its own shows in the first."""
+    users, plain = users_of(src), Tree().text(src)
+    jobs = [(k, u, q) for k in (None, *forms) for u in users for q in (True, False)]
 
     def listed(job):
-        path, msg = Tree({src: quiet(Tree().text(src) if job[0] is None else forms[job[0]])}).compile(job[1], ("-g",))
+        text = plain if job[0] is None else forms[job[0]]
+        path, msg = Tree({src: quiet(text, plain) if job[2] else text}).compile(job[1], ("-g",))
         if not path.exists():
             raise SystemExit(f"inline_proof: {job[1]} does not compile with {job[0]}: {msg[-200:]}")
         dump = Debug(path)
@@ -885,9 +894,9 @@ def type_witness(src, forms):
     base = {u: types_of(Base.get().dump, Base.get().unit(u)) for u in users}
     out = {}
     for k in forms:
-        more = {u: got[k, u] - got[None, u] for u in users}
-        no = [u for u in users if any(base[u][t] <= got[None, u][t] for t in more[u])]
-        yes = [u for u in users if more[u] and u not in no]
+        more = {(u, q): got[k, u, q] - got[None, u, q] for u in users for q in (True, False)}
+        no = [u for u in users if any(base[u][t] <= got[None, u, q][t] for q in (True, False) for t in more[u, q])]
+        yes = [u for u in users if (more[u, True] or more[u, False]) and u not in no]
         names = ", ".join(os.path.basename(u) for u in no or yes)
         out[k] = f"not this form: it adds a type the image lacks in {names}" if no else f"this form: the image has the type it adds in {names}" if yes else "silent"
     return out
@@ -1050,6 +1059,119 @@ def part_files():
     return rows
 
 
+# ---------------------------------------------------------------- case E
+
+BUFFER = "strcpy(%s, (char *)__FILE__); SfxDbg_SetDebugMsg(0, \"Undefined Blending\", %s, 1224);"
+MESSAGE = '    SFXDBG_SET_MSG(0, "Undefined Blending", 1224);\n'
+
+
+def alpha_forms(t, header):
+    """[(what is written in place of `static inline` on GetAlpha, {source: text})]: every other spelling of the
+    function, of its use and of the message's buffer."""
+    lo = t.index("static inline unsigned long GetAlpha(unsigned int type)")
+    hi = t.index("\n}\n", lo) + 3
+    fn = t[lo:hi].replace("static inline ", "static ", 1).replace(" /* derived names */", "")
+    use = "PUT64(pPacket_, GetAlpha(s_rndr_stt.b.blend_type));"
+    last = "    return GS_ALPHA(2, 2, 2, 0, 0);\n}\n"
+    proto = "static unsigned int *_MakePacket_SetBlend(unsigned int *lpCurDMA_, unsigned short type_);\n"
+    if fn.count(MESSAGE) != 1 or t.count(use) != 2 or not fn.endswith(last) or t.count(proto) != 1:
+        raise SystemExit("inline_proof: GetAlpha is not the text that case E changes")
+    src = where("SfxDraw.c")
+    put = lambda x: {src: t[:lo] + x + t[hi:]}  # noqa: E731
+    says = lambda x: put(fn.replace(MESSAGE, f"    {x}\n"))  # noqa: E731
+    sets = lambda b, a="szFile": says(f"{{ {b} {BUFFER % (a, a)} }}")  # noqa: E731
+    head = fn[:fn.index("\n{")]
+    out = [("plain `static`", put(fn)), ("global", put(fn.replace("static ", "", 1))),
+           ("plain, a prototype first", {src: (t[:lo] + fn + t[hi:]).replace(proto, proto + head + ";\n")}),
+           ("plain, behind its users, a prototype first", {src: (t[:lo] + t[hi:]).replace(proto, proto + head + ";\n") + fn}),
+           ("plain, the parameter declared the old way", put(fn.replace("(unsigned int type)", "(type) unsigned int type;"))),
+           ("plain, the message in the `default` of the `switch`", put(fn.replace("    }\n" + MESSAGE, "    default:\n" + MESSAGE + "    }")))]
+    body = fn[fn.index("    switch"):fn.index(last)]
+    one = re.sub(r"return (GS_ALPHA\([^)]*\);)", r"uiAlpha = \1 break;", body).replace(
+        "    }\n" + MESSAGE, "    default:\n" + MESSAGE + "        uiAlpha = GS_ALPHA(2, 2, 2, 0, 0);\n    }\n")
+    flat = " ".join(one.split())
+    out += [("plain, one variable for the result", put(f"{head}\n{{\n    unsigned long uiAlpha;\n{one}    return uiAlpha;\n}}\n")),
+            ("plain, the message in a second plain function", put("static void UndefinedBlend(void)\n{\n" + MESSAGE + "}\n" + fn.replace(MESSAGE, "    UndefinedBlend();\n"))),
+            ("no message", put(fn.replace(MESSAGE, "")))]
+    out += [("plain, the buffer of a typedef of its own", {src: t[:lo] + "typedef char SFX_PATH[256];\n" + fn.replace(MESSAGE, f"    {{ SFX_PATH szFile; {BUFFER % ('szFile', 'szFile')} }}\n") + t[hi:]}),
+            ("plain, the buffer `static`", sets("static char szFile[256];")),
+            ("plain, the buffer in a record", sets("struct { char s[256]; } szFile;", "szFile.s")),
+            ("plain, the buffer of two dimensions", sets("char szFile[1][256];", "szFile[0]")),
+            ("plain, the buffer `unsigned char`", sets("unsigned char szFile[256];", "(char *)szFile")),
+            ("plain, the buffer 16 quadwords", sets("u_long128 szFile[16];", "(char *)szFile")),
+            ("plain, the buffer 4 matrices", sets("sceVu0FMATRIX szFile[4];", "(char *)szFile")),
+            ("plain, the buffer a compound literal", sets("char *szFile = (char[256]){0};")),
+            ("plain, the buffer a compound literal of the path", says('SfxDbg_SetDebugMsg(0, "Undefined Blending", (char[256]){__FILE__}, 1224);')),
+            ("plain, the buffer from __alloca", sets("char *szFile = (char *)__alloca(256);"))]
+    no = t[:lo] + t[hi:]
+    out += [("a macro, ({ })", {src: no.replace(proto, proto + f"#define GetAlpha(type) ({{ unsigned long uiAlpha; {flat} uiAlpha; }})\n")}),
+            ("a macro, do while", {src: no.replace(proto, proto + f"#define GET_ALPHA(uiAlpha, type) do {{ {flat} }} while (0)\n").replace(
+                use, "{ unsigned long uiAlpha; GET_ALPHA(uiAlpha, s_rndr_stt.b.blend_type); PUT64(pPacket_, uiAlpha); }")}),
+            ("written out at both uses", {src: no.replace(use, "{ unsigned long uiAlpha;\n" + one.replace("(type)", "(s_rndr_stt.b.blend_type)") + "PUT64(pPacket_, uiAlpha); }")})]
+    buffer = "        char szFile[256]; "
+    if header.count(buffer) != 1:
+        raise SystemExit("inline_proof: SFXDBG_SET_MSG is not the text that case E changes")
+    shared = header.replace(buffer, "        SFX_PATH szFile;  ").replace("#define SFXDBG_SET_MSG", "typedef char SFX_PATH[256];\n#define SFXDBG_SET_MSG")
+    out.append(("plain, the buffer of the message macro of one typedef", {**put(fn), HEADER: shared}))
+    return out, put, fn
+
+
+def told(src, over):
+    """What bytes, bindings, order and `.debug` of a source say against the image, over other texts."""
+    t = Tree(over)
+    d = t.differs(src)
+    if "error" in d:
+        return {"does not compile": d["error"]}
+    path, _ = t.compile(src, ("-g",))
+    dump = Debug(path)
+    path.unlink()
+    theirs = Base.get()
+    a, b = types_of(dump, dump.units), types_of(theirs.dump, theirs.unit(src))
+
+    def name(k):
+        m = re.match(r"((?:\[\d+\])+)(\d+)$", k) if isinstance(k, str) else None
+        return dd.FUND[int(m[2])][0] + m[1] if m else k if isinstance(k, str) else f"{k[0]} {k[1] or 'without a tag'}"
+    d["types the image lacks"] = [f"{name(k)}{f' ({n} times)' if n > 1 else ''}" for k, n in (a - b).items()]
+    d["types missing"] = [f"{name(k)}{f' ({n} times)' if n > 1 else ''}" for k, n in (b - a).items()]
+    view = file_report.Unit.__new__(file_report.Unit)
+
+    def names(dm, units):
+        view.dump = dm
+        return {f.name(): view.function(f)[0][0] for u in units for f in u.kids if f.tag in (dd.SUB, dd.GLOBAL_SUB)}
+    x, y = names(dump, dump.units), names(theirs.dump, theirs.unit(src))
+    d["locals"] = [f"{n} has {', '.join(k[1] for k in x[n] - y[n])}" for n in y if n in x and x[n] - y[n]]
+    d["locals missing"] = [f"{n} lacks {', '.join(k[1] for k in y[n] - x[n])}" for n in y if n in x and y[n] - x[n]]
+    return {k: v for k, v in d.items() if v}
+
+
+def part_alpha():
+    """Case E: GetAlpha of SfxDraw.c, whose message buffer the image shows in the bytes and not in `.debug`."""
+    tree, src = Tree(), where("SfxDraw.c")
+    t, header = tree.text(src), tree.text(HEADER)
+    forms, put, fn = alpha_forms(t, header)
+    text = lambda d: "; ".join(f"{k}: {', '.join(v[:4])}{f' and {len(v) - 4} more' if len(v) > 4 else ''}" for k, v in d.items()) or "nothing differs"  # noqa: E731
+
+    def row(form):
+        users = users_of(HEADER) if HEADER in form[1] else [src]
+        bad = {u: d for u in users if (d := {k: x for k, v in told(u, form[1]).items() if (x := [n for n in v if n not in known.get(u, {}).get(k, [])])})}
+        says_ = "; ".join((f"{os.path.basename(u)}: " if len(users) > 1 else "") + text(d) for u, d in bad.items()) or "nothing differs"
+        return Row("GetAlpha", form[0], says_, "breaks" if bad else "REACHED")
+    known = {u: told(u, {}) for u in users_of(HEADER)}
+    known[src] = {}  # the file as landed has to be the image's
+    rows = [Row("GetAlpha", "`static inline`, as landed", text(told(src, {})), "equal" if not told(src, {}) else "breaks"),
+            Row("GetAlpha", "`inline` alone", text(d := told(src, put(fn.replace("static ", "inline ", 1)))), "equal" if not d else "breaks")]
+    rows += many(row, forms)
+    # The compiler's own switches round the plain function, and the friend: not C text, refused by check_dev_native.py.
+    m = re.match(r"(?s)static ([^\n]*)\n(\{.*)", fn)
+    d = told(src, put(island(m[1], m[2])))
+    rows.append(Row("GetAlpha", "a friend in a C++ class, #pragma cplusplus on and off round it", text(d), "equal" if not d else "breaks"))
+    names = [*EXE.switches(), "sym"]
+    got = many(lambda j: told(src, put(f"#pragma {j[0]} {j[1]}\n{fn}#pragma {j[0]} reset\n")), jobs := [(n, v) for n in names for v in ("on", "off")])
+    free = [f"{n} {v}" for (n, v), d in zip(jobs, got) if not d]
+    rows.append(Row("GetAlpha", f"plain, a #pragma round it: {len(names)} switches, on and off", f"equal with: {', '.join(free) or 'none'}", "equal" if free else "breaks"))
+    return rows
+
+
 def strip(t):
     return re.sub(r"/\*.*?\*/|//[^\n]*", " ", t, flags=re.S)
 
@@ -1105,7 +1227,8 @@ def part_minimal():
             return Row(f"{n}: {site[0]}", "keyword removed here alone", bad or "nothing breaks", "needed" if bad else "NOT NEEDED")
         sites = keyword_sites(t)
         types = type_witness(where(n), dict(sites))
-        rows += [r._replace(types=types[k]) for r, (k, _) in zip(many(one, sites), sites)]
+        rows += [r._replace(types=types[k], verdict="needed" if types[k].startswith("not this form") else r.verdict)
+                 for r, (k, _) in zip(many(one, sites), sites)]
         if len(sites) != len(re.findall(r"(?m)^[^/*#\n]*\binline\b", strip(t))) and not any("##" in q for q in t.splitlines()):
             rows.append(Row(n, "count of keywords", "a keyword was not found by the test", "UNTESTED"))
     return rows or [Row("no game source has the keyword", "search", "", "nothing to ask for")]

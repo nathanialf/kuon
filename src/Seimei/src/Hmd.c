@@ -2,13 +2,13 @@
 #include "DrawMng.h"
 #include "MathUtil.h"
 #include "MdlLink.h"
-#include "Memory.h"
 #include "Model.h"
 #include "Remap.h"
 #include "fslibhit.h"
 #include "sce/libpkt.h"
 #include "sce/libvu0.h"
 #include "sce/math.h"
+#include "sce/stddef.h"
 #include "sce/string.h"
 
 /* How far a floor polygon is grown so that its neighbours overlap.  Derived name. */
@@ -186,14 +186,14 @@ void RemapHmdPrim(struct _HMD_PRIMLIST_ST *lpHmdPrimList, unsigned int TopAddr)
 
 
 
-
-/* The link removed this function.  The debug information has an array char[20] without an owner: the
-   __FUNCTION__ of a name of 19 letters, which MemAlloc takes.  No variable of the game is a char[20],
-   its name buffers are 16, 32, 64 and 128 long.  Name, place and the form of the statement are
-   derived; the rest of its text is not known. */
-void *AllocHitPolygonList(int Size) /* derived name */
+/* The link removed this function.  The debug information has an array char[20] without an owner; its entry
+   is the same for a local buffer and for a __FUNCTION__ of 19 letters, so which of the two it was is not
+   known.  Name, place and the form of the statement are derived; the rest of its text is not known. */
+void ClearHmdName(void) /* derived name */
 {
-    return MemAlloc(Size);
+    char Name[20];
+
+    memset(Name, 0, sizeof(Name));
 }
 
 unsigned int CheckHitMapGetMdlMng(struct _mdlmng *lpMdlMng, struct _mdlmng **HitMdlMng)

@@ -1344,21 +1344,21 @@ void fssdsynthSetStereo(void)
 
 
 
+/* the first free entry of the bank table; derived name */
+static BANK_TBL *GetFreeBank(void)
+{
+    BANK_TBL *bmp = s_esmData.bank_tbl;
+    int i;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    for (i = 0; i < 16; i++, bmp++)
+    {
+        if (!bmp->hd_iopp)
+            break;
+    }
+    if (i >= 16)
+        bmp = NULL;
+    return bmp;
+}
 
 FSSD_SYNTH_TRANSBANK fssdsynthTransBankStatus(void)
 {
@@ -1591,36 +1591,36 @@ FSSD_SYNTH_TRANSBANK fssdsynthTransBankStatus(void)
     return s_TransBank.Status;
 }
 
-/* the first free entry of the bank table; derived name */
-static BANK_TBL *GetFreeBank(void)
-{
-    BANK_TBL *bmp = s_esmData.bank_tbl;
-    int i;
 
-    for (i = 0; i < 16; i++, bmp++)
-    {
-        if (!bmp->hd_iopp)
-            break;
-    }
-    if (i >= 16)
-        bmp = NULL;
-    return bmp;
-}
+
+
+
 
 int fssdsynthAddBankFromEE2(int port, char *hd_buff, unsigned int hd_size, char *bd_buff,
                             unsigned int bd_size, int bank)
 {
     BANK_TBL *bmp;
+
+
+
     if (s_TransBank.Status == FSSD_SYNTH_TRANSBANK_EXECUTE)
     {
         while (fssdsynthTransBankStatus() == FSSD_SYNTH_TRANSBANK_EXECUTE)
+
             ;
     }
+
+
+
+
+
     bmp = GetFreeBank();
     if (!bmp)
     {
         return -2;
     }
+
+
     if (port == -1)
     {
         port = bmp->iNum; }

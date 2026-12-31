@@ -6,7 +6,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 
 | part | against the base |
 |---|---|
-| `ELF header` | e_shoff 5683796, want 5677844 |
+| `ELF header` | e_shoff 5682580, want 5677844 |
 | `program header 0` | equal |
 | `program header 1` | equal |
 | `(null)` | equal |
@@ -16,8 +16,8 @@ whole file against the base". The columns are explained in the tool's docstring.
 | `main` | equal |
 | `.relmain` | differs: 366160 bytes, want 366160; 45770 of 45770 equal in offset, type and address; 0 out of order |
 | `heap` | equal |
-| `.debug` | differs: 3083294 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 206 files with the base's types and variables, 20 in its order; functions: 1 differ in names or types, 0 in order, 0 in places |
-| `.line` | differs: 617634 bytes, want 616404; of 2653 tables 2620 equal, 7 up to one offset |
+| `.debug` | differs: 3083307 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 207 files with the base's types and variables, 21 in its order; functions: 0 differ in names or types, 0 in order, 0 in places |
+| `.line` | equal; of 2653 tables 2653 equal, 0 up to one offset |
 | `.comment` | equal |
 | `.reginfo` | differs: 24 bytes, want 24; FPU mask 07ffffff, want ffffffff |
 
@@ -25,12 +25,10 @@ whole file against the base". The columns are explained in the tool's docstring.
 
 | source | .debug | ± | .line | ± | types | arrays | variables | names | order | places | sequence | lines | numbers |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| src/Rta.c | 15029 | +5543 | 4990 | +730 | 0 / 7 | +8 | 0 | 0 | 0 | 0 | no | 0 / 3 / 12 | 8 |
+| src/Rta.c | 15029 | +5543 | 4990 | +0 | 0 / 7 | +8 | 0 | 0 | 0 | 0 | no | 15 / 0 / 0 | 8 |
 | fslib/lib/fslibhit.c | 2201 | -263 | 118 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 1 / 0 / 0 | 0 |
 | fslib/lib/fslibsd.c | 7190 | +93 | 1414 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 13 / 0 / 0 | 1 |
-| fslib/lib/fslibsdsynth.c | 19498 | -72 | 9110 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 39 / 0 / 1 | 4 |
-| src/menu/MenuItem.c | 18222 | -49 | 6514 | +500 | 0 | +0 | 1 / 0 | 1 | 0 | 0 | no | 7 / 0 / 1 | 11 |
-| src/sfx/SfxDraw.c | 23812 | +36 | 12558 | +0 | 0 | +1 | 0 | 0 | 0 | 0 | no | 24 / 1 / 1 | 6 |
+| fslib/lib/fslibsdsynth.c | 19498 | -72 | 9110 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 40 / 0 / 0 | 4 |
 | src/sfx/SfxFileIO.c | 5563 | +36 | 1102 | +0 | 0 | +1 | 0 | 0 | 0 | 0 | no | 9 / 0 / 0 | 21 |
 | src/sfx/SfxPLight.c | 8691 | +36 | 2550 | +0 | 0 | +1 | 0 | 0 | 0 | 0 | no | 15 / 0 / 0 | 3 |
 | src/sfx/SfxScriptIF.c | 2175 | +36 | 464 | +0 | 0 | +1 | 0 | 0 | 0 | 0 | no | 3 / 0 / 0 | 2 |
@@ -40,7 +38,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | fslib/lib/FsFontReplace.c | 928 | +0 | 658 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 1 / 0 / 0 | 0 |
 | fslib/lib/fslibmc.c | 12640 | +0 | 18132 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 29 / 0 / 0 | 16 |
 | fslib/lib/fslibpa2.c | 7167 | +0 | 3346 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 0 | 0 |
-| fslib/lib/fslibscr.c | 8945 | +0 | 3708 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 16 / 0 / 5 | 9 |
+| fslib/lib/fslibscr.c | 8945 | +0 | 3708 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 21 / 0 / 0 | 9 |
 | fslib/lib/fslibvu0.c | 2231 | +0 | 824 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 8 / 0 / 0 | 0 |
 | fslib/lib/fsspummng.c | 2317 | +0 | 1460 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 0 |
 | fslib/lib/hit_basic.c | 819 | +0 | 218 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 1 / 0 / 0 | 0 |
@@ -124,7 +122,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/MCIconData.c | 500 | +0 | 76 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 2 / 0 / 0 | 0 |
 | src/Main.c | 6075 | +0 | 1814 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 13 / 0 / 0 | 19 |
 | src/Map.c | 36710 | +0 | 11604 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 28 / 0 / 0 | 26 |
-| src/MathUtil.c | 4849 | +0 | 2056 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 0 | 0 |
+| src/MathUtil.c | 4849 | +0 | 2056 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 12 / 0 / 0 | 0 |
 | src/MdlLink.c | 1015 | +0 | 126 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 2 / 0 / 0 | 0 |
 | src/Memory.c | 4682 | +0 | 1356 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 0 | 0 |
 | src/MemoryCard.c | 23943 | +0 | 6730 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 20 / 0 / 0 | 7 |
@@ -215,8 +213,9 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/menu/KuonMenu.c | 29553 | +0 | 3032 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 24 / 0 / 0 | 2 |
 | src/menu/Menu.c | 15100 | +0 | 2066 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 0 | 2 |
 | src/menu/MenuCtrl.c | 22831 | +0 | 4800 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 10 / 0 / 0 | 5 |
+| src/menu/MenuItem.c | 18222 | +0 | 6514 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 8 / 0 / 0 | 11 |
 | src/menu/MenuTD.c | 11132 | +0 | 2862 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 9 / 0 / 0 | 7 |
-| src/menu/menu_util.c | 103970 | +0 | 36494 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 299 / 3 / 6 | 89 |
+| src/menu/menu_util.c | 103970 | +0 | 36494 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 308 / 0 / 0 | 89 |
 | src/msg_util.c | 14125 | +0 | 980 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 2 |
 | src/rta_util.c | 6162 | +0 | 236 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 2 / 0 / 0 | 0 |
 | src/sfx/PtclMng.c | 65181 | +0 | 23864 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 63 / 0 / 0 | 11 |
@@ -225,6 +224,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/sfx/SfxCommon.c | 32475 | +0 | 6404 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 38 / 0 / 0 | 1 |
 | src/sfx/SfxDebug_TmrGraph.c | 1094 | +0 | 184 | +0 | 0 | +0 | 2 / 2 | 0 | 0 | 0 | yes | 3 / 0 / 0 | 0 |
 | src/sfx/SfxDomanString.c | 20073 | +0 | 2126 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 0 | 14 |
+| src/sfx/SfxDraw.c | 23812 | +0 | 12558 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 26 / 0 / 0 | 6 |
 | src/sfx/SfxFlicker.c | 16738 | +0 | 5282 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 14 / 0 / 0 | 5 |
 | src/sfx/SfxFog.c | 13003 | +0 | 908 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 6 / 0 / 0 | 5 |
 | src/sfx/SfxFormat.c | 13289 | +0 | 1422 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 29 / 0 / 0 | 0 |

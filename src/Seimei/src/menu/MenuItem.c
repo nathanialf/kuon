@@ -791,100 +791,94 @@ MenuItemMng_MakeSpritePacketUseSpr(SPRITE *lpSp, unsigned int *lpPacket,
 
 int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, float p_size,
                      float p_colR, float p_colG, float p_colB, float p_colA)
-{
-    struct _MENU_ITEM_PARAM_ST *pItemP;
-    struct _MENU_ITEM_DATA_ST *pItemD;
-    int item_id;
-    SPRITE SpTest;
-    sceVu0IVECTOR col;
-    int offset_pos_x, offset_pos_y;
-    float offset_size_x, offset_size_y;
-    unsigned short tex_id;
-    struct _MENU_ITEM_ANIM_ARRANGE_ST DrawArrangeData;
-    int tex_ok;
-    int posX;
-    int posY;
-    int sizeX;
+{ struct _MENU_ITEM_PARAM_ST *pItemP; struct _MENU_ITEM_DATA_ST *pItemD; int item_id; SPRITE SpTest; sceVu0IVECTOR col; int offset_pos_x, offset_pos_y; float offset_size_x, offset_size_y; unsigned short tex_id; struct _MENU_ITEM_ANIM_ARRANGE_ST DrawArrangeData; int tex_ok; int posX; int posY; int sizeX;
     int sizeY;
     int gray_texture_on;
-    if (!pMenuItemMng)
-    {
-        return 0;
-    }
-    if (MngState_DrawExeCheck(&pMenuItemMng->mng_state) != 1)
-    {
-        return 1;
-    }
+    if (!pMenuItemMng) { return 0; }
+
+    if (MngState_DrawExeCheck(&pMenuItemMng->mng_state) != 1) { return 1; }
+
+
+
     pItemP = pMenuItemMng->pMenuItemParam;
     pItemD = &pMenuItemMng->MenuItemData;
+
+
+
+
     item_id = Menu_GetGetItemId();
-    item_id /= 10000;
-    item_id %= 10;
-    if (KnMenuMng_CheckCtrlPlay(7, 0) && pItemP->id == 11 && item_id == 3)
+    item_id /= 10000; item_id %= 10;
+    if (KnMenuMng_CheckCtrlPlay(7, 0) && pItemP->id == 11 && item_id == 3) { goto END; }
+    if (KnMenuMng_CheckCtrlPlay(7, 0) && pItemP->id == 27 && item_id != 3) { goto END; }
+    if (pItemP->special_proc_type == 4 && pItemP->data_type == 3 &&
+        pItemP->p_data != pMenuItemMng->MenuItemData.variable._s32)
     {
         goto END;
     }
-    if (KnMenuMng_CheckCtrlPlay(7, 0) && pItemP->id == 27 && item_id != 3)
-    {
-        goto END;
-    }
-    if (pItemP->special_proc_type == 4 && pItemP->data_type == 3 && pItemP->p_data != pMenuItemMng->MenuItemData.variable._s32)
-    {
-        goto END;
-    }
+
+
+
+
+
     offset_pos_y = offset_pos_x = 0;
     offset_size_y = offset_size_x = 1.0f;
     tex_id = 0;
     DrawArrangeData = pItemD->anim_arrange;
+
+
     gray_texture_on = 0;
+
+
     if (pItemD->force_anim_id >= 0)
     {
         struct _MENU_ITEM_ANIM_ARRANGE_ST tmpArrange;
-        MenuItemMng_RelativeData_Add(&tmpArrange, &pMenuItemMng->pAnimList[pItemD->force_anim_id].anim_arrange, &pItemP->anim_arrange, *(unsigned int *)&pMenuItemMng->pAnimList[pItemD->force_anim_id].menu_ctrl_anim_flag);
+        MenuItemMng_RelativeData_Add(
+            &tmpArrange, &pMenuItemMng->pAnimList[pItemD->force_anim_id].anim_arrange,
+            &pItemP->anim_arrange,
+            *(unsigned int *)&pMenuItemMng->pAnimList[pItemD->force_anim_id].menu_ctrl_anim_flag);
+
+
+
         LerpArrange(&DrawArrangeData, &tmpArrange, &pItemP->anim_arrange, pItemD->force_anim_ratio);
+
+
+
+
+
+
     }
+
+
     if (pItemP->special_proc_type == 5 && pItemP->data_type == 9)
     {
+
         offset_pos_x += (float)(pItemP->p_data % 1000000 / 1000) * pMenuItemMng->MenuItemData.variable._f32;
-        if (pItemP->p_data / 1000000 % 10 % 2 == 1)
-        {
-            offset_pos_x = -offset_pos_x;
-        }
+        if (pItemP->p_data / 1000000 % 10 % 2 == 1) { offset_pos_x = -offset_pos_x; }
         offset_pos_y += (float)(pItemP->p_data % 1000) * pMenuItemMng->MenuItemData.variable._f32;
-        if (pItemP->p_data / 1000000 % 10 >= 2)
-        {
-            offset_pos_y = -offset_pos_y;
-        }
+        if (pItemP->p_data / 1000000 % 10 >= 2) { offset_pos_y = -offset_pos_y; }
     }
+
     if (pItemP->special_proc_type == 6 && pItemP->data_type == 9)
     {
+
         offset_size_x = (float)(pItemP->p_data % 1000000 / 1000) * pMenuItemMng->MenuItemData.variable._f32;
-        if (pItemP->p_data / 1000000 % 10 % 2 == 1)
-        {
-            offset_size_x *= -1.0f;
-        }
+        if (pItemP->p_data / 1000000 % 10 % 2 == 1) { offset_size_x *= -1.0f; }
         offset_size_y = (float)(pItemP->p_data % 1000) * pMenuItemMng->MenuItemData.variable._f32;
-        if (pItemP->p_data / 1000000 % 10 >= 2)
-        {
-            offset_size_y *= -1.0f;
-        }
-        if (pItemP->p_data % 1000 == 0)
-        {
-            offset_size_y = 1.0f;
-        }
+        if (pItemP->p_data / 1000000 % 10 >= 2) { offset_size_y *= -1.0f; }
+        if (pItemP->p_data % 1000 == 0) { offset_size_y = 1.0f; }
     }
+
+
     col[0] = (float)DrawArrangeData.col_r * (pItemP->mip_gene_flag.use_ctrl_arg_data ? p_colR : 1.0f);
     col[1] = (float)DrawArrangeData.col_g * (pItemP->mip_gene_flag.use_ctrl_arg_data ? p_colG : 1.0f);
     col[2] = (float)DrawArrangeData.col_b * (pItemP->mip_gene_flag.use_ctrl_arg_data ? p_colB : 1.0f);
     col[3] =
         (float)DrawArrangeData.col_a * (pItemP->mip_gene_flag.use_ctrl_arg_data ? p_colA : 1.0f);
-    posX =
-        0.5f + 0.8f * ((float)offset_pos_x +
-                       ((float)DrawArrangeData.pos_x + (float)*pMenuItemMng->pParentPosX * p_size) -
-                       320.0f);
-    posY = 0.5f +
-           ((float)offset_pos_y +
-            ((float)DrawArrangeData.pos_y + (float)*pMenuItemMng->pParentPosY * p_size) - 224.0f);
+
+
+    posX = 0.5f + 0.8f * ((float)offset_pos_x + ((float)DrawArrangeData.pos_x + (float)*pMenuItemMng->pParentPosX * p_size) - 320.0f);
+    posY = 0.5f + ((float)offset_pos_y +
+                   ((float)DrawArrangeData.pos_y + (float)*pMenuItemMng->pParentPosY * p_size) - 224.0f);
     if (pItemP->size_def_on)
     {
         sizeX = p_size * ((float)DrawArrangeData.size_w * offset_size_x);
@@ -897,8 +891,12 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
     }
     pMenuItemMng->old_draw_pos[0] = (0.5f + ((float)posX + (float)sizeX / 2.0f)) / 256.0f;
     pMenuItemMng->old_draw_pos[1] = (0.5f + ((float)posY + (float)sizeY / 2.0f)) / 224.0f;
+
+
+
     if (pItemP->item_type == 1)
     {
+
         if (pItemP->special_proc_type == 3)
         {
             tex_id = pMenuItemMng->MenuItemData.variable._u16 & 0x7FFF;
@@ -912,55 +910,59 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
                 tex_id = pMenuItemMng->pTexIdList[pItemP->tex_index_id];
                 tex_ok = 1;
             }
+
             else
             {
                 tex_ok = 0;
             }
+
         }
-        if (tex_ok == 1)
-        {
+
+        if (tex_ok == 1) {
             TEX_MNG *lpTexMng;
             if (gray_texture_on)
             {
-                col[0] /= 4;
-                col[1] /= 4;
-                col[2] /= 4;
+                col[0] /= 4; col[1] /= 4; col[2] /= 4;
             }
+
             SetSprite(&SpTest, posX, posY, sizeX, sizeY, col, tex_id, 0);
             lpTexMng = NULL;
+
+
+
+
+
+
+
+
+
+
+
             if (tex_id >= 0)
             {
                 lpTexMng = GetTexMngByID(tex_id);
             }
+
             if (lpTexMng)
             {
+
                 int texW = 1 << lpTexMng->lpTm2->tex0.TW;
-                int texH = 1 << lpTexMng->lpTm2->tex0.TH;
-                int i;
+                int texH = 1 << lpTexMng->lpTm2->tex0.TH; int i;
                 SpTest.tex0 = lpTexMng->lpTm2->tex0;
                 SpTest.tex1 = lpTexMng->lpTm2->tex1;
+
                 SpTest.Fst = 0;
-                if (!SpTest.Fst)
-                {
+                if (!SpTest.Fst) {
                     SpTest.uv[0][0] = (int)(pItemD->tex_u * (float)texW) << 4;
                     SpTest.uv[0][1] = (int)(pItemD->tex_v * (float)texH) << 4;
-                    SpTest.uv[1][0] = ((int)(pItemD->tex_u * (float)texW) +
-                                       (int)(pMenuItemMng->MenuItemData.tex_w * (float)texW))
-                                      << 4;
+                    SpTest.uv[1][0] = ((int)(pItemD->tex_u * (float)texW) + (int)(pMenuItemMng->MenuItemData.tex_w * (float)texW)) << 4;
                     SpTest.uv[1][1] = (int)(pItemD->tex_v * (float)texH) << 4;
                     SpTest.uv[2][0] = (int)(pItemD->tex_u * (float)texW) << 4;
-                    SpTest.uv[2][1] = ((int)(pItemD->tex_v * (float)texH) +
-                                       (int)(pMenuItemMng->MenuItemData.tex_h * (float)texH))
-                                      << 4;
-                    SpTest.uv[3][0] = ((int)(pItemD->tex_u * (float)texW) +
-                                       (int)(pMenuItemMng->MenuItemData.tex_w * (float)texW))
-                                      << 4;
-                    SpTest.uv[3][1] = ((int)(pItemD->tex_v * (float)texH) +
-                                       (int)(pMenuItemMng->MenuItemData.tex_h * (float)texH))
-                                      << 4;
+                    SpTest.uv[2][1] = ((int)(pItemD->tex_v * (float)texH) + (int)(pMenuItemMng->MenuItemData.tex_h * (float)texH)) << 4;
+                    SpTest.uv[3][0] = ((int)(pItemD->tex_u * (float)texW) + (int)(pMenuItemMng->MenuItemData.tex_w * (float)texW)) << 4;
+                    SpTest.uv[3][1] = ((int)(pItemD->tex_v * (float)texH) + (int)(pMenuItemMng->MenuItemData.tex_h * (float)texH)) << 4;
                 }
-                else
-                {
+                else {
                     SpTest.st[0][0] = 0.0f;
                     SpTest.st[0][1] = 0.0f;
                     SpTest.st[0][2] = 1.0f;
@@ -985,6 +987,7 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
                     aVer[2][1] = SpTest.ver[2][1];
                     aVer[3][0] = SpTest.ver[3][0];
                     aVer[3][1] = SpTest.ver[3][1];
+
                     SpTest.ver[0][0] = aVer[1][0];
                     SpTest.ver[0][1] = aVer[1][1];
                     SpTest.ver[1][0] = aVer[3][0];
@@ -1005,6 +1008,7 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
                     aUv[2][1] = SpTest.uv[2][1];
                     aUv[3][0] = SpTest.uv[3][0];
                     aUv[3][1] = SpTest.uv[3][1];
+
                     SpTest.uv[0][0] = aUv[1][0];
                     SpTest.uv[0][1] = aUv[1][1];
                     SpTest.uv[1][0] = aUv[0][0];
@@ -1015,10 +1019,16 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
                     SpTest.uv[3][1] = aUv[2][1];
                 }
                 {
+                    extern unsigned int *lpMdlPacketMem;
+
+
+
+
                     unsigned int *lpPacket = MenuItemMng_MakeSpritePacketUseSpr(&SpTest, lpMdlPacketMem, pItemP->blend_type, 1);
                     lpMdlPacketMem = lpPacket;
                 }
                 {
+
                     int bokasi_num = pItemP->bokasi_data / 10000 % 10;
                     int bokasi_offset = pItemP->bokasi_data / 1000 % 10;
                     int bokasi_alpha = pItemP->bokasi_data % 1000;
@@ -1027,21 +1037,14 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
                     memcpy(&Sprite, &SpTest, sizeof(SPRITE));
                     for (b = 0; b < bokasi_num * 2 + 1; b++)
                     {
+                        extern unsigned int *lpMdlPacketMem;
                         unsigned int *lpPacket = lpMdlPacketMem;
                         int offset = 0;
                         int col = 0;
-                        if (bokasi_num > 0)
-                        {
-                            offset = bokasi_offset * ((b - 1) % bokasi_num + 1);
-                        }
-                        if (b > bokasi_num)
-                        {
-                            offset = -offset;
-                        }
-                        if (b > 0)
-                        {
-                            col = bokasi_alpha * (bokasi_num - ((b - 1) % bokasi_num + 1));
-                        }
+                        if (bokasi_num > 0) { offset = bokasi_offset * ((b - 1) % bokasi_num + 1); }
+                        if (b > bokasi_num) { offset = -offset; }
+                        if (b > 0) { col = bokasi_alpha * (bokasi_num - ((b - 1) % bokasi_num + 1)); }
+
                         Sprite.ver[0][0] = SpTest.ver[0][0] >> 4 << 4;
                         Sprite.ver[0][1] = ((SpTest.ver[0][1] >> 4) + offset) << 4;
                         Sprite.ver[1][0] = SpTest.ver[1][0] >> 4 << 4;
@@ -1054,6 +1057,9 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
                         Sprite.col[1][3] = col;
                         Sprite.col[2][3] = col;
                         Sprite.col[3][3] = col;
+
+
+
                         lpPacket = MenuItemMng_MakeSpritePacketUseSpr(&Sprite, lpPacket, pItemP->blend_type, tex_load_on);
                         lpMdlPacketMem = lpPacket;
                     }
@@ -1061,10 +1067,23 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
             }
         }
     }
+
+
+
+
+
+
+
+
+
+
     if (pItemP->item_type == 2)
     {
+
         FontDrawBegin(0);
         SetFontColorRGBA(0x7F7F7F7F);
+
+
         if (pItemP->msg_id > 0)
         {
             unsigned char aMsgBuf[1024] = {0};
@@ -1073,101 +1092,62 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
             unsigned short *pMsgTmp = (unsigned short *)aMsgBufTmp;
             unsigned short *pMsgData;
             FONT_COLOR color;
-            color.r = col[0];
-            color.g = col[1];
-            color.b = col[2];
-            color.a = col[3];
-            FsFontSetScale(0.8f * pItemP->font_scale * (float)pItemP->font_size / 24.0f *
-                           ((float)DrawArrangeData.size_w / (float)pItemP->anim_arrange.size_w),
-                           pItemP->font_scale * (float)pItemP->font_size / 24.0f *
-                           ((float)DrawArrangeData.size_h / (float)pItemP->anim_arrange.size_h));
+
+            color.r = col[0]; color.g = col[1]; color.b = col[2]; color.a = col[3];
+            FsFontSetScale(
+                0.8f * pItemP->font_scale * (float)pItemP->font_size / 24.0f *
+                    ((float)DrawArrangeData.size_w / (float)pItemP->anim_arrange.size_w),
+                pItemP->font_scale * (float)pItemP->font_size / 24.0f *
+                    ((float)DrawArrangeData.size_h / (float)pItemP->anim_arrange.size_h));
+
             SetFontColor(color);
             pMsgData = KnMsgMng_GetMsgStr(pItemP->msg_id);
-            if (pMsgData)
-            {
-                MsgStrCpy(pMsg, pMsgData);
-            }
-            if (pMsgData)
-            {
-                MsgStrCpy(pMsgTmp, pMsgData);
-            }
+            if (pMsgData) { MsgStrCpy(pMsg, pMsgData); }
+            if (pMsgData) { MsgStrCpy(pMsgTmp, pMsgData); }
+
             if (pItemP->special_proc_type == 2)
             {
-                switch (pItemP->data_type)
-                {
+                switch (pItemP->data_type) {
                 case 1:
-                    FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._s8);
-                    break;
-                case 2:
-                    FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._s16);
-                    break;
-                case 3:
-                    FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._s32);
-                    break;
-                case 4:
-                    FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._s64);
-                    break;
-                case 5:
-                    FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._u8);
-                    break;
-                case 6:
-                    FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._u16);
-                    break;
-                case 7:
-                    FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._u32);
-                    break;
-                case 8:
-                    FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._u64);
-                    break;
-                case 9:
-                    FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._f32);
-                    break;
-                case 10:
-                    FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._u128);
-                    break;
-                case 12:
-                    FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._p8);
-                    break;
-                case 13:
-                    if (pMenuItemMng->MenuItemData.variable._pv)
-                    {
-                        FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._pv);
-                    }
-                    else
-                    {
-                        FsFontReplaceText(pMsg, pMsgTmp, "");
-                    }
+                    FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._s8); break;
+                case 2: FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._s16); break;
+                case 3: FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._s32); break;
+                case 4: FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._s64); break;
+                case 5: FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._u8); break;
+                case 6: FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._u16); break;
+                case 7: FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._u32); break;
+                case 8: FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._u64); break;
+                case 9: FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._f32); break;
+                case 10: FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._u128); break;
+                case 12: FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._p8); break;
+                case 13: if (pMenuItemMng->MenuItemData.variable._pv) { FsFontReplaceText(pMsg, pMsgTmp, pMenuItemMng->MenuItemData.variable._pv); }
+                    else { FsFontReplaceText(pMsg, pMsgTmp, ""); }
                     break;
                 }
             }
             {
-                FONT_COLOR color_black = {0};
-                color_black.a = color.a;
+
+
+
+                FONT_COLOR color_black = {0}; color_black.a = color.a;
                 FsFontSetAlignment(256);
-                if (pItemP->center_flg == 1)
-                {
+                if (pItemP->center_flg == 1) {
                     sceVu0FVECTOR rect; /* derived name */
                     FsFontSetAlignment(160);
                     SetFontColor(color_black);
                     FsFontSetDisableColor();
-                    rect[0] = 2.0f + pMenuItemMng->MenuItemData.anim_arrange.pos_x +
-                              *pMenuItemMng->pParentPosX;
-                    rect[1] = 2.0f + pMenuItemMng->MenuItemData.anim_arrange.pos_y +
-                              *pMenuItemMng->pParentPosY;
-                    rect[2] = pMenuItemMng->MenuItemData.anim_arrange.size_w + rect[0];
-                    rect[3] = pMenuItemMng->MenuItemData.anim_arrange.size_h + rect[1];
+                    rect[0] = 2.0f + pMenuItemMng->MenuItemData.anim_arrange.pos_x + *pMenuItemMng->pParentPosX;
+                    rect[1] = 2.0f + pMenuItemMng->MenuItemData.anim_arrange.pos_y + *pMenuItemMng->pParentPosY;
+                    rect[2] = pMenuItemMng->MenuItemData.anim_arrange.size_w + (2.0f + pMenuItemMng->MenuItemData.anim_arrange.pos_x + *pMenuItemMng->pParentPosX);
+                    rect[3] = pMenuItemMng->MenuItemData.anim_arrange.size_h + (2.0f + pMenuItemMng->MenuItemData.anim_arrange.pos_y + *pMenuItemMng->pParentPosY);
                     FontPrintInRect(rect[0], rect[1], rect[2], rect[3], (char *)pMsg);
                     FsFontSetEnableColor();
                     SetFontColor(color);
-                    FontPrintInRect(pMenuItemMng->MenuItemData.anim_arrange.pos_x + *pMenuItemMng->pParentPosX,
-                                    pMenuItemMng->MenuItemData.anim_arrange.pos_y + *pMenuItemMng->pParentPosY,
-                                    pMenuItemMng->MenuItemData.anim_arrange.size_w +
-                                    (pMenuItemMng->MenuItemData.anim_arrange.pos_x +
-                                     *pMenuItemMng->pParentPosX),
-                                    pMenuItemMng->MenuItemData.anim_arrange.size_h +
-                                    (pMenuItemMng->MenuItemData.anim_arrange.pos_y +
-                                     *pMenuItemMng->pParentPosY),
-                                    (char *)pMsg);
+                    rect[0] = pMenuItemMng->MenuItemData.anim_arrange.pos_x + *pMenuItemMng->pParentPosX;
+                    rect[1] = pMenuItemMng->MenuItemData.anim_arrange.pos_y + *pMenuItemMng->pParentPosY;
+                    rect[2] = pMenuItemMng->MenuItemData.anim_arrange.size_w + (pMenuItemMng->MenuItemData.anim_arrange.pos_x + *pMenuItemMng->pParentPosX);
+                    rect[3] = pMenuItemMng->MenuItemData.anim_arrange.size_h + (pMenuItemMng->MenuItemData.anim_arrange.pos_y + *pMenuItemMng->pParentPosY);
+                    FontPrintInRect(rect[0], rect[1], rect[2], rect[3], (char *)pMsg);
                     FsFontSetAlignment(256);
                 }
                 else
@@ -1179,21 +1159,41 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
                                 FONT_POS_Y(2.0f + (float)(DrawArrangeData.pos_y +
                                                           *pMenuItemMng->pParentPosY)),
                                 (char *)pMsg);
+
                     FsFontSetEnableColor();
                     SetFontColor(color);
-                    FontPrintXY(FONT_POS_X((float)(DrawArrangeData.pos_x + *pMenuItemMng->pParentPosX)),
-                                FONT_POS_Y((float)(DrawArrangeData.pos_y + *pMenuItemMng->pParentPosY)),
-                                (char *)pMsg);
+                    FontPrintXY(
+                        FONT_POS_X((float)(DrawArrangeData.pos_x + *pMenuItemMng->pParentPosX)),
+                        FONT_POS_Y((float)(DrawArrangeData.pos_y + *pMenuItemMng->pParentPosY)),
+                        (char *)pMsg);
                 }
             }
         }
+
+
+
         FsFontSetScale(1.0f, 1.0f);
         SetFontColorRGBA(0x7F7F7F7F);
         FontDrawEnd();
     }
 END:
+
     return 1;
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 int MenuItemMng_Delete(struct _MENU_ITEM_MNG_ST *pMenuItemMng)
 {
     if (!pMenuItemMng) { return 0; }

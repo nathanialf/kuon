@@ -1419,61 +1419,20 @@ void MI_Decide_ItemScrl(union _VARIABLE_UN *pVariable, int id)
         break;
     }
 }
-
-/* Which list can still scroll up: 1 the equipment, 2 the items, 3 the books.  Derived name: the image has no copy. */
-static int Menu_ScrlCheck_up(int id)
+/* which list can scroll up: 1 equipment, 2 items, 3 books (derived name) */ static int Menu_ScrlCheck_up(int id)
 {
     int scrl_on = 0;
-
     switch (id)
     {
-    case MENU_CNGTEX_TYPE__EQUIP__01:
-    case MENU_CNGTEX_TYPE__EQUIP__02:
-    case MENU_CNGTEX_TYPE__EQUIP__03:
-    case MENU_CNGTEX_TYPE__EQUIP__04:
-    case MENU_CNGTEX_TYPE__EQUIP__05:
-    case MENU_CNGTEX_TYPE__EQUIP__06:
-    case MENU_CNGTEX_TYPE__EQUIP__07:
-    case MENU_CNGTEX_TYPE__EQUIP__08:
-    case MENU_CNGTEX_TYPE__EQUIP__09:
-    case MENU_CNGTEX_TYPE__EQUIP__10:
-    case MENU_CNGTEX_TYPE__EQUIP__11:
-    case MENU_CNGTEX_TYPE__EQUIP__12:
-    case MENU_CNGTEX_TYPE__EQUIP__13:
-    case MENU_CNGTEX_TYPE__EQUIP__14:
-    case MENU_CNGTEX_TYPE__EQUIP__15:
-    case MENU_CNGTEX_TYPE__EQUIP__16:
+    case MENU_CNGTEX_TYPE__EQUIP__01: case MENU_CNGTEX_TYPE__EQUIP__02: case MENU_CNGTEX_TYPE__EQUIP__03: case MENU_CNGTEX_TYPE__EQUIP__04: case MENU_CNGTEX_TYPE__EQUIP__05: case MENU_CNGTEX_TYPE__EQUIP__06: case MENU_CNGTEX_TYPE__EQUIP__07: case MENU_CNGTEX_TYPE__EQUIP__08: case MENU_CNGTEX_TYPE__EQUIP__09: case MENU_CNGTEX_TYPE__EQUIP__10: case MENU_CNGTEX_TYPE__EQUIP__11: case MENU_CNGTEX_TYPE__EQUIP__12: case MENU_CNGTEX_TYPE__EQUIP__13: case MENU_CNGTEX_TYPE__EQUIP__14: case MENU_CNGTEX_TYPE__EQUIP__15: case MENU_CNGTEX_TYPE__EQUIP__16:
         if (equip_offset > 0)
             scrl_on = 1;
         break;
-    case MENU_CNGTEX_TYPE__ITEM__01:
-    case MENU_CNGTEX_TYPE__ITEM__02:
-    case MENU_CNGTEX_TYPE__ITEM__03:
-    case MENU_CNGTEX_TYPE__ITEM__04:
-    case MENU_CNGTEX_TYPE__ITEM__05:
-    case MENU_CNGTEX_TYPE__ITEM__06:
-    case MENU_CNGTEX_TYPE__ITEM__07:
-    case MENU_CNGTEX_TYPE__ITEM__08:
-    case MENU_CNGTEX_TYPE__ITEM__09:
-    case MENU_CNGTEX_TYPE__ITEM__10:
-    case MENU_CNGTEX_TYPE__ITEM__11:
-    case MENU_CNGTEX_TYPE__ITEM__12:
-    case MENU_CNGTEX_TYPE__ITEM__13:
-    case MENU_CNGTEX_TYPE__ITEM__14:
-    case MENU_CNGTEX_TYPE__ITEM__15:
-    case MENU_CNGTEX_TYPE__ITEM__16:
+    case MENU_CNGTEX_TYPE__ITEM__01: case MENU_CNGTEX_TYPE__ITEM__02: case MENU_CNGTEX_TYPE__ITEM__03: case MENU_CNGTEX_TYPE__ITEM__04: case MENU_CNGTEX_TYPE__ITEM__05: case MENU_CNGTEX_TYPE__ITEM__06: case MENU_CNGTEX_TYPE__ITEM__07: case MENU_CNGTEX_TYPE__ITEM__08: case MENU_CNGTEX_TYPE__ITEM__09: case MENU_CNGTEX_TYPE__ITEM__10: case MENU_CNGTEX_TYPE__ITEM__11: case MENU_CNGTEX_TYPE__ITEM__12: case MENU_CNGTEX_TYPE__ITEM__13: case MENU_CNGTEX_TYPE__ITEM__14: case MENU_CNGTEX_TYPE__ITEM__15: case MENU_CNGTEX_TYPE__ITEM__16:
         if (item_offset > 0)
             scrl_on = 2;
         break;
-    case MENU_CNGTEX_TYPE__BOOK__01:
-    case MENU_CNGTEX_TYPE__BOOK__02:
-    case MENU_CNGTEX_TYPE__BOOK__03:
-    case MENU_CNGTEX_TYPE__BOOK__04:
-    case MENU_CNGTEX_TYPE__BOOK__05:
-    case MENU_CNGTEX_TYPE__BOOK__06:
-    case MENU_CNGTEX_TYPE__BOOK__07:
-    case MENU_CNGTEX_TYPE__BOOK__08:
-    case MENU_CNGTEX_TYPE__BOOK__09:
+    case MENU_CNGTEX_TYPE__BOOK__01: case MENU_CNGTEX_TYPE__BOOK__02: case MENU_CNGTEX_TYPE__BOOK__03: case MENU_CNGTEX_TYPE__BOOK__04: case MENU_CNGTEX_TYPE__BOOK__05: case MENU_CNGTEX_TYPE__BOOK__06: case MENU_CNGTEX_TYPE__BOOK__07: case MENU_CNGTEX_TYPE__BOOK__08: case MENU_CNGTEX_TYPE__BOOK__09:
     case MENU_CNGTEX_TYPE__BOOK__10:
     case MENU_CNGTEX_TYPE__BOOK__11:
     case MENU_CNGTEX_TYPE__BOOK__12:
@@ -1485,13 +1444,11 @@ static int Menu_ScrlCheck_up(int id)
             scrl_on = 3;
         break;
     }
-
     return scrl_on;
 }
-
-static int Menu_ScrlCheck_down(int id)
-{
+static int Menu_ScrlCheck_down(int id) {
     int scrl_on = 0;
+
     switch (id) { case MENU_CNGTEX_TYPE__EQUIP__01: case MENU_CNGTEX_TYPE__EQUIP__02: case MENU_CNGTEX_TYPE__EQUIP__03: case MENU_CNGTEX_TYPE__EQUIP__04: case MENU_CNGTEX_TYPE__EQUIP__05: case MENU_CNGTEX_TYPE__EQUIP__06: case MENU_CNGTEX_TYPE__EQUIP__07: case MENU_CNGTEX_TYPE__EQUIP__08: case MENU_CNGTEX_TYPE__EQUIP__09: case MENU_CNGTEX_TYPE__EQUIP__10: case MENU_CNGTEX_TYPE__EQUIP__11: case MENU_CNGTEX_TYPE__EQUIP__12: case MENU_CNGTEX_TYPE__EQUIP__13:
     case MENU_CNGTEX_TYPE__EQUIP__14:
     case MENU_CNGTEX_TYPE__EQUIP__15:
@@ -1508,29 +1465,56 @@ static int Menu_ScrlCheck_down(int id)
             item_type = 4; break;
         default: break; }
         equip_max_num = ItemMng_GetItemMaxNum(item_type);
+
+
+
+
+
+
+
         if (equip_offset < (equip_max_num + 2) / 3 - 2) {
             scrl_on = 1; }
         break; }
     case MENU_CNGTEX_TYPE__ITEM__01: case MENU_CNGTEX_TYPE__ITEM__02: case MENU_CNGTEX_TYPE__ITEM__03: case MENU_CNGTEX_TYPE__ITEM__04: case MENU_CNGTEX_TYPE__ITEM__05: case MENU_CNGTEX_TYPE__ITEM__06: case MENU_CNGTEX_TYPE__ITEM__07: case MENU_CNGTEX_TYPE__ITEM__08: case MENU_CNGTEX_TYPE__ITEM__09: case MENU_CNGTEX_TYPE__ITEM__10: case MENU_CNGTEX_TYPE__ITEM__11: case MENU_CNGTEX_TYPE__ITEM__12: case MENU_CNGTEX_TYPE__ITEM__13: case MENU_CNGTEX_TYPE__ITEM__14: case MENU_CNGTEX_TYPE__ITEM__15: case MENU_CNGTEX_TYPE__ITEM__16:
     {
         int item_max_num = ItemMng_GetItemMaxNum(1);
+
+
+
+
+
+
+
         if (item_offset < (item_max_num + 3) / 4 - 2) {
             scrl_on = 2; }
         break; }
     case MENU_CNGTEX_TYPE__BOOK__01: case MENU_CNGTEX_TYPE__BOOK__02: case MENU_CNGTEX_TYPE__BOOK__03: case MENU_CNGTEX_TYPE__BOOK__04: case MENU_CNGTEX_TYPE__BOOK__05: case MENU_CNGTEX_TYPE__BOOK__06: case MENU_CNGTEX_TYPE__BOOK__07: case MENU_CNGTEX_TYPE__BOOK__08: case MENU_CNGTEX_TYPE__BOOK__09: case MENU_CNGTEX_TYPE__BOOK__10: case MENU_CNGTEX_TYPE__BOOK__11: case MENU_CNGTEX_TYPE__BOOK__12: case MENU_CNGTEX_TYPE__BOOK__13: case MENU_CNGTEX_TYPE__BOOK__14: case MENU_CNGTEX_TYPE__BOOK__15: case MENU_CNGTEX_TYPE__BOOK__16:
     {
         int book_max_num = ItemMng_GetItemMaxNum(2);
+
+
+
+
+
+
+
         if (book_offset < (book_max_num + 3) / 4 - 2) { scrl_on = 3; }
         break;
     }
     }
+
     return scrl_on;
 }
+
+
+
 static int Menu_CheckItemOnCursor(int id, int item_id)
 {
     unsigned short item_type;
     int type_offset;
     int ret = 0;
+
+
     switch (id) { case MENU_CNGTEX_TYPE__EQUIP__01: case MENU_CNGTEX_TYPE__EQUIP__02: case MENU_CNGTEX_TYPE__EQUIP__03: case MENU_CNGTEX_TYPE__EQUIP__04: case MENU_CNGTEX_TYPE__EQUIP__05: case MENU_CNGTEX_TYPE__EQUIP__06: case MENU_CNGTEX_TYPE__EQUIP__07: case MENU_CNGTEX_TYPE__EQUIP__08: case MENU_CNGTEX_TYPE__EQUIP__09: case MENU_CNGTEX_TYPE__EQUIP__10: case MENU_CNGTEX_TYPE__EQUIP__11: case MENU_CNGTEX_TYPE__EQUIP__12: case MENU_CNGTEX_TYPE__EQUIP__13: case MENU_CNGTEX_TYPE__EQUIP__14:
     case MENU_CNGTEX_TYPE__EQUIP__15:
     case MENU_CNGTEX_TYPE__EQUIP__16:
@@ -1563,7 +1547,20 @@ static int Menu_CheckItemOnCursor(int id, int item_id)
     default: item_type = 0;
         break; }
     {
+
         int max_num = ItemMng_GetItemMaxNum(item_type);
+
+
+
+
+
+
+
+
+
+
+
+
         if (max_num >= type_offset) { ret = 1; }
     }
     return ret;
@@ -1588,10 +1585,13 @@ static int Menu_CheckNextCursor(int id, int cur, int next)
     }
     return ret;
 }
+
 int Menu_CursorMoveNext(int id, enum _MENU_UDLR_TYPE_EN udlr)
 {
     int cur;
     int next = 0;
+
+
     switch (id) { case MENU_CNGTEX_TYPE__EQUIP__01: case MENU_CNGTEX_TYPE__EQUIP__02: case MENU_CNGTEX_TYPE__EQUIP__03: case MENU_CNGTEX_TYPE__EQUIP__04: case MENU_CNGTEX_TYPE__EQUIP__05: case MENU_CNGTEX_TYPE__EQUIP__06: case MENU_CNGTEX_TYPE__EQUIP__07: case MENU_CNGTEX_TYPE__EQUIP__08: case MENU_CNGTEX_TYPE__EQUIP__09: case MENU_CNGTEX_TYPE__EQUIP__10: case MENU_CNGTEX_TYPE__EQUIP__11: case MENU_CNGTEX_TYPE__EQUIP__12: case MENU_CNGTEX_TYPE__EQUIP__13: case MENU_CNGTEX_TYPE__EQUIP__14:
     case MENU_CNGTEX_TYPE__EQUIP__15:
     case MENU_CNGTEX_TYPE__EQUIP__16:
@@ -6226,32 +6226,18 @@ void MI_Gene2_MsgDlg(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Evrfrm_MsgDlg(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Init_MsgDlg(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Check_MsgDlg(union _VARIABLE_UN *pVariable, int id) { pVariable->_s32 = 0; }
-
 struct _MENU_ITEM_FUNC_TABLE_ST g_MapFuncTable[50] = {
-    {"Dmy", MI_Get_Dmy, MI_Set_Dmy, MI_Decide_Dmy, MI_CntUp_Dmy, MI_CntDown_Dmy, MI_Gene1_Dmy,
-     MI_Gene2_Dmy, MI_Evrfrm_Dmy, MI_Init_Dmy, MI_Check_Dmy},
-    {"M00_C00", MI_Get_Test, MI_Set_Test, MI_Decide_Test, MI_CntUp_Test, MI_CntDown_Test,
-     MI_Gene1_Test, MI_Gene2_Test, MI_Evrfrm_Test, MI_Init_Test, MI_Check_Test},
-    {"Dmy1", MI_Get_Dmy, MI_Set_Dmy, MI_Decide_Dmy, MI_CntUp_Dmy, MI_CntDown_Dmy, MI_Gene1_Dmy,
-     MI_Gene2_Dmy, MI_Evrfrm_Dmy, MI_Init_Dmy, MI_Check_Dmy},
-    {"GoTtl", MI_Get_GoTtl, MI_Set_GoTtl, MI_Decide_GoTtl, MI_CntUp_GoTtl, MI_CntDown_GoTtl,
-     MI_Gene1_GoTtl, MI_Gene2_GoTtl, MI_Evrfrm_GoTtl, MI_Init_GoTtl, MI_Check_GoTtl},
-    {"Setting", MI_Get_Setting, MI_Set_Setting, MI_Decide_Setting, MI_CntUp_Setting,
-     MI_CntDown_Setting, MI_Gene1_Setting, MI_Gene2_Setting, MI_Evrfrm_Setting, MI_Init_Setting,
-     MI_Check_Setting},
-    {"Arrow", MI_Get_Arrow, MI_Set_Arrow, MI_Decide_Arrow, MI_CntUp_Arrow, MI_CntDown_Arrow,
-     MI_Gene1_Arrow, MI_Gene2_Arrow, MI_Evrfrm_Arrow, MI_Init_Arrow, MI_Check_Arrow},
-    {"Ctrler", MI_Get_Ctrler, MI_Set_Ctrler, MI_Decide_Ctrler, MI_CntUp_Ctrler, MI_CntDown_Ctrler,
-     MI_Gene1_Ctrler, MI_Gene2_Ctrler, MI_Evrfrm_Ctrler, MI_Init_Ctrler, MI_Check_Ctrler},
-    {"Load", MI_Get_Load, MI_Set_Load, MI_Decide_Load, MI_CntUp_Load, MI_CntDown_Load,
-     MI_Gene1_Load, MI_Gene2_Load, MI_Evrfrm_Load, MI_Init_Load, MI_Check_Load},
-    {"Memoca", MI_Get_Memoca, MI_Set_Memoca, MI_Decide_Memoca, MI_CntUp_Memoca, MI_CntDown_Memoca,
-     MI_Gene1_Memoca, MI_Gene2_Memoca, MI_Evrfrm_Memoca, MI_Init_Memoca, MI_Check_Memoca},
-    {"ItemStr", MI_Get_ItemStr, MI_Set_ItemStr, MI_Decide_ItemStr, MI_CntUp_ItemStr,
-     MI_CntDown_ItemStr, MI_Gene1_ItemStr, MI_Gene2_ItemStr, MI_Evrfrm_ItemStr, MI_Init_ItemStr,
-     MI_Check_ItemStr},
-    {"Num", MI_Get_Num, MI_Set_Num, MI_Decide_Num, MI_CntUp_Num, MI_CntDown_Num, MI_Gene1_Num,
-     MI_Gene2_Num, MI_Evrfrm_Num, MI_Init_Num, MI_Check_Num},
+    {"Dmy", MI_Get_Dmy, MI_Set_Dmy, MI_Decide_Dmy, MI_CntUp_Dmy, MI_CntDown_Dmy, MI_Gene1_Dmy, MI_Gene2_Dmy, MI_Evrfrm_Dmy, MI_Init_Dmy, MI_Check_Dmy},
+    {"M00_C00", MI_Get_Test, MI_Set_Test, MI_Decide_Test, MI_CntUp_Test, MI_CntDown_Test, MI_Gene1_Test, MI_Gene2_Test, MI_Evrfrm_Test, MI_Init_Test, MI_Check_Test},
+    {"Dmy1", MI_Get_Dmy, MI_Set_Dmy, MI_Decide_Dmy, MI_CntUp_Dmy, MI_CntDown_Dmy, MI_Gene1_Dmy, MI_Gene2_Dmy, MI_Evrfrm_Dmy, MI_Init_Dmy, MI_Check_Dmy},
+    {"GoTtl", MI_Get_GoTtl, MI_Set_GoTtl, MI_Decide_GoTtl, MI_CntUp_GoTtl, MI_CntDown_GoTtl, MI_Gene1_GoTtl, MI_Gene2_GoTtl, MI_Evrfrm_GoTtl, MI_Init_GoTtl, MI_Check_GoTtl},
+    {"Setting", MI_Get_Setting, MI_Set_Setting, MI_Decide_Setting, MI_CntUp_Setting, MI_CntDown_Setting, MI_Gene1_Setting, MI_Gene2_Setting, MI_Evrfrm_Setting, MI_Init_Setting, MI_Check_Setting},
+    {"Arrow", MI_Get_Arrow, MI_Set_Arrow, MI_Decide_Arrow, MI_CntUp_Arrow, MI_CntDown_Arrow, MI_Gene1_Arrow, MI_Gene2_Arrow, MI_Evrfrm_Arrow, MI_Init_Arrow, MI_Check_Arrow},
+    {"Ctrler", MI_Get_Ctrler, MI_Set_Ctrler, MI_Decide_Ctrler, MI_CntUp_Ctrler, MI_CntDown_Ctrler, MI_Gene1_Ctrler, MI_Gene2_Ctrler, MI_Evrfrm_Ctrler, MI_Init_Ctrler, MI_Check_Ctrler},
+    {"Load", MI_Get_Load, MI_Set_Load, MI_Decide_Load, MI_CntUp_Load, MI_CntDown_Load, MI_Gene1_Load, MI_Gene2_Load, MI_Evrfrm_Load, MI_Init_Load, MI_Check_Load},
+    {"Memoca", MI_Get_Memoca, MI_Set_Memoca, MI_Decide_Memoca, MI_CntUp_Memoca, MI_CntDown_Memoca, MI_Gene1_Memoca, MI_Gene2_Memoca, MI_Evrfrm_Memoca, MI_Init_Memoca, MI_Check_Memoca},
+    {"ItemStr", MI_Get_ItemStr, MI_Set_ItemStr, MI_Decide_ItemStr, MI_CntUp_ItemStr, MI_CntDown_ItemStr, MI_Gene1_ItemStr, MI_Gene2_ItemStr, MI_Evrfrm_ItemStr, MI_Init_ItemStr, MI_Check_ItemStr},
+    {"Num", MI_Get_Num, MI_Set_Num, MI_Decide_Num, MI_CntUp_Num, MI_CntDown_Num, MI_Gene1_Num, MI_Gene2_Num, MI_Evrfrm_Num, MI_Init_Num, MI_Check_Num},
     {"Equip", MI_Get_Equip, MI_Set_Equip, MI_Decide_Equip, MI_CntUp_Equip, MI_CntDown_Equip,
      MI_Gene1_Equip, MI_Gene2_Equip, MI_Evrfrm_Equip, MI_Init_Equip, MI_Check_Equip},
     {"ItemScrl", MI_Get_ItemScrl, MI_Set_ItemScrl, MI_Decide_ItemScrl, MI_CntUp_ItemScrl,
@@ -6295,34 +6281,35 @@ struct _MENU_ITEM_FUNC_TABLE_ST g_MapFuncTable[50] = {
     {"test", MI_Get_Test, MI_Set_Test, MI_Decide_Test, MI_CntUp_Test, MI_CntDown_Test,
      MI_Gene1_Test, MI_Gene2_Test, MI_Evrfrm_Test, MI_Init_Test, MI_Check_Test},
 };
-
 /*
  * The link removed this function: nothing calls it and the image has no code of it. .debug lists
  * MI_Set_Dmy and MI_Get_Dmy as variables, between lpPadData and s_MapData: a function that stood
  * between Menu_GetMapData and Menu_CallMenu named both, and only g_MapFuncTable does in what is
  * left. What it did with them is not known.
- */
-int IsDmyFunc(int id) /* derived name */
+ */ int IsDmyFunc(int id) /* derived name */
 {
-    return g_MapFuncTable[id].GetDataFunc == MI_Get_Dmy &&
-           g_MapFuncTable[id].SetDataFunc == MI_Set_Dmy;
+    return g_MapFuncTable[id].GetDataFunc == MI_Get_Dmy && g_MapFuncTable[id].SetDataFunc == MI_Set_Dmy;
 }
-
-int GetMenuFuncId(unsigned char *pItemName)
-{
+int GetMenuFuncId(unsigned char *pItemName) {
     int i;
     for (i = 0; i < 50; i++)
     {
         if (strcmp((char *)g_MapFuncTable[i].item_name, (char *)pItemName) == 0) return i;
     }
+
     return 0;
 }
 static int s_stick_cursol_on = 0;
 static int s_stick_udlr = 0;
 static int s_stick_udlr_old = 0;
+
+
+
 int GetKeyState(enum _MENU__KEY_TYPE_EN key_type)
 {
+
     PADDATA *lpPad = lpPadData[GameSt.padport];
+
     if (lpPad->l3v < 64 || lpPad->l3v > 192 || lpPad->l3h < 64 || lpPad->l3h > 192) {
         int v;
         int h;
@@ -6340,6 +6327,7 @@ int GetKeyState(enum _MENU__KEY_TYPE_EN key_type)
         }
     }
     else { s_stick_udlr = 0; s_stick_udlr_old = 0; }
+
     switch (key_type) {
     case MENU__KEY_TYPE__DECIDE:
         KEY_ON(lpPad->edge.bit.Rright); break;
@@ -6350,6 +6338,7 @@ int GetKeyState(enum _MENU__KEY_TYPE_EN key_type)
     case MENU__KEY_TYPE__RIGHT: KEY_ON(lpPad->repeat.bit.Lright); break;
     case MENU__KEY_TYPE__OPTION: KEY_ON(lpPad->edge.bit.Rup);
         break;
+
     case MENU__KEY_TYPE__CALL_MAIN_MENU:
         KEY_ON(lpPad->edge.bit.select);
         break;
@@ -6362,14 +6351,18 @@ int GetKeyState(enum _MENU__KEY_TYPE_EN key_type)
     case MENU__KEY_TYPE__DIALOG_OK: KEY_ON_DIALOG(lpPad->edge.bit.Rright); break;
     case MENU__KEY_TYPE__DIALOG_CANCEL: KEY_ON_DIALOG(lpPad->edge.bit.Rdown);
         break; }
+
     return 0;
 }
+
+
 int Menu_CallMenu(unsigned char *pMenuMng, int menu_id, unsigned int vari)
 {
     return KnMenuMng_CallMenu(menu_id, pMenuMng, vari);
 }
 static int s_ctrl_func_menu_id = -1;
 static int s_ctrl_func_ctrl_id = -1;
+
 void SetCtrlFuncMenuId(int menu_id)
 {
     s_ctrl_func_menu_id = menu_id;
@@ -6377,8 +6370,11 @@ void SetCtrlFuncMenuId(int menu_id)
 void SetCtrlFuncCtrlId(int ctrl_id) { s_ctrl_func_ctrl_id = ctrl_id; }
 int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
 {
+
     enum _MENU_CTRL_STATE_EN state_id = _state_id;
+
     Menu_SetModelState(s_ctrl_func_menu_id, s_ctrl_func_ctrl_id, state_id, pVariable);
+
     if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_START_INIT)
     {
         Menu_SetNoSndOff(1);
@@ -6395,6 +6391,10 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
         break;
     case KUON_MENU__START_MENU:
         break;
+
+
+
+
 
 
 
