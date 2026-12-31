@@ -198,22 +198,20 @@ static void UpdatePadVib(int port)
         lpPadVib->LargeFrame -= 1.0f;
         if (lpPadVib->AddType == 1) {
             lpPadVib->NowLPower += lpPadVib->AddLPower;
-            if (lpPadVib->NowLPower > 255.0f) {
+            if (lpPadVib->NowLPower > 255.0f)
                 lpPadVib->NowLPower = 255.0f;
-            } else if (lpPadVib->NowLPower < 0.0f) {
+            else if (lpPadVib->NowLPower < 0.0f)
                 lpPadVib->NowLPower = 0.0f;
-            }
             fspad_PadSetVibra(port, 0, lpPadVib->NowLPower);
         }
     } else {
         ClearPadLargeVib(port);
     }
 
-    if (lpPadVib->SmallFrame > 0.0f) {
+    if (lpPadVib->SmallFrame > 0.0f)
         lpPadVib->SmallFrame -= 1.0f;
-    } else {
+    else
         ClearPadSmallVib(port);
-    }
 }
 
 static void UpdatePadVibPlan(void)

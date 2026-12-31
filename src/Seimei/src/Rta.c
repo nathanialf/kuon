@@ -141,9 +141,8 @@ int RtaMngMakeRtaData(unsigned int data_id, unsigned int rta_id)
 
 int RtaMngDeleteRtaData(unsigned int data_id)
 {
-    if (data_id >= 770) {
+    if (data_id >= 770)
         return 0;
-    }
     MEM_FREE(s_RtaMng.pRtaDataBuf[data_id]);
     return 1;
 }
@@ -418,12 +417,11 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                     tmp_dot = InnerProduct(tmp_z_vec, tmp_oya_to_new_fp_vec);
                     fsvu0_OuterProduct(rot_axis, tmp_z_vec, tmp_oya_to_new_fp_vec);
                     fsvu0_Normalize(rot_axis, rot_axis);
-                    if (tmp_dot > -1.0f && tmp_dot < 1.0f) {
+                    if (tmp_dot > -1.0f && tmp_dot < 1.0f)
                         rad = pRtaTable->table_data_flag.wind_type ? Rta_Acosf(tmp_dot)
                                                                    : acosf(tmp_dot);
-                    } else {
+                    else
                         rad = 0.0f;
-                    }
 
                     if (rad > pRtaTable->rta_param.max_rot) {
                         rad = pRtaTable->rta_param.max_rot;
@@ -433,11 +431,10 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                     }
 
                     tmp_dist = GetDist_(g_ZeroVec, rot_axis);
-                    if (tmp_dist < 0.99f) {
+                    if (tmp_dist < 0.99f)
                         sceVu0CopyMatrix(rot, g_UnitMat);
-                    } else {
+                    else
                         MAKE_AXIS_ROT_MATRIX(rot, rot_axis, rad);
-                    }
 
                     sceVu0CopyVector(tmp_vec, parent_mat[3]);
                     fsvu0_MulMatrix(new_mat, rot, parent_mat);
@@ -653,12 +650,11 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                     tmp_dot = InnerProduct(tmp_z_vec, tmp_oya_to_new_fp_vec);
                     fsvu0_OuterProduct(rot_axis, tmp_z_vec, tmp_oya_to_new_fp_vec);
                     fsvu0_Normalize(rot_axis, rot_axis);
-                    if (tmp_dot > -1.0f && tmp_dot < 1.0f) {
+                    if (tmp_dot > -1.0f && tmp_dot < 1.0f)
                         rad = pRtaTable->table_data_flag.wind_type ? Rta_Acosf(tmp_dot)
                                                                    : acosf(tmp_dot);
-                    } else {
+                    else
                         rad = 0.0f;
-                    }
 
                     if (rad > pRtaTable->rta_param.max_rot) {
                         rad = pRtaTable->rta_param.max_rot;
@@ -668,11 +664,10 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                     }
 
                     tmp_dist = GetDist_(g_ZeroVec, rot_axis);
-                    if (tmp_dist < 0.99f) {
+                    if (tmp_dist < 0.99f)
                         sceVu0CopyMatrix(rot, g_UnitMat);
-                    } else {
+                    else
                         MAKE_AXIS_ROT_MATRIX(rot, rot_axis, rad);
-                    }
 
                     sceVu0CopyVector(tmp_vec, parent_mat[3]);
                     fsvu0_MulMatrix(new_mat, rot, parent_mat);

@@ -649,17 +649,15 @@ static void PlayRiddle002(void)
     } else if (lpBuddhist->WoodBoard[2] == 255) {
         lpWoodMdl = &MdlMng[MDLMNG_RIDDLE + 3];
         lpWoodAnimCtrl = lpWoodMdl->lpAnimCtrl;
-    } else {
+    } else
         lpWoodMdl = NULL;
-    }
 
     if (RiddleMng.State == RIDDLE_INPUT) {
         if (lpPad->edge.bit.Lleft) {
-            if (lpBuddhist->NowCur == 2) {
+            if (lpBuddhist->NowCur == 2)
                 lpBuddhist->NowCur = 0;
-            } else {
+            else
                 lpBuddhist->NowCur++;
-            }
             SND_Play2D(1059, 100, 0);
         } else if (lpPad->edge.bit.Lright) {
             if (lpBuddhist->NowCur == 0) {

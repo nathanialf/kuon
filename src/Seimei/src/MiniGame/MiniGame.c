@@ -139,11 +139,10 @@ int MiniGameLoop(void)
 
         switch (g_PrcStatus.ctrlID) {
         case CTRL_MENU:
-            if (CheckVagStmFade(5)) {
+            if (CheckVagStmFade(5))
                 SetVagStmFade(5, 0, 15);
-            } else {
+            else
                 PlayGeneralVagStm(2);
-            }
 
             MenuFunc();
 
@@ -151,11 +150,10 @@ int MiniGameLoop(void)
             break;
 
         case CTRL_TMK:
-            if (CheckVagStmFade(0)) {
+            if (CheckVagStmFade(0))
                 SetVagStmFade(0, 0, 15);
-            } else {
+            else
                 PlayBgmVagStm(0, 1);
-            }
 
             TMKFunc();
 
@@ -163,11 +161,10 @@ int MiniGameLoop(void)
             break;
 
         case CTRL_SGH:
-            if (CheckVagStmFade(0)) {
+            if (CheckVagStmFade(0))
                 SetVagStmFade(0, 0, 15);
-            } else {
+            else
                 PlayBgmVagStm(0, 1);
-            }
 
             sghMainLoop();
 
@@ -273,11 +270,10 @@ static void TMKFunc(void)
 
         KickMdlPacket();
 
-        if (firsttimeflag == 1) {
+        if (firsttimeflag == 1)
             MGPadCtrl();
-        } else {
+        else
             firsttimeflag = 1;
-        }
 
         if (GetLoopOutFlag()) {
             break;

@@ -1066,11 +1066,10 @@ void EneEraseAllFriend(void)
 {
     struct _mdlmng *lpEne;
 
-    for (lpEne = &MdlMng[211]; lpEne != &MdlMng[219]; lpEne++) {
+    for (lpEne = &MdlMng[211]; lpEne != &MdlMng[219]; lpEne++)
         if (lpEne->bUse && lpEne->Hp > 0) {
             EneEraseFriend(lpEne);
         }
-    }
 }
 
 void EneEraseFriend(struct _mdlmng *lpEne)
@@ -1090,11 +1089,10 @@ void EneClearAllPauseDamage(void)
 {
     struct _mdlmng *lpEne;
 
-    for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++) {
+    for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++)
         if (lpEne->bUse) {
             ((ENECTRL *)lpEne->lpCtrlSt)->PauseTime = 0;
         }
-    }
 }
 
 void EneClearAllPullIn(void)

@@ -65,11 +65,10 @@ unsigned int GetBindOffsetByIndex(BINDHEAD *lpBindHead, unsigned short Index)
     }
 
     lpOffset = (BINDOFFSET *)(lpBindHead + 1);
-    for (i = 0; i < lpBindHead->filenum; i++, lpOffset++) {
+    for (i = 0; i < lpBindHead->filenum; i++, lpOffset++)
         if (lpOffset->fileID == Index) {
             return lpOffset->dataoffset;
         }
-    }
     return 0;
 }
 
@@ -83,11 +82,10 @@ unsigned int GetBindOffsetByName(BINDHEAD *lpBindHead, char *fname)
     }
 
     lpOffset = (BINDOFFSET *)(lpBindHead + 1);
-    for (i = 0; i < lpBindHead->filenum; i++, lpOffset++) {
+    for (i = 0; i < lpBindHead->filenum; i++, lpOffset++)
         if (strcmp((char *)lpOffset->nameoffset, fname) == 0) {
             return lpOffset->dataoffset;
         }
-    }
     return 0;
 }
 

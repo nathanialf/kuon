@@ -211,11 +211,10 @@ static void PlayS0006Event001(EVENT_MNG_ST *lpEvent)
             zz = aWanderPos[lpEvent->State[2] + 1][2] - aWanderPos[lpEvent->State[2]][2];
             Angle = NORMALIZE_ANGLE(Math_VectorToAngle(-xx, -zz));
 
-            if (lpEvent->State[2] % 2 == 0) {
+            if (lpEvent->State[2] % 2 == 0)
                 lpEne->Ang[1] += RotSpeed;
-            } else {
+            else
                 lpEne->Ang[1] -= RotSpeed;
-            }
 
             if (ABS(Math_GetAngleDist(lpEne->Ang[1], Angle)) < RotSpeed) {
                 lpEvent->State[1] = 0;

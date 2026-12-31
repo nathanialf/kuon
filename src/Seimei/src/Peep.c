@@ -292,9 +292,8 @@ static int ControlPeepCamera(void)
     float NearAng[2]; /* derived name */
     float Stick[2];   /* derived name */
 
-    if (PeepCamera.CamLock) {
+    if (PeepCamera.CamLock)
         return 0;
-    }
 
     if (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown) {
         if (!PeepCamera.CancelOff) {
@@ -347,11 +346,10 @@ static int ControlPeepCamera(void)
             lpDrawMng->fov += DEG2RAD(1.0f);
         }
     } else {
-        if (lpDrawMng->fov <= DEG2RAD(26.0f)) {
+        if (lpDrawMng->fov <= DEG2RAD(26.0f))
             lpDrawMng->fov = DEG2RAD(25.0f);
-        } else {
+        else
             lpDrawMng->fov -= DEG2RAD(1.0f);
-        }
     }
     DrawSetViewRange();
 
@@ -413,11 +411,10 @@ static int CtrlOlderSister(void)
 
     switch (lpSister->State[1]) {
     case 1:
-        if (PeepCamera.Look == 35) {
+        if (PeepCamera.Look == 35)
             lpSister->State[2]++;
-        } else {
+        else
             lpSister->State[2] = 0;
-        }
         if (lpSister->State[2] > 60) {
             ChangeAnimParam(lpSister, 1, 0.0f);
             lpSister->State[1] = 2;

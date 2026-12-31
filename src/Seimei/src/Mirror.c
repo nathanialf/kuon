@@ -231,16 +231,14 @@ void SetMirror(unsigned char SceneNo, unsigned char CameraNo)
             sCurWaterCameraInfo = NULL;
             return;
         }
-        if (sCurWaterCameraInfo->SceneNo == SceneNo && sCurWaterCameraInfo->CameraNo == CameraNo) {
+        if (sCurWaterCameraInfo->SceneNo == SceneNo && sCurWaterCameraInfo->CameraNo == CameraNo)
             break;
-        }
         sCurWaterCameraInfo++;
     }
 
     lpWaterInfo = sCurWaterCameraInfo->lpWaterInfo;
-    for (i = 0; i < sCurWaterCameraInfo->InfoNum; i++) {
+    for (i = 0; i < sCurWaterCameraInfo->InfoNum; i++)
         SetWaterSurface(i, &lpWaterInfo[i]);
-    }
 }
 
 void DrawMirror(void)
@@ -353,9 +351,8 @@ static void DrawWaterSurface(WATER_SURFACE_MNG *lpWaterMng)
         End = WATER_GRID_NUM;
 
         for (j = 0; j < WATER_GRID_NUM; j++) {
-            if (Start == -1 && !OuterFlag[j][i] && !OuterFlag[j][i + 1]) {
+            if (Start == -1 && !OuterFlag[j][i] && !OuterFlag[j][i + 1])
                 Start = j;
-            }
             if (Start != -1 && End == WATER_GRID_NUM && (OuterFlag[j][i] || OuterFlag[j][i + 1])) {
                 End = j;
             }

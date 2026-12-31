@@ -576,9 +576,8 @@ static void ObjPrmInitFunc_CaveFace(struct _mdlmng *lpObj)
     lpObj->bPresetMatrix = 0;
     lpObj->State[4] = rand() % 4;
     lpObj->State[5] = rand() % 4;
-    if (lpObj->State[4] == lpObj->State[5]) {
+    if (lpObj->State[4] == lpObj->State[5])
         lpObj->State[5] = (lpObj->State[5] + 1) % 4;
-    }
 }
 
 static void ObjPrmProcFunc_CaveFace(struct _mdlmng *lpObj)
@@ -620,9 +619,8 @@ static void ObjPrmProcFunc_CaveFace(struct _mdlmng *lpObj)
     if (lpObj->State[4]) {
         lpObj->lpMdlData->aMorphRate[lpObj->State[4]] = 1.0f - Rate;
     }
-    if (lpObj->State[5]) {
+    if (lpObj->State[5])
         lpObj->lpMdlData->aMorphRate[lpObj->State[5]] = Rate;
-    }
     if (++lpObj->State[3] >= 60) {
         lpObj->State[3] = 0;
         lpObj->State[4] = lpObj->State[5];

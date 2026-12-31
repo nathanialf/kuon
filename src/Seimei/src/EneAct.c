@@ -393,9 +393,8 @@ static void EneActDamage(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             lpEne->AnimState = 2;
             lpCtrl->PauseTime--;
         }
-    } else {
+    } else
         lpEne->AnimState = 0;
-    }
 
     if (CheckAnimEndFrame(lpAnimCtrl)) {
         switch (lpEne->IndexAnim) {
@@ -432,9 +431,8 @@ void EneActDead(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             lpEne->AnimState = 2;
             lpCtrl->PauseTime--;
         }
-    } else {
+    } else
         lpEne->AnimState = 0;
-    }
 
     switch (lpEne->IndexAnim) {
     case 30:
@@ -481,9 +479,8 @@ static void EneActRebirth(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             lpEne->AnimState = 2;
             lpCtrl->PauseTime--;
         }
-    } else {
+    } else
         lpEne->AnimState = 0;
-    }
 
     switch (lpEne->IndexAnim) {
     case 31:

@@ -22,11 +22,10 @@ static void SetP025Stay(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short A
     unsigned short animID = AnimIndex;
 
     lpCtrl->func.actID = ENEACT_STAY;
-    if (lpCtrl->bWeak) {
+    if (lpCtrl->bWeak)
         animID = 91;
-    } else if (animID == 14 && !CheckAnimParam(lpEne, animID)) {
+    else if (animID == 14 && !CheckAnimParam(lpEne, animID))
         animID = 0;
-    }
     ChangeAnimParam(lpEne, animID, 0.0f);
     lpCtrl->stayTimer = 0;
 }
@@ -36,11 +35,10 @@ static void SetP025Walk(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short A
     unsigned short animID = AnimIndex;
 
     lpCtrl->func.actID = ENEACT_WALK;
-    if (lpCtrl->bWeak) {
+    if (lpCtrl->bWeak)
         animID = 91;
-    } else if (animID == 5 && !CheckAnimParam(lpEne, animID)) {
+    else if (animID == 5 && !CheckAnimParam(lpEne, animID))
         animID = 10;
-    }
     ChangeAnimParam(lpEne, animID, 0.0f);
     lpCtrl->walkTimer = 0;
 }

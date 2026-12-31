@@ -414,11 +414,10 @@ static void UpdateBloodStain(void)
     /* The stains fade and shrink. */
     for (i = 0; i < 512; i++, lpStainMng++) {
         if (lpStainMng->Use) {
-            if (lpStainMng->a > 1) {
+            if (lpStainMng->a > 1)
                 lpStainMng->a--;
-            } else {
+            else
                 lpStainMng->Use = 0;
-            }
             lpStainMng->w -= 8;
             lpStainMng->h -= 8;
         }
@@ -461,11 +460,10 @@ static void UpdateBloodStain(void)
                 Add += rand() % 2;
             }
             lpBloodMng->w += Add;
-            if (lpBloodMng->w > 768) {
+            if (lpBloodMng->w > 768)
                 lpBloodMng->w = 768;
-            } else if (lpBloodMng->w < 64) {
+            else if (lpBloodMng->w < 64)
                 lpBloodMng->w = 64;
-            }
             lpBloodMng->h = lpBloodMng->w;
         }
     }

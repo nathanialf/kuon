@@ -59,10 +59,9 @@ struct _mdlmng *CheckE032UseSpirit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     int i;
     struct _mdlmng *lpSpirit = &MdlMng[166];
 
-    for (i = 0; i < 1; i++, lpSpirit++) {
+    for (i = 0; i < 1; i++, lpSpirit++)
         if (!lpSpirit->bUse) {
             return lpSpirit;
         }
-    }
     return NULL;
 }

@@ -18,11 +18,10 @@ int SND_SecLoadPlayer(int id)
 {
     unsigned char aFileName[256];
 
-    if (GameSt.VoiceLanguage == 0) {
+    if (GameSt.VoiceLanguage == 0)
         sprintf((char *)aFileName, "sound\\char\\c%03d.sec", id);
-    } else {
+    else
         sprintf((char *)aFileName, "sound\\char\\c%03de.sec", id);
-    }
 
     SND_LoadSecFromFile(SE_KIND_2, (char *)aFileName);
 
@@ -33,19 +32,17 @@ int SND_SecLoadMap(int id)
 {
     unsigned char aFileName[256];
 
-    if (GameSt.VoiceLanguage == 0) {
+    if (GameSt.VoiceLanguage == 0)
         sprintf((char *)aFileName, "sound\\map\\s%04d.sec", id);
-    } else {
+    else
         sprintf((char *)aFileName, "sound\\map\\s%04de.sec", id);
-    }
 
     SND_LoadSecFromFile(SE_KIND_3, (char *)aFileName);
 
-    if (GameSt.VoiceLanguage == 0) {
+    if (GameSt.VoiceLanguage == 0)
         sprintf((char *)aFileName, "sound\\ene\\s%04d_e.sec", id);
-    } else {
+    else
         sprintf((char *)aFileName, "sound\\ene\\s%04d_ee.sec", id);
-    }
 
     SND_LoadSecFromFile(SE_KIND_4, (char *)aFileName);
 
@@ -61,11 +58,10 @@ int SND_SecLoadSpirit(int button, int id)
     int SeKind = button + SE_KIND_5;
     unsigned char aFileName[256];
 
-    if (GameSt.VoiceLanguage == 0) {
+    if (GameSt.VoiceLanguage == 0)
         sprintf((char *)aFileName, "sound\\per\\p%03d.sec", id);
-    } else {
+    else
         sprintf((char *)aFileName, "sound\\per\\p%03de.sec", id);
-    }
 
     SND_LoadSecFromFile(SeKind, (char *)aFileName);
 

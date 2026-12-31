@@ -302,11 +302,10 @@ void FreeAllMdlMng(void)
 {
     struct _mdlmng *lpMdlMng;
 
-    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
+    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++)
         if (lpMdlMng->bUse) {
             FreeMdlMng(lpMdlMng);
         }
-    }
 }
 
 /* The packet memory is two halves, one being built while the other is sent.  Derived name. */

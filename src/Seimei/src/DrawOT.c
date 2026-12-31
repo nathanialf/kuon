@@ -63,11 +63,10 @@ static int _SetDrawOT(unsigned char type_, void *pData_, float *world_pos_, unsi
         lpNewOT->lpSprite = pData_;
     }
 
-    if (priority_ == DRAWOT_PRIORITY_FIRST) {
+    if (priority_ == DRAWOT_PRIORITY_FIRST)
         priority_ = 1;
-    } else if (0 < priority_) {
+    else if (0 < priority_)
         priority_++;
-    }
 
     lpNewOT->Dist2 = Math_GetDist2(world_pos_, lpDrawMng->camPos);
     _AddDrawOT(lpNewOT, priority_);
@@ -100,9 +99,8 @@ static void _AddDrawOT(struct DRAW_OT_ST_tag *lpNewOT, unsigned char Priority)
             lpPreOT = lpCurOT;
             lpCurOT = lpCurOT->lpNextOT;
         }
-        if (lpCurOT) {
+        if (lpCurOT)
             lpNewOT->lpNextOT = lpCurOT;
-        }
         if (lpPreOT) {
             lpPreOT->lpNextOT = lpNewOT;
         } else {

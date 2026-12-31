@@ -422,15 +422,14 @@ static void MGReviseAngle(float *pAng)
         *pAng -= PI * 2.0f;
     }
 
-    if (*pAng < PI / 2.0f - PI / 4.0f || *pAng >= PI * 3.0f / 2.0f + PI / 4.0f) {
+    if (*pAng < PI / 2.0f - PI / 4.0f || *pAng >= PI * 3.0f / 2.0f + PI / 4.0f)
         *pAng = PI * 2.0f;
-    } else if (*pAng >= PI / 2.0f - PI / 4.0f && *pAng < PI / 2.0f + PI / 4.0f) {
+    else if (*pAng >= PI / 2.0f - PI / 4.0f && *pAng < PI / 2.0f + PI / 4.0f)
         *pAng = PI / 2.0f;
-    } else if (*pAng >= PI / 2.0f + PI / 4.0f && *pAng < PI + PI / 4.0f) {
+    else if (*pAng >= PI / 2.0f + PI / 4.0f && *pAng < PI + PI / 4.0f)
         *pAng = PI;
-    } else if (*pAng >= PI + PI / 4.0f && *pAng < PI * 3.0f / 2.0f + PI / 4.0f) {
+    else if (*pAng >= PI + PI / 4.0f && *pAng < PI * 3.0f / 2.0f + PI / 4.0f)
         *pAng = PI * 3.0f / 2.0f;
-    }
 }
 
 static unsigned char MGGetDieNum(struct _mdlmng *lpMdlMng)

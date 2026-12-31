@@ -136,9 +136,8 @@ static void __sghMsg_PrintHelpWindow(char *lpFormat, ...)
         FsFontReplaceText(tmp, lpFormat, vlist);
         tmp[511] = '\0';
         tmp[510] = '\0';
-    } else {
+    } else
         tmp[0] = '\0';
-    }
 
     MGFontPrintXYSclColShadow(48.0f, 390.0f, 0.8f, 0.8f, clFont, clFontSdw, tmp);
 }

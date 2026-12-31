@@ -244,11 +244,10 @@ static void _Action(CARD_WINDOW_ST *pWnd_, float dt_)
     }
 
     pEquip = GetMyEquip(&MdlMng[160], _GetEquipButton(pWnd_->btn));
-    if (pEquip && pEquip->type == 1) {
+    if (pEquip && pEquip->type == 1)
         pWnd_->num = ItemMng_GetItemNum(3, pEquip->id);
-    } else {
+    else
         pWnd_->num = 0;
-    }
 }
 
 /* the card a button is equipped with; 0 when it is something else (derived name) */

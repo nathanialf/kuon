@@ -24,9 +24,8 @@ void MGFontPrintXYSclColShadow(float x, float y, float scl_x, float scl_y, FONT_
             FsFontReplaceText(tmp, lpFormat, vlist);
             tmp[511] = 0;
             tmp[510] = 0;
-        } else {
+        } else
             tmp[0] = 0;
-        }
 
         SetFontColor(col_shadow);
         FsFontSetScale(scl_x, scl_y);

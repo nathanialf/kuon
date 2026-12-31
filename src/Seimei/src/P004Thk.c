@@ -40,11 +40,10 @@ static unsigned int CheckP004AttackState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     if (!CheckEneAttackEnable(lpEne, lpCtrl)) {
         return 0;
     }
-    if (lpCtrl->bWeak) {
+    if (lpCtrl->bWeak)
         start = 2;
-    } else {
+    else
         start = 0;
-    }
     for (i = start; i < start + 2; i++) {
         if (!EneSearchAttackRange(lpEne, lpCtrl, i)) {
             continue;

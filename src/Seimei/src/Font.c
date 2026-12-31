@@ -239,9 +239,8 @@ void FontPrintXY(float x, float y, char *lpFormat, ...)
             FsFontReplaceText(tmp, lpFormat, vlist);
             tmp[767] = 0;
             tmp[766] = 0;
-        } else {
+        } else
             tmp[0] = 0;
-        }
 
         FsFontDrawText(70.0f + x, y, (unsigned short *)tmp);
     }
@@ -259,9 +258,8 @@ void FontPrintInRect(float left, float top, float right, float bottom, char *lpF
             FsFontReplaceText(tmp, lpFormat, vlist);
             tmp[767] = 0;
             tmp[766] = 0;
-        } else {
+        } else
             tmp[0] = 0;
-        }
 
         FsFontDrawTextInRect(&rect, (unsigned short *)tmp);
     }

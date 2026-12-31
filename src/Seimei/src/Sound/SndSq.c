@@ -92,11 +92,10 @@ void SND_SqPrepare(void)
     }
 
     for (i = 0; i < pHead->filenum; i++) {
-        if (i == 0) {
+        if (i == 0)
             s_pFileInfo[i] = (BIND_FILE_INFO *)((char *)pHead + sizeof(BIND_HEAD));
-        } else {
+        else
             s_pFileInfo[i] = s_pFileInfo[i - 1] + 1;
-        }
         s_pFileInfo[i]->dataOffset += (unsigned int)pHead;
     }
 

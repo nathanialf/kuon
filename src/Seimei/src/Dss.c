@@ -141,9 +141,8 @@ void DssPlay(struct _mdlmng *lpMdlMng)
         if (lpAnimCtrl->NumFrame == lpAnimCtrl->PrevFrame) {
             return;
         }
-    } else {
+    } else
         lpDssPlay->nowAnimID = lpMdlMng->IndexAnim;
-    }
 
     /* The script runs one step behind the animation. */
     AnimStep = lpAnimCtrl->NumFrame - lpAnimCtrl->PrevFrame;
@@ -382,28 +381,26 @@ static void DssPlaySnd(struct _mdlmng *lpMdlMng, DSS_SND *lpDssSnd)
     else
         range = lpDssSnd->range;
 
-    if (lpDssSnd->random_vol == 0) {
+    if (lpDssSnd->random_vol == 0)
         vol = lpDssSnd->vol;
-    } else {
+    else {
         rndvol = rand() % lpDssSnd->random_vol * 2 - lpDssSnd->random_vol;
         vol = rndvol + lpDssSnd->vol;
-        if (vol < 0) {
+        if (vol < 0)
             vol = 0;
-        } else if (vol > 127) {
+        else if (vol > 127)
             vol = 127;
-        }
     }
 
-    if (lpDssSnd->random_pitch == 0) {
+    if (lpDssSnd->random_pitch == 0)
         pitch = lpDssSnd->pitch;
-    } else {
+    else {
         rndpitch = rand() % lpDssSnd->random_pitch * 2 - lpDssSnd->random_pitch;
         pitch = rndpitch + lpDssSnd->pitch;
-        if (pitch < -2400) {
+        if (pitch < -2400)
             pitch = -2400;
-        } else if (pitch > 2400) {
+        else if (pitch > 2400)
             pitch = 2400;
-        }
     }
 
     ChangeFootStepSnd(lpMdlMng, &sndIndex);
@@ -499,27 +496,26 @@ static void ChangeFootStepSnd(struct _mdlmng *lpMdlMng, unsigned short *sndIndex
     }
     difIndex = *sndIndex - 1010;
 
-    if (lpMdlMng->HitFlag & 0x1000) {
+    if (lpMdlMng->HitFlag & 0x1000)
         baseIndex = 1035;
-    } else if (lpMdlMng->HitFlag & 0x2) {
+    else if (lpMdlMng->HitFlag & 0x2)
         baseIndex = 1110;
-    } else if (lpMdlMng->HitFlag & 0x4) {
+    else if (lpMdlMng->HitFlag & 0x4)
         baseIndex = 1115;
-    } else if (lpMdlMng->HitFlag & 0x8) {
+    else if (lpMdlMng->HitFlag & 0x8)
         baseIndex = 1000;
-    } else if (lpMdlMng->HitFlag & 0x10) {
+    else if (lpMdlMng->HitFlag & 0x10)
         baseIndex = 1105;
-    } else if (lpMdlMng->HitFlag & 0x20) {
+    else if (lpMdlMng->HitFlag & 0x20)
         baseIndex = 1120;
-    } else if (lpMdlMng->HitFlag & 0x40) {
+    else if (lpMdlMng->HitFlag & 0x40)
         baseIndex = 1015;
-    } else if (lpMdlMng->HitFlag & 0x80) {
+    else if (lpMdlMng->HitFlag & 0x80)
         baseIndex = 1000;
-    } else if (lpMdlMng->HitFlag & 0x100) {
+    else if (lpMdlMng->HitFlag & 0x100)
         baseIndex = 1005;
-    } else {
+    else
         baseIndex = 1010;
-    }
     *sndIndex = difIndex + baseIndex;
 }
 

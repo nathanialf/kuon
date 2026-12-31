@@ -141,11 +141,10 @@ void SetSceneBndFile(void)
         lpMapTexListBuf = GetMapTexListBuf(i);
         *lpMapTexListBuf = (unsigned char *)GetBindOffsetByIndex((BINDHEAD *)lpSceneFile, i + 2);
         if (*lpMapTexListBuf) {
-            if (i < 3) {
+            if (i < 3)
                 AfterFileReadFunc(*lpMapTexListBuf, i, 8, 0);
-            } else {
+            else
                 AfterFileReadFunc(*lpMapTexListBuf, i, 6, 0);
-            }
         }
     }
 

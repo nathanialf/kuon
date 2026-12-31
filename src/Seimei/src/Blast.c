@@ -91,13 +91,12 @@ void UpdateBlast(void)
         if (lpBlast->bUse) {
             lpBlast->Frame -= 1.0f;
 
-            if (lpBlast->Frame < 30.0f) {
+            if (lpBlast->Frame < 30.0f)
                 lpBlast->Power -= 0.008f;
-            } else if (lpBlast->Frame < 60.0f) {
+            else if (lpBlast->Frame < 60.0f)
                 lpBlast->Power += 0.005f;
-            } else {
+            else
                 lpBlast->Power += 0.0005f;
-            }
 
             NowFrame = lpBlast->MaxFrame - lpBlast->Frame;
             if (NowFrame < 20.0f) {
@@ -134,11 +133,10 @@ BLAST_MNG *GetFirstBlastDir(void)
 {
     BLAST_MNG *lpBlast;
 
-    for (lpBlast = BlastMng; lpBlast != &BlastMng[8]; lpBlast++) {
+    for (lpBlast = BlastMng; lpBlast != &BlastMng[8]; lpBlast++)
         if (lpBlast->bUse) {
             return lpBlast;
         }
-    }
     return NULL;
 }
 

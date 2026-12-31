@@ -294,11 +294,10 @@ static void _Pan(SND_VOICE *pVoice)
             if (fToListenerDist >= fMax) {
                 fCoef = fMin / fMax;
             } else {
-                if (fToListenerDist != 0.0f) {
+                if (fToListenerDist != 0.0f)
                     fCoef = fMin / fToListenerDist;
-                } else {
+                else
                     fCoef = 1.0f;
-                }
             }
 
             fVolume = fVoiceVol * powf(fCoef, 1.0f);

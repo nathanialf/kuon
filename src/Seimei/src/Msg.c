@@ -523,9 +523,8 @@ int MsgMng_ClearList(struct _MSG_MNG_ST *pMsgMng)
     }
     pMsgMng->now_draw_msg.state = MSG_MNG__MSG_STATE__NONE;
     pMsgMng->msg_mng_state = 0;
-    for (i = 0; i < pMsgMng->msg_data_num; i++) {
+    for (i = 0; i < pMsgMng->msg_data_num; i++)
         ListMng_RemoveList(&pMsgMng->list_mng);
-    }
 
     return 1;
 }

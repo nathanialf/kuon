@@ -17,11 +17,10 @@ int GetFreePointLightIndex(void)
 {
     int i;
 
-    for (i = 2; i < 16; i++) {
+    for (i = 2; i < 16; i++)
         if (!PointLightMng[i].bUse) {
             return i;
         }
-    }
     return -1;
 }
 
