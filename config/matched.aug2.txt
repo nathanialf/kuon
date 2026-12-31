@@ -986,3 +986,4 @@
 00257bdc 00257be8 .sbss src/Seimei/src/menu/KuonMenu.c
 00a48d30 00a48e00 .bss src/Seimei/src/menu/KuonMenu.c
 001d6650 001d8478 .text src/Seimei/src/menu/KuonMenu.c
+001a6970 001a6aa0 .text src/Seimei/src/P019Thk.c
