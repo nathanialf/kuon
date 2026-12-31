@@ -683,18 +683,18 @@ static void SetMapEventData(void)
                     bInit = 1;
             }
 
-            if (bInit) {
-                if (lpEventData->FollowType == PARTS_OBJ) {
-                    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpEventData->FollowId);
-                    lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_OBJ];
-                    ChangeAnimParam(lpMdlMng, 102, 0.0f);
-                    SetAnimLastFrame(lpMdlMng);
-                } else if (lpEventData->FollowType == PARTS_ITEM) {
-                    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ITEM, lpEventData->FollowId);
-                    lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_ITEM];
-                    ChangeAnimParam(lpMdlMng, 102, 0.0f);
-                    SetAnimLastFrame(lpMdlMng);
-                }
+            if (!bInit)
+                break;
+            if (lpEventData->FollowType == PARTS_OBJ) {
+                MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpEventData->FollowId);
+                lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_OBJ];
+                ChangeAnimParam(lpMdlMng, 102, 0.0f);
+                SetAnimLastFrame(lpMdlMng);
+            } else if (lpEventData->FollowType == PARTS_ITEM) {
+                MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ITEM, lpEventData->FollowId);
+                lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_ITEM];
+                ChangeAnimParam(lpMdlMng, 102, 0.0f);
+                SetAnimLastFrame(lpMdlMng);
             }
         }
         }
@@ -1510,13 +1510,12 @@ int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVE
             lpLookEvent = lpEventData;
             sceVu0CopyVector(LookPos, EventPos);
             LookDist = EventDist;
-        } else if (lpEventData->NeckLevel >= lpLookEvent->NeckLevel) {
+        } else if (lpEventData->NeckLevel >= lpLookEvent->NeckLevel)
             if (LookDist >= EventDist) {
                 lpLookEvent = lpEventData;
                 sceVu0CopyVector(LookPos, EventPos);
                 LookDist = EventDist;
             }
-        }
     }
 
     if (!lpLookEvent || lpLookEvent->NeckLevel != 4) {

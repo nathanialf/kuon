@@ -703,9 +703,8 @@ void SetHeartRate(struct _mdlmng *lpMy, int add, unsigned char type)
         if (GameSt.PenanceMode == 1) {
             if (++GameSt.NineHitNum == 9)
                 lpMy->Hp = 0;
-        } else if (GameSt.PenanceMode == 2) {
+        } else if (GameSt.PenanceMode == 2)
             lpMy->Hp = 0;
-        }
         break;
     case 1:
         if (lpCtrl->HeartBeat < 29) {

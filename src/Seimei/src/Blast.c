@@ -99,13 +99,12 @@ void UpdateBlast(void)
                 lpBlast->Power += 0.0005f;
 
             NowFrame = lpBlast->MaxFrame - lpBlast->Frame;
-            if (NowFrame < 20.0f) {
+            if (NowFrame < 20.0f)
                 GameSt.NegaPosi = 128;
-            } else if (NowFrame < 50.0f) {
+            else if (NowFrame < 50.0f)
                 GameSt.NegaPosi = 128 - (int)(NowFrame - 20.0f) * 4;
-            } else {
+            else
                 GameSt.NegaPosi = 0;
-            }
 
             sceVu0Normalize(lpBlast->Dir, lpBlast->Dir);
             sceVu0ScaleVector(lpBlast->Dir, lpBlast->Dir, lpBlast->Power);

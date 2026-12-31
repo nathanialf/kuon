@@ -164,9 +164,8 @@ void MGDieAnimMain(struct _mdlmng *lpMdlMng)
             return;
         }
         g_MGDieAnimFuncTbl[pAnimeInfo->IndexAnim].AnimeFunc(lpMdlMng, 1);
-    } else {
+    } else
         return;
-    }
 }
 
 void MGDiceAnimeStart(unsigned char die_num, unsigned char DieState)

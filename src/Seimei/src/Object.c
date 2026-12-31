@@ -490,17 +490,19 @@ static void ObjPrmProcFunc_BigMonkey(struct _mdlmng *lpObj)
             lpObj->State[2] = 0;
             lpObj->State[3] = 1;
             ChangeAnimParam(lpObj, 1, 0.0f);
-        } else if (lpObj->State[2] % 120 == 0) {
-            int rnd = rand() % 100;
+        } else {
+            if (lpObj->State[2] % 120 == 0) {
+                int rnd = rand() % 100;
 
-            if (rnd < 10) {
-                lpObj->State[4] = lpObj->State[1];
-                lpObj->State[1] = 4;
-                ChangeAnimParam(lpObj, 4, 0.0f);
-            } else if (rnd < 20) {
-                lpObj->State[4] = lpObj->State[1];
-                lpObj->State[1] = 5;
-                ChangeAnimParam(lpObj, 2, 0.0f);
+                if (rnd < 10) {
+                    lpObj->State[4] = lpObj->State[1];
+                    lpObj->State[1] = 4;
+                    ChangeAnimParam(lpObj, 4, 0.0f);
+                } else if (rnd < 20) {
+                    lpObj->State[4] = lpObj->State[1];
+                    lpObj->State[1] = 5;
+                    ChangeAnimParam(lpObj, 2, 0.0f);
+                }
             }
         }
         break;
@@ -523,17 +525,19 @@ static void ObjPrmProcFunc_BigMonkey(struct _mdlmng *lpObj)
             lpObj->State[2] = 0;
             lpObj->State[3] = 3;
             ChangeAnimParam(lpObj, 1, 0.0f);
-        } else if (lpObj->State[2] % 120 == 0) {
-            int rnd = rand() % 100;
+        } else {
+            if (lpObj->State[2] % 120 == 0) {
+                int rnd = rand() % 100;
 
-            if (rnd < 10) {
-                lpObj->State[4] = lpObj->State[1];
-                lpObj->State[1] = 4;
-                ChangeAnimParam(lpObj, 4, 0.0f);
-            } else if (rnd < 20) {
-                lpObj->State[4] = lpObj->State[1];
-                lpObj->State[1] = 5;
-                ChangeAnimParam(lpObj, 2, 0.0f);
+                if (rnd < 10) {
+                    lpObj->State[4] = lpObj->State[1];
+                    lpObj->State[1] = 4;
+                    ChangeAnimParam(lpObj, 4, 0.0f);
+                } else if (rnd < 20) {
+                    lpObj->State[4] = lpObj->State[1];
+                    lpObj->State[1] = 5;
+                    ChangeAnimParam(lpObj, 2, 0.0f);
+                }
             }
         }
         break;

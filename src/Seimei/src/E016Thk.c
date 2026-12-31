@@ -76,15 +76,14 @@ static unsigned int CheckE016WalkState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
                 rnd = rand() % 100;
                 lpCtrl->func.SetActFunc[ENEACT_WALK](lpEne, lpCtrl, 10);
                 lpEne->Pos[1] = -1.35f;
-                if (rnd < 10) {
+                if (rnd < 10)
                     lpEne->Target.angY = NORMALIZE_ANGLE(lpEne->Target.angY + DEG2RAD(180.0f));
-                } else if (rnd < 20) {
+                else if (rnd < 20)
                     lpEne->Target.angY = NORMALIZE_ANGLE(lpEne->Target.angY - DEG2RAD(180.0f));
-                } else if (rnd < 50) {
+                else if (rnd < 50)
                     lpEne->Target.angY = NORMALIZE_ANGLE(lpEne->Target.angY + DEG2RAD(20.0f));
-                } else if (rnd < 80) {
+                else if (rnd < 80)
                     lpEne->Target.angY = NORMALIZE_ANGLE(lpEne->Target.angY - DEG2RAD(20.0f));
-                }
             }
             break;
         }

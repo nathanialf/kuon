@@ -738,73 +738,75 @@ static void TitleControl(void)
                     TitleMng.SelectMode++;
                 else
                     TitleMng.SelectMode = 0;
-            } else if (TitleMng.MaxEquip || TitleMng.MaxPenance) {
-                switch (TitleMng.SelectMode) {
-                case 0:
-                    if (lpPad->repeat.bit.Lleft) {
-                        SND_Play2D(20, 100, 0);
-                        if (GameSt.GameLevel > 0)
-                            GameSt.GameLevel--;
-                        else
-                            GameSt.GameLevel = TitleMng.MaxLevel[GameSt.PlayerId] - 1;
-                    }
-                    if (lpPad->repeat.bit.Lright) {
-                        SND_Play2D(20, 100, 0);
-                        if (GameSt.GameLevel < TitleMng.MaxLevel[GameSt.PlayerId] - 1)
-                            GameSt.GameLevel++;
-                        else
-                            GameSt.GameLevel = 0;
-                    }
-                    break;
-                case 1:
-                    if (lpPad->repeat.bit.Lleft) {
-                        SND_Play2D(20, 100, 0);
-                        if (GameSt.StartEquip > 0)
-                            GameSt.StartEquip--;
-                        else
-                            GameSt.StartEquip = TitleMng.MaxEquip - 1;
-                    }
-                    if (lpPad->repeat.bit.Lright) {
-                        SND_Play2D(20, 100, 0);
-                        if (GameSt.StartEquip < TitleMng.MaxEquip - 1)
-                            GameSt.StartEquip++;
-                        else
-                            GameSt.StartEquip = 0;
-                    }
-                    break;
-                case 2:
-                    if (lpPad->repeat.bit.Lleft) {
-                        SND_Play2D(20, 100, 0);
-                        if (GameSt.PenanceMode > 0)
-                            GameSt.PenanceMode--;
-                        else
-                            GameSt.PenanceMode = TitleMng.MaxPenance - 1;
-                    }
-                    if (lpPad->repeat.bit.Lright) {
-                        SND_Play2D(20, 100, 0);
-                        if (GameSt.PenanceMode < TitleMng.MaxPenance - 1)
-                            GameSt.PenanceMode++;
-                        else
-                            GameSt.PenanceMode = 0;
-                    }
-                    break;
-                }
             } else {
-                switch (TitleMng.SelectMode) {
-                case 0:
-                    if (lpPad->repeat.bit.Lleft) {
-                        TitleMng.SelectFlag = 2;
-                        TitleMng.SelectRate = 1.0f;
+                if (TitleMng.MaxEquip || TitleMng.MaxPenance) {
+                    switch (TitleMng.SelectMode) {
+                    case 0:
+                        if (lpPad->repeat.bit.Lleft) {
+                            SND_Play2D(20, 100, 0);
+                            if (GameSt.GameLevel > 0)
+                                GameSt.GameLevel--;
+                            else
+                                GameSt.GameLevel = TitleMng.MaxLevel[GameSt.PlayerId] - 1;
+                        }
+                        if (lpPad->repeat.bit.Lright) {
+                            SND_Play2D(20, 100, 0);
+                            if (GameSt.GameLevel < TitleMng.MaxLevel[GameSt.PlayerId] - 1)
+                                GameSt.GameLevel++;
+                            else
+                                GameSt.GameLevel = 0;
+                        }
+                        break;
+                    case 1:
+                        if (lpPad->repeat.bit.Lleft) {
+                            SND_Play2D(20, 100, 0);
+                            if (GameSt.StartEquip > 0)
+                                GameSt.StartEquip--;
+                            else
+                                GameSt.StartEquip = TitleMng.MaxEquip - 1;
+                        }
+                        if (lpPad->repeat.bit.Lright) {
+                            SND_Play2D(20, 100, 0);
+                            if (GameSt.StartEquip < TitleMng.MaxEquip - 1)
+                                GameSt.StartEquip++;
+                            else
+                                GameSt.StartEquip = 0;
+                        }
+                        break;
+                    case 2:
+                        if (lpPad->repeat.bit.Lleft) {
+                            SND_Play2D(20, 100, 0);
+                            if (GameSt.PenanceMode > 0)
+                                GameSt.PenanceMode--;
+                            else
+                                GameSt.PenanceMode = TitleMng.MaxPenance - 1;
+                        }
+                        if (lpPad->repeat.bit.Lright) {
+                            SND_Play2D(20, 100, 0);
+                            if (GameSt.PenanceMode < TitleMng.MaxPenance - 1)
+                                GameSt.PenanceMode++;
+                            else
+                                GameSt.PenanceMode = 0;
+                        }
+                        break;
                     }
-                    if (lpPad->repeat.bit.Lright) {
-                        if (GameSt.GameLevel < TitleMng.MaxLevel[GameSt.PlayerId] - 1)
-                            GameSt.GameLevel++;
-                        else
-                            GameSt.GameLevel = 0;
-                        TitleMng.SelectFlag = 1;
-                        TitleMng.SelectRate = 0.0f;
+                } else {
+                    switch (TitleMng.SelectMode) {
+                    case 0:
+                        if (lpPad->repeat.bit.Lleft) {
+                            TitleMng.SelectFlag = 2;
+                            TitleMng.SelectRate = 1.0f;
+                        }
+                        if (lpPad->repeat.bit.Lright) {
+                            if (GameSt.GameLevel < TitleMng.MaxLevel[GameSt.PlayerId] - 1)
+                                GameSt.GameLevel++;
+                            else
+                                GameSt.GameLevel = 0;
+                            TitleMng.SelectFlag = 1;
+                            TitleMng.SelectRate = 0.0f;
+                        }
+                        break;
                     }
-                    break;
                 }
             }
         } else if (TitleMng.SelectFlag == 1) {
@@ -1544,12 +1546,16 @@ static void TitleDraw(void)
             if (TitleMng.State == TITLE_MODE_YESNO) {
                 lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.YesNo + 106], 1.0f,
                                        TitleMng.StartAlpha, 1);
-            } else if (TitleMng.MaxEquip || TitleMng.MaxPenance)
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.SelectMode + 86],
-                                       1.0f, TitleMng.StartAlpha, 1);
-            else {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.SelectMode + 90],
-                                       1.0f, TitleMng.StartAlpha, 1);
+            } else {
+                if (TitleMng.MaxEquip || TitleMng.MaxPenance)
+                    lpPacket =
+                        DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.SelectMode + 86], 1.0f,
+                                    TitleMng.StartAlpha, 1);
+                else {
+                    lpPacket =
+                        DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.SelectMode + 90], 1.0f,
+                                    TitleMng.StartAlpha, 1);
+                }
             }
         }
         if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0007.tm2"))) {
@@ -1828,13 +1834,12 @@ static void TitleDraw(void)
             for (i = 0; i < 26; i++) {
                 y = 300.0f + 24.0f * i - 0.3f * TitleMng.Counter;
                 if (y <= 300.0f && y >= 100.0f) {
-                    if (y > 280.0f) {
+                    if (y > 280.0f)
                         Color.a = 127.0f * (1.0f - (y - 280.0f) / 20.0f);
-                    } else if (y < 120.0f) {
+                    else if (y < 120.0f)
                         Color.a = 127.0f * (y - 100.0f) / 20.0f;
-                    } else {
+                    else
                         Color.a = 127;
-                    }
                     SetFontColor(Color);
                     lpMsg = KnMsgMng_GetMsgStr(i + 120200);
                     if (lpMsg) {

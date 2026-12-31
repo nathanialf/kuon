@@ -87,9 +87,9 @@ static void EneThkRebirth(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     case 36:
         break;
     case 45:
-        if (lpCtrl->RebirthTimer) {
+        if (lpCtrl->RebirthTimer)
             lpCtrl->RebirthTimer--;
-        } else if (Math_GetDistXZ(lpMy->Pos, lpEne->Pos) > lpEne->HitSize + lpMy->HitSize) {
+        else if (Math_GetDistXZ(lpMy->Pos, lpEne->Pos) > lpEne->HitSize + lpMy->HitSize) {
             if (!lpCtrl->captureLock) {
                 ChangeAnimParam(lpEne, 31, 0.0f);
                 lpEne->HitOff = 0;
@@ -103,9 +103,9 @@ static void EneThkRebirth(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         }
         break;
     case 46:
-        if (lpCtrl->RebirthTimer) {
+        if (lpCtrl->RebirthTimer)
             lpCtrl->RebirthTimer--;
-        } else if (Math_GetDistXZ(lpMy->Pos, lpEne->Pos) > lpEne->HitSize + lpMy->HitSize) {
+        else if (Math_GetDistXZ(lpMy->Pos, lpEne->Pos) > lpEne->HitSize + lpMy->HitSize) {
             if (!lpCtrl->captureLock) {
                 ChangeAnimParam(lpEne, 33, 0.0f);
                 lpEne->HitOff = 0;
@@ -119,9 +119,9 @@ static void EneThkRebirth(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         }
         break;
     case 48:
-        if (lpCtrl->RebirthTimer) {
+        if (lpCtrl->RebirthTimer)
             lpCtrl->RebirthTimer--;
-        } else if (Math_GetDistXZ(lpMy->Pos, lpEne->Pos) > lpEne->HitSize + lpMy->HitSize) {
+        else if (Math_GetDistXZ(lpMy->Pos, lpEne->Pos) > lpEne->HitSize + lpMy->HitSize) {
             if (!lpCtrl->captureLock) {
                 ChangeAnimParam(lpEne, 36, 0.0f);
                 lpEne->HitOff = 0;
@@ -135,9 +135,9 @@ static void EneThkRebirth(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         }
         break;
     case 47:
-        if (lpCtrl->RebirthTimer) {
+        if (lpCtrl->RebirthTimer)
             lpCtrl->RebirthTimer--;
-        } else if (Math_GetDistXZ(lpMy->Pos, lpEne->Pos) > lpEne->HitSize + lpMy->HitSize) {
+        else if (Math_GetDistXZ(lpMy->Pos, lpEne->Pos) > lpEne->HitSize + lpMy->HitSize) {
             if (!lpCtrl->captureLock) {
                 ChangeAnimParam(lpEne, 35, 0.0f);
                 lpEne->HitOff = 0;
@@ -236,15 +236,17 @@ unsigned int CheckEneStayState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         if (UpdateMovePath(lpEne)) {
             lpCtrl->func.SetActFunc[ENEACT_WALK](lpEne, lpCtrl, 5);
             return 1;
-        } else if (lpEne->IndexAnim == 0) {
-            if (lpCtrl->stayTimer > 120 && rand() % 100 < 5) {
-                lpCtrl->func.SetActFunc[ENEACT_WALK](lpEne, lpCtrl, 5);
-                return 1;
-            }
-        } else if (lpEne->IndexAnim == 2) {
-            if (CheckAnimEndFrame(lpAnimCtrl)) {
-                lpCtrl->func.SetActFunc[ENEACT_WALK](lpEne, lpCtrl, 5);
-                return 1;
+        } else {
+            if (lpEne->IndexAnim == 0) {
+                if (lpCtrl->stayTimer > 120 && rand() % 100 < 5) {
+                    lpCtrl->func.SetActFunc[ENEACT_WALK](lpEne, lpCtrl, 5);
+                    return 1;
+                }
+            } else if (lpEne->IndexAnim == 2) {
+                if (CheckAnimEndFrame(lpAnimCtrl)) {
+                    lpCtrl->func.SetActFunc[ENEACT_WALK](lpEne, lpCtrl, 5);
+                    return 1;
+                }
             }
         }
     }

@@ -81,21 +81,23 @@ static int GetP004DamageAnim(void *lpDamageParam)
             } else {
                 animID = 32;
             }
-        } else if (lpDmgPrm->lpTarget->Hp > 0) {
-            if (ABS(Ang) < DEG2RAD(45)) {
-                animID = 22;
-            } else if (ABS(Ang) > DEG2RAD(135)) {
-                animID = 23;
-            } else if (Ang < 0.0f) {
-                animID = 21;
-            } else if (Ang > 0.0f) {
-                animID = 20;
-            }
         } else {
-            if (ABS(Ang) < DEG2RAD(90)) {
-                animID = 40;
+            if (lpDmgPrm->lpTarget->Hp > 0) {
+                if (ABS(Ang) < DEG2RAD(45)) {
+                    animID = 22;
+                } else if (ABS(Ang) > DEG2RAD(135)) {
+                    animID = 23;
+                } else if (Ang < 0.0f) {
+                    animID = 21;
+                } else if (Ang > 0.0f) {
+                    animID = 20;
+                }
             } else {
-                animID = 41;
+                if (ABS(Ang) < DEG2RAD(90)) {
+                    animID = 40;
+                } else {
+                    animID = 41;
+                }
             }
         }
     } else {
