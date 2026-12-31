@@ -1519,3 +1519,26 @@ Still held: `IopToEeRpcDispatch` (no text gives the `addu` with zero)
 and `__sghMode_OrderPlayerEnd` (equal only with a codeless nest after
 the last `return`, on free lines 390 to 405, whose content nothing
 attests).
+
+### PtclMng.c: the hoisted address, by the exception bar (2026-12-31)
+
+Read in the compiler by worker P48 (3.0b38, same code in 3.0b52): the
+temporary in the five Act functions is created by
+`IRO_MoveInvariantExpressions` (0x52afd0) through the filter at
+0x4d5320. A leaf object never passes (hook 0x43b990 returns 0); a load
+of a `const` pointer stays a load; the front end rejects every implicit
+pointer-to-integer conversion; literal, enumerator, `sizeof`,
+`offsetof` and `const` zeros are folded before the pass. Two other
+passes that move an address are excluded by these loops' shape (the
+assignment pass needs the loop test copied; the machine-code pass gives
+up on loops with calls). So the developer's text holds an explicit
+integer conversion of the address, or a variable zero offset (two of
+them), or the getter form with an invented switch. The conversion is
+the smallest and the only one that needs no invented variable.
+Ruling: the same bar as the `inline` keyword. The conversion is
+accepted in `PtclMng.c` once the proof is complete (the four passes
+not yet read: `OptimizeNonRegAccesses` 0x537810, `CommonSubs`
+0x531d10, strength reduction 0x539a90, `SplitLifetimes` 0x533220) and
+written down with a rerunnable driver; it is an exception with rows in
+`tools/dev_native_allow.txt`, at the five uses only, and F21 audits it
+as a crutch. Its spelling is not attested and is listed as derived.
