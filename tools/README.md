@@ -23,6 +23,7 @@
 | `format.sh` | clang-format over `src/` (`--check` in the hook) |
 | `check_no_rom.sh` | IP-safety scan of staged or tracked files |
 | `check_dev_native.py` | refuses compiler-steering constructs in `src/`, and the `inline` keyword outside `src/sce/` and `src/include/`; ruled exceptions in `dev_native_allow.txt`, one row per site |
+| `proof/inline_proof.py` | the proof behind the 29 `inline` definitions: every option, pragma, keyword, structure and build of the compiler tried in their place, then the landed game sources with other texts; `--check` against `docs/INLINE_PROOF.md` |
 | `proof/ptclmng_proof.py` | the proof behind the integer conversion at five uses in `PtclMng.c`: the image, the compiler's makers of temporaries, the texts tried, the file with other texts; `--check` against `docs/PTCLMNG_PROOF.md` |
 | `check_content.py` | refuses a bulk content table typed into the game's source; exceptions in `content_allow.txt`, one row per symbol with its reason (`--self-test`) |
 | `install_hooks.sh` | installs the pre-commit and pre-push hooks |
@@ -138,4 +139,4 @@ only `_gp`'s formula and the alignment of the claimed kinds are written.
 | `functions.aug2.txt` | `<address> <size>`: the function list from `survey_elf.py` |
 | `symbol_addrs.aug2.txt` | `<name> <address>` for the few names the base's symbol table does not give or gives more than once, and that are not `FUN_<addr>` or `D_<addr>` |
 | `data.aug2.txt` | `<source> <symbol> [options]`: the definitions whose values are written at build time |
-| `flags.aug2.txt` | compiler word and flags by source path prefix, the longest prefix wins: `mwcc`, `mwas` (CodeWarrior's assembler), `eegcc`, `eegcc_as210`, `eegcc296`, `dvpas` (the VU assembler) (`gen_ninja.py`) |
+| `flags.aug2.txt` | compiler word and flags by source path prefix, the longest prefix wins: `mwcc`, `mwcc52` (the later CodeWarrior build of `src/fslib/fsmmo/`), `mwas` (CodeWarrior's assembler), `eegcc`, `eegcc_as210`, `eegcc296`, `dvpas` (the VU assembler) (`gen_ninja.py`) |

@@ -4,13 +4,13 @@ Written and checked by `tools/proof/inline_proof.py`. The text is by hand, the
 tables are the tool's output. Rerun it, and fail when a table differs, with
 
 ```sh
-.venv/bin/python -I tools/proof/inline_proof.py --held <dir> --check
+.venv/bin/python -I tools/proof/inline_proof.py --check
 ```
 
-`<dir>` holds the sources that are not in the tree yet (`SfxCommon.c`,
-`SfxDomanString.c`, `PtclMng.c`); leave it out once they have landed. Without a
-source its rows are UNTESTED and the run fails. An item of an inventory that has
-no test fails the run too. The compiler is pinned by SHA-1.
+The sources are the tree's: every C file that `config/flags.aug2.txt` compiles
+with the game's row (`landed()` in the driver). A source the driver names that is
+not in the tree gives an UNTESTED row, and so does an item of an inventory that
+has no test; any such row fails the run. The compiler is pinned by SHA-1.
 
 `docs/DECISIONS.md`, "Rulings by the heuristic", 1 (a ruling the maintainer left
 to the supervisor), grants the exception for the 29 definitions named here and
@@ -1019,7 +1019,7 @@ Every option the linker prints, on an object without the keyword.
 The candidate texts against the image: bytes of every function (relocations masked), bindings, order of the functions, `@STRING@` names. A row other than `as written` names only what that change breaks.
 
 <!-- files -->
-37 rows, 0 untested: 18 equal, 17 breaks, 1 OPEN, 1 listed below
+37 rows, 0 untested: 19 equal, 17 breaks, 1 listed below
 
 | Item | Test | Result | Verdict |
 | --- | --- | --- | --- |
@@ -1027,7 +1027,7 @@ The candidate texts against the image: bytes of every function (relocations mask
 | SfxCommon.c | as written | bytes, bindings and order equal | equal |
 | SfxDraw.c | as written | bytes, bindings and order equal | equal |
 | SfxFlicker.c | as written | bytes, bindings and order equal | equal |
-| SfxDomanString.c | as written | bytes: SfxDomanString_Draw | OPEN |
+| SfxDomanString.c | as written | bytes, bindings and order equal | equal |
 | PtclMng.c | as written | bytes, bindings and order equal | equal |
 | SfxFormat.c | as written | bytes, bindings and order equal | equal |
 | Rta.c | as written | bytes, bindings and order equal | equal |
@@ -1040,11 +1040,11 @@ The candidate texts against the image: bytes of every function (relocations mask
 | Rta.c | no keyword, the limit raised for the file | bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; string: @STRING@RtaMemAlloc__FUi | breaks |
 | Rta.c | `static inline` | string: @STRING@RtaMemAlloc__FUi | breaks |
 | Rta.c | no keyword, each function a friend in a C++ class, #pragma cplusplus on and off round it | bytes, bindings and order equal | equal |
-| SFX_MUL_MATRIX, 6 files | no keyword | SfxMng.c: _SubFunc_Plume_Move, __SFXMNG_Ground_Act, __SFXMNG_Ground_Init, __SFXMNG_CallSfx_Act, __SFXMNG_CallEmitter_Act, __SFXMNG_Default2_Act, __SFXMNG_Default_Act; SfxCommon.c: SfxCalc_MakeMatrix_SPYRT, SfxCalc_MakeRotTransMatrix_I; SfxDraw.c: SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld; SfxFlicker.c: _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D; PtclMng.c: _Model2_SetMdlParamToMdlMng, __SFX_ActModel2, __SFX_InitModel2, __SFX_ActPlume, __SFX_InitPlume, _SubFunc_Plume_Move, __SFX_ActAnimSprite2, __SFX_InitAnimSprite2, __SFX_ActAnimSprite, __SFX_InitAnimSprite, __SFX_InitConnectedSprite, __SFX_ActTracer, __SFX_InitTracer, __SFX_InitDistortion, __SFX_ActSprite2, __SFX_ActSprite, __SFX_InitSprite, _SetMdlParamToMdlMng, __SFX_InitDefault | breaks |
+| SFX_MUL_MATRIX, 6 files | no keyword | SfxMng.c: _SubFunc_Plume_Move, __SFXMNG_Ground_Act, __SFXMNG_Ground_Init, __SFXMNG_CallSfx_Act, __SFXMNG_CallEmitter_Act, __SFXMNG_Default2_Act, __SFXMNG_Default_Act; SfxCommon.c: SfxCalc_MakeMatrix_SPYRT, SfxCalc_MakeRotTransMatrix_I; SfxDraw.c: SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld; SfxFlicker.c: _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D; SfxDomanString.c: SfxDomanString_Draw; PtclMng.c: _Model2_SetMdlParamToMdlMng, __SFX_ActModel2, __SFX_InitModel2, __SFX_ActPlume, __SFX_InitPlume, _SubFunc_Plume_Move, __SFX_ActAnimSprite2, __SFX_InitAnimSprite2, __SFX_ActAnimSprite, __SFX_InitAnimSprite, __SFX_InitConnectedSprite, __SFX_ActTracer, __SFX_InitTracer, __SFX_InitDistortion, __SFX_ActSprite2, __SFX_ActSprite, __SFX_InitSprite, _SetMdlParamToMdlMng, __SFX_InitDefault | breaks |
 | SFX_MUL_MATRIX, 6 files | `inline` alone | every function as with the keyword | equal |
 | SFX_MUL_MATRIX, 6 files | no keyword, #pragma push, inline_max_auto_size(32), pop round it | every function as with the keyword | equal |
 | SFX_MUL_MATRIX, 6 files | no keyword, a friend in a C++ class, #pragma cplusplus on and off round it | every function as with the keyword | equal |
-| SFX_MUL_MATRIX, 6 files | no keyword, the limit's pragma without pop | SfxMng.c: __SFXMNG_DmyPolyHoming_Init, __SFXMNG_Plume_Init, __SFXMNG_WhirlPool_Init, __SFXMNG_Ground_Init, __SFXMNG_WolfCard_Init, __SFXMNG_Karyu_Init, __SFXMNG_PLight_Init, __SFXMNG_SE_Init, __SFXMNG_Spirit_Init, __SFXMNG_HitObject_Init, __SFXMNG_CallSfx_Init, __SFXMNG_CallEmitter_Init, __SFXMNG_Default2_Init, __SFXMNG_Default_Init, SfxMng_EnableAction, SfxMng_EnableDraw; SfxDraw.c: SfxDraw_DrawIndexedPrimitive3, SfxDraw_DrawIndexedPrimitive2, SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld, SfxDraw_DrawSprite_Scr; PtclMng.c: __SFX_InitModel2, __SFX_InitPlume, __SFX_InitFireFly, __SFX_InitAnimSprite2, __SFX_InitAnimSprite, __SFX_InitConnectedSprite, __SFX_InitTracer, __SFX_DrawDistortion, __SFX_InitDistortion, __SFX_InitSprite2, __SFX_InitSprite, __SFX_InitDefault, _SfxFreeIndex, PtclMng_SfxCreate | breaks |
+| SFX_MUL_MATRIX, 6 files | no keyword, the limit's pragma without pop | SfxMng.c: __SFXMNG_DmyPolyHoming_Init, __SFXMNG_Plume_Init, __SFXMNG_WhirlPool_Init, __SFXMNG_Ground_Init, __SFXMNG_WolfCard_Init, __SFXMNG_Karyu_Init, __SFXMNG_PLight_Init, __SFXMNG_SE_Init, __SFXMNG_Spirit_Init, __SFXMNG_HitObject_Init, __SFXMNG_CallSfx_Init, __SFXMNG_CallEmitter_Init, __SFXMNG_Default2_Init, __SFXMNG_Default_Init, SfxMng_EnableAction, SfxMng_EnableDraw; SfxDraw.c: SfxDraw_DrawIndexedPrimitive3, SfxDraw_DrawIndexedPrimitive2, SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld, SfxDraw_DrawSprite_Scr; SfxDomanString.c: SfxDomanString_Draw; PtclMng.c: __SFX_InitModel2, __SFX_InitPlume, __SFX_InitFireFly, __SFX_InitAnimSprite2, __SFX_InitAnimSprite, __SFX_InitConnectedSprite, __SFX_InitTracer, __SFX_DrawDistortion, __SFX_InitDistortion, __SFX_InitSprite2, __SFX_InitSprite, __SFX_InitDefault, _SfxFreeIndex, PtclMng_SfxCreate | breaks |
 | SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | macro: 343 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld | breaks |
 | SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | macro with a block and locals: 1 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld | breaks |
 | SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | macro with do while: 1 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld | breaks |
@@ -1072,7 +1072,7 @@ The keyword removed from one function at a time.
 | Item | Test | Result | Verdict |
 | --- | --- | --- | --- |
 | Rta.c: RtaMemAlloc | keyword removed here alone | string: @STRING@RtaMemAlloc__FUi | needed |
-| SfxCommon.h: SFX_MUL_MATRIX | keyword removed here alone | SfxMng.c: bytes: _SubFunc_Plume_Move, __SFXMNG_Ground_Act, __SFXMNG_Ground_Init, __SFXMNG_CallSfx_Act and 3 more; SfxCommon.c: bytes: SfxCalc_MakeMatrix_SPYRT, SfxCalc_MakeRotTransMatrix_I; SfxDraw.c: bytes: SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld; SfxFlicker.c: bytes: _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D; PtclMng.c: bytes: _Model2_SetMdlParamToMdlMng, __SFX_ActModel2, __SFX_InitModel2, __SFX_ActPlume and 15 more | needed |
+| SfxCommon.h: SFX_MUL_MATRIX | keyword removed here alone | SfxMng.c: bytes: _SubFunc_Plume_Move, __SFXMNG_Ground_Act, __SFXMNG_Ground_Init, __SFXMNG_CallSfx_Act and 3 more; SfxCommon.c: bytes: SfxCalc_MakeMatrix_SPYRT, SfxCalc_MakeRotTransMatrix_I; SfxDraw.c: bytes: SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld; SfxFlicker.c: bytes: _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D; SfxDomanString.c: bytes: SfxDomanString_Draw; PtclMng.c: bytes: _Model2_SetMdlParamToMdlMng, __SFX_ActModel2, __SFX_InitModel2, __SFX_ActPlume and 15 more | needed |
 | SfxFormat.c: erp_linear | keyword removed here alone | binding: erp_linear | needed |
 | SfxFormat.c: erp_none | keyword removed here alone | binding: erp_none | needed |
 | SfxFormat.c: erp_ei | keyword removed here alone | binding: erp_ei | needed |
