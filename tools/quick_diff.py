@@ -4,9 +4,8 @@
 The inner loop of docs/MATCH.md. Compiles the file with its prefix's flags
 (config/flags.<slug>.txt) into the scratch directory build/<slug>/quick/, a
 game file in the compiler state of the whole build (tools/compile_game.py),
-then, for every function named FUN_<addr> (or named in
-config/symbol_addrs.<slug>.txt), compares its instructions with the base
-ELF's at that address. A relocated field is compared with what the link
+then compares every function's instructions with the base ELF's at the address
+the base's symbol table gives its name (FUN_<addr> is its own address). A relocated field is compared with what the link
 would put there: the address of the relocation's symbol plus its addend. What
 the base's table does not place by name (a string, a table, a static whose name
 several files have) is placed by the first field that refers to it, if the
@@ -15,11 +14,12 @@ file initialises is compared the same way where the base's symbol table
 gives its name one address; the initialisers the file includes from
 build/<slug>/inc/ are written first (tools/gen_data_inc.py). Prints, per
 function, `ok` or the first difference with context, and for a file whose
-functions are all equal the rows to add to config/matched.<slug>.txt. A
+functions are all equal says so. A
 function that cannot be compared is printed as `not compared` with the reason,
-and then no rows are given, unless the base has no function of that name at
+and counts as a difference, unless the base has no function of that name at
 all (the link stripped it); a static whose name several files have is
-compared at the address that lies among the file's other functions. An
+compared at the address that lies among the file's other functions, a variable
+of that kind at the one the last link gave it, if the base has one there. An
 isolated object can pass here and still fail the gate (a section that lands
 elsewhere): the gate is the only proof.
 """
@@ -37,7 +37,7 @@ from elftools.elf.elffile import ELFFile  # noqa: E402
 import gen_data_inc  # noqa: E402
 import kuon_version  # noqa: E402
 from compile_game import compile_sources, compiled_before  # noqa: E402
-from gen_link import ADDR_NAME, all_symbols, base_image, base_symbol_sets, read_symbols  # noqa: E402
+from kuon_elf import ADDR_NAME, Link, base_image, base_symbol_sets, base_symbols, obj_path  # noqa: E402
 from gen_ninja import EEGCC, read_flags  # noqa: E402
 
 # Relocation type -> mask of the bits the linker does not fill.
@@ -256,16 +256,22 @@ def main() -> int:
         print(r.stdout.strip())
     vaddr, image, _, reginfo = base_image(p["baseelf"])
     gp = struct.unpack("<I", reginfo[20:24])[0]
-    named = all_symbols(p)
-    # A static several files name: the file's own, where its initialiser is
-    # generated or symbol_addrs has a row for it.
-    own = {symbol: addr for (_, symbol), addr in generated.items() if "." not in symbol}
-    named.update(own)
+    named = base_symbols(p["baseelf"])
     table, statics = base_symbol_sets(p["baseelf"])
-    rows, bad, others, left_out = [], 0, {}, []
+    # A static several files name: the file's own, where its initialiser is
+    # generated or the last link placed it.
+    own = {}
+    if p["map"].exists():
+        mine = obj_path(p["build"], src).name
+        for (o, name), at in Link(p).placed.items():
+            if o == mine and len(at) == 1 and len(statics.get(name, ())) > 1 and at <= statics[name]:
+                own[name] = next(iter(at))
+    own.update({symbol: addr for (_, symbol), addr in generated.items() if "." not in symbol})
+    named.update(own)
+    equal, bad, others, left_out = 0, 0, {}, []
     with open(obj, "rb") as f:
         e = ELFFile(f)
-        rel = Relocations(e, vaddr, image, gp, named, statics, {*own, *read_symbols(p["symbols"])})
+        rel = Relocations(e, vaddr, image, gp, named, statics, own)
         secs, syms = rel.secs, rel.syms
         funcs, variables = [], []
 
@@ -317,7 +323,7 @@ def main() -> int:
             elif table or statics:
                 stripped.add(i)
             else:
-                reasons[i] = f"no address (not FUN_<addr>, no row in {p['symbols'].name})"
+                reasons[i] = "no address (the base has no symbol table and the name is not FUN_<addr>)"
 
         for i in variables:
             sym = syms[i]
@@ -374,7 +380,7 @@ def main() -> int:
                     break
             if diff is None:
                 print(f"{sym.name}: ok ({n} instructions)")
-                rows.append((addr, addr + 4 * n, sec.name, src))
+                equal += 1
                 continue
             bad += 1
             print(f"{sym.name}: differs at +{4 * diff:#x} ({addr + 4 * diff:#010x}), instruction {diff + 1} of {n}"
@@ -404,16 +410,14 @@ def main() -> int:
             if s["sh_flags"] & 2 and s["sh_size"] and not s.name.startswith(".text"):
                 others.setdefault(s.name, []).append(s["sh_size"])
     if others:
-        print("data sections this object also emits (each needs its own row, placed by hand): " + ", ".join(
+        print("data sections this object also emits (the gate compares them): " + ", ".join(
             f"{name} ({sum(sizes)} bytes" + (f" in {len(sizes)} sections)" if len(sizes) > 1 else ")")
             for name, sizes in others.items()))
     if left_out:
         print("initialised variables without one address in the base's symbol table, compared only as far as a "
               "function refers to them: " + ", ".join(left_out))
-    if not bad and rows:
-        print(f"rows for {p['matched'].name}:")
-        for lo, hi, sec, s in sorted(rows):
-            print(f"{lo:08x} {hi:08x} {sec} {s}")
+    if not bad and equal:
+        print(f"all equal: {equal} functions")
     return 1 if bad else 0
 
 

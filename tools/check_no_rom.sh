@@ -94,8 +94,8 @@ src_large_re='^src/.*\.(c|h|inc)$'
 for f in "${files[@]}"; do
     [[ -z "$f" ]] && continue
     [[ ! -f "$f" ]] && continue
-    # The function table, the claimed ranges and the symbol addresses are rows
-    # of addresses and names written by our tools; docs/<slug>/progress.json is
+    # The function table is rows of addresses written by our tools, a branch's
+    # claimed ranges and symbol addresses too; docs/<slug>/progress.json is
     # the dashboard's data (names, addresses, integer counts). No byte data in
     # any of them; rules 5 and 7 still read them.
     case "$f" in config/functions.*.txt|config/matched.*.txt|config/symbol_addrs.*.txt|docs/*/progress.json) continue ;; esac

@@ -11,7 +11,7 @@
 #      disc, baserom/Kuon_PAL.iso for pal, the European disc,
 #      baserom/Kuon_JPN.iso for jpn, the Japanese disc, and
 #      baserom/Kuon_KOR.iso for kor, the Korean disc.
-#   3. tools/build.sh gate: build.ninja, compile, stubs, link, gate.
+#   3. tools/build.sh gate: build.ninja, compile, link, gate.
 #
 # VERSION=<slug> picks the target, by default the first configured one. A
 # target is configured when config/sha1sums.<slug>.txt exists: aug2 on main,

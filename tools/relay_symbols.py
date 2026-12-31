@@ -35,8 +35,7 @@ Classes, strongest first. "Equal" means equal after masking the operands
 
 What no rule places is listed in the report with the reason, never guessed.
 A name `aug2` gives to several addresses (statics) is written as a comment
-row, `#= <name> <address>`: tools/gen_link.py must not resolve it, as it does
-not for `aug2` itself. The compiler's own symbols (`@<n>`) are paired and
+row, `#= <name> <address>`: no tool may resolve it to one of them. The compiler's own symbols (`@<n>`) are paired and
 counted but not written, since no source spells them.
 """
 from __future__ import annotations
@@ -53,7 +52,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from elftools.elf.elffile import ELFFile  # noqa: E402
 
 import kuon_version  # noqa: E402
-from gen_link import base_image, read_matched, read_symbols  # noqa: E402
+from kuon_elf import Link, base_image  # noqa: E402
 from survey_elf import scan  # noqa: E402
 
 BASE = "aug2"
@@ -93,7 +92,7 @@ class Base(Image):
     def __init__(self):
         super().__init__(BASE)
         files, obj_files = self.source_files()
-        rows = [r for r in read_matched(kuon_version.paths(BASE)["matched"])]
+        link = Link(kuon_version.paths(BASE))
         funcs, objs, labels = {}, {}, []
         with open(self.path, "rb") as f:
             e = ELFFile(f)
@@ -104,7 +103,7 @@ class Base(Image):
             kind = s["st_info"]["type"]
             if not s.name or not isinstance(s["st_shndx"], int) or not self.lo <= a < self.end:
                 continue
-            owner = next((r[3] for r in rows if r[0] <= a < r[1]), None)
+            owner = link.owner(a)
             if kind == "STT_FUNC" and n:
                 funcs[a] = Func(a, n, s.name, files.get(a) or owner or "-", glob)
             elif kind not in ("STT_OBJECT", "STT_NOTYPE"):
@@ -766,12 +765,6 @@ def names_file(r, slug):
         if o.addr in r.dpair and IDENT.match(o.name):
             size = f"{r.dsize[o.addr]:#x}" if o.addr in r.dsize else "-"
             rows.append((r.dpair[o.addr][0], o.name, o.glob, f"d data {size} {o.file}"))
-    # The names this tree's sources use beside the image's own.
-    for name, a in read_symbols(kuon_version.paths(BASE)["symbols"]).items():
-        if a in r.pair and r.pair[a][1][0] != "c":
-            rows.append((r.pair[a][0], name, True, f"{r.pair[a][1]} func {b.by_addr[a].size:#x} {b.by_addr[a].file}"))
-        elif a in r.dpair:
-            rows.append((r.dpair[a][0], name, True, f"d data {hex(r.dsize[a]) if a in r.dsize else '-'} {r.obj[a].file}"))
     carried = collections.defaultdict(list)
     for x in list(b.funcs) + b.objs:
         carried[x.name].append(x.glob)
