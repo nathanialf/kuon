@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # ./build.sh: from a clone and your own disc image to a gated build.
 #
-#   1. tools/setup.sh when the venv or the compiler is missing.
+#   1. tools/setup.sh when the venv or any tool the target's flags file names
+#      is missing (tools/build.sh missing). It stops here, naming the tool,
+#      when one still is.
 #   2. tools/extract_elf.py when baserom/<slug>/baseelf.elf is missing: it
 #      reads the boot ELF from your own disc image and checks its SHA-1. The
 #      image (a symlink is fine) is baserom/Kuon_Aug2.bin for aug2, the
@@ -18,10 +20,20 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 
-if [[ ! -x .venv/bin/python || ! -x .venv/bin/ninja || ! -x tools/cc/wibo ]] ||
-   [[ ! -x tools/cc/ee-gcc2.9-991111/bin/ee-gcc ]] || ! ls tools/cc/mwcps2-*/mwldps2.exe >/dev/null 2>&1; then
-    echo "==> build.sh: toolchain incomplete, running tools/setup.sh"
+missing() {
+    if [[ ! -x .venv/bin/python || ! -x .venv/bin/ninja ]]; then echo ".venv"; else tools/build.sh missing; fi
+}
+lacking="$(missing)"
+if [[ -n "$lacking" ]]; then
+    echo "==> build.sh: missing:" $lacking
+    echo "==> build.sh: running tools/setup.sh"
     tools/setup.sh
+    lacking="$(missing)"
+    if [[ -n "$lacking" ]]; then
+        echo "build.sh: still missing after tools/setup.sh:" $lacking >&2
+        echo "build.sh: run tools/setup.sh and read what it says about them" >&2
+        exit 1
+    fi
 fi
 PY=".venv/bin/python -I"
 if [[ ! -f "$($PY tools/kuon_version.py baseelf)" ]]; then

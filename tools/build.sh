@@ -12,6 +12,8 @@
 #   lines [FILE]  build/<slug>/line_check.txt: our line tables against the base's (a report)
 #   counters [FILE]  build/<slug>/counter_check.txt: the numbers in local symbol names (a report)
 #   fidelity      lines and counters over every landed game file: one table per directory (a report)
+#   tools         every file of tools/cc/ the target's build runs, one a line
+#   missing       those of them that are not there (tools/setup.sh fetches them)
 #   clean         remove build/<slug>/ and build.ninja
 #
 # The target is VERSION=<slug>, or the first configured one.
@@ -29,7 +31,41 @@ need_base() {
         exit 1
     fi
 }
-do_setup() { need_base; $PY tools/gen_ninja.py; }
+# From the compiler words of config/flags.<slug>.txt and what tools/kuon_version.py
+# and tools/gen_ninja.py say each word runs: the one list, which setup.sh reads too.
+list_tools() {
+    $PY - <<'EOF'
+import re, sys
+sys.path.insert(0, "tools")
+import gen_ninja, kuon_version
+p = kuon_version.paths()
+need = [str(p[k].relative_to(kuon_version.ROOT)) for k in ("wibo", "mwcc", "mwld")]
+for word in sorted({compiler for _, (compiler, _) in gen_ninja.read_flags(p["flags"])}):
+    if word in kuon_version.MWCC:
+        need.append(f"tools/cc/{kuon_version.MWCC[word]}/mwccps2.exe")
+    else:  # a -B names a directory: the assembler in it
+        need += [t + "as" if t.endswith("/") else t for t in re.findall(r"tools/cc/\S+", gen_ninja.EEGCC[word])]
+print("\n".join(dict.fromkeys(need)))
+EOF
+}
+list_missing() {
+    local all t; all="$(list_tools)"
+    for t in $all; do [[ -s "$t" ]] || echo "$t"; done
+}
+need_tools() {
+    local m
+    if [[ ! -x .venv/bin/python || ! -x .venv/bin/ninja ]]; then
+        echo "build: the Python environment .venv is missing or incomplete; run tools/setup.sh" >&2
+        exit 1
+    fi
+    m="$(list_missing)"
+    if [[ -n "$m" ]]; then
+        printf 'build: %s is missing\n' $m >&2
+        echo "build: run tools/setup.sh (it fetches or builds what is missing)" >&2
+        exit 1
+    fi
+}
+do_setup() { need_tools; need_base; $PY tools/gen_ninja.py; }
 do_gate() { do_setup; .venv/bin/ninja; }
 
 case "${1:-}" in
@@ -48,6 +84,8 @@ case "${1:-}" in
     lines)        need_base; shift; $PY tools/line_check.py "$@" ;;
     counters)     need_base; shift; $PY tools/counter_check.py "$@" ;;
     fidelity)     need_base; $PY tools/fidelity.py ;;
+    tools)        list_tools ;;
+    missing)      list_missing ;;
     clean)        rm -rf "build/$(slug)" build.ninja .ninja_log .ninja_deps ;;
-    *)            sed -n '2,17p' "$0"; exit 2 ;;
+    *)            sed -n '2,/^set/{/^#/p}' "$0"; exit 2 ;;
 esac
