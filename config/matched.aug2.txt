@@ -613,3 +613,4 @@
 00253b20 00253b58 .rodata src/Seimei/src/EneDamage.c
 009c8ce0 009c8e48 .bss src/Seimei/src/EneDamage.c
 00171060 0017209c .text src/Seimei/src/EneDamage.c
+00162ec0 00164960 .text src/Seimei/src/EneThk.c
