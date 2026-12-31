@@ -46,7 +46,7 @@ int CheckEneDamage(struct _mdlmng *lpEne)
     switch (lpCtrl->func.actID) {
     case ENEACT_APPEAR:
     case ENEACT_DEAD:
-    case ENEACT_GUARD:
+    case ENEACT_JUMP:
         return 0;
     case ENEACT_FREE:
         if (!lpCtrl->FreeDamage) {
@@ -79,7 +79,7 @@ int CheckEneLockOn(struct _mdlmng *lpEne)
     case ENEACT_APPEAR:
     case ENEACT_DEAD:
     case ENEACT_FREE:
-    case ENEACT_GUARD:
+    case ENEACT_JUMP:
         return 0;
     }
     return 1;
@@ -379,7 +379,7 @@ void EneLifeCutProc(struct _mdlmng *lpEne)
     case ENEACT_APPEAR:
     case ENEACT_FREE:
     case ENEACT_REBIRTH:
-    case ENEACT_GUARD:
+    case ENEACT_JUMP:
         return;
     }
 
@@ -436,7 +436,7 @@ void SetChainDamage(struct _mdlmng *lpEne)
         case ENEACT_APPEAR:
         case ENEACT_FREE:
         case ENEACT_REBIRTH:
-        case ENEACT_GUARD:
+        case ENEACT_JUMP:
             continue;
         }
         if (lpTargetCtrl->PauseTime) {

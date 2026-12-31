@@ -15,7 +15,7 @@
 #define NULL 0
 #endif
 
-/* Act IDs, the index of ThkFunc, ActFunc and SetActFunc; EneAct.c fills the first nine. */
+/* Act IDs, the index of ThkFunc, ActFunc and SetActFunc; EneAct.c fills all but the jump. */
 #define ENEACT_STAY 0    /* derived name */
 #define ENEACT_WALK 1    /* derived name */
 #define ENEACT_ATTACK 2  /* derived name */
@@ -24,7 +24,8 @@
 #define ENEACT_APPEAR 5  /* derived name */
 #define ENEACT_FREE 6    /* derived name */
 #define ENEACT_REBIRTH 7 /* derived name */
-#define ENEACT_GUARD 8   /* derived name */
+#define ENEACT_JUMP 8    /* derived name; E022Act.c and E022Thk.c fill it */
+#define ENEACT_GUARD 9   /* derived name */
 
 /* An enemy's think, act and act-setting functions, by act ID. */
 typedef struct {
@@ -141,6 +142,7 @@ void EneDramaEndFunc(void);
 /* EneAct.c */
 void EneActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void EneActPlay(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+extern int EneAuraSfx[][2]; /* Ene.c */
 void EneActDead(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 int SetEneClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void SetEneFrontClingPos(struct _mdlmng *lpEne, ENECTRL *lpCtrl);

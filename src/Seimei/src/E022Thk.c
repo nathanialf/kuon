@@ -17,7 +17,7 @@ void E022ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     lpCtrl->func.ThkFunc[ENEACT_STAY] = E022ThkStay;
     lpCtrl->func.ThkFunc[ENEACT_WALK] = E022ThkWalk;
-    lpCtrl->func.ThkFunc[ENEACT_GUARD] = E022ThkJump;
+    lpCtrl->func.ThkFunc[ENEACT_JUMP] = E022ThkJump;
 }
 
 static void E022ThkStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
@@ -61,7 +61,7 @@ static unsigned int CheckE022StayState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             lpEne->Ang[1] = Math_GotoAngle(lpEne->Ang[1], lpEne->Target.angY, DEG2RAD(0.05f));
         }
         if (lpEne->State[0]++ > 180) {
-            lpCtrl->func.SetActFunc[ENEACT_GUARD](lpEne, lpCtrl, 89);
+            lpCtrl->func.SetActFunc[ENEACT_JUMP](lpEne, lpCtrl, 89);
             lpAnimCtrl->Flag |= 0x10;
             return 1;
         }
@@ -150,7 +150,7 @@ static unsigned int CheckE022JumpState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         return 0;
     }
 
-    lpCtrl->func.SetActFunc[ENEACT_GUARD](lpEne, lpCtrl, 87);
+    lpCtrl->func.SetActFunc[ENEACT_JUMP](lpEne, lpCtrl, 87);
     lpEne->GravOff = 1;
     lpEne->MapHitOff = 1;
     lpEne->HitOff = 1;
