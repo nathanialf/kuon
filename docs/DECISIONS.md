@@ -852,3 +852,21 @@ function taking `unsigned int`, base symbol table). Leads to test before
 anything else: definitions that live in headers, a translation unit or
 header compiled as C++ (where a function defined in a class body is
 inline without the keyword), and a project prefix header.
+
+### The inliner's two limits, and a twelfth called function (2026-12-31)
+
+Measured by a worker with build 3.0b38's own pragmas, not rerun by the
+supervisor: the automatic inliner has two limits. `inline_max_auto_size`
+defaults to 15 statements; `inline_max_size` defaults to 256 expression
+nodes, and nested expansions count toward it (case on main: Tex.c
+`MakeTexListPacket`, 11 units, is called because `MakeTexPacket` is
+expanded into it). A census over 174 files and 683 same-file caller and
+callee pairs: the base expands no callee of 15 units or more, and below
+15 calls only the residual functions and that case. `SND_SqPlay`
+(0x1aa920, SndSq.c, one unit short in our text) joins the residual list.
+A single smaller limit is refuted for VagStm.c, SndSq.c and Snd.c, which
+expand callees of 14, 14 and 9 units while calling ones of 10, 11 and 6.
+Disabled debug statements were tested as the cause: plausible, not
+attested (no disabled form is visible in the image; retail shows no
+function that flips between called and expanded; line gaps do not
+correlate with the shortfall). Nothing is written on that basis.
