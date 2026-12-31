@@ -15,6 +15,7 @@
 	.globl	_kDebugException
 
 	.align	6
+	.type	_kTLBException, @function
 _kTLBException:
 	lui	$26, %hi(EEREG)
 	addiu	$26, $26, %lo(EEREG)
@@ -91,9 +92,11 @@ _xlaunch:
 	addiu	$29, $29, %lo(EEREG)
 	li	$3, -84
 	syscall
+	.size	_kTLBException, . - _kTLBException
 
 	.align	6
 
+	.type	_kExitTLBHandler, @function
 _kExitTLBHandler:
 	mfc0	$1, $12
 	li	$26, -28
@@ -155,9 +158,11 @@ _kExitTLBHandler:
 	mtc0	$26, $12
 	sync.p
 	eret
+	.size	_kExitTLBHandler, . - _kExitTLBHandler
 
 	.align	6
 
+	.type	_kDebugException, @function
 _kDebugException:
 	lui	$26, %hi(EEREG)
 	addiu	$26, $26, %lo(EEREG)
@@ -234,6 +239,7 @@ _kDebugException:
 	addiu	$29, $29, %lo(EEREG)
 
 	break	1023, 1023
+	.size	_kDebugException, . - _kDebugException
 
 /* the handlers' stack, whose top is the area the entries save the registers
  * in: the 32 general registers, then HI, HI1, LO, LO1, SA and the EPC */

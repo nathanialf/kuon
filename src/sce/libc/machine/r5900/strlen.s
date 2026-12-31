@@ -88,7 +88,7 @@ $L9:
 	nop
 	nop
 	nop
-	bnel	$2,$0,$L15
+	bnel	$2,$0,$L9
 	addiu	$4,$4,1
 	jr	$31
 	subu	$2,$4,$7

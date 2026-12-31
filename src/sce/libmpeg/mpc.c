@@ -8,6 +8,9 @@
 #include <eekernel.h>
 #include <stdio.h>
 
+static void _doMC(MpegSys *p, int idx);
+static void dmaRefImage(MpegSys *p);
+static void receiveDataFromIPU(int addr, int size);
 static int _slice0(MpegSys *p, int total);
 static int _skipMB0(MpegSys *p, int PMV[2][2][2], int *motion_type, int mv_field_sel[2][2],
                     int *mb_type);
@@ -15,8 +18,8 @@ static int _decMB0(MpegSys *p, int *mb_type, int *motion_type, int *dct_type, in
                    int mv_field_sel[2][2], int *dmvector);
 static void _updateTempTackData(MpegSys *p, int temporal_reference);
 
-int _motionComp0(MpegSys *p, int mba, int inc, int mb_type, int motion_type, int PMV[2][2][2],
-                 int mv_field_sel[2][2], int *dmvector)
+static int _motionComp0(MpegSys *p, int mba, int inc, int mb_type, int motion_type,
+                        int PMV[2][2][2], int mv_field_sel[2][2], int *dmvector)
 {
     int col = mba % p->widthMB;
     int row = mba / p->widthMB;
@@ -286,7 +289,7 @@ void _getRef0(MpegSys *p, RefImage *img, int lineOff, int predIdx, int yoff, int
 /* Finish record idx: run each reference's luma and chroma copy routines into
  * the prediction buffer, then copy the intra block, the prediction (skipped
  * macroblock) or the prediction plus the residual to the destination. */
-void _doMC(MpegSys *p, int idx)
+static void _doMC(MpegSys *p, int idx)
 {
     int i;
 
@@ -2603,7 +2606,7 @@ void _dispRefImageField(MpegSys *p, RefImage *top, RefImage *bot, int frame)
 
 /* Fetch the current record's reference blocks into its refBuf, channel 9
  * chaining over two 48 quadword tags a reference. */
-void dmaRefImage(MpegSys *p)
+static void dmaRefImage(MpegSys *p)
 {
     static long long _sprtagdata[64] __attribute__((aligned(64)));
     long long *tag = (long long *)(((int)_sprtagdata & 0x0FFFFFFF) | 0x20000000);
@@ -2635,7 +2638,7 @@ void dmaRefImage(MpegSys *p)
     }
 }
 
-void receiveDataFromIPU(int addr, int size)
+static void receiveDataFromIPU(int addr, int size)
 {
     int on = DIntr();
 

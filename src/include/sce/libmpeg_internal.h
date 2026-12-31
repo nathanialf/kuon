@@ -283,8 +283,6 @@ int _waitBdecOut(MpegSys *p);
 int _dmVector(MpegSys *p);
 int _sliceB(MpegSys *p);
 int _mbAddressIncrement(MpegSys *p);
-void _doMC(MpegSys *p, int idx);
-void receiveDataFromIPU(int addr, int size);
 void _dualPrimeVector(MpegSys *p, int *DMV, int *dmvector, int mvx, int mvy);
 
 void _motionVectors(MpegSys *p, int PMV[2][2][2], int *dmvector, int mv_field_sel[2][2], int s,
@@ -293,16 +291,12 @@ void _motionVectors(MpegSys *p, int PMV[2][2][2], int *dmvector, int mv_field_se
 void _motionVector(MpegSys *p, int *PMV, int *dmvector, int h_r_size, int v_r_size, int dmv,
                    int mvscale, int full_pel);
 
-int _motionComp0(MpegSys *p, int mba, int inc, int mb_type, int motion_type, int PMV[2][2][2],
-                 int mv_field_sel[2][2], int *dmvector);
-
 void _getAllRefs(MpegSys *p, int x, int y, int mbflags, int motion_type, int PMV[2][2][2],
                  int mv_field_sel[2][2], int *dmvector);
 
 void _getRef0(MpegSys *p, RefImage *img, int lineOff, int predIdx, int yoff, int h, int x, int y,
               int mvx, int mvy, int fld, int avg);
 
-void dmaRefImage(MpegSys *p);
 void _rix_000(MCRefDesc *ref);
 void _rix_001(MCRefDesc *ref);
 void _rix_010(MCRefDesc *ref);

@@ -5,10 +5,10 @@
 # data stand between its neighbours'. The compiler process that builds the
 # game takes the sources in the same order (tools/compile_game.py).
 #
-# Six files have no code (libmpeg/var.c, libsdr/sdr_callback.c, libc's
-# impure.c, s_infconst.c and ctype_.c, libgcc's _thenan_df.c). They stand
-# where their data does. Where the neighbours have no data of that kind,
-# another place near by gives the same bytes: the exact place is not measured.
+# The base's symbol table and relocations are in this order too, object by
+# object. They place the files without code (libmpeg/var.c, libsdr/sdr_callback.c,
+# libc's impure.c, s_infconst.c and ctype_.c, libgcc's _thenan_df.c) and the
+# VU1 programs, whose section no other object has.
 #
 # tools/gen_ninja.py reads this file and refuses a source under src/ that is
 # not listed here and a listed file that does not exist.
@@ -51,8 +51,8 @@ src/sce/libmpeg/pack.c
 src/sce/libmpeg/mpeg.c
 src/sce/libmpeg/init.c
 src/sce/libmpeg/defhandler.c
-src/sce/libipu/libipu.c
 src/sce/libmpeg/var.c
+src/sce/libipu/libipu.c
 src/sce/libipu/ipuinit.c
 src/sce/libkernl/pc.c
 src/sce/libkernl/klib.s
@@ -103,9 +103,9 @@ src/sce/libm/math/kf_sin.c
 src/sce/libm/math/kf_tan.c
 src/sce/libm/common/s_copysign.c
 src/sce/libm/math/s_fabs.c
+src/sce/libc/s_infconst.c
 src/sce/libc/s_isinf.c
 src/sce/libc/s_isnan.c
-src/sce/libc/s_infconst.c
 src/sce/libm/common/s_scalbn.c
 src/sce/libm/math/sf_atan.c
 src/sce/libm/common/sf_copysign.c
@@ -145,6 +145,7 @@ src/sce/libgcc/_si_to_df.c
 src/sce/libgcc/_df_to_si.c
 src/sce/libgcc/_make_df.c
 src/sce/libgcc/_df_to_sf.c
+src/sce/libgcc/_thenan_df.c
 src/sce/libgcc/_df_to_usi.c
 src/sce/libc/stdlib/abs.c
 src/sce/libc/stdlib/atof.c
@@ -152,7 +153,6 @@ src/sce/libc/stdlib/atoi.c
 src/sce/libc/stdlib/atol.c
 src/sce/libc/stdlib/callocr.c
 src/sce/libc/reent/closer.c
-src/sce/libgcc/_thenan_df.c
 src/sce/libc/ctype/ctype_.c
 src/sce/libc/stdlib/dtoa.c
 src/sce/libc/errno/errno.c
@@ -164,8 +164,8 @@ src/sce/libc/stdlib/freer.c
 src/sce/libc/reent/fstatr.c
 src/sce/libc/stdio/fvwrite.c
 src/sce/libc/stdio/fwalk.c
-src/sce/libc/string/index.c
 src/sce/libc/reent/impure.c
+src/sce/libc/string/index.c
 src/sce/libc/locale/locale.c
 src/sce/libc/reent/lseekr.c
 src/sce/libc/stdio/makebuf.c
@@ -208,6 +208,7 @@ src/sce/libc/stdio/vfscanf.c
 src/sce/libc/stdio/vsprintf.c
 src/sce/libc/reent/writer.c
 src/sce/libc/stdio/wsetup.c
+src/Seimei/vu1/Vu1Prog.dsm
 src/Seimei/src/AniFile.c
 src/Seimei/src/Anim.c
 src/Seimei/src/Camera.c
@@ -440,4 +441,3 @@ src/fslib/fsmmo/MmoFsFontRect.c
 src/fslib/fsmmo/MmoFsFontReplace.c
 src/fslib/fsmmo/fsmmo.c
 src/fslib/fsmmo/MmoFont.c
-src/Seimei/vu1/Vu1Prog.dsm

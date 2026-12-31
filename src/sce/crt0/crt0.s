@@ -3,11 +3,6 @@
 # the library's start-up and main. The eight bytes before the entry point are
 # the module's own pad.
 
-	.bss
-	.align	6
-_args:
-	.space	4 + 16 * 4 + 256	# argc, argv and the words argv points to
-
 	.text
 	.set	noreorder
 	.set	noat
@@ -176,3 +171,8 @@ _exit:
 _root:
 	li	$3, 35
 	syscall
+
+	.bss
+	.align	6
+_args:
+	.space	4 + 16 * 4 + 256	# argc, argv and the words argv points to
