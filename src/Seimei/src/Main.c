@@ -66,7 +66,7 @@ static void SifLoadModule(void);
 static void LoadModule(char *lpName);
 static void RebootIop(void);
 static void InitGameSt(int argc, char **argv);
-static void InitTimer(void); /* derived name */
+static void InitTimer(void);
 
 int main(int argc, char **argv)
 {

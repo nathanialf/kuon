@@ -70,7 +70,7 @@ static int MCProcSaveHeader(void);
 static int MCProcFormat(void);
 static void CopyLoadData(int Index);
 static void MakeSaveData(int Index);
-static void SetSaveClear(void); /* derived name */
+static void SetSaveClear(void);
 
 /* The save point of a scene.  Derived name: the image has no copy of this function. */
 static unsigned char GetSavePointID(unsigned char SceneNo)

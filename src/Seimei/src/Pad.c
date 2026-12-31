@@ -52,8 +52,8 @@ static PADVIBPLAN PadVibPlan[8];
 static void UpdatePadVib(int port);
 static void UpdatePadVibPlan(void);
 static int CheckPauseEnable(void);
-static PADVIBPLAN *GetFreePadVibPlan(void); /* derived name */
-static void ClearPadVibPlan(int no);        /* derived name */
+static PADVIBPLAN *GetFreePadVibPlan(void);
+static void ClearPadVibPlan(int no);
 
 /* The two below are derived: the line table gives their expansions one source line each. */
 static void ClearPadLargeVib(int port) /* derived name */
