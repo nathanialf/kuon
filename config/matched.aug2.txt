@@ -541,6 +541,7 @@
 00199150 00199300 .text src/fslib/fsmpg/readBuf.c
 00199300 00199990 .text src/fslib/fsmpg/strFile.c
 00254f20 00254f50 .rodata src/fslib/fsmpg/strFile.c
+00199990 0019aa90 .text src/fslib/fsmpg/viBuf.c
 0019aa90 0019b310 .text src/fslib/fsmpg/videoDec.c
 002575b8 002575bc .sdata src/fslib/fsmpg/videoDec.c
 0019b310 0019b910 .text src/fslib/fsmpg/voBuf.c
