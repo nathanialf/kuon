@@ -265,6 +265,10 @@ def main() -> int:
             # compiler asks for 4 (docs/DECISIONS.md D2).
             if section == ".rodata" and kept is not None:
                 lcf += ["\t\tALIGNALL(8);", f"\t\t{o.name} ({section})", "\t\tALIGNALL(1);"]
+            # Likewise .sbss: the compiler gives a one-byte variable a section
+            # aligned 1, and the base has every one of them on 4 bytes.
+            elif section == ".sbss" and kept is not None:
+                lcf += ["\t\tALIGNALL(4);", f"\t\t{o.name} ({section})", "\t\tALIGNALL(1);"]
             else:
                 lcf.append(f"\t\t{o.name} ({section})")
             if o not in link_objs:

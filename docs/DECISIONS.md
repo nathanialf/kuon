@@ -634,3 +634,12 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   `tools/link_kpatch.py` links it at build time into array headers under
   `build/`, never tracked. Kernel-side functions with no name in any
   image are `FUN_8000xxxx`.
+- D2 link fact, `.sbss` (2026-12-31): the compiler gives each one- or
+  two-byte small variable its own `.sbss` section aligned to its size,
+  and the base has every such object on a 4-byte boundary (base symbol
+  table, `.sbss` range 0x257a18 to 0x257cf0: 17 one-byte and 8 two-byte
+  objects, all at addresses divisible by 4). So the developer's link
+  aligned `.sbss` input to 4, and the generated command file wraps
+  `.sbss` rows in `ALIGNALL(4)` as it wraps `.rodata` rows in
+  `ALIGNALL(8)`. Measured by a worker on MGPad.c (gate OK with, fails
+  without); the gate over everything landed is unchanged by it.
