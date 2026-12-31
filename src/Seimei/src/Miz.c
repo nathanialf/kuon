@@ -28,27 +28,12 @@ void RemapMiz(void *lpBuf)
     }
 }
 
-/* The value of a morph channel at a frame.  The link removed this function and the next
-   (docs/DECISIONS.md, "Rulings by the heuristic", 3): the debug information lists a morph key and a
-   model among the types this file's functions take, and MorphMng, which nothing left uses.  Names
-   and bodies are derived. */
-/* derived name */
-float GetMorphValue(MIZ_MORPH_CHAN *lpMizMorphChan, MIZ_MORPH *lpMizMorph, float Frame)
+/* The link removed this function.  The debug information has a model and a morph key among the types a
+   function of this file took, and MorphMng, which nothing left uses.  Names, members and the form of
+   the statements are derived; the rest of its text is not known. */
+void PlayMorph(struct _mdlmng *lpMdlMng, MIZ_MORPH *lpMizMorph) /* derived name */
 {
-    int i;
-
-    for (i = 1; i < lpMizMorphChan->KeyNum; i++, lpMizMorph++) {
-        if (Frame < lpMizMorph[1].FrameNum)
-            break;
-    }
-    return lpMizMorph->MorphValue;
-}
-
-/* Steps the frame of a morph animation at its model's speed. */
-void PlayMorph(struct _mdlmng *lpMdlMng, int Index) /* derived name */
-{
-    MORPH_MNG *lpMorphMng = &MorphMng[Index];
-
-    if (lpMorphMng->bPlay)
-        lpMorphMng->Frame += lpMdlMng->AnimSpeed;
+    lpMdlMng->AnimSpeed = 0.0f;
+    lpMizMorph->MorphValue = 0.0f;
+    MorphMng[0].Frame = 0.0f;
 }

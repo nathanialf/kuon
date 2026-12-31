@@ -1,5 +1,4 @@
 #include "ItemMng.h"
-#include "File.h"
 #include "Game.h"
 #include "KuonMenu.h"
 #include "KuonMsg.h"
@@ -113,17 +112,15 @@ void ItemMng_Clear(void)
     _InitSequenceData();
 }
 
-/* Starts the reading that ItemMng_CallBack_FinishLoadFile_ItemList ends.  The link removed this
-   function (docs/DECISIONS.md, "Rulings by the heuristic", 3): the debug information has
-   s_pBuff_ItemList, which nothing left uses, and an array char[64] that no function left owns, and
-   48 lines are free here.  The shape is that of the bind file's reading in SfxFileIO.c; name, path
-   and file type are derived. */
-int ItemMng_LoadFile_ItemList(char *szFilename_) /* derived name */
+/* The link removed this function.  The debug information has s_pBuff_ItemList, which nothing left uses,
+   and an array char[64] without an owner, and 48 lines are free here.  Names and the form of the
+   statements are derived; the rest of its text is not known. */
+void ItemMng_LoadFile_ItemList(void) /* derived name */
 {
-    char path[64];
+    char path[64]; /* derived name */
 
-    sprintf(path, "item\\%s", szFilename_);
-    return FileRead(path, -1, (unsigned char **)&s_pBuff_ItemList, 0, -1, 28, 0);
+    memset(path, 0, sizeof(path));
+    s_pBuff_ItemList = NULL;
 }
 
 void ItemMng_CallBack_FinishLoadFile_ItemList(void)

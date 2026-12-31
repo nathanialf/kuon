@@ -115,21 +115,14 @@ void SetInitLoadScene(int argc, char **argv)
     SetSceneLoad(LoadSceneAndCamera[GameSt.PlayerId][0], LoadSceneAndCamera[GameSt.PlayerId][1]);
 }
 
-/* The debug menu that starts a scene by its number.  The link removed this function
-   (docs/DECISIONS.md, "Rulings by the heuristic", 3): the debug information has LoadMenuIndex and
-   LoadDefaultCamera, which nothing left uses, and lpPadData, listed as used before
-   LoadPrevGameLoop.  The call is SetInitLoadScene's; name, buttons and layout are derived. */
-void LoadMenuLoop(int argc, char **argv) /* derived name */
+/* The link removed this function.  The debug information has LoadMenuIndex and LoadDefaultCamera, which
+   nothing left uses, and its order of the file's variables a use of lpPadData here.  Name, member and
+   the form of the statements are derived; the rest of its text is not known. */
+void LoadMenuLoop(void) /* derived name */
 {
-    PADDATA *lpPad = lpPadData[GameSt.padport];
-
-    if (lpPad->edge.bit.Lup && LoadMenuIndex > 0)
-        LoadMenuIndex--;
-    if (lpPad->edge.bit.Ldown && LoadMenuIndex < 99)
-        LoadMenuIndex++;
-
-    if (lpPad->edge.bit.Rright)
-        SetSceneLoad(LoadMenuIndex, LoadDefaultCamera[LoadMenuIndex]);
+    LoadMenuIndex = 0;
+    LoadDefaultCamera[0] = 0;
+    lpPadData[0]->edge.set = 0;
 }
 
 void LoadLoadingTexture(void)

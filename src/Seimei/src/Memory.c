@@ -149,17 +149,15 @@ static struct _allocmng *SearchFreeMemory(unsigned int size, unsigned int align)
     return NULL;
 }
 
-/* What the heap has left.  The link removed this function (docs/DECISIONS.md, "Rulings by the
-   heuristic", 3): the debug information lists LastAddr, GameSt, UseMemSize and MaxHeapSize as used
-   between MemFree and FreeMemory, where nothing left reads them.  Name, the member of GameSt and
-   the sums are derived. */
-unsigned int GetFreeMemorySize(void) /* derived name */
+/* The link removed this function.  The debug information's order of the file's variables has a use of
+   LastAddr, GameSt, UseMemSize and MaxHeapSize here.  Name, member and the form of the statements are
+   derived; the rest of its text is not known. */
+void ResetMemorySize(void) /* derived name */
 {
-    unsigned int size = MaxHeapSize - UseMemSize;
-
-    if (GameSt.DebugMode)
-        size = LastAddr - AllocMng[0].addr;
-    return size;
+    MaxHeapSize = 0;
+    UseMemSize = 0;
+    GameSt.DebugMode = 0;
+    LastAddr = 0;
 }
 
 void SetFixMemoryEndIndex(void)

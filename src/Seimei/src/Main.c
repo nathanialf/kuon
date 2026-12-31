@@ -357,9 +357,9 @@ void SetGoToEndingFade(void)
     SND_RemoveSound();
 }
 
-/* The button layout SetKeyConfig sets.  The link removed this function (docs/DECISIONS.md,
-   "Rulings by the heuristic", 3): the debug information lists GameSt as used behind
-   SetGoToEndingFade, where nothing is left.  Name and member are derived. */
+/* The link removed this function.  The debug information's order of the file's variables has a use of
+   GameSt behind SetGoToEndingFade.  Name, member and the form of the statement are derived; the rest
+   of its text is not known. */
 unsigned char GetKeyConfig(void) /* derived name */
 {
     return GameSt.KeyConfType;
