@@ -11,8 +11,9 @@
 | `gen_link.py` | writes the stub objects for unclaimed ranges from the user's ELF, and the linker command file and object list |
 | `check_elf.py` | `--gate`: the rebuilt ELF's SHA-1 against the base's; on failure the first differing addresses and their owners |
 | `quick_diff.py` | compiles one source and compares each of its functions and initialised variables with the base at its address; prints the rows to claim |
+| `line_check.py` | a report, not a gate: compiles game sources with `-g` and compares each function's line table with the base's; says where equal bytes hide another text |
 | `progress.py` | `docs/<slug>/progress.json` and `PROGRESS.md`, only on a tree that passes the gate |
-| `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `clean` |
+| `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `lines`, `clean` |
 | `format.sh` | clang-format over `src/` (`--check` in the hook) |
 | `check_no_rom.sh` | IP-safety scan of staged or tracked files |
 | `check_dev_native.py` | refuses compiler-steering constructs in `src/`; exceptions in `dev_native_allow.txt` |
@@ -25,6 +26,12 @@ variables and types, and `tu_map.txt`, `types.txt` and `index.txt` over all
 of them. It is a listing of the user's own ELF: it stays untracked
 (`docs/LEGAL.md`) and the tool writes nowhere else. It ends by checking
 itself against the ELF's symbol table.
+
+`line_check.py` (`tools/build.sh lines [FILE...]`) reads the base's `.line`
+with `debug_dump.py`'s reader. Its verdicts, the line-break classes it counts
+apart and what it cannot see are in its docstring; the detail goes to
+`build/<slug>/line_check.txt`, which holds the base's line numbers and stays
+untracked.
 
 `../build.sh` runs setup and extraction when needed, then the gate.
 `tools/cc/` is fetched by `setup.sh` and is not tracked.

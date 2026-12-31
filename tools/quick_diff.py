@@ -44,6 +44,12 @@ def disasm(words, addr):
     return [l.split("\t", 2)[-1].replace("\t", " ") for l in r.stdout.splitlines() if l.startswith("  ")]
 
 
+def mwcc_command(p, src, obj, flags, *extra):
+    """The game compile of build.ninja (tools/gen_ninja.py), into another object."""
+    return [str(p["wibo"]), str(p["mwcc"]), "-c", *flags.split(), *extra, "-I-", "-cwd", "source", "-ir", "src/Seimei",
+            "-i", "src/include", "-i", os.path.relpath(p["build"] / "inc", kuon_version.ROOT), "-o", str(obj), src]
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
@@ -61,8 +67,7 @@ def main() -> int:
     generated = gen_data_inc.generate(src)
     compiler, flags = flags
     if compiler == "mwcc":
-        cmd = [str(p["wibo"]), str(p["mwcc"]), "-c", *flags.split(), "-I-", "-cwd", "source", "-ir", "src/Seimei", "-i", "src/include",
-               "-i", os.path.relpath(p["build"] / "inc", kuon_version.ROOT), "-o", str(obj), src]
+        cmd = mwcc_command(p, src, obj, flags)
     else:
         cmd = [*EEGCC[compiler].split(), "-c", *flags.split(), "-nostdinc", "-Isrc/include/sce", "-o", str(obj), src]
     r = subprocess.run(cmd, cwd=kuon_version.ROOT, capture_output=True, text=True,
