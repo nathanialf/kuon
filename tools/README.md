@@ -15,8 +15,9 @@
 | `quick_diff.py` | compiles one source and compares each of its functions and initialised variables with the base at its address; prints the rows to claim |
 | `line_check.py` | a report, not a gate: compiles game sources with `-g` and compares each function's line table with the base's; says where equal bytes hide another text |
 | `counter_check.py` | a report, not a gate: compares the numbers the compiler gave its local symbols (`@<n>`, `<name>$<n>`) with the base's; constructs without bytes or lines count in them |
+| `fidelity.py` | a report, not a gate: runs the two above over every landed game source and prints one table per directory |
 | `progress.py` | `docs/<slug>/progress.json` and `PROGRESS.md`, only on a tree that passes the gate |
-| `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `lines`, `counters`, `clean` |
+| `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `lines`, `counters`, `fidelity`, `clean` |
 | `format.sh` | clang-format over `src/` (`--check` in the hook) |
 | `check_no_rom.sh` | IP-safety scan of staged or tracked files |
 | `check_dev_native.py` | refuses compiler-steering constructs in `src/`, and the `inline` keyword outside `src/sce/` and `src/include/`; ruled exceptions in `dev_native_allow.txt`, one row per site |

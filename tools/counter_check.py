@@ -243,29 +243,24 @@ def detail(src, problem, rows, facts):
     return out
 
 
-def main() -> int:
-    if any(a.startswith("-") for a in sys.argv[1:]):
-        print(__doc__)
-        return 2
-    p = kuon_version.paths()
+def compare(p, named):
+    """(sources, {source: what check() gives}) of the named files, or of every
+    landed game file, whose detail goes to counter_check.txt."""
     flags = read_flags(p["flags"])
     landed = {r[3] for r in read_matched(p["matched"])}
-    named = [os.path.relpath(os.path.abspath(a), ROOT) for a in sys.argv[1:]]
     row = {s: next((f for pre, f in flags if s.startswith(pre)), ("none", "")) for s in landed | set(named)}
     sources = named or sorted(s for s in landed if row[s][0] == "mwcc" and s.startswith("src/Seimei/"))
     for s in named:
         if row[s][0] != "mwcc" or not (ROOT / s).exists():
-            print(f"counter_check: {s} is not a game source")
-            return 2
+            raise SystemExit(f"counter_check: {s} is not a game source")
         if s not in landed:
             gen_data_inc.generate(s)
     objects = [str(obj_path(p["build"], s).relative_to(ROOT)) for s in sources if s in landed]
     if objects:
         r = subprocess.run([str(ROOT / ".venv/bin/ninja"), *objects], cwd=ROOT, capture_output=True, text=True)
         if r.returncode:
-            print("counter_check: the landed objects do not build (tools/build.sh regen first?)\n"
-                  + (r.stdout + r.stderr)[-800:])
-            return 1
+            raise SystemExit("counter_check: the landed objects do not build (tools/build.sh regen first?)\n"
+                             + (r.stdout + r.stderr)[-800:])
     base = Base(p["baseelf"])
 
     def one(s):
@@ -276,11 +271,29 @@ def main() -> int:
 
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         done = dict(zip(sources, pool.map(one, sources)))
-    text = "\n".join(line for s in sources for line in detail(s, *done[s]) + [""])
+    if not named:
+        (p["build"] / "counter_check.txt").write_text(text_of(sources, done), encoding="latin-1", errors="replace")
+    return sources, done
+
+
+def text_of(sources, done):
+    return "\n".join(line for s in sources for line in detail(s, *done[s]) + [""])
+
+
+def differences(pairs):
+    """The base's gap less ours, for each interval between neighbouring pairs."""
+    return [(b.base - a.base) - (b.ours - a.ours) for a, b in zip(pairs, pairs[1:])]
+
+
+def main() -> int:
+    if any(a.startswith("-") for a in sys.argv[1:]):
+        print(__doc__)
+        return 2
+    p = kuon_version.paths()
+    named = [os.path.relpath(os.path.abspath(a), ROOT) for a in sys.argv[1:]]
+    sources, done = compare(p, named)
     if named:
-        print(text)
-    else:
-        (p["build"] / "counter_check.txt").write_text(text, encoding="latin-1", errors="replace")
+        print(text_of(sources, done))
 
     ok = [s for s in sources if not done[s][0]]
     count = collections.Counter(verdict(done[s][1]) for s in ok)
@@ -296,7 +309,7 @@ def main() -> int:
             print(f"  {s}: NOT COMPARED: {done[s][0]}")
     if not named:
         for s in ok:
-            d = [b.base - b.ours - a.base + a.ours for a, b in zip(done[s][1], done[s][1][1:])]
+            d = differences(done[s][1])
             if any(d):
                 print(f"  {s}: {sum(map(bool, d))} of {len(d)} intervals differ, base less ours: "
                       + " ".join(f"{x:+d}" for x in d if x))

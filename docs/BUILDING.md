@@ -110,6 +110,7 @@ tools/build.sh lines src/Seimei/src/Pad.c     # one file, the detail on the term
 tools/build.sh lines                          # every landed game file: a summary, and build/aug2/line_check.txt
 tools/build.sh counters src/Seimei/src/Pad.c  # the same for the numbers in local symbol names
 tools/build.sh counters                       # and build/aug2/counter_check.txt
+tools/build.sh fidelity                       # both over every landed game file: one table per directory
 ```
 
 `lines` compares our line table with the base's `.line`. A `text` verdict
