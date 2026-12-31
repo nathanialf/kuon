@@ -1370,3 +1370,17 @@ pattern hides behind gap stubs elsewhere (`s_pSfxMng` on 64,
 `g_pSndMng` on 16, `StmThreadBuf` on 64): a `gap_*.stubbss` entry with
 no symbol before the next object marks a declaration whose alignment
 the source does not yet state.
+
+### The sound files landed on the debug message; what the audit must recheck (2026-12-31)
+
+`Snd.c`, `SndSq.c` and `SndVoice.c` landed with the author's
+compiled-out message (`DEBUG_PRINT()`, now in `Snd.h`) and a derived
+check macro `SND_CHECK` (a `do { } while (0)` that tests, reports in a
+debug build and returns). The wrapper is attested by a `.line` row at
+the alignment nop that a plain `if` does not give; every counter
+interval of the three files equals the base's (713, 3, 69). Fitted and
+not attested, for F21: the body of `SND_CHECK` (four messages; other
+bodies tie), the count of thirteen messages in
+`_TransBankData_EE2SPU` (fitted to the inliner's units and the
+counter), one `else` message in `SndVoice.c`, and `s_aFadeInfo`'s
+alignment (64; 128 fits all five images too).
