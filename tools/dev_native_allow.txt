@@ -3,3 +3,8 @@
 # docs/DECISIONS.md D6, "Game code, VU0 blocks": an inline-assembly statement
 # in a game function whose coprocessor-2 instructions the base's .line table
 # gives one source line each. The reason names the function and those lines.
+# docs/DECISIONS.md D6, "SDK objects with the marker": inline assembly in a
+# src/sce member whose object in the base carries gcc2_compiled., so Sony's
+# source for it was C; the bytes hold what ee-gcc makes from no C.
+src/sce/libkernl/sifrpc.c 1 `__asm__ __volatile__("move %0, $28" : "=r"(gp) : : "memory");` sceSifCallRpc's read of gp, SDK marked object
+src/sce/libkernl/sifrpc.c 1 `__asm__ __volatile__("move %0, $28\n\tmove $28, %1" : "=&r"(old) : "r"(gp) : "memory");` _request_end's switches of gp, SDK marked object
