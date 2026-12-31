@@ -89,20 +89,20 @@ void InitVramMng(int w, int h, int psm, int zpsm)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* The bytes of a CLUT entry. */
+static int GetClutByte(int cpsm) /* derived name */
+{
+    switch (cpsm)
+    {
+    case PSMCT32:
+        return 4;
+    case PSMCT16:
+        return 2;
+    case PSMCT16S:
+        return 2;
+    }
+    return 0;
+}
 
 int GetTexSize(int w, int h, int psm)
 {
@@ -142,20 +142,10 @@ int GetTexSize(int w, int h, int psm)
     return w * h;
 }
 
-/* The bytes of a CLUT entry. */
-static int GetClutByte(int cpsm) /* derived name */
-{
-    switch (cpsm)
-    {
-    case PSMCT32:
-        return 4;
-    case PSMCT16:
-        return 2;
-    case PSMCT16S:
-        return 2;
-    }
-    return 0;
-}
+
+
+
+
 
 int GetClutSize(int psm, int cpsm)
 {
@@ -170,6 +160,16 @@ int GetClutSize(int psm, int cpsm)
     }
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
 
 
 

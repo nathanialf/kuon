@@ -311,17 +311,17 @@ static void ClearPadVibPlan(int no) /* derived name */
 
 
 
+/* Derived: the line table gives its expansion one source line. */
+static void PadPause(void) /* derived name */
+{
+    PADDATA *lpPad = lpPadData[GameSt.padport];
+    unsigned short stick;
 
-
-
-
-
-
-
-
-
-
-
+    GetAnalogPad(lpPad, &stick);
+    if (CheckPauseEnable() && lpPad->edge.bit.start) {
+        GameSt.Pause = !GameSt.Pause;
+    }
+}
 
 void PadUpdate(void)
 {
@@ -360,22 +360,22 @@ void PadUpdate(void)
     }
 }
 
-/* Derived: the line table gives its expansion one source line. */
-static void PadPause(void) /* derived name */
-{
-    PADDATA *lpPad = lpPadData[GameSt.padport];
-    unsigned short stick;
 
-    GetAnalogPad(lpPad, &stick);
-    if (CheckPauseEnable() && lpPad->edge.bit.start) {
-        GameSt.Pause = !GameSt.Pause;
-    }
-}
+
+
+
 
 void PadControl(void)
 {
     PadUpdate();
+
+
+
+
     PadPause();
+
+
+
 
 
 }
