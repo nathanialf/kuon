@@ -147,12 +147,6 @@ typedef struct {
 /* the general buffer of the current font (derived name) */
 #define SET_SYSINFO() s_pSysInfo = (FSFONT_SYSINFO *)sCurrentP->aGeneralBuffer
 
-/*
- * The header of one of the current font's textures (derived name). pTex is the
- * first member of the font, and it is read here through the header's own type.
- */
-#define GET_TM2_HEAD(id) ((*(struct _FS_TM2_HEADER_ST ***)&sCurrentP)[id])
-
 /* empties the DMA buffer (derived name) */
 #define RESET_DMA_BUFFER()                                                                         \
     {                                                                                              \
@@ -591,7 +585,7 @@ static void _MakeDmaPacketSpritePieces(int texID, float *pos, unsigned int *colo
 
     uiPacketSize = uiTransSize = pieces[0] * pieces[1] * 2 + 5;
     uiPacketSize++;
-    pTm2Head = GET_TM2_HEAD(texID);
+    pTm2Head = (struct _FS_TM2_HEADER_ST *)sCurrentP->pTex[texID];
 
     if (_CheckDmaBuffer(uiPacketSize))
         return;
@@ -658,7 +652,7 @@ static void _MakeDmaPacketSpritePieces(int texID, float *pos, unsigned int *colo
 static void _MakeDmaPacketSprite(int texID, float *pos, unsigned int *color, float *uv)
 {
     void *pDmaCur;
-    struct _FS_TM2_HEADER_ST *pTm2Head = GET_TM2_HEAD(texID);
+    struct _FS_TM2_HEADER_ST *pTm2Head = (struct _FS_TM2_HEADER_ST *)sCurrentP->pTex[texID];
     unsigned int uiPrim;
     unsigned long regs;
 
@@ -706,7 +700,7 @@ static void _MakeDmaPacketTriangleStrip(int texID, float *pos, unsigned int *col
                                         float offsetTop)
 {
     void *pDmaCur;
-    struct _FS_TM2_HEADER_ST *pTm2Head = GET_TM2_HEAD(texID);
+    struct _FS_TM2_HEADER_ST *pTm2Head = (struct _FS_TM2_HEADER_ST *)sCurrentP->pTex[texID];
     unsigned int uiPrim;
     unsigned long regs;
 
