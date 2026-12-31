@@ -148,3 +148,27 @@ Vu1ProgMCShadowDraw:
 	.include "MC_ShadowDraw.vsm"
 	.EndMPG
 	.EndDmaData
+
+	.global Vu1ProgMCScissor
+Vu1ProgMCScissor:
+	DMAret *
+	MPG 0x400, *
+	.include "MC_Scissor.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCScissorTriangle
+Vu1ProgMCScissorTriangle:
+	DMAret *
+	MPG 0x700, *
+	.include "MC_ScissorTriangle.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCMulti
+Vu1ProgMCMulti:
+	DMAret *
+	MPG 0x700, *
+	.include "MC_MultiBase.vsm"
+	.EndMPG
+	.EndDmaData
