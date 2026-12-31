@@ -30,3 +30,8 @@ src/sce/libkernl/timer.c 1 `__asm__ __volatile__("lw $28, %0" : : "m"(p->gp));` 
 src/sce/libkernl/timer.c 1 `__asm__ __volatile__("sw $28, %0" : "=m"(p->gp) : : "memory");` iSetTimerHandler stores gp in the counter, SDK marked object
 src/include/sce/gpreg.h 1 `__asm__ __volatile__("move %0, $28" : "=r"(gp) : : "memory");` the read of gp in the members that keep a handler's gp, SDK marked objects
 src/include/sce/gpreg.h 1 `__asm__ __volatile__("move %0, $28\n\tmove $28, %1" : "=&r"(old) : "r"(gp) : "memory");` the switch of gp round a handler; sceSifExecNotifyHandler's allocation shows the two moves in one statement, SDK marked objects
+src/sce/libcdvd/cdvd000.c 1 `__asm__ __volatile__("sw $28, %0" : "=m"(sceCdCb_Gp));` sceCdCallback's store of gp, SDK marked object
+src/sce/libcdvd/cdvd000.c 1 `__asm__ __volatile__("move %0, $28\n\tlw $28, %1" : "=&r"(old) : "m"(sceCdCb_Gp));` _Cdvd_cbLoop's switch to the callback's gp, SDK marked object
+src/sce/libcdvd/cdvd000.c 2 `__asm__ __volatile__("move $28, %0" : : "r"(old));` the switches back in _Cdvd_cbLoop and _sceCd_Poff_Intr, SDK marked object
+src/sce/libcdvd/cdvd000.c 1 `__asm__ __volatile__("sw $28, %0" : "=m"(sceCdCbPoff_Gp));` sceCdPOffCallback's store of gp, SDK marked object
+src/sce/libcdvd/cdvd000.c 1 `__asm__ __volatile__("move %0, $28\n\tlw $28, %1" : "=&r"(old) : "m"(sceCdCbPoff_Gp));` _sceCd_Poff_Intr's switch to the callback's gp, SDK marked object

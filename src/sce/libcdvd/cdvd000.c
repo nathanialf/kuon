@@ -1,8 +1,5 @@
-/* libcdvd.a(cdvd000): the ncmd and scmd pre-checks and the search, sync, init
- * and disk-ready entry points.  The member's functions that switch gp for a
- * callback (sceCdCallback, _Cdvd_cbLoop, sceCdPOffCallback,
- * _sceCd_Poff_Intr) are not here yet and split its text: cdvd000_callback.c
- * and cdvd000_init.c hold the rest. */
+/* libcdvd.a(cdvd000.o): the N and S commands' checks, the callbacks, and the
+   search, sync, init and disk-ready entry points */
 #include <eekernel.h>
 #include <sifrpc.h>
 #include <sifcmd.h>
@@ -20,20 +17,20 @@ typedef struct { /* field names derived */
 } CdSearchReq;
 
 /* The member's .data in link order.  The names the other libcdvd members
-   bind to are globals; the rest are statics named for their role.  Every SIF
+   bind to are globals, the rest statics.  Every SIF
    RPC buffer is 64-byte aligned, a cache line.  The bind states are -1 until
    the server is bound and 0 after. */
 static char __ps2_libinfo__[16] = "PsIIlibcdvd 2800";
 
 int SCE_CD_debug = 0;
 
-int cb_thid = 0; /* the callback thread */
+static int cb_thid = 0; /* the callback thread */
 
 static int scmd_sema_keep_cmd = 0;
 
 static int ncmd_sema_keep_cmd = 0;
 
-volatile int cb_semid = -1; /* the semaphore the callback thread waits on */
+static volatile int cb_semid = -1; /* the semaphore the callback thread waits on */
 
 /* volatile: the power-off interrupt (_sceCd_Poff_Intr) reads it */
 static volatile int Init_seq = 0;
@@ -64,37 +61,20 @@ static int _scmd_bind = -1;
 
 static int _it_bind = -1;
 
-static int c_cnt = 0;
+/* the function an N command's end is told to, and the gp it was given under */
+static void (*sceCdCbfunc)(int);
+static unsigned int sceCdCb_Gp;
 
-/* The command number the SIF RPC end interrupt writes and the callback thread
-   polls: read back after every store, in every function of the member. */
-volatile int sceCdCbfunc_num = 0;
+/* the same for a power-off, and its argument */
+static void (*sceCdPoffCbfunc)(void *);
+static unsigned int sceCdCbPoff_Gp;
+static void *sceCdPoffCbdata;
+static volatile int sceCdPoffCbfunc_num; /* volatile, as sceCdCbfunc_num */
 
-/* volatile: written by the SIF interrupt, read by the callback thread */
-volatile int sceCdCbfunc_number = 0;
+static int my_thid;                   /* the thread that started the callback thread */
+static struct ThreadParam my_th_info; /* its status */
+static struct ThreadParam cb_tp;      /* the callback thread's parameters */
 
-/* the RPC receive and send buffers the IOP reads and writes by SIF DMA, each
-   on its own 64-byte line */
-int _sceCd_ncmdrdata[32] __attribute__((aligned(64))) = {0};
-
-int _sceCd_ncmdsdata[1024] __attribute__((aligned(64))) = {0};
-
-int _sceCd_rd_intr_data[48] __attribute__((aligned(64))) = {0};
-
-int _sceCd_Read_cur_pos[4] __attribute__((aligned(64))) = {0};
-
-sceSifRpcClientData _sceCd_cd_ncmd = {0};
-
-int _sceCd_scmdrdata[272] __attribute__((aligned(64))) = {0};
-
-int _sceCd_scmdsdata[258] __attribute__((aligned(64))) = {0};
-
-int _sceCd_rcmdrdata[64] __attribute__((aligned(64))) = {0};
-
-sceSifRpcClientData _sceCd_cd_scmd = {0};
-
-/* The member's .bss from its first SIF buffer on: each bound server's client
-   record and buffers. */
 static CdSearchReq _sf_data __attribute__((aligned(64)));
 
 static int sfrdata[16] __attribute__((aligned(64)));
@@ -108,8 +88,203 @@ static sceSifRpcClientData cddr;
 static int _i_mode __attribute__((aligned(64)));
 static int _dr_mode __attribute__((aligned(16)));
 
+static void cmd_sem_init(void);
+static void cdvd_exit(void);
+static void _sceCd_Poff_Intr(void *pkt, void *data);
+static int PowerOffCB(void);
+
+/* gives the function an N command's end is told to; answers the one before,
+   or 0 while a command runs */
+void (*sceCdCallback(void (*func)(int)))(int)
+{
+    void (*old)(int);
+    int eie;
+
+    if (sceCdSync(1) != 0) {
+        return 0;
+    }
+    eie = DIntr();
+    old = sceCdCbfunc;
+    sceCdCbfunc = func;
+    __asm__ __volatile__("sw $28, %0" : "=m"(sceCdCb_Gp));
+    if (eie) {
+        EIntr();
+    }
+    return old;
+}
+
+void _sceCd_cd_callback(void *data)
+{
+    int *result = data;
+
+    sceCdCbfunc_num = result[0];
+    sceCdCbfunc_number = sceCdCbfunc_num;
+    if (sceCdCbfunc_num == 11) {
+        sceCdCbfunc_num = 0;
+        _sceCd_c_cb_sem = 0;
+        return;
+    }
+    iSignalSema(_sceCd_ncmd_semid);
+    if (cb_thid != 0 && sceCdCbfunc != 0) {
+        iSignalSema(cb_semid);
+    } else {
+        _sceCd_c_cb_sem = 0;
+    }
+    sceCdCbfunc_num = 0;
+}
+
+/* the callback thread: runs the function for each command that ends */
+void _Cdvd_cbLoop(void *arg)
+{
+    unsigned int old;
+
+    for (;;) {
+        WaitSema(cb_semid);
+        if (sceCdCbfunc_num == -1) {
+            _sceCd_c_cb_sem = 0;
+            sceCdCbfunc_num = 0;
+            cb_thid = 0;
+            sceCdPoffCbfunc_num = 0;
+            ExitDeleteThread();
+        }
+        if (SCE_CD_debug > 0) {
+            scePrintf("sceCdCbfunc= %d sceCdCbfunc_num= %d\n", sceCdCbfunc, sceCdCbfunc_number);
+        }
+        if (sceCdCbfunc != 0 && sceCdCbfunc_number != 0) {
+            __asm__ __volatile__("move %0, $28\n\tlw $28, %1" : "=&r"(old) : "m"(sceCdCb_Gp));
+            sceCdCbfunc(sceCdCbfunc_number);
+            __asm__ __volatile__("move $28, %0" : : "r"(old));
+        }
+        _sceCd_c_cb_sem = 0;
+    }
+}
+
+int sceCdInitEeCB(int priority, void *stack, int stackSize)
+{
+    int r = 1;
+
+    if (cb_thid == 0) {
+        my_thid = GetThreadId();
+        ReferThreadStatus(my_thid, &my_th_info);
+        cb_tp.stackSize = stackSize;
+        cb_tp.gpReg = 0; /* the loop loads the callback's own */
+        cb_tp.entry = _Cdvd_cbLoop;
+        cb_tp.stack = stack;
+        cb_tp.initPriority = priority;
+        cb_thid = CreateThread(&cb_tp);
+        StartThread(cb_thid, 0);
+    } else {
+        ChangeThreadPriority(cb_thid, priority);
+        r = 0;
+    }
+    return r;
+}
+
+/* the read RPC's reply record: the byte counts and destinations of the
+   unaligned head and tail of a read, then the two 64-byte bounce buffers. */
+typedef struct { /* field names derived */
+    int size1;
+    int size2;
+    char *dest1;
+    char *dest2;
+    char buf1[64];
+    char buf2[64];
+} CdReadEnd;
+
+void _sceCd_cd_read_intr(void *pkt)
+{
+    CdReadEnd *r = (CdReadEnd *)((int)pkt | 0x20000000);
+    char *dst;
+    char *udst;
+    int i;
+
+    if (r->size1 > 0) {
+        udst = (char *)((int)r->dest1 | 0x20000000);
+        dst = r->dest1;
+        for (i = 0; i < r->size1; i++) {
+            dst[i] = udst[i] = r->buf1[i];
+        }
+    }
+    if (r->size2 > 0) {
+        udst = (char *)((int)r->dest2 | 0x20000000);
+        dst = r->dest2;
+        for (i = 0; i < r->size2; i++) {
+            dst[i] = udst[i] = r->buf2[i];
+        }
+    }
+    _sceCd_cd_callback((void *)&sceCdCbfunc_num);
+}
+
+static void cmd_sem_init(void)
+{
+    struct SemaParam buf;
+
+    if (_sceCd_ncmd_semid == -1 || _sceCd_scmd_semid == -1 || _sceCd_rcmd_semid == -1) {
+        buf.option = 0;
+        buf.initCount = 1;
+        buf.maxCount = 1;
+        _sceCd_ncmd_semid = CreateSema(&buf);
+        _sceCd_scmd_semid = CreateSema(&buf);
+        _sceCd_rcmd_semid = CreateSema(&buf);
+        buf.initCount = 0;
+        cb_semid = CreateSema(&buf);
+        _sceCd_c_cb_sem = 0;
+    }
+}
+
+static void cdvd_exit(void)
+{
+    int eie;
+
+    if (cb_thid != 0) {
+        sceCdCbfunc_num = -1;
+        SignalSema(cb_semid);
+    }
+    DeleteSema(_sceCd_ncmd_semid);
+    DeleteSema(_sceCd_scmd_semid);
+    DeleteSema(_sceCd_rcmd_semid);
+    DeleteSema(cb_semid);
+    eie = DIntr();
+    sceSifRemoveCmdHandler(0x80000012);
+    if (eie) {
+        EIntr();
+    }
+}
+
+/* gives the function a power-off runs; answers the one before */
+void (*sceCdPOffCallback(void (*func)(void *), void *data))(void *)
+{
+    void (*old)(void *);
+    int eie;
+
+    if (_icmd_bind < 0) {
+        PowerOffCB();
+    }
+    eie = DIntr();
+    old = sceCdPoffCbfunc;
+    sceCdPoffCbdata = data;
+    sceCdPoffCbfunc = func;
+    __asm__ __volatile__("sw $28, %0" : "=m"(sceCdCbPoff_Gp));
+    if (eie) {
+        EIntr();
+    }
+    return old;
+}
+
+/* the power-off command's handler, from the SIF interrupt */
+static void _sceCd_Poff_Intr(void *pkt, void *data)
+{
+    unsigned int old;
+
+    if (sceCdPoffCbfunc != 0 && Init_seq == 0) {
+        __asm__ __volatile__("move %0, $28\n\tlw $28, %1" : "=&r"(old) : "m"(sceCdCbPoff_Gp));
+        sceCdPoffCbfunc(sceCdPoffCbdata);
+        __asm__ __volatile__("move $28, %0" : : "r"(old));
+    }
+}
+
 /* has the IOP tell the EE of a power-off */
-int PowerOffCB(void)
+static int PowerOffCB(void)
 {
     int eie;
 
@@ -364,6 +539,7 @@ int sceCdInit(int mode)
     int type;
     int v1;
     int v2;
+    static int c_cnt = 0;
 
     if (sceCdSyncS(1) != 0) {
         return 0;
@@ -433,6 +609,33 @@ int sceCdInit(int mode)
     }
     return ver;
 }
+
+/* The command number the SIF RPC end interrupt writes and the callback thread
+   polls: read back after every store, in every function of the member. */
+volatile int sceCdCbfunc_num = 0;
+
+/* volatile: written by the SIF interrupt, read by the callback thread */
+volatile int sceCdCbfunc_number = 0;
+
+/* the RPC receive and send buffers the IOP reads and writes by SIF DMA, each
+   on its own 64-byte line */
+int _sceCd_ncmdrdata[32] __attribute__((aligned(64))) = {0};
+
+int _sceCd_ncmdsdata[1024] __attribute__((aligned(64))) = {0};
+
+int _sceCd_rd_intr_data[48] __attribute__((aligned(64))) = {0};
+
+int _sceCd_Read_cur_pos[4] __attribute__((aligned(64))) = {0};
+
+sceSifRpcClientData _sceCd_cd_ncmd = {0};
+
+int _sceCd_scmdrdata[272] __attribute__((aligned(64))) = {0};
+
+int _sceCd_scmdsdata[258] __attribute__((aligned(64))) = {0};
+
+int _sceCd_rcmdrdata[64] __attribute__((aligned(64))) = {0};
+
+sceSifRpcClientData _sceCd_cd_scmd = {0};
 
 int sceCdDiskReady_old(int mode)
 {
