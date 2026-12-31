@@ -1182,6 +1182,7 @@ one process per file. Three held functions are equal in that state
 none of 178 landed sources changes under it. A study of the state and of
 the developer's file order is under way; the build is to follow what it
 finds, as a property of the build and not a per-file switch.
+> Superseded 2026-12-31 by "The developer's compiler process" below: the study is done, four functions depend on the state, and the build runs one process.
 
 Initialisers found by search: `sghKoma_UpdatePos` goes from 141 differing
 words to equal when four of its scalars are declared `= 0` (one subset
@@ -1240,8 +1241,8 @@ any order. So the thirteen functions the base calls, the functions expanded
 over the limit and the `inline` traces are NOT explained by the process.
 
 **What the images show.** In the 209 files four functions depend on the state;
-every other word of the four is equal, so each image's registers tell the state
-it was compiled in (0, 1 and 2 as above; `AnimeMove` separates only 2 from less):
+their other words are equal in all five images but for `jpn`'s two below, so the
+registers tell the state each was compiled in (0, 1 and 2 as above; `AnimeMove` separates only 2 from less):
 
 | function, in `aug2`'s link order | `aug2` | `pal` | `kor` | `usa` | `jpn` | one new process in link order |
 |---|---|---|---|---|---|---|
@@ -1252,7 +1253,7 @@ it was compiled in (0, 1 and 2 as above; `AnimeMove` separates only 2 from less)
 
 (In `jpn` 1 word of the first and 41 of the second differ outside the state.)
 
-- `jpn` is one new process in link order: 4 of 4. A process per file is
+- `jpn` fits one new process in link order (`aug2`'s order used): 4 of 4. A process per file is
   refuted by it and by `usa`: `KnMenuModelMng_Draw` and the first site of
   `MenuItemMng_Update` would be at 0. The reversed order is refuted too.
 - `usa` is the same with `sghKoma.c` compiled again later in the process,
@@ -1273,9 +1274,11 @@ process in link order, behind `sghKoma.c` (`compiled_before` in
 A whole second pass gives the same objects. Measured: every landed object is
 byte-equal with the one-process-per-file build; a scratch gate with
 `sghKoma.c` landed passes, and fails without `compiled_before`. For the other
-branches: `pal` and `kor` as `aug2`; `jpn` nothing before; `usa` nothing
-before, and `sghKoma.c` once more at the end.
+branches, derived from the table and not yet built: `pal` and `kor` as `aug2`;
+`jpn` nothing before; `usa` nothing before, and `sghKoma.c` once more at the
+end.
 
-Equal under it, with no other change to their held text: `sghKoma.c`,
-`KnMenuModel.c`, `MenuItem.c` and `Title.c`, whole files. No other held
-function changes.
+All functions equal under it (`tools/quick_diff.py`): the held `sghKoma.c`,
+`KnMenuModel.c` and `MenuItem.c` as they are, and `Title.c` with `FsFont.h`
+included, the third parameter of `KnMenuMng_CallMenu` in `KuonMenu.h` and two
+rows in `config/data.aug2.txt`. No other held function changes.
