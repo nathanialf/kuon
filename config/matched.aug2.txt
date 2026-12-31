@@ -745,3 +745,4 @@
 00256ea0 00256f2c .rodata src/Seimei/src/menu/MenuCtrl.c
 00a4abb0 00a4abd0 .bss src/Seimei/src/menu/MenuCtrl.c
 001ebb60 001edff8 .text src/Seimei/src/menu/MenuCtrl.c
+001d0f10 001d1458 .text src/Seimei/src/sfx/StaticList.c
