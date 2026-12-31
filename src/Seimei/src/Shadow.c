@@ -194,9 +194,12 @@ static unsigned int *MakeAndDrawShadowModel(unsigned int *lpCurDMA, struct _mdlm
             for (lpMapMdlMng = &MdlMng[MDLMNG_MAP]; lpMapMdlMng < &MdlMng[MDLMNG_MAP_END];
                  lpMapMdlMng++) {
                 if (lpMapMdlMng->bUse) {
-                    if (lpMapMdlMng->lpMdlData->DropShadow == 1 && CheckDrawModel(lpMapMdlMng) &&
-                        lpMapMdlMng != lpMyMdlMng) {
-                        lpCurDMA = DrawDropShadowModel(lpCurDMA, lpMapMdlMng, lpMyMdlMng);
+                    if (lpMapMdlMng->lpMdlData->DropShadow == 1) {
+                        if (CheckDrawModel(lpMapMdlMng)) {
+                            if (lpMapMdlMng != lpMyMdlMng) {
+                                lpCurDMA = DrawDropShadowModel(lpCurDMA, lpMapMdlMng, lpMyMdlMng);
+                            }
+                        }
                     }
                 }
             }
@@ -204,9 +207,12 @@ static unsigned int *MakeAndDrawShadowModel(unsigned int *lpCurDMA, struct _mdlm
             for (lpMapMdlMng = &MdlMng[MDLMNG_OBJ]; lpMapMdlMng < &MdlMng[MDLMNG_MAP_END];
                  lpMapMdlMng++) {
                 if (lpMapMdlMng->bUse) {
-                    if (lpMapMdlMng->lpMdlData->DropShadow == 2 && CheckDrawModel(lpMapMdlMng) &&
-                        lpMapMdlMng != lpMyMdlMng) {
-                        lpCurDMA = DrawDropShadowModel(lpCurDMA, lpMapMdlMng, lpMyMdlMng);
+                    if (lpMapMdlMng->lpMdlData->DropShadow == 2) {
+                        if (CheckDrawModel(lpMapMdlMng)) {
+                            if (lpMapMdlMng != lpMyMdlMng) {
+                                lpCurDMA = DrawDropShadowModel(lpCurDMA, lpMapMdlMng, lpMyMdlMng);
+                            }
+                        }
                     }
                 }
             }
@@ -889,22 +895,25 @@ static int CheckInnerShadow(VMDBOUNDBOX *lpBoundBox)
     sceVu0AddVector(Vec, Vec, InnerShadow.Cylinder.P);
     for (i = 0; i < 2; i++) {
         if (lpBoundBox->MinMaxVertex[0][0] < Vec[0] && lpBoundBox->MinMaxVertex[1][0] > Vec[0] &&
-            lpBoundBox->MinMaxVertex[0][2] < Vec[2] && lpBoundBox->MinMaxVertex[1][2] > Vec[2] &&
-            (ABS(lpBoundBox->MinMaxVertex[0][1] - Vec[1]) < InnerShadow.Cylinder.R ||
-             ABS(lpBoundBox->MinMaxVertex[1][1] - Vec[1]) < InnerShadow.Cylinder.R)) {
-            return 1;
+            lpBoundBox->MinMaxVertex[0][2] < Vec[2] && lpBoundBox->MinMaxVertex[1][2] > Vec[2]) {
+            if (ABS(lpBoundBox->MinMaxVertex[0][1] - Vec[1]) < InnerShadow.Cylinder.R ||
+                ABS(lpBoundBox->MinMaxVertex[1][1] - Vec[1]) < InnerShadow.Cylinder.R) {
+                return 1;
+            }
         }
         if (lpBoundBox->MinMaxVertex[0][0] < Vec[0] && lpBoundBox->MinMaxVertex[1][0] > Vec[0] &&
-            lpBoundBox->MinMaxVertex[0][1] < Vec[1] && lpBoundBox->MinMaxVertex[1][1] > Vec[1] &&
-            (ABS(lpBoundBox->MinMaxVertex[0][2] - Vec[2]) < InnerShadow.Cylinder.R ||
-             ABS(lpBoundBox->MinMaxVertex[1][2] - Vec[2]) < InnerShadow.Cylinder.R)) {
-            return 1;
+            lpBoundBox->MinMaxVertex[0][1] < Vec[1] && lpBoundBox->MinMaxVertex[1][1] > Vec[1]) {
+            if (ABS(lpBoundBox->MinMaxVertex[0][2] - Vec[2]) < InnerShadow.Cylinder.R ||
+                ABS(lpBoundBox->MinMaxVertex[1][2] - Vec[2]) < InnerShadow.Cylinder.R) {
+                return 1;
+            }
         }
         if (lpBoundBox->MinMaxVertex[0][1] < Vec[1] && lpBoundBox->MinMaxVertex[1][1] > Vec[1] &&
-            lpBoundBox->MinMaxVertex[0][2] < Vec[2] && lpBoundBox->MinMaxVertex[1][2] > Vec[2] &&
-            (ABS(lpBoundBox->MinMaxVertex[0][0] - Vec[0]) < InnerShadow.Cylinder.R ||
-             ABS(lpBoundBox->MinMaxVertex[1][0] - Vec[0]) < InnerShadow.Cylinder.R)) {
-            return 1;
+            lpBoundBox->MinMaxVertex[0][2] < Vec[2] && lpBoundBox->MinMaxVertex[1][2] > Vec[2]) {
+            if (ABS(lpBoundBox->MinMaxVertex[0][0] - Vec[0]) < InnerShadow.Cylinder.R ||
+                ABS(lpBoundBox->MinMaxVertex[1][0] - Vec[0]) < InnerShadow.Cylinder.R) {
+                return 1;
+            }
         }
         sceVu0CopyVector(Vec, InnerShadow.Cylinder.P);
     }

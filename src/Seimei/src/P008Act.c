@@ -37,9 +37,10 @@ static void P008ActAppear(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         }
     }
 
-    if (1.0f < lpAnimCtrl->NumFrame && lpAnimCtrl->NumFrame < 60.0f && lpEne->Target.lpMdl &&
-        &MdlMng[160] != lpEne->Target.lpMdl) {
-        sceVu0CopyVector(lpEne->Pos, lpEne->Target.lpMdl->Pos);
+    if (1.0f < lpAnimCtrl->NumFrame && lpAnimCtrl->NumFrame < 60.0f && lpEne->Target.lpMdl) {
+        if (&MdlMng[160] != lpEne->Target.lpMdl) {
+            sceVu0CopyVector(lpEne->Pos, lpEne->Target.lpMdl->Pos);
+        }
     }
 
     if (0.0f <= lpAnimCtrl->NumFrame && lpAnimCtrl->NumFrame < 60.0f) {

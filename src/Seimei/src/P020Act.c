@@ -64,7 +64,10 @@ static void P020SearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl, int bFailed
     lpEne->Target.lpMdl = NULL;
 
     for (lpTarget = &MdlMng[161]; lpTarget != &MdlMng[219]; lpTarget++) {
-        if (!lpTarget->bUse || lpTarget->TeamNo == lpEne->TeamNo) {
+        if (!lpTarget->bUse) {
+            continue;
+        }
+        if (lpTarget->TeamNo == lpEne->TeamNo) {
             continue;
         }
         lpTargetCtrl = lpTarget->lpCtrlSt;
@@ -72,8 +75,11 @@ static void P020SearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl, int bFailed
             continue;
         }
         if (!bFailed) {
-            if (lpTargetCtrl->func.actID != ENEACT_REBIRTH || lpTarget->IndexAnim == 31 ||
-                lpTarget->IndexAnim == 33 || lpTarget->IndexAnim == 35) {
+            if (lpTargetCtrl->func.actID != ENEACT_REBIRTH) {
+                continue;
+            }
+            if (lpTarget->IndexAnim == 31 || lpTarget->IndexAnim == 33 ||
+                lpTarget->IndexAnim == 35) {
                 continue;
             }
         }
@@ -84,15 +90,17 @@ static void P020SearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl, int bFailed
         angY = Math_VectorToAngle(-xx, -zz);
         dist = sqrtf(xx * xx + zz * zz) - lpTarget->HitSize;
 
-        if (dist <= searchMax && dist <= distMax) {
-            if (ABS(Math_GetAngleDist(lpEne->Ang[1], angY)) <= DEG2RAD(searchAng)) {
-                HitHigh = lpEne->HitHigh * 0.8f;
+        if (dist <= searchMax) {
+            if (dist <= distMax) {
+                if (ABS(Math_GetAngleDist(lpEne->Ang[1], angY)) <= DEG2RAD(searchAng)) {
+                    HitHigh = lpEne->HitHigh * 0.8f;
 
-                if (lpEne->MapHitOff || CheckHitObstructMdl(lpEne, lpTarget, HitHigh) >= 1.0f) {
-                    lpEne->Target.lpMdl = lpTarget;
-                    lpEne->Target.angY = angY;
-                    lpEne->Target.distXZ = dist;
-                    distMax = dist;
+                    if (lpEne->MapHitOff || CheckHitObstructMdl(lpEne, lpTarget, HitHigh) >= 1.0f) {
+                        lpEne->Target.lpMdl = lpTarget;
+                        lpEne->Target.angY = angY;
+                        lpEne->Target.distXZ = dist;
+                        distMax = dist;
+                    }
                 }
             }
         }

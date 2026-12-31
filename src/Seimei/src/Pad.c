@@ -228,26 +228,30 @@ static void UpdatePadVibPlan(void)
     PADVIB *lpPadVib;
 
     for (i = 0; i < 8; i++, lpPadVibPlan++) {
-        if (lpPadVibPlan->bUse && lpPadVibPlan->Frame == GameSt.SystemCounter) {
-            lpPadVib = &PadVib[lpPadVibPlan->Port];
+        if (lpPadVibPlan->bUse) {
+            if (lpPadVibPlan->Frame == GameSt.SystemCounter) {
+                lpPadVib = &PadVib[lpPadVibPlan->Port];
 
-            if (lpPadVibPlan->Type == 0) {
-                lpPadVib->AddType = lpPadVibPlan->PadVib.AddType;
-                lpPadVib->LargeFrame = lpPadVibPlan->PadVib.LargeFrame;
-                if (lpPadVib->AddType == 0) {
-                    lpPadVib->NowLPower = lpPadVibPlan->PadVib.NowLPower;
-                    lpPadVib->AddLPower = 0.0f;
+                if (lpPadVibPlan->Type == 0) {
+                    lpPadVib->AddType = lpPadVibPlan->PadVib.AddType;
+                    lpPadVib->LargeFrame = lpPadVibPlan->PadVib.LargeFrame;
+                    if (lpPadVib->AddType == 0) {
+                        lpPadVib->NowLPower = lpPadVibPlan->PadVib.NowLPower;
+                        lpPadVib->AddLPower = 0.0f;
+                    } else {
+                        lpPadVib->AddLPower =
+                            (lpPadVibPlan->PadVib.AddLPower - lpPadVib->NowLPower) /
+                            lpPadVib->LargeFrame;
+                    }
+                    fspad_PadSetVibra(lpPadVibPlan->Port, 0, lpPadVib->NowLPower);
                 } else {
-                    lpPadVib->AddLPower = (lpPadVibPlan->PadVib.AddLPower - lpPadVib->NowLPower) /
-                                          lpPadVib->LargeFrame;
+                    lpPadVib->NowSPower = lpPadVibPlan->PadVib.NowSPower;
+                    lpPadVib->SmallFrame = lpPadVibPlan->PadVib.SmallFrame;
+                    fspad_PadSetSmallVibra(lpPadVibPlan->Port, 0,
+                                           (unsigned char)lpPadVib->NowSPower);
                 }
-                fspad_PadSetVibra(lpPadVibPlan->Port, 0, lpPadVib->NowLPower);
-            } else {
-                lpPadVib->NowSPower = lpPadVibPlan->PadVib.NowSPower;
-                lpPadVib->SmallFrame = lpPadVibPlan->PadVib.SmallFrame;
-                fspad_PadSetSmallVibra(lpPadVibPlan->Port, 0, (unsigned char)lpPadVib->NowSPower);
+                ClearPadVibPlan(i);
             }
-            ClearPadVibPlan(i);
         }
     }
 }
@@ -408,9 +412,7 @@ int CheckResetPad(void)
 
 int CheckPadEnable(unsigned char port)
 {
-    int state = PadState[port];
-
-    if (state != 2 && state != 6) {
+    if (PadState[port] != 2 && PadState[port] != 6) {
         return 0;
     }
     if (PadReqState[port] != 0) {

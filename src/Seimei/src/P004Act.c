@@ -109,5 +109,9 @@ static int GetP004DamageAnim(void *lpDamageParam)
     if (CheckAnimParam(lpDmgPrm->lpTarget, (unsigned short)animID)) {
         return animID;
     }
-    return lpDmgPrm->lpTarget->Hp > 0 ? 22 : 40;
+    if (lpDmgPrm->lpTarget->Hp > 0) {
+        return 22;
+    } else {
+        return 40;
+    }
 }

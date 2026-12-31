@@ -87,9 +87,11 @@ void SetSceneLoad(unsigned short scene_id, unsigned short cam_id)
     lpSceneLoad->scene_id = scene_id;
     lpSceneLoad->cam_id = cam_id;
 
-    if (!GameSt.LoadStart && LoadCamReserve != 0xFFFF) {
-        lpSceneLoad->cam_id = LoadCamReserve;
-        LoadCamReserve = 0xFFFF;
+    if (!GameSt.LoadStart) {
+        if (LoadCamReserve != 0xFFFF) {
+            lpSceneLoad->cam_id = LoadCamReserve;
+            LoadCamReserve = 0xFFFF;
+        }
     }
 }
 

@@ -64,7 +64,7 @@ void RemapVmdData(VMDHEAD *lpVmdHead)
         REMAP(lpVmdHead, lpVmdObj->lpObjReserve);
 
         lpVmdPrimHead = lpVmdObj->lpPrimHead;
-        for (j = 0; j < lpVmdObj->PrimListNum; j++, lpVmdPrimHead = lpVmdPrimHead->lpNext) {
+        for (j = 0; j < lpVmdObj->PrimListNum; j++) {
             REMAP(lpVmdHead, lpVmdPrimHead->lpBoundBox);
             REMAP(lpVmdHead, lpVmdPrimHead->lpNext);
             REMAP(lpVmdHead, lpVmdPrimHead->lpVertex);
@@ -87,6 +87,8 @@ void RemapVmdData(VMDHEAD *lpVmdHead)
             if (lpVmdObj->MatrixNum > 17) {
                 lpVmdObj->MatrixNum = 17;
             }
+
+            lpVmdPrimHead = lpVmdPrimHead->lpNext;
         }
 
         RemapVmdTree(lpVmdObj->lpTree, (unsigned int)lpVmdHead);
@@ -165,7 +167,8 @@ void SetVmdData(MDL_DATA *lpMdlData)
     lpLastVmdObj = lpVmdHead->lpObject;
     ObjectNum = lpVmdHead->ObjectNum - 1;
 
-    for (SortPrio = 0; ObjectNum; SortPrio++) {
+    SortPrio = 0;
+    while (ObjectNum) {
         lpVmdObj = lpVmdHead->lpObject + 1;
         for (i = 1; i < lpVmdHead->ObjectNum; i++, lpVmdObj++) {
             /* A morph target is not drawn itself. */
@@ -179,6 +182,7 @@ void SetVmdData(MDL_DATA *lpMdlData)
                 ObjectNum--;
             }
         }
+        SortPrio++;
     }
 
     lpVmdObj = lpVmdHead->lpObject;
@@ -279,9 +283,11 @@ static unsigned int *MakePresetObjPacket(unsigned int *lpCurDMA, MDL_DATA *lpMdl
                 lpCurDMA = MakePresetMaterialPacket(lpCurDMA, lpPrimHead->lpMaterial, lpPrimHead,
                                                     lpMdlData->lpTexList);
 
-                if (lpPrimHead->KickMaterial && lpVmdObj->lpObjParam &&
-                    lpVmdObj->lpObjParam->TexScroll != 0 && lpVmdObj->lpObjParam->TexScroll < 200) {
-                    lpVmdObj->lpObjParam->TexScroll += 200;
+                if (lpPrimHead->KickMaterial && lpVmdObj->lpObjParam) {
+                    if (lpVmdObj->lpObjParam->TexScroll != 0 &&
+                        lpVmdObj->lpObjParam->TexScroll < 200) {
+                        lpVmdObj->lpObjParam->TexScroll += 200;
+                    }
                 }
 
                 if (lpVmdObj->lpObjParam->Specular) {
@@ -421,66 +427,69 @@ static unsigned int *MakePresetMaterialPacket(unsigned int *lpCurDMA, VMDMATERIA
         lpMaterial->AlphaBlend.Alpha.D = 1;
     }
 
-    if (lpMaterial->lpDiffuseTexture && lpMaterial->lpDiffuseTexture->lpTexFileName) {
-        lpTexMng = GetTexMngByName(lpTexList, lpMaterial->lpDiffuseTexture->lpTexFileName);
-        if (lpTexMng) {
-            lpTm2 = lpTexMng->lpTm2;
+    if (lpMaterial->lpDiffuseTexture) {
+        if (lpMaterial->lpDiffuseTexture->lpTexFileName) {
+            lpTexMng = GetTexMngByName(lpTexList, lpMaterial->lpDiffuseTexture->lpTexFileName);
+            if (lpTexMng) {
+                lpTm2 = lpTexMng->lpTm2;
 
-            *lpCurDMA++ = DMA_CNT(5);
-            *lpCurDMA++ = 0;
+                *lpCurDMA++ = DMA_CNT(5);
+                *lpCurDMA++ = 0;
 
-            *lpCurDMA++ = 0;
-            *lpCurDMA++ = VIF_UNPACK(V4_32, 5, VIF_TOP | VIF_USN);
+                *lpCurDMA++ = 0;
+                *lpCurDMA++ = VIF_UNPACK(V4_32, 5, VIF_TOP | VIF_USN);
 
-            *lpCurDMA++ = 0x8000 | 4;
-            *lpCurDMA++ = 0x10000000;
-            *lpCurDMA++ = 14;
-            *lpCurDMA++ = 0;
+                *lpCurDMA++ = 0x8000 | 4;
+                *lpCurDMA++ = 0x10000000;
+                *lpCurDMA++ = 14;
+                *lpCurDMA++ = 0;
 
-            lpTm2->tex0.CLD = 1;
+                lpTm2->tex0.CLD = 1;
 
-            *((unsigned long *)lpCurDMA)++ = 0;
-            *((unsigned long *)lpCurDMA)++ = GS_TEXFLUSH;
-            *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpTm2->tex1;
-            *((unsigned long *)lpCurDMA)++ = GS_TEX1_1;
-            *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpTm2->tex0;
-            *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
-            *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpMaterial->AlphaBlend.Alpha;
-            *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
+                *((unsigned long *)lpCurDMA)++ = 0;
+                *((unsigned long *)lpCurDMA)++ = GS_TEXFLUSH;
+                *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpTm2->tex1;
+                *((unsigned long *)lpCurDMA)++ = GS_TEX1_1;
+                *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpTm2->tex0;
+                *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
+                *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpMaterial->AlphaBlend.Alpha;
+                *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
 
-            if (lpPrimHead->KickMaterial) {
-                lpTexMng =
-                    GetTexMngByName(lpTexList, lpMaterial->lpReflectionTexture->lpTexFileName);
-                if (lpTexMng) {
-                    lpTm2 = lpTexMng->lpTm2;
+                if (lpPrimHead->KickMaterial) {
+                    lpTexMng =
+                        GetTexMngByName(lpTexList, lpMaterial->lpReflectionTexture->lpTexFileName);
+                    if (lpTexMng) {
+                        lpTm2 = lpTexMng->lpTm2;
 
-                    *lpCurDMA++ = DMA_CNT(3);
-                    *lpCurDMA++ = 0;
+                        *lpCurDMA++ = DMA_CNT(3);
+                        *lpCurDMA++ = 0;
 
-                    *lpCurDMA++ = 0;
-                    *lpCurDMA++ = VIF_UNPACK(V4_32, 3, VIF_TOP | VIF_USN | 6);
+                        *lpCurDMA++ = 0;
+                        *lpCurDMA++ = VIF_UNPACK(V4_32, 3, VIF_TOP | VIF_USN | 6);
 
-                    *lpCurDMA++ = 0x8000 | 2;
-                    *lpCurDMA++ = 0x10000000;
-                    *lpCurDMA++ = 14;
-                    *lpCurDMA++ = 0;
+                        *lpCurDMA++ = 0x8000 | 2;
+                        *lpCurDMA++ = 0x10000000;
+                        *lpCurDMA++ = 14;
+                        *lpCurDMA++ = 0;
 
-                    *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpTm2->tex0;
-                    *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
+                        *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpTm2->tex0;
+                        *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
 
-                    if (lpMaterial->lpMaterialParam && lpMaterial->lpMaterialParam->UseCompTex) {
-                        *((unsigned long *)lpCurDMA)++ = GS_ALPHA(1, 2, 0, 2, 128);
-                        *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
+                        if (lpMaterial->lpMaterialParam &&
+                            lpMaterial->lpMaterialParam->UseCompTex) {
+                            *((unsigned long *)lpCurDMA)++ = GS_ALPHA(1, 2, 0, 2, 128);
+                            *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
+                        } else {
+                            *((unsigned long *)lpCurDMA)++ = GS_ALPHA(0, 2, 2, 1, 128);
+                            *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
+                        }
                     } else {
-                        *((unsigned long *)lpCurDMA)++ = GS_ALPHA(0, 2, 2, 1, 128);
-                        *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
+                        lpPrimHead->KickMaterial = 0;
                     }
-                } else {
-                    lpPrimHead->KickMaterial = 0;
                 }
-            }
 
-            return lpCurDMA;
+                return lpCurDMA;
+            }
         }
     }
 
@@ -540,9 +549,11 @@ static unsigned int *MakePresetMorphObjPacket(unsigned int *lpCurDMA, MDL_DATA *
                 lpCurDMA = MakePresetMaterialPacket(lpCurDMA, lpPrimHead->lpMaterial, lpPrimHead,
                                                     lpMdlData->lpTexList);
 
-                if (lpPrimHead->KickMaterial && lpVmdObj->lpObjParam &&
-                    lpVmdObj->lpObjParam->TexScroll != 0 && lpVmdObj->lpObjParam->TexScroll < 200) {
-                    lpVmdObj->lpObjParam->TexScroll += 200;
+                if (lpPrimHead->KickMaterial && lpVmdObj->lpObjParam) {
+                    if (lpVmdObj->lpObjParam->TexScroll != 0 &&
+                        lpVmdObj->lpObjParam->TexScroll < 200) {
+                        lpVmdObj->lpObjParam->TexScroll += 200;
+                    }
                 }
 
                 if (lpVmdObj->lpObjParam->Specular) {

@@ -27,10 +27,12 @@ int GetFreePointLightIndex(void)
 
 void SetPointLightOn(int PLightNo, float *Col, float Radius)
 {
-    if (PLightNo <= 16 && !PointLightMng[PLightNo].bUse) {
-        PointLightMng[PLightNo].bUse = 1;
-        sceVu0CopyVector(PointLightMng[PLightNo].Col, Col);
-        PointLightMng[PLightNo].Radius = Radius;
+    if (PLightNo <= 16) {
+        if (!PointLightMng[PLightNo].bUse) {
+            PointLightMng[PLightNo].bUse = 1;
+            sceVu0CopyVector(PointLightMng[PLightNo].Col, Col);
+            PointLightMng[PLightNo].Radius = Radius;
+        }
     }
 }
 

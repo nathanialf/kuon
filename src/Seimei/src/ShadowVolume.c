@@ -31,8 +31,10 @@ void SetSmdData(MDL_DATA *lpMdlData)
     for (i = 0; i < lpSmdHead->ObjectNum; i++, lpSmdObj++) {
         lpSmdObj->lpObjParam = (void *)lpCurDMA;
 
-        for (lpPrimHead = lpSmdObj->lpPrimHead; lpPrimHead; lpPrimHead = lpPrimHead->lpNext) {
+        lpPrimHead = lpSmdObj->lpPrimHead;
+        while (lpPrimHead) {
             lpCurDMA = MakePresetPrimListPacket(lpCurDMA, lpPrimHead);
+            lpPrimHead = lpPrimHead->lpNext;
         }
 
         *lpCurDMA++ = DMA_RET(0);
