@@ -8,21 +8,21 @@
 #include "sce/libvu0.h"
 
 struct __fshit_line_st {
-    float P[4];
-    float V[4];
+    sceVu0FVECTOR P;
+    sceVu0FVECTOR V;
 };
 
 struct __fshit_polygon_st {
-    float P1[4];
-    float P2[4];
-    float P3[4];
-    float V12[4];
-    float V13[4];
-    float N[4];
+    sceVu0FVECTOR P1;
+    sceVu0FVECTOR P2;
+    sceVu0FVECTOR P3;
+    sceVu0FVECTOR V12;
+    sceVu0FVECTOR V13;
+    sceVu0FVECTOR N;
 };
 
 struct __fshit_sphere_st {
-    float P[4];
+    sceVu0FVECTOR P;
     float R;
 };
 
@@ -34,14 +34,14 @@ struct __fshit_cylinder_st {
 };
 
 struct __fshit_ycylinder_st {
-    float P[4];
+    sceVu0FVECTOR P;
     float H;
     float R;
 };
 
 struct __fshit_capsule_st {
-    float P1[4];
-    float P2[4];
+    sceVu0FVECTOR P1;
+    sceVu0FVECTOR P2;
     float R;
 };
 
@@ -51,22 +51,22 @@ struct __fshit_hit_line_st {
 };
 
 struct __fshit_hit_sphere_st {
-    float N[4];
+    sceVu0FVECTOR N;
     float depth;
 };
 
 struct __fshit_hit_cylinder_st {
-    float N[4];
+    sceVu0FVECTOR N;
     float depth;
 };
 
 struct __fshit_hit_ycylinder_st {
-    float N[4];
+    sceVu0FVECTOR N;
     float depth;
 };
 
 struct __fshit_hit_capsule_st {
-    float N[4];
+    sceVu0FVECTOR N;
     float depth;
 };
 
