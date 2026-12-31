@@ -1072,6 +1072,78 @@ void CheckAutoEvent(struct _mdlmng *lpMdlMng)
     }
 }
 
+/* The outline of an event's range, in the colour it is shown in while debugging.  The link removed
+   this function (docs/DECISIONS.md, "Rulings by the heuristic", 3): the debug information has two
+   arrays, sixteen positions and four integers, that no function left owns, and 69 lines are free
+   here.  Name and body are derived, the choice of the position from CheckAutoEvent; the call that
+   drew the outline is not in the image. */
+void DrawMapEvent(void) /* derived name */
+{
+    int i;
+    int EventNum = GetMapPartsNum(PARTS_EVENT);
+    MAP_PARTS_INFO *lpEventParts = GetMapPartsStart(PARTS_EVENT);
+    struct _EVT_DATA_ST *lpEventData;
+    MAP_PARTS_INFO *lpParts;
+    sceVu0FVECTOR EventPos, EventAng;
+    int EventMdlMngIndex;
+    struct _mdlmng *lpEventMdlMng;
+    sceVu0FVECTOR Pos[16];
+    sceVu0IVECTOR Color;
+    int j;
+
+    for (i = 0; i < EventNum; i++, lpEventParts++) {
+        lpEventData = (struct _EVT_DATA_ST *)lpEventParts->MapObjData;
+
+        switch (lpEventData->FollowType) {
+        case PARTS_EVENT:
+            sceVu0CopyVector(EventPos, lpEventParts->Pos);
+            sceVu0CopyVector(EventAng, lpEventParts->Ang);
+            break;
+        case PARTS_OBJ:
+            EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpEventData->FollowId);
+            lpEventMdlMng = &MdlMng[EventMdlMngIndex + MDLMNG_OBJ];
+            if (!lpEventMdlMng->bUse)
+                continue;
+            sceVu0CopyVector(EventPos, lpEventMdlMng->Pos);
+            sceVu0CopyVector(EventAng, lpEventMdlMng->Ang);
+            break;
+        case PARTS_ENE:
+            EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, lpEventData->FollowId);
+            lpEventMdlMng = &MdlMng[EventMdlMngIndex + MDLMNG_ENE];
+            if (!lpEventMdlMng->bUse)
+                continue;
+            sceVu0CopyVector(EventPos, lpEventMdlMng->Pos);
+            sceVu0CopyVector(EventAng, lpEventMdlMng->Ang);
+            break;
+        case PARTS_ITEM:
+            EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ITEM, lpEventData->FollowId);
+            lpEventMdlMng = &MdlMng[EventMdlMngIndex + MDLMNG_ITEM];
+            if (!lpEventMdlMng->bUse)
+                continue;
+            sceVu0CopyVector(EventPos, lpEventMdlMng->Pos);
+            sceVu0CopyVector(EventAng, lpEventMdlMng->Ang);
+            break;
+        default:
+            lpParts = GetMapPartsInfoByCtrlId(lpEventData->FollowType, lpEventData->FollowId);
+            if (!lpParts)
+                continue;
+            sceVu0CopyVector(EventPos, lpParts->Pos);
+            sceVu0CopyVector(EventAng, lpParts->Ang);
+            break;
+        }
+
+        for (j = 0; j < 16; j++) {
+            Pos[j][0] = EventPos[0] + sinf(2.0f * PI * j / 16.0f) * lpEventData->EventDist;
+            Pos[j][1] = EventPos[1];
+            Pos[j][2] = EventPos[2] + cosf(2.0f * PI * j / 16.0f) * lpEventData->EventDist;
+            Pos[j][3] = 1.0f;
+        }
+        memset(Color, 0, sizeof(Color));
+        Color[0] = 128;
+        Color[3] = 128;
+    }
+}
+
 static void SetMapSfxData(void)
 {
     int i;

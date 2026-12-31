@@ -12,6 +12,12 @@
 #include "sce/stddef.h"
 #include "sce/string.h"
 
+struct _MSG_NODE_ST {
+    unsigned int next;
+    unsigned int prev;
+    struct _MSG_DATA_ST msg_data;
+};
+
 enum _MBCharType { MBType_SB, MBType_DB1, MBType_DB2, MBType_ERR };
 
 static char msgmng_error_str[256] = {0};
@@ -34,6 +40,21 @@ static void MsgData_Init(struct _MSG_DATA_ST *pMsgData)
     pMsgData->fdata1 = 0.0f;
     pMsgData->fdata2 = 0.0f;
     pMsgData->fdata3 = 0.0f;
+}
+
+/* Empties a node.  The link removed this function (docs/DECISIONS.md, "Rulings by the heuristic",
+   3): the debug information has the node's record in this file, and only a function that takes or
+   returns one puts it there.  Name, place and body are derived. */
+int MsgNode_Init(struct _MSG_NODE_ST *pMsgNode) /* derived name */
+{
+    if (pMsgNode == NULL)
+        return 0;
+
+    pMsgNode->next = 0;
+    pMsgNode->prev = 0;
+    MsgData_Init(&pMsgNode->msg_data);
+
+    return 1;
 }
 
 int MsgMng_Initialize(struct _MSG_MNG_ST *pMsgMng)

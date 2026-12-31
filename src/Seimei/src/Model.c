@@ -4,6 +4,7 @@
 #include "Binder.h"
 #include "Camera.h"
 #include "ClothSimulator.h"
+#include "DrawMng.h"
 #include "Dss.h"
 #include "File.h"
 #include "Hmd.h"
@@ -344,6 +345,29 @@ void KickMdlPacket(void)
 
     MdlPacketMemID = 1 - MdlPacketMemID;
     lpMdlPacketMem = MDL_PACKET_HALF(MdlPacketMemID);
+}
+
+/* Adds a model to the count of polygons drawn.  The link removed this function
+   (docs/DECISIONS.md, "Rulings by the heuristic", 3): the debug information lists lpDrawMng as
+   used between KickMdlPacket and RemakeTexPacket, where nothing left does.  That it is the count is
+   derived from TotalPolyNum, which DrawInit clears and nothing left adds to; the loops are
+   SetDummyPolyData's, the name is derived. */
+void AddMdlPolyNum(MDL_DATA *lpMdlData) /* derived name */
+{
+    int i, j;
+    VMDHEAD *lpVmdHead = lpMdlData->lpVmdHead;
+    VMDOBJ *lpVmdObj;
+    struct _vmdprimhead *lpPrimHead;
+
+    lpVmdObj = lpVmdHead->lpObject;
+    for (i = 0; i < lpVmdHead->ObjectNum; i++) {
+        lpPrimHead = lpVmdObj->lpPrimHead;
+        for (j = 0; j < lpVmdObj->PrimListNum; j++) {
+            lpDrawMng->TotalPolyNum += lpPrimHead->PrimNum;
+            lpPrimHead = lpPrimHead->lpNext;
+        }
+        lpVmdObj++;
+    }
 }
 
 static void RemakeTexPacket(MDL_DATA *lpMdlData)
