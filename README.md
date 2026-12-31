@@ -4,12 +4,13 @@ A matching decompilation of Kuon (FromSoftware, 2004, PlayStation 2): C
 source that, compiled and linked with the developer's own tools, gives the
 game's boot ELF.
 
-There are five targets, one branch each (`docs/DECISIONS.md` D7):
+There are five targets. `main` builds the first two from one set of sources;
+the others have a branch each (`docs/DECISIONS.md` D7):
 
 | slug | branch | base ELF | what every commit proves |
 |---|---|---|---|
 | `aug2` | `main` | the preview build of 2004-08-02 | the loaded segment is equal: address, size, every byte |
-| `usa` | `usa` | the USA retail disc, SLUS-21007 | the whole file has the disc's SHA-1 |
+| `usa` | `main` | the USA retail disc, SLUS-21007 | the whole file has the disc's SHA-1 |
 | `pal` | `pal` | the European disc, SLES-53411 | the same; ready, not started: no source yet |
 | `jpn` | `jpn` | the Japanese disc, SLPS-25329 | the same; ready, not started: no source yet |
 | `kor` | `kor` | the Korean disc, SLKA-25171 | the same; ready, not started: no source yet |
@@ -17,7 +18,7 @@ There are five targets, one branch each (`docs/DECISIONS.md` D7):
 Every known release, preview and promotional disc, held or not, is listed in
 `docs/TARGETS.md`, "Known versions".
 
-This branch is `aug2`. Its base ELF is not stripped: the ELF's own symbol
+The base ELF of `aug2` is not stripped: its own symbol
 table and debug sections name every function, its source file and its lines.
 The tree uses those names and the developer's own file layout.
 
@@ -27,11 +28,12 @@ from that ELF (`docs/LEGAL.md`) and compares the result with it.
 
 ## State
 
-Every function of the ELF comes from source, and the build takes nothing from
-your ELF but the content tables' values. The figures are in
-`docs/aug2/PROGRESS.md` and on the dashboard page (`docs/index.html`).
+Every function of both ELFs comes from source, and the build takes nothing from
+your ELF but the content tables' values and, for `usa`, one register mask of the
+file's `.reginfo` (`config/stubs.usa.txt`). The figures are in
+`docs/aug2/PROGRESS.md`, `docs/usa/PROGRESS.md` and on the dashboard page (`docs/index.html`).
 
-The rebuilt file is not yet equal outside the loaded segment: its symbol
+The rebuilt `aug2` file is not yet equal outside the loaded segment: its symbol
 names, debug information and line tables still differ
 (`docs/aug2/WHOLE_FILE.md`). Closing that, and the audit of every text the
 image does not attest, is the finishing work (`docs/FINISHING.md`).
@@ -57,8 +59,10 @@ from public archives, each checked against a pinned SHA-256, builds the VU
 assembler `dvp-as` from public source, extracts the ELF, builds and runs the
 gate. The first run takes a few minutes and about 1 GB of disk, most of it
 temporary. It ends with `gate: OK [aug2]`.
-For a retail ELF, check out branch `usa`,
-`pal`, `jpn` or `kor` and read its own `README.md`. Details: `docs/BUILDING.md`.
+For the USA retail ELF link your image of that disc as
+`baserom/Kuon_USA.iso` beside the other, which it needs too, and run
+`VERSION=usa ./build.sh`. `pal`, `jpn` and `kor` have a branch each with its
+own `README.md`. Details: `docs/BUILDING.md`.
 
 ## Layout
 

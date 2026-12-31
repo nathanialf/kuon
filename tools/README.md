@@ -5,7 +5,9 @@
 | `setup.sh` | idempotent host setup: the venv from `requirements.txt`; wibo, the Metrowerks compiler, assembler and linker, ee-gcc 2.9-991111 and 2.96, and the VU assembler `dvp-as` (built from a pinned commit) into `tools/cc/`; the git hooks |
 | `kuon_version.py` | the target slug (`VERSION`, or the first configured: `aug2` on `main`), its paths, the disc table with each target's gate, the compiler build (`pal` has its own; `jpn` and `kor` have `aug2`'s) |
 | `extract_elf.py` | reads the boot ELF from the user's disc image into `baserom/<slug>/` and checks or records its SHA-1 |
-| `survey_elf.py` | the function list `config/functions.<slug>.txt`, and `docs/SURVEY.md` with `--md`. A base with a symbol table (`aug2`) gives the list itself; a stripped one (`usa`) is scanned for boundaries |
+| `survey_elf.py` | the function list `config/functions.<slug>.txt`, and `docs/SURVEY.md` with `--md` (`docs/<slug>/SURVEY.md` for another target than `aug2`). A base with a symbol table (`aug2`) gives the list itself; a stripped one (`usa`) is scanned for boundaries |
+| `version_text.py` | the text one target compiles: a shared source without the `VERSION_<SLUG>` lines of the others, in `build/<slug>/tree/`; checks the blocks (`--self-test`) |
+| `gen_stubs.py` | what `config/stubs.<slug>.txt` says the link still takes from the user's ELF, as an object under `build/<slug>/stubs/`; none for `aug2` |
 | `gen_ninja.py` | writes `build.ninja` from `config/link_order.<slug>.txt` and `config/flags.<slug>.txt`; fails on a source the link order does not list and on a `.vsm` no `.dsm` includes |
 | `compile_game.py` | compiles the game's sources in one `mwccps2` process, in link order and in the state the developer's process had, by the developer's paths; `quick_diff.py` and `line_check.py` compile single files through it |
 | `link_kpatch.py` | links the kernel patch code of `src/sce/libkernl/kpatch/` at its address and writes it as an array header under `build/<slug>/kpatch/` |
@@ -15,7 +17,7 @@
 | `relay_symbols.py` | pairs `aug2`'s functions and data objects with those of a stripped target and writes the names it can place, with a class per row ("Names for the other targets" below) |
 | `check_elf.py` | `--gate`: the rebuilt ELF against the base. `aug2`: the loaded segment (address, memory size, every byte); the others: the whole file's SHA-1. On failure the first differing addresses and their owners. `--report` runs `file_report.py` |
 | `file_report.py` | a report, not a gate: the whole file against the base, one line per header and section, and what `.debug`, `.line` and the symbol numbers differ in per source file; `tools/build.sh report` writes it to `docs/<slug>/WHOLE_FILE.md`, the detail (names and types of the base) to `build/<slug>/file_report.txt`, untracked |
-| `quick_diff.py` | compiles one source and compares each of its functions and initialised variables with the base at its address, relocated fields included (symbol plus addend); names what it could not compare and why |
+| `quick_diff.py` | for `aug2`: compiles one source and compares each of its functions and initialised variables with the base at its address, relocated fields included (symbol plus addend); names what it could not compare and why |
 | `line_check.py` | a report, not a gate: compiles game sources with `-g` and compares each function's line table with the base's; says where equal bytes hide another text |
 | `layout_lines.py` | puts each function and statement of a game source on the line the base's `.line` gives it, by white space alone, and proves the tokens and the object unchanged; the formatter of record of those sources ("Layout" below) |
 | `counter_check.py` | a report, not a gate: compares the numbers the compiler gave its local symbols (`@<n>`, `<name>$<n>`) with the base's; constructs without bytes or lines count in them |

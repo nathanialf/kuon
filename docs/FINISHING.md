@@ -8,10 +8,8 @@ written down before the first region is complete so the end state is the
 standard from the start.
 
 It is written for `aug2`, the preview build on `main` (`docs/DECISIONS.md`
-D7). Branch `usa` rebuilds the stripped retail ELF: there the gate is already
-the whole file, names come from strings and byte equality only, and the
-placeholders `FUN_<addr>`, `D_<addr>`, `src/unknown/` and
-`src/include/unknown.h` still exist and have to go.
+D7). `usa`, the stripped retail ELF, is built from the same sources; its
+gate is the whole file. Branch `usa` is the earlier single-target tree.
 
 ## Phase 1 ended on 2026-12-31 (`aug2`)
 
@@ -159,8 +157,13 @@ read from the tree on 2026-12-31: done, partly or open.
   `FSSDIVAG.IRX`, `FSSDSYTH.IRX`, `FSMFSTRM.IRX`) the same way, as ICO's did:
   its differences inline in the shared files as `VERSION_<SLUG>` blocks, never
   a per-target copy; its slug in `tools/kuon_version.py`; its progress on the
-  dashboard. Open: `usa` has 805 of 3856 functions on its branch
-  (`docs/usa/PROGRESS.md` there); no `VERSION_<SLUG>` block is in `src/`.
+  dashboard. Done for `usa`: 3856 of 3856 functions from the shared sources
+  (`docs/usa/PROGRESS.md`), the whole file's SHA-1 as the gate, 16 functions
+  with `VERSION_USA` blocks (`docs/usa/DIFFERENCES.md`). Each target is compiled
+  from its own text (`tools/version_text.py`), so a block for one moves no
+  line of another. Open for `usa`: the register masks of `.reginfo` come from
+  the base (`config/stubs.usa.txt`); the dashboard's site script still takes
+  `usa` from its branch; `tools/quick_diff.py` does not work on a stripped ELF.
 - **F20 The repository's end shape is ICO's** (maintainer, 2026-12-31).
   When the prototype is whole, the other versions follow, one after the
   other, each carrying over as much as possible from those before it
@@ -173,7 +176,8 @@ read from the tree on 2026-12-31: done, partly or open.
   into them; they share the build layer). Names reach the stripped
   targets from the prototype's symbol table by pairing
   (`docs/TARGETS.md`), as far as the evidence carries. Open: the pairing tool is
-  there (`tools/relay_symbols.py`); `pal`, `jpn` and `kor` have no source.
+  there (`tools/relay_symbols.py`) and `usa` is done (F12); `pal`, `jpn` and
+  `kor` have no source.
 - **F21 Audit every exception as a crutch** (maintainer, 2026-12-31). At
   finishing, each thing that is not plain C written from the image is
   treated as a crutch until proven otherwise, and the proof is rerun, not

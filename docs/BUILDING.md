@@ -1,10 +1,10 @@
 # Building
 
-This is branch `main`, target `aug2`: the preview build of 2004-08-02. The
-USA retail ELF (`usa`) is built from branch `usa`, with that branch's own
-copy of this file. The PAL, Japanese and
+Branch `main` has two targets: `aug2`, the preview build of 2004-08-02, and
+`usa`, the USA retail ELF. The steps below are written for `aug2`; what `usa`
+has of its own is under "The target `usa`". The PAL, Japanese and
 Korean ELFs (`pal`, `jpn`, `kor`) have a branch each in the same way, with no
-source yet. No other target's `config/sha1sums.<slug>.txt` is on `main`, so
+source yet. Their `config/sha1sums.<slug>.txt` is not on `main`, so
 none of them is a configured target here (`tools/kuon_version.py`).
 
 ## Requirements
@@ -50,6 +50,32 @@ gate: OK [aug2] build/aug2/kuon.elf loaded segment SHA-1 294a1d49a96589c9caf6883
 
 That SHA-1 is the loaded segment's. The one in `config/sha1sums.aug2.txt` is
 the whole base ELF's, and identifies your input.
+
+### The target `usa`
+
+```sh
+ln -s "/path/to/your/USA retail image" baserom/Kuon_USA.iso
+VERSION=usa ./build.sh
+```
+
+`VERSION=usa` before any command picks it; `tools/build.sh gate-all` builds both.
+It needs the preview build's image too: this ELF is stripped, and the types and
+names of the content tables are read from `aug2`'s. The values are this ELF's.
+The gate is the whole file's SHA-1:
+
+```
+gate: OK [usa] build/usa/kuon.elf SHA-1 daaee74780e8294dd27f06c8649a1d08a141734b (1409200 bytes); from the base: .reginfo register-masks
+```
+
+The last words name what `tools/gen_stubs.py` takes from your ELF besides
+(`config/stubs.usa.txt`).
+
+A difference between the targets is a block in the shared source: `#ifdef
+VERSION_USA`, `#ifndef`, or `#if defined(VERSION_A) || defined(VERSION_B)`, with
+`#else`. The compiler does not see these lines. `tools/version_text.py` writes
+each target's own text to `build/<slug>/tree/`, so a block for one target moves
+no line number of another. A block with an unknown slug or without its end
+stops `tools/gen_ninja.py`. `tools/version_text.py --self-test` tests the rules.
 
 ### The toolchain
 

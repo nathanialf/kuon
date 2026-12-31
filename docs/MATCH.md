@@ -9,7 +9,7 @@ and nothing else.
 
 The proof of the bytes is `tools/check_elf.py --gate`: the tracked sources
 are compiled and linked by Metrowerks' linker, and the rebuilt ELF's loaded segment equals the base's in address, size and every
-byte. On branch `usa` the gate is the whole file's SHA-1. This document is
+byte. For `usa` the gate is the whole file's SHA-1. This document is
 the method, carried over from the ICO and The Last Guardian projects'
 matching campaigns and adapted to this target. `docs/DECISIONS.md` holds the
 standard it serves; where the two differ, the later ruling there wins.
@@ -55,7 +55,7 @@ Metrowerks CodeWarrior for PlayStation 2 (`mwcps2-3.0b38-030307`;
 D1, D8) and linked by its `mwldps2` (D2). The build and flags are inferred
 from the bytes, not recorded in the image (D8). The base is the preview build
 of 2004-08-02 and is not stripped: `.symtab`, `.debug` and `.line` give every
-game function's name, file and lines (D7). The retail ELF on branch `usa` is
+game function's name, file and lines (D7). The retail ELF, `usa`, is
 stripped and has none of this. The SCE SDK and the C runtime at the start of
 the text were compiled with ee-gcc, not by Metrowerks; they are separate
 prefixes with their own flags (D3, D3a, D3b).
