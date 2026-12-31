@@ -1114,7 +1114,7 @@ static unsigned int *_MakePacket_SetBlend(unsigned int *lpCurDMA_, unsigned shor
 static unsigned int *_MakePacket_CopyFrameBuffer(unsigned int *lpCurDMA)
 {
 
-    DRAWENV *lpEnv = lpDrawMng->dbBufID == 0 ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
+    sceGsDrawEnv *lpEnv = lpDrawMng->dbBufID == 0 ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     unsigned int tex_width = 1 << s_fb_width_pow;
     unsigned int tex_height = 1 << s_fb_height_pow;
 
