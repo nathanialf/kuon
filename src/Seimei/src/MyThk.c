@@ -25,15 +25,6 @@ static unsigned int CheckMyStairsState(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 static unsigned int CheckMyCrouchState(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 static struct _mdlmng *GetMyTargetEnemy(struct _mdlmng *lpMy, float MinDist);
 
-/* Where the stick points as the camera sees it.
-   Derived name: the image has no copy of this function. */
-static float GetPadCamAngle(MY_CTRL *lpCtrl)
-{
-    float PadAng = Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V);
-
-    return PadAng + lpDrawMng->camAng[1];
-}
-
 /* Shifts the record of what the stick asked for.
    Derived name: the image has no copy of this function. */
 static void SetMyMoveParam(MY_CTRL *lpCtrl, float moveRange, float moveAngle)
@@ -169,7 +160,8 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 
     if (GameSt.KeyConfType == 0) {
         if (!CheckCamDirLock(lpCtrl->key.L3V, lpCtrl->key.L3H)) {
-            float PadAng = GetPadCamAngle(lpCtrl);
+            float PadAng =
+                Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V) - -lpDrawMng->camAng[1];
             moveAngle = NORMALIZE_ANGLE(PadAng);
         } else {
             moveAngle = lpCtrl->moveAngle[0];
@@ -311,7 +303,7 @@ static void MyThkPadMukade(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 
     moveRange = lpCtrl->key.L3H * lpCtrl->key.L3H + lpCtrl->key.L3V * lpCtrl->key.L3V;
 
-    PadAng = GetPadCamAngle(lpCtrl);
+    PadAng = Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V) - -lpDrawMng->camAng[1];
     PadAng = NORMALIZE_ANGLE(PadAng);
 
     SetMyMoveParam(lpCtrl, moveRange, PadAng);
@@ -368,9 +360,10 @@ static void MyThkPadMukade(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
     case 144:
         CheckMyStruggleStick(lpMy, lpCtrl);
 
-        if (lpAnimCtrl->NumFrame < lpAnimCtrl->MaxFrame - 10.0f && lpCtrl->BreakFollow != 255 &&
-            lpCtrl->BreakFollow < lpCtrl->key.LStruggle) {
-            SetMyDamage(lpMy, lpCtrl, 145);
+        if (lpAnimCtrl->NumFrame < lpAnimCtrl->MaxFrame - 10.0f) {
+            if (lpCtrl->BreakFollow != 255 && lpCtrl->BreakFollow < lpCtrl->key.LStruggle) {
+                SetMyDamage(lpMy, lpCtrl, 145);
+            }
         }
         break;
     }
@@ -392,7 +385,8 @@ static void MyThkPadTotter(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 
     if (GameSt.KeyConfType == 0) {
         if (!CheckCamDirLock(lpCtrl->key.L3V, lpCtrl->key.L3H)) {
-            float PadAng = GetPadCamAngle(lpCtrl);
+            float PadAng =
+                Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V) - -lpDrawMng->camAng[1];
             moveAngle = NORMALIZE_ANGLE(PadAng);
         } else {
             moveAngle = lpCtrl->moveAngle[0];
@@ -533,7 +527,8 @@ static unsigned int CheckMyCrouchState(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
     }
 
     angY = Math_VectorToAngle(-(DirPos[0] - lpMy->Pos[0]), -(DirPos[2] - lpMy->Pos[2]));
-    if (ABS(Math_GetAngleDist(lpMy->Ang[1], angY)) > PI / 4.0f)
+    angY = ABS(Math_GetAngleDist(lpMy->Ang[1], angY));
+    if (angY > PI / 4.0f)
         return 0;
 
     return 1;
@@ -557,8 +552,9 @@ unsigned short GetMyAttackAnim(struct _mdlmng *lpMy, MY_CTRL *lpCtrl, int btn)
         return 50;
     }
 
-    if (lpMy->IndexAnim == 40 && CheckMyWeapon(lpMy, lpCtrl)) {
-        return 50;
+    if (lpMy->IndexAnim == 40) {
+        if (CheckMyWeapon(lpMy, lpCtrl))
+            return 50;
     }
 
     switch (lpEquip->type) {

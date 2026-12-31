@@ -59,6 +59,7 @@ struct ITEMCOLLECT_ST_ s_aItemNum[ITEM_KIND_MAX][ITEM_IDX_MAX];
 /* The file also had two unused statics the developer's link dropped, s_szDmyComment[5] and
    s_pBuff_ItemList; the image does not hold their values. */
 
+static void _InitItemData(void);
 static void _InitSequenceData(void);
 
 /* An item's kind and its place in the kind.
@@ -71,27 +72,6 @@ static unsigned short _GetItemType(unsigned short item_id_)
 static unsigned short _GetItemIdx(unsigned short item_id_)
 {
     return ITEM_IDX(item_id_);
-}
-
-/* Gives every item its number and its name in the message file.
-   Derived name: the image has no copy of this function. */
-static void _InitItemData(void)
-{
-    struct {
-        char *szName;
-        unsigned int id;
-    } aItemList[124] = {
-
-#include "ItemMng/ItemMng_CallBack_FinishLoadFile_ItemList.aItemList.inc"
-    }; /* derived name */
-    int i;
-
-    for (i = 0; i < ARRAY_NUM(aItemList); i++) {
-        unsigned int id = aItemList[i].id;
-        s_aItemData[_GetItemType(id)][_GetItemIdx(id)].id = id;
-        s_aItemData[_GetItemType(id)][_GetItemIdx(id)].pName =
-            (char *)KnMsgMng_GetMsgStr(MSG_ID_ITEM_NAME + i);
-    }
 }
 
 /* Derived name: the image has no copy of this function. */
@@ -136,8 +116,7 @@ void ItemMng_CallBack_FinishLoadFile_ItemList(void)
     int i;
     int j;
 
-    memset(s_aItemNum, 0, sizeof(s_aItemNum));
-    _InitSequenceData();
+    ItemMng_Clear();
 
     _InitItemData();
 
@@ -149,10 +128,8 @@ void ItemMng_CallBack_FinishLoadFile_ItemList(void)
 
     for (i = 1; i < ITEM_KIND_MAX; i++) {
         for (j = 0; j < ITEM_IDX_MAX; j++) {
-            int id = s_aItemData[i][j].id;
-
-            if (id) {
-                sprintf(buff, "me_i%05d.tm2", id);
+            if (s_aItemData[i][j].id != 0) {
+                sprintf(buff, "me_i%05d.tm2", s_aItemData[i][j].id);
                 s_aItemData[i][j].pTex = GetTexMngByName(GetGameTexList(), buff);
             }
         }
@@ -247,35 +224,37 @@ char *ItemMng_GetItemName(unsigned short type_, unsigned short idx_)
 
 int ItemMng_Add_Direct(unsigned short item_id_, short num_)
 {
-    unsigned short type;
-    unsigned short idx;
+    struct {
+        unsigned short type;
+        unsigned short idx;
+    } Id; /* derived names: the base lists no scalar local here */
 
     if (!_IsItem(item_id_))
         return 0;
 
-    type = ITEM_TYPE(item_id_);
-    idx = ITEM_IDX(item_id_);
+    Id.type = ITEM_TYPE(item_id_);
+    Id.idx = ITEM_IDX(item_id_);
 
-    if (type == ITEM_TYPE_BOOK) {
-        int num = num_ + s_aItemNum[type][idx].book.have;
+    if (Id.type == ITEM_TYPE_BOOK) {
+        int num = num_ + s_aItemNum[Id.type][Id.idx].book.have;
 
         if (num > 1)
             num = 1;
         if (num < 0)
             num = 0;
-        s_aItemNum[type][idx].book.have = num;
+        s_aItemNum[Id.type][Id.idx].book.have = num;
     } else {
-        int num = num_ + s_aItemNum[type][idx].item.num;
+        int num = num_ + s_aItemNum[Id.type][Id.idx].item.num;
 
         if (num > 99)
             num = 99;
         if (num < 0)
             num = 0;
-        s_aItemNum[type][idx].item.num = num;
+        s_aItemNum[Id.type][Id.idx].item.num = num;
     }
 
     if (0 < num_) {
-        return s_aItemNum[type][idx].item.got = 1;
+        return s_aItemNum[Id.type][Id.idx].item.got = 1;
     }
     return 1;
 }
@@ -394,6 +373,27 @@ int ItemMng_CheckGetExperience(unsigned short item_id_)
 unsigned short ItemMng_GetItemMaxNum(unsigned short type_)
 {
     return s_aSeqSize[GameSt.PlayerId][type_];
+}
+
+/* Gives every item its number and its name in the message file.
+   Derived name: the image has no copy of this function. */
+static void _InitItemData(void)
+{
+    struct {
+        char *szName;
+        unsigned int id;
+    } aItemList[124] = {
+
+#include "ItemMng/ItemMng_CallBack_FinishLoadFile_ItemList.aItemList.inc"
+    }; /* derived name */
+    int i;
+
+    for (i = 0; i < ARRAY_NUM(aItemList); i++) {
+        unsigned int id = aItemList[i].id;
+        s_aItemData[_GetItemType(id)][_GetItemIdx(id)].id = id;
+        s_aItemData[_GetItemType(id)][_GetItemIdx(id)].pName =
+            (char *)KnMsgMng_GetMsgStr(MSG_ID_ITEM_NAME + i);
+    }
 }
 
 static void _InitSequenceData(void)

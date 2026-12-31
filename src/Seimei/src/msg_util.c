@@ -86,6 +86,15 @@ void MSG_MNG__MsgWorkingCallBack(unsigned char *pMsg, unsigned int user_data, un
     }
 }
 
+/* Derived name: the image has no copy of this function. */
+static void CountUpIconFlick(void)
+{
+    if (!GameSt.Pause)
+        s_page_send_icon_flick_counter += 1.0f;
+    if (s_page_send_icon_flick_counter >= 60.0f)
+        s_page_send_icon_flick_counter = 0.0f;
+}
+
 void Msg_DrawPageIcon(int pos_x, int pos_y)
 {
     SPRITE pSprite;
@@ -113,10 +122,7 @@ void Msg_DrawPageIcon(int pos_x, int pos_y)
         pSprite.uv[3][0] = (posx + (int)(24.0f / texW * texW)) << 4;
         pSprite.uv[3][1] = (posy + (int)(24.0f / texH * texH)) << 4;
 
-        if (!GameSt.Pause)
-            s_page_send_icon_flick_counter += 1.0f;
-        if (s_page_send_icon_flick_counter >= 60.0f)
-            s_page_send_icon_flick_counter = 0.0f;
+        CountUpIconFlick();
         MakeAndKickSpritePacket(&pSprite);
     }
 }

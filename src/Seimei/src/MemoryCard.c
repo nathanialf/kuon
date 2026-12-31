@@ -192,9 +192,10 @@ int MemoryCardProc(void)
         if (Ret > 0 && lpMCMng->Mode == 4 && lpMCMng->Function == MCProcLoadList) {
             lpMCMng->State = 1;
             lpMCMng->Function = MCProcSaveHeader;
-            return 0;
+            Ret = 0;
+        } else {
+            lpMCMng->State = 0;
         }
-        lpMCMng->State = 0;
     }
 
     return Ret;
@@ -218,8 +219,7 @@ static int MCProcCheck(void)
         lpMCMng->Retry = 0;
 
     case 2:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
         if (lpMCMng->Message[lpMCMng->Port] != 0 && lpMCMng->Message[lpMCMng->Port] != 2)
@@ -240,15 +240,15 @@ static int MCProcCheck(void)
         lpMCMng->Retry = 0;
 
     case 5:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         MCLoadListNum = fsmc_GetDirPoints();
 
-        if (MCLoadListNum == 0 && lpMCMng->Message[lpMCMng->Port] != 2 &&
-            GetNeedCluster(0) > fsmc_GetFreeMemory(lpMCMng->Port, lpMCMng->Slot)) {
-            lpMCMng->Message[lpMCMng->Port] = 31;
-            return -1;
+        if (MCLoadListNum == 0 && lpMCMng->Message[lpMCMng->Port] != 2) {
+            if (GetNeedCluster(0) > fsmc_GetFreeMemory(lpMCMng->Port, lpMCMng->Slot)) {
+                lpMCMng->Message[lpMCMng->Port] = 31;
+                return -1;
+            }
         }
         return 1;
     }
@@ -274,8 +274,7 @@ static int MCProcEasyCheck(void)
         lpMCMng->Retry = 0;
 
     case 2:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
         if (lpMCMng->Message[lpMCMng->Port] != 0 && lpMCMng->Message[lpMCMng->Port] != 2)
@@ -305,8 +304,7 @@ static int MCProcLoadList(void)
         lpMCMng->Retry = 0;
 
     case 2:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
         if (lpMCMng->Message[lpMCMng->Port] == 3 || lpMCMng->Message[lpMCMng->Port] == 4) {
@@ -333,8 +331,7 @@ static int MCProcLoadList(void)
         lpMCMng->Retry = 0;
 
     case 5:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         MCLoadListNum = fsmc_GetDirPoints();
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
@@ -361,8 +358,7 @@ static int MCProcLoadList(void)
         lpMCMng->Retry = 0;
 
     case 7:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
         return (lpMCMng->Message[lpMCMng->Port] != 72) ? -1 : 1;
@@ -389,12 +385,12 @@ static int MCProcLoadData(void)
         lpMCMng->Retry = 0;
 
     case 2:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
-        if (lpMCMng->Message[lpMCMng->Port] != 0)
+        if (lpMCMng->Message[lpMCMng->Port] != 0) {
             return -1;
+        }
 
         lpMCMng->State = 8;
 
@@ -413,8 +409,7 @@ static int MCProcLoadData(void)
         lpMCMng->Retry = 0;
 
     case 9:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
         if (lpMCMng->Message[lpMCMng->Port] != 72)
@@ -445,12 +440,12 @@ static int MCProcSaveData(void)
         lpMCMng->Retry = 0;
 
     case 2:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
-        if (lpMCMng->Message[lpMCMng->Port] != 0)
+        if (lpMCMng->Message[lpMCMng->Port] != 0) {
             return -1;
+        }
 
         if (MCLoadListNum != 0) {
             if (SaveSys.SaveDataHeader[lpMCMng->Data].Use == 0 &&
@@ -475,8 +470,7 @@ static int MCProcSaveData(void)
         lpMCMng->Retry = 0;
 
     case 11:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
     save:
         MakeSaveData(lpMCMng->Data);
@@ -497,8 +491,7 @@ static int MCProcSaveData(void)
         lpMCMng->Retry = 0;
 
     case 15:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
         if (lpMCMng->Message[lpMCMng->Port] != 62)
@@ -520,8 +513,7 @@ static int MCProcSaveData(void)
         lpMCMng->Retry = 0;
 
     case 13:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
         if (lpMCMng->Message[lpMCMng->Port] != 62)
@@ -545,8 +537,7 @@ static int MCProcSaveData(void)
         lpMCMng->Retry = 0;
 
     case 17:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
         if (lpMCMng->Message[lpMCMng->Port] != 62)
@@ -568,8 +559,7 @@ static int MCProcSaveData(void)
         lpMCMng->Retry = 0;
 
     case 19:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
         if (lpMCMng->Message[lpMCMng->Port] != 62)
@@ -600,12 +590,12 @@ static int MCProcSaveHeader(void)
         lpMCMng->Retry = 0;
 
     case 2:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
-        if (lpMCMng->Message[lpMCMng->Port] != 0)
+        if (lpMCMng->Message[lpMCMng->Port] != 0) {
             return -1;
+        }
 
         if (MCLoadListNum != 0)
             goto save;
@@ -624,8 +614,7 @@ static int MCProcSaveHeader(void)
         lpMCMng->Retry = 0;
 
     case 11:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
     save:
         SetSaveClear();
@@ -645,8 +634,7 @@ static int MCProcSaveHeader(void)
         lpMCMng->Retry = 0;
 
     case 13:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
         if (lpMCMng->Message[lpMCMng->Port] != 62)
@@ -670,8 +658,7 @@ static int MCProcSaveHeader(void)
         lpMCMng->Retry = 0;
 
     case 17:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
         if (lpMCMng->Message[lpMCMng->Port] != 62)
@@ -693,8 +680,7 @@ static int MCProcSaveHeader(void)
         lpMCMng->Retry = 0;
 
     case 19:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
         if (lpMCMng->Message[lpMCMng->Port] != 62)
@@ -725,8 +711,7 @@ static int MCProcFormat(void)
         lpMCMng->Retry = 0;
 
     case 2:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
         if (lpMCMng->Message[lpMCMng->Port] != 0 && lpMCMng->Message[lpMCMng->Port] != 3 &&
@@ -748,8 +733,7 @@ static int MCProcFormat(void)
         lpMCMng->Retry = 0;
 
     case 21:
-        Ret = fsmc_FuncCheck();
-        if (Ret > 0)
+        if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
         return (lpMCMng->Message[lpMCMng->Port] != 52) ? -1 : 1;
@@ -837,7 +821,11 @@ static void MakeSaveData(int Index)
     MY_CTRL *lpMyCtrl;
     MY_EQUIP *lpEquip;
 
-    SetSaveClear();
+    SaveSys.ClearCount[0] |= GameSt.ClearCount[0];
+    SaveSys.ClearCount[1] |= GameSt.ClearCount[1];
+    SaveSys.ClearCount[2] |= GameSt.ClearCount[2];
+    SaveSys.ExtraClear |= GameSt.ExtraClear;
+    SaveSys.Sugoroku |= GameSt.Sugoroku;
 
     SaveSys.KeyConfType = GameSt.KeyConfType;
     SaveSys.PadVib = GameSt.PadVib;
