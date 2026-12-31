@@ -4,9 +4,6 @@
 #include <libc_internal.h>
 #include <stdio.h>
 
-#define __SLBF 0x0001
-#define __SWR 0x0008
-
 static int lflush(Fil *fp)
 {
     if ((fp->flags & (__SLBF | __SWR)) == (__SLBF | __SWR))

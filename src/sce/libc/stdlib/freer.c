@@ -5,8 +5,6 @@
 #include <reent.h>
 
 #define SIZE_SZ (sizeof(INTERNAL_SIZE_T))
-#define PREV_INUSE 0x1
-#define SIZE_BITS 0x3
 #define MINSIZE 16
 #define malloc_getpagesize (4096)
 #define MAX_SMALLBIN_SIZE 512

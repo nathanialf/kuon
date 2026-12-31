@@ -7,8 +7,6 @@
 #ifndef SCE_LIBC_STDLIB_H
 #define SCE_LIBC_STDLIB_H
 
-struct _reent;
-
 double atof(const char *ascii);
 int atoi(const char *str);
 long atol(const char *s);
@@ -39,7 +37,7 @@ void *_calloc_r(struct Reent *reent_ptr, unsigned int n, unsigned int elem_size)
 
 int _mbtowc_r(struct Reent *r, int *pwc, const char *s, int n, int *state);
 
-unsigned long _strtoul_r(struct _reent *rptr, const char *nptr, char **endptr, int base);
+unsigned long _strtoul_r(struct Reent *rptr, const char *nptr, char **endptr, int base);
 
 int abs(int i);
 void exit(int code);

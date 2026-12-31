@@ -226,10 +226,10 @@ void _getRef0(MpegSys *p, RefImage *img, int lineOff, int predIdx, int yoff, int
             luma->rows1 = 0;
         }
     }
-    base = p->mbcont.rec[p->mbcont.cur].refBuf + n * 0x600;
+    base = p->mbcont.rec[p->mbcont.cur].refBuf + n * 1536;
     lrow = fy * 16;
     luma->src0 = (void *)(base + lrow);
-    lrow2 = lrow + 0x300;
+    lrow2 = lrow + 768;
     luma->src1 = (void *)(base + lrow2);
     luma->stride = 16 << fld;
     lumaCmd = (avg << 2) | (xh << 1) | yh;
@@ -250,7 +250,7 @@ void _getRef0(MpegSys *p, RefImage *img, int lineOff, int predIdx, int yoff, int
     xh = cmvx & 1;
     yh = cmvy & 1;
     chroma->xoff = rx - cpx * 8;
-    chroma->dst = (void *)(dst + 0x200 + (predIdx + cyoff) * 16);
+    chroma->dst = (void *)(dst + 512 + (predIdx + cyoff) * 16);
     if (yh) {
         if (fy + (ch << fld) >= 8) {
             t = (8 >> fld) - (fy >> fld) - 1;
@@ -271,8 +271,8 @@ void _getRef0(MpegSys *p, RefImage *img, int lineOff, int predIdx, int yoff, int
         }
     }
     cbase = ((cpx - px) * 2 + (cpy - py)) * 384 + base;
-    crow = fy * 8 + 0x100;
-    crow2 = fy * 8 + 0x400;
+    crow = fy * 8 + 256;
+    crow2 = fy * 8 + 1024;
     chroma->src0 = (void *)(cbase + crow);
     chroma->src1 = (void *)(cbase + crow2);
     chroma->stride = 8 << fld;
@@ -1475,17 +1475,17 @@ int _mbAddressIncrement(MpegSys *p)
     do {
         v = _ipuVdec(p, 0);
         switch (v) {
-        case 0x22:
+        case 34:
             cont = 1;
             break;
-        case 0x23:
+        case 35:
             cont = 1;
-            sum += 0x21;
+            sum += 33;
             break;
         case 0: {
-            int r = _peepBit(p, 0xB);
+            int r = _peepBit(p, 11);
             if ((p->isMpeg2 != 0) && (r == 0xF)) {
-                _flushBuf(p, 0xB);
+                _flushBuf(p, 11);
                 cont = 1;
             } else {
                 _Error1(p, "Invalid macroblock_address_increment code(0x%08x)", v);
@@ -1541,12 +1541,12 @@ static int _sliceA0(MpegSys *p, int total, int *mba, int *inc, int PMV[2][2][2])
 
     p->isError = 0;
     _nextStartCode(p);
-    id = _peepBit(p, 0x20);
+    id = _peepBit(p, 32);
     if ((unsigned int)(id - 0x101) >= 0xAF) {
         _Error1(p, "slice_start_code(0x%08x) out of range", id);
         return 2;
     }
-    _flushBuf(p, 0x20);
+    _flushBuf(p, 32);
     m = _sliceB(p);
     n = _mbAddressIncrement(p);
     *inc = n;
@@ -1599,7 +1599,7 @@ static int _slice0(MpegSys *p, int total)
             return 2;
         }
         if (n == 0) {
-            if (_peepBit(p, 0x17) == 0 || p->isError != 0) {
+            if (_peepBit(p, 23) == 0 || p->isError != 0) {
                 p->isError = 0;
                 return 3;
             }
@@ -2439,19 +2439,19 @@ void _cpr8(MpegSys *p, RefImage *im)
 
     if (p->picture_structure == 3 || p->buffHeight == 0) {
         e = p->buffHeight;
-        sstride = im->heightMB * 0x180;
+        sstride = im->heightMB * 384;
         qwc = sstride >> 4;
         if (e != 0) {
-            dstride = (e >> 4) * 0x180;
+            dstride = (e >> 4) * 384;
         } else {
             dstride = sstride;
         }
         n = 1;
     } else {
         e = p->buffHeight;
-        sstride = (im->heightMB >> 1) * 0x180;
+        sstride = (im->heightMB >> 1) * 384;
         qwc = sstride >> 4;
-        dstride = (e >> 4) * 0xC0;
+        dstride = (e >> 4) * 192;
         n = 2;
     }
     for (j = 0; j < n; j++) {
@@ -2481,7 +2481,7 @@ void _cpr8(MpegSys *p, RefImage *im)
             d += dstride;
             src += sstride;
         }
-        dst += p->buffSize * 0xC0;
+        dst += p->buffSize * 192;
     }
 }
 

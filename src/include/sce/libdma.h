@@ -24,15 +24,25 @@ typedef struct {         /* field names derived */
     int rbsize;          /* 0x10 ring buffer size, to D_RBSR */
 } DmaEnv;
 
-/* A channel's register block, CHCR to TADR. */
+/* A channel's register block: the 144 bytes, the offsets and the field names
+   the game's debug information gives for it (Vu1.c). */
 typedef struct DmaChan {
     volatile int chcr; /* 0x00, volatile: the DMAC clears the start bit */
-    int pad0[3];
+    unsigned int p0[3];
     int madr; /* 0x10 */
-    int pad1[3];
+    unsigned int p1[3];
     int qwc; /* 0x20 */
-    int pad2[3];
+    unsigned int p2[3];
     int tadr; /* 0x30 */
+    unsigned int p3[3];
+    int as0; /* 0x40 */
+    unsigned int p4[3];
+    int as1; /* 0x50 */
+    unsigned int p5[3];
+    unsigned int p6[4];
+    unsigned int p7[4];
+    int sadr; /* 0x80 */
+    unsigned int p8[3];
 } DmaChan;
 
 DmaChan *sceDmaGetChan(unsigned int id);

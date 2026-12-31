@@ -51,6 +51,21 @@ typedef struct Fil {
     struct Reent *data;                                 /* 0x54 */
 } Fil;
 
+/* the stream record's flags, newlib's names */
+#define __SLBF 0x0001
+#define __SNBF 0x0002
+#define __SRD 0x0004
+#define __SWR 0x0008
+#define __SRW 0x0010
+#define __SEOF 0x0020
+#define __SERR 0x0040
+#define __SMOD 0x0080
+#define __SAPP 0x0100
+#define __SSTR 0x0200
+#define __SOPT 0x0400
+#define __SNPT 0x0800
+#define __SOFF 0x1000
+
 /* newlib's big integer (sys/reent.h): mprec's Balloc keeps a free list of
  * them per size k in the reentrancy record, dtoa caches its result string in
  * one. */

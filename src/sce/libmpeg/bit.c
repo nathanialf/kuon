@@ -14,7 +14,7 @@ void _sysbitInit(int *bs, int base, int wrap, int size)
     *(long long *)(bs + 6) = 0;
     bs[8] = wrap;
     bs[9] = wrap + size;
-    bs[0xA] = size;
+    bs[10] = size;
     _sysbitFlush((SysBit *)bs, 0);
 }
 

@@ -42,8 +42,8 @@ int sceGsExecStoreImage(void *pkt, void *img)
     psm = ((sceGsStoreImage *)pkt)->bitbltbuf.SPSM;
 
     switch (psm) {
-    case 0x00:
-    case 0x30:
+    case 0:
+    case 48:
         len = (w * h) << 2;
         rem = len & 0xF;
         n1 = (len >> 4) & 7;
@@ -55,8 +55,8 @@ int sceGsExecStoreImage(void *pkt, void *img)
         rest = (w * nh) >> 2;
         rest = rest - n8 - n1;
         goto pad;
-    case 0x01:
-    case 0x31:
+    case 1:
+    case 49:
         len = (w * h) * 3;
         rem = len & 0xF;
         n1 = (len >> 4) & 7;
@@ -68,10 +68,10 @@ int sceGsExecStoreImage(void *pkt, void *img)
         rest = ((w * nh) * 3) >> 4;
         extra = rest - n8 - n1 - 1;
         break;
-    case 0x02:
-    case 0x0A:
-    case 0x32:
-    case 0x3A:
+    case 2:
+    case 10:
+    case 50:
+    case 58:
         len = (w * h) << 1;
         rem = len & 0xF;
         n1 = (len >> 4) & 7;
@@ -83,8 +83,8 @@ int sceGsExecStoreImage(void *pkt, void *img)
         rest = (w * nh) >> 3;
         rest = rest - n8 - n1;
         goto pad;
-    case 0x13:
-    case 0x1B:
+    case 19:
+    case 27:
         len = w * h;
         rem = len & 0xF;
         n1 = (len >> 4) & 7;
@@ -96,9 +96,9 @@ int sceGsExecStoreImage(void *pkt, void *img)
         rest = (w * nh) >> 4;
         rest = rest - n8 - n1;
         goto pad;
-    case 0x14:
-    case 0x24:
-    case 0x2C:
+    case 20:
+    case 36:
+    case 44:
         len = (w * h) >> 1;
         rem = len & 0xF;
         n1 = (len >> 4) & 7;

@@ -41,9 +41,9 @@ void _clearOnce(MpegSys *p)
 
     _ipuSetMPEG1(1);
     p->mbcont.rec[0].refBuf = spr;
-    p->mbcont.rec[0].ipuBuf = spr + 0x1800;
-    p->mbcont.rec[1].refBuf = spr + 0x1B00;
-    p->mbcont.rec[1].ipuBuf = spr + 0x3300;
+    p->mbcont.rec[0].ipuBuf = spr + 6144;
+    p->mbcont.rec[1].refBuf = spr + 6912;
+    p->mbcont.rec[1].ipuBuf = spr + 13056;
     p->mbcont.cur = 0;
 }
 

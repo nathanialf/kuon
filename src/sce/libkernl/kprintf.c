@@ -22,13 +22,13 @@ static void deci2Putchar(int c)
 {
     int n;
 
-    if (count >= 0x7E) {
+    if (count >= 126) {
         count = 0;
-        linebuf[0x7F] = 0;
+        linebuf[127] = 0;
         kputs(linebuf);
     }
     n = count;
-    if (c == 0xA) {
+    if (c == '\n') {
         count = 0;
         linebuf[n] = c;
         linebuf[n + 1] = 0;
@@ -41,9 +41,9 @@ static void deci2Putchar(int c)
 
 static void serialPutchar(int c)
 {
-    if (c == 0xA) {
-        kputchar(0xD);
-        kputchar(0xA);
+    if (c == '\n') {
+        kputchar('\r');
+        kputchar('\n');
     } else {
         kputchar(c);
     }
@@ -361,13 +361,13 @@ void _printf(char *fmt, char *ap)
 
 void kprintf(char *fmt, ...)
 {
-    void *va = (char *)__builtin_next_arg(fmt) - 0x38;
+    void *va = (char *)__builtin_next_arg(fmt) - 56;
     _printf(fmt, va);
 }
 
 void scePrintf(char *fmt, ...)
 {
-    void *va = (char *)__builtin_next_arg(fmt) - 0x38;
+    void *va = (char *)__builtin_next_arg(fmt) - 56;
     PutcharFn save = _putchar;
 
     _putchar = deci2Putchar;

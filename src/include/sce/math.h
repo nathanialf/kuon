@@ -45,8 +45,8 @@ struct exception {
 
 int matherr(struct exception *x);
 float scalbnf(float x, int n);
-int isinf(long long x);
-int isnan(long long x);
+int isinf(double x);
+int isnan(double x);
 float cosf(float x);
 float tanf(float x);
 float powf(float x, float y);

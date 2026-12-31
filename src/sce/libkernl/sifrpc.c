@@ -123,7 +123,7 @@ void sceSifInitRpc(int mode)
     }
     hdr = &_packet_buffer[1].rpch.header;
     hdr->opt = 1;
-    sceSifSendCmd(0x80000002, hdr, 0x10, 0, 0, 0);
+    sceSifSendCmd(0x80000002, hdr, 16, 0, 0, 0);
     while (sceSifGetSreg(0) == 0) {}
     sceSifSetReg(0x80000002, 1);
 }
@@ -230,7 +230,7 @@ static long _alarm_rdata(int id, unsigned long target, unsigned long now, void *
 {
     int *rend = arg;
 
-    return isceSifSendCmd(0x80000008, rend, 0x40, (void *)rend[9], (void *)rend[10], rend[11])
+    return isceSifSendCmd(0x80000008, rend, 64, (void *)rend[9], (void *)rend[10], rend[11])
                ? 0
                : RPC_RETRY;
 }
@@ -259,7 +259,7 @@ static void _request_rdata(void *pkt, void *data)
     rend[9] = req[8];
     rend[10] = req[9];
     rend[11] = req[10];
-    if (isceSifSendCmd(0x80000008, rend, 0x40, (void *)req[8], (void *)req[9], req[10]) == 0) {
+    if (isceSifSendCmd(0x80000008, rend, 64, (void *)req[8], (void *)req[9], req[10]) == 0) {
         iSetTimerAlarm(RPC_RETRY, _alarm_rdata, rend);
     }
 }
@@ -294,7 +294,7 @@ int sceSifGetOtherData(sceSifReceiveData *rd, void *src, void *dest, int size, i
             _sceRpcFreePacket(pkt);
             return -3;
         }
-        if (sceSifSendCmd(0x8000000C, pkt, 0x40, 0, 0, 0) == 0) {
+        if (sceSifSendCmd(0x8000000C, pkt, 64, 0, 0, 0) == 0) {
             _sceRpcFreePacket(pkt);
             DeleteSema(rd->rpcd.tid);
             return -2;
@@ -304,7 +304,7 @@ int sceSifGetOtherData(sceSifReceiveData *rd, void *src, void *dest, int size, i
         return 0;
     }
     rd->rpcd.tid = -1;
-    if (sceSifSendCmd(0x8000000C, pkt, 0x40, 0, 0, 0) == 0) {
+    if (sceSifSendCmd(0x8000000C, pkt, 64, 0, 0, 0) == 0) {
         _sceRpcFreePacket(pkt);
         return -2;
     }
@@ -327,7 +327,7 @@ static void *_search_svdata(unsigned int sid, SifRpcData *rd)
 
 static long _alarm_bind(int id, unsigned long target, unsigned long now, void *arg, void *addr)
 {
-    return isceSifSendCmd(0x80000008, arg, 0x40, 0, 0, 0) ? 0 : RPC_RETRY;
+    return isceSifSendCmd(0x80000008, arg, 64, 0, 0, 0) ? 0 : RPC_RETRY;
 }
 
 /* the bind answer is built word by word, as _request_rdata's is, and the
@@ -351,7 +351,7 @@ static void _request_bind(void *pkt, void *data)
         rend[9] = (int)sv;
         rend[10] = sv[2];
     }
-    if (isceSifSendCmd(0x80000008, rend, 0x40, 0, 0, 0) == 0) {
+    if (isceSifSendCmd(0x80000008, rend, 64, 0, 0, 0) == 0) {
         iSetTimerAlarm(RPC_RETRY, _alarm_bind, rend);
     }
 }
@@ -386,7 +386,7 @@ int sceSifBindRpc(sceSifRpcClientData *cd, unsigned int sid, int mode)
             _sceRpcFreePacket(pkt);
             return -3;
         }
-        if (sceSifSendCmd(0x80000009, pkt, 0x40, 0, 0, 0) == 0) {
+        if (sceSifSendCmd(0x80000009, pkt, 64, 0, 0, 0) == 0) {
             _sceRpcFreePacket(pkt);
             DeleteSema(cd->rpcd.tid);
             return -2;
@@ -396,7 +396,7 @@ int sceSifBindRpc(sceSifRpcClientData *cd, unsigned int sid, int mode)
         return 0;
     }
     cd->rpcd.tid = -1;
-    if (sceSifSendCmd(0x80000009, pkt, 0x40, 0, 0, 0) == 0) {
+    if (sceSifSendCmd(0x80000009, pkt, 64, 0, 0, 0) == 0) {
         _sceRpcFreePacket(pkt);
         return -2;
     }
@@ -489,7 +489,7 @@ int sceSifCallRpc(sceSifRpcClientData *cd, unsigned int rpc_number, unsigned int
             pkt[12] = 1;
         }
         cd->rpcd.tid = -1;
-        if (sceSifSendCmd(0x8000000A, pkt, 0x40, sendbuf, cd->buff, ssize) != 0) {
+        if (sceSifSendCmd(0x8000000A, pkt, 64, sendbuf, cd->buff, ssize) != 0) {
             return 0;
         }
         _sceRpcFreePacket(pkt);
@@ -503,7 +503,7 @@ int sceSifCallRpc(sceSifRpcClientData *cd, unsigned int rpc_number, unsigned int
         return -3;
     }
     pkt[12] = 1;
-    if (sceSifSendCmd(0x8000000A, pkt, 0x40, sendbuf, (void *)((int *)cd)[5], ssize) == 0) {
+    if (sceSifSendCmd(0x8000000A, pkt, 64, sendbuf, (void *)((int *)cd)[5], ssize) == 0) {
         DeleteSema(cd->rpcd.tid);
         _sceRpcFreePacket(pkt);
         return -2;
@@ -663,7 +663,7 @@ void sceSifExecRequest(sceSifServeData *sd)
     pkt->cid = 0x8000000A;
     pkt->client = sd->client;
     if (sd->rmode != 0) {
-        while (sceSifSendCmd(0x80000008, pkt, 0x40, rec, sd->receive, size) == 0) {
+        while (sceSifSendCmd(0x80000008, pkt, 64, rec, sd->receive, size) == 0) {
             ;
         }
         return;
@@ -680,7 +680,7 @@ void sceSifExecRequest(sceSifServeData *sd)
     }
     dmat[i].src = (unsigned int)pkt;
     dmat[i].dest = (unsigned int)sd->paddr;
-    dmat[i].size = 0x40;
+    dmat[i].size = 64;
     dmat[i].u.attr = 0;
     i++;
     do {

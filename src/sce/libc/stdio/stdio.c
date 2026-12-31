@@ -4,8 +4,6 @@
 #include <reent.h>
 #include <libc_internal.h>
 
-#define __SAPP 0x0100
-#define __SOFF 0x1000
 #define SEEK_END 2
 
 int __sread(void *cookie, char *buf, int n)

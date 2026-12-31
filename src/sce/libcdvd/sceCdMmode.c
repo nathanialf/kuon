@@ -13,7 +13,7 @@ int sceCdMmode(int media)
 {
     int *sd = _sceCd_scmdsdata;
     int v;
-    if (_sceCd_scmd_prechk(0x22) == 0) {
+    if (_sceCd_scmd_prechk(34) == 0) {
         return 0;
     }
     sd[0] = media;

@@ -28,6 +28,10 @@ struct malloc_chunk {
 
 typedef struct malloc_chunk *mchunkptr;
 
+/* the low bits of a chunk's size word: whether the chunk before it is in use */
+#define PREV_INUSE 0x1
+#define SIZE_BITS 0x3
+
 /* newlib's mallinfo record; mallocr keeps the arena total in it */
 struct mallinfo {
     int arena;

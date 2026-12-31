@@ -98,5 +98,5 @@ void kputs(char *s)
 {
     int args[4];
     args[0] = (int)s;
-    Deci2Call(0x10, args);
+    Deci2Call(16, args);
 }
