@@ -68,8 +68,8 @@ static CAM_INFO DramaCamInfo[64];
 static CAM_VIB s_vibration;
 static CAM_VIB_ACT s_vibration_act;
 
-static int CamId4FreeTarget;
-static unsigned int CamCtrlMode;
+static unsigned int CamCtrlMode = 0;
+static int CamId4FreeTarget = 0;
 
 float (*GetCameraPos(void))[4]
 {

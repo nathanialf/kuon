@@ -26,13 +26,13 @@
 
 struct _mdlmng MdlMng[770];
 MDL_DATA MdlData[304];
-unsigned int MdlPacketMem[524288] __attribute__((aligned(16)));
-unsigned int TmpMdlBuf[98304] __attribute__((aligned(16)));
-unsigned int TmpTexBuf[8192] __attribute__((aligned(16)));
-unsigned int FrdFixTexPacketBuf[2][220] __attribute__((aligned(16)));
-unsigned int FrdFixMdlPacketBuf[2][11812] __attribute__((aligned(16)));
-static unsigned int MdlPacketMemID;
-unsigned int *lpMdlPacketMem;
+static unsigned int MdlPacketMem[524288] __attribute__((aligned(16)));
+static unsigned int TmpMdlBuf[98304] __attribute__((aligned(16)));
+static unsigned int TmpTexBuf[8192] __attribute__((aligned(16)));
+static unsigned int FrdFixTexPacketBuf[2][220] __attribute__((aligned(16)));
+static unsigned int FrdFixMdlPacketBuf[2][11812] __attribute__((aligned(16)));
+unsigned int *lpMdlPacketMem = NULL;
+static unsigned int MdlPacketMemID = 0;
 
 static void SetMdlType(MDL_DATA *lpMdlData);
 static void RemakeTexPacket(MDL_DATA *lpMdlData);

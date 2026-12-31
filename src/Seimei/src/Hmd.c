@@ -33,8 +33,8 @@ typedef struct {
     HIT_RESULT *lpHitResult;
 } HIT_LINE; /* derived name */
 
-HIT_LINE gHitLine;
-struct _mdlmng *gHitMdlMng;
+static HIT_LINE gHitLine;
+static struct _mdlmng *gHitMdlMng;
 
 static unsigned int CheckHitWall(struct __fshit_polygon_st *lpMapHit, PLAYER_HIT *lpPlayerHit,
                                  unsigned char Mode);

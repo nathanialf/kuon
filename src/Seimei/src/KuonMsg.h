@@ -33,8 +33,6 @@ struct _KUON_MSG_MNG_ST {
     struct _MSG_FILE_MNG_ST msg_file;
 };
 
-extern struct _KUON_MSG_MNG_ST s_KnMsgMng;
-
 int KnMsgMng_Initialize(void);
 int KnMsgMng_Init(void);
 int KnMsgMng_Update(void);

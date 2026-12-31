@@ -14,20 +14,20 @@
 #include "sce/string.h"
 #include "stdarg.h"
 
-unsigned char *lpFontTm2[1][2];
-unsigned char *lpFontCcm[1];
-struct _FS_FONT_ST FsFont[1];
-unsigned int FontTexPacket[1][256] __attribute__((aligned(16)));
-void *lpFontDmaBuf[1][2];
-unsigned int FontDmaBufSize[1];
-unsigned int FontDmaID[1];
-unsigned int FontDrawFlag[1];
-float AutoPosX;
-float AutoPosY;
-static int CurrentFont;
-static int bUseFontColor;
+static unsigned char *lpFontTm2[1][2];
+static unsigned char *lpFontCcm[1];
+static struct _FS_FONT_ST FsFont[1];
+static unsigned int FontTexPacket[1][256] __attribute__((aligned(16)));
+static void *lpFontDmaBuf[1][2];
+static unsigned int FontDmaBufSize[1];
+static unsigned int FontDmaID[1];
+static unsigned int FontDrawFlag[1];
+static float AutoPosX;
+static float AutoPosY;
+static int CurrentFont = 0;
 static unsigned int FontColor = 0x7f7f7f7f;
 static unsigned int FontColorLast = 0x7f7f7f7f;
+static int bUseFontColor = 0;
 
 static unsigned int *MakeFontTexPacket(unsigned int *lpCurDMA);
 

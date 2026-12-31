@@ -29,7 +29,7 @@
 static int LoadMenuIndex;
 static int LoadDefaultCamera[100];
 static unsigned char LoadingTm2Buffer[2][263200] __attribute__((aligned(16)));
-char LoadingFileName[32];
+static char LoadingFileName[32];
 static TM2_PICTURE *lpLoading1Tm2 = (TM2_PICTURE *)LoadingTm2Buffer[0];
 static TM2_PICTURE *lpLoading2Tm2 = (TM2_PICTURE *)LoadingTm2Buffer[1];
 

@@ -41,10 +41,10 @@ static unsigned char *MovieMessagePath[5] = {
     (unsigned char *)"mso/us/mid.mso",
 };
 
-static void *s_pMovieMessageWork;
-static void *s_pMovieMessage;
-static unsigned char s_MovieMessageEndFlag;
-MOVIE_PLAY MoviePlay;
+static unsigned char s_MovieMessageEndFlag = 0;
+static void *s_pMovieMessage = NULL;
+static void *s_pMovieMessageWork = NULL;
+static MOVIE_PLAY MoviePlay;
 
 static int InitMovie(void *lpWork);
 static int StartupMovie(void);

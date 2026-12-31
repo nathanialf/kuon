@@ -167,8 +167,8 @@ static CURSOR_INFO CursorInfo[5] = {
     {{{484, 247}, {497, 173}, {404, 256}}, 0.81f, 0},
 };
 
-void *lpTitleTexList[3];
-TITLE_MNG TitleMng;
+static void *lpTitleTexList[3];
+static TITLE_MNG TitleMng;
 
 static void TitleControl(void);
 static void CheckMCResult(void);

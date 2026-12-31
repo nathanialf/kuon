@@ -6,7 +6,7 @@
 #include "Hmd.h"
 #include "MathUtil.h"
 
-PATH_MNG PathMng[16];
+static PATH_MNG PathMng[16];
 
 void InitMovePath(void)
 {

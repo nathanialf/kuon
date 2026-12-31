@@ -57,9 +57,9 @@ typedef struct sceCdCLOCK {
 } sceCdCLOCK;
 
 GAME_ST GameSt;
-int gTime;
-static int GoToEndingFlag;
-static int GoToTitleFlag;
+static int gTime;
+static int GoToTitleFlag = 0;
+static int GoToEndingFlag = 0;
 
 static void Timer0Handler();
 static void SifLoadModule(void);

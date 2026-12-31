@@ -55,11 +55,11 @@ static unsigned char FileName[64];
 static unsigned char SavePointID[20];
 static int MCLoadListNum;
 
+static MEMORY_CARD_MNG *lpMCMng = &MemoryCardMng;
+
 static ICON_SYS IconSys = {
 #include "MemoryCard/IconSys.inc"
 };
-
-static MEMORY_CARD_MNG *lpMCMng = &MemoryCardMng;
 
 static int MCProcCheck(void);
 static int MCProcEasyCheck(void);

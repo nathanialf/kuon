@@ -13,8 +13,8 @@
 #include "TmpMenu.h"
 #include "sce/stddef.h"
 
-static float s_page_send_icon_flick_counter;
-static int s_MsgDizzyOffFlag;
+static int s_MsgDizzyOffFlag = 0;
+static float s_page_send_icon_flick_counter = 0.0f;
 
 int Msg_GetDizzyOffFlag(void)
 {

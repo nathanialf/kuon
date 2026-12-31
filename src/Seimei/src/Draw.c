@@ -77,7 +77,7 @@ DRAWMNG DrawMngSt;
 DRAWMNG *lpDrawMng = &DrawMngSt;
 sceVu0FMATRIX sgLightMat;
 sceVu0FMATRIX sgColorMat;
-float SinTable[64];
+static float SinTable[64];
 
 static void DrawVmdModel(struct _mdlmng *lpMdlMng);
 static unsigned int *DrawVmdObject(unsigned int *lpCurDMA, VMDOBJ *lpVmdObj,

@@ -16,8 +16,6 @@ int FileRead(char *filename, int size, unsigned char **lpBuf, unsigned char bSyn
 void FileReadControl(int bDraw);
 void FileBackReadControl(void);
 int FileCheckAsyncBusy(void);
-extern unsigned char ScePath[128];
-extern unsigned char RootPath[128];
 extern unsigned int GlobalLoadTimer;
 
 void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size);
