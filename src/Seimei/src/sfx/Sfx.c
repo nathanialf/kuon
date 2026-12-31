@@ -182,9 +182,11 @@ void SFX_Action(float sec_)
             for (i = 0; i < 112; i++) {
                 struct _mdlmng *pMdlMng = &MdlMng[48 + i];
 
-                if ((pMdlMng->Flags & 2) && pMdlMng->bUse && !pMdlMng->bErase &&
-                    0.0f != pMdlMng->Alpha && !pMdlMng->FadeType && !pMdlMng->bEraseByMapDraw) {
-                    SfxMng_SfxCreate(31, pMdlMng->Pos, V0, 0, 0, 0, 0, 0);
+                if (pMdlMng->Flags & 2) {
+                    if (pMdlMng->bUse && !pMdlMng->bErase && 0.0f != pMdlMng->Alpha &&
+                        !pMdlMng->FadeType && !pMdlMng->bEraseByMapDraw) {
+                        SfxMng_SfxCreate(31, pMdlMng->Pos, V0, 0, 0, 0, 0, 0);
+                    }
                 }
             }
 
