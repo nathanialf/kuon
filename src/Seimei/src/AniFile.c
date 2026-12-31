@@ -28,7 +28,7 @@ static REMAP_INFO RemapInfo[5] = {
 };
 
 /* Never emitted: both are expanded in SetAniData.  Derived names. */
-static inline void RemapAniChunk(MDL_DATA *lpMdlData, ANI_CHUNK_HEAD *lpChunkHead)
+static void RemapAniChunk(MDL_DATA *lpMdlData, ANI_CHUNK_HEAD *lpChunkHead)
 {
     unsigned int i;
     REMAP_INFO *lpInfo = RemapInfo;
@@ -41,7 +41,7 @@ static inline void RemapAniChunk(MDL_DATA *lpMdlData, ANI_CHUNK_HEAD *lpChunkHea
     }
 }
 
-static inline void MakeAniChunk(MDL_DATA *lpMdlData, ANI_CHUNK_HEAD *lpChunkHead)
+static void MakeAniChunk(MDL_DATA *lpMdlData, ANI_CHUNK_HEAD *lpChunkHead)
 {
     unsigned int i;
     REMAP_INFO *lpInfo = RemapInfo;

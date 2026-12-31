@@ -6,7 +6,7 @@
 #define GetDataId(mdl_handle) (((mdl_handle) - (unsigned int)MdlMng) / sizeof(struct _mdlmng))
 
 /* Never emitted: expanded in CsMngRtaUpdate.  Derived name. */
-static inline int CheckClothStop(void)
+static int CheckClothStop(void)
 {
     if (GameSt.GameMode == 4) {
         return 1;
