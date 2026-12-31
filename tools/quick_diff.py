@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import bisect
 import os
+import shlex
 import struct
 import subprocess
 import sys
@@ -245,9 +246,9 @@ def main() -> int:
     if compiler in kuon_version.MWCC:
         for f in compiled_before(p["slug"])[1]:
             print(f"note: {f} is not in the tree, so the compiler's state is not the developer's (tools/compile_game.py)")
-        r = compile_sources(p, {src: obj}, flags.split(), compiler=compiler)
+        r = compile_sources(p, {src: obj}, shlex.split(flags), compiler=compiler)
     else:
-        cmd = [*EEGCC[compiler].split(), "-c", *flags.split(), "-nostdinc", "-Isrc/include/sce", "-o", str(obj), src]
+        cmd = [*EEGCC[compiler].split(), "-c", *shlex.split(flags), "-nostdinc", "-Isrc/include/sce", "-o", str(obj), src]
         r = subprocess.run(cmd, cwd=kuon_version.ROOT, capture_output=True, text=True)
     if not obj.exists():
         print(r.stdout + r.stderr)

@@ -67,11 +67,11 @@ static const int isclr[10] = {1, 1, 1, 1, 1, 0, 0, 0, 1, 1};
 
 /* sceDmaPutEnv's lookups from the DmaEnv's first three bytes, each a channel number, to
  * the D_CTRL STS, STD and MFD field codes. */
-static const unsigned char ststbl[16] = {0, 0, 0, 3, 0, 1, 0, 0, 2};
+static const unsigned char ststbl[10] = {0, 0, 0, 3, 0, 1, 0, 0, 2};
 
-static const unsigned char stdtbl[16] = {0, 1, 2, 0, 0, 0, 3};
+static const unsigned char stdtbl[10] = {0, 1, 2, 0, 0, 0, 3};
 
-static const unsigned char mfdtbl[16] = {0, 2, 3};
+static const unsigned char mfdtbl[10] = {0, 2, 3};
 
 DmaChan *sceDmaGetChan(unsigned int id)
 {

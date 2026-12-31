@@ -126,7 +126,7 @@ def main() -> int:
         f"  command = {py} tools/link_kpatch.py $name $out $addr 256 $in",
         "  description = KPATCH $name",
         "rule ld",
-        "  command = rm -f $out && MWLibraries=. $wibo $mwld -nostdlib -main _start -map -o $out $lcf @$out.rsp",
+        "  command = rm -f $out && MWLibraries=. $wibo $mwld -g -nostdlib -main _start -map -o $out $lcf @$out.rsp",
         "  rspfile = $out.rsp",
         "  rspfile_content = $in",
         "  description = LD $out",

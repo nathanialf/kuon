@@ -14,7 +14,7 @@
 
 /* Whether the ROMVER date, the eight digits before the last newline, is later
    than 2001-06-08.  -1 when it cannot be read. */
-int checkModelVersion(void)
+static int checkModelVersion(void)
 {
     char ver[256];
     int fd;

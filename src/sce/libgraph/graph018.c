@@ -6,17 +6,13 @@ typedef unsigned int u_long128 __attribute__((mode(TI)));
 
 #define VIF1_QFIFO ((volatile u_long128 *)VIF1_FIFO) /* volatile: hardware FIFO */
 
-/* The member's .data (0x10, no symbol, so a static of Sony's): one VIF1
-   quadword, MSKPATH3 0 then three NOPs, written to the VIF1 FIFO to unmask
-   PATH3 again, held as words like graph002's reset packet.  VIF codes are
-   register fields, so they are spelled in hex. */
-static unsigned int init_mp3[4]
-    __attribute__((aligned(16))) = {0x06000000, 0, 0, 0}; /* derived name */
-
 /* Every GIF FIFO access is volatile.  The local names, and whether the arms
    were written with a macro, are not known. */
 int sceGsExecStoreImage(void *pkt, void *img)
 {
+    /* one VIF1 quadword: MSKPATH3 0 and three NOPs, which unmask PATH3 again */
+    static unsigned int init_mp3[4] __attribute__((aligned(16))) = {0x06000000, 0, 0, 0};
+
     union { /* field names derived */
         u_long128 q;
         char c[16];

@@ -27,6 +27,7 @@ import hashlib
 import itertools
 import os
 import re
+import shlex
 import shutil
 import struct
 import subprocess
@@ -50,8 +51,16 @@ WORK, DOC = ROOT / f"build/proof/{os.getpid()}", ROOT / "docs/INLINE_PROOF.md"
 B38 = "mwcps2-3.0b38-030307"
 PATHS = dict(kuon_version.paths())
 FLAGS = read_flags(PATHS["flags"])
-GAME_ROW = next(f for p, f in FLAGS if "src/Seimei/x".startswith(p))
-ROW = GAME_ROW[1].split()
+
+
+def row_of(src):
+    """(compiler, flags) of a source's row without `-g`, which adds debug sections and changes no code."""
+    word, flags = next(f for p, f in FLAGS if src.startswith(p))
+    return word, [f for f in shlex.split(flags) if f != "-g"]
+
+
+GAME_ROW = row_of("src/Seimei/x")
+ROW = GAME_ROW[1]
 CC = ROOT / "tools/cc"
 PARTS = ("image", "binary", "pragmas", "keywords", "options", "structures", "builds", "linker", "files", "minimal")
 Row = collections.namedtuple("Row", "item test result verdict")
@@ -705,7 +714,7 @@ SFX = ["SfxMng.c", "SfxCommon.c", "SfxDraw.c", "SfxFlicker.c", "SfxDomanString.c
 def landed():
     """The C sources of the game's flags row; not the VU1 unit, the SDK or a library built apart."""
     return sorted({s for s in read_link_order()
-                   if s.endswith(".c") and next(f for p, f in FLAGS if s.startswith(p)) == GAME_ROW})
+                   if s.endswith(".c") and row_of(s) == GAME_ROW})
 
 
 def where(name):
@@ -927,7 +936,7 @@ def part_files():
     for k, x in (("the keyword", definition), ("the pragma", limited(definition)), *one_of.items()):
         t = put(x)
         counter_check.compile_g = lambda p, src, *a, t=t: t.compile(src, ("-g",))[0]
-        problem, pairs, _ = counter_check.check(PATHS, counter, where("SfxFlicker.c"), " ".join(ROW), False)
+        problem, pairs, _ = counter_check.check(PATHS, counter, where("SfxFlicker.c"), shlex.join(ROW), False)
         steps = [f"{b.base - a.base}/{b.ours - a.ours}" for a, b in zip(pairs, pairs[1:])]
         same = not problem and len({q.base - q.ours for q in pairs}) == 1
         rows.append(Row("SfxFlicker.c, `@<n>`", k, problem or f"steps of the image/ours: {' '.join(steps)}", "equal" if same else "breaks"))

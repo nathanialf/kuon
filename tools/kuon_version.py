@@ -35,6 +35,8 @@ DISCS = {
         # compiled the rest (tools/compile_game.py; docs/DECISIONS.md, "The
         # developer's compiler process").
         "compiled_before": ("src/Seimei/src/MiniGame/sgh/sghKoma.c",),
+        # The directory that is src here, as .debug names it (C:\\cs4\\Seimei\\src\\...).
+        "source_root": "C:\\cs4",
     },
     "usa": {
         "region": "USA retail",

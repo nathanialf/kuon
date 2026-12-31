@@ -68,6 +68,7 @@ from __future__ import annotations
 import collections
 import os
 import re
+import shlex
 import struct
 import subprocess
 import sys
@@ -126,7 +127,7 @@ def compile_g(p, src, flags, text=None, kind="g", extra=("-g",)):
         out.write_text(text, encoding="latin-1")
         include = (os.path.dirname(src),)
         src = os.path.relpath(out, ROOT)
-    r = compile_sources(p, {src: obj}, flags.split(), *extra, include=include)
+    r = compile_sources(p, {src: obj}, shlex.split(flags), *extra, include=include)
     if r.returncode or not obj.exists():
         raise RuntimeError(f"does not compile ({kind}): " + " ".join((r.stdout + r.stderr).split())[:300])
     return obj

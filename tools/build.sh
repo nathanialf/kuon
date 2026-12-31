@@ -12,6 +12,7 @@
 #   lines [FILE]  build/<slug>/line_check.txt: our line tables against the base's (a report)
 #   counters [FILE]  build/<slug>/counter_check.txt: the numbers in local symbol names (a report)
 #   fidelity      lines and counters over every landed game file: one table per directory (a report)
+#   report        docs/<slug>/WHOLE_FILE.md: the whole file against the base, part by part and per source file
 #   tools         every file of tools/cc/ the target's build runs, one a line
 #   missing       those of them that are not there (tools/setup.sh fetches them)
 #   clean         remove build/<slug>/ and build.ninja
@@ -84,6 +85,7 @@ case "${1:-}" in
     lines)        need_base; shift; $PY tools/line_check.py "$@" ;;
     counters)     need_base; shift; $PY tools/counter_check.py "$@" ;;
     fidelity)     need_base; $PY tools/fidelity.py ;;
+    report)       need_base; $PY tools/file_report.py --write ;;
     tools)        list_tools ;;
     missing)      list_missing ;;
     clean)        rm -rf "build/$(slug)" build.ninja .ninja_log .ninja_deps ;;

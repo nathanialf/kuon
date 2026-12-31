@@ -619,17 +619,17 @@ volatile int sceCdCbfunc_number = 0;
 
 /* the RPC receive and send buffers the IOP reads and writes by SIF DMA, each
    on its own 64-byte line */
-int _sceCd_ncmdrdata[32] __attribute__((aligned(64))) = {0};
+int _sceCd_ncmdrdata[24] __attribute__((aligned(64))) = {0};
 
 int _sceCd_ncmdsdata[1024] __attribute__((aligned(64))) = {0};
 
-int _sceCd_rd_intr_data[48] __attribute__((aligned(64))) = {0};
+int _sceCd_rd_intr_data[36] __attribute__((aligned(64))) = {0};
 
 int _sceCd_Read_cur_pos[4] __attribute__((aligned(64))) = {0};
 
 sceSifRpcClientData _sceCd_cd_ncmd = {0};
 
-int _sceCd_scmdrdata[272] __attribute__((aligned(64))) = {0};
+int _sceCd_scmdrdata[264] __attribute__((aligned(64))) = {0};
 
 int _sceCd_scmdsdata[258] __attribute__((aligned(64))) = {0};
 

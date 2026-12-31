@@ -24,6 +24,8 @@ none of them is a configured target here (`tools/kuon_version.py`).
   (`/tmp` by default) while `dvp-as` is built.
 - Time: the first `./build.sh` took a minute and a half on the maintainer's
   machine (4 threads); a clean build after that about 20 seconds.
+- Unprivileged user namespaces, for the developer's paths in the debug
+  information only ("Debug information and the developer's paths" below).
 - `mips-linux-gnu-objdump` (Debian/Ubuntu: `binutils-mips-linux-gnu`) for
   `tools/quick_diff.py`'s listings; the build itself does not use it.
 - Your own image of the preview build, as an ISO 9660 image with 2048-byte
@@ -162,6 +164,26 @@ group. The inner loop does not pay it: `quick_diff.py`, `line_check.py` and
 which gives the same object. Without it four functions of the image come out
 with other registers.
 
+### Debug information and the developer's paths
+
+The base carries the developer's symbol table and debug information, and the
+build makes ours: `-g` on the row of the game's 209 sources, which are the
+files the base describes; `-pragma "cats off"` on every CodeWarrior row, since
+the base has no `.mwcats`; `-nodebug` for `crt0.s`; `-g` for the linker. None
+of it changes a byte of the loaded segment.
+
+`-g` writes each source's full path as the compiler was given it, and the
+base's are `C:\cs4\Seimei\src\...`. `tools/compile_game.py` gives the sources by
+those paths. wibo takes `C:\` for the root of the file system, so the compiler
+runs in a user and mount namespace of its own (`unshare`, from util-linux)
+whose root is the host's with `src/` added as `/cs4`. Nothing is written
+outside the build directory and no privilege is needed. `src/Seimei/` has the
+developer's layout below `C:\cs4\Seimei`, and stands for it from any place in
+the repository. On a system that forbids unprivileged user namespaces (some
+distributions restrict them, and most containers do) the tool prints a note
+and compiles by the paths of this machine: the loaded segment and the gate are
+the same, the names in `.debug` are not.
+
 ### Constants are typed, a bulk content table is refused
 
 The values a source file with code initialises are typed, as the developer
@@ -226,9 +248,15 @@ rows. Equal rows do not prove equal text (the docstring of
 (`@<n>`, `<name>$<n>`). Constructs that leave no byte and no line count in
 them (the docstring of `tools/counter_check.py`).
 
-`.venv/bin/python -I tools/check_elf.py --report` compares the whole file,
-headers, every section and the symbol table (`docs/DECISIONS.md`, "The whole
-file against the base").
+`tools/build.sh report` compares the whole file with the base and writes
+`docs/aug2/WHOLE_FILE.md`: a line for each header and section, then a table per
+source file of what its debug information, line tables and symbol numbers
+differ in. Run it after a change of the game's sources and compare: every
+column but the byte counts goes to 0. `build/aug2/file_report.txt` has the detail: which
+types, variables and locals, which members share an array typedef in the base,
+which symbols. `tools/check_elf.py --report [ELF]` prints the first part for
+any ELF. What is still missing and why is in `docs/DECISIONS.md`, "The whole
+file against the base".
 
 ## The proof drivers
 
