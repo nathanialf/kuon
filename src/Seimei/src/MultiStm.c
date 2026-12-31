@@ -5,7 +5,7 @@
 #include "fsmfstrm.h"
 
 static STM_MNG StmMng[7];
-static char StmThreadBuf[2048];
+static char StmThreadBuf[2048] __attribute__((aligned(64)));
 
 static void StmReadEndCallBack(int StmIndex);
 static void StmReadErrCallBack(int StmIndex, int Error);

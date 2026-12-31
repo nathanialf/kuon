@@ -155,3 +155,10 @@
 	KCALL	MachineType, 126
 	KCALL	GetMemorySize, 127
 	KCALL	_InitTLB, 130
+
+# The library's stamp. Its last four bytes are the version the SIF members
+# compare with the IOP's.
+	.data
+	.globl	__ps2_klibinfo__
+__ps2_klibinfo__:
+	.ascii	"PsIIlibkernl2800"

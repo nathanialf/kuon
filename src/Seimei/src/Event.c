@@ -7,6 +7,8 @@
 #include "menu/MenuTD.h"
 #include "sce/string.h"
 
+EVENT_MNG_ST EventMngSt[50];
+
 void SetEventFunc(void)
 {
     memset(EventMngSt, 0, sizeof(EventMngSt));

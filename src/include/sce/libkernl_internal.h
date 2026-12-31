@@ -55,6 +55,8 @@ void InitExecPS2(void);
 void InitAlarm(void);
 void sceSifInitRebootNotify(void);
 
+extern char _end[]; /* the linker's: the end of the program's bss, where the heap starts */
+
 /* the argument area the program loader reads: the words argv points to, then
    the strings they point to; the kernel's, set by InitTLBFunctions */
 extern char **_kExecArg;
