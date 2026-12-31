@@ -8,6 +8,7 @@
 #include "Dss.h"
 #include "Ene.h"
 #include "Fade.h"
+#include "File.h"
 #include "Filter.h"
 #include "FrontEnd/FrontEnd_Card.h"
 #include "ItemMng.h"
@@ -15,6 +16,7 @@
 #include "Light.h"
 #include "Main.h"
 #include "Map.h"
+#include "MathUtil.h"
 #include "Memory.h"
 #include "Model.h"
 #include "Pad.h"
@@ -50,17 +52,6 @@
 
 /* Defined in other sources, declared here until their headers declare them. */
 extern float g_UnitMat[4][4]; /* String.c */
-int FileRead(char *filename, int size, unsigned char **lpBuf, unsigned char bSynch, int index,
-             int filetype, unsigned int align); /* File.c: File.h and Sound/Snd.h disagree */
-void RemapBinderFile(void *lpBuf);              /* Binder.c: Binder.h and Param.h disagree */
-extern PADDATA *lpPadData[2];                   /* Pad.c */
-extern float VZ[4];                             /* sfx/SfxCalc.c */
-void SetVagStm3D(unsigned char track, float *Pos, float MaxDist,
-                 struct _mdlmng *lpMdlMng); /* Sound/VagStm.c */
-int PlayVoiceVagStm(int id);
-void PlayGeneralVagStm(int id);
-void SetVagStmReverb(unsigned char track, int bOn);
-void FECard_SetFade(unsigned char fade_, int bAppear_); /* FrontEnd/FrontEnd_Card.c */
 
 static ENEPARAM DmyDramaPrm;
 static DRAMA_MNG DramaMng;
@@ -71,6 +62,7 @@ static void FreeDramaMdlMng(void);
 static void PlayDramaFrameData(DRAMA_CUT *lpDramaCut);
 static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc);
 static void SetDramaCam(DRAMA_FRAME_CAM *lpFrameCam);
+static void StabilizeDramaCloth(struct _mdlmng *lpMdlMng);
 static void SetDramaMdl(DRAMA_FRAME_MDL *lpFrameMdl);
 static int CheckDramaStop(void);
 static void SetDramaSkipFlag(void);
@@ -185,13 +177,7 @@ void SetDramaData(void)
 
         if (GetClothDataId(lpMdlMng) > 0) {
             SetMasterInitial(lpMdlMng);
-            ChangeAnimParam(lpMdlMng, (unsigned short)lpMdlMng->IndexAnim, 0.0f);
-            SetMasterInitial(lpMdlMng);
-            SetHokanFrame(lpMdlMng, 0.0f);
-            MasterMove(lpMdlMng);
-            CsMngRtaSetMat((unsigned int)lpMdlMng, g_UnitMat, 1);
-            PlayMi3(lpMdlMng);
-            CsMngStabilize((unsigned int)lpMdlMng, 30);
+            StabilizeDramaCloth(lpMdlMng);
         }
 
         lpMdlMng->AnimState = 2;
@@ -502,6 +488,34 @@ static void PlayDramaFrameData(DRAMA_CUT *lpDramaCut)
     }
 }
 
+/* Never emitted: expanded in PlayDramaFrameData.  Derived name. */
+static void SetDramaCam(DRAMA_FRAME_CAM *lpFrameCam)
+{
+    CAM_INFO *lpDramaCamInfo = GetDramaCamInfo(lpDramaMng->cut_id);
+
+    lpDramaCamInfo->nowIndex = lpFrameCam->cam_id;
+    lpDramaCamInfo->frame = lpFrameCam->cam_frame;
+    SetCamEnv(lpDramaCamInfo, lpDramaCamInfo->nowIndex);
+}
+
+/* Never emitted: expanded in PlayDramaFrameData.  Derived name. */
+static void SetDramaMdl(DRAMA_FRAME_MDL *lpFrameMdl)
+{
+    struct _mdlmng *lpMdlMng = &MdlMng[lpFrameMdl->mdl_id + MDLMNG_DRAMA];
+
+    switch (lpFrameMdl->act) {
+    case 0:
+        lpMdlMng->AnimState = 0;
+        ChangeAnimParam(lpMdlMng, lpFrameMdl->value, 0.0f);
+        SetMasterInitial(lpMdlMng);
+        UpdateWorldMatrixInAnim(lpMdlMng);
+        break;
+    case 1:
+        lpMdlMng->bErase = !lpFrameMdl->value;
+        break;
+    }
+}
+
 static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
 {
     switch (lpFrameEtc->act) {
@@ -691,32 +705,17 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
     }
 }
 
-/* Never emitted: expanded in PlayDramaFrameData.  Derived name. */
-static void SetDramaCam(DRAMA_FRAME_CAM *lpFrameCam)
+/* The cloth of a model that has just been set, let down.  Never emitted: expanded in SetDramaData.
+   Derived name. */
+static void StabilizeDramaCloth(struct _mdlmng *lpMdlMng)
 {
-    CAM_INFO *lpDramaCamInfo = GetDramaCamInfo(lpDramaMng->cut_id);
-
-    lpDramaCamInfo->nowIndex = lpFrameCam->cam_id;
-    lpDramaCamInfo->frame = lpFrameCam->cam_frame;
-    SetCamEnv(lpDramaCamInfo, lpDramaCamInfo->nowIndex);
-}
-
-/* Never emitted: expanded in PlayDramaFrameData.  Derived name. */
-static void SetDramaMdl(DRAMA_FRAME_MDL *lpFrameMdl)
-{
-    struct _mdlmng *lpMdlMng = &MdlMng[lpFrameMdl->mdl_id + MDLMNG_DRAMA];
-
-    switch (lpFrameMdl->act) {
-    case 0:
-        lpMdlMng->AnimState = 0;
-        ChangeAnimParam(lpMdlMng, lpFrameMdl->value, 0.0f);
-        SetMasterInitial(lpMdlMng);
-        UpdateWorldMatrixInAnim(lpMdlMng);
-        break;
-    case 1:
-        lpMdlMng->bErase = !lpFrameMdl->value;
-        break;
-    }
+    ChangeAnimParam(lpMdlMng, (unsigned short)lpMdlMng->IndexAnim, 0.0f);
+    SetMasterInitial(lpMdlMng);
+    SetHokanFrame(lpMdlMng, 0.0f);
+    MasterMove(lpMdlMng);
+    CsMngRtaSetMat((unsigned int)lpMdlMng, g_UnitMat, 1);
+    PlayMi3(lpMdlMng);
+    CsMngStabilize((unsigned int)lpMdlMng, 30);
 }
 
 void CheckDramaFreeFlag(void)
@@ -786,16 +785,12 @@ int CheckDramaGameOver(void)
 /* What the last cut does on its last frame, for a drama that is skipped. */
 static void PlayLastDramaFrameData(void)
 {
-    int i;
-    int skip;
-    DRAMA_HEAD *lpDramaHead;
-    DRAMA_CUT *lpDramaCut;
+    int i, skip;
+    DRAMA_HEAD *lpDramaHead = (DRAMA_HEAD *)lpDramaMng->lpDramaData;
+    DRAMA_CUT *lpDramaCut = (DRAMA_CUT *)lpDramaHead->cutData;
     DRAMA_FRAME_HEAD *lpFrameHead;
     DRAMA_FRAME_ETC *lpFrameEtc;
     unsigned short LastFrame;
-
-    lpDramaHead = (DRAMA_HEAD *)lpDramaMng->lpDramaData;
-    lpDramaCut = (DRAMA_CUT *)lpDramaHead->cutData;
 
     lpDramaCut += lpDramaHead->cut_num - 1;
     LastFrame = lpDramaCut->frames;

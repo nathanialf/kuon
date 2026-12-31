@@ -25,8 +25,6 @@
 #include "sce/stdlib.h"
 #include "sce/string.h"
 
-extern PADDATA *lpPadData[2]; /* Pad.c */
-
 static struct _mdlmng *EneSearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 static void SetEneDrawByMap(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 static void ApplyEneSave(struct _mdlmng *lpEne, ENESAVE *lpEneSave);

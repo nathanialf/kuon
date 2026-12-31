@@ -374,7 +374,10 @@ static void DssPlaySnd(struct _mdlmng *lpMdlMng, DSS_SND *lpDssSnd)
         return;
     }
 
-    range = (lpDssSnd->range == 0) ? 25.0f : (float)lpDssSnd->range;
+    if (lpDssSnd->range == 0)
+        range = 25.0f;
+    else
+        range = lpDssSnd->range;
 
     if (lpDssSnd->random_vol == 0) {
         vol = lpDssSnd->vol;
@@ -521,17 +524,13 @@ static void ChangeFootStepSnd(struct _mdlmng *lpMdlMng, unsigned short *sndIndex
 static int ChangeSfxId(struct _mdlmng *lpMdlMng, unsigned short *sfxIndex)
 {
     unsigned short index = *sfxIndex;
-    unsigned char WepId; /* derived name */
 
     if (index == 390 || index == 393) {
         if (((MY_CTRL *)lpMdlMng->lpCtrlSt)->func.actID == 3) {
             if (lpMdlMng->lpMdlData->MdlType == 0) {
-                WepId = ((MY_CTRL *)lpMdlMng->lpCtrlSt)->WepId;
-                if (WepId == 0)
+                if (((MY_CTRL *)lpMdlMng->lpCtrlSt)->WepId == 0)
                     return 0;
-                index += WepId;
-
-                *sfxIndex = index;
+                *sfxIndex = index + ((MY_CTRL *)lpMdlMng->lpCtrlSt)->WepId;
             }
         }
     } else if (index >= 710 && index <= 714) {

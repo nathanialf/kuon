@@ -52,8 +52,6 @@ typedef struct {
     unsigned char FontAlpha;
 } GAMEOVER_MNG; /* derived name */
 
-extern PADDATA *lpPadData[2]; /* Pad.c */
-
 static DIZZY_FILTER_MNG DizzyFilterMng[DIZZY_FILTER_NUM];
 static DIZZY_WORM DizzyWorm[DIZZY_WORM_NUM][DIZZY_WORM_NUM];
 static DIZZY_WORM DizzyWormBase[DIZZY_WORM_NUM];

@@ -5,14 +5,12 @@
 #include "My.h"
 #include "MyAct.h"
 #include "Packet.h"
+#include "Sound/SndVoice.h"
 #include "sfx/Sfx.h"
 #include "menu/MenuTD.h"
 #include "sce/libvu0.h"
 #include "sce/stddef.h"
 #include "sce/string.h"
-
-/* Defined in other sources. */
-int SND_Play2D(int iSndId, short sVol, short sPitch); /* Sound/SndVoice.c */
 
 /* The value of TEX0 without a CLUT.  Derived name. */
 #define GS_TEX0(tbp, tbw, psm, tw, th, tcc, tfx)                                                   \
