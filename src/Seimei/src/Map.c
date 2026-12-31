@@ -28,98 +28,6 @@
 #include "sce/stdlib.h"
 #include "sce/string.h"
 
-/* The light of the map, behind the header. */
-typedef struct {
-    unsigned int unused0;
-    unsigned char MapAmbR;
-    unsigned char MapAmbG;
-    unsigned char MapAmbB;
-    unsigned char unused1;
-    unsigned char glare;
-    unsigned char unused3[3];
-    unsigned int unused2[5];
-} MAP_INFO; /* derived name */
-
-struct _OBJ_DATA_ST {
-    int CtrlId;
-    int IndexId;
-    int EventKind;
-    int EventData1;
-    int EventData2;
-    float EventDist;
-    float EventAng;
-    int LightId;
-    int SeId;
-    int AnimId;
-    int DrawOn_MP_CtrlId;
-    unsigned int obj_shadow : 1;
-    unsigned int char_shadow : 1;
-    unsigned int use_item : 1;
-    unsigned int Flag4_8 : 5;
-    unsigned int init_play : 1;
-    unsigned int init_rand : 1;
-    unsigned int vault : 1;
-    unsigned int Flag12_16 : 5;
-    unsigned int draw_use : 1;
-    unsigned int Flag18_32 : 15;
-    int dmy2[4];
-};
-
-struct _ENE_DATA_ST {
-    int CtrlId;
-    int AA_EventFlag;
-    int AA_RandRatio;
-    int dmy[8];
-    unsigned int Flag1_16 : 16;
-    unsigned int AutoAppearOn : 1;
-    unsigned int Flag18_32 : 15;
-    int dmy2[4];
-};
-
-struct _PATH_DATA_ST {
-    int CtrlId;
-    int FollowId;
-    int FollowType;
-    int ParentPath;
-    int ChildPath;
-    int dmy[6];
-    unsigned int Flag1_32 : 32;
-    int dmy2[4];
-};
-
-struct _SFX_DATA_ST {
-    int CtrlId;
-    int FollowId;
-    int FollowType;
-    int DrawOn_MP_CtrlId;
-    int dmy[7];
-    unsigned int use_normal : 1;
-    unsigned int Flag2_16 : 15;
-    unsigned int draw_use : 1;
-    unsigned int Flag18_32 : 15;
-    int dmy2[4];
-};
-
-struct _SE_DATA_ST {
-    int CtrlId;
-    int FollowType;
-    int FollowId;
-    int InitWait;
-    float MaxDist;
-    int MaxVol;
-    float MinDist;
-    int StopFlag;
-    int Pitch;
-    int PlayFrm;
-    float Reverb;
-    unsigned int InitPlayOff : 1;
-    unsigned int Flag1_32 : 31;
-    unsigned int InitWaitRand;
-    unsigned int MaxVolRand;
-    unsigned int PitchRand;
-    unsigned int PlayFrmRand;
-};
-
 /* An effect the map keeps. */
 typedef struct {
     unsigned char bUse;
@@ -152,18 +60,6 @@ typedef struct {
     struct _mdlmng *lpBoat;
 } SAVE_EVENT; /* derived name */
 
-/* The kinds of parts a map file has. */
-enum {
-    PARTS_MAP,
-    PARTS_OBJ,
-    PARTS_ENE,
-    PARTS_PATH,
-    PARTS_SFX,
-    PARTS_EVENT,
-    PARTS_SE,
-    PARTS_ITEM
-}; /* derived names */
-
 /* What stands in the first element of the table of MdlData a kind of model owns. */
 #define MDLDATA_ENE 4    /* derived name */
 #define MDLDATA_MAP 28   /* derived name */
@@ -188,15 +84,24 @@ static void SetMapSfxData(void);
 static void SetMapSeData(void);
 static void SetMapPathData(void);
 
+
+
 unsigned char **GetMapFileBuf(void)
 {
     return &lpMapFile;
 }
+
+
+
+
+
+
 void RemapMapFile(void *lpBuf)
 {
     MAP_HEAD *lpMapHead = lpBuf;
     int i, AllNum;
     MAP_PARTS_INFO *lpParts;
+
     if (lpMapHead->MapMdlInfo) lpMapHead->MapMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->MapMdlInfo);
     if (lpMapHead->ObjMdlInfo) lpMapHead->ObjMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->ObjMdlInfo);
     if (lpMapHead->EneMdlInfo) lpMapHead->EneMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->EneMdlInfo);
@@ -213,13 +118,21 @@ void RemapMapFile(void *lpBuf)
     if (lpMapHead->EventData) lpMapHead->EventData = (unsigned int)((char *)lpBuf + lpMapHead->EventData);
     if (lpMapHead->SeData) lpMapHead->SeData = (unsigned int)((char *)lpBuf + lpMapHead->SeData);
     if (lpMapHead->ItemData) lpMapHead->ItemData = (unsigned int)((char *)lpBuf + lpMapHead->ItemData);
+
     AllNum = lpMapHead->MapNum + lpMapHead->ObjNum + lpMapHead->EneNum + lpMapHead->PathNum +
              lpMapHead->SfxNum + lpMapHead->EventNum + lpMapHead->SeNum + lpMapHead->ItemNum;
+
     lpParts = (MAP_PARTS_INFO *)lpMapHead->MapData;
     for (i = 0; i < AllNum; i++, lpParts++) {
         if (lpParts->MapObjData) lpParts->MapObjData = (unsigned int)((char *)lpBuf + lpParts->MapObjData);
     }
 }
+
+
+
+
+
+
 void ReadMapMdlFile(void *lpBuf)
 {
     MAP_HEAD *lpMapHead = lpBuf;
@@ -227,35 +140,60 @@ void ReadMapMdlFile(void *lpBuf)
     int i;
     char BndFile[128];
     char *lpStr;
+
+
+
     lpMdlInfo = GetMdlInfoStart(PARTS_MAP);
     for (i = 0; i < lpMapHead->MapMdlNum; i++, lpMdlInfo++) {
+
         memset(BndFile, 0, sizeof(BndFile));
         lpStr = SearchFileName(lpMdlInfo->FileName);
         ChangeExtension(BndFile, lpStr, ".bnd");
         ReadMdlBndFile(BndFile, i + MDLDATA_MAP, NULL);
     }
+
+
+
+
     lpMdlInfo = GetMdlInfoStart(PARTS_OBJ);
     for (i = 0; i < lpMapHead->ObjMdlNum; i++, lpMdlInfo++) {
+
         memset(BndFile, 0, sizeof(BndFile));
         lpStr = SearchFileName(lpMdlInfo->FileName);
         ChangeExtension(BndFile, lpStr, ".bnd");
         ReadMdlBndFile(BndFile, i + MDLDATA_OBJ, NULL);
     }
+
+
+
+
     lpMdlInfo = GetMdlInfoStart(PARTS_ENE);
     for (i = 0; i < lpMapHead->EneMdlNum; i++, lpMdlInfo++) {
+
         memset(BndFile, 0, sizeof(BndFile));
         lpStr = SearchFileName(lpMdlInfo->FileName);
         ChangeExtension(BndFile, lpStr, ".bnd");
         ReadMdlBndFile(BndFile, i + MDLDATA_ENE, NULL);
     }
+
+
+
+
     lpMdlInfo = GetMdlInfoStart(PARTS_ITEM);
     for (i = 0; i < lpMapHead->ItemMdlNum; i++, lpMdlInfo++) {
+
         memset(BndFile, 0, sizeof(BndFile));
         lpStr = SearchFileName(lpMdlInfo->FileName);
         ChangeExtension(BndFile, lpStr, ".bnd");
         ReadMdlBndFile(BndFile, i + MDLDATA_ITEM, NULL);
     }
 }
+
+
+
+
+
+
 void SetMapModel(void)
 {
     unsigned int i;
@@ -265,12 +203,15 @@ void SetMapModel(void)
     struct _OBJ_DATA_ST *lpObjData;
     struct _ENE_DATA_ST *lpEneData;
     int MapMdlMngIndex;
+
     ENESAVE *lpEneSave;
     /* The map. */
     lpMdlMng = &MdlMng[0];
     lpParts = GetMapPartsStart(PARTS_MAP);
     for (i = 0; i < lpMapHead->MapNum; i++, lpMdlMng++, lpParts++) {
+
         SetMdlMng(lpMdlMng, &MdlData[lpParts->ModelID + MDLDATA_MAP]);
+
         lpMdlMng->lpParts = lpParts;
         lpParts->Pos[3] = 1.0f;
         sceVu0CopyVector(lpMdlMng->Pos, lpParts->Pos);
@@ -279,8 +220,13 @@ void SetMapModel(void)
         lpParts->Ang[1] = DEG2RAD(lpParts->Ang[1]);
         lpParts->Ang[2] = DEG2RAD(lpParts->Ang[2]);
         sceVu0CopyVector(lpMdlMng->Ang, lpParts->Ang);
+
+
         MakePresetMdlMatrix(lpMdlMng);
     }
+
+
+
     /* The objects. */
     lpMdlMng = &MdlMng[MDLMNG_OBJ];
     lpParts = GetMapPartsStart(PARTS_OBJ);
@@ -289,23 +235,38 @@ void SetMapModel(void)
         lpParts->Ang[0] = DEG2RAD(lpParts->Ang[0]);
         lpParts->Ang[1] = DEG2RAD(lpParts->Ang[1]);
         lpParts->Ang[2] = DEG2RAD(lpParts->Ang[2]);
+
         ObjAppear(lpParts->ModelID, lpMdlMng, lpParts->Pos, lpParts->Ang, lpParts->Scl);
+
         lpObjData = (struct _OBJ_DATA_ST *)lpParts->MapObjData;
         ChangeAnimParam(lpMdlMng, (unsigned short)lpObjData->AnimId, 0.0f);
+
         MakePresetMdlMatrix(lpMdlMng);
+
+
         if (lpObjData->draw_use) {
+
             MapMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_MAP, lpObjData->DrawOn_MP_CtrlId);
+
             lpMdlMng->lpHitMap[0] = &MdlMng[MapMdlMngIndex];
-        } else if (!lpObjData->vault) {
+        }
+        else if (!lpObjData->vault) {
+
             SetMdlHitMap(lpMdlMng);
         }
+
         if (lpObjData->use_item) lpMdlMng->Flags |= 2;
+
+
         if (GetClothDataId(lpMdlMng) > 0) {
             ReCalcMi3Matrix(lpMdlMng);
             UpdateWorldMatrixInAnim(lpMdlMng);
             CsMngStabilize((unsigned int)lpMdlMng, 30);
         }
     }
+
+
+
     /* The enemies. */
     lpMdlMng = &MdlMng[MDLMNG_ENE];
     lpParts = GetMapPartsStart(PARTS_ENE);
@@ -315,22 +276,36 @@ void SetMapModel(void)
         lpParts->Ang[1] = DEG2RAD(lpParts->Ang[1]);
         lpParts->Ang[2] = DEG2RAD(lpParts->Ang[2]);
         lpEneData = (struct _ENE_DATA_ST *)lpParts->MapObjData;
+
         if (!GameSt.EnemyOff) {
+
             lpEneSave = GetEneSave(GameSt.sceneNo, lpMdlMng);
             if (lpEneSave) {
+
                 EneAppear(lpParts->MdlKindId, lpParts->ModelID, lpMdlMng, lpParts->Pos,
                           lpParts->Ang[1], lpParts->Scl, 1, 0xFFFF, 0, NULL, lpEneSave);
             }
+
             if (lpEneData->AutoAppearOn)
+
+
                 if (!lpEneData->AA_EventFlag || !CheckEventFlag(lpEneData->AA_EventFlag))
                     if (!lpEneData->AA_RandRatio || rand() % 100 <= lpEneData->AA_RandRatio) {
+
                         EneAppear(lpParts->MdlKindId, lpParts->ModelID, lpMdlMng, lpParts->Pos,
                                   lpParts->Ang[1], lpParts->Scl, 1, 0xFFFF, 0, NULL, NULL);
+
+
                         ((ENECTRL *)lpMdlMng->lpCtrlSt)->NoSave = 1;
                     }
         }
     }
+
+
     SFX_Idle(120);
+
+
+
     /* The items. */
     lpMdlMng = &MdlMng[MDLMNG_ITEM];
     lpParts = GetMapPartsStart(PARTS_ITEM);
@@ -339,16 +314,29 @@ void SetMapModel(void)
         lpParts->Ang[0] = DEG2RAD(lpParts->Ang[0]);
         lpParts->Ang[1] = DEG2RAD(lpParts->Ang[1]);
         lpParts->Ang[2] = DEG2RAD(lpParts->Ang[2]);
+
         ItemAppear(lpParts->ModelID, lpMdlMng, lpParts->Pos, lpParts->Ang, lpParts->Scl);
+
         MakePresetMdlMatrix(lpMdlMng);
+
         SetMdlHitMap(lpMdlMng);
+
         lpMdlMng->Flags |= 2;
     }
+
+
     SetMapEventData();
+
     SetEventFunc();
     InitEventFunc();
+
+
     SetMapSfxData();
+
+
     SetMapSeData();
+
+
     SetMapPathData();
 }
 
@@ -367,6 +355,18 @@ static void SetMdlHitMap(struct _mdlmng *lpMdlMng)
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

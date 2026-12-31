@@ -53,6 +53,27 @@ struct _mi3_object_st {
     struct _mi3_object_st *lpSibling; /* 28 */
 };
 
+/* Where an animation starts or ends: type 0 has a value, the others are the first frame. */
+typedef struct {
+    unsigned char FrmType;     /* 0 */
+    unsigned char Reserved[3]; /* 1 */
+    float Value;               /* 4 */
+} ANIM_FRAME;                  /* derived name */
+
+/* An entry of MDL_DATA.lpAnimParam, sorted by ID. */
+typedef struct {
+    int ID;                    /* 0 */
+    unsigned int bLoop;        /* 4 */
+    unsigned short DataType;   /* 8 */
+    short DataId;              /* 10 */
+    unsigned int AnimGroup;    /* 12 */
+    float HokanFrame;          /* 16 */
+    ANIM_FRAME StartFrame;     /* 20 */
+    ANIM_FRAME EndFrame;       /* 28 */
+    float OwnParam;            /* 36 */
+    unsigned char Reserved[8]; /* 40 */
+} ANIM_PARAM;                  /* derived name */
+
 typedef float ANIM_VECTOR[3]; /* derived name */
 
 struct _animCtrl {
@@ -83,6 +104,13 @@ struct _animCtrl {
     struct _animCtrl *lpSibling;        /* 200 */
     float (*lpHokanFunc)(float, float); /* 204 */
 };
+
+/* struct _animCtrl.Flag */
+#define ANIM_FLAG_OFF 0x1      /* derived name */
+#define ANIM_FLAG_LOCAL 0x4    /* derived name */
+#define ANIM_FLAG_NO_MOVE 0x10 /* derived name */
+#define ANIM_FLAG_DIRECT 0x20  /* derived name */
+#define ANIM_FLAG_KEEP 0x80    /* derived name */
 
 void PlayNoAnim(struct _mdlmng *lpMdlMng);
 void AnimCurve(float *ret, float *v0, float *v1, float *v0out, float *v1in, float tt);

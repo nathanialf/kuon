@@ -13,7 +13,6 @@
 #include "Vmd.h"
 #include "menu/MenuTD.h"
 #include "sce/libvu0.h"
-
 #include "sce/math.h"
 #include "sce/stddef.h"
 #include "sce/string.h"
@@ -24,39 +23,11 @@
 /* The smaller of two, of which one is evaluated twice. */
 #define MIN(a, b) (((a) < (b)) ? (a) : (b)) /* derived name */
 
-/* struct _animCtrl.Flag */
-#define ANIM_FLAG_OFF 0x1      /* derived name */
-#define ANIM_FLAG_LOCAL 0x4    /* derived name */
-#define ANIM_FLAG_NO_MOVE 0x10 /* derived name */
-#define ANIM_FLAG_DIRECT 0x20  /* derived name */
-#define ANIM_FLAG_KEEP 0x80    /* derived name */
-
 /* The objects of the model that are morph targets and so have no animation control. */
 typedef struct {
     short Num;     /* 0 */
     short List[3]; /* 2 */
 } MORPH_TARGET;    /* derived name */
-
-/* Where an animation starts or ends: type 0 has a value, the others are the first frame. */
-typedef struct {
-    unsigned char FrmType;     /* 0 */
-    unsigned char Reserved[3]; /* 1 */
-    float Value;               /* 4 */
-} ANIM_FRAME;                  /* derived name */
-
-/* An entry of MDL_DATA.lpAnimParam, sorted by ID. */
-typedef struct {
-    int ID;                    /* 0 */
-    unsigned int bLoop;        /* 4 */
-    unsigned short DataType;   /* 8 */
-    short DataId;              /* 10 */
-    unsigned int AnimGroup;    /* 12 */
-    float HokanFrame;          /* 16 */
-    ANIM_FRAME StartFrame;     /* 20 */
-    ANIM_FRAME EndFrame;       /* 28 */
-    float OwnParam;            /* 36 */
-    unsigned char Reserved[8]; /* 40 */
-} ANIM_PARAM;                  /* derived name */
 
 static float HokanLinear(float CurFrame, float FrameNum);
 static void GetAnimFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpPos,
@@ -78,16 +49,45 @@ static MORPH_TARGET MorphTargetMng;
         MAKE_MATRIX(_mat, pos, ang, scl);                                                          \
     }
 
+
+
+
+
+
+
+
+
+
+
 void PlayNoAnim(struct _mdlmng *lpMdlMng)
 {
     VMDHEAD *lpVmdHead = lpMdlMng->lpMdlData->lpVmdHead;
     VMDOBJ *lpVmdObj = lpVmdHead->lpObject;
     unsigned int i;
+
     for (i = 0; i < lpVmdHead->ObjectNum; i++, lpVmdObj++) {
         MAKE_MATRIX_AT(lpMdlMng->lpLocalMat[i], lpVmdObj->Position, lpVmdObj->Angle,
                        lpVmdObj->Scale);
+
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
