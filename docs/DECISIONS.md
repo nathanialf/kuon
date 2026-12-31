@@ -125,6 +125,10 @@ gate is the whole file from the first commit.
 - Open: the developer's own command file (segment names, how `_gp`, the
   stack and the heap were set) is not recoverable from the ELF beyond what
   the bytes fix.
+  > Corrected 2026-12-31: it is Metrowerks' own PS2 command file with the
+  > stack and heap changed ("`bottomup` and the link alignments" and "The
+  > generated command file has the developer's structure", below). `_gp` is
+  > no longer a constant.
 
 ## D3 Libraries: SCE's archives are ee-gcc objects, linked as they are
 
@@ -1184,3 +1188,29 @@ of 31, unique). A declaration with `= 0` is ordinary C and here the fit
 is unique, so it is accepted for that function as derived text. Where
 several subsets fit equally (`__sghEneThk_GetGoalByAddSai`,
 `sghMarker_SetTgtPos`) nothing is adopted.
+
+### The generated command file has the developer's structure (2026-12-31)
+
+`tools/gen_link.py` now writes the order of Metrowerks' file (cited in the
+record above): crt0 first, then one `ALIGNALL` per kind of section (8 for
+`.text`, `.vutext`, `.data`, `.rodata`, `.bss`, `COMMON`; 4 for `.sdata`,
+`.sbss`), the two zero words after `.text`, the word with the segment's
+address after `.rodata`, and the symbols by formula. `gate-all` on `aug2`
+gives the base's loaded segment. Linked once more with the symbol table kept,
+all 19 symbols of the file (`_gp`, `__data_start`, `__data_size`,
+`__bss_size`, `_heap_size`, ...) have the base's value and section index.
+The stubs that held only alignment fill or those words are gone, the linker
+writes them: 115 stubs instead of 434, with 743 ranges claimed.
+
+- `_stack` is 0x1f00000 in the base, where the public file has -1, so the
+  developer edited the file. `_heap_size` is 0x149cc80, which is
+  `_stack - _end`, and it has the section index of `heap`, so it is written
+  there with that formula. The formula's spelling is inferred.
+- Retail agrees: with the same tool branch `usa` gives its whole-file SHA-1
+  with `ALIGNALL` on all its rows and `_gp` by formula, and so does the stub
+  link of `pal`. (Before this change `main`'s tool failed the `usa` gate: it
+  took the retail ELF's empty symbol table for a table that lacks every name,
+  and forced no source symbol.)
+- One stub breaks the alignment of its kind: the word at 0x224a54, which is
+  the rest of `glue.c`'s `.data` (`heap_ptr.39`, not claimed). What stays
+  while stubs exist is listed in `docs/FINISHING.md`.

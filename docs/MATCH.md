@@ -131,9 +131,10 @@ dumps themselves are never tracked (`docs/LEGAL.md`).
    it prints the rows; add them to `config/matched.aug2.txt`, run
    `tools/build.sh regen` and `.venv/bin/ninja` (or `./build.sh`). The gate is
    the only proof of the bytes: `quick_diff.py` compares an isolated object
-   with relocated fields masked, and can pass a function the link then refutes
-   (a wrong relocation target, a size shortfall, a section that lands
-   elsewhere). A data section the object also emits (a jump table, strings, an
+   and can pass a function the link then refutes (a size shortfall, a section
+   that lands elsewhere). It compares every relocated field with the address of
+   its symbol plus addend, and prints a function it could not compare as `not
+   compared` with the reason. A data section the object also emits (a jump table, strings, an
    initialised global) needs its own row at the address the base holds it;
    `quick_diff.py` lists such sections and they are placed by hand. `.rodata`
    rows start on 8 bytes and `.sbss` rows on 4, as the developer's link placed
@@ -306,7 +307,7 @@ available:
 - **The compiler's own listing.** `tools/cc/wibo
   tools/cc/<build>/mwccps2.exe -S` or `-dis` on the file, and
   `mips-linux-gnu-objdump -dr -m mips:5900` on the object, which shows the
-  relocations `quick_diff.py` masks.
+  relocations `quick_diff.py` resolves.
 - **Matched siblings.** A function already in the tree with the same shape
   is a worked example of the source form that produces it; grep
   `docs/COOKBOOK.md` and `src/` before writing C for a shape.

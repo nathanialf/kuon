@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""test_gen_data_inc.py: self-test of tools/gen_data_inc.py's expr= and from= options.
+"""test_gen_data_inc.py: self-test of tools/gen_data_inc.py's expr= and from= options
+and of the strings a table points to.
 
     .venv/bin/python -I tools/test_gen_data_inc.py
 
@@ -43,7 +44,7 @@ def writer(words, image=None):
         return d
 
     dump = dd.Dump.__new__(dd.Dump)
-    dump.at, dump.funcs = {}, []
+    dump.at, dump.funcs, dump.names = {}, [], {}
     record = die(dd.STRUCT, "PART", A_SIZE=STEP)
     record.kids = [die(dd.MEMBER, n, A_FUND=t, A_LOCATION=b"\4" + struct.pack("<I", o) + b"\7")
                    for n, t, o in (("x", 0x07, 0), ("id", 0x06, 4), ("y", 0x0E, 8))]
@@ -102,6 +103,22 @@ class Expressions(unittest.TestCase):
         w = writer(code())
         with self.assertRaisesRegex(g.Refused, "go together"):
             w.text_of(SOURCE, "Fill.a_part", {"expr": OPTS["expr"]})
+
+
+class Strings(unittest.TestCase):
+    """A table of two pointers: one to the constant `@9` ("ab"), one null."""
+
+    def table(self, element):
+        w = writer([], struct.pack("<II", TABLE + 8, 0) + b"ab\0")
+        w.relocs, w.reloc_at, w.symbols = [(TABLE, 1)], [TABLE], {1: (TABLE + 8, 3, "@9")}
+        w.resolve = lambda source, symbol, opts: (TABLE, ("array", 2, ("ptr", element)))
+        return w.text_of(SOURCE, "table", {})[1].splitlines()[1:]
+
+    def test_the_declared_type_decides_the_cast(self):
+        self.assertEqual(self.table(("fund", 0x01)), ['"ab",', "0,"])
+        self.assertEqual(self.table(("fund", 0x14)), ['"ab",', "0,"])
+        self.assertEqual(self.table(("fund", 0x02)), ['(signed char *)"ab",', "0,"])
+        self.assertEqual(self.table(("fund", 0x03)), ['(unsigned char *)"ab",', "0,"])
 
 
 if __name__ == "__main__":

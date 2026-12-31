@@ -25,17 +25,28 @@ bytes cannot fix:
   and the source symbols it lists go when the link keeps every function
   without it (what stays stripped or kept is then the developer's link's
   own behaviour, tested against the gate);
-- the constant `_gp` in the generated command file, taken from the base's
-  `.reginfo` (`tools/gen_link.py`);
+- the command file's lists of objects. `_gp`, `_heap_size` and the start, end
+  and size symbols are computed by the linker (`docs/DECISIONS.md`, "The
+  generated command file has the developer's structure"), but
+  `tools/gen_link.py` still names every object and stub in address order,
+  where the developer's file takes each kind from the whole object list;
+- the places where one kind of section ends and the next begins, read from
+  the base's symbol table (from its `.reginfo` when it is stripped) to cut the
+  stubs there: a stub is one block of the base's bytes and does not know what
+  kinds it holds. With the kinds claimed on both sides the place follows from
+  the objects;
 - the register masks the first stub carries;
-- the linker script's symbols (`_stack_size`, `_stack`, `_heap_size`), read
-  from the base's symbol table (`tools/gen_link.py` `linker_symbols`);
+- the reading of `_stack` (0x1f00000), `_stack_size` (0x100000) and
+  `_align_segment` (0x80) from the base's symbol table: these are constants in
+  the developer's file too, and are typed when the command file is tracked
+  (F14);
+- the segment's origin, 0x100000, read from the base for the same reason;
 - the lookups of names in the base's symbol table, which go with the last
   undefined name.
 
-The alignment of `.rodata` rows to 8 and of `.sbss` rows to 4 is not
-scaffolding: it is what the developer's link did (`docs/DECISIONS.md`, "D2,
-link" and "D2 link fact, `.sbss`").
+The `ALIGNALL` of each kind of section (8, and 4 for the small-data kinds) is
+not scaffolding: it is the developer's command file's (`docs/DECISIONS.md`,
+"`bottomup` and the link alignments, examined as suspects").
 
 The dashboard then reads 100 %. Until then the tickets below run per region
 as it completes (the SDK libraries first, since the game depends on their

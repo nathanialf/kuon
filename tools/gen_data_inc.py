@@ -44,7 +44,8 @@ from=   where they are. In <function> each row's member is stored on the stack
         constant holds 0 in the member.
 
 A pointer is written as the symbol its relocation names, or as the literal
-when that is a string constant; a float as the shortest decimal that reads
+when that is a string constant, cast where the declared type is not a pointer
+to char or void (`(unsigned char *)"..."`); a float as the shortest decimal that reads
 back to the same bits; an enumeration as its enumerator; a char array as a
 string. The tool stops, naming the member, on what an initialiser cannot
 say or it does not handle: non-zero padding, a union whose value lies outside
@@ -76,7 +77,7 @@ LOADS = {"lb": 0x20, "lh": 0x21, "lw": 0x23, "lbu": 0x24, "lhu": 0x25, "ld": 0x3
 STORES = {"sb": (0x28, 1), "sh": (0x29, 2), "sw": (0x2B, 4), "sd": (0x3F, 8)}  # opcode, bytes
 SP = 29
 SOURCE_ROOT = ("C:\\cs4\\Seimei\\", "src/Seimei/")  # the image's path of a game source, the tree's
-CHARS, FLOAT, DOUBLE = (0x01, 0x02, 0x03), 0x0E, 0x0F
+CHARS, CHAR, FLOAT, DOUBLE, VOID = (0x01, 0x02, 0x03), 0x01, 0x0E, 0x0F, 0x14
 UNSIGNED = (0x03, 0x06, 0x09, 0x0C)
 MARK = "/* Written by tools/gen_data_inc.py from the user's own ELF. Never tracked (docs/LEGAL.md). */"
 
@@ -325,7 +326,7 @@ class Writer:
             raw = self.bytes(value, size)
             if off or b"\0" not in raw or raw.index(b"\0") != size - 1:
                 raise Refused(f"{path}: {name}+{off:#x} is not a string constant")
-            return quote(raw[:-1])
+            return self.string_cast(t, path) + quote(raw[:-1])
         if not re.fullmatch(r"[A-Za-z_]\w*", name):
             raise Refused(f"{path}: its relocation names no C symbol ({name or 'a section'})")
         if not off:
@@ -334,6 +335,17 @@ class Writer:
         if not step or off % step or not self.decays(name, value):
             raise Refused(f"{path}: points {off:#x} bytes into {name}")
         return f"{name} + {off // step}"
+
+    def string_cast(self, t, path):
+        """The cast a literal needs to initialise a pointer of type t: the
+        compiler takes an array of char for a `char *` or a `void *` only."""
+        to = self.strip(t[1])
+        if to[0] == "fund" and to[1] in (CHAR, VOID):
+            return ""
+        name = self.dump.decl(t)
+        if "@" in name:
+            raise Refused(f"{path}: a string where the type is a pointer to an untagged record")
+        return f"({name})"
 
     def decays(self, name, value):
         """Whether the bare name is the address: an array or a function."""
