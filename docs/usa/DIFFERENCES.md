@@ -66,8 +66,7 @@ compiler process"; `compiled_before` and `compiled_again` in
 ## The file
 
 The gate is the whole file. Its section names, symbol table and `.debug` are
-empty or absent, by the linker's `-keeplocal off` in place of `-g`. One thing
-comes from the user's ELF: the register masks of `.reginfo`
-(`config/stubs.usa.txt`). Our objects give FPU mask 07ffffff, the ELF has
-ffffffff, a difference of one byte at offset 0x157f63. `aug2` has the same open
-difference (`docs/DECISIONS.md`, "Rulings on the whole file", 2).
+empty or absent, by the linker's `-keeplocal off` in place of `-g`. Nothing of it
+comes from the user's ELF: the register masks of `.reginfo` are those of the
+objects, libgcc's `_eh.o` among them (`docs/DECISIONS.md`, "libgcc's `_eh.o`
+lands from GCC's text").

@@ -26,7 +26,6 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kuon_version  # noqa: E402
-from gen_stubs import read_stubs  # noqa: E402
 from kuon_elf import Link, base_image  # noqa: E402
 
 
@@ -69,8 +68,7 @@ def main() -> int:
         return 1
     got = hashlib.sha1(mine).hexdigest()
     if got == want:
-        print(f"gate: OK [{p['slug']}] build/{p['slug']}/kuon.elf SHA-1 {got} ({len(mine)} bytes)"
-              + "".join(f"; from the base: {' '.join(r)}" for r in read_stubs(p["slug"])))
+        print(f"gate: OK [{p['slug']}] build/{p['slug']}/kuon.elf SHA-1 {got} ({len(mine)} bytes)")
         return 0
     print(f"gate: FAIL [{p['slug']}] SHA-1 {got}, want {want}")
     if len(mine) != len(base):

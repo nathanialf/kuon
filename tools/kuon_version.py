@@ -116,7 +116,6 @@ def paths(slug: str | None = None) -> dict[str, Path]:
         "link_order": ROOT / "config" / f"link_order.{s}.txt",
         "lcf": ROOT / "config" / f"link.{s}.lcf",
         "functions": ROOT / "config" / f"functions.{s}.txt",
-        "stubs": ROOT / "config" / f"stubs.{s}.txt",
         "flags": ROOT / "config" / f"flags.{s}.txt",
         "build": ROOT / "build" / s,
         "elf": ROOT / "build" / s / "kuon.elf",

@@ -1928,7 +1928,7 @@ were before; the image records no header path.
    other section (linked both ways). `setjmp` of libc.a is the likely one,
    unverified, and by "Rulings on the whole file", 2, it is not added.
 
-### The FPU mask names libgcc's `_eh.o`; its text is not landed (2026-12-31)
+### The FPU mask names libgcc's `_eh.o` (2026-12-31)
 
 This replaces the guess at `setjmp` in item 5 above. The `.reginfo` of all five
 images has the general mask f7fffffe, the FPU mask ffffffff and zero for the
@@ -1971,7 +1971,7 @@ difference. What is not: that it is the only member with those bits. SDK
 members the game does not call are unmeasured, since the SDK is no input here
 (`docs/LEGAL.md`), and so is 2.96's `setjmp.o`.
 
-Not landed. No byte of the image attests the member's text, so a version
+Not landed at first; the next record is the ruling. No byte of the image attests the member's text, so a version
 written here could only be fitted to the mask, and a short function that calls
 `__builtin_unwind_init` would be a crutch. The only known text is GCC's, under
 the GPL with the libgcc exception; this repository is MIT and pastes no
@@ -1979,3 +1979,37 @@ other project's code (`docs/LEGAL.md`). The stub of `usa` stays until the
 maintainer rules on one of these: GCC's text tracked under its own licence, or
 fetched at a pinned commit by `tools/setup.sh`, as the source of `dvp-as` is,
 and compiled at build time.
+
+### libgcc's `_eh.o` lands from GCC's text (ruling, 2026-12-31)
+
+The member is built from GCC's own 2.96-era source, which `tools/setup.sh`
+fetches at a pinned commit with a pinned SHA-256 per file, as it does with the
+source of `dvp-as`. Nothing of GCC's text is tracked.
+
+The reasoning: the developer gave the linker libgcc.a whole. The image's 27
+members in the Makefile's order attest the archive, the Makefile puts `_eh` in
+every libgcc.a, and the linker joins every member's mask. So the member belongs
+in the link as the developer's toolchain made it, and a text of our own for it
+would be fitting.
+
+- `src/sce/libgcc/_eh.c` defines `L_eh` and includes `libgcc2.c`, as the
+  archive's Makefile compiles it. `src/include/sce/tconfig.h` has the target's
+  settings, which GCC's build generates. `sce/stddef.h` gained `size_t` and
+  `ptrdiff_t`, which that text needs; both gates hold with it.
+- It stands after the `LIB2FUNCS` members and before `fp-bit.c`'s, where GCC's
+  `mklibgcc.in` lists it, in the link order of each target. Its compiler and
+  flags are the row `src/sce/libgcc/`, `-G 0 -O2 -g -fno-builtin`.
+- The flags are not fitted. The FPU mask is fff00000 under that row, and was
+  under the four sets tried before it: `-O2`, `-O2 -fexceptions`,
+  `-O2 -g -fexceptions -fno-builtin` and `-O0 -fexceptions`. GCC's Makefile
+  compiles the member with `-fexceptions`; the row has no such flag, and the
+  mask is the same.
+- The stub of `usa`, `config/stubs.usa.txt` and `tools/gen_stubs.py` are gone.
+  `usa`'s whole file is built from source, and `aug2`'s `.reginfo` is equal
+  (`docs/aug2/WHOLE_FILE.md`). `jpn`, `kor` and `pal` need the one line in
+  their link order.
+- A build without the fetched files stops and names them; there is no stand-in.
+- What is not proven stays on the audit list (`docs/FINISHING.md`, F21).
+
+This supersedes "Rulings on the whole file", 2, and "One stub" in "`usa` on
+`main`, from the shared sources".
