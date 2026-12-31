@@ -742,3 +742,6 @@
 0024f110 0024f244 .data src/Seimei/src/MiniGame/MGPad.c
 00257cb8 00257ccc .sbss src/Seimei/src/MiniGame/MGPad.c
 001f9c50 001fe848 .text src/Seimei/src/MiniGame/MGPad.c
+00256ea0 00256f2c .rodata src/Seimei/src/menu/MenuCtrl.c
+00a4abb0 00a4abd0 .bss src/Seimei/src/menu/MenuCtrl.c
+001ebb60 001edff8 .text src/Seimei/src/menu/MenuCtrl.c

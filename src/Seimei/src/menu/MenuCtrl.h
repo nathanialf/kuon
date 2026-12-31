@@ -98,6 +98,78 @@ struct _MENU_CTRL_FILE_HEADER_ST {
     int dmy3[2];                                            /* 184 */
 };
 
+struct menu_ctrl_param_flag_tag {
+    unsigned int decide_end : 1;      /* 0 */
+    unsigned int cancel_end : 1;      /* 0 */
+    unsigned int up_end : 1;          /* 0 */
+    unsigned int down_end : 1;        /* 0 */
+    unsigned int left_end : 1;        /* 0 */
+    unsigned int right_end : 1;       /* 0 */
+    unsigned int option_end : 1;      /* 0 */
+    unsigned int check_cursol_on : 1; /* 0 */
+    unsigned int reserve : 24;        /* 0 */
+};
+
+struct _MENU_CTRL_PARAM_ST {
+    int id;                                               /* 0 */
+    unsigned int item_type;                               /* 4 */
+    unsigned int type_data_id;                            /* 8 */
+    int linked_item_id;                                   /* 12 */
+    int item_state_end_change_type;                       /* 16 */
+    int item_state_end_change_id;                         /* 20 */
+    int item_state_none_change_type;                      /* 24 */
+    int item_state_none_change_id;                        /* 28 */
+    int ctrl_move_decide;                                 /* 32 */
+    int ctrl_move_cancel;                                 /* 36 */
+    int ctrl_move_up;                                     /* 40 */
+    int ctrl_move_down;                                   /* 44 */
+    int ctrl_move_left;                                   /* 48 */
+    int ctrl_move_right;                                  /* 52 */
+    int draw_priority;                                    /* 56 */
+    struct menu_ctrl_param_flag_tag menu_ctrl_param_flag; /* 60 */
+    int item_move_decide;                                 /* 64 */
+    int item_move_cancel;                                 /* 68 */
+    int item_move_up;                                     /* 72 */
+    int item_move_down;                                   /* 76 */
+    int item_move_left;                                   /* 80 */
+    int item_move_right;                                  /* 84 */
+    unsigned int item_break_on;                           /* 88 */
+    int item_move_option;                                 /* 92 */
+    int func_exe_decide;                                  /* 96 */
+    int func_exe_cancel;                                  /* 100 */
+    int func_exe_up;                                      /* 104 */
+    int func_exe_down;                                    /* 108 */
+    int func_exe_left;                                    /* 112 */
+    int func_exe_right;                                   /* 116 */
+    unsigned int func_break_on;                           /* 120 */
+    int func_exe_option;                                  /* 124 */
+};
+
+struct menu_texlist_param_tag {
+    unsigned int read_list_on : 1; /* 0 */
+    unsigned int reserve : 31;     /* 0 */
+};
+
+struct _MENU_CTRL_TEXLIST_PARAM_ST {
+    struct menu_texlist_param_tag menu_ctrl_texlist_param_flag; /* 0 */
+    int draw_priority;                                          /* 4 */
+    unsigned int load_per_list_on;                              /* 8 */
+    int dmy[1];                                                 /* 12 */
+    char aFilename[64];                                         /* 16 */
+};
+
+struct menu_tex_param_tag {
+    unsigned int read_tex_on : 1; /* 0 */
+    unsigned int reserve : 31;    /* 0 */
+};
+
+struct _MENU_CTRL_TEX_PARAM_ST {
+    struct menu_tex_param_tag menu_ctrl_tex_param_flag; /* 0 */
+    int draw_priority;                                  /* 4 */
+    int dmy[2];                                         /* 8 */
+    char aFilename[64];                                 /* 16 */
+};
+
 int MenuCtrlMng_Initialize(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng);
 int MenuCtrlMng_Init(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng, int file_id, int menu_file_id,
                      unsigned char *pPath);
