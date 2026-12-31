@@ -47,9 +47,7 @@ int EtcEventMng_EneExtGeneEvent_Start_Corpse(struct _ETC_EVENT_MNG_ST *pEtcEvent
     pEventData->state = 2;
     for (i = pEventData->ene_num / 2; i < pEventData->ene_num; i++) {
         sceVu0FVECTOR size = {1.0f, 1.0f, 1.0f, 1.0f};
-        sceVu0FVECTOR pos2 = {
-#include "EtcEvent/EtcEventMng_EneExtGeneEvent_Start_Corpse.pos2.inc"
-        };
+        sceVu0FVECTOR pos2 = {9.7f, -1.3f, 10.8f, 1.0f};
 
         sceVu0FVECTOR ang = {0.0f, 0.1f * (float)(rand() % 3600), 0.0f, 1.0f};
         FreeMdlMng(&pEventData->pMdlMng[i]);

@@ -93,9 +93,7 @@ static void InitS0008Event001(EVENT_MNG_ST *lpEvent)
 static void PlayS0008Event001(EVENT_MNG_ST *lpEvent)
 {
     struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
-    sceVu0FVECTOR WaterDropSEPos = {
-#include "Event0008/PlayS0008Event001.WaterDropSEPos.inc"
-    };
+    sceVu0FVECTOR WaterDropSEPos = {45.0f, 0.0f, -28.0f, 0.0f};
     sceVu0FVECTOR Range;
 
     switch (lpEvent->State[2]) {

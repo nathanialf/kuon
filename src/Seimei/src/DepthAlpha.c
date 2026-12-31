@@ -152,12 +152,8 @@ static unsigned int *CopyFrameBuffer(unsigned int *lpCurDMA, int Mode)
 /* The copy of the frame, drawn eight times beside itself through its alpha. */
 static unsigned int *DrawBlurTexture(unsigned int *lpCurDMA)
 {
-    int ShiftX[8] = {
-#include "DepthAlpha/DrawBlurTexture.ShiftX.inc"
-    };
-    int ShiftY[8] = {
-#include "DepthAlpha/DrawBlurTexture.ShiftY.inc"
-    };
+    int ShiftX[8] = {2, -2, 2, -2, 3, -3, 0, 0};
+    int ShiftY[8] = {2, 2, -2, -2, 0, 0, 3, -3};
     int i;
     DRAWENV *lpDrawEnv =
         (lpDrawMng->dbBufID == 1) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;

@@ -20,9 +20,7 @@ static void E034ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
     if (lpEne->AttackNo == 2) {
         if (CheckAnimNumFrame(lpAnimCtrl, 53.0f)) {
-            sceVu0FVECTOR pos = {
-#include "E034Act/E034ActAttack.pos.inc"
-            };
+            sceVu0FVECTOR pos = {0.0f, -0.5f, 0.0f, 1.0f};
             sceVu0FVECTOR ang;
             sceVu0FMATRIX mEne;
 

@@ -52,14 +52,10 @@ static void PlayS0041Event000(EVENT_MNG_ST *lpEvent)
 
     switch (lpEvent->State[0]) {
     case 1: {
-        sceVu0FVECTOR Range = {
-#include "Event0041/PlayS0041Event000.Range.inc"
-        };
+        sceVu0FVECTOR Range = {-25.7f, -42.8f, -23.6f, -41.6f};
 
         if (CheckSquareRange(lpMy->Pos, Range) && CheckMyControlOff(lpMy)) {
-            sceVu0FVECTOR FallPos = {
-#include "Event0041/PlayS0041Event000.FallPos.inc"
-            };
+            sceVu0FVECTOR FallPos = {-24.58f, -0.486f, -42.489f, 1.0f};
 
             lpEvent->lpMdl[0]->bErase = 0;
             ChangeAnimParam(lpEvent->lpMdl[0], 1, 0.0f);

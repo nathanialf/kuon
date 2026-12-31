@@ -24,6 +24,7 @@ it.
 | Kernel patch code | "D6 corrected": C, built at build time, 2.9 compiler with the 2.10 assembler | the paragraph before it, "written as assembly source" |
 | `inline` in game code | withdrawn (maintainer, 2026-12-31): refused; a new ruling is awaited ("Open: the `inline` keyword") | "D6, the `inline` keyword in game code" |
 | Publishing | D5 | |
+| Initialised data | constants in code are typed, content tables are generated ("Constants in code are typed", 2026-12-31) | "in doubt, generate" (a supervisor's instruction of the same day) |
 | Witnesses | line table and counter: reports, not gates ("Records added 2026-12-31") | |
 | Steering the inliner | nothing is added ("Records added 2026-12-31") | |
 | Planned | `src/Seimei/` to `Seimei/`, not done | |
@@ -932,3 +933,28 @@ from 3.0b50, so the choice between those two is weak. No flag was varied for
 The link of stubs alone, on branch `pal`, gives the disc's file. It does so
 with 3.0b38's linker as well, so it says nothing about which linker build the
 developer used.
+
+### Constants in code are typed; only content tables are generated (maintainer, 2026-12-31)
+
+Ruling, on the audit that had moved every initialised value into build-time
+files: "do whatever we do for ICO". Initialised values in a source file
+with code are part of the developer's code and are typed. The supervisor's
+instruction of the same day, "in doubt, generate", is withdrawn.
+
+What ICO does, read from its tree: it generates the 70 code-less members of
+its archive (`config/data_members.*.txt`, its `docs/LEGAL.md`: stage layouts,
+file tables, sound definitions, way points, the staff roll) and, for one
+target, two runs inside objects with code (the 964-byte save icon record and
+49 enemy-set tables). Everything else is C: 3,558 initialised aggregates with
+literals in its sources with functions, 3,126 of them with a number other than
+0, 1, 127, 128 or 255 or a string (counted with this tree's
+`check_content.py` parser, version blocks counted separately). They run from
+two-number records to a table of 676 positions.
+
+Done here: 44 definitions the audit had converted are typed again, with the
+text they had before it. Still generated: `KuonIconData`, `IconSys`,
+`aItemList`, `szTexFileName`, `s_acosf_table`, the board pair of `sghMap.c`,
+and definitions that never had a typed text in this repository
+(`EneAuraSfx`, `BigMonkeyPath`, the `_InitSequenceData` lists, three tables of
+`FrontEnd_Card.c`). The guard's limits went from 2 numbers and 2 strings to
+48 and 16.

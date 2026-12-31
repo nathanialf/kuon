@@ -82,14 +82,10 @@ static void PlayS0010Event000(EVENT_MNG_ST *lpEvent)
         }
         break;
     case 2: {
-        sceVu0FVECTOR Range = {
-#include "Event0010/PlayS0010Event000.Range.inc"
-        };
+        sceVu0FVECTOR Range = {49.2f, 10.0f, 51.3f, 10.8f};
 
         if (CheckSquareRange(lpMy->Pos, Range) && CheckMyControlOff(lpMy)) {
-            sceVu0FVECTOR FallPos = {
-#include "Event0010/PlayS0010Event000.FallPos.inc"
-            };
+            sceVu0FVECTOR FallPos = {50.2f, -0.035f, 9.9f, 1.0f};
 
             lpEvent->lpMdl[0]->bErase = 0;
             ChangeAnimParam(lpEvent->lpMdl[0], 1, 0.0f);
@@ -212,15 +208,11 @@ static void PlayS0010Event002(EVENT_MNG_ST *lpEvent)
     struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
     int EventMdlMngIndex;
     struct _mdlmng *lpEne;
-    sceVu0FVECTOR ComeInPos = {
-#include "Event0010/PlayS0010Event002.ComeInPos.inc"
-    };
+    sceVu0FVECTOR ComeInPos = {46.0f, -1.0f, -7.2f};
 
     switch (lpEvent->State[2]) {
     case 0: {
-        sceVu0FVECTOR Range = {
-#include "Event0010/PlayS0010Event002.Range.inc"
-        };
+        sceVu0FVECTOR Range = {34.0f, -4.0f, 36.5f, -3.4f};
         if (CheckSquareRange(lpMy->Pos, Range)) {
             lpEvent->State[2] = 1;
         }
@@ -284,9 +276,7 @@ static void PlayS0010Event003(EVENT_MNG_ST *lpEvent)
 {
     struct _mdlmng *lpEne;
     ENECTRL *lpEneCtrl;
-    sceVu0FVECTOR AwayPos = {
-#include "Event0010/PlayS0010Event003.AwayPos.inc"
-    };
+    sceVu0FVECTOR AwayPos = {44.3f, -1.6f, -6.76f};
     float Dist;
     int EventMdlMngIndex;
     float xx, zz, Angle;

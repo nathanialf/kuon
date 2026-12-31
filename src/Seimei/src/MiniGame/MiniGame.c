@@ -90,9 +90,7 @@ void InitMiniGameData(void)
 {
     MG_SPRITE_DRAW TextureInfo = {0};
     sceVu0FVECTOR col = {0};
-    sceVu0FVECTOR pos = {
-#include "MiniGame/InitMiniGameData.pos.inc"
-    };
+    sceVu0FVECTOR pos = {0.8f, 10.0f, 0.0f, 1.0f};
 
     GameSt.ControlMode = 0;
     GameSt.Pause = 0;

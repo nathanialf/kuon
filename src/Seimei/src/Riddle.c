@@ -87,16 +87,22 @@ typedef struct {
 
 /* Where the buttons and the boxes stand on the shelf. */
 static float R003_BaseButtonPos[7][4] = {
-#include "Riddle/R003_BaseButtonPos.inc"
+    {-0.3f, 0.1f, 0.0f, 1.0f},    {-0.3f, 0.0f, 0.0f, 1.0f},    {-0.3f, -0.1f, 0.0f, 1.0f},
+    {-0.15f, -0.25f, 0.0f, 1.0f}, {-0.05f, -0.25f, 0.0f, 1.0f}, {0.05f, -0.25f, 0.0f, 1.0f},
+    {0.15f, -0.25f, 0.0f, 1.0f},
 };
 
 static float R003_BaseBlockPos[12][4] = {
-#include "Riddle/R003_BaseBlockPos.inc"
+    {-0.15f, -0.1f, 0.0f, 1.0f}, {-0.05f, -0.1f, 0.0f, 1.0f}, {0.05f, -0.1f, 0.0f, 1.0f},
+    {0.15f, -0.1f, 0.0f, 1.0f},  {-0.15f, 0.0f, 0.0f, 1.0f},  {-0.05f, 0.0f, 0.0f, 1.0f},
+    {0.05f, 0.0f, 0.0f, 1.0f},   {0.15f, 0.0f, 0.0f, 1.0f},   {-0.15f, 0.1f, 0.0f, 1.0f},
+    {-0.05f, 0.1f, 0.0f, 1.0f},  {0.05f, 0.1f, 0.0f, 1.0f},   {0.15f, 0.1f, 0.0f, 1.0f},
 };
 
 /* The places a button moves the boxes of: a row or a column. */
 static int R003_CurReferBoxId[7][4] = {
-#include "Riddle/R003_CurReferBoxId.inc"
+    {8, 9, 10, 11}, {4, 5, 6, 7},   {0, 1, 2, 3},   {0, 4, 8, -1},
+    {1, 5, 9, -1},  {2, 6, 10, -1}, {3, 7, 11, -1},
 };
 
 static RIDDLE_MNG RiddleMng;
@@ -628,9 +634,7 @@ static void PlayRiddle002(void)
     struct _mdlmng *lpWoodMdl;
     struct _animCtrl *lpWoodAnimCtrl;
     float CurPos[4];
-    static float OffSet[3][2] = {
-#include "Riddle/PlayRiddle002.OffSet.inc"
-    };
+    static float OffSet[3][2] = {{0.0f, -1.538f}, {-0.2f, -0.865f}, {0.2f, -0.865f}};
 
     if (!Riddle002CheckMsg()) {
         return;
@@ -828,9 +832,7 @@ static void InitRiddle003(void)
     GODSHELF *lpGodShelf = &RiddleMng.GodShelf;
     struct _mdlmng *lpMdlMng;
     MDL_DATA *lpMdlData;
-    float BasePos[4] = {
-#include "Riddle/InitRiddle003.BasePos.inc"
-    };
+    float BasePos[4] = {0.0f, 0.0f, 1.15f, 1.0f};
     int i;
 
     RemapBinderFile(RiddleMng.lpRiddleBuf);
@@ -888,9 +890,7 @@ static void InitRiddle003(void)
     memset(lpGodShelf, 0, sizeof(GODSHELF));
 
     {
-        unsigned char InitPos[12] = {
-#include "Riddle/InitRiddle003.InitPos.inc"
-        };
+        unsigned char InitPos[12] = {0, 5, 2, 7, 9, 6, 11, 4, 8, 1, 10, 3};
         for (i = 0; i < 12; i++) {
             lpGodShelf->Box[i] = InitPos[i];
 

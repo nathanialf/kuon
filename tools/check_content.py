@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """
-check_content.py: refuse a game table typed into a source.
+check_content.py: refuse a bulk content table typed into a source.
 
-The rule (docs/LEGAL.md, "Stubs and data"): an initialiser that holds game
-values (positions, ids, parameters, timings, asset names) is written at build
-time from the user's own ELF. The source has the definition and
+The rule (docs/LEGAL.md, "Content tables and constants in code"): the values a
+source file with code initialises are part of the developer's code and are
+typed: a position, an area, a colour, a pair of ids, a small table. A content
+table, bulk records with no program in them, is written at build time from the
+user's own ELF. The source has the definition and
 `#include "<source>/<symbol>.inc"`, config/data.<slug>.txt has a row
-(tools/README.md, "Values"). What a programmer's logic fixes is typed.
+(tools/README.md, "Values").
 
 Refused, in the staged (or every tracked) source under src/ outside src/sce/
 and src/include/ (Sony's library code): a definition whose braces hold
@@ -16,8 +18,12 @@ and src/include/ (Sony's library code): a definition whose braces hold
   - more than STRINGS string literals.
 Character constants, names and enumerators are not counted.
 
-What it cannot see, and review has to: a table of three coordinates with one
-of them 0 or 1, enumerators that are ids, a compound literal
+The limits lie in the gap measured on 2026-12-31: the largest typed table of
+code constants but one has 31 such numbers and 5 strings, the smallest bulk
+record 64 numbers and the smallest name list 33 strings.
+
+What it cannot see, and review has to: a content table under the limits or
+split over several definitions, enumerators that are ids, a compound literal
 (`(float[4]){...}`), values stored or passed one by one in code.
 
 An exception is a row of tools/content_allow.txt,
@@ -39,8 +45,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ALLOW = REPO_ROOT / "tools" / "content_allow.txt"
-NUMBERS = 2
-STRINGS = 2
+NUMBERS = 48
+STRINGS = 16
 SRC_RE = re.compile(r"^src/(?!sce/|include/).*\.(c|cc|cpp|h|hpp)$")
 
 TOKEN_RE = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
@@ -128,6 +134,8 @@ def staged_or_tracked() -> list[str]:
 
 
 def self_test() -> int:
+    global NUMBERS, STRINGS
+    limits, NUMBERS, STRINGS = (NUMBERS, STRINGS), 2, 2  # the cases below are written for small limits
     refused = {  # made-up values
         "float a[2][4] = {{2.5f, 3.0f, -4.0f, 1.0f}, {0.0f, 6.0f, 7.0f, 1.0f}};": ("a", 5),
         "static const int ids[] = {\n    10, /* 1 */\n    20,\n    30,\n};": ("ids", 3),
@@ -166,6 +174,11 @@ def self_test() -> int:
     expect("stale row", len(check_text("int t;", "src/x.c", {("src/x.c", "t"): (3, "r")})), 1)
     expect("scope", [bool(SRC_RE.match(p)) for p in ("src/a/b.c", "src/a/b.h", "src/sce/c.c", "tools/d.c")],
            [True, True, False, False])
+    NUMBERS, STRINGS = limits
+    for n, item, limit in (("numbers", "7", NUMBERS), ("strings", '"a"', STRINGS)):
+        for count in (limit, limit + 1):
+            text = "T t[] = {" + ", ".join([item] * count) + "};"
+            expect(f"{count} {n}", [t[2] for t in tables(text)], [count] if count > limit else [])
     print("check_content: self-test", "OK" if ok else "FAILED")
     return 0 if ok else 1
 
@@ -182,9 +195,9 @@ def main() -> int:
         print("check_content: REFUSED", file=sys.stderr)
         for p in problems:
             print(f"  {p}", file=sys.stderr)
-        print("  Game values are not typed into a source (docs/LEGAL.md): include them from the\n"
-              "  build and add a row to config/data.<slug>.txt (tools/README.md, 'Values'). A\n"
-              "  programmer's constant goes in tools/content_allow.txt with its reason.", file=sys.stderr)
+        print("  A bulk content table is not typed into a source (docs/LEGAL.md): include it from\n"
+              "  the build and add a row to config/data.<slug>.txt (tools/README.md, 'Values').\n"
+              "  A table of the program's own goes in tools/content_allow.txt with its reason.", file=sys.stderr)
         return 1
     print(f"check_content: OK ({len(files)} source file(s))")
     return 0
