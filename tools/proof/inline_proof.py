@@ -18,6 +18,12 @@ automatic inliner leaves M (28 instructions of asm, 3 operands) and S (20
 statements) as calls; a row shows M or S when they are expanded. (ii) BINDING:
 h, called through a table, is GLOBAL and its string is `@<n>`; a row shows B13
 when h gets symbol binding 13, STR when the string is `@STRING@h...`.
+
+A third stands in the tables of the game's sources, column "Types in `.debug`":
+a plain function lists the record and array types of the parameters and locals
+it uses in its file's debug information even when every call is expanded, one
+with the keyword lists none. So a type that a form adds and the image's list
+lacks says the function was not written in that form (`type_witness`).
 """
 from __future__ import annotations
 
@@ -41,6 +47,7 @@ from elftools.elf.elffile import ELFFile  # noqa: E402
 
 import counter_check  # noqa: E402
 import debug_dump as dd  # noqa: E402
+import file_report  # noqa: E402
 import kuon_version  # noqa: E402
 import line_check  # noqa: E402
 from kuon_elf import read_link_order  # noqa: E402
@@ -63,7 +70,7 @@ GAME_ROW = row_of("src/Seimei/x")
 ROW = GAME_ROW[1]
 CC = ROOT / "tools/cc"
 PARTS = ("image", "binary", "pragmas", "keywords", "options", "structures", "builds", "linker", "files", "minimal")
-Row = collections.namedtuple("Row", "item test result verdict")
+Row = collections.namedtuple("Row", "item test result verdict types", defaults=("",))
 KEYWORD = re.compile(r"(?m)^[^/*#]*\b(?:__)?inline(?:__)?\b")
 
 
@@ -737,10 +744,12 @@ class Base:
             self.vaddr, self.data = self.data, self.vaddr
         self.bind = {(n, lo): b for n, k, b, lo, _ in image_symbols() if k == "FUNC"}
 
-    def file(self, src):
+    def unit(self, src):
         tail = "/" + src.removeprefix("src/")
-        unit = next(u for p, u in self.dump.files.items() if p.replace("\\", "/").endswith(tail))
-        out = {}
+        return next(u for p, u in self.dump.files.items() if p.replace("\\", "/").endswith(tail))
+
+    def file(self, src):
+        unit, out = self.unit(src), {}
         for d, _ in dd.functions(self.dump, unit):
             lo, hi = d.at[dd.A_LOW], d.at[dd.A_HIGH]
             out[d.name()] = lo, self.data[lo - self.vaddr:hi - self.vaddr], self.bind[d.name(), lo]
@@ -810,6 +819,78 @@ class Tree:
         want = [n for n, *_ in image_symbols() if n.startswith("@STRING@") and re.search(rf"\b{n[8:].split('__')[0]}\b", text)]
         out["string"] = [n for n in want if n not in o.strings] + [n for n in o.strings if n not in want]
         return {k: v for k, v in out.items() if v}
+
+
+class Debug(dd.Dump):
+    """The type entries of an object's `.debug`: one section per unit, references through relocations."""
+
+    def __init__(self, path):
+        with open(path, "rb") as f:
+            elf = ELFFile(f)
+            secs, syms = list(elf.iter_sections()), list(elf.get_section_by_name(".symtab").iter_symbols())
+            at, data = {}, bytearray()
+            for i, s in enumerate(secs):
+                if s.name == ".debug":
+                    at[i] = len(data)
+                    data += s.data()
+            for s in secs:
+                if s["sh_type"] not in ("SHT_REL", "SHT_RELA") or s["sh_info"] not in at:
+                    continue
+                for x in s.iter_relocations():
+                    y, o = syms[x["r_info_sym"]], at[s["sh_info"]] + x["r_offset"]
+                    if y["st_shndx"] in at:
+                        add = x["r_addend"] if x.is_RELA() else struct.unpack_from("<I", data, o)[0]
+                        struct.pack_into("<I", data, o, (at[y["st_shndx"]] + y["st_value"] + add) & 0xFFFFFFFF)
+        self.debug, self.raw, self.at = bytes(data), collections.Counter(), {}
+        self.units = self.tree()
+
+
+def types_of(dump, units):
+    """The record, enumeration and array types that a source file's units list, by content, with their number."""
+    view = file_report.Unit.__new__(file_report.Unit)
+    view.dump = dump
+    return collections.Counter(view.ty(dump.array(d)) if d.tag == dd.ARRAY else view.record(d)
+                               for u in units for d in u.kids if d.tag == dd.ARRAY or d.tag in dd.KIND)
+
+
+def quiet(text):
+    """Every static function with the keyword, so that the one in question alone can add a type."""
+    return re.sub(r"(?m)^([ \t]*)static (?!inline\b)([^;={}#]*?\([^;{}]*\)[^;={}()]*\{)", r"\1static inline \2", text)
+
+
+def users_of(src):
+    """The landed sources that include a header, through the game's other headers too; a source is its own user."""
+    if not src.endswith(".h"):
+        return [src]
+    inc = lambda p: {m.lower() for m in re.findall(r'(?m)^\s*#\s*include\s+"(?:[^"]*/)?([^"/]+)"', p.read_text(encoding="latin-1"))}  # noqa: E731
+    reach, near = {os.path.basename(src).lower()}, {h.name.lower(): inc(h) for h in (ROOT / "src/Seimei").rglob("*.h")}
+    while more := {h for h, i in near.items() if i & reach} - reach:
+        reach |= more
+    return [s for s in landed() if inc(ROOT / s) & reach]
+
+
+def type_witness(src, forms):
+    """{form: what the image's type lists say}, for texts of `src` that spell a function otherwise than the tree does."""
+    users = users_of(src)
+    jobs = [(k, u) for k in (None, *forms) for u in users]
+
+    def listed(job):
+        path, msg = Tree({src: quiet(Tree().text(src) if job[0] is None else forms[job[0]])}).compile(job[1], ("-g",))
+        if not path.exists():
+            raise SystemExit(f"inline_proof: {job[1]} does not compile with {job[0]}: {msg[-200:]}")
+        dump = Debug(path)
+        path.unlink()
+        return types_of(dump, dump.units)
+    got = dict(zip(jobs, many(listed, jobs)))
+    base = {u: types_of(Base.get().dump, Base.get().unit(u)) for u in users}
+    out = {}
+    for k in forms:
+        more = {u: got[k, u] - got[None, u] for u in users}
+        no = [u for u in users if any(base[u][t] <= got[None, u][t] for t in more[u])]
+        yes = [u for u in users if more[u] and u not in no]
+        names = ", ".join(os.path.basename(u) for u in no or yes)
+        out[k] = f"not this form: it adds a type the image lacks in {names}" if no else f"this form: the image has the type it adds in {names}" if yes else "silent"
+    return out
 
 
 def said(d):
@@ -909,14 +990,16 @@ def part_files():
     lo, hi, name, _ = got
     put = lambda x: Tree({HEADER: header[:lo] + x + header[hi:]})  # noqa: E731
     definition = header[lo:hi]
-    for k, x in (("no keyword", re.sub(r"\binline ", "", definition)), ("`inline` alone", re.sub(r"^static ", "", definition)),
+    spelled = (("no keyword", re.sub(r"\binline ", "", definition)), ("`inline` alone", re.sub(r"^static ", "", definition)),
                  ("no keyword, #pragma push, inline_max_auto_size(32), pop round it", limited(definition)),
                  ("no keyword, a friend in a C++ class, #pragma cplusplus on and off round it", island(
                      *re.match(r"(?s)(?:static )?(?:inline )?(void [^{/]*\))[^{]*(\{.*)", definition).groups())),
-                 ("no keyword, the limit's pragma without pop", limited(definition).replace("#pragma pop\n", ""))):
+                 ("no keyword, the limit's pragma without pop", limited(definition).replace("#pragma pop\n", "")))
+    types = type_witness(HEADER, {k: header[:lo] + x + header[hi:] for k, x in spelled})
+    for k, x in spelled:
         ds = many(lambda n: beyond(put(x).differs(where(n)), known[n]), SFX)
         bad = [f"{n}: {', '.join(v)}" for n, d in zip(SFX, ds) for v in d.values()]
-        rows.append(Row(f"{name}, 6 files", k, "; ".join(bad) or "every function as with the keyword", "breaks" if bad else "equal"))
+        rows.append(Row(f"{name}, 6 files", k, "; ".join(bad) or "every function as with the keyword", "breaks" if bad else "equal", types[k]))
     forms = list(product_forms(name, lines_of(definition)))
 
     def score(f):
@@ -1021,7 +1104,8 @@ def part_minimal():
             bad = "; ".join(f"{u}: {said(d)}" if len(users) > 1 else said(d) for u, d in ds.items() if d)
             return Row(f"{n}: {site[0]}", "keyword removed here alone", bad or "nothing breaks", "needed" if bad else "NOT NEEDED")
         sites = keyword_sites(t)
-        rows += many(one, sites)
+        types = type_witness(where(n), dict(sites))
+        rows += [r._replace(types=types[k]) for r, (k, _) in zip(many(one, sites), sites)]
         if len(sites) != len(re.findall(r"(?m)^[^/*#\n]*\binline\b", strip(t))) and not any("##" in q for q in t.splitlines()):
             rows.append(Row(n, "count of keywords", "a keyword was not found by the test", "UNTESTED"))
     return rows or [Row("no game source has the keyword", "search", "", "nothing to ask for")]
@@ -1034,7 +1118,9 @@ def cell(x):
 
 
 def table(rows):
-    return "\n".join(["| Item | Test | Result | Verdict |", "| --- | --- | --- | --- |", *(f"| {' | '.join(map(cell, r))} |" for r in rows)])
+    head = ["Item", "Test", "Result", "Verdict", "Types in `.debug`"][:5 if any(r.types for r in rows) else 4]
+    return "\n".join([f"| {' | '.join(head)} |", f"| {' | '.join('---' for _ in head)} |",
+                      *(f"| {' | '.join(map(cell, r[:len(head)]))} |" for r in rows)])
 
 
 def count(rows):
@@ -1061,7 +1147,7 @@ def main(argv):
         print(f"== {p}: {count(rows)}")
         if not (write or check):
             for r in rows:
-                print("  " + " | ".join(map(cell, r)))
+                print("  " + " | ".join(map(cell, r)).removesuffix(" | "))
         text = re.sub(rf"(<!-- {p} -->\n).*?(<!-- /{p} -->)", lambda m: m[1] + count(rows) + "\n\n" + table(rows) + "\n" + m[2], text, flags=re.S)
     if write:
         DOC.write_text(text)
