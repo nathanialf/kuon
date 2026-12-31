@@ -2,6 +2,7 @@
 #include "Game.h"
 #include "Hmd.h"
 #include "ItemMng.h"
+#include "KuonMenu.h"
 #include "Main.h"
 #include "Map.h"
 #include "MathUtil.h"

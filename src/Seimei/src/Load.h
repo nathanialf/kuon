@@ -29,11 +29,6 @@ int FsFontSetScale(float x, float y);                                         /*
 int FsFontSetEnableColor(void);                                               /* FsFont.c */
 int FsFontSetDisableColor(void);                                              /* FsFont.c */
 void SFX_DeleteAll(int bImmediately_);                                        /* Sfx.c */
-int KnMenuMng_ReLoadMenu(enum _KUON_MENU__RELOAD_FLAG_EN load_flag);          /* KuonMenu.c */
-void MGFreeModel(void);                                                       /* MGLoad.c */
-void MGLoadModel(void);                                                       /* MGLoad.c */
-void MGFreeTexture(void);                                                     /* MGLoad.c */
-void MGLoadTexture(void);                                                     /* MGLoad.c */
 /* Sec.c's: Sound/Sec.h declares GameSt itself. */
 int SND_SecLoadPlayer(int id);
 int SND_SecLoadMap(int id);

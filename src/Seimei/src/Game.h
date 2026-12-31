@@ -55,11 +55,4 @@ void CheckRiddleFree(void);                 /* Riddle.c */
 void CheckFreeRiddleData(void);             /* Riddle.c */
 void InitTextureScroll(void);               /* TexEffect.c */
 void UpdateTextureScroll(void);             /* TexEffect.c */
-int Menu_TD_Init(void);                     /* MenuTD.c */
-int Menu_TD_Update(void);                   /* MenuTD.c */
-int Menu_TD_Draw(void);                     /* MenuTD.c */
-int KnMenuMng_Update(int call_check);       /* KuonMenu.c */
-int KnMenuMng_Draw(void);                   /* KuonMenu.c */
-int KnMenuMng_Crean(void);                  /* KuonMenu.c */
-int Menu_TD_IsPlay(void);                   /* MenuTD.c */
 void PlayEventFunc(void);                   /* Event.c */
