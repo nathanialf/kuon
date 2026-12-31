@@ -22,8 +22,9 @@ volume date is 2004-09-21.
 
 The rebuilt `aug2` file differs from the base outside the loaded segment, in
 its symbol table, `.debug`, `.line`, `.relmain` and `.reginfo`
-(`docs/DECISIONS.md`, "The whole file against the base"). Whole-file equality
-is a finishing ticket (`docs/FINISHING.md` F17).
+(`docs/aug2/WHOLE_FILE.md`; the causes are in `docs/DECISIONS.md`, "The whole
+file against the base"). The gate on the whole file is a finishing ticket
+(`docs/FINISHING.md` F17).
 
 ## The ELFs
 
@@ -48,19 +49,19 @@ it there are only the symbol table's names.
 
 | part | tool | source |
 |---|---|---|
-| game and FromSoftware's libraries, but for the next row and `fscconv` | `mwccps2.exe`, 3.0 build 38, `-Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min` | decompme/compilers `mwcps2-3.0b38-030307`; D1, D8 |
-| `src/fslib/fsmmo/`, the movie message library | `mwccps2.exe`, 3.0 build 52, the game's flags | decompme/compilers `mwcps2-3.0b52-030722`; `docs/DECISIONS.md`, "The movie message library was built with a later CodeWarrior" |
+| game and FromSoftware's libraries, but for the next row and `fscconv` | `mwccps2.exe`, 3.0 build 38, `-Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min`, with `-pragma "cats off"`, and `-g` for the game | decompme/compilers `mwcps2-3.0b38-030307`; D1, D8, `config/flags.aug2.txt` |
+| `src/fslib/fsmmo/`, the movie message library | `mwccps2.exe`, 3.0 build 52, the game's flags without `-g` | decompme/compilers `mwcps2-3.0b52-030722`; `docs/DECISIONS.md`, "The movie message library was built with a later CodeWarrior" |
 | linker | `mwldps2.exe`, whose banner reads 3.0 build 25 | the same archive; D2 |
 | loader | wibo 1.3.0 (`wibo-i686`) | https://github.com/decompals/wibo |
 | SDK libraries | `ee-gcc` 2.9-991111, `-G 0 -O2` | decompme/compilers `ee-gcc2.9-991111-01`; D3 |
 | libgraph, libdma, libmpeg, libcdvd, libdev, the kernel patch code | the same compiler with the 2.10-ee-001003-1 assembler, `-G 0 -O2` | D3b; `config/flags.aug2.txt` |
 | C runtime (libc, libm, libgcc) | `ee-gcc` 2.96-ee-001003-1, `-G 0 -O2 -g -fno-builtin` | decompme/compilers `ee-gcc2.96`; D3a |
 | `src/fslib/fscconv/` | `ee-gcc` 2.96-ee-001003-1, `-G 0 -O2` | `config/flags.aug2.txt` |
-| `crt0.s` | `asm_r5900_elf.exe`, `-gnu` | the game's CodeWarrior archive; D3 |
+| `crt0.s` | `asm_r5900_elf.exe`, `-gnu -nodebug` | the game's CodeWarrior archive; D3 |
 | `src/Seimei/vu1/`, the VU1 programs | `dvp-as` 2.45.1, `-no-abicalls -mabi=64` | https://github.com/ps2dev/binutils-gdb, the commit pinned in `tools/setup.sh`; `docs/MATCH_VU.md` |
 
-`tools/setup.sh` puts all of it into `tools/cc/` (untracked) except 3.0 build
-52, which is fetched by hand (`docs/BUILDING.md`).
+`tools/setup.sh` puts all of it into `tools/cc/` (untracked;
+`docs/BUILDING.md`, "The toolchain").
 
 The game's row is inferred. The image records no compiler version and no
 options: its `.comment` is written by the linker, and the producer attribute
@@ -266,8 +267,9 @@ with the most functions that are not equal or not paired:
 
 The output goes to `build/relay/`, untracked. Written out in full it is most of
 the preview build's symbol table at other addresses, and `docs/LEGAL.md` keeps
-symbol tables out of the tree but for one ruled exception, so whether a branch
-publishes it is for the maintainer to rule.
+symbol tables out of the tree but for one ruled exception. So the bulk files are
+not published; a name is tracked when landed source uses it
+(`docs/DECISIONS.md`, "Rulings by the heuristic", 2).
 
 ## Known versions
 

@@ -31,14 +31,21 @@ witnesses, all in the base:
 - **Locals and types.** `.debug` gives each function's parameters, locals
   and types, as `baserom/aug2/debug/` lists them.
 - **Binding.** The symbol table says which functions are static, and gives
-  28 symbols a third binding, 13 ("Open questions" below).
+  28 symbols a third binding, 13 ("Settled questions" below).
 
 `lines` and `counters` are reports, not gates. What each cannot see is in its
-docstring.
+docstring. A short counter interval is recorded, not filled: text is written
+only where a witness fixes it (`docs/DECISIONS.md`, "Layout follows the base's
+line rows; counters stay a measure").
+
+A function the developer's link removed is written with exactly what its
+witnesses fix, one use per attested item, under a comment that says what
+attests it (`docs/DECISIONS.md`, "Link-removed functions: only what a witness
+fixes").
 
 A file that is equal only with something added to steer the compiler (an
-`inline` keyword, a filler statement) does not land. It is held and
-reported.
+`inline` keyword without a ruled exception, a filler statement) does not land.
+It is held and reported.
 
 ## The target in one paragraph
 
@@ -83,9 +90,14 @@ dumps themselves are never tracked (`docs/LEGAL.md`).
 
 ## The loop
 
-1. **Pick a file.** `docs/aug2/progress.json` and the dashboard show what is
-   unclaimed. Within the file take the smallest unmatched function and stay
-   on it until it matches. Parked functions are in the queue like any other.
+On `aug2` every function comes from source (`docs/aug2/PROGRESS.md`): there the
+loop is for a function whose text another witness refutes, from step 2 on. On a
+matching branch it starts at step 1.
+
+1. **Pick a file.** The branch's `docs/<slug>/progress.json` and the dashboard
+   show what is unclaimed. Within the file take the smallest unmatched function
+   and stay on it until it matches. Parked functions are in the queue like any
+   other.
 
 2. **Recover the data model and the purpose before the first diff.** Read
    the function's disassembly, its entry in `baserom/aug2/debug/`
@@ -145,8 +157,9 @@ measurement.
 - Functions come out in the reverse of their source order (`-inline
   deferred`; D8).
 - The automatic inliner expands a function that is small enough, wherever it
-  is defined in the file. The measured limit is 15 statements (D6). It does
-  not explain every call and expansion of the base ("Open questions").
+  is defined in the file. It has three measured limits: 15 statements, 256
+  expression nodes with nested expansions counted, and 1024 bytes of automatic
+  locals (`docs/DECISIONS.md`, "The inliner's two limits" and "Flags study").
 - Inlining is bottom-up: `CheckE003StayState` calls `CheckE003RollState`
   instead of expanding it (`E003Thk.c`; D8).
 - `strcpy` with a literal argument stays a call (intrinsics are off by default at `-opt level=4`; D8).
@@ -201,23 +214,29 @@ compiler rather than to express what the code does. The ban is a test, not a
 list: `register` pins, `asm` blocks in a function that was compiled C,
 `#pragma` codegen controls (`optimization_level`, `opt_*`, `dont_inline`,
 `inline_depth`, `peephole`, `scheduling`, `push`/`pop` and the rest),
-`__declspec`, the `inline` keyword in game code, filler statements that keep
-the inliner off a function, dead stores after the last read, orphan carrier
-locals, an empty `do { } while (0)`, `volatile` applied to a value the program
-never treats as volatile, a declaration trick that changes the calling
-convention, a block scope or storage class that exists only to move a live
-range. A barrier may be used once as a throwaway diagnostic, then reproduced
-in real code before anything is saved. Legitimate: `volatile` on data the
-hardware or another thread writes, with its reason in a comment; `#pragma
-once`, `pack` and `options align` (layout facts); the game's own idioms. The
-question for every line: would the game's programmer have written this to
-express what the function does? `tools/check_dev_native.py` refuses the
-spellings a tool can see in the pre-commit hook; the rest is the reviewer's
-test, and a new spelling that gets through joins the tool's list.
+`__declspec`, the `inline` keyword in game code but for the 29 ruled
+definitions, filler statements that keep the inliner off a function, dead
+stores after the last read, orphan carrier locals, an empty `do { } while (0)`,
+`volatile` applied to a value the program never treats as volatile, a
+declaration trick that changes the calling convention, a block scope or storage
+class that exists only to move a live range. A barrier may be used once as a
+throwaway diagnostic, then reproduced in real code before anything is saved.
+Legitimate: `volatile` on data the hardware or another thread writes, with its
+reason in a comment; `#pragma once`, `pack` and `options align` (layout facts);
+the game's own idioms. The question for every line: would the game's programmer
+have written this to express what the function does?
+`tools/check_dev_native.py` refuses the spellings a tool can see in the
+pre-commit hook; the rest is the reviewer's test, and a new spelling that gets
+through joins the tool's list.
 
-`inline` is refused because the image records no compiler options, so a
-keyword deduced from how the compiler behaves under an inferred row is not
-the developer's text (D6, the maintainer's withdrawal of 2026-12-31).
+`inline` is refused because the image records no compiler options, so a keyword
+deduced from how the compiler behaves under an inferred row is not the
+developer's text (D6, the maintainer's withdrawal of 2026-12-31). An exception
+needs a minimal set and a proof that exhausts the compiler
+(`docs/DECISIONS.md`, "The bar for an `inline` exception"). One is granted, for
+29 definitions of the effect files and `Rta.c` (`docs/INLINE_PROOF.md`, a row
+each in `tools/dev_native_allow.txt`; a macro of `SfxFormat.c` has one row for
+its seven).
 
 ## Assembly
 
@@ -243,28 +262,31 @@ on what the base shows:
   and linked at its own address at build time
   (`src/sce/libkernl/kpatch/`, `tools/link_kpatch.py`).
 
-## Open questions
+## Settled questions
 
-Stated as open in `docs/DECISIONS.md`. A function that hinges on one is held
-and reported, not worked around.
+Each was open while files were held on it; the records are in
+`docs/DECISIONS.md`.
 
-- **The inliner.** Some small functions are called in the base where the row
-  expands them (`SND_SetMode`, `_TransBankData_EE2SPU`; D8, D6), and some
-  functions over the automatic limit are expanded in the base (`Rta.c`; D6).
-  No row measured explains both.
+- **The inliner.** Small functions the base calls and the row expanded
+  (`SND_SetMode`, `_TransBankData_EE2SPU`) were short of statements that leave
+  no bytes: the sound author's check and debug message ("The sound files landed
+  on the debug message"). What was fitted there and not attested is listed in
+  `docs/FINISHING.md` F21.
 - **The `inline` keyword.** The base gives 28 symbols binding 13: 27
   functions of `sfx/SfxFormat.c` and the string of `RtaMemAlloc`
-  (`readelf -s` on the base). Build 3.0b38 gives that binding to a function
-  declared `inline` whose out-of-line copy is kept, and to no plain function
-  beside it (one small test file, 2026-12-31). Whether this admits the
-  keyword anywhere is the maintainer's ruling to make. Until then it stays
-  refused.
-- **Formatting.** `tools/format.sh` breaks lines the developer kept whole
+  (`readelf -s` on the base). Beside the keyword only a C++ `friend` gives it
+  (`docs/INLINE_PROOF.md`), so the keyword is written on those 28 and on the
+  effect files' matrix product ("Rulings by the heuristic", 1), and nowhere
+  else.
+
+## Open questions
+
+- **Layout.** `tools/format.sh` breaks lines the developer kept whole
   (`if (x) return;`, one statement in braces on one line). `lines` counts
-  these as `format`.
-- **Absolute line numbers.** Few files stand at the developer's absolute
-  lines (`tools/build.sh lines` prints how many); the comments and blank
-  lines are not in the image.
+  these as `format`. By ruling the base's line rows win over the formatter, and
+  each statement goes to the developer's line with blank lines where his text
+  is unknown (`docs/DECISIONS.md`, "Layout follows the base's line rows"). The
+  tree is not laid out so yet (`docs/FINISHING.md` F7, F17).
 
 ## The compiler is fixed inside the loop
 
@@ -278,7 +300,7 @@ evidence, never a verdict. No flag is tried per file or per function;
 `config/flags.aug2.txt` is per prefix and changes only by a recorded
 decision. When a residual is believed to be the compiler's, the finding
 goes to `docs/NOTES.md` as a classified mechanism (the input, the base's
-bytes, what was compiled) with the function left unclaimed, and the
+bytes, what was compiled) with the function held, and the
 question is decided across the region. A matched sibling of the same shape
 under the same flags is the usual proof that the shape exists.
 
@@ -329,7 +351,8 @@ There is no stall gate, no skip and no floor. A function that did not match
 in one worker's context is resumed by a fresh one from the saved state: the
 source at its best structure-forward form kept in the scratch directory
 (the tree holds only sources the gate proves, since `tools/gen_ninja.py`
-refuses a `.c` under `src/` that no row names), a round entry in
+refuses a `.c` under `src/` that the link order, or on a matching branch a
+row, does not name), a round entry in
 `docs/NOTES.md` naming what landed, the exact residual as a map (classes,
 sizes, the mechanism measured for each) and the next reasoned lead, never a
 list of failed spellings and never an instruction not to try. The function

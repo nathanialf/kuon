@@ -16,20 +16,28 @@ it.
 |---|---|---|
 | Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa` on its branch, gate on the whole file; `pal`, `jpn` and `kor` known, not started, each on its branch ("`pal` is known" and "`jpn` and `kor` are known" under the records of 2026-12-31) | D2 "the gate is the whole file": `usa` only |
 | Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere; the table untracked except the names in the progress data | D4 "named by address": `usa` only. Its rule on other projects stands |
-| Game compiler and flags | D8, "Status of D1 and D8", "the measured table" and `-opt nointrinsics`: inferred, 3.0b38, the row of `config/flags.aug2.txt` | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup` |
-| Compiler process | "The developer's compiler process" (2026-12-31, last section): one process in link order, which had compiled `sghKoma.c` before | "The compiler process carries state from file to file": its open study is this record |
+| Game compiler and flags | D8, "Status of D1 and D8", "the measured table"; "Each element of the game row" and "`bottomup` and the link alignments" (2026-12-31): inferred, 3.0b38, the row of `config/flags.aug2.txt`; `-g` and `cats off` by "The whole file against the base" and "Rulings on the whole file" | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup`, its `-O4,p -opt nointrinsics` by `-Op -opt level=4` |
+| Compiler process | "The developer's compiler process" (2026-12-31): one process in link order, which had compiled `sghKoma.c` before | "The compiler process carries state from file to file": its open study is this record |
 | Link | "The command file is tracked" (2026-12-31); D2; under D8 "D2, link" (`.rodata` on 8, stripped symbols) and "D2 link fact, `.sbss`" (on 4) | D2 on stubs and `FORCE_ACTIVE`, "The generated command file has the developer's structure" on what the tool writes: the matching branches only |
 | SDK compilers | D3, D3a, D3b; the rows of libdev, fscconv and kpatch under "Records added 2026-12-31" | D3 "Open"; D3a "Open", the `multu` members: accepted in D6 |
 | `crt0` | "D3, `crt0` settled": CodeWarrior's assembler | "D3, open: `crt0`" |
 | Assembly | D6: the `gcc2_compiled.` marker test, the operand forms, the VU0 statements, SDK statements with a row (several instructions and clobbers, `src/sce/` only) | D6 "one instruction, no clobber list" for marked SDK objects; D6 "Not accepted: `libkernl/cache.c`" was about ICO's file-scope assembly; the file has since landed as C |
 | Kernel patch code | "D6 corrected": C, built at build time, 2.9 compiler with the 2.10 assembler | the paragraph before it, "written as assembly source" |
-| `inline` in game code | withdrawn (maintainer, 2026-12-31): refused; a new ruling is awaited ("Open: the `inline` keyword") | "D6, the `inline` keyword in game code" |
-| Publishing | D5 | |
+| `inline` in game code | refused but for 29 definitions: "The bar for an `inline` exception" and "Rulings by the heuristic", 1 (2026-12-31); `docs/INLINE_PROOF.md` | "D6, the `inline` keyword in game code"; its withdrawal, "Open: the `inline` keyword" and "`inline`: no more asking", as far as the 29 go |
+| Prebuilt libraries | "The movie message library was built with a later CodeWarrior", "The prebuilt libraries are whole" (2026-12-31) | |
+| VU1 programs | "VU1 microprograms are source" (2026-12-31) | |
+| Publishing | D5; of names, "D7 amended" and "Rulings by the heuristic", 2 | |
 | Initialised data | constants in code are typed, content tables are generated ("Constants in code are typed", 2026-12-31) | "in doubt, generate" (a supervisor's instruction of the same day) |
-| Witnesses | line table and counter: reports, not gates ("Records added 2026-12-31") | |
+| Whole file | "Rulings on the whole file", "Layout follows the base's line rows; counters stay a measure" (2026-12-31) | "The whole file against the base": its table is of that day, `docs/aug2/WHOLE_FILE.md` is the state |
+| Witnesses | line table and counter: reports, not gates ("Records added 2026-12-31"); type records too ("Rulings on the whole file", 3) | |
+| Crutches | "What a crutch is; claims may be dropped for the right code" (2026-12-31) | |
 | Steering the inliner | nothing is added ("Records added 2026-12-31") | |
+| Functions the link removed | "Link-removed functions: only what a witness fixes" and its amendment (2026-12-31) | "Rulings by the heuristic", 3 |
+| Variables the link removed | "Stripped data is a finishing matter" (2026-12-31) | |
+| Alignment on a typedef | "Alignment written on a type's typedef" (2026-12-31) | |
+| Derived text without bytes | "Rulings by the heuristic", 4 and 5; "The sound author's compiled-out debug message" and "The sound files landed"; "FontReplaceUnicode landed"; "PtclMng.c landed"; "The prototype has every function from source" (2026-12-31) | the earlier records on `PtclMng.c`; "Three one-function holds" |
 | Planned | `src/Seimei/` to `Seimei/`, not done | |
-| Open | the `inline` keyword; the eleven functions the base calls and the row expands ("Records added 2026-12-31"); D3b on libkernl's assembler; `-inline` and the row on `usa` (D8) | |
+| Open | D3b on libkernl's assembler; `-inline` and the row on `usa` (D8) | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
 
 ## D1 The game's compiler: Metrowerks mwccps2 3.0 build 38, `-O4,p`
 

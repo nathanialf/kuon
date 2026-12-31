@@ -20,7 +20,7 @@
 | `counter_check.py` | a report, not a gate: compares the numbers the compiler gave its local symbols (`@<n>`, `<name>$<n>`) with the base's; constructs without bytes or lines count in them |
 | `fidelity.py` | a report, not a gate: runs the two above over every landed game source and prints one table per directory |
 | `progress.py` | `docs/<slug>/progress.json` and `PROGRESS.md` from the link map, only on a tree that passes the gate: the functions, and for each part of the segment the bytes of the objects, of the linker (alignment, command file) and of the content tables |
-| `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `lines`, `counters`, `fidelity`, `report`, `clean` |
+| `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `lines`, `counters`, `fidelity`, `report`, `tools`, `missing`, `clean` |
 | `format.sh` | clang-format over `src/` (`--check` in the hook) |
 | `check_no_rom.sh` | IP-safety scan of staged or tracked files |
 | `check_dev_native.py` | refuses compiler-steering constructs in `src/`, and the `inline` keyword outside `src/sce/` and `src/include/`; ruled exceptions in `dev_native_allow.txt`, one row per site |

@@ -27,9 +27,14 @@ from that ELF (`docs/LEGAL.md`) and compares the result with it.
 
 ## State
 
-Every function of the ELF comes from source, and the link takes nothing from
+Every function of the ELF comes from source, and the build takes nothing from
 your ELF but the content tables' values. The figures are in
 `docs/aug2/PROGRESS.md` and on the dashboard page (`docs/index.html`).
+
+The rebuilt file is not yet equal outside the loaded segment: its symbol
+names, debug information and line tables still differ
+(`docs/aug2/WHOLE_FILE.md`). Closing that, and the audit of every text the
+image does not attest, is the finishing work (`docs/FINISHING.md`).
 
 ## Build
 
@@ -73,9 +78,8 @@ For a retail ELF, check out branch `usa`,
 - The tools: `tools/README.md`.
 
 The aim is the developer's source and the developer's bytes. Equal bytes are
-necessary and not sufficient (`docs/DECISIONS.md`, ruling of 2026-12-31 on
-`inline`). Nothing in a source file exists only to steer the compiler
-(`tools/check_dev_native.py`).
+necessary and not sufficient (`docs/MATCH.md`, "The standard"). Nothing in a
+source file exists only to steer the compiler (`tools/check_dev_native.py`).
 
 ## Related
 

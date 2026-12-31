@@ -31,6 +31,10 @@ Interactive Entertainment Inc., or any of their affiliates. *Kuon* and
   function's name and source file, unmatched functions included, by the
   maintainer's ruling of 2026-12-31 (`docs/DECISIONS.md` D7 amended;
   `publish_unmatched_names` in `tools/kuon_version.py`).
+- The comparison of the whole rebuilt file with the base
+  (`docs/aug2/WHOLE_FILE.md`): sizes and counts per section and per source
+  file. The names, types and lines of the base that differ stay in the
+  untracked detail under `build/` (`tools/file_report.py`).
 - The survey of the ELF's structure (`docs/SURVEY.md`): sizes, counts, the
   SDK archive versions and the source file names the image's strings
   carry. Those are facts about the file, in the way a linker map's
@@ -120,13 +124,13 @@ part of this repository and are not redistributed by it.
 
 ## Other projects
 
-[Mulberry](https://github.com/weirdbeardgame/Mulberry) (MIT) is an
-existing, independent matching decompilation of the same game. This tree
-copies no code, no symbol list and no configuration from it. What was
-read of it is recorded in `docs/DECISIONS.md`: its build files name the
-same compiler build and linker that this project's own measurements
-selected. Its README states that it accepts no AI contributions, so
-nothing from this tree is offered to it.
+[Mulberry](https://github.com/weirdbeardgame/Mulberry) (MIT) is an existing,
+independent matching decompilation of the same game. This tree copies no code,
+no symbol list and no configuration from it. What was read of it is recorded in
+`docs/DECISIONS.md`: its build files name the same compiler family and linker
+as this project's, at another build (3.0b52, where this project measured
+3.0b38). Its README states that it accepts no AI contributions, so nothing from
+this tree is offered to it.
 
 Published reverse-engineering material may be consulted as a reference for
 naming and structure: conference talks, articles, public decompilations of

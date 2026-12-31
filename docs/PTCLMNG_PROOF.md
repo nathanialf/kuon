@@ -7,11 +7,11 @@ tables are the tool's output. Rerun it, and fail when a table differs, with
 .venv/bin/python -I tools/proof/ptclmng_proof.py --check
 ```
 
-It needs the built tree (`./build.sh`). The compiler is pinned by SHA-1; nothing
-of it is copied here, the addresses are for whoever reads the binary again.
-`docs/DECISIONS.md`, "PtclMng.c: the hoisted address, by the exception bar",
-grants the exception for five uses. Ticket F21 of `docs/FINISHING.md` audits it
-as a crutch.
+It needs the built tree (`./build.sh`). The compiler is pinned by SHA-1;
+nothing of it is copied here, the addresses are for whoever reads the binary
+again. `docs/DECISIONS.md`, "PtclMng.c landed: derived text inside a proven
+class", accepts the five uses as derived text, not as an exception of the
+`inline` kind. Ticket F21 of `docs/FINISHING.md` audits it as a crutch.
 
 ## Answer
 
