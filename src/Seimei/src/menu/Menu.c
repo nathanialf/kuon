@@ -9,6 +9,13 @@
 
 struct _MENU_MNG_ST g_MenuMng;
 
+static int InitCtrlGS(struct _MENU_CTRL_GET_SET_DATA_ST *pCtrlGS);
+static void SetCtrlStateOrder(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
+                              enum _MENU_CTRL_STATE_EN state_order);
+static int ReadMenuFile(struct _MENU_MNG_ST *pMenuMng);
+static int MenuMng_Free(struct _MENU_MNG_ST *pMenuMng);
+static int SetNowCtrlNode(struct _MENU_MNG_ST *pMenuMng, int node, int restart);
+
 int MenuMng_Initialize(struct _MENU_MNG_ST *pMenuMng)
 {
     pMenuMng->pMenuFileBuf = 0;
@@ -43,38 +50,6 @@ int MenuMng_Init(struct _MENU_MNG_ST *pMenuMng, int file_id, unsigned char *pPat
     pMenuMng->mng_state.state = 2;
 
     return 1;
-}
-
-static int MenuMng_Free(struct _MENU_MNG_ST *pMenuMng) /* derived name */
-{
-    int i;
-
-    if (!pMenuMng) {
-        return 0;
-    }
-
-    if (pMenuMng->pMenuFileBuf) {
-        for (i = 0; i < ((struct _MENU_FILE_HEADER_ST *)pMenuMng->pMenuFileBuf)->ctrl_num; i++) {
-            if (!MenuCtrlMng_Delete(&pMenuMng->pMenuCtrlMng[i])) {
-                return 0;
-            }
-        }
-    }
-
-    MemFree(pMenuMng->pMenuCtrlMng);
-    pMenuMng->pMenuCtrlMng = 0;
-    pMenuMng->pMenuFileBuf = 0;
-
-    return 1;
-}
-
-static int ReadMenuFile(struct _MENU_MNG_ST *pMenuMng) /* derived name */
-{
-    unsigned char aFile[256];
-
-    sprintf((char *)aFile, "menu%04d.mnm", pMenuMng->file_id);
-
-    return MenuReadFile(&pMenuMng->pMenuFileBuf, (char *)aFile) == 1;
 }
 
 static int MenuMng_Alloc(struct _MENU_MNG_ST *pMenuMng, unsigned char *pPath)
@@ -131,6 +106,38 @@ static void SetCtrlStateOrder(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
                               enum _MENU_CTRL_STATE_EN state_order)
 {
     pMenuCtrlMng->state_order = state_order;
+}
+
+static int ReadMenuFile(struct _MENU_MNG_ST *pMenuMng) /* derived name */
+{
+    unsigned char aFile[256];
+
+    sprintf((char *)aFile, "menu%04d.mnm", pMenuMng->file_id);
+
+    return MenuReadFile(&pMenuMng->pMenuFileBuf, (char *)aFile) == 1;
+}
+
+static int MenuMng_Free(struct _MENU_MNG_ST *pMenuMng) /* derived name */
+{
+    int i;
+
+    if (!pMenuMng) {
+        return 0;
+    }
+
+    if (pMenuMng->pMenuFileBuf) {
+        for (i = 0; i < ((struct _MENU_FILE_HEADER_ST *)pMenuMng->pMenuFileBuf)->ctrl_num; i++) {
+            if (!MenuCtrlMng_Delete(&pMenuMng->pMenuCtrlMng[i])) {
+                return 0;
+            }
+        }
+    }
+
+    MemFree(pMenuMng->pMenuCtrlMng);
+    pMenuMng->pMenuCtrlMng = 0;
+    pMenuMng->pMenuFileBuf = 0;
+
+    return 1;
 }
 
 /* derived names */

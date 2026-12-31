@@ -171,7 +171,7 @@ static void _ApplyBlink(struct PLIGHT_ST_ *pPLight_, float dt_, float *pColor_) 
 /* A light that moves fast is blown down, and one near a blast is blown out. */
 static void _ApplyWind(struct PLIGHT_ST_ *pPLight_, float dt_, sceVu0FVECTOR *pColor_)
 {
-    float move; /* derived name */
+    sceVu0FVECTOR move; /* derived name; .debug has no local here, so not a scalar */
     static float max_len = 3.5f;
 
     pPLight_->wind.val_target += pPLight_->wind.recover * dt_;
@@ -179,8 +179,8 @@ static void _ApplyWind(struct PLIGHT_ST_ *pPLight_, float dt_, sceVu0FVECTOR *pC
         pPLight_->wind.val_target = 1.0f;
     }
 
-    move = Math_GetDist(pPLight_->pos, pPLight_->wind.last_pos);
-    pPLight_->wind.val_target = 1.0f - move * (1.0f / dt_) / max_len;
+    move[0] = Math_GetDist(pPLight_->pos, pPLight_->wind.last_pos);
+    pPLight_->wind.val_target = 1.0f - move[0] * (1.0f / dt_) / max_len;
     if (pPLight_->wind.val_target < 0.0f) {
         pPLight_->wind.val_target = 0.0f;
     }

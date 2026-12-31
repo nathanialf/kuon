@@ -386,14 +386,14 @@ static int Menu_TD_DrawDialog(void)
     }
 
     {
+        int alpha = 127; /* derived name */
         sceVu0FVECTOR tex_data = {0.0f, 0.0f, 0.859375f, 0.8515625f};
         SPRITE Sprite;
-        sceVu0IVECTOR col = {127, 127, 127, 0};
+        sceVu0IVECTOR col = {127, 127, 127, alpha};
         TEX_MNG *pTexMng;
         int texW;
         int texH;
 
-        col[3] = 127;
         pTexMng = GetTexMngByName(0, "fe_me_0019.tm2");
 
         SetSprite(&Sprite, -200, -125, 400, 250, col, pTexMng->id, 0);

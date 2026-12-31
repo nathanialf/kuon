@@ -49,6 +49,12 @@ static char s_data_buff_bug[20480];
 static void *s_pMngObjList = 0;
 static void *s_pBugObjList = 0;
 
+static float PtnToAngle(unsigned int ptn);
+static void _DeleteMng(unsigned short hMng);
+static float Rand01(void);
+static float RandScale(float range);
+static void MakeMatrixFromPYRPos(sceVu0FMATRIX mrx, float *pyr, float *pos);
+
 int SfxBugs_Initialize(void)
 {
     s_pMngObjList =
@@ -60,12 +66,6 @@ int SfxBugs_Initialize(void)
     s_pBugObjList =
         SList_Init(s_data_buff_bug, sizeof(s_data_buff_bug), sizeof(struct BUG_OBJ_ST_));
     return s_pBugObjList != 0;
-}
-
-/* The pattern as an angle: an eighth of a turn to either side. */
-static float PtnToAngle(unsigned int ptn) /* derived name */
-{
-    return SFX_PI / 2.0f * (ptn / 4294967296.0f) - SFX_PI / 4.0f;
 }
 
 int SfxBugs_Action(unsigned short hMng_, float dt_)
@@ -111,21 +111,6 @@ int SfxBugs_Action(unsigned short hMng_, float dt_)
     }
 
     return 1;
-}
-
-static void _DeleteMng(unsigned short hMng) /* derived name */
-{
-    struct MNG_OBJ_ST_ *pMng = SList_GetElemPtr(s_pMngObjList, hMng);
-    unsigned short hLink = SList_GetFrontElem(pMng->pBugLinkList);
-    unsigned short *phBug;
-
-    while (hLink != SFXBUGS_NONE) {
-        phBug = SList_GetElemPtr(pMng->pBugLinkList, hLink);
-        SList_Delete(s_pBugObjList, *phBug);
-        hLink = SList_GetNextElem(pMng->pBugLinkList, hLink);
-    }
-
-    SList_Delete(s_pMngObjList, hMng);
 }
 
 int SfxBugs_ActionAll(float dt_)
@@ -216,6 +201,11 @@ int SfxBugs_Draw(unsigned short hMng_)
     return 1;
 }
 
+static float Rand01(void) /* derived name */
+{
+    return 1.0f / 65535.0f * (SfxCalc_RandU32() & 0xFFFF);
+}
+
 int SfxBugs_DrawAll(void)
 {
     unsigned short hElem = SList_GetFrontElem(s_pMngObjList);
@@ -236,16 +226,6 @@ static void MakeMatrixFromPYRPos(sceVu0FMATRIX mrx, float *pyr, float *pos) /* d
 {
     SfxCalc_MakeMatrixFromPYR(mrx, pyr[0], pyr[1], pyr[2]);
     sceVu0CopyVector(mrx[3], pos);
-}
-
-static float Rand01(void) /* derived name */
-{
-    return 1.0f / 65535.0f * (SfxCalc_RandU32() & 0xFFFF);
-}
-
-static float RandScale(float range) /* derived name */
-{
-    return range * Rand01();
 }
 
 static void _InitMng(struct MNG_OBJ_ST_ *pMng_, struct SFXBUGS_CREATEPRM_ST_ *pParam_)
@@ -321,4 +301,30 @@ unsigned short SfxBugs_Create(struct SFXBUGS_CREATEPRM_ST_ *pParam_)
     _InitMng(pObj, pParam_);
 
     return hElem;
+}
+
+/* The pattern as an angle: an eighth of a turn to either side. */
+static float PtnToAngle(unsigned int ptn) /* derived name */
+{
+    return SFX_PI / 2.0f * (ptn / 4294967296.0f) - SFX_PI / 4.0f;
+}
+
+static void _DeleteMng(unsigned short hMng) /* derived name */
+{
+    struct MNG_OBJ_ST_ *pMng = SList_GetElemPtr(s_pMngObjList, hMng);
+    unsigned short hLink = SList_GetFrontElem(pMng->pBugLinkList);
+    unsigned short *phBug;
+
+    while (hLink != SFXBUGS_NONE) {
+        phBug = SList_GetElemPtr(pMng->pBugLinkList, hLink);
+        SList_Delete(s_pBugObjList, *phBug);
+        hLink = SList_GetNextElem(pMng->pBugLinkList, hLink);
+    }
+
+    SList_Delete(s_pMngObjList, hMng);
+}
+
+static float RandScale(float range) /* derived name */
+{
+    return range * Rand01();
 }

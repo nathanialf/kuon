@@ -1,5 +1,6 @@
 #include "SfxScriptIF.h"
 #include "SfxBugs.h"
+#include "SfxCommon.h"
 
 struct PARAMS_ST_ {
     unsigned int bugs_rgba;
@@ -7,23 +8,11 @@ struct PARAMS_ST_ {
 
 static struct PARAMS_ST_ s_params;
 
-/* The blue and the alpha of a colour are both its fourth element. */
-#define COLOR_TO_RGBA(col)                                                                         \
-    (((unsigned int)(255.0f * (col)[0]) << 24) + ((unsigned int)(255.0f * (col)[1]) << 16) +       \
-     ((unsigned int)(255.0f * (col)[3]) << 8) + (unsigned int)(255.0f * (col)[3]))
-
-static unsigned int GetDefaultBugColor(void) /* derived name */
+/* The blue and the alpha are both the fourth element. */
+static unsigned int VecToRgba(const float *col_) /* derived name */
 {
-    sceVu0FVECTOR col = {0.3f, 0.3f, 0.3f, 1.0f};
-
-    return COLOR_TO_RGBA(col);
-}
-
-static void SetVector(float *dst, float x, float y, float z) /* derived name */
-{
-    sceVu0FVECTOR vec = {x, y, z, 1.0f};
-
-    sceVu0CopyVector(dst, vec);
+    return ((unsigned int)(255.0f * col_[0]) << 24) + ((unsigned int)(255.0f * col_[1]) << 16) +
+           ((unsigned int)(255.0f * col_[3]) << 8) + (unsigned int)(255.0f * col_[3]);
 }
 
 void SfxScriptIF_SetBugColor(int red_, int green_, int blue_, int alpha_)
@@ -34,7 +23,7 @@ void SfxScriptIF_SetBugColor(int red_, int green_, int blue_, int alpha_)
 
 void SfxScriptIF_Initialize(void)
 {
-    s_params.bugs_rgba = GetDefaultBugColor();
+    s_params.bugs_rgba = VecToRgba((sceVu0FVECTOR){0.3f, 0.3f, 0.3f, 1.0f});
 }
 
 void SfxScriptIF_GenerateBugs(float posX_, float posY_, float posZ_, float azim_, int num_,
@@ -43,7 +32,7 @@ void SfxScriptIF_GenerateBugs(float posX_, float posY_, float posZ_, float azim_
 {
     struct SFXBUGS_CREATEPRM_ST_ create;
 
-    SetVector(create.pos, posX_, posY_, posZ_);
+    SFX_SET_VECTOR(create.pos, posX_, posY_, posZ_, 1.0f);
     create.azim = 3.1415927f + 0.01745f * azim_;
     create.form = 0;
     create.radius = 0.4f;

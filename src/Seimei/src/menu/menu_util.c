@@ -1998,8 +1998,9 @@ void MI_Gene1_ItemScrl(union _VARIABLE_UN *pVariable, int _id)
     case MENU_CNGTEX_TYPE__EQUIP__16:
         cur = KnMenuMng_GetCursorId(KUON_MENU__MAIN_MENU, 1);
         next_id = Menu_CursorMoveNext(id, MENU_UDLR_TYPE__RIGHT);
-        if (next_id && cur + 1 != next_id)
-            KnMenuMng_SetForceChangeCursorId(KUON_MENU__MAIN_MENU, 1, next_id);
+        if (next_id)
+            if (cur + 1 != next_id)
+                KnMenuMng_SetForceChangeCursorId(KUON_MENU__MAIN_MENU, 1, next_id);
         break;
     case MENU_CNGTEX_TYPE__ITEM__01:
     case MENU_CNGTEX_TYPE__ITEM__02:
@@ -2019,8 +2020,9 @@ void MI_Gene1_ItemScrl(union _VARIABLE_UN *pVariable, int _id)
     case MENU_CNGTEX_TYPE__ITEM__16:
         cur = KnMenuMng_GetCursorId(KUON_MENU__MAIN_MENU, 2);
         next_id = Menu_CursorMoveNext(id, MENU_UDLR_TYPE__RIGHT);
-        if (next_id && cur + 1 != next_id)
-            KnMenuMng_SetForceChangeCursorId(KUON_MENU__MAIN_MENU, 2, next_id);
+        if (next_id)
+            if (cur + 1 != next_id)
+                KnMenuMng_SetForceChangeCursorId(KUON_MENU__MAIN_MENU, 2, next_id);
         if (id == MENU_CNGTEX_TYPE__ITEM__12)
             MI_CntDown_ItemScrl(pVariable, _id);
         break;
@@ -2042,8 +2044,9 @@ void MI_Gene1_ItemScrl(union _VARIABLE_UN *pVariable, int _id)
     case MENU_CNGTEX_TYPE__BOOK__16:
         cur = KnMenuMng_GetCursorId(KUON_MENU__MAIN_MENU, 3);
         next_id = Menu_CursorMoveNext(id, MENU_UDLR_TYPE__RIGHT);
-        if (next_id && cur + 1 != next_id)
-            KnMenuMng_SetForceChangeCursorId(KUON_MENU__MAIN_MENU, 3, next_id);
+        if (next_id)
+            if (cur + 1 != next_id)
+                KnMenuMng_SetForceChangeCursorId(KUON_MENU__MAIN_MENU, 3, next_id);
         if (id == MENU_CNGTEX_TYPE__BOOK__12)
             MI_CntDown_ItemScrl(pVariable, _id);
         break;
@@ -2075,8 +2078,9 @@ void MI_Gene2_ItemScrl(union _VARIABLE_UN *pVariable, int _id)
     case MENU_CNGTEX_TYPE__EQUIP__16:
         cur = KnMenuMng_GetCursorId(KUON_MENU__MAIN_MENU, 1);
         next_id = Menu_CursorMoveNext(id, MENU_UDLR_TYPE__DOWN);
-        if (next_id && cur + 3 != next_id)
-            KnMenuMng_SetForceChangeCursorId(KUON_MENU__MAIN_MENU, 1, next_id);
+        if (next_id)
+            if (cur + 3 != next_id)
+                KnMenuMng_SetForceChangeCursorId(KUON_MENU__MAIN_MENU, 1, next_id);
         if (id >= MENU_CNGTEX_TYPE__EQUIP__07 && id <= MENU_CNGTEX_TYPE__EQUIP__09)
             MI_CntDown_ItemScrl(pVariable, _id);
         break;
@@ -2098,8 +2102,9 @@ void MI_Gene2_ItemScrl(union _VARIABLE_UN *pVariable, int _id)
     case MENU_CNGTEX_TYPE__ITEM__16:
         cur = KnMenuMng_GetCursorId(KUON_MENU__MAIN_MENU, 2);
         next_id = Menu_CursorMoveNext(id, MENU_UDLR_TYPE__DOWN);
-        if (next_id && cur + 4 != next_id)
-            KnMenuMng_SetForceChangeCursorId(KUON_MENU__MAIN_MENU, 2, next_id);
+        if (next_id)
+            if (cur + 4 != next_id)
+                KnMenuMng_SetForceChangeCursorId(KUON_MENU__MAIN_MENU, 2, next_id);
         if (id >= MENU_CNGTEX_TYPE__ITEM__09 && id <= MENU_CNGTEX_TYPE__ITEM__12)
             MI_CntDown_ItemScrl(pVariable, _id);
         break;
@@ -2121,8 +2126,9 @@ void MI_Gene2_ItemScrl(union _VARIABLE_UN *pVariable, int _id)
     case MENU_CNGTEX_TYPE__BOOK__16:
         cur = KnMenuMng_GetCursorId(KUON_MENU__MAIN_MENU, 3);
         next_id = Menu_CursorMoveNext(id, MENU_UDLR_TYPE__DOWN);
-        if (next_id && cur + 4 != next_id)
-            KnMenuMng_SetForceChangeCursorId(KUON_MENU__MAIN_MENU, 3, next_id);
+        if (next_id)
+            if (cur + 4 != next_id)
+                KnMenuMng_SetForceChangeCursorId(KUON_MENU__MAIN_MENU, 3, next_id);
         if (id >= MENU_CNGTEX_TYPE__BOOK__09 && id <= MENU_CNGTEX_TYPE__BOOK__12)
             MI_CntDown_ItemScrl(pVariable, _id);
         break;
