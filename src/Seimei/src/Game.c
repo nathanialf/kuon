@@ -60,55 +60,155 @@ static void *lpGameTexList;
 
 static void DrawGamePause(void);
 
+
+
+
+
+
+
+
+
+
+
+
 void InitGameData(void)
 {
+
     SetObjFunc();
+
 
     InitLightMat();
 
+
+
+
+
+
+
     DssInit();
+
 
     InitDamageMng();
 
+
     InitPointLight();
+
 
     InitEneSave();
 
+
     InitDramaMng();
+
 
     SfxPostEffect_Initialize();
 
+
+
+
+
+
+
+
     InitHitLine();
 
+
     InitMovePath();
+
 
     InitSpiritMng();
 }
 
+
+
+
+
+
 void InitGameDataAfterLoad(void)
 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     FECard_Initialize();
 
     SetLoadCamReserve(0xFFFF);
 }
+
+
+
+
+
 
 void LoadGameTexture(void)
 {
     ReadTexList("tex/game.tex", &lpGameTexList, 7, 0);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ResetGameData(void)
 {
+
+
     GameSt.ControlMode = 0;
     GameSt.Pause = 0;
 
+
     ResetDebug();
+
 
     InitPointLight();
 
+
     InitTextureScroll();
 
+
+
     SetMapModel();
+
+
 
     SND_SqPlay(0, 0);
     SND_SqFadeStart(0, 2);
@@ -119,236 +219,525 @@ void ResetGameData(void)
     SND_SqPlay(3, 3);
     SND_SqFadeStart(3, 2);
 
+
     GameSt.LastLanguage = GameSt.VoiceLanguage;
+
+
 
     InitMirror();
 
+
     InitCamera();
 
+
     InitSandEffect();
+
+
 
     MyReset(&MdlMng[160]);
     StabilizeMyCloth();
 
+
+
     InitObjFunc();
+
 
     InitBlast();
 
+
     InitDizzyFilter();
+
+
 
     InitGlareFilter();
 
+
+
     InitTVEffect();
+
 
     KnMsgMng_MsgAllClear();
 
+
     TmpMenuMng_SetUDBlackDraw(&g_TmpMenuMng, TMP_MENU__UDDRAW_ORDER__OFF_FORCE);
+
+
 
     KnMenuMng_Crean();
 
+
+
+
     Menu_TD_Init();
+
+
 
     SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
 
+
     GameSt.EnePause = 0;
 
+
     GameSt.PeepMask = 0;
+
 
     if (GameSt.sceneNo == 9 && !CheckEventFlag(1119)) {
         SetDramaData();
         SetEventFlag(1119);
-    } else if (GameSt.sceneNo == 23 && !CheckEventFlag(216)) {
+    }
+    else if (GameSt.sceneNo == 23 && !CheckEventFlag(216)) {
         SetDramaData();
         SetEventFlag(216);
-    } else if (GameSt.PlayerId == 0 && GameSt.sceneNo == 33 && !CheckEventFlag(1088)) {
+    }
+    else if (GameSt.PlayerId == 0 && GameSt.sceneNo == 33 && !CheckEventFlag(1088)) {
         SetDramaData();
         SetEventFlag(1088);
-    } else if (GameSt.sceneNo == 36 && !CheckEventFlag(1007)) {
+    }
+    else if (GameSt.sceneNo == 36 && !CheckEventFlag(1007)) {
         SetDramaData();
         SetEventFlag(1007);
-    } else if (GameSt.sceneNo == 37) {
+    }
+    else if (GameSt.sceneNo == 37) {
         SetDramaData();
-    } else if (GameSt.sceneNo == 71 && CheckEventFlag(272)) {
+    }
+    else if (GameSt.sceneNo == 71 && CheckEventFlag(272)) {
         SetDramaData();
-    } else if (GameSt.sceneNo == 78 && !CheckEventFlag(324)) {
+    }
+    else if (GameSt.sceneNo == 78 && !CheckEventFlag(324)) {
         SetDramaData();
         SetEventFlag(324);
-    } else if (GameSt.sceneNo == 82 && !CheckEventFlag(323)) {
+    }
+    else if (GameSt.sceneNo == 82 && !CheckEventFlag(323)) {
         SetDramaData();
         SetEventFlag(323);
-    } else if (GameSt.PlayerId == 2 && GameSt.sceneNo == 87 && !CheckEventFlag(484)) {
+    }
+    else if (GameSt.PlayerId == 2 && GameSt.sceneNo == 87 && !CheckEventFlag(484)) {
         SetDramaData();
         SetEventFlag(484);
-    } else if (GameSt.sceneNo == 90) {
+    }
+    else if (GameSt.sceneNo == 90) {
         SetDramaData();
         SetEventFlag(1119);
     }
 }
+
+
+
+
+
 
 int GameLoop(void)
 {
     struct _mdlmng *lpMdlMng;
     int GameLoopRet = 0;
     CAM_INFO *lpCamInfo;
-
     while (1) {
         ClearTime();
         GameSt.SystemCounter++;
 
+
         GameSt.GameModePrev = GameSt.GameMode;
+
+
+
+
+
 
         SetPcrtc();
 
+
         KickMdlPacket();
+
 
         PadControl();
 
+
         FileBackReadControl();
+
+
 
         CheckMyEquipUpdate();
 
+
         UpdateTextureScroll();
+
 
         ClearDrawOT();
 
+
+
+
+
+
+
         CheckTVEffect();
+
         switch (GameSt.GameMode) {
         case 0:
+
+
+
+
+
             UpdateCamera();
+
+
             DrawCalcView();
+
+
             DamageProc();
+
+
+
+
+
             MyPlay(&MdlMng[160]);
+
+
+
+
             EnePlayAll();
+
+
+
+
             ObjPlayAll();
+
+
+
+
             ScriptProc();
+
+
+
+
             PlayEventFunc();
+
+
+
+
             CheckSaveEvent();
+
+
+
             KnMsgMng_Update();
+
+
+
+
+
             KnMenuMng_Update(1);
+
+
+
             Menu_TD_Update();
+
+
+
+
             CsMngUpdate();
+
+
+
+
             TmpMenuMng_Update(&g_TmpMenuMng);
+
             for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
                 if (lpMdlMng->bUse) {
+
                     PlayMi3(lpMdlMng);
-                    SetDrawOTModel(lpMdlMng, lpMdlMng->Pos, lpMdlMng->Priority);
-                }
+
+                    SetDrawOTModel(lpMdlMng, lpMdlMng->Pos, lpMdlMng->Priority); }
             }
 
+
+
             UpdateMapSfx();
-            if (!GameSt.Pause && !Menu_TD_IsPlay())
-                SFX_Action(FRAME_SEC);
+            if (!GameSt.Pause && !Menu_TD_IsPlay()) SFX_Action(FRAME_SEC);
+
+
+
+
             SfxPostEffect_Action(FRAME_SEC);
+
+
             EtcEventMng_EneExtGeneEvent_Update(&g_EtcEventMng);
+
+
+
+
             CsMngDraw();
+
+
+
+
+
             UpdatePointLight();
+
+
+
             break;
+
+
+
 
         case 1:
             PlayDrama();
+
             ObjPlayAll();
+
             ScriptProc();
+
+
             if (GetDramaFreeFlag()) {
                 lpCamInfo = GetGameCamInfo();
+
                 SetCamEnv(lpCamInfo, lpCamInfo->nowIndex);
                 UpdateCamera();
             }
 
+
             DrawCalcView();
+
+
             KnMsgMng_Update();
+
+
             KnMenuMng_Update(1);
+
+
             for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
                 if (lpMdlMng->bUse)
                     if (CheckDramaDrawModel(lpMdlMng)) {
-                        if (!CheckDramaGameOver())
-                            PlayMi3(lpMdlMng);
-                        SetDrawOTModel(lpMdlMng, lpMdlMng->Pos, lpMdlMng->Priority);
-                    }
+
+                        if (!CheckDramaGameOver()) PlayMi3(lpMdlMng);
+
+                        SetDrawOTModel(lpMdlMng, lpMdlMng->Pos, lpMdlMng->Priority); }
             }
 
+
+
             UpdateMapSfx();
-            if (!GameSt.Pause && !Menu_TD_IsPlay())
-                SFX_Action(FRAME_SEC);
+            if (!GameSt.Pause && !Menu_TD_IsPlay()) SFX_Action(FRAME_SEC);
+
+
+
+
             SfxPostEffect_Action(FRAME_SEC);
             break;
-
         case 2:
+
+
+
+
+
             KnMenuMng_Update(1);
+
+
             Menu_TD_Update();
+
+
             CsMngUpdate();
             break;
 
+
+
+
+
         case 3:
             UpdateCamera();
+
             DrawCalcView();
+
+
             KnMsgMng_Update();
+
+
             Menu_TD_Update();
+
+
             PlayRiddle();
+
+
             for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
                 if (lpMdlMng->bUse)
                     if (CheckRiddleDrawModel(lpMdlMng)) {
+
                         PlayMi3(lpMdlMng);
-                        SetDrawOTModel(lpMdlMng, lpMdlMng->Pos, lpMdlMng->Priority);
-                    }
+
+                        SetDrawOTModel(lpMdlMng, lpMdlMng->Pos, lpMdlMng->Priority); }
             }
             break;
         }
 
         switch (GameSt.GameMode) {
         case 2:
+
             UpdateMapSe();
             SND_Update();
+
+
+
+
+
+
+
+
+
             KnMenuMng_Draw();
+
+
+
             Menu_TD_Draw();
+
+
+
+
+
+
             DrawBrightnessFilter();
+
+
             UpdateFadeMng();
             break;
 
         default:
-            if (!GameSt.Pause && !Menu_TD_IsPlay())
-                FECard_Action(FRAME_SEC);
+            if (!GameSt.Pause && !Menu_TD_IsPlay()) FECard_Action(FRAME_SEC);
+
+
+
 
             UpdateMapSe();
             SND_Update();
+
+
+
+
             SFX_Draw();
+
+
+
+
             DrawByOT();
+
+
+
+
             SFX_DrawAfterOT();
+
+
+
+
+
+
+
+
+
+
+
+
             DrawGlareFilter();
+
+
             DrawBrightnessFilter();
+
+
             DrawFrameFilter();
+
+
+
+
             DrawDizzyFilter();
             DrawGameOver();
-            DrawPhantomFilter();
-            DrawBlurFilter();
-            SfxPostEffect_Draw();
-            DrawPeepHole();
-            if (GameSt.NegaPosi)
-                DrawNegaPosiFilter();
 
-            if (GameSt.FadedTest)
-                MakeFadedFilter();
+
+
+
+            DrawPhantomFilter();
+
+
+            DrawBlurFilter();
+
+
+            SfxPostEffect_Draw();
+
+
+            DrawPeepHole();
+
+            if (GameSt.NegaPosi) DrawNegaPosiFilter();
+
+
+            if (GameSt.FadedTest) MakeFadedFilter();
+
+
+
+
+
+
 
             FECard_Draw();
+
+
+
+
             DrawDizzyMask();
-            if (GameSt.FadedTest)
-                DrawFadedFilter();
+
+
+            if (GameSt.FadedTest) DrawFadedFilter();
+
 
             TmpMenuMng_Draw(&g_TmpMenuMng);
-            KnMenuMng_Draw();
-            Menu_TD_Draw();
-            KnMsgMng_Draw();
-            UpdateBlast();
-            UpdateFadeMng();
-            DrawGamePause();
-            if (GameSt.DepthTest)
-                DrawDepthOfField();
-            break;
-        }
 
+
+
+            KnMenuMng_Draw();
+
+
+            Menu_TD_Draw();
+
+
+
+
+
+
+
+            KnMsgMng_Draw();
+
+
+            UpdateBlast();
+
+
+
+
+
+
+            UpdateFadeMng();
+
+
+            DrawGamePause();
+
+
+            if (GameSt.DepthTest) DrawDepthOfField();
+            break; }
         while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100))
             ;
 
+
+
+
+
+
+
+
+
+
+
+
+
         DrawTVEffect();
+
+
+
 
         DrawSynch();
 
@@ -356,25 +745,44 @@ int GameLoop(void)
 
         FlushCache(0);
 
+
         CheckDramaFreeFlag();
+
 
         CheckRiddleFree();
 
+
         if (CheckSceneLoad()) {
-            if (GameSt.LoadStart)
-                GameLoopRet = 2;
+
+            if (GameSt.LoadStart) GameLoopRet = 2;
             break;
         }
+
 
         if ((GameLoopRet = CheckResetPad()) != 0) {
             GameLoopRet = 1;
             break;
         }
 
+
+
+
+
+
+
+
+
+
         if (CheckGoToTitleFlag()) {
             GameLoopRet = 1;
             break;
         }
+
+
+
+
+
+
 
         if (CheckGoToEndingFlag()) {
             GameLoopRet = 3;
@@ -382,8 +790,10 @@ int GameLoop(void)
         }
     }
 
+
     PadVibAllClear();
     PadUpdate();
+
 
     SetVagStmFade(0, 1, 30);
     SetVagStmFade(1, 1, 30);
@@ -392,24 +802,40 @@ int GameLoop(void)
     SetVagStmFade(4, 1, 30);
     SetVagStmFade(5, 1, 30);
 
+
     CheckFreeDramaData();
+
     CheckFreeRiddleData();
+
 
     EtcEventMng_EneExtGeneEvent_End(&g_EtcEventMng);
 
+
     FECard_Enable_Draw(1);
 
+
     FreeSandEffect();
+
 
     Menu_TD_Init();
 
     return GameLoopRet;
 }
 
+
+
+
+
+
 void *GetGameTexList(void)
 {
     return lpGameTexList;
 }
+
+
+
+
+
 
 static void DrawGamePause(void)
 {
@@ -417,7 +843,12 @@ static void DrawGamePause(void)
     SPRITE SpData;
     sceVu0IVECTOR Col = {0, 0, 0, 64};
 
+
     if (GameSt.Pause == 1) {
+
+
+
+
         SetSprite(&SpData, -256, -224, 512, 448, Col, 0, 0);
         lpMdlPacketMem = MakeSpritePacketUseSpr(&SpData, lpMdlPacketMem);
 
@@ -426,17 +857,24 @@ static void DrawGamePause(void)
         FsFontSetScale(1.5f, 1.5f);
         if ((lpMsg = (unsigned short *)KnMsgMng_GetMapNameMsg()) != NULL) {
             float w, h;
-
             FsFontGetSize(&w, &h, lpMsg, 0);
             FontPrintXY((512.0f - w) * 0.5f, 150.0f, (char *)lpMsg);
         }
         FsFontSetScale(0.8f, 0.8f);
         if ((lpMsg = (unsigned short *)KnMsgMng_GetMsgStr(120034)) != NULL) {
             float w, h;
-
             FsFontGetSize(&w, &h, lpMsg, 0);
             FontPrintXY((512.0f - w) * 0.5f, 210.0f, (char *)lpMsg);
         }
         FontDrawEnd();
     }
+
+
+
+
+
+
+
+
+
 }

@@ -106,7 +106,6 @@ void SetObjFunc(void)
         ObjPrmInitFunc[i] = NULL;
         ObjPrmProcFunc[i] = NULL;
     }
-
     ObjPrmInitFunc[11] = ObjPrmInitFunc_SaveBoat;
     ObjPrmProcFunc[11] = ObjPrmProcFunc_SaveBoat;
     ObjPrmInitFunc[22] = ObjPrmInitFunc_BigMonkey;
@@ -114,15 +113,12 @@ void SetObjFunc(void)
     ObjPrmInitFunc[24] = ObjPrmInitFunc_CaveFace;
     ObjPrmProcFunc[24] = ObjPrmProcFunc_CaveFace;
 }
-
 void InitObjFunc(void)
 {
     struct _mdlmng *lpObj;
     ENEPARAM *lpPrm;
-
     for (lpObj = &MdlMng[48]; lpObj != &MdlMng[144]; lpObj++) {
-        if (!lpObj->bUse)
-            continue;
+        if (!lpObj->bUse) continue;
         lpPrm = lpObj->lpMdlData->lpPrm;
         if (lpPrm) {
             if (ObjPrmInitFunc[lpPrm->no])
@@ -130,11 +126,9 @@ void InitObjFunc(void)
         }
     }
 }
-
 void ObjAppear(int ObjDataIndex, struct _mdlmng *lpObj, float *Pos, float *Ang, float *Scl)
 {
     ENEPARAM *lpPrm;
-
     if (SetMdlMng(lpObj, &MdlData[ObjDataIndex + 76])) {
         sceVu0CopyVector(lpObj->Pos, Pos);
         lpObj->Pos[3] = 1.0f;
@@ -143,7 +137,6 @@ void ObjAppear(int ObjDataIndex, struct _mdlmng *lpObj, float *Pos, float *Ang, 
         sceVu0CopyVector(lpObj->AngB, lpObj->Ang);
         sceVu0CopyVector(lpObj->Scl, Scl);
         lpObj->hSfxPLight = 0xffff;
-
         lpObj->lpParts = GetMapPartsInfo(1, lpObj - &MdlMng[48]);
 
         lpPrm = lpObj->lpMdlData->lpPrm;
@@ -157,22 +150,26 @@ void ObjAppear(int ObjDataIndex, struct _mdlmng *lpObj, float *Pos, float *Ang, 
         }
         lpObj->lpMdlData->lpPrm = lpPrm;
 
+
         sceVu0ScaleVectorXYZ(lpObj->Scl, lpObj->Scl, lpPrm->scale / 100.0f);
+
         lpObj->HitSize = lpPrm->hitR / 100.0f * lpObj->Scl[0];
         lpObj->HitHigh = lpPrm->hitH / 100.0f * lpObj->Scl[1];
         lpObj->ShadowSize = lpPrm->shadowSize / 100.0f * lpObj->Scl[0];
         lpObj->ShadowHigh = lpPrm->shadowHigh / 100.0f * lpObj->Scl[0];
 
+
         PlayMi3(lpObj);
-        if (lpObj->lpMdlData->lpDss)
-            DssPlay4Init(lpObj);
+        if (lpObj->lpMdlData->lpDss) DssPlay4Init(lpObj);
 
         if (lpObj->lpMdlData->lpAniHead) {
             ReCalcMi3Matrix(lpObj);
             UpdateWorldMatrixInAnim(lpObj);
         }
 
+
         if (GameSt.sceneNo == 10) {
+
             switch (*(int *)((MAP_PARTS_INFO *)lpObj->lpParts)->MapObjData) {
             case 32:
                 lpObj->bUseMdlLight = 2;
@@ -188,6 +185,7 @@ void ObjAppear(int ObjDataIndex, struct _mdlmng *lpObj, float *Pos, float *Ang, 
         }
 
         if (GameSt.sceneNo == 51) {
+
             switch (*(int *)((MAP_PARTS_INFO *)lpObj->lpParts)->MapObjData) {
             case 4:
             case 9:
@@ -205,18 +203,24 @@ void ObjAppear(int ObjDataIndex, struct _mdlmng *lpObj, float *Pos, float *Ang, 
         }
 
         if (GameSt.sceneNo == 53) {
+
             switch (*(int *)((MAP_PARTS_INFO *)lpObj->lpParts)->MapObjData) {
             case 36:
                 lpObj->Flags |= 4;
-                break;
-            }
+                break; }
         }
     }
 }
 
+
+
+
+
+
 void ObjPlayAll(void)
 {
     struct _mdlmng *lpObj;
+
 
     if (GameSt.Pause)
         return;
@@ -228,54 +232,113 @@ void ObjPlayAll(void)
             ObjPlay(lpObj);
     }
 
+
     for (lpObj = &MdlMng[144]; lpObj != &MdlMng[160]; lpObj++) {
         if (lpObj->bUse)
             ObjPlay(lpObj);
     }
 }
 
+
+
+
+
+
 static void ObjPlay(struct _mdlmng *lpObj)
 {
+
+
     ENEPARAM *lpObjPrm = lpObj->lpMdlData->lpPrm;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     sceVu0CopyVector(lpObj->PosB, lpObj->Pos);
     sceVu0CopyVector(lpObj->AngB, lpObj->Ang);
 
+
     SetModelEraseByMapDraw(lpObj);
+
 
     ObjDoorProc(lpObj);
 
-    if (lpObjPrm && ObjPrmProcFunc[lpObjPrm->no])
-        ObjPrmProcFunc[lpObjPrm->no](lpObj);
+
+    if (lpObjPrm && ObjPrmProcFunc[lpObjPrm->no]) ObjPrmProcFunc[lpObjPrm->no](lpObj);
+
 
     UpdateObjectPointLight(lpObj);
+
 
     if (lpObj->hSfxPLight != 0xffff)
         SfxPLight_SetPos(lpObj->hSfxPLight, lpObj->Pos);
 
+
+
     MdlFadeProc(lpObj);
+
 
     ObjTalkProc(lpObj);
 
+
     ObjMovePathProc(lpObj);
+
 
     ObjFollowTargetProc(lpObj);
 
+
     ObjAppearProc(lpObj);
+
 
     MasterMove(lpObj);
 
     switch (lpObj->CtrlMode) {
     case OBJ_CTRL_PATH:
     case OBJ_CTRL_FOLLOW:
-        if (lpObj->GravOff == 0)
-            lpObj->Pos[1] += 0.1f;
 
-        if (lpObj->MapHitOff == 0)
-            lpObj->HitFlag = CheckHitMapGetMdlMng(lpObj, lpObj->lpHitMap);
+        if (lpObj->GravOff == 0) lpObj->Pos[1] += 0.1f;
+
+        if (lpObj->MapHitOff == 0) lpObj->HitFlag = CheckHitMapGetMdlMng(lpObj, lpObj->lpHitMap);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         break;
     }
 }
+
+
+
+
+
 
 void CheckDoorOpen(void *lpEventData, int AnimID)
 {
@@ -283,6 +346,9 @@ void CheckDoorOpen(void *lpEventData, int AnimID)
     int DoorObjIndex = GetMdlMngIndexByCtrlId(1, lpEvent->FollowId);
     struct _mdlmng *lpDoor = &MdlMng[DoorObjIndex + 48];
     struct _mdlmng *lpMy = &MdlMng[160];
+
+
+
 
     if (KnMsgMng_CheckMsgNone())
         if (lpDoor->IndexAnim != AnimID) {
@@ -293,21 +359,26 @@ void CheckDoorOpen(void *lpEventData, int AnimID)
             SetDoorProc(lpDoor, AnimID, lpMy);
 
             lpDoor->Target.lpMdl = NULL;
+
             if (lpEvent->EventData3 > 0) {
                 int BloodObjIndex = GetMdlMngIndexByCtrlId(1, lpEvent->EventData3);
                 struct _mdlmng *lpBlood = &MdlMng[BloodObjIndex + 48];
                 if (lpBlood->bUse) {
                     ChangeAnimParam(lpBlood, (unsigned short)AnimID, 0.0f);
-                    lpDoor->Target.lpMdl = lpBlood;
-                }
+
+                    lpDoor->Target.lpMdl = lpBlood; }
             }
         }
 }
 
+
+
+
+
+
 static void SetDoorProc(struct _mdlmng *lpDoor, unsigned int AnimID, struct _mdlmng *lpChar)
 {
-    ENEPARAM *lpDoorPrm = lpDoor->lpMdlData->lpPrm;
-    sceVu0FVECTOR Pos;
+    ENEPARAM *lpDoorPrm = lpDoor->lpMdlData->lpPrm; sceVu0FVECTOR Pos;
     sceVu0FVECTOR Ang;
     float AngY;
     float Dist = 0.35f;
@@ -315,62 +386,92 @@ static void SetDoorProc(struct _mdlmng *lpDoor, unsigned int AnimID, struct _mdl
     unsigned char DoorType = 0;
     float CamHigh;
     float CamAngX;
-
     SetCamCtrlMode(1);
 
     if (lpDoorPrm && lpDoorPrm->no == 20) {
+
         if (AnimID == 1) {
             AngY = lpDoor->Ang[1];
             MyAnimID = 92;
-        } else {
+        }
+        else {
             AngY = lpDoor->Ang[1] + PI;
             MyAnimID = 91;
         }
-    } else if (lpDoorPrm && lpDoorPrm->no == 19) {
+    }
+    else if (lpDoorPrm && lpDoorPrm->no == 19) {
+
         if (AnimID == 1 || AnimID == 10) {
             AngY = lpDoor->Ang[1];
             MyAnimID = 90;
-            if (GameSt.PlayerId == 1)
-                Dist = 0.45f;
+            if (GameSt.PlayerId == 1) Dist = 0.45f;
+
             DoorType = 1;
-        } else {
+        }
+        else {
             AngY = lpDoor->Ang[1] + PI;
             MyAnimID = 94;
             Dist = 0.55f;
         }
-    } else {
+    }
+
+    else {
         switch (GameSt.PlayerId) {
         case 0:
-            if (AnimID == 1)
-                AngY = lpDoor->Ang[1];
-            else
-                AngY = lpDoor->Ang[1] + PI;
+            if (AnimID == 1) AngY = lpDoor->Ang[1];
+            else AngY = lpDoor->Ang[1] + PI;
             break;
         case 1:
-            if (AnimID == 10)
-                AngY = lpDoor->Ang[1];
-            else
-                AngY = lpDoor->Ang[1] + PI;
+            if (AnimID == 10) AngY = lpDoor->Ang[1];
+            else AngY = lpDoor->Ang[1] + PI;
             Dist = 0.45f;
             break;
         case 2:
-            if (AnimID == 20)
-                AngY = lpDoor->Ang[1];
-            else
-                AngY = lpDoor->Ang[1] + PI;
+            if (AnimID == 20) AngY = lpDoor->Ang[1];
+            else AngY = lpDoor->Ang[1] + PI;
             Dist = 0.45f;
             break;
         }
         MyAnimID = 90;
     }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     if (lpDoorPrm && lpDoorPrm->no == 19) {
+
         CamHigh = 0.7f;
         CamAngX = 2.0f;
-    } else {
+    }
+    else {
         CamHigh = 2.2f;
         CamAngX = -14.0f;
     }
+
 
     Pos[0] = lpDoor->Pos[0] - 3.0f * sinf(AngY);
     Pos[2] = lpDoor->Pos[2] - 3.0f * cosf(AngY);
@@ -381,8 +482,12 @@ static void SetDoorProc(struct _mdlmng *lpDoor, unsigned int AnimID, struct _mdl
     Ang[2] = 0.0f;
     Ang[3] = 0.0f;
 
+
+
     SetCameraPos(Pos);
     SetCameraAng(Ang);
+
+
     SetCameraFov(DEG2RAD(47.0f));
 
     DrawCalcView();
@@ -392,8 +497,14 @@ static void SetDoorProc(struct _mdlmng *lpDoor, unsigned int AnimID, struct _mdl
     Pos[1] = lpChar->Pos[1];
     CamAngX = Ang[1] += PI;
 
+
     SetMyDoor(lpChar, &Pos, CamAngX, MyAnimID, DoorType);
 }
+
+
+
+
+
 
 void InitFadeObj(int ObjId, int Flag)
 {
@@ -401,10 +512,19 @@ void InitFadeObj(int ObjId, int Flag)
     struct _mdlmng *lpObj = &MdlMng[ObjIndex + 48];
 
     if (CheckEventFlag(Flag)) {
+
         lpObj->Alpha = 0.0f;
         lpObj->State[0] = 1;
     }
 }
+
+
+
+
+
+
+
+
 
 static int CheckDoorSeal(void *lpEventData)
 {
@@ -413,14 +533,16 @@ static int CheckDoorSeal(void *lpEventData)
     struct _mdlmng *lpSeal;
     sceVu0FVECTOR pos;
 
-    if (lpEvent->EventData1 == 0)
-        return 0;
+
+
+
+    if (lpEvent->EventData1 == 0) return 0;
 
     SealObjIndex = GetMdlMngIndexByCtrlId(1, lpEvent->EventData2);
     lpSeal = &MdlMng[SealObjIndex + 48];
 
-    if (lpSeal->State[0])
-        return 0;
+
+    if (lpSeal->State[0]) return 0;
 
     if (ItemMng_GetItemNum_Direct(lpEvent->EventData1 + 12000)) {
         KnMsgMng_SendMsg(lpEvent->EventData1 + 110);
@@ -428,24 +550,90 @@ static int CheckDoorSeal(void *lpEventData)
         SetMdlFade(lpSeal, 2, 0.02f);
         lpSeal->State[0] = 1;
 
+
         sceVu0AddVector(pos, lpSeal->Pos, (sceVu0FVECTOR){0.0f, -1.3f, 0.0f, 0.0f});
         SFX_Create_OnAng(53, pos, lpSeal->Ang);
 
-        if (lpEvent->EventSaveFlag)
-            SetEventFlag(lpEvent->EventSaveFlag);
-        if (lpEvent->EventSaveFlag2)
-            ResetEventFlag(lpEvent->EventSaveFlag2);
+        if (lpEvent->EventSaveFlag) SetEventFlag(lpEvent->EventSaveFlag);
+        if (lpEvent->EventSaveFlag2) ResetEventFlag(lpEvent->EventSaveFlag2);
         return 1;
-    } else {
+    }
+    else {
         KnMsgMng_SendMsg(lpEvent->EventData1 + 100);
         return 1;
     }
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static void ObjPrmInitFunc_SaveBoat(struct _mdlmng *lpObj)
 {
     lpObj->State[1] = 0;
 }
+
+
+
+
+
 
 static void ObjPrmProcFunc_SaveBoat(struct _mdlmng *lpObj)
 {
@@ -464,6 +652,18 @@ sceVu0FVECTOR BigMonkeyPath[5] = {
 #include "Object/BigMonkeyPath.inc"
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
 static void ObjPrmInitFunc_BigMonkey(struct _mdlmng *lpObj)
 {
     lpObj->State[1] = 0;
@@ -474,14 +674,19 @@ static void ObjPrmInitFunc_BigMonkey(struct _mdlmng *lpObj)
     ChangeAnimParam(lpObj, 0, 0.0f);
 }
 
+
+
+
+
+
 static void ObjPrmProcFunc_BigMonkey(struct _mdlmng *lpObj)
 {
+
     struct _animCtrl *lpAnimCtrl = lpObj->lpAnimCtrl;
     float CorrectAng = ((ENEPARAM *)lpObj->lpMdlData->lpPrm)->angMoveCorrect / 10.0f;
 
     if (!CheckEventFlag(213))
         return;
-
     switch (lpObj->State[1]) {
     case 0:
         if (lpObj->State[2]++ > 600) {
@@ -489,15 +694,16 @@ static void ObjPrmProcFunc_BigMonkey(struct _mdlmng *lpObj)
             lpObj->State[2] = 0;
             lpObj->State[3] = 1;
             ChangeAnimParam(lpObj, 1, 0.0f);
-        } else {
+        }
+        else {
             if (lpObj->State[2] % 120 == 0) {
                 int rnd = rand() % 100;
-
                 if (rnd < 10) {
                     lpObj->State[4] = lpObj->State[1];
                     lpObj->State[1] = 4;
                     ChangeAnimParam(lpObj, 4, 0.0f);
-                } else if (rnd < 20) {
+                }
+                else if (rnd < 20) {
                     lpObj->State[4] = lpObj->State[1];
                     lpObj->State[1] = 5;
                     ChangeAnimParam(lpObj, 2, 0.0f);
@@ -512,7 +718,9 @@ static void ObjPrmProcFunc_BigMonkey(struct _mdlmng *lpObj)
             if (++lpObj->State[3] == 5) {
                 lpObj->State[1] = 2;
                 ChangeAnimParam(lpObj, 0, 0.0f);
-            } else if (lpObj->State[3] == 3 && rand() % 100 < 40) {
+            }
+            else if (lpObj->State[3] == 3 && rand() % 100 < 40) {
+
                 lpObj->State[1] = 6;
                 ChangeAnimParam(lpObj, 3, 0.0f);
             }
@@ -524,15 +732,16 @@ static void ObjPrmProcFunc_BigMonkey(struct _mdlmng *lpObj)
             lpObj->State[2] = 0;
             lpObj->State[3] = 3;
             ChangeAnimParam(lpObj, 1, 0.0f);
-        } else {
+        }
+        else {
             if (lpObj->State[2] % 120 == 0) {
                 int rnd = rand() % 100;
-
                 if (rnd < 10) {
                     lpObj->State[4] = lpObj->State[1];
                     lpObj->State[1] = 4;
                     ChangeAnimParam(lpObj, 4, 0.0f);
-                } else if (rnd < 20) {
+                }
+                else if (rnd < 20) {
                     lpObj->State[4] = lpObj->State[1];
                     lpObj->State[1] = 5;
                     ChangeAnimParam(lpObj, 2, 0.0f);
@@ -571,6 +780,11 @@ static void ObjPrmProcFunc_BigMonkey(struct _mdlmng *lpObj)
     }
 }
 
+
+
+
+
+
 static void ObjPrmInitFunc_CaveFace(struct _mdlmng *lpObj)
 {
     lpObj->State[1] = 0;
@@ -582,6 +796,11 @@ static void ObjPrmInitFunc_CaveFace(struct _mdlmng *lpObj)
     if (lpObj->State[4] == lpObj->State[5])
         lpObj->State[5] = (lpObj->State[5] + 1) % 4;
 }
+
+
+
+
+
 
 static void ObjPrmProcFunc_CaveFace(struct _mdlmng *lpObj)
 {
@@ -615,6 +834,8 @@ static void ObjPrmProcFunc_CaveFace(struct _mdlmng *lpObj)
     }
     lpObj->Scl[2] = lpObj->Alpha;
 
+
+
     lpObj->lpMdlData->aMorphRate[0] = 0.0f;
     lpObj->lpMdlData->aMorphRate[1] = 0.0f;
     lpObj->lpMdlData->aMorphRate[2] = 0.0f;
@@ -632,8 +853,15 @@ static void ObjPrmProcFunc_CaveFace(struct _mdlmng *lpObj)
     }
 }
 
+
+
+
+
+
 void SetObjCaveFaceStart(struct _mdlmng *lpObj)
 {
+
+
     if (((ENEPARAM *)lpObj->lpMdlData->lpPrm)->no == 24) {
         lpObj->State[1] = 1;
         lpObj->Alpha = 0.0f;
@@ -641,12 +869,17 @@ void SetObjCaveFaceStart(struct _mdlmng *lpObj)
     }
 }
 
+
+
+
+
 void SetObjMovePath(struct _mdlmng *lpObj, int PathIndex, unsigned short AnimId,
                     unsigned short EndAnimId)
 {
     PATH_MNG *lpPathMng;
 
     if (lpObj->bUse) {
+
         lpPathMng = GetMovePath(3, PathIndex);
 
         lpPathMng->EndAnimId = EndAnimId;
@@ -656,20 +889,21 @@ void SetObjMovePath(struct _mdlmng *lpObj, int PathIndex, unsigned short AnimId,
         ChangeAnimParam(lpObj, AnimId, 0.0f);
         lpObj->CtrlModeB = lpObj->CtrlMode;
         lpObj->CtrlMode = OBJ_CTRL_PATH;
-    }
-}
+    } }
+
+
+
+
+
 
 void FreeObjMovePath(struct _mdlmng *lpObj)
 {
     PATH_MNG *lpPathMng = lpObj->lpPathMng;
 
-    if (!lpObj->bUse)
-        return;
-    if (!lpPathMng)
-        return;
+    if (!lpObj->bUse) return;
+    if (!lpPathMng) return;
     if (lpObj->CtrlMode != OBJ_CTRL_PATH)
         return;
-
     ChangeAnimParam(lpObj, lpPathMng->EndAnimId, 0.0f);
 
     lpObj->lpPathMng = NULL;
@@ -677,27 +911,29 @@ void FreeObjMovePath(struct _mdlmng *lpObj)
     lpObj->CtrlMode = lpObj->CtrlModeB;
 }
 
+
+
+
+
+
 static void ObjMovePathProc(struct _mdlmng *lpObj)
 {
     PATH_MNG *lpPathMng = lpObj->lpPathMng;
-    struct _mdlmng *lpMy = &MdlMng[160];
-    float xx;
-    float zz;
+    struct _mdlmng *lpMy = &MdlMng[160]; float xx; float zz;
     float angY;
     float dist;
-
     if (lpObj->lpPathMng == NULL)
         return;
 
     if (lpObj->CtrlMode != OBJ_CTRL_PATH)
         return;
-
     xx = lpMy->Pos[0] - lpObj->Pos[0];
     zz = lpMy->Pos[2] - lpObj->Pos[2];
 
     angY = Math_VectorToAngle(-xx, -zz);
     dist = sqrtf(xx * xx + zz * zz);
     angY = ABS(Math_GetAngleDist(lpObj->Ang[1], angY));
+
 
     if (dist <= lpObj->HitSize + lpMy->HitSize && angY <= DEG2RAD(90)) {
         if (lpObj->IndexAnim == lpPathMng->MoveAnimId) {
@@ -708,13 +944,18 @@ static void ObjMovePathProc(struct _mdlmng *lpObj)
 
     if (lpObj->IndexAnim != lpPathMng->MoveAnimId) {
         ChangeAnimParam(lpObj, lpPathMng->MoveAnimId, 0.0f);
+
     }
 
     UpdateMovePath(lpObj);
 
-    lpObj->Ang[1] =
-        Math_GotoAngle(lpObj->Ang[1], lpObj->Target.angY, DEG2RAD(lpPathMng->AngCorrect));
+    lpObj->Ang[1] = Math_GotoAngle(lpObj->Ang[1], lpObj->Target.angY, DEG2RAD(lpPathMng->AngCorrect));
 }
+
+
+
+
+
 
 void SetObjTalkStart(struct _mdlmng *lpObj, int MsgId, int ReStart, int MsgNum)
 {
@@ -723,7 +964,6 @@ void SetObjTalkStart(struct _mdlmng *lpObj, int MsgId, int ReStart, int MsgNum)
     unsigned short MsgFlag;
     int j;
     float ang;
-
     if (lpObj->CtrlMode == OBJ_CTRL_TALK)
         return;
 
@@ -735,26 +975,32 @@ void SetObjTalkStart(struct _mdlmng *lpObj, int MsgId, int ReStart, int MsgNum)
     lpObj->CtrlModeB = lpObj->CtrlMode;
     lpObj->CtrlMode = OBJ_CTRL_TALK;
 
+
     SetModelTargetToPos(lpObj, lpMy->Pos);
     ang = ABS(Math_GetAngleDist(lpObj->Ang[1], lpObj->Target.angY));
 
+
     if (ang > DEG2RAD(10) && CheckAnimParam(lpObj, 31)) {
-        if (ABS(Math_GetAngleDist(NORMALIZE_ANGLE(lpObj->Ang[1] + PI / 2.0f), lpObj->Target.angY)) <
-            PI / 2.0f) {
+        if (ABS(Math_GetAngleDist(NORMALIZE_ANGLE(lpObj->Ang[1] + PI / 2.0f), lpObj->Target.angY)) < PI / 2.0f) {
             ChangeAnimParam(lpObj, 31, 0.0f);
-        } else {
+        }
+        else {
             ChangeAnimParam(lpObj, 30, 0.0f);
         }
+
         lpObj->Target.angStep = ang / lpAnimCtrl->MaxFrame;
-    } else {
+    }
+
+    else {
         lpObj->State[9] = 2;
         ChangeAnimParam(lpObj, 10, 0.0f);
 
         MsgFlag = 16;
-        if (lpObj->AttackNo == 0)
-            MsgFlag |= 1;
+        if (lpObj->AttackNo == 0) MsgFlag |= 1;
         KnMsgMng_SendMsgEx(lpObj->State[8], 1, MsgFlag);
         if (lpObj->State[6] > 0) {
+
+
             for (j = 0; j < lpObj->State[6]; j++) {
                 KnMsgMng_SendMsgEx(lpObj->State[8] + j + 1, 1, MsgFlag);
             }
@@ -762,16 +1008,27 @@ void SetObjTalkStart(struct _mdlmng *lpObj, int MsgId, int ReStart, int MsgNum)
     }
 }
 
+
+
+
+
+
 void SetObjTalkEnd(struct _mdlmng *lpObj)
 {
     if (lpObj->CtrlMode == OBJ_CTRL_TALK) {
+
         ChangeAnimParam(lpObj, (unsigned short)lpObj->State[7], 0.0f);
         lpObj->State[9] = 0;
         lpObj->State[8] = 0;
         lpObj->State[7] = 0;
+
         lpObj->CtrlMode = lpObj->CtrlModeB;
-    }
-}
+    } }
+
+
+
+
+
 
 static void ObjTalkProc(struct _mdlmng *lpObj)
 {
@@ -779,23 +1036,23 @@ static void ObjTalkProc(struct _mdlmng *lpObj)
     struct _mdlmng *lpMy = &MdlMng[160];
     unsigned short MsgFlag;
     int j;
-
     if (lpObj->CtrlMode != OBJ_CTRL_TALK)
         return;
-
     switch (lpObj->State[9]) {
     case 1:
         SetModelTargetToPos(lpObj, lpMy->Pos);
         lpObj->Ang[1] = Math_GotoAngle(lpObj->Ang[1], lpObj->Target.angY, lpObj->Target.angStep);
         if (CheckAnimEndFrame(lpAnimCtrl)) {
+
             lpObj->State[9] = 2;
             ChangeAnimParam(lpObj, 10, 0.0f);
 
             MsgFlag = 16;
-            if (lpObj->AttackNo == 0)
-                MsgFlag |= 1;
+            if (lpObj->AttackNo == 0) MsgFlag |= 1;
             KnMsgMng_SendMsgEx(lpObj->State[8], 1, MsgFlag);
             if (lpObj->State[6] > 0) {
+
+
                 for (j = 0; j < lpObj->State[6]; j++) {
                     KnMsgMng_SendMsgEx(lpObj->State[8] + j + 1, 1, MsgFlag);
                 }
@@ -812,6 +1069,10 @@ static void ObjTalkProc(struct _mdlmng *lpObj)
     }
 }
 
+
+
+
+
 void SetObjFollowTarget(struct _mdlmng *lpObj, unsigned short WalkAnimId, unsigned short StayAnimId,
                         struct _mdlmng *lpTarget)
 {
@@ -823,55 +1084,67 @@ void SetObjFollowTarget(struct _mdlmng *lpObj, unsigned short WalkAnimId, unsign
         lpObj->Target.stayAnim = StayAnimId;
         lpObj->Target.prevAnim = lpObj->IndexAnim;
         ChangeAnimParam(lpObj, WalkAnimId, 0.0f);
-    }
-}
+    } }
+
+
+
+
+
 
 void FreeObjFollowTarget(struct _mdlmng *lpObj)
 {
-    if (!lpObj->bUse)
-        return;
+    if (!lpObj->bUse) return;
     if (lpObj->CtrlMode != OBJ_CTRL_FOLLOW)
         return;
-
     ChangeAnimParam(lpObj, lpObj->Target.prevAnim, 0.0f);
 
     lpObj->CtrlMode = lpObj->CtrlModeB;
 }
+
+
+
+
+
 
 static void ObjFollowTargetProc(struct _mdlmng *lpObj)
 {
     struct _animCtrl *lpAnimCtrl = lpObj->lpAnimCtrl;
     float HitTotal;
     float ang;
-
     if (lpObj->CtrlMode != OBJ_CTRL_FOLLOW)
         return;
 
     SetModelTargetToModel(lpObj, lpObj->Target.lpMdl);
 
     HitTotal = lpObj->HitSize + lpObj->Target.lpMdl->HitSize;
+
     if (lpObj->IndexAnim == lpObj->Target.walkAnim) {
         if (lpObj->Target.distXZ < HitTotal + 0.1f) {
             ChangeAnimParam(lpObj, lpObj->Target.stayAnim, 0.0f);
         }
         lpObj->Ang[1] = Math_GotoAngle(lpObj->Ang[1], lpObj->Target.angY, DEG2RAD(1.0f));
-    } else if (lpObj->IndexAnim == lpObj->Target.stayAnim) {
+    }
+    else if (lpObj->IndexAnim == lpObj->Target.stayAnim) {
         if (lpObj->Target.distXZ > HitTotal + 1.0f) {
             ChangeAnimParam(lpObj, lpObj->Target.walkAnim, 0.0f);
-        } else {
+        }
+        else {
             ang = ABS(Math_GetAngleDist(lpObj->Ang[1], lpObj->Target.angY));
 
             if (ang > DEG2RAD(70) && CheckAnimParam(lpObj, 31)) {
-                if (ABS(Math_GetAngleDist(NORMALIZE_ANGLE(lpObj->Ang[1] + PI / 2.0f),
-                                          lpObj->Target.angY)) < PI / 2.0f) {
+                if (ABS(Math_GetAngleDist(NORMALIZE_ANGLE(lpObj->Ang[1] + PI / 2.0f), lpObj->Target.angY)) < PI / 2.0f) {
                     ChangeAnimParam(lpObj, 31, 0.0f);
-                } else {
+                }
+                else {
                     ChangeAnimParam(lpObj, 30, 0.0f);
                 }
+
                 lpObj->Target.angStep = ang / lpAnimCtrl->MaxFrame;
             }
         }
-    } else if (lpObj->IndexAnim == 31 || lpObj->IndexAnim == 30) {
+    }
+    else if (lpObj->IndexAnim == 31 || lpObj->IndexAnim == 30) {
+
         if (CheckAnimEndFrame(lpAnimCtrl)) {
             ChangeAnimParam(lpObj, lpObj->Target.stayAnim, 0.0f);
         }
@@ -879,11 +1152,53 @@ static void ObjFollowTargetProc(struct _mdlmng *lpObj)
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ItemAppear(int ItemDataIndex, struct _mdlmng *lpItem, float *Pos, float *Ang, float *Scl)
 {
     ENEPARAM *lpPrm;
 
+
     if (SetMdlMng(lpItem, &MdlData[ItemDataIndex + 288])) {
+
+
+
+
+
+
+
+
+
         sceVu0CopyVector(lpItem->Pos, Pos);
         lpItem->Pos[3] = 1.0f;
         sceVu0CopyVector(lpItem->PosB, lpItem->Pos);
@@ -892,7 +1207,9 @@ void ItemAppear(int ItemDataIndex, struct _mdlmng *lpItem, float *Pos, float *An
         sceVu0CopyVector(lpItem->Scl, Scl);
         lpItem->hSfxPLight = 0xffff;
 
+
         lpItem->lpParts = GetMapPartsInfo(7, lpItem - &MdlMng[144]);
+
 
         lpPrm = lpItem->lpMdlData->lpPrm;
         if (lpPrm == NULL) {
@@ -905,17 +1222,48 @@ void ItemAppear(int ItemDataIndex, struct _mdlmng *lpItem, float *Pos, float *An
         }
         lpItem->lpMdlData->lpPrm = lpPrm;
 
+
         sceVu0ScaleVectorXYZ(lpItem->Scl, lpItem->Scl, lpPrm->scale / 100.0f);
+
         lpItem->HitSize = lpPrm->hitR / 100.0f * lpItem->Scl[0];
         lpItem->HitHigh = lpPrm->hitH / 100.0f * lpItem->Scl[1];
         lpItem->ShadowSize = lpPrm->shadowSize / 100.0f * lpItem->Scl[0];
         lpItem->ShadowHigh = lpPrm->shadowHigh / 100.0f * lpItem->Scl[0];
 
+
         PlayMi3(lpItem);
-        if (lpItem->lpMdlData->lpDss)
-            DssPlay4Init(lpItem);
-    }
+        if (lpItem->lpMdlData->lpDss) DssPlay4Init(lpItem); }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void InitFadeItem(int ItemId, int Flag)
 {
@@ -923,6 +1271,7 @@ void InitFadeItem(int ItemId, int Flag)
     struct _mdlmng *lpItem = &MdlMng[ItemIndex + 144];
 
     if (CheckEventFlag(Flag)) {
+
         lpItem->Alpha = 0.0f;
     }
 }

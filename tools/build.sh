@@ -10,6 +10,7 @@
 #   survey        config/functions.<slug>.txt and docs/SURVEY.md
 #   debug         baserom/<slug>/debug/ from the base's debug sections (never tracked)
 #   lines [FILE]  build/<slug>/line_check.txt: our line tables against the base's (a report)
+#   layout FILE   put the statements of a game source on the base's lines (tools/layout_lines.py)
 #   counters [FILE]  build/<slug>/counter_check.txt: the numbers in local symbol names (a report)
 #   fidelity      lines and counters over every landed game file: one table per directory (a report)
 #   report        docs/<slug>/WHOLE_FILE.md: the whole file against the base, part by part and per source file
@@ -83,6 +84,7 @@ case "${1:-}" in
     survey)       need_base; $PY tools/survey_elf.py --md ;;
     debug)        need_base; $PY tools/debug_dump.py ;;
     lines)        need_base; shift; $PY tools/line_check.py "$@" ;;
+    layout)       need_base; shift; $PY tools/layout_lines.py "$@" ;;
     counters)     need_base; shift; $PY tools/counter_check.py "$@" ;;
     fidelity)     need_base; $PY tools/fidelity.py ;;
     report)       need_base; $PY tools/file_report.py --write ;;
