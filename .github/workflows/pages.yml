@@ -2,11 +2,13 @@ name: Deploy progress dashboard
 
 # Publish the progress dashboard to GitHub Pages.
 #
-# Two targets, one branch each: `aug2` (the preview build of 2004-08-02) on
-# `main` and `usa` (USA retail, SLUS-21007) on `usa`. The site is assembled
+# One branch per target: `aug2` (the preview build of 2004-08-02) on `main`,
+# `usa` (USA retail, SLUS-21007) on `usa` and `pal` (PAL retail, SLES-53411,
+# not started) on `pal`. The site is assembled
 # by .github/scripts/build_pages_site.sh from main's docs/index.html and
-# docs/aug2/{progress.json,PROGRESS.md}, and from branch usa's docs/usa/.
-# It runs on a push to main; retail numbers pushed to `usa` appear at the
+# docs/aug2/{progress.json,PROGRESS.md}, and from docs/usa/ and
+# docs/pal/ on those branches.
+# It runs on a push to main; numbers pushed to `usa` or `pal` appear at the
 # next run (or run it by hand).
 on:
   push:

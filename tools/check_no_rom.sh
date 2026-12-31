@@ -12,7 +12,8 @@
 #   1. File extensions associated with PS2 disc dumps and extracted assets.
 #   2. PS2 boot-ELF naming patterns (SLUS-/SLES-/SLPS-/SLPM-/SCUS-/...), the
 #      disc's SYSTEM.CNF, which docs/LEGAL.md keeps out of the tree, and the
-#      names the tools give the user's disc images (Kuon_Aug2.*, Kuon_USA.*)
+#      names the tools give the user's disc images (Kuon_Aug2.*, Kuon_USA.*,
+#      Kuon_PAL.*)
 #      and the ELF read from them (baserom/<slug>/baseelf.elf), whatever the
 #      extension.
 #   3. Any tracked file > 256 KiB (C sources under src/: 8 MiB), except the
