@@ -109,17 +109,17 @@ float Math_GotoAngle(float FromAngle, float ToAngle, float Rate)
 
 
 
+/* Brings an angle back into -PI to PI.
+   Derived name: the image has no copy of this function. */
+static float NormalizeAngle(float ang)
+{
+    if (ang > PI)
+        ang -= PI * 2.0f * (int)((PI + ang) / (PI * 2.0f));
+    if (ang <= -PI)
+        ang += PI * 2.0f * (int)((PI - ang) / (PI * 2.0f));
 
-
-
-
-
-
-
-
-
-
-
+    return ang;
+}
 
 
 
@@ -199,17 +199,17 @@ float Math_GetDistXZ(float *v1, float *v2)
 
 
 
-/* Brings an angle back into -PI to PI.
-   Derived name: the image has no copy of this function. */
-static float NormalizeAngle(float ang)
-{
-    if (ang > PI)
-        ang -= PI * 2.0f * (int)((PI + ang) / (PI * 2.0f));
-    if (ang <= -PI)
-        ang += PI * 2.0f * (int)((PI - ang) / (PI * 2.0f));
 
-    return ang;
-}
+
+
+
+
+
+
+
+
+
+
 
 float Math_GetAngle360(float ang)
 {
