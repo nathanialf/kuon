@@ -478,14 +478,14 @@ void SetInitLoadScene(int argc, char **argv)
     SetSceneLoad(LoadSceneAndCamera[GameSt.PlayerId][0], LoadSceneAndCamera[GameSt.PlayerId][1]);
 }
 
-/* The link removed this function.  The debug information has LoadMenuIndex and LoadDefaultCamera, which
-   nothing left uses, and its order of the file's variables a use of lpPadData here.  Name, member and
-   the form of the statements are derived; the rest of its text is not known. */
+/* The link removed this function.  The debug information's order of the file's variables has a use of
+   lpPadData here.  Name, member and the form of the statement are derived; the rest of its text is not
+   known. */
 void LoadMenuLoop(void) /* derived name */
 {
-    LoadMenuIndex = 0;
-    LoadDefaultCamera[0] = 0;
     lpPadData[0]->edge.set = 0;
+
+
 }
 
 

@@ -263,13 +263,6 @@ int MmoFsFontSetAlignment(int alignFlag)
     return FSFONT_OK;
 }
 
-int MmoFsFontGetLineHeight(float *pHeight)
-{
-    *pHeight = sCurrentP->pCCM->fontHeight * sCurrentP->scaleY[1] + sCurrentP->spaceY[1] +
-               sCurrentP->pCCM->fontHeight * sCurrentP->scaleY[0] + sCurrentP->spaceY[0];
-    return FSFONT_OK;
-}
-
 int MmoFsFontGetPos(float *pX, float *pY)
 {
     *pX = sState.x;
@@ -497,32 +490,6 @@ int MmoFsFontDrawText(float x, float y, unsigned short *str, ...)
     return MmoFontDrawTextInRect(&rect, tmp, lineWidth);
 }
 
-int MmoFsFontDrawTextInRect(struct _FS_FONT_RECT_ST *pRect, unsigned short *str, ...)
-{
-    unsigned short tmp[512];
-    float lineWidth[32];
-    float dummy;
-    float height;
-    char *args;
-    int ret;
-
-    va_start(args, str);
-    ret = ReplaceText(tmp, str, args);
-    if (ret < 0)
-        return ret;
-
-    BeginText();
-    if (sCurrentP->alignX || sCurrentP->alignY) {
-        ret = MmoFontGetLineSize(&dummy, &height, lineWidth, tmp, 0, 0, pRect);
-        if (ret < 0)
-            return ret;
-    }
-    sState.y = sCurrentP->alignY
-                   ? pRect->top + (pRect->bottom - pRect->top - height) / sCurrentP->alignY
-                   : pRect->top;
-    return MmoFontDrawTextInRect(pRect, tmp, lineWidth);
-}
-
 int MmoFontDrawTextInRect(struct _FS_FONT_RECT_ST *pRect, unsigned short *str, float *lineWidthAry)
 {
     unsigned char *p;
@@ -584,14 +551,6 @@ int MmoFontDrawTextInRect(struct _FS_FONT_RECT_ST *pRect, unsigned short *str, f
             return ret;
     }
     return saveRet;
-}
-
-int MmoFsFontReplaceText(void *dstStr, void *srcStr, ...)
-{
-    char *args;
-
-    va_start(args, srcStr);
-    return ReplaceText(dstStr, srcStr, args);
 }
 
 int MmoFontDrawChar(unsigned short code, float *lineWidthAry)

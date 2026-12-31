@@ -56,8 +56,8 @@ typedef enum {
 
 /*
  * A debug message, compiled out. The text of the messages is not in the image; that there were such
- * statements is read from it: the compiler's numbers count else blocks without code (PlayBgmVagStm,
- * SetVagMasterVolume and others), and the lines they stood on are free. Derived name.
+ * statements is read from it: PauseVagStm and _TransBankData_EE2SPU are called, not expanded, because
+ * they hold that many statements, and StopVagStm has a line row for one. Derived name.
  */
 #define DEBUG_PRINT() ((void)0)
 
@@ -65,10 +65,10 @@ typedef enum {
 
 /*
  * Checks a condition, reports the failure in a debug build and returns. Derived names. The image
- * shows a macro: _GetBankInfo and SND_LoadSecFromFile have a line row for each check where only a
- * loop or block around the test gives one; the compiler's numbers count 12 more per check than for a
- * plain if; and SND_SetMode, SND_SqStop, _Proc2D and _Proc3D are called, not expanded, because each
- * check holds that many statements. What it reports is not known.
+ * shows a macro: _GetBankInfo and SND_LoadSecFromFile have a line row for a check where only a loop or
+ * block around the test gives one; and SND_SetMode, SND_SqStop, _Proc2D and _Proc3D are called, not
+ * expanded, because each check holds that many statements. A check that shows neither is a plain if.
+ * What it reports is not known.
  */
 #define SND_CHECK(expr, ret)                                                                       \
     do {                                                                                           \

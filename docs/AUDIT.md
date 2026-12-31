@@ -12,7 +12,8 @@ prose is written by hand and gives a number only with the part it comes from.
 
 The whole run takes 20 minutes on the maintainer's machine (four cores, in
 parallel, about 1500 variants), 33 with other work on it. The target is `aug2`, and
-a line number is that of the target's own text (`tools/version_text.py`). It needs a built tree and is not part of the gate.
+a line number is that of the target's own text (`tools/version_text.py`). The part
+`process` builds every configured target. It needs a built tree and is not part of the gate.
 The CodeWarrior builds it finds in `tools/cc/` are rows, so with others there the
 check fails.
 
@@ -59,50 +60,41 @@ Limits:
 
 ## Result
 
-Of what the tree holds after this audit:
+This is the state after the first pass: what the audit found without a witness is
+gone (`docs/DECISIONS.md`, "The audit's first pass: what was removed"). What is
+listed as a tie below is a named difference from certainty, not a claim.
 
-- **Flags.** Eleven elements changed nothing and are removed from
-  `config/flags.aug2.txt` (`docs/DECISIONS.md`, "Flags that change nothing are
-  gone"); every element left breaks something when dropped. Two things stay
-  open: `bottomup` in the `src/` row changes nothing (the game's row and
-  `fsmmo`'s need it), and the `src/` row gives the same file with 3.0b52, the
-  compiler of the `fsmmo` row.
+- **Flags.** Every element of every row breaks something when it is dropped.
+- **The compiler's process.** The second compile of `sghKoma.c` is needed on each
+  target (part `process`).
 - **Allow lists.** Every assembly statement of the SDK sources breaks the image
-  when it is taken out. Parts of some do not: 56 clobber lists, 11
-  `.set noreorder`, and the two `mtc0`/`sync.p` pairs of `InitTLB32MB`, which
-  could be two statements each. All 30 `inline` rows and all content rows are
-  needed.
-- **Link.** 45 of the lines and options can each go alone. The lines are those
-  of Metrowerks' template (`docs/DECISIONS.md`, "The command file is tracked");
-  the options are `-nostdlib`, `-map` (writes the map, no byte) and
-  `MWLibraries=.`.
+  when it is taken out. Parts of some do not: clobber lists, `.set noreorder`,
+  and the two `mtc0`/`sync.p` pairs of `InitTLB32MB`, which could be two
+  statements each. They stay as they are. All 30 `inline` rows and all content
+  rows are needed.
+- **Link.** 45 of the lines and options can each go alone. The lines stay: they
+  are those of the Metrowerks project template the developer's link file came
+  from (`docs/DECISIONS.md`, "The command file is tracked"). The options are
+  `-nostdlib`, `-map` (writes the map, no byte) and `MWLibraries=.`.
 - **Game assembly.** Every statement breaks the image when it is taken out, and
   no C form tried gives it. The eight of `fslibvu0.c` could be one statement an
   instruction.
-- **Derived text.** The emptied `switch`es are all needed; their shape is fixed
-  only in `KuonMenu.c`: in `Vmd.c` a second case ties, in `Script.c` one, two or
-  four cases tie with three. `SND_CHECK` needs four or five messages (four
-  written); `_TransBankData_EE2SPU` needs thirteen or more (up to 20 tried). Of
-  the two tests in `FontReplaceUnicode` one is needed, and either will do. The
-  alignment of `s_aFadeInfo`, the casts of `PtclMng.c`, `buf` in `clearGsMem` and
-  `uiAddr` in `_TransTexture` are needed.
-- **Alone and together.** Ten `SND_CHECK` sites of `SndSq.c` tie one by one, and
-  bytes break when all ten change; so do rows for the ten of `Snd.c`, and bytes
-  for the initialisers of the sgh functions and `FontFindGlyph`. The 18 of
-  `SndVoice.c` and the 8 `DEBUG_PRINT()` of `VagStm.c` break the counter alone
-  even together.
-- **Functions the link removed.** Of 59 below `Seimei/`, `GetAllBindPath` and
-  `SetState` (`SfxMng.c`) break nothing but the counter. In `fsmmo`, which has no
-  debug information, `MmoFsFontGetLineHeight`, `MmoFsFontDrawTextInRect` and
-  `MmoFsFontReplaceText` break nothing: nothing calls them and no witness holds
-  them.
-- **Helpers.** 375 functions the image has no copy of are called. As a macro 20
-  break nothing and 36 the counter alone, so the image does not say that these
-  were functions; for 24 no macro compiled.
-- **Places.** 16 of the 25 helpers tested fit at another place too, and for the
-  other 9 only the counter speaks.
-- **Linkage.** No witness tells `static` from none for a function the image
-  lacks (64 rows).
+- **Derived text.** Where several forms pass, the smallest is written: one case
+  in the emptied `switch`es of `Vmd.c` and `Script.c`, four messages in
+  `SND_CHECK`, thirteen in `_TransBankData_EE2SPU`, one test for a long argument
+  in `FontReplaceUnicode`. The alignment of `s_aFadeInfo`, the casts of
+  `PtclMng.c`, `buf` in `clearGsMem` and `uiAddr` in `_TransTexture` are needed.
+- **Alone and together.** `SND_CHECK` sites of `SndSq.c` tie one by one, and bytes
+  break when all of them change; so do rows for those of `Snd.c`, and bytes for
+  the initialisers of the sgh functions and `FontFindGlyph`. So a site in the
+  list below may be held by its group: the rows "together" say which.
+- **Helpers.** As a macro some break nothing and some the counter alone, so the
+  image does not say that these were functions. They are functions here, the
+  plain form.
+- **Places.** No witness but the counter fixes the place of the 25 helpers tested.
+- **Linkage.** No witness tells `static` from none for a function the image lacks.
+
+Pending: libgcc's `_eh.o`, which another worker has.
 
 ### Not told apart from the plain text
 
@@ -110,8 +102,8 @@ The items for which every test that compiled breaks nothing:
 
 <!-- ties -->
 - `allow`, 0: none.
-- `texts`, 42: DEBUG_PRINT() in PlayGeneralVagStm (src/Sound/VagStm.c:924); DEBUG_PRINT() in StopVagStm (src/Sound/VagStm.c:414); SND_CHECK(!g_pSndMng->calloff) in SND_Play2D (src/Sound/SndVoice.c:757); SND_CHECK(!g_pSndMng->calloff) in SND_Play3D (src/Sound/SndVoice.c:817); SND_CHECK(!g_pSndMng->calloff) in SND_Play3DPoint (src/Sound/SndVoice.c:791); SND_CHECK(0 <= SeKind && SeKind < SE_KIND_MAX) in _GetBankInfo (src/Sound/SndVoice.c:1055); SND_CHECK(0 <= _GetSeGroupNo(iSndId) && _GetSeGroupNo(iSndId) < s_iSeGroupNum) in _GetBankInfo (src/Sound/SndVoice.c:1017); SND_CHECK(0 <= pVoice->BankId && pVoice->BankId <= SND_BANK_MAX - 1) in _SeKick_Assemble (src/Sound/SndVoice.c:658); SND_CHECK(0 <= smartSS && smartSS <= pBankInfo->uiProgNum) in _SeKick_Assemble (src/Sound/SndVoice.c:638); SND_CHECK(FSSD_SYNTH_IS_SQ(g_pSndMng->aSqSong[Port].sid)) in SND_SqStop (src/Sound/SndSq.c:377); SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqFadeStart (src/Sound/SndSq.c:495); SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqPlay (src/Sound/SndSq.c:446); SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqStop (src/Sound/SndSq.c:374); SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqVolSetValue (src/Sound/SndSq.c:570); SND_CHECK(SND_IS_SQ_PORT(Port)) in _VolSet (src/Sound/SndSq.c:527); SND_CHECK(SND_IS_VOICE(iVoiceHandle)) in SND_FadeStop (src/Sound/SndVoice.c:862); SND_CHECK(SND_IS_VOICE(iVoiceHandle)) in SND_Stop (src/Sound/SndVoice.c:840); SND_CHECK(fmListenerMatPtr != NULL) in _Pan (src/Sound/SndVoice.c:465); SND_CHECK(g_pSndMng != NULL) in SND_SqFadeStart (src/Sound/SndSq.c:494); SND_CHECK(g_pSndMng != NULL) in SND_SqPlay (src/Sound/SndSq.c:445); SND_CHECK(g_pSndMng != NULL) in SND_SqVolSetValue (src/Sound/SndSq.c:569); SND_CHECK(g_pSndMng != NULL) in _VolSet (src/Sound/SndSq.c:526); SND_CHECK(g_pSndMng == NULL) in SND_Init (src/Sound/Snd.c:85); SND_CHECK(pBankNo != NULL) in _GetBankInfo (src/Sound/SndVoice.c:1005); SND_CHECK(pInVoice != NULL) in _SeKick_Assemble (src/Sound/SndVoice.c:623); SND_CHECK(pInVoice->usSndId != SND_NO_SE) in _SeKick_Assemble (src/Sound/SndVoice.c:626); SND_CHECK(pPos != NULL) in SND_Play3D (src/Sound/SndVoice.c:819); SND_CHECK(pVoice != NULL) in _Pan (src/Sound/SndVoice.c:462); SND_CHECK(pVoice != NULL) in _SeKick_Assemble (src/Sound/SndVoice.c:648); SND_CHECK(pVoice->pPos != NULL) in _Pan (src/Sound/SndVoice.c:468); the initialiser of cur in FontFindGlyph (fslib/lib/FsFont.c:388); the initialiser of d in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:51); the initialiser of h in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:50); the initialiser of high in FontFindGlyph (fslib/lib/FsFont.c:387); the initialiser of i in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:691); the initialiser of knum in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:49); the initialiser of pMap in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:695); the initialiser of pPos in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:48); the initialiser of paMap_w in sghKoma_UpdatePos (src/MiniGame/sgh/sghKoma.c:166); the initialiser of pos in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:693); the local buffer of ClearHmdName (src/Hmd.c:192); the test for a long argument in FontReplaceUnicode (fslib/lib/FsFontReplace.c:146).
-- `removed`, 3: MmoFsFontDrawTextInRect (src/fslib/fsmmo/MmoFsFont.c:500); MmoFsFontGetLineHeight (src/fslib/fsmmo/MmoFsFont.c:266); MmoFsFontReplaceText (src/fslib/fsmmo/MmoFsFont.c:589).
+- `texts`, 23: SND_CHECK(FSSD_SYNTH_IS_SQ(g_pSndMng->aSqSong[Port].sid)) in SND_SqStop (src/Sound/SndSq.c:377); SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqFadeStart (src/Sound/SndSq.c:495); SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqPlay (src/Sound/SndSq.c:446); SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqStop (src/Sound/SndSq.c:374); SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqVolSetValue (src/Sound/SndSq.c:570); SND_CHECK(SND_IS_SQ_PORT(Port)) in _VolSet (src/Sound/SndSq.c:527); SND_CHECK(g_pSndMng != NULL) in SND_SqFadeStart (src/Sound/SndSq.c:494); SND_CHECK(g_pSndMng != NULL) in SND_SqPlay (src/Sound/SndSq.c:445); SND_CHECK(g_pSndMng != NULL) in SND_SqVolSetValue (src/Sound/SndSq.c:569); SND_CHECK(g_pSndMng != NULL) in _VolSet (src/Sound/SndSq.c:526); SND_CHECK(g_pSndMng == NULL) in SND_Init (src/Sound/Snd.c:85); the initialiser of cur in FontFindGlyph (fslib/lib/FsFont.c:388); the initialiser of d in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:51); the initialiser of h in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:50); the initialiser of high in FontFindGlyph (fslib/lib/FsFont.c:387); the initialiser of i in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:691); the initialiser of knum in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:49); the initialiser of pMap in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:695); the initialiser of pPos in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:48); the initialiser of paMap_w in sghKoma_UpdatePos (src/MiniGame/sgh/sghKoma.c:166); the initialiser of pos in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:693); the local buffer of ClearHmdName (src/Hmd.c:192); the test for a long argument in FontReplaceUnicode (fslib/lib/FsFontReplace.c:145).
+- `removed`, 0: none.
 - `helpers`, 20: BeginText (fslib/lib/FsFont.c:84); BindEeToIopRpc (fslib/lib/fslibsd.c:212); CheckClothStop (src/ClothSimulator.c:9); ClearDss (src/Dss.c:35); DeleteList (src/menu/MenuTD.c:130); EnePullInProc (src/Ene.c:1136); EneTimerProc (src/Ene.c:576); GetMdlMngIdx (src/sfx/SfxModel.c:19); IsHex (fslib/lib/FsFont.c:118); IsScript (fslib/lib/fslibscr.c:118); KnMenuMng_Delete (src/menu/KuonMenu.c:163); KnMsgMng_Delete (src/KuonMsg.c:171); KnMsgMng_Free (src/KuonMsg.c:164); SetHairScale (src/P004Thk.c:98); SetMyStairsAnim (src/MyAct.c:1481); SetWaterSurface (src/Mirror.c:535); _ConvY (fslib/lib/FsFontDraw.c:639); _ExecReverb (src/Sound/SndReverb.c:269); _GetBankParam (src/Sound/SndVoice.c:884); _RemoveReverb (src/Sound/SndReverb.c:275).
 <!-- /ties -->
 
@@ -121,8 +113,8 @@ The items for which every test that compiled breaks the counter and nothing else
 
 <!-- counter -->
 - `allow`, 0: none.
-- `texts`, 18: DEBUG_PRINT() in PlayBgmVagStm (src/Sound/VagStm.c:845); DEBUG_PRINT() in PlayVagStm (src/Sound/VagStm.c:376); DEBUG_PRINT() in PlayVoiceVagStm (src/Sound/VagStm.c:893); DEBUG_PRINT() in SetUpVagStm (src/Sound/VagStm.c:305); DEBUG_PRINT() in SetVagMasterVolume (src/Sound/VagStm.c:759); DEBUG_PRINT() in StopVagStm (src/Sound/VagStm.c:418); DEBUG_PRINT() in VagStm.c (src/Sound/VagStm.c); SND_CHECK in SndVoice.c (src/Sound/SndVoice.c); SND_CHECK(SeData.uiBdSize != 0) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:574); SND_CHECK(SeData.uiHdSize != 0) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:572); SND_CHECK(SeKind < SE_KIND_MAX) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:561); SND_CHECK(g_pSndMng != NULL) in SND_GetVol (src/Sound/Snd.c:472); SND_CHECK(g_pSndMng->Handle[SeKind] == -1) in SND_LoadSecFromFile (src/Sound/Snd.c:515); SND_CHECK(g_pSndMng->Handle[SeKind] >= 0) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:581); SND_CHECK(pFileName != NULL) in SND_LoadSecFromFile (src/Sound/Snd.c:511); SND_CHECK(pHd != NULL) in MakeBankInfo (src/Sound/Snd.c:628); SND_CHECK(pRandSe != NULL) in SND_LoadRandSeFromFileInMemory (src/Sound/SndVoice.c:1130); SND_CHECK(pSec != NULL) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:560).
-- `removed`, 2: GetAllBindPath (src/Binder.c:263); SetState (src/sfx/SfxMng.c:511).
+- `texts`, 9: SND_CHECK(SeData.uiBdSize != 0) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:574); SND_CHECK(SeData.uiHdSize != 0) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:572); SND_CHECK(SeKind < SE_KIND_MAX) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:561); SND_CHECK(g_pSndMng != NULL) in SND_GetVol (src/Sound/Snd.c:472); SND_CHECK(g_pSndMng->Handle[SeKind] == -1) in SND_LoadSecFromFile (src/Sound/Snd.c:515); SND_CHECK(g_pSndMng->Handle[SeKind] >= 0) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:581); SND_CHECK(pFileName != NULL) in SND_LoadSecFromFile (src/Sound/Snd.c:511); SND_CHECK(pHd != NULL) in MakeBankInfo (src/Sound/Snd.c:628); SND_CHECK(pSec != NULL) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:560).
+- `removed`, 0: none.
 - `helpers`, 36: CheckCancel (src/Title.c:3957); CheckDecide (src/Title.c:3952); CheckMyControl (src/My.c:1155); CheckStart (src/Title.c:3962); Clamp (src/sfx/SfxDraw.c:711); ClearMovieMessage (src/Movie.c:103); CountUpIconFlick (src/msg_util.c:165); EnePadProc (src/Ene.c:892); FreePtcl (src/sfx/PtclMng.c:589); FreeSfx (src/sfx/SfxMng.c:541); GetState (src/sfx/SfxMng.c:228); IntoAngle_PI (src/sfx/SfxDraw.c:699); IsActive (src/sfx/SfxMng.c:289); IsMBTrail (src/Msg.c:174); IsPlay (src/sfx/SfxMng.c:3313); IsProg96To100 (src/sfx/PtclMng.c:1778); IsProgInFog (src/sfx/PtclMng.c:1788); KnMenuMng_EndSound (src/menu/KuonMenu.c:944); KnMenuMng_Restore (src/menu/KuonMenu.c:748); ListMng_ExchangeNode (src/List.c:428); ListMng_Free (src/List.c:119); LoadMovieMessage (src/Movie.c:75); Menu_MemocaCheckStart (src/menu/menu_util.c:2663); Menu_SetMemocaPortState (src/menu/menu_util.c:2674); PtnToAngle (src/sfx/SfxBugs.c:428); RandSpread (src/sfx/PtclMng.c:302); RtaMngReadBnd (src/Rta.c:63); SetDarkFilterOff (src/Filter.c:757); SetDarkFilterOn (src/Filter.c:750); SetMyMoveParam (src/MyThk.c:388); SetTVFlash (src/Filter.c:2717); SetTVNoise (src/Filter.c:2709); SetTVSwitch (src/Filter.c:2699); StartMovie (src/Movie.c:217); _GetEquipCardTex (src/FrontEnd/FrontEnd_Card.c:411); _IsHeartItem (src/ItemMng.c:93).
 <!-- /counter -->
 
@@ -133,7 +125,7 @@ values, then the row's compiler. A row that another row also covers is dropped a
 a whole.
 
 <!-- flags -->
-210 rows, 0 untested: 129 breaks, 67 needed, 13 ties, 1 NOT NEEDED IN PART
+171 rows, 0 untested: 104 breaks, 60 needed, 7 ties
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
@@ -165,56 +157,56 @@ a whole.
 | the game: mwcc | 2.4-001213 | compile: src/AniFile: ### mwccps2.exe Usage Error: | needed |
 | the game: mwcc | 3.0-011126 | compile: src/AniFile: ### mwccps2.exe Usage Error: | breaks |
 | the game: mwcc | 3.0.1-020123 | compile: src/AniFile: ### mwccps2.exe Usage Error: | breaks |
-| the game: mwcc | 3.0.1b103-040528 | bytes: first at _start+0x11c; symbols: 5329 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: mwcc | 3.0.1b103-040528 | bytes: first at _start+0x11c; symbols: 5320 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: mwcc | 3.0.1b119-040914 | bytes: first at _start+0x114; symbols: 5427 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: mwcc | 3.0.1b44-030325 | bytes: first at _start+0x11d; symbols: 5438 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: mwcc | 3.0.1b51-030512 | bytes: first at _start+0x11c; symbols: 5441 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: mwcc | 3.0.1b74-030811 | bytes: first at _start+0x11c; symbols: 5433 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: mwcc | 3.0.1b75-030916 | bytes: first at _start+0x11c; symbols: 5433 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: mwcc | 3.0.1b87-031208 | bytes: first at _start+0x11d; symbols: 5416 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: mwcc | 3.0.1b87-031208 | bytes: first at _start+0x11d; symbols: 5407 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: mwcc | 3.0.1b95-040309 | bytes: first at _start+0x11c; symbols: 5436 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: mwcc | 3.0.3-020716 | compile: src/AniFile: ### mwccps2.exe Usage Error: | breaks |
 | the game: mwcc | 3.0b50-030527 | bytes: first at _start+0x114; symbols: 5352 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: mwcc | 3.0b52-030722 | bytes: first at _start+0x114; symbols: 5352 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | vu1/: the row | dropped: Seimei/ holds | compile: vu1/Vu1Prog: declaration syntax error | needed |
 | src/: -pragma "cats off" | dropped | .shstrtab: differs; ELF header: e_shnum | needed |
-| src/: -Op | dropped | bytes: first at _start+0x11c; symbols: 4228 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
-| src/: -Op | -Os | bytes: first at _start+0x11c; symbols: 4228 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: -opt level=4 | dropped | bytes: first at _start+0x114; symbols: 4229 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
-| src/: -opt level=4 | -opt level=0 | bytes: first at _start+0x114; symbols: 4229 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: -opt level=4 | -opt level=1 | bytes: first at _start+0x114; symbols: 4237 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: -opt level=4 | -opt level=2 | bytes: first at _start+0x114; symbols: 4217 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: -Op | dropped | bytes: first at _start+0x11c; symbols: 4226 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
+| src/: -Op | -Os | bytes: first at _start+0x11c; symbols: 4226 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: -opt level=4 | dropped | bytes: first at _start+0x114; symbols: 4243 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
+| src/: -opt level=4 | -opt level=0 | bytes: first at _start+0x114; symbols: 4243 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: -opt level=4 | -opt level=1 | bytes: first at _start+0x114; symbols: 4226 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: -opt level=4 | -opt level=2 | bytes: first at _start+0x114; symbols: 4228 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/: -opt level=4 | -opt level=3 | bytes: first at PlayMi3+0xf8; symbols: 1674 with another value, size or binding; .line: differs; .debug: differs; .relmain: differs | breaks |
-| src/: -str readonly | dropped | bytes: first at _start+0x11c; symbols: 3030 with another value, size or binding; .line: differs; .debug: differs; .relmain: differs | needed |
-| src/: -str readonly | -str reuse | bytes: first at _start+0x11c; symbols: 3030 with another value, size or binding; .line: differs; .debug: differs; .relmain: differs | breaks |
-| src/: -str readonly | -str readonly,pool | bytes: first at strFileOpen+0xec; symbols: adds @stringBase0; 211 with another value, size or binding; .debug: differs | breaks |
+| src/: -str readonly | dropped | bytes: first at _start+0x11c; symbols: 3031 with another value, size or binding; .line: differs; .debug: differs; .relmain: differs | needed |
+| src/: -str readonly | -str reuse | bytes: first at _start+0x11c; symbols: 3031 with another value, size or binding; .line: differs; .debug: differs; .relmain: differs | breaks |
+| src/: -str readonly | -str readonly,pool | bytes: first at strFileOpen+0xec; symbols: adds @stringBase0, @wstringBase0; 211 with another value, size or binding; .debug: differs | breaks |
 | src/: -str readonly | -str readonly,noreuse | bytes: first at strFileOpen+0x154; symbols: 205 with another value, size or binding; .debug: differs | breaks |
-| src/: -inline auto,deferred,bottomup | dropped | bytes: first at _start+0x11c; symbols: adds UNCACHED, _WaitRpc, _isAudioPreset and 17 more; 4231 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | NOT NEEDED IN PART |
-| src/: -inline auto,deferred,bottomup | without auto | bytes: first at _start+0x11c; symbols: adds UNCACHED, _WaitRpc, _isAudioPreset and 17 more; 4228 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: -inline auto,deferred,bottomup | without deferred | bytes: first at _start+0x11d; symbols: 4063 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: -inline auto,deferred,bottomup | without bottomup | nothing | ties |
-| src/: -inline auto,deferred,bottomup | -inline on | bytes: first at _start+0x11c; symbols: adds UNCACHED, _WaitRpc, _isAudioPreset and 17 more; 4231 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: -inline auto,deferred,bottomup | -inline smart | bytes: first at _start+0x11c; symbols: adds UNCACHED, _WaitRpc, _isAudioPreset and 17 more; 4231 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: -inline auto,deferred,bottomup | -inline off | bytes: first at _start+0x11c; symbols: adds UNCACHED, _WaitRpc, _isAudioPreset and 17 more; 4231 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: -inline auto,deferred,bottomup | -inline auto,deferred,bottomup,level=1 | bytes: first at _start+0x11c; symbols: 3998 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: -inline auto,deferred,bottomup | dropped | bytes: first at _start+0x11c; symbols: adds AddResource, AlignRect, BeginText and 49 more; 4231 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
+| src/: -inline auto,deferred,bottomup | without auto | bytes: first at _start+0x11d; symbols: adds AddResource, AlignRect, BeginText and 49 more; 4218 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: -inline auto,deferred,bottomup | without deferred | bytes: first at _start+0x11d; symbols: adds MmoFsFontSetColor, MmoFsFontSetScale, SetRubyScale; 4063 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: -inline auto,deferred,bottomup | without bottomup | bytes: first at _start+0x11c; symbols: lacks Calc_Screen; adds AlignRect, _CloseDmaPacket; 2324 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: -inline auto,deferred,bottomup | -inline on | bytes: first at _start+0x11c; symbols: adds AddResource, AlignRect, BeginText and 49 more; 4231 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: -inline auto,deferred,bottomup | -inline smart | bytes: first at _start+0x11c; symbols: adds AddResource, AlignRect, BeginText and 49 more; 4231 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: -inline auto,deferred,bottomup | -inline off | bytes: first at _start+0x11c; symbols: adds AddResource, AlignRect, BeginText and 49 more; 4231 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: -inline auto,deferred,bottomup | -inline auto,deferred,bottomup,level=1 | bytes: first at _start+0x11c; symbols: adds GetHex, _CheckDmaBuffer, _SetXYZ2; 4100 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/: -inline auto,deferred,bottomup | -inline auto,deferred,bottomup,level=4 | nothing | ties |
 | src/: -inline auto,deferred,bottomup | -inline auto,deferred,bottomup,level=8 | nothing | ties |
 | src/: -enum min | dropped | bytes: first at mpg_audioDecCreate+0x30 | needed |
 | src/: -enum min | -enum int | bytes: first at mpg_audioDecCreate+0x30 | breaks |
-| src/: mwcc | 2.4-001213 | compile: src/fslib/fsmpg/audioDec: ### mwccps2.exe Usage Error: | needed |
-| src/: mwcc | 3.0-011126 | compile: src/fslib/fsmpg/audioDec: ### mwccps2.exe Usage Error: | breaks |
-| src/: mwcc | 3.0.1-020123 | compile: src/fslib/fsmpg/audioDec: ### mwccps2.exe Usage Error: | breaks |
-| src/: mwcc | 3.0.1b103-040528 | bytes: first at _start+0x11c; symbols: 4169 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: mwcc | 3.0.1b119-040914 | bytes: first at _start+0x11c; symbols: 3981 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: mwcc | 3.0.1b44-030325 | bytes: first at _start+0x11d; symbols: 4173 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: mwcc | 3.0.1b51-030512 | bytes: first at _start+0x11c; symbols: 4172 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: mwcc | 3.0.1b74-030811 | bytes: first at _start+0x11d; symbols: 4173 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: mwcc | 3.0.1b75-030916 | bytes: first at _start+0x11d; symbols: 4173 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: mwcc | 3.0.1b87-031208 | bytes: first at _start+0x11c; symbols: 4169 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: mwcc | 3.0.1b95-040309 | bytes: first at _start+0x11d; symbols: 4171 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: mwcc | 3.0.3-020716 | compile: src/fslib/fsmpg/audioDec: ### mwccps2.exe Usage Error: | breaks |
-| src/: mwcc | 3.0b50-030527 | nothing | ties |
-| src/: mwcc | 3.0b52-030722 | nothing | ties |
+| src/: mwcc52 | 2.4-001213 | compile: src/fslib/fsmpg/audioDec: ### mwccps2.exe Usage Error: | needed |
+| src/: mwcc52 | 3.0-011126 | compile: src/fslib/fsmpg/audioDec: ### mwccps2.exe Usage Error: | breaks |
+| src/: mwcc52 | 3.0.1-020123 | compile: src/fslib/fsmpg/audioDec: ### mwccps2.exe Usage Error: | breaks |
+| src/: mwcc52 | 3.0.1b103-040528 | bytes: first at _start+0x11c; symbols: 3981 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| src/: mwcc52 | 3.0.1b119-040914 | bytes: first at _start+0x11c; symbols: 4169 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| src/: mwcc52 | 3.0.1b44-030325 | bytes: first at _start+0x11c; symbols: 4172 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: mwcc52 | 3.0.1b51-030512 | bytes: first at _start+0x11c; symbols: 4202 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: mwcc52 | 3.0.1b74-030811 | bytes: first at _start+0x11d; symbols: 4173 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: mwcc52 | 3.0.1b75-030916 | bytes: first at _start+0x11d; symbols: 4173 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: mwcc52 | 3.0.1b87-031208 | bytes: first at _start+0x11c; symbols: 3979 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| src/: mwcc52 | 3.0.1b95-040309 | bytes: first at _start+0x11c; symbols: 4127 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: mwcc52 | 3.0.3-020716 | compile: src/fslib/fsmpg/audioDec: ### mwccps2.exe Usage Error: | breaks |
+| src/: mwcc52 | 3.0b38-030307 | bytes: first at _start+0x11c; symbols: 2346 with another value, size or binding; .debug: differs; .reginfo: differs | breaks |
+| src/: mwcc52 | 3.0b50-030527 | nothing | ties |
 | src/fslib/fscconv/: the row | dropped: src/ holds | bytes: first at _start+0x11c; symbols: lacks .text, __gnu_compiled_c, gcc2_compiled.; 3707 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | needed |
 | src/fslib/fscconv/: -O2 | dropped | bytes: first at _start+0x11d; symbols: 4519 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | needed |
 | src/fslib/fscconv/: -O2 | -O1 | bytes: first at gcc2_compiled.+0x2; symbols: 2 with another value, size or binding | breaks |
@@ -222,45 +214,6 @@ a whole.
 | src/fslib/fscconv/: -O2 | -Os | bytes: first at PlayMi3+0xac; symbols: 2073 with another value, size or binding; .line: differs; .debug: differs | breaks |
 | src/fslib/fscconv/: eegcc296 | eegcc | bytes: first at gcc2_compiled.+0x4; symbols: 1 with another value, size or binding | needed |
 | src/fslib/fscconv/: eegcc296 | eegcc_as210 | bytes: first at gcc2_compiled.+0x4; symbols: 1 with another value, size or binding | breaks |
-| src/fslib/fsmmo/: the row | dropped: src/ holds | bytes: first at _start+0x11c; symbols: 2346 with another value, size or binding; .debug: differs; .reginfo: differs | needed |
-| src/fslib/fsmmo/: -pragma "cats off" | dropped | .shstrtab: differs; ELF header: e_shnum | needed |
-| src/fslib/fsmmo/: -Op | dropped | bytes: first at _start+0x11d; symbols: 2537 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | needed |
-| src/fslib/fsmmo/: -Op | -Os | bytes: first at _start+0x11d; symbols: 2537 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: -opt level=4 | dropped | bytes: first at _start+0x114; symbols: 2604 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | needed |
-| src/fslib/fsmmo/: -opt level=4 | -opt level=0 | bytes: first at _start+0x114; symbols: 2604 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: -opt level=4 | -opt level=1 | bytes: first at _start+0x114; symbols: 2597 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: -opt level=4 | -opt level=2 | bytes: first at _start+0x114; symbols: 2597 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: -opt level=4 | -opt level=3 | bytes: first at _MovieMessage+0x28; symbols: 42 with another value, size or binding | breaks |
-| src/fslib/fsmmo/: -str readonly | dropped | bytes: first at DrawResText+0x1c; symbols: 1 with another value, size or binding; .relmain: differs | needed |
-| src/fslib/fsmmo/: -str readonly | -str reuse | bytes: first at DrawResText+0x1c; symbols: 1 with another value, size or binding; .relmain: differs | breaks |
-| src/fslib/fsmmo/: -str readonly | -str readonly,pool | symbols: lacks #; adds @wstringBase0 | breaks |
-| src/fslib/fsmmo/: -str readonly | -str readonly,noreuse | nothing | ties |
-| src/fslib/fsmmo/: -inline auto,deferred,bottomup | dropped | bytes: first at _start+0x11d; symbols: adds AddResource, AlignRect, BeginText and 29 more; 2588 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | needed |
-| src/fslib/fsmmo/: -inline auto,deferred,bottomup | without auto | bytes: first at _start+0x11c; symbols: adds AddResource, AlignRect, BeginText and 29 more; 2596 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: -inline auto,deferred,bottomup | without deferred | bytes: first at _MovieMessage+0x28; symbols: adds MmoFsFontSetColor, MmoFsFontSetScale, SetRubyScale; 65 with another value, size or binding; .relmain: differs | breaks |
-| src/fslib/fsmmo/: -inline auto,deferred,bottomup | without bottomup | bytes: first at _start+0x11c; symbols: lacks Calc_Screen; adds AlignRect, _CloseDmaPacket; 2324 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: -inline auto,deferred,bottomup | -inline on | bytes: first at _start+0x11d; symbols: adds AddResource, AlignRect, BeginText and 29 more; 2588 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: -inline auto,deferred,bottomup | -inline smart | bytes: first at _start+0x11d; symbols: adds AddResource, AlignRect, BeginText and 29 more; 2588 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: -inline auto,deferred,bottomup | -inline off | bytes: first at _start+0x11d; symbols: adds AddResource, AlignRect, BeginText and 29 more; 2588 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: -inline auto,deferred,bottomup | -inline auto,deferred,bottomup,level=1 | bytes: first at _start+0x11d; symbols: adds GetHex, _CheckDmaBuffer, _SetXYZ2; 2565 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: -inline auto,deferred,bottomup | -inline auto,deferred,bottomup,level=4 | nothing | ties |
-| src/fslib/fsmmo/: -inline auto,deferred,bottomup | -inline auto,deferred,bottomup,level=8 | nothing | ties |
-| src/fslib/fsmmo/: -enum min | dropped | bytes: first at MmoFsFont_SetMode+0x4 | needed |
-| src/fslib/fsmmo/: -enum min | -enum int | bytes: first at MmoFsFont_SetMode+0x4 | breaks |
-| src/fslib/fsmmo/: mwcc52 | 2.4-001213 | compile: src/fslib/fsmmo/MmoFsCConv: ### mwccps2.exe Usage Error: | needed |
-| src/fslib/fsmmo/: mwcc52 | 3.0-011126 | compile: src/fslib/fsmmo/MmoFsCConv: ### mwccps2.exe Usage Error: | breaks |
-| src/fslib/fsmmo/: mwcc52 | 3.0.1-020123 | compile: src/fslib/fsmmo/MmoFsCConv: ### mwccps2.exe Usage Error: | breaks |
-| src/fslib/fsmmo/: mwcc52 | 3.0.1b103-040528 | bytes: first at _start+0x11d; symbols: 2510 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: mwcc52 | 3.0.1b119-040914 | bytes: first at _start+0x11d; symbols: 2539 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: mwcc52 | 3.0.1b44-030325 | bytes: first at _start+0x11c; symbols: 2347 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: mwcc52 | 3.0.1b51-030512 | bytes: first at _start+0x11c; symbols: 2347 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: mwcc52 | 3.0.1b74-030811 | bytes: first at _MovieMessage+0x28; symbols: 64 with another value, size or binding; .debug: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: mwcc52 | 3.0.1b75-030916 | bytes: first at _MovieMessage+0x28; symbols: 64 with another value, size or binding; .debug: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: mwcc52 | 3.0.1b87-031208 | bytes: first at _start+0x11d; symbols: 2510 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: mwcc52 | 3.0.1b95-040309 | bytes: first at _start+0x11c; symbols: 2495 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/fslib/fsmmo/: mwcc52 | 3.0.3-020716 | compile: src/fslib/fsmmo/MmoFsCConv: ### mwccps2.exe Usage Error: | breaks |
-| src/fslib/fsmmo/: mwcc52 | 3.0b38-030307 | bytes: first at _start+0x11c; symbols: 2346 with another value, size or binding; .debug: differs; .reginfo: differs | breaks |
-| src/fslib/fsmmo/: mwcc52 | 3.0b50-030527 | nothing | ties |
 | src/sce/: the row | dropped: src/ holds | compile: src/sce/libpkt/gifpkinit: the file 'libpkt.h' cannot be opened | needed |
 | src/sce/: -G 0 | dropped | bytes: first at _start+0x11c; symbols: adds .lit4, .sbss, .sdata; 6669 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
 | src/sce/: -G 0 | -G 8 | bytes: first at _start+0x11c; symbols: adds .lit4, .sbss, .sdata; 6669 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
@@ -348,6 +301,21 @@ a whole.
 | src/sce/libmpeg/: eegcc_as210 | eegcc | bytes: first at _start+0x1e0; symbols: 4226 with another value, size or binding; .line: differs; .debug: differs | needed |
 | src/sce/libmpeg/: eegcc_as210 | eegcc296 | bytes: first at _start+0x11d; symbols: 6614 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 <!-- /flags -->
+
+Each target's compiler process without the second compile of a file
+(`compiled_before` and `compiled_again` in `tools/kuon_version.py`; "The
+developer's compiler process" in `docs/DECISIONS.md`), and the functions whose
+code then differs:
+
+<!-- process -->
+3 rows, 0 untested: 3 breaks
+
+| Item | Test | What differs | Verdict |
+| --- | --- | --- | --- |
+| aug2: compiled_before src/MiniGame/sgh/sghKoma.c | taken out | bytes: 4 functions: KnMenuModel.c: KnMenuModelMng_Draw; MenuItem.c: MenuItemMng_Update; Title.c: SetScreenPointLight; sghKoma.c: __sghKoma_AnimeMove | breaks |
+| usa: compiled_again src/MiniGame/sgh/sghKoma.c | taken out | bytes: 1 functions: sghKoma.c: __sghKoma_AnimeMove | breaks |
+| kor: compiled_before src/MiniGame/sgh/sghKoma.c | taken out | bytes: 4 functions: KnMenuModel.c: KnMenuModelMng_Draw; MenuItem.c: MenuItemMng_Update; Title.c: SetScreenPointLight; sghKoma.c: __sghKoma_AnimeMove | breaks |
+<!-- /process -->
 
 ## The exceptions of the checkers
 
@@ -893,7 +861,7 @@ does the same, and split into one statement an instruction.
 The items of F21, each at its line.
 
 <!-- texts -->
-179 rows, 0 untested: 91 breaks, 70 TIES, 18 COUNTER ONLY
+151 rows, 0 untested: 88 breaks, 54 TIES, 9 COUNTER ONLY
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
@@ -918,12 +886,12 @@ The items of F21, each at its line.
 | the emptied `switch` of MakePresetMorphPrimListPacket (src/Vmd.c:1049) | two cases | nothing | TIES |
 | the emptied `switch` of MakePresetMorphPrimListPacket (src/Vmd.c:1049) | `if` for it | rows: MakePresetMorphPrimListPacket; locals: MakePresetMorphPrimListPacket | breaks |
 | the emptied `switch` of SCR_SetPhantomBlast (src/Script.c:1567) | taken out | bytes: SCR_SetPhantomBlast; rows: SCR_SetPhantomBlast; locals: SCR_SetPhantomBlast | breaks |
-| the emptied `switch` of SCR_SetPhantomBlast (src/Script.c:1567) | 1 case | nothing | TIES |
 | the emptied `switch` of SCR_SetPhantomBlast (src/Script.c:1567) | 2 cases | nothing | TIES |
+| the emptied `switch` of SCR_SetPhantomBlast (src/Script.c:1567) | 3 cases | nothing | TIES |
 | the emptied `switch` of SCR_SetPhantomBlast (src/Script.c:1567) | 4 cases | nothing | TIES |
-| the test for a long argument in FontReplaceUnicode (fslib/lib/FsFontReplace.c:136) | taken out in case 'u' | nothing | TIES |
-| the test for a long argument in FontReplaceUnicode (fslib/lib/FsFontReplace.c:146) | taken out in case 'd' | nothing | TIES |
-| the test for a long argument in FontReplaceUnicode (fslib/lib/FsFontReplace.c:136) | taken out in both | bytes: FontReplaceUnicode; rows: FontReplaceUnicode; places of locals: FontReplaceUnicode | breaks |
+| the test for a long argument in FontReplaceUnicode (fslib/lib/FsFontReplace.c:136) | taken out | bytes: FontReplaceUnicode; rows: FontReplaceUnicode; places of locals: FontReplaceUnicode | breaks |
+| the test for a long argument in FontReplaceUnicode (fslib/lib/FsFontReplace.c:136) | in case 'd' and not in 'u' | nothing | TIES |
+| the test for a long argument in FontReplaceUnicode (fslib/lib/FsFontReplace.c:145) | in both | nothing | TIES |
 | the 13 messages of _TransBankData_EE2SPU (src/Sound/Snd.c:691) | 0 | bytes: SND_LoadSecFromFileInMemory; rows: SND_LoadSecFromFileInMemory; places of locals: SND_LoadSecFromFileInMemory; symbols: lacks _TransBankData_EE2SPU | breaks |
 | the 13 messages of _TransBankData_EE2SPU (src/Sound/Snd.c:691) | 1 | bytes: SND_LoadSecFromFileInMemory; rows: SND_LoadSecFromFileInMemory; places of locals: SND_LoadSecFromFileInMemory; symbols: lacks _TransBankData_EE2SPU | breaks |
 | the 13 messages of _TransBankData_EE2SPU (src/Sound/Snd.c:691) | 2 | bytes: SND_LoadSecFromFileInMemory; rows: SND_LoadSecFromFileInMemory; places of locals: SND_LoadSecFromFileInMemory; symbols: lacks _TransBankData_EE2SPU | breaks |
@@ -970,47 +938,21 @@ The items of F21, each at its line.
 | SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqVolSetValue (src/Sound/SndSq.c:570) | a plain `if` | nothing | TIES |
 | SND_CHECK(pVoice != NULL) in _Proc2D (src/Sound/SndVoice.c:269) | a plain `if` | bytes: SND_VoiceProc; rows: SND_VoiceProc; places of locals: SND_VoiceProc; symbols: lacks _Proc2D | breaks |
 | SND_CHECK(pVoice != NULL) in _Proc3D (src/Sound/SndVoice.c:298) | a plain `if` | bytes: SND_VoiceProc; rows: SND_VoiceProc; places of locals: SND_VoiceProc; symbols: lacks _Proc3D | breaks |
-| SND_CHECK(pVoice != NULL) in _Pan (src/Sound/SndVoice.c:462) | a plain `if` | nothing | TIES |
-| SND_CHECK(fmListenerMatPtr != NULL) in _Pan (src/Sound/SndVoice.c:465) | a plain `if` | nothing | TIES |
-| SND_CHECK(pVoice->pPos != NULL) in _Pan (src/Sound/SndVoice.c:468) | a plain `if` | nothing | TIES |
-| SND_CHECK(pInVoice != NULL) in _SeKick_Assemble (src/Sound/SndVoice.c:623) | a plain `if` | nothing | TIES |
-| SND_CHECK(pInVoice->usSndId != SND_NO_SE) in _SeKick_Assemble (src/Sound/SndVoice.c:626) | a plain `if` | nothing | TIES |
-| SND_CHECK(0 <= smartSS && smartSS <= pBankInfo->uiProgNum) in _SeKick_Assemble (src/Sound/SndVoice.c:638) | a plain `if` | nothing | TIES |
-| SND_CHECK(pVoice != NULL) in _SeKick_Assemble (src/Sound/SndVoice.c:648) | a plain `if` | nothing | TIES |
-| SND_CHECK(0 <= pVoice->BankId && pVoice->BankId <= SND_BANK_MAX - 1) in _SeKick_Assemble (src/Sound/SndVoice.c:658) | a plain `if` | nothing | TIES |
-| SND_CHECK(!g_pSndMng->calloff) in SND_Play2D (src/Sound/SndVoice.c:757) | a plain `if` | nothing | TIES |
-| SND_CHECK(!g_pSndMng->calloff) in SND_Play3DPoint (src/Sound/SndVoice.c:791) | a plain `if` | nothing | TIES |
 | SND_CHECK(Pos != NULL) in SND_Play3DPoint (src/Sound/SndVoice.c:793) | a plain `if` | rows: SND_Play3DPoint | breaks |
-| SND_CHECK(!g_pSndMng->calloff) in SND_Play3D (src/Sound/SndVoice.c:817) | a plain `if` | nothing | TIES |
-| SND_CHECK(pPos != NULL) in SND_Play3D (src/Sound/SndVoice.c:819) | a plain `if` | nothing | TIES |
-| SND_CHECK(SND_IS_VOICE(iVoiceHandle)) in SND_Stop (src/Sound/SndVoice.c:840) | a plain `if` | nothing | TIES |
-| SND_CHECK(SND_IS_VOICE(iVoiceHandle)) in SND_FadeStop (src/Sound/SndVoice.c:862) | a plain `if` | nothing | TIES |
-| SND_CHECK(pBankNo != NULL) in _GetBankInfo (src/Sound/SndVoice.c:1005) | a plain `if` | nothing | TIES |
 | SND_CHECK(pBankInId != NULL) in _GetBankInfo (src/Sound/SndVoice.c:1006) | a plain `if` | rows: _GetBankInfo | breaks |
-| SND_CHECK(0 <= _GetSeGroupNo(iSndId) && _GetSeGroupNo(iSndId) < s_iSeGroupNum) in _GetBankInfo (src/Sound/SndVoice.c:1017) | a plain `if` | nothing | TIES |
 | SND_CHECK(iSeNum > 0) in _GetBankInfo (src/Sound/SndVoice.c:1024) | a plain `if` | rows: _GetBankInfo | breaks |
-| SND_CHECK(0 <= SeKind && SeKind < SE_KIND_MAX) in _GetBankInfo (src/Sound/SndVoice.c:1055) | a plain `if` | nothing | TIES |
-| SND_CHECK(pRandSe != NULL) in SND_LoadRandSeFromFileInMemory (src/Sound/SndVoice.c:1130) | a plain `if` | counter: 1 equal intervals lost, 0 won; off by 12, as landed 0 | COUNTER ONLY |
-| DEBUG_PRINT() in SetUpVagStm (src/Sound/VagStm.c:305) | taken out with its `else` | counter: 1 equal intervals lost, 0 won; off by 1, as landed 0 | COUNTER ONLY |
-| DEBUG_PRINT() in PlayVagStm (src/Sound/VagStm.c:376) | taken out with its `else` | counter: 1 equal intervals lost, 0 won; off by 1, as landed 0 | COUNTER ONLY |
-| DEBUG_PRINT() in StopVagStm (src/Sound/VagStm.c:414) | taken out | nothing | TIES |
-| DEBUG_PRINT() in StopVagStm (src/Sound/VagStm.c:418) | taken out with its `else` | counter: 1 equal intervals lost, 0 won; off by 1, as landed 0 | COUNTER ONLY |
 | DEBUG_PRINT() in StopVagStm (src/Sound/VagStm.c:429) | taken out with its `else` | rows: StopVagStm | breaks |
 | DEBUG_PRINT() in PauseVagStm (src/Sound/VagStm.c:466) | taken out | bytes: #, UpdateVagStmFade, SetVagStmFade; rows: UpdateVagStmFade, SetVagStmFade, PauseVagStm; locals: UpdateVagStmFade; symbols: lacks PauseVagStm | breaks |
 | DEBUG_PRINT() in PauseVagStm (src/Sound/VagStm.c:470) | taken out with its `else` | bytes: #, UpdateVagStmFade, SetVagStmFade; rows: UpdateVagStmFade, SetVagStmFade, PauseVagStm; locals: UpdateVagStmFade; symbols: lacks PauseVagStm | breaks |
 | DEBUG_PRINT() in PauseVagStm (src/Sound/VagStm.c:479) | taken out with its `else` | bytes: #, UpdateVagStmFade, SetVagStmFade; rows: UpdateVagStmFade, SetVagStmFade, PauseVagStm; locals: UpdateVagStmFade; symbols: lacks PauseVagStm | breaks |
-| DEBUG_PRINT() in SetVagMasterVolume (src/Sound/VagStm.c:759) | taken out with its `else` | counter: 1 equal intervals lost, 0 won; off by 1, as landed 0 | COUNTER ONLY |
-| DEBUG_PRINT() in PlayBgmVagStm (src/Sound/VagStm.c:845) | taken out with its `else` | counter: 1 equal intervals lost, 0 won; off by 1, as landed 0 | COUNTER ONLY |
-| DEBUG_PRINT() in PlayVoiceVagStm (src/Sound/VagStm.c:893) | taken out with its `else` | counter: 1 equal intervals lost, 0 won; off by 1, as landed 0 | COUNTER ONLY |
-| DEBUG_PRINT() in PlayGeneralVagStm (src/Sound/VagStm.c:924) | taken out with its `else` | nothing | TIES |
 | the body of SND_CHECK (src/Sound/Snd.h:73) | 0 messages | bytes: Snd.c: SND_Init; SndSq.c: SND_SqManageProc, SND_SqRemove; SndVoice.c: SND_VoiceProc; rows: Snd.c: SND_LoadSecFromFile, SND_Init; SndSq.c: SND_SqManageProc, SND_SqRemove; SndVoice.c: SND_Play3DPoint, SND_VoiceProc; places of locals: Snd.c: SND_Init; SndSq.c: SND_SqManageProc, SND_SqRemove; SndVoice.c: SND_VoiceProc; symbols: lacks _Proc2D, _Proc3D | breaks |
-| the body of SND_CHECK (src/Sound/Snd.h:73) | 1 message | bytes: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; rows: Snd.c: SND_LoadSecFromFile, SND_Init; SndVoice.c: SND_VoiceProc; places of locals: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; symbols: lacks _Proc2D, _Proc3D | breaks |
-| the body of SND_CHECK (src/Sound/Snd.h:73) | 2 messages | bytes: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; rows: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; places of locals: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; symbols: lacks _Proc2D, _Proc3D | breaks |
+| the body of SND_CHECK (src/Sound/Snd.h:73) | 1 message | bytes: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; rows: Snd.c: SND_LoadSecFromFile, SND_Init; SndVoice.c: SND_Play3DPoint, SND_VoiceProc; places of locals: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; symbols: lacks _Proc2D, _Proc3D | breaks |
+| the body of SND_CHECK (src/Sound/Snd.h:73) | 2 messages | bytes: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; rows: Snd.c: SND_Init; SndVoice.c: SND_Play3DPoint, SND_VoiceProc; places of locals: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; symbols: lacks _Proc2D, _Proc3D | breaks |
 | the body of SND_CHECK (src/Sound/Snd.h:73) | 3 messages | bytes: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; rows: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; places of locals: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; symbols: lacks _Proc2D | breaks |
 | the body of SND_CHECK (src/Sound/Snd.h:73) | 5 messages | nothing | TIES |
-| the body of SND_CHECK (src/Sound/Snd.h:73) | 6 messages | bytes: SndVoice.c: SND_VoiceOffSeKind; rows: SndVoice.c: SND_VoiceOffSeKind; places of locals: SndVoice.c: SND_VoiceOffSeKind | breaks |
-| the body of SND_CHECK (src/Sound/Snd.h:73) | 7 messages | bytes: SndVoice.c: SND_VoiceOffSeKind; rows: SndVoice.c: SND_VoiceOffSeKind; places of locals: SndVoice.c: SND_VoiceOffSeKind | breaks |
-| the body of SND_CHECK (src/Sound/Snd.h:73) | 8 messages | bytes: SndVoice.c: SND_VoiceOffSeKind; rows: SndVoice.c: SND_VoiceOffSeKind; places of locals: SndVoice.c: SND_VoiceOffSeKind | breaks |
+| the body of SND_CHECK (src/Sound/Snd.h:73) | 6 messages | nothing | TIES |
+| the body of SND_CHECK (src/Sound/Snd.h:73) | 7 messages | nothing | TIES |
+| the body of SND_CHECK (src/Sound/Snd.h:73) | 8 messages | nothing | TIES |
 | the body of SND_CHECK (src/Sound/Snd.h:73) | no `if (SND_DEBUG)`, four messages | bytes: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; rows: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; places of locals: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; symbols: lacks _Proc2D | breaks |
 | the body of SND_CHECK (src/Sound/Snd.h:73) | no `if (SND_DEBUG)`, no message | bytes: Snd.c: SND_Init; SndSq.c: SND_SqManageProc, SND_SqRemove; SndVoice.c: SND_VoiceProc; rows: Snd.c: SND_LoadSecFromFile, SND_Init; SndSq.c: SND_SqManageProc, SND_SqRemove; SndVoice.c: SND_Play3DPoint, SND_VoiceProc; places of locals: Snd.c: SND_Init; SndSq.c: SND_SqManageProc, SND_SqRemove; SndVoice.c: SND_VoiceProc; symbols: lacks _Proc2D, _Proc3D | breaks |
 | the body of SND_CHECK (src/Sound/Snd.h:73) | a block for the loop | rows: Snd.c: SND_LoadSecFromFileInMemory, SND_LoadSecFromFile; SndVoice.c: _GetBankInfo, SND_Play3DPoint | breaks |
@@ -1071,8 +1013,6 @@ The items of F21, each at its line.
 | the local buffer of ClearHmdName (src/Hmd.c:192) | `__FUNCTION__` in a function whose name has 19 letters | nothing | TIES |
 | SND_CHECK in Snd.c (src/Sound/Snd.c) | the 10 sites that nothing but the counter holds alone, together | rows: SND_LoadSecFromFile | breaks |
 | SND_CHECK in SndSq.c (src/Sound/SndSq.c) | the 10 sites that nothing but the counter holds alone, together | bytes: SND_SqManageProc, SND_SqRemove; rows: SND_SqManageProc, SND_SqRemove; places of locals: SND_SqManageProc, SND_SqRemove | breaks |
-| SND_CHECK in SndVoice.c (src/Sound/SndVoice.c) | the 18 sites that nothing but the counter holds alone, together | counter: 1 equal intervals lost, 0 won; off by 12, as landed 0 | COUNTER ONLY |
-| DEBUG_PRINT() in VagStm.c (src/Sound/VagStm.c) | the 8 sites that nothing but the counter holds alone, together | counter: 4 equal intervals lost, 0 won; off by 6, as landed 0 | COUNTER ONLY |
 | the initialisers of sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c) | the 4 sites that nothing but the counter holds alone, together | bytes: sghMarker_SetActPossible; rows: sghMarker_SetActPossible; locals: sghMarker_SetActPossible | breaks |
 | the initialisers of __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c) | the 2 sites that nothing but the counter holds alone, together | bytes: __sghEneThk_MarkingAfter; rows: __sghEneThk_MarkingAfter; order of locals: __sghEneThk_MarkingAfter; symbols: lacks __sghEneThk_GetGoalByAddSai | breaks |
 | the initialisers of FontFindGlyph (fslib/lib/FsFont.c) | the 2 sites that nothing but the counter holds alone, together | bytes: FontDrawChar, FontGetLineSize; rows: FontDrawChar, FontGetLineSize; locals: FontGetLineSize; symbols: lacks FontFindGlyph | breaks |
@@ -1081,7 +1021,7 @@ The items of F21, each at its line.
 Global functions that the image has no symbol of, with `static`:
 
 <!-- linkage -->
-64 rows, 0 untested: 64 TIES
+60 rows, 0 untested: 60 TIES
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
@@ -1104,7 +1044,6 @@ Global functions that the image has no symbol of, with `static`:
 | fsHit_CallHitFunc (fslib/lib/fslibhit.c:39) | `static`; nothing in its file calls it | nothing | TIES |
 | GetHitPoint (fslib/lib/hit_info.c:10) | `static`; nothing in its file calls it | nothing | TIES |
 | ClearHmdName (src/Hmd.c:192) | `static`; nothing in its file calls it | nothing | TIES |
-| GetAllBindPath (src/Binder.c:263) | `static`; nothing in its file calls it | nothing | TIES |
 | AioDread (lib/libaio.c:370) | `static`; nothing in its file calls it | nothing | TIES |
 | AioExit (lib/libaio.c:499) | `static`; nothing in its file calls it | nothing | TIES |
 | DrawShadowSprite (src/Shadow.c:1672) | `static`; nothing in its file calls it | nothing | TIES |
@@ -1146,9 +1085,6 @@ Global functions that the image has no symbol of, with `static`:
 | Menu_TD_SetPos (src/menu/MenuTD.c:216) | `static`; nothing in its file calls it | nothing | TIES |
 | MmoFsFontSetColor (src/fslib/fsmmo/MmoFsFont.c:214) | `static` | nothing | TIES |
 | MmoFsFontSetScale (src/fslib/fsmmo/MmoFsFont.c:232) | `static` | nothing | TIES |
-| MmoFsFontGetLineHeight (src/fslib/fsmmo/MmoFsFont.c:266) | `static`; nothing in its file calls it | nothing | TIES |
-| MmoFsFontDrawTextInRect (src/fslib/fsmmo/MmoFsFont.c:500) | `static`; nothing in its file calls it | nothing | TIES |
-| MmoFsFontReplaceText (src/fslib/fsmmo/MmoFsFont.c:589) | `static`; nothing in its file calls it | nothing | TIES |
 <!-- /linkage -->
 
 Functions that nothing calls and the image lacks, taken out whole and then one
@@ -1156,33 +1092,11 @@ statement or local at a time. Only the rows that do not break a witness are
 listed; the count is of all.
 
 <!-- removed -->
-170 rows, 0 untested: 147 breaks, 19 TIES, 4 COUNTER ONLY
+147 rows, 0 untested: 146 breaks, 1 TIES
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
-| LoadMenuLoop (src/Load.c:484) | without LoadMenuIndex = 0; | nothing | TIES |
-| LoadMenuLoop (src/Load.c:484) | without LoadDefaultCamera[0] = 0; | nothing | TIES |
 | SetSurroundVolume (fslib/lib/fslibsdsynth.c:3918) | without SinFunc = _Sinf511; | nothing | TIES |
-| SetSurroundVolume (fslib/lib/fslibsdsynth.c:3918) | without else { *Vol_l = n_velo * CosFunc(-n_pan) / 127; *Vol_r = -n_ | counter: 0 equal intervals lost, 0 won; off by 473, as landed 469 | COUNTER ONLY |
-| GetAllBindPath (src/Binder.c:263) | taken out | counter: 1 equal intervals lost, 0 won; off by 180, as landed 100 | COUNTER ONLY |
-| UpdateSandEffect (src/SandEffect.c:148) | without SandClutBuf[0] = 0; | nothing | TIES |
-| ItemMng_LoadFile_ItemList (src/ItemMng.c:139) | without s_pBuff_ItemList = NULL; | nothing | TIES |
-| PlayMorph (src/Miz.c:77) | without MorphMng[0].Frame = 0.0f; | nothing | TIES |
-| SetState (src/sfx/SfxMng.c:511) | taken out | counter: 0 equal intervals lost, 0 won; off by 1297, as landed 1282 | COUNTER ONLY |
-| MG2PMode2PDiceThrowPlayer2 (src/MiniGame/GameFunc.c:2401) | without pDie | counter: 0 equal intervals lost, 0 won; off by 413, as landed 412 | COUNTER ONLY |
-| MmoFsFontGetLineHeight (src/fslib/fsmmo/MmoFsFont.c:266) | taken out | nothing | TIES |
-| MmoFsFontGetLineHeight (src/fslib/fsmmo/MmoFsFont.c:266) | without *pHeight = sCurrentP->pCCM->fontHeight * sCurrentP->scaleY[1 | nothing | TIES |
-| MmoFsFontGetLineHeight (src/fslib/fsmmo/MmoFsFont.c:266) | without return FSFONT_OK; | nothing | TIES |
-| MmoFsFontDrawTextInRect (src/fslib/fsmmo/MmoFsFont.c:500) | taken out | nothing | TIES |
-| MmoFsFontDrawTextInRect (src/fslib/fsmmo/MmoFsFont.c:500) | without tmp | nothing | TIES |
-| MmoFsFontDrawTextInRect (src/fslib/fsmmo/MmoFsFont.c:500) | without lineWidth | nothing | TIES |
-| MmoFsFontDrawTextInRect (src/fslib/fsmmo/MmoFsFont.c:500) | without dummy | nothing | TIES |
-| MmoFsFontDrawTextInRect (src/fslib/fsmmo/MmoFsFont.c:500) | without height | nothing | TIES |
-| MmoFsFontDrawTextInRect (src/fslib/fsmmo/MmoFsFont.c:500) | without args | nothing | TIES |
-| MmoFsFontDrawTextInRect (src/fslib/fsmmo/MmoFsFont.c:500) | without ret | nothing | TIES |
-| MmoFsFontDrawTextInRect (src/fslib/fsmmo/MmoFsFont.c:500) | without BeginText(); | nothing | TIES |
-| MmoFsFontReplaceText (src/fslib/fsmmo/MmoFsFont.c:589) | taken out | nothing | TIES |
-| MmoFsFontReplaceText (src/fslib/fsmmo/MmoFsFont.c:589) | without args | nothing | TIES |
 <!-- /removed -->
 
 The places of the helpers of five files: each helper put at every other place
@@ -1319,22 +1233,22 @@ the rows that do not break a witness are listed; the count is of all.
 | Clamp (src/sfx/SfxDraw.c:711) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 471, as landed 470 | COUNTER ONLY |
 | CalcFog (src/sfx/SfxDraw.c:724) | a macro | compile: identifier 'Clamp(...)' redeclared | no macro |
 | CalcFog (src/sfx/SfxDraw.c:724) | a macro with a local for each argument | compile: identifier 'Clamp(...)' redeclared | no macro |
-| GetState (src/sfx/SfxMng.c:228) | a macro | counter: 0 equal intervals lost, 0 won; off by 1290, as landed 1282 | COUNTER ONLY |
-| GetState (src/sfx/SfxMng.c:228) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1287, as landed 1282 | COUNTER ONLY |
-| MakeHandle (src/sfx/SfxMng.c:232) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1287, as landed 1282 | COUNTER ONLY |
+| GetState (src/sfx/SfxMng.c:228) | a macro | counter: 0 equal intervals lost, 0 won; off by 1305, as landed 1297 | COUNTER ONLY |
+| GetState (src/sfx/SfxMng.c:228) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1302, as landed 1297 | COUNTER ONLY |
+| MakeHandle (src/sfx/SfxMng.c:232) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1302, as landed 1297 | COUNTER ONLY |
 | CheckHandle (src/sfx/SfxMng.c:242) | a macro | nothing | TIES |
 | Rand01 (src/sfx/SfxMng.c:246) | a macro | compile: no free line ahead of its first call | no macro |
 | IntoAngle (src/sfx/SfxMng.c:254) | a macro | compile: no free line ahead of its first call | no macro |
-| GetCharCenter (src/sfx/SfxMng.c:260) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1288, as landed 1282 | COUNTER ONLY |
-| IsActive (src/sfx/SfxMng.c:289) | a macro | counter: 0 equal intervals lost, 0 won; off by 1284, as landed 1282 | COUNTER ONLY |
-| IsActive (src/sfx/SfxMng.c:289) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1281, as landed 1282 | COUNTER ONLY |
-| FreeSfx (src/sfx/SfxMng.c:541) | a macro | counter: 0 equal intervals lost, 0 won; off by 1302, as landed 1282 | COUNTER ONLY |
-| FreeSfx (src/sfx/SfxMng.c:541) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1301, as landed 1282 | COUNTER ONLY |
-| MatrixFree (src/sfx/SfxMng.c:595) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1322, as landed 1282 | COUNTER ONLY |
-| StateOf (src/sfx/SfxMng.c:1544) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1305, as landed 1282 | COUNTER ONLY |
-| IsHitGround (src/sfx/SfxMng.c:2803) | a macro | counter: 0 equal intervals lost, 0 won; off by 1298, as landed 1282 | COUNTER ONLY |
-| IsPlay (src/sfx/SfxMng.c:3313) | a macro | counter: 0 equal intervals lost, 0 won; off by 1296, as landed 1282 | COUNTER ONLY |
-| IsPlay (src/sfx/SfxMng.c:3313) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1294, as landed 1282 | COUNTER ONLY |
+| GetCharCenter (src/sfx/SfxMng.c:260) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1303, as landed 1297 | COUNTER ONLY |
+| IsActive (src/sfx/SfxMng.c:289) | a macro | counter: 0 equal intervals lost, 0 won; off by 1299, as landed 1297 | COUNTER ONLY |
+| IsActive (src/sfx/SfxMng.c:289) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1296, as landed 1297 | COUNTER ONLY |
+| FreeSfx (src/sfx/SfxMng.c:541) | a macro | counter: 0 equal intervals lost, 0 won; off by 1317, as landed 1297 | COUNTER ONLY |
+| FreeSfx (src/sfx/SfxMng.c:541) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1316, as landed 1297 | COUNTER ONLY |
+| MatrixFree (src/sfx/SfxMng.c:595) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1337, as landed 1297 | COUNTER ONLY |
+| StateOf (src/sfx/SfxMng.c:1544) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1320, as landed 1297 | COUNTER ONLY |
+| IsHitGround (src/sfx/SfxMng.c:2803) | a macro | counter: 0 equal intervals lost, 0 won; off by 1313, as landed 1297 | COUNTER ONLY |
+| IsPlay (src/sfx/SfxMng.c:3313) | a macro | counter: 0 equal intervals lost, 0 won; off by 1311, as landed 1297 | COUNTER ONLY |
+| IsPlay (src/sfx/SfxMng.c:3313) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 1309, as landed 1297 | COUNTER ONLY |
 | GetMdlMngIdx (src/sfx/SfxModel.c:19) | a macro | nothing | TIES |
 | GetMdlMngIdx (src/sfx/SfxModel.c:19) | a macro with a local for each argument | nothing | TIES |
 | KnMenuMng_Delete (src/menu/KuonMenu.c:163) | a macro | nothing | TIES |

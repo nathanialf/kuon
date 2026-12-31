@@ -154,4 +154,4 @@ know when the gate fails after a change:
 | `link.aug2.lcf` | the linker command file |
 | `functions.aug2.txt` | `<address> <size>`: the function list from `survey_elf.py` |
 | `data.aug2.txt` | `<source> <symbol> [options]`: the definitions whose values are written at build time |
-| `flags.aug2.txt` | compiler word and flags by source path prefix (`-g` where the base has debug information), the longest prefix wins: `mwcc`, `mwcc52` (the later CodeWarrior build of `src/fslib/fsmmo/`), `mwas` (CodeWarrior's assembler), `eegcc`, `eegcc_as210`, `eegcc296`, `dvpas` (the VU assembler) (`gen_ninja.py`) |
+| `flags.aug2.txt` | compiler word and flags by source path prefix (`-g` where the base has debug information), the longest prefix wins: `mwcc`, `mwcc52` (the later CodeWarrior build, for the libraries below `src/`), `mwas` (CodeWarrior's assembler), `eegcc`, `eegcc_as210`, `eegcc296`, `dvpas` (the VU assembler) (`gen_ninja.py`) |

@@ -3928,12 +3928,12 @@ static void SetSurroundVolume(int *Vol_l, int *Vol_r, int n_velo, int n_pan) /* 
         *Vol_l = n_velo * CosFunc(n_pan) / 127;
         *Vol_r = n_velo * SinFunc(n_pan) / 127;
     }
-    else
-    {
-        *Vol_l = n_velo * CosFunc(-n_pan) / 127;
-        *Vol_r = -n_velo * SinFunc(-n_pan) / 127;
-    }
 }
+
+
+
+
+
 
 
 

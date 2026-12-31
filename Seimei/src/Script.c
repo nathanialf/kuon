@@ -1563,15 +1563,15 @@ static void SCR_SetPhantomBlast(SCR_FIFO *ss)
     BlastPos[1] = SCR_ARG_F(ss, 2);
     BlastPos[2] = SCR_ARG_F(ss, 3);
 
-    /* The selector and the cases are derived: a switch emptied of its work leaves no bytes. */
+    /* The selector and the case are derived: a switch emptied of its work leaves no bytes. */
     switch (ss->arg[0].val) {
     case 0:
         break;
-    case 1:
-        break;
-    case 2:
-        break;
     }
+
+
+
+
     SetBlast(0.03f, 120.0f, BlastPos, lpMdlMng->Pos, ss->arg[4].val);
 
     ss->kind = 0;

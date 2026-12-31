@@ -3,7 +3,7 @@
 
 Usage: .venv/bin/python -I tools/proof/audit.py [--write | --check] [part ...]
 
-Parts: flags, allow, content, drivers, link, assembly, texts, linkage, removed, places, helpers (all by default).
+Parts: flags, process, allow, content, drivers, link, assembly, texts, linkage, removed, places, helpers (all by default).
 Each test copies the tree to build/audit/<pid>/, changes the copy, compiles the changed files with the
 tree's own compiler and flags, links, and compares the ELF and the objects with the built tree. The tree
 and build/ are never written. Without an option the rows are printed. --write fills the tables of
@@ -1081,19 +1081,19 @@ def texts():
         case(item, f, "two cases", (old, old.replace("case 0x97A5:", "case 0x97A4: case 0x97A5:")), n=i)
         case(item, f, "`if` for it", (old, "if (lpVmdHead->PrimNodeFormat == 0x97A5) { }"), n=i)
     f = find("Script.c")
-    old = re.search(r"switch \(ss->arg\[0\]\.val\) \{\s*case 0:\s*break;\s*case 1:\s*break;\s*case 2:\s*break;\s*\}", text_of(f))[0]
+    old = re.search(r"switch \(ss->arg\[0\]\.val\) \{\s*case 0:\s*break;\s*\}", text_of(f))[0]
     item = "the emptied `switch` of SCR_SetPhantomBlast"
     case(item, f, "taken out", (old, ""))
-    for n in (1, 2, 4):
+    for n in (2, 3, 4):
         case(item, f, f"{n} case{'s' * (n > 1)}", (old, "switch (ss->arg[0].val) { " + " ".join(f"case {i}: break;" for i in range(n)) + " }"))
     # FontReplaceUnicode
     f = find("FsFontReplace.c")
     first = re.search(r"if \(formatType & 2\)\s*va_arg\(vaList, unsigned long\);\s*else\s*va_arg\(vaList, unsigned int\);", text_of(f))[0]
-    second = re.search(r"if \(formatType & 2\)\s*va_arg\(vaList, long\);\s*else\s*va_arg\(vaList, int\);", text_of(f))[0]
+    second = re.search(r"(?<=case 'X':)\s*va_arg\(vaList, int\);", text_of(f))[0]
     item = "the test for a long argument in FontReplaceUnicode"
-    case(item, f, "taken out in case 'u'", (first, "va_arg(vaList, unsigned int);"))
-    case(item, f, "taken out in case 'd'", (second, "va_arg(vaList, int);"))
-    case(item, f, "taken out in both", (first, "va_arg(vaList, unsigned int);"), (second, "va_arg(vaList, int);"))
+    case(item, f, "taken out", (first, "va_arg(vaList, unsigned int);"))
+    case(item, f, "in case 'd' and not in 'u'", (first, "va_arg(vaList, unsigned int);"), (second, "if (formatType & 2) va_arg(vaList, long); else va_arg(vaList, int);"))
+    case(item, f, "in both", (second, "if (formatType & 2) va_arg(vaList, long); else va_arg(vaList, int);"))
     # the message and the check of the sound files
     messages(out)
     # initialisers
@@ -1365,9 +1365,77 @@ def part_drivers():
     return rows
 
 
+# (f) ------------------------------------------------------------ the compiler's process
+
+def functions_of(path):
+    """{function: [code with its relocations]} of an object."""
+    with open(path, "rb") as f:
+        e = ELFFile(f)
+        secs, out = list(e.iter_sections()), collections.defaultdict(list)
+        syms, rel = list(e.get_section_by_name(".symtab").iter_symbols()), collections.defaultdict(list)
+        for s in secs:
+            if s["sh_type"] == "SHT_REL":
+                for r in s.iter_relocations():
+                    rel[s["sh_info"]].append((r["r_offset"], r["r_info_type"], plain(syms[r["r_info_sym"]].name)))
+        for s in syms:
+            if s["st_info"]["type"] == "STT_FUNC" and isinstance(s["st_shndx"], int):
+                i, lo, n = s["st_shndx"], s["st_value"], s["st_size"]
+                out[plain(s.name)].append((secs[i].data()[lo:lo + n], tuple((o - lo, t, y) for o, t, y in rel[i] if lo <= o < lo + n)))
+    return dict(out)
+
+
+def process(job):
+    """{source: functions that change} when a target's compiler process is without its second compile of a file."""
+    slug, key = job
+    at, path, blocks = SLOT / "build" / slug, SLOT / "tools/kuon_version.py", []
+    env, text = {**os.environ, "VERSION": slug}, text_of("tools/kuon_version.py")
+
+    def ninja(target):
+        for cmd in ([".venv/bin/python", "-I", "tools/gen_ninja.py"], [".venv/bin/ninja", "-j2", target]):
+            r = subprocess.run(cmd, cwd=SLOT, capture_output=True, text=True, errors="replace", env=env)
+            if r.returncode:
+                raise RuntimeError(f"{slug}: " + " ".join((r.stdout + r.stderr).split())[-300:])
+    try:
+        for s in {*HEADERS, *GAME}:  # the shared text: the slot holds that of one target
+            if version_text.NAME.search((ROOT / s).read_text(encoding="latin-1")):
+                blocks.append(s)
+                shutil.copy2(ROOT / s, SLOT / s)
+        ninja(f"build/{slug}/gate.stamp")
+        old = {o.name: (o.read_bytes(), functions_of(o)) for o in sorted((at / "obj").glob("*.o"))}
+        lo = text.index(f'    "{slug}": {{')
+        path.write_text(text[:lo] + re.sub(rf'(?m)^        "{key}": .*$', "", text[lo:], count=1))
+        ninja(f"build/{slug}/kuon.elf")
+        out = {}
+        for name, (data, funcs) in old.items():
+            if (at / "obj" / name).read_bytes() != data:
+                new = functions_of(at / "obj" / name)
+                if bad := sorted(n for n in funcs if new.get(n) != funcs[n]):
+                    out[name.split("__")[-1].removesuffix(".o") + ".c"] = bad
+        return out
+    finally:
+        for s in blocks:
+            put_back(s)
+        put_back("tools/kuon_version.py")
+        shutil.rmtree(at, ignore_errors=True)
+        shutil.rmtree(SLOT / "build" / SLUG, ignore_errors=True)
+        shutil.copytree(PATHS["build"], SLOT / "build" / SLUG, ignore=NOT_BUILT)
+        shutil.copy2(ROOT / "build.ninja", SLOT / "build.ninja")
+
+
+def part_process():
+    """The second compile of a file in the compiler's process, each target without it."""
+    jobs = [(v, k) for v in kuon_version.configured_versions() for k in ("compiled_before", "compiled_again") if kuon_version.DISCS[v].get(k)]
+    rows = []
+    for (v, k), d in zip(jobs, run(process, jobs)):
+        what = "; ".join(f"{s}: {', '.join(f)}" for s, f in sorted(d.items()))
+        rows.append(Row(f"{v}: {k} {', '.join(short(x) for x in kuon_version.DISCS[v][k])}", "taken out",
+                        f"bytes: {sum(map(len, d.values()))} functions: {what}" if d else "nothing", "breaks" if d else "WITHOUT EFFECT"))
+    return rows
+
+
 # ---------------------------------------------------------------- the document
 
-PARTS = ("flags", "allow", "content", "drivers", "link", "assembly", "texts", "linkage", "removed", "places", "helpers")
+PARTS = ("flags", "process", "allow", "content", "drivers", "link", "assembly", "texts", "linkage", "removed", "places", "helpers")
 SPLIT = {"helpers", "removed"}  # parts whose rows that break a strong witness are counted, not listed
 
 
@@ -1402,6 +1470,8 @@ def main(argv):
         sys.exit("audit: tools/cc does not hold the compiler this was read from")
     if not (PATHS["build"] / "kuon.elf").exists():
         sys.exit("audit: no built tree; run ./build.sh")
+    if f"build build/{SLUG}/kuon.elf" not in NINJA:
+        sys.exit(f"audit: build.ninja is another target's; run VERSION={SLUG} tools/build.sh gate")
     open_pool()
     try:
         s = GAME[0]

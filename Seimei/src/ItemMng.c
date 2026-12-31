@@ -133,16 +133,16 @@ void ItemMng_Clear(void)
     _InitSequenceData();
 }
 
-/* The link removed this function.  The debug information has s_pBuff_ItemList, which nothing left uses,
-   and an array char[64] without an owner, and 48 lines are free here.  Names and the form of the
+/* The link removed this function.  The debug information has an array char[64] without an
+   owner, and 48 lines are free here.  Names and the form of the
    statements are derived; the rest of its text is not known. */
 void ItemMng_LoadFile_ItemList(void) /* derived name */
 {
     char path[64]; /* derived name */
 
     memset(path, 0, sizeof(path));
-    s_pBuff_ItemList = NULL;
 }
+
 
 
 

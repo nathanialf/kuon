@@ -507,11 +507,11 @@ int SfxMng_SetPos(int hSfx_, float *vPos_)
     return 1;
 
 }
-/* derived name */
-static void SetState(struct SFX_DATA_ST_ *p_sfx, unsigned char state)
-{
-    s_pSfxMng->p_sfx_state[GetIndex(p_sfx)].state = state;
-}
+
+
+
+
+
 
 /* derived name */
 static struct SFX_DATA_ST_ *AllocSfx(void)

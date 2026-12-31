@@ -36,6 +36,7 @@ it.
 | Variables the link removed | "Stripped data is a finishing matter" (2026-12-31) | |
 | Alignment on a typedef | "Alignment written on a type's typedef" (2026-12-31) | |
 | Derived text without bytes | "Rulings by the heuristic", 4 and 5; "The sound author's compiled-out debug message" and "The sound files landed"; "FontReplaceUnicode landed"; "PtclMng.c landed"; "The prototype has every function from source" (2026-12-31) | the earlier records on `PtclMng.c`; "Three one-function holds" |
+| Audit | "The audit's first pass: what was removed" (2026-12-31); `docs/AUDIT.md` | the counts and texts it names in "The sound files landed", "FontReplaceUnicode landed" and "What was left of `.debug`" |
 | Where the sources stand | "`Seimei/` stands at the root" (2026-12-31) | "Planned: `src/Seimei/` moves to `Seimei/`" |
 | Open | D3b on libkernl's assembler | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
 
@@ -784,8 +785,8 @@ byte for byte (`cmp`). Withdrawn in the records above and in D3a and D3b:
 - `-fno-builtin` for `libc` and `libgcc`. `libm` needs it.
 - `-gnu` for `crt0`, and `-no-abicalls -mabi=64` for the VU1 programs.
 
-`usa` passes its gate without them too (measured on the merged tree, 2026-12-31);
-`config/flags.usa.txt` still lists them.
+`usa` and `kor` pass their gates, whole files, without them too, and
+`config/flags.usa.txt` and `config/flags.kor.txt` lost them the same day.
 
 This says what the bytes ask for and not what SCE's makefiles held: an archive
 built with `-G 0` that has no small variable looks the same. The audit also
@@ -1445,6 +1446,8 @@ time, as in ICO. LEGAL.md is corrected to say so.
 
 ### The movie message library was built with a later CodeWarrior (2026-12-31)
 
+(The row is now the one of all of `src/`: "The audit's first pass", 5.)
+
 `src/fslib/fsmmo/` (FromSoftware's prebuilt movie message and font
 library; no `.debug`, unlike the game's files) has a flags row of its
 own with the compiler word `mwcc52` (3.0b52-030722) and the game's
@@ -2002,3 +2005,57 @@ were before; the image records no header path.
    f31, in an archive or on its own, makes `.reginfo` equal and changes no
    other section (linked both ways). `setjmp` of libc.a is the likely one,
    unverified, and by "Rulings on the whole file", 2, it is not added.
+
+### The audit's first pass: what was removed (2026-12-31)
+
+Rulings on the first run of `tools/proof/audit.py` (F21, `docs/AUDIT.md`), each
+measured again on `aug2`, `usa` and `kor`: every gate passes.
+`docs/aug2/WHOLE_FILE.md` did not change: it counts the symbols whose number
+differs, 1078, and not by how much. `tools/build.sh counters`
+does show it: intervals that were equal in `VagStm.c`, `SndVoice.c` and
+`Binder.c` are not any more. That is the price of "counters stay a measure".
+
+1. Text that only a counter held is gone: `GetAllBindPath` (`Binder.c`),
+   `SetState` (`SfxMng.c`), the local `pDie` of `MG2PMode2PDiceThrowPlayer2`,
+   eight `DEBUG_PRINT()` of `VagStm.c` with the `else` they stood in, and
+   `SND_CHECK` at 18 places of `SndVoice.c`, now a plain `if`. None is named by
+   the base's `.debug` or `.symtab`. The conditions with two sides are written
+   `!(a <= x && x <= b)`: with `x < a || x > b` the bytes differ.
+   What stays has a witness: in `VagStm.c` the message in `StopVagStm` behind the
+   last `if` (a line row) and the three of `PauseVagStm` (without any one of them
+   the function is expanded in its callers and its symbol is gone); in
+   `SndVoice.c` five `SND_CHECK` (`_Proc2D` and `_Proc3D` are called, not
+   expanded; rows in `SND_Play3DPoint` and `_GetBankInfo`); all of `Snd.c`'s and
+   `SndSq.c`'s, which rows or bytes hold when they change together. The helpers
+   that could as well be macros stay functions, the plain form.
+2. Text that no witness held is gone: `MmoFsFontGetLineHeight`,
+   `MmoFsFontDrawTextInRect` and `MmoFsFontReplaceText` (`MmoFsFont.c`). Their
+   compiled bytes, relocated words masked, stand once in each of the five images
+   (`aug2`, `usa`, `kor`, `pal`, `jpn`), and that copy is the game's own
+   `FsFontGetLineHeight`, `FsFontDrawTextInRect` and `FsFontReplaceText`
+   (`aug2`'s symbols; in `pal` and `jpn` by its place among the neighbours, which
+   have a second copy where the movie library kept theirs). And the single
+   statements on `LoadMenuIndex`, `LoadDefaultCamera` (`LoadMenuLoop`),
+   `SandClutBuf` (`UpdateSandEffect`), `s_pBuff_ItemList`
+   (`ItemMng_LoadFile_ItemList`) and `MorphMng` (`PlayMorph`): the variables stay,
+   `.debug` lists them with or without a use. `SetSurroundVolume` lost its `else`
+   branch. Its `SinFunc = _Sinf511` stays though nothing holds it, since the call
+   through `SinFunc` below would have no function; without the `if` two type
+   records are lost.
+3. The smallest form that passes: one `case` in `SCR_SetPhantomBlast` (three
+   before), the test for a long argument in `FontReplaceUnicode` in the `'u'` case
+   alone, whose lines it fills (3.0b52 gives the same code for the two texts
+   too). `SND_CHECK` with four messages, `_TransBankData_EE2SPU` with thirteen and
+   the `switch`es of `Vmd.c` were the smallest already.
+4. Other ties are left as they are and listed: the initialisers, the places of
+   helpers, `static`, assembly in one statement or several, the clobber lists and
+   `.set noreorder` of the SDK's statements.
+5. Flags. The removals of "Flags that change nothing are gone" hold for `usa`
+   and `kor`. `bottomup` in the `src/` row had no effect on any target; the row
+   now names `mwcc52` and is the one row of FromSoftware's libraries built apart
+   from the game. The `fsmmo` row, equal to it word for word, is gone, and
+   `fsmmo` needs `bottomup`, so the row holds nothing without effect. Every
+   target's file is the same byte for byte.
+6. The lines of the link command file stay, also those that change nothing: they
+   are the Metrowerks project template the developer's file came from ("The
+   command file is tracked").

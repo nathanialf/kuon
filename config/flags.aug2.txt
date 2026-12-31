@@ -7,7 +7,7 @@
 # `-g` stands where the base has debug information: its 209 source files, all
 # under the developer's directory, Seimei/ here; the libraries built apart have none.
 # `cats off` and `-nodebug`: the base has no .mwcats and nothing from crt0.
-src/ mwcc -pragma "cats off" -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min
+src/ mwcc52 -pragma "cats off" -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min
 Seimei/ mwcc -g -pragma "cats off" -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min
 src/sce/ eegcc -G 0 -O2
 src/sce/libc/ eegcc296 -G 0 -O2 -g
@@ -22,4 +22,3 @@ src/fslib/fscconv/ eegcc296 -O2
 src/sce/crt0/ mwas -nodebug
 Seimei/vu1/ dvpas
 src/sce/libkernl/kpatch/ eegcc_as210 -G 0 -O2
-src/fslib/fsmmo/ mwcc52 -pragma "cats off" -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min
