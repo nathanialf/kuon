@@ -68,3 +68,19 @@ Vu1ProgMCEnvClipAmbiPLight:
 	.include "MC_EnvClipFogAmbiPLightN.vsm"
 	.EndMPG
 	.EndDmaData
+
+	.global Vu1ProgMCClipJointAmbi
+Vu1ProgMCClipJointAmbi:
+	DMAret *
+	MPG 0x700, *
+	.include "MC_ClipJointFogAmbi.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCClipJointAmbiPLight
+Vu1ProgMCClipJointAmbiPLight:
+	DMAret *
+	MPG 0x500, *
+	.include "MC_ClipJointFogAmbiPLightN1.vsm"
+	.EndMPG
+	.EndDmaData
