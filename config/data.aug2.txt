@@ -56,3 +56,6 @@ src/Seimei/src/Mirror.c WaterInfo_86_8
 src/Seimei/src/Mirror.c WaterInfo_87_4
 src/Seimei/src/Mirror.c WaterInfo_87_8
 src/Seimei/src/Mirror.c WaterCameraInfo
+src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenuFromGameMenuFade.draw_sw
+src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenuMainFade.draw_sw
+src/Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenuTutorialFade.draw_sw

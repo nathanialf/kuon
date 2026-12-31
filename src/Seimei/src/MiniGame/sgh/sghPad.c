@@ -237,7 +237,10 @@ static void __sghPad_UserChoiceKoma(void)
         }
 
         gsPadInfo.itemposID = itmID;
-    } else if (lpPad->edge.bit.Rright) {
+        return;
+    }
+
+    if (lpPad->edge.bit.Rright) {
         if (sghMarker_GetTgtPosNum() > 0) {
             gsPadInfo.komaID = gsPadCur.klist.pos[gsPadInfo.itemposID];
             sghKoma_SetAnime(3, gsPadInfo.komaID, pGmInfo->nowPlayerID);
@@ -322,10 +325,16 @@ static void __sghPad_GameEnd(void)
     if (lpPadData[0]->edge.bit.Ldown) {
         gsPadInfo.curposID--;
         gsPadInfo.curposID = (unsigned char)LOOP_ID(gsPadInfo.curposID, 0, 1);
-    } else if (lpPadData[0]->edge.bit.Lup) {
+        return;
+    }
+
+    if (lpPadData[0]->edge.bit.Lup) {
         gsPadInfo.curposID++;
         gsPadInfo.curposID = (unsigned char)LOOP_ID(gsPadInfo.curposID, 0, 1);
-    } else if (lpPadData[0]->edge.bit.Rright) {
+        return;
+    }
+
+    if (lpPadData[0]->edge.bit.Rright) {
         MdlMng[213].bErase = 1;
         MdlMng[214].bErase = 1;
 
@@ -354,11 +363,17 @@ static void __sghPad_GamePause(void)
         SND_Play2D(5005, 127, 0);
         gsPadInfo.curposID--;
         gsPadInfo.curposID = (unsigned char)LOOP_ID(gsPadInfo.curposID, 0, 1);
-    } else if (lpPad1P->edge.bit.Lup) {
+        return;
+    }
+
+    if (lpPad1P->edge.bit.Lup) {
         SND_Play2D(5005, 127, 0);
         gsPadInfo.curposID++;
         gsPadInfo.curposID = (unsigned char)LOOP_ID(gsPadInfo.curposID, 0, 1);
-    } else if (lpPad1P->edge.bit.Rright) {
+        return;
+    }
+
+    if (lpPad1P->edge.bit.Rright) {
         switch (gsPadInfo.curposID) {
         case 0:
             SND_Play2D(5009, 127, 0);

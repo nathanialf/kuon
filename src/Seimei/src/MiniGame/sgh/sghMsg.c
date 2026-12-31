@@ -2,6 +2,7 @@
 #include "FsFont.h"
 #include "KuonMsg.h"
 #include "MGFont.h"
+#include "MGMsg.h"
 #include "MiniGame.h"
 #include "sgh.h"
 #include "sghDice.h"
@@ -23,9 +24,6 @@ static void __sghMsg_KomaMoveInit(void);
 static void __sghMsg_TurnRest(void);
 static void __sghMsg_GameEnd(void);
 static void PrintPause(void);
-
-static const FONT_COLOR CL_CHOICE = {255, 153, 0, 128};
-static const FONT_COLOR CL_UNCHOICE = {255, 255, 255, 48};
 
 /* By SGHINFO.modeID. */
 static void (*gSGH_MsgFnc[28])(void) = {
@@ -231,10 +229,10 @@ static void __sghMsg_GameEnd(void)
     MGPRCSTATUS *pMGProcsts = GetMGPrcStatus();
     SGH_PAD_INFO *pPadInfo = sghPad_GetPadInfo();
     SGHINFO *pGmInfo = sghGetGameInfo();
-    FONT_COLOR clAgain;
-    FONT_COLOR clExit;
     FONT_COLOR clFont = {255, 255, 255, 128};
     FONT_COLOR clFontSdw = {0, 0, 0, 128};
+    FONT_COLOR clAgain;
+    FONT_COLOR clExit;
     char tmp[256];
 
     MGFontPrintXYSclColShadow(45.0f, 300.0f, 1.0f, 1.0f, clFont, clFontSdw,
@@ -267,10 +265,10 @@ static void PrintPause(void) /* derived name */
 {
     SGH_PAD_INFO *pPadInfo = sghPad_GetPadInfo();
     SGHINFO *pGmInfo = sghGetGameInfo();
-    FONT_COLOR clAgain;
-    FONT_COLOR clExit;
     FONT_COLOR clFont = {255, 255, 255, 128};
     FONT_COLOR clFontSdw = {0, 0, 0, 128};
+    FONT_COLOR clAgain;
+    FONT_COLOR clExit;
 
     MGFontPrintXYSclColShadow(156.0f, 175.0f, 0.8f, 0.8f, clFont, clFontSdw,
                               (char *)gsGameEndMsg[0]);

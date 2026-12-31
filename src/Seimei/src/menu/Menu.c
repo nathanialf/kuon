@@ -118,7 +118,7 @@ static int InitCtrlGS(struct _MENU_CTRL_GET_SET_DATA_ST *pCtrlGS) /* derived nam
         return 0;
     }
 
-    pCtrlGS->get_state = U_CTRL_MNG__MENU_CTRL_STATE__EXEC_DUMMY;
+    pCtrlGS->get_state = MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_DUMMY;
     pCtrlGS->get_goto = 0;
     pCtrlGS->get_goto_order = 0;
     pCtrlGS->get_call_menu_id = -1;
@@ -134,16 +134,18 @@ static void SetCtrlStateOrder(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
 }
 
 /* derived names */
-static void SetNowCtrlNode(struct _MENU_MNG_ST *pMenuMng, int node, int restart)
+static int SetNowCtrlNode(struct _MENU_MNG_ST *pMenuMng, int node, int restart)
 {
     pMenuMng->now_ctrl_node = node;
     if (node >= 0 && restart) {
         SetCtrlStateOrder(&pMenuMng->pMenuCtrlMng[pMenuMng->now_ctrl_node],
-                          U_CTRL_MNG__MENU_CTRL_STATE__EXEC_START);
+                          MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_START);
     } else if (node < 0) {
         SetCtrlStateOrder(&pMenuMng->pMenuCtrlMng[pMenuMng->now_ctrl_node],
-                          U_CTRL_MNG__MENU_CTRL_STATE__NONE);
+                          MENU_CTRL_MNG__MENU_CTRL_STATE__NONE);
     }
+
+    return 1;
 }
 
 int MenuMng_Update(struct _MENU_MNG_ST *pMenuMng)
@@ -260,7 +262,8 @@ int MenuMng_Update(struct _MENU_MNG_ST *pMenuMng)
                         }
                     }
                     if (tmp_ncn == MENU_NODE_NONE) {
-                        SetNowCtrlNode(pMenuMng, pMenuMng->now_ctrl_node, 1);
+                        tmp_ncn = pMenuMng->now_ctrl_node;
+                        SetNowCtrlNode(pMenuMng, tmp_ncn, 1);
                     } else if (i == CtrlGS.get_goto) {
                         if (pMenuParam[tmp_ncn].menu_id >= 0) {
                             Menu_CallMenu((unsigned char *)pMenuMng, pMenuParam[tmp_ncn].menu_id,
@@ -366,9 +369,7 @@ int MenuMng_PlayMenu(struct _MENU_MNG_ST *pMenuMng, struct _MENU_MNG_ST *pMenuMn
         pMenuMng_Open->key_off = pMenuFileHeader->header_data_flag.open_order_key_off;
     }
 
-    SetNowCtrlNode(pMenuMng, 0, 1);
-
-    return 1;
+    return SetNowCtrlNode(pMenuMng, 0, 1);
 }
 
 int MenuMng_GetTexId(struct _MENU_MNG_ST *pMenuMng)
@@ -420,7 +421,11 @@ int MenuMng_CheckCtrlPlay(struct _MENU_MNG_ST *pMenuMng, int ctrl)
         return -1;
     }
 
-    return (pMenuMng->pMenuCtrlMng[ctrl].state != U_CTRL_MNG__MENU_CTRL_STATE__NONE) ? 1 : 0;
+    if (pMenuMng->pMenuCtrlMng[ctrl].state != MENU_CTRL_MNG__MENU_CTRL_STATE__NONE) {
+        return 1;
+    }
+
+    return 0;
 }
 
 int MenuMng_CheckCtrlPlayWait(struct _MENU_MNG_ST *pMenuMng, int ctrl)
@@ -436,7 +441,11 @@ int MenuMng_CheckCtrlPlayWait(struct _MENU_MNG_ST *pMenuMng, int ctrl)
         return -1;
     }
 
-    return (pMenuMng->pMenuCtrlMng[ctrl].state == U_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT) ? 1 : 0;
+    if (pMenuMng->pMenuCtrlMng[ctrl].state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT) {
+        return 1;
+    }
+
+    return 0;
 }
 
 float (*MenuMng_GetDrawPos(struct _MENU_MNG_ST *pMenuMng, int ctrl, int item))[4]

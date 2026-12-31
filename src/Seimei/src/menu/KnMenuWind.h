@@ -13,7 +13,6 @@
 #include "sce/libvu0.h"
 
 extern sceVu0FVECTOR g_ZeroVec;
-extern PADDATA *lpPadData[2]; /* Pad.c */
 
 int KnMenuWindMng_Init(void);
 void KnMenuWindMng_SetTopWindRate(void);
