@@ -1694,3 +1694,27 @@ What a whole-file gate needs:
 
 The rows of `config/flags.aug2.txt` are unchanged; `-g` and `cats off` are for
 F17.
+
+### Rulings on the whole file (2026-12-31)
+
+The end state for `aug2` is a gate on the whole file, as on the retail
+branch; until the parts below are equal the gate stays the loaded
+segment and `tools/build.sh report` (`docs/aug2/WHOLE_FILE.md`) is the
+measure. The developer's debug flag is on the game's row and the
+objects are compiled under the developer's paths (worker P58: the
+base's `.debug` names 209 sources under `C:\cs4\Seimei`, ours the same
+209 in the same order; no allocated section of any object changed).
+1. `_sprtagdata` in `src/sce/libmpeg/mpc.c`: the attribute
+   `section(".bss"), aligned(64)` gives the symbol the base's type and
+   size. It is SDK text under `src/sce/` (D6 allows what the SDK's own
+   source had, with a row); accepted with an allow row naming the
+   symbol's type and size in the base as evidence.
+2. `setjmp` on the register mask alone: not added. Five bits of
+   `.reginfo` say that some linked and stripped member uses f27 to
+   f31; they do not say which. It stays a named open difference in the
+   report.
+3. Type records are a witness for declarations: one array type per
+   spelled-out `float x[4]` against one per typedef says which
+   spelling the developer used, and a type the base has and ours lacks
+   names a declaration the file is missing. Declarations follow the
+   base's `.debug` in both.
