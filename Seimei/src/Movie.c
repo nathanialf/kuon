@@ -27,18 +27,27 @@ static unsigned char *MovieFilePath[5] = {
     (unsigned char *)"mid.pss",
 };
 
+#ifndef VERSION_KOR
 static unsigned char *MovieFilePathEnglish[5] = {
     (unsigned char *)"opening.pss",  (unsigned char *)"ending0e.pss",
     (unsigned char *)"ending1e.pss", (unsigned char *)"ending2e.pss",
     (unsigned char *)"mide.pss",
 };
+#endif
 
 static unsigned char *MovieMessagePath[5] = {
     (unsigned char *)"",
+#ifdef VERSION_KOR
+    (unsigned char *)"mso/kr/ending00.mso",
+    (unsigned char *)"mso/kr/ending01.mso",
+    (unsigned char *)"mso/kr/ending02.mso",
+    (unsigned char *)"mso/kr/mid.mso",
+#else
     (unsigned char *)"mso/us/ending00.mso",
     (unsigned char *)"mso/us/ending01.mso",
     (unsigned char *)"mso/us/ending02.mso",
     (unsigned char *)"mso/us/mid.mso",
+#endif
 };
 
 static unsigned char s_MovieMessageEndFlag = 0;
@@ -262,11 +271,15 @@ int SetKuonMovie(int MovieId)
     }
 
 
+#ifdef VERSION_KOR
+    Play = PlayMovie(MovieFilePath[MovieId]);
+#else
     if (GameSt.VoiceLanguage == 1)
         Play = PlayMovie(MovieFilePathEnglish[MovieId]);
 
     else
         Play = PlayMovie(MovieFilePath[MovieId]);
+#endif
 
     if (MovieMessage)
         ClearMovieMessage();

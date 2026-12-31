@@ -40,8 +40,10 @@ struct _MSG_DATA_ST {
     float fdata2;
     float fdata3;
     unsigned int user_data;
+#ifndef VERSION_KOR
     unsigned int print_msg_len;
     int dmy[7];
+#endif
 };
 
 struct _MSG_MNG_ST {

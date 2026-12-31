@@ -417,6 +417,7 @@ void MI_Check_KeyType(union _VARIABLE_UN *pVariable, int id) { pVariable->_s32 =
 
 
 
+#ifndef VERSION_KOR
 void MI_Get_LangType(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Set_LangType(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Decide_LangType(union _VARIABLE_UN *pVariable, int id) {}
@@ -463,6 +464,7 @@ void MI_Evrfrm_LangType(union _VARIABLE_UN *pVariable, int id)
 
 void MI_Init_LangType(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Check_LangType(union _VARIABLE_UN *pVariable, int id) { pVariable->_s32 = 0; }
+#endif
 
 
 
@@ -3672,7 +3674,9 @@ int stg_str_se;
 int stg_str_voice;
 int stg_str_kido;
 int stg_str_SndMode;
+#ifndef VERSION_KOR
 int stg_str_lang;
+#endif
 
 void MI_Get_Load(union _VARIABLE_UN *pVariable, int id)
 {
@@ -5063,7 +5067,9 @@ void Menu_SettingStore(void)
     stg_str_voice = GetVagMasterVolume(1);
     stg_str_kido = GameSt.Brightness;
     stg_str_SndMode = g_pSndMng->SndMode;
+#ifndef VERSION_KOR
     stg_str_lang = GameSt.VoiceLanguage;
+#endif
 }
 /* Puts back what Menu_SettingStore kept.  Derived name: the image has no copy of this function. */ void Menu_SettingRestore(void)
 {
@@ -5075,7 +5081,9 @@ void Menu_SettingStore(void)
     SetVagMasterVolume(1, stg_str_voice);
     GameSt.Brightness = stg_str_kido;
     g_pSndMng->SndMode = stg_str_SndMode;
+#ifndef VERSION_KOR
     GameSt.VoiceLanguage = stg_str_lang;
+#endif
 }
 void MI_Get_Setting(union _VARIABLE_UN *pVariable, int id)
 {
@@ -5567,8 +5575,12 @@ void MI_Evrfrm_HelpStr(union _VARIABLE_UN *pVariable, int id)
                 case 16: msg_id = 100369; break;
                 case 17: msg_id = 100370; break;
                 case 18: msg_id = 100371; break;
+#ifdef VERSION_KOR
+                }
+#else
                 case 72: msg_id = 100368;
                     break; }
+#endif
                 break;
             case 1:
 
@@ -6507,9 +6519,11 @@ struct _MENU_ITEM_FUNC_TABLE_ST g_MapFuncTable[50] = {
     {"KeyType", MI_Get_KeyType, MI_Set_KeyType, MI_Decide_KeyType, MI_CntUp_KeyType,
      MI_CntDown_KeyType, MI_Gene1_KeyType, MI_Gene2_KeyType, MI_Evrfrm_KeyType, MI_Init_KeyType,
      MI_Check_KeyType},
+#ifndef VERSION_KOR
     {"LangType", MI_Get_LangType, MI_Set_LangType, MI_Decide_LangType, MI_CntUp_LangType,
      MI_CntDown_LangType, MI_Gene1_LangType, MI_Gene2_LangType, MI_Evrfrm_LangType,
      MI_Init_LangType, MI_Check_LangType},
+#endif
     {"Vib", MI_Get_Vib, MI_Set_Vib, MI_Decide_Vib, MI_CntUp_Vib, MI_CntDown_Vib, MI_Gene1_Vib,
      MI_Gene2_Vib, MI_Evrfrm_Vib, MI_Init_Vib, MI_Check_Vib},
     {"Stereo", MI_Get_Stereo, MI_Set_Stereo, MI_Decide_Stereo, MI_CntUp_Stereo, MI_CntDown_Stereo,
@@ -6989,6 +7003,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_SET);
             }
+#ifndef VERSION_KOR
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_TERMINATE)
             {
 
@@ -7000,6 +7015,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
                     RestartMapSe();
                 }
             }
+#endif
             break;
 
         case 1:

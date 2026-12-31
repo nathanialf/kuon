@@ -639,7 +639,9 @@ static void InitGameSt(int argc, char **argv)
 
 
 
+#ifndef VERSION_KOR
     GameSt.VoiceLanguage = GameSt.LastLanguage = 1;
+#endif
 
 
 
