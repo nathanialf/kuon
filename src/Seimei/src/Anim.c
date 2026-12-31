@@ -83,12 +83,13 @@ void PlayNoAnim(struct _mdlmng *lpMdlMng)
     VMDHEAD *lpVmdHead = lpMdlMng->lpMdlData->lpVmdHead;
     VMDOBJ *lpVmdObj = lpVmdHead->lpObject;
     unsigned int i;
-
     for (i = 0; i < lpVmdHead->ObjectNum; i++, lpVmdObj++) {
         MAKE_MATRIX_AT(lpMdlMng->lpLocalMat[i], lpVmdObj->Position, lpVmdObj->Angle,
                        lpVmdObj->Scale);
     }
 }
+
+
 
 /* A Hermite curve from v0 to v1. */
 void AnimCurve(float *ret, float *v0, float *v1, float *v0out, float *v1in, float tt)
@@ -102,11 +103,15 @@ void AnimCurve(float *ret, float *v0, float *v1, float *v0out, float *v1in, floa
     ret[1] = tt3 * (2.0f * v0[1] - 2.0f * v1[1] + v0out[1] + v1in[1]) +
              tt2 * (-v0[1] * 3.0f + 3.0f * v1[1] - 2.0f * v0out[1] - v1in[1]) + v0out[1] * tt +
              v0[1];
-    ret[2] = tt3 * (2.0f * v0[2] - 2.0f * v1[2] + v0out[2] + v1in[2]) +
-             tt2 * (-v0[2] * 3.0f + 3.0f * v1[2] - 2.0f * v0out[2] - v1in[2]) + v0out[2] * tt +
+    ret[2] = tt3 * (2.0f * v0[2] - 2.0f * v1[2] + v0out[2] + v1in[2]) + tt2 * (-v0[2] * 3.0f + 3.0f * v1[2] - 2.0f * v0out[2] - v1in[2]) + v0out[2] * tt +
              v0[2];
     ret[3] = 1.0f;
 }
+
+
+
+
+
 
 void AnimLinear(float *ret, float *v0, float *v1, float tt)
 {
@@ -116,6 +121,10 @@ void AnimLinear(float *ret, float *v0, float *v1, float tt)
     ret[3] = 1.0f;
 }
 
+
+
+
+
 static float HokanLinear(float CurFrame, float FrameNum)
 {
     if (FrameNum <= CurFrame)
@@ -123,8 +132,14 @@ static float HokanLinear(float CurFrame, float FrameNum)
     return CurFrame / FrameNum;
 }
 
+
+
+
+
+
 void InitAnimCtrl(struct _mdlmng *lpMdlMng)
 {
+
     MI3HEAD *lpMi3Head = (MI3HEAD *)((MI3_INDEX *)lpMdlMng->lpMdlData->lpMi3Index)->Offset;
     struct _mi3_object_st *lpMi3Obj = (struct _mi3_object_st *)(lpMi3Head + 1);
     MIC_HEAD *lpMicHead = lpMdlMng->lpMdlData->lpMicHead;
@@ -133,10 +148,13 @@ void InitAnimCtrl(struct _mdlmng *lpMdlMng)
     struct _animCtrl *lpAnimCtrl;
     sceVu0FMATRIX lm_mat;
 
+
     SetMorphTarget(lpMdlMng->lpMdlData->lpVmdHead);
     lpMi3Head->ObjectNum -= MorphTargetMng.Num;
 
+
     lpMdlMng->lpAnimCtrl = MemAlloc(lpMi3Head->ObjectNum * sizeof(struct _animCtrl));
+
 
     lpMdlMng->IndexAnim = 0;
     lpMdlMng->lpMi3Head = lpMi3Head;
@@ -171,14 +189,31 @@ void InitAnimCtrl(struct _mdlmng *lpMdlMng)
         lpAnimCtrl->AnimSpeed = 1.0f;
         lpAnimCtrl->HokanFrame = 0.0f;
 
+
         lpAnimCtrl->ObjGroup = lpObjGroup ? lpObjGroup[i] : 1;
 
         lpAnimCtrl->lpHokanFunc = HokanLinear;
+
+
+
+
+
+
+
+
+
+
+
+
+
     }
+
+
 
     lpAnimCtrl = lpMdlMng->lpAnimCtrl;
     lpMi3Obj = (struct _mi3_object_st *)(lpMi3Head + 1);
     SetAnimLink(lpAnimCtrl, lpMi3Obj, (int)lpMi3Head->ObjectNum);
+
 }
 
 /* Lists the objects that are morph targets.  Never emitted: expanded in InitAnimCtrl.  Derived
@@ -232,40 +267,96 @@ static void SetAnimLink(struct _animCtrl *lpAnimCtrl, struct _mi3_object_st *lpM
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SetAnimFrame(struct _animCtrl *lpAnimCtrl, float Frame)
 {
     MI3TOD *lpTod = lpAnimCtrl->lpMi3Obj->lpTodData;
     unsigned int i;
 
-    if (Frame > lpAnimCtrl->MaxFrame)
-        lpAnimCtrl->NumFrame = lpAnimCtrl->MaxFrame;
-    else
-        lpAnimCtrl->NumFrame = Frame;
+    if (Frame > lpAnimCtrl->MaxFrame) lpAnimCtrl->NumFrame = lpAnimCtrl->MaxFrame;
+    else lpAnimCtrl->NumFrame = Frame;
     lpAnimCtrl->PrevFrame = lpAnimCtrl->NumFrame - 1.0f;
 
     for (i = 0; i < lpAnimCtrl->lpMi3Obj->TodKeyNum - 1; i++, lpTod++) {
         if (Frame <= (lpTod + 1)->KeyFrame)
-            break;
-    }
+            break; }
     lpAnimCtrl->lpTod = lpTod;
 }
+
+
+
+
+
 
 unsigned int AddAnimFrame(struct _animCtrl *lpAnimCtrl, float AddFrame)
 {
     MI3TOD *lpTod = lpAnimCtrl->lpMi3Obj->lpTodData;
+
 
     lpAnimCtrl->PrevFrame = lpAnimCtrl->NumFrame;
     lpAnimCtrl->NumFrame += AddFrame;
 
     if (lpAnimCtrl->NumFrame >= lpAnimCtrl->EndFrame) {
         if (lpAnimCtrl->Loop) {
-            lpAnimCtrl->NumFrame =
-                lpAnimCtrl->StartFrame + lpAnimCtrl->NumFrame - lpAnimCtrl->EndFrame;
+            lpAnimCtrl->NumFrame = lpAnimCtrl->StartFrame + lpAnimCtrl->NumFrame - lpAnimCtrl->EndFrame;
             lpAnimCtrl->lpTod = lpAnimCtrl->lpMi3Obj->lpTodData;
         } else {
+
+
+
+
+
+
+
+
+
+
             lpAnimCtrl->NumFrame = lpAnimCtrl->EndFrame;
         }
+
     }
+
+
+
+
+
 
     if (lpAnimCtrl->NumFrame >= lpAnimCtrl->MaxFrame) {
         lpAnimCtrl->NumFrame = lpAnimCtrl->MaxFrame;
@@ -279,6 +370,11 @@ unsigned int AddAnimFrame(struct _animCtrl *lpAnimCtrl, float AddFrame)
     return 1;
 }
 
+
+
+
+
+
 static void GetAnimFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpPos,
                              sceVu0FVECTOR *lpAng, sceVu0FVECTOR *lpScl)
 {
@@ -291,14 +387,21 @@ static void GetAnimFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpPos,
               lpAnimCtrl->lpVector[lpTod0->PosOutTanIndex],
               lpAnimCtrl->lpVector[lpTod1->PosInTanIndex], tt);
 
+
     AnimCurve(*lpAng, lpAnimCtrl->lpVector[lpTod0->AngleIndex],
               lpAnimCtrl->lpVector[lpTod1->AngleIndex],
               lpAnimCtrl->lpVector[lpTod0->AngOutTanIndex],
               lpAnimCtrl->lpVector[lpTod1->AngInTanIndex], tt);
 
+
     AnimLinear(*lpScl, lpAnimCtrl->lpVector[lpTod0->ScaleIndex],
                lpAnimCtrl->lpVector[lpTod1->ScaleIndex], tt);
+
 }
+
+
+
+
 
 static void GetAnimPosFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpPos, float AnimSpeed,
                                 float Rate)
@@ -307,20 +410,29 @@ static void GetAnimPosFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpP
     MI3TOD *lpTod1 = lpTod0 + 1;
     float tt = (lpAnimCtrl->NumFrame - lpTod0->KeyFrame) / lpTod0->FrameNum;
     sceVu0FVECTOR WkVec;
-
     if (lpAnimCtrl->HokanFrame < AnimSpeed) {
         AnimCurve(*lpPos, lpAnimCtrl->lpVector[lpTod0->PositionIndex],
                   lpAnimCtrl->lpVector[lpTod1->PositionIndex],
                   lpAnimCtrl->lpVector[lpTod0->PosOutTanIndex],
                   lpAnimCtrl->lpVector[lpTod1->PosInTanIndex], tt);
+
     } else {
+
+
+
         AnimCurve(WkVec, lpAnimCtrl->lpVector[lpTod0->PositionIndex],
                   lpAnimCtrl->lpVector[lpTod1->PositionIndex],
                   lpAnimCtrl->lpVector[lpTod0->PosOutTanIndex],
                   lpAnimCtrl->lpVector[lpTod1->PosInTanIndex], tt);
+
+
         AnimLinear((float *)lpPos, (float *)lpPos, WkVec, Rate);
     }
 }
+
+
+
+
 
 static void GetAnimAngFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpAng, float AnimSpeed,
                                 float Rate)
@@ -329,20 +441,25 @@ static void GetAnimAngFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpA
     MI3TOD *lpTod1 = lpTod0 + 1;
     float tt = (lpAnimCtrl->NumFrame - lpTod0->KeyFrame) / lpTod0->FrameNum;
     sceVu0FVECTOR WkVec;
-
     if (lpAnimCtrl->HokanFrame < AnimSpeed) {
         AnimCurve(*lpAng, lpAnimCtrl->lpVector[lpTod0->AngleIndex],
                   lpAnimCtrl->lpVector[lpTod1->AngleIndex],
                   lpAnimCtrl->lpVector[lpTod0->AngOutTanIndex],
                   lpAnimCtrl->lpVector[lpTod1->AngInTanIndex], tt);
+
     } else {
+
+
+
         AnimCurve(WkVec, lpAnimCtrl->lpVector[lpTod0->AngleIndex],
                   lpAnimCtrl->lpVector[lpTod1->AngleIndex],
                   lpAnimCtrl->lpVector[lpTod0->AngOutTanIndex],
                   lpAnimCtrl->lpVector[lpTod1->AngInTanIndex], tt);
+
         WkVec[0] = NORM_ANGLE(WkVec[0]);
         WkVec[1] = NORM_ANGLE(WkVec[1]);
         WkVec[2] = NORM_ANGLE(WkVec[2]);
+
         AnimLinear((float *)lpAng, (float *)lpAng, WkVec, Rate);
     }
 
@@ -351,6 +468,10 @@ static void GetAnimAngFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpA
     (*lpAng)[2] = NORM_ANGLE((*lpAng)[2]);
 }
 
+
+
+
+
 static void GetAnimSclFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpScl, float AnimSpeed,
                                 float Rate)
 {
@@ -358,16 +479,20 @@ static void GetAnimSclFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpS
     MI3TOD *lpTod1 = lpTod0 + 1;
     float tt = (lpAnimCtrl->NumFrame - lpTod0->KeyFrame) / lpTod0->FrameNum;
     float WkVec[4];
-
     if (lpAnimCtrl->HokanFrame < AnimSpeed) {
         AnimLinear(*lpScl, lpAnimCtrl->lpVector[lpTod0->ScaleIndex],
                    lpAnimCtrl->lpVector[lpTod1->ScaleIndex], tt);
+
         (*lpScl)[0] *= lpAnimCtrl->UserScl[0];
         (*lpScl)[1] *= lpAnimCtrl->UserScl[1];
         (*lpScl)[2] *= lpAnimCtrl->UserScl[2];
     } else {
+
+
+
         AnimLinear(WkVec, lpAnimCtrl->lpVector[lpTod0->ScaleIndex],
                    lpAnimCtrl->lpVector[lpTod1->ScaleIndex], tt);
+
         WkVec[0] *= lpAnimCtrl->UserScl[0];
         WkVec[1] *= lpAnimCtrl->UserScl[1];
         WkVec[2] *= lpAnimCtrl->UserScl[2];
@@ -375,6 +500,10 @@ static void GetAnimSclFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpS
         AnimLinear(*lpScl, *lpScl, WkVec, Rate);
     }
 }
+
+
+
+
 
 /* The master object moves by what the curve advances in the frame. */
 static void GetMasterAnimPosFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpPos,
@@ -387,6 +516,13 @@ static void GetMasterAnimPosFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTO
                 lpTod0->FrameNum; /* derived name */
     sceVu0FVECTOR Pos1, Pos2;
 
+
+
+
+
+
+
+
     AnimCurve(Pos1, lpAnimCtrl->lpVector[lpTod0->PositionIndex],
               lpAnimCtrl->lpVector[lpTod1->PositionIndex],
               lpAnimCtrl->lpVector[lpTod0->PosOutTanIndex],
@@ -397,15 +533,23 @@ static void GetMasterAnimPosFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTO
               lpAnimCtrl->lpVector[lpTod0->PosOutTanIndex],
               lpAnimCtrl->lpVector[lpTod1->PosInTanIndex], tt2);
 
+
+
     Pos2[0] -= Pos1[0];
     Pos2[1] -= Pos1[1];
     Pos2[2] -= Pos1[2];
     if (lpAnimCtrl->HokanFrame < AnimSpeed || (lpAnimCtrl->Flag & ANIM_FLAG_DIRECT)) {
         memcpy(*lpPos, Pos2, sizeof(float[3]));
     } else {
+
         AnimLinear(*lpPos, *lpPos, Pos2, Rate);
     }
 }
+
+
+
+
+
 
 static void GetMasterAnimAngFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpAng,
                                       float AnimSpeed, float Rate)
@@ -416,16 +560,18 @@ static void GetMasterAnimAngFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTO
     float tt2 = (AnimSpeed + (lpAnimCtrl->NumFrame - lpTod0->KeyFrame)) /
                 lpTod0->FrameNum; /* derived name */
     sceVu0FVECTOR Ang1, Ang2;
-
     AnimCurve(Ang1, lpAnimCtrl->lpVector[lpTod0->AngleIndex],
               lpAnimCtrl->lpVector[lpTod1->AngleIndex],
               lpAnimCtrl->lpVector[lpTod0->AngOutTanIndex],
               lpAnimCtrl->lpVector[lpTod1->AngInTanIndex], tt1);
 
+
     AnimCurve(Ang2, lpAnimCtrl->lpVector[lpTod0->AngleIndex],
               lpAnimCtrl->lpVector[lpTod1->AngleIndex],
               lpAnimCtrl->lpVector[lpTod0->AngOutTanIndex],
               lpAnimCtrl->lpVector[lpTod1->AngInTanIndex], tt2);
+
+
 
     Ang2[0] -= Ang1[0];
     Ang2[1] -= Ang1[1];
@@ -436,6 +582,7 @@ static void GetMasterAnimAngFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTO
     if (lpAnimCtrl->HokanFrame < AnimSpeed || (lpAnimCtrl->Flag & ANIM_FLAG_DIRECT)) {
         memcpy(*lpAng, Ang2, sizeof(float[3]));
     } else {
+
         AnimLinear(*lpAng, *lpAng, Ang2, Rate);
         (*lpAng)[0] = NORM_ANGLE((*lpAng)[0]);
         (*lpAng)[1] = NORM_ANGLE((*lpAng)[1]);
@@ -443,25 +590,134 @@ static void GetMasterAnimAngFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTO
     }
 }
 
+
+
+
+
+
 static void UpdateAnimLocalMatrix(struct _animCtrl *lpAnimCtrl)
 {
     if (!(lpAnimCtrl->Flag & ANIM_FLAG_LOCAL)) {
+
         MAKE_MATRIX(lpAnimCtrl->LocalMat, lpAnimCtrl->Pos, lpAnimCtrl->Ang, lpAnimCtrl->Scl);
     }
 }
 
-void PlayMi3(struct _mdlmng *lpMdlMng)
-{
-    struct _animCtrl *lpAnimCtrl;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void PlayMi3(struct _mdlmng *lpMdlMng)
+{ struct _animCtrl *lpAnimCtrl;
     if (!lpMdlMng->bUse)
         return;
 
     switch (lpMdlMng->lpMdlData->MdlType) {
     case 4:
     case 10:
-        if (!CheckDrawModel(lpMdlMng) || lpMdlMng->bErase)
-            return;
+        if (!CheckDrawModel(lpMdlMng) || lpMdlMng->bErase) return;
         break;
     case 1:
     case 2:
@@ -472,9 +728,12 @@ void PlayMi3(struct _mdlmng *lpMdlMng)
                 return;
         }
         break;
+
+
     case 6:
         break;
     }
+
 
     if (!lpMdlMng->lpMi3Head) {
         if (!lpMdlMng->bPresetMatrix) {
@@ -482,31 +741,50 @@ void PlayMi3(struct _mdlmng *lpMdlMng)
         }
     } else {
         lpAnimCtrl = lpMdlMng->lpAnimCtrl;
+
+
+
         if (GameSt.Pause)
             return;
         if (Menu_TD_IsPlay())
             return;
 
-        if (lpAnimCtrl && lpAnimCtrl->PrevFrame == lpAnimCtrl->EndFrame &&
-            lpAnimCtrl->NumFrame == lpAnimCtrl->PrevFrame)
+
+
+
+
+
+
+
+
+
+
+
+
+        if (lpAnimCtrl && lpAnimCtrl->PrevFrame == lpAnimCtrl->EndFrame && lpAnimCtrl->NumFrame == lpAnimCtrl->PrevFrame)
             return;
 
         CalcMasterMoveMi3Matrix(lpMdlMng);
     }
 
+
+
     UpdateWorldMatrixInAnim(lpMdlMng);
 
+
     if (GameSt.Pause || Menu_TD_IsPlay()) {
+
         CsMngRtaSetMat((unsigned int)lpMdlMng, MRX1, 0);
     } else {
+
+
         if (((VMDHEAD *)lpMdlMng->lpMdlData->lpVmdHead)->lpHeadParam->ClothDataID) {
-            if (!lpMdlMng->bErase)
-                CsMngRtaUpdate((unsigned int)lpMdlMng);
+            if (!lpMdlMng->bErase) CsMngRtaUpdate((unsigned int)lpMdlMng);
         }
     }
 
-    if (lpMdlMng->lpMdlData->lpDss)
-        DssPlay(lpMdlMng);
+
+    if (lpMdlMng->lpMdlData->lpDss) DssPlay(lpMdlMng);
 }
 
 /* The parameters of an animation, or NULL.  Derived name: expanded where it is called. */
@@ -532,16 +810,52 @@ static ANIM_PARAM *GetAnimParam(struct _mdlmng *lpMdlMng, int AnimID)
     return (lpAnimParam[Low].ID == AnimID) ? &lpAnimParam[Low] : NULL;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void CalcMi3ObjectMatrix(struct _animCtrl *lpAnimCtrl, float AnimSpeed, float HokanRate)
 {
+
+
     if (!lpAnimCtrl->ClothJoint) {
+
+
         GetAnimPosFrameData(lpAnimCtrl, &lpAnimCtrl->Pos, AnimSpeed, HokanRate);
         GetAnimAngFrameData(lpAnimCtrl, &lpAnimCtrl->Ang, AnimSpeed, HokanRate);
         GetAnimSclFrameData(lpAnimCtrl, &lpAnimCtrl->Scl, AnimSpeed, HokanRate);
 
-        UpdateAnimLocalMatrix(lpAnimCtrl);
-    }
+        UpdateAnimLocalMatrix(lpAnimCtrl); }
 }
+
+
+
+
+
 
 void CalcMasterMoveMi3Matrix(struct _mdlmng *lpMdlMng)
 {
@@ -559,40 +873,68 @@ void CalcMasterMoveMi3Matrix(struct _mdlmng *lpMdlMng)
 
         /* MasterMove has done the position and the angle of the master object. */
         if (i == 0) {
+
             GetAnimSclFrameData(lpAnimCtrl, &lpAnimCtrl->Scl, AnimSpeed, HokanRate);
             UpdateAnimLocalMatrix(lpAnimCtrl);
         } else {
+
             CalcMi3ObjectMatrix(lpAnimCtrl, AnimSpeed, HokanRate);
         }
 
+
         lpAnimCtrl->HokanFrame -= AnimSpeed;
-        if (lpAnimCtrl->HokanFrame < 0.0f)
-            lpAnimCtrl->HokanFrame = 0.0f;
+        if (lpAnimCtrl->HokanFrame < 0.0f) lpAnimCtrl->HokanFrame = 0.0f;
+
+
+
+
+
 
         lpAnimCtrl->State = lpMdlMng->AnimState;
+
+
+
         switch (lpAnimCtrl->State) {
         case 0:
             AddAnimFrame(lpAnimCtrl, AnimSpeed);
             break;
+
         case 1:
             break;
         }
     }
 }
 
+
+
+
+
+
 void MasterMove(struct _mdlmng *lpMdlMng)
 {
-    if (!lpMdlMng->bUse || !lpMdlMng->lpMi3Head)
-        return;
+
+
+    if (!lpMdlMng->bUse || !lpMdlMng->lpMi3Head) return;
+
+
+
 
     if (lpMdlMng->AnimState != 2)
+
         MasterMoveCalc(lpMdlMng);
 }
+
+
+
+
+
 
 static void MasterMoveCalc(struct _mdlmng *lpMdlMng)
 {
     struct _animCtrl *lpAnimCtrl = lpMdlMng->lpAnimCtrl;
     float AnimSpeed = lpMdlMng->AnimSpeed;
+
+
     float HokanRate = lpAnimCtrl->lpHokanFunc(AnimSpeed, lpAnimCtrl->HokanFrame);
 
     GetMasterAnimPosFrameData(lpAnimCtrl, &lpAnimCtrl->Pos, AnimSpeed, HokanRate);
@@ -604,9 +946,9 @@ static void MasterMoveCalc(struct _mdlmng *lpMdlMng)
     lpMdlMng->Ang[0] = NORM_ANGLE(lpMdlMng->Ang[0]);
     lpMdlMng->Ang[1] = NORM_ANGLE(lpMdlMng->Ang[1]);
     lpMdlMng->Ang[2] = NORM_ANGLE(lpMdlMng->Ang[2]);
-
     switch (lpMdlMng->lpMdlData->MdlType) {
     case 5:
+
         if (!(lpAnimCtrl->Flag & ANIM_FLAG_NO_MOVE)) {
             lpMdlMng->Pos[0] += lpAnimCtrl->Pos[0];
             lpMdlMng->Pos[2] += lpAnimCtrl->Pos[2];
@@ -614,6 +956,7 @@ static void MasterMoveCalc(struct _mdlmng *lpMdlMng)
         lpMdlMng->Pos[1] += lpAnimCtrl->Pos[1];
         break;
     default:
+
         if (!(lpAnimCtrl->Flag & ANIM_FLAG_NO_MOVE)) {
             lpMdlMng->Pos[0] += lpMdlMng->Scl[0] * (lpAnimCtrl->Pos[0] * cosf(lpMdlMng->Ang[1]) +
                                                     lpAnimCtrl->Pos[2] * sinf(lpMdlMng->Ang[1]));
@@ -629,6 +972,7 @@ static void MasterMoveCalc(struct _mdlmng *lpMdlMng)
 #define PARAM_FRAME(Param, Num)                                                                    \
     (((Param).FrmType == 0) ? (((Param).Value == FLT_MAX) ? (Num) : (Param).Value) : 0.0f)
 
+
 unsigned int ChangeAnimParam(struct _mdlmng *lpMdlMng, int AnimDataID, float Start)
 {
     MIC_HEAD *lpMicHead = lpMdlMng->lpMdlData->lpMicHead;
@@ -641,15 +985,39 @@ unsigned int ChangeAnimParam(struct _mdlmng *lpMdlMng, int AnimDataID, float Sta
     float StartFrame, EndFrame;
     ANIM_PARAM *lpAnimParam;
 
-    if (!lpMdlMng->lpMdlData->lpAniHead)
-        return 0;
+    if (!lpMdlMng->lpMdlData->lpAniHead) return 0;
 
     lpAnimParam = GetAnimParam(lpMdlMng, AnimDataID);
     if (!lpAnimParam)
+
+
+
+
         return 0;
+
+
+
+
+
+
+
+
+
 
     lpMi3Head = (MI3HEAD *)lpMi3Index[lpAnimParam->DataId].Offset;
     lpMi3Obj = (struct _mi3_object_st *)(lpMi3Head + 1);
+
+
+
+
+
+
+
+
+
+
+
+
 
     StartFrame = PARAM_FRAME(lpAnimParam->StartFrame, lpMi3Head->FrameNum);
     EndFrame = PARAM_FRAME(lpAnimParam->EndFrame, lpMi3Head->FrameNum);
@@ -658,14 +1026,16 @@ unsigned int ChangeAnimParam(struct _mdlmng *lpMdlMng, int AnimDataID, float Sta
     lpMdlMng->lpMi3Head = lpMi3Head;
     lpAnimCtrl = lpMdlMng->lpAnimCtrl;
     for (i = 0; i < lpMi3Head->ObjectNum; i++, lpAnimCtrl++, lpMi3Obj++) {
+
         if (!(lpAnimCtrl->ObjGroup & lpAnimParam->AnimGroup))
             continue;
-        if (lpAnimCtrl->Flag & ANIM_FLAG_OFF)
-            continue;
+        if (lpAnimCtrl->Flag & ANIM_FLAG_OFF) continue;
         if (lpAnimCtrl->Flag & ANIM_FLAG_KEEP)
             continue;
 
         CurFrame = lpAnimCtrl->NumFrame;
+
+
         lpAnimCtrl->StartFrame = StartFrame;
         lpAnimCtrl->EndFrame = EndFrame;
         lpAnimCtrl->MaxFrame = lpMi3Head->FrameNum;
@@ -675,40 +1045,96 @@ unsigned int ChangeAnimParam(struct _mdlmng *lpMdlMng, int AnimDataID, float Sta
         lpAnimCtrl->lpVector = (ANIM_VECTOR *)lpMicHead->VectorOffset;
 
         /* A negative start goes on from the frame of now. */
-        if (Start < 0.0f)
-            SetAnimFrame(lpAnimCtrl, CurFrame);
-        else
-            SetAnimFrame(lpAnimCtrl, Start);
+        if (Start < 0.0f) SetAnimFrame(lpAnimCtrl, CurFrame);
+        else SetAnimFrame(lpAnimCtrl, Start);
+
+
 
         lpAnimCtrl->HokanFrame = lpAnimParam->HokanFrame;
+
+
+
         lpAnimCtrl->AnimSpeed = 1.0f;
+
+
+
+
+
     }
     return 1;
 }
 
+
+
+
+
+
 unsigned int CheckAnimParam(struct _mdlmng *lpMdlMng, int AnimID)
 {
     return GetAnimParam(lpMdlMng, AnimID) != NULL;
+
+
+
+
+
+
+
+
 }
+
+
+
+
+
 
 unsigned int CheckAnimEndFrame(struct _animCtrl *lpAnimCtrl)
 {
     if (lpAnimCtrl->Loop) {
-        if (lpAnimCtrl->NumFrame >= lpAnimCtrl->EndFrame - 1.0f)
-            return 1;
+
+        if (lpAnimCtrl->NumFrame >= lpAnimCtrl->EndFrame - 1.0f) return 1;
     } else {
-        if (lpAnimCtrl->NumFrame >= lpAnimCtrl->EndFrame)
-            return 1;
+
+        if (lpAnimCtrl->NumFrame >= lpAnimCtrl->EndFrame) return 1;
     }
     return 0;
 }
 
+
+
+
+
+
 unsigned int CheckAnimNumFrame(struct _animCtrl *lpAnimCtrl, float frame)
 {
-    if (lpAnimCtrl->PrevFrame < frame && frame <= lpAnimCtrl->NumFrame)
-        return 1;
+    if (lpAnimCtrl->PrevFrame < frame && frame <= lpAnimCtrl->NumFrame) return 1;
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void SetMasterInitial(struct _mdlmng *lpMdlMng)
 {
@@ -719,11 +1145,22 @@ void SetMasterInitial(struct _mdlmng *lpMdlMng)
         return;
 
     lpMi3Obj = (struct _mi3_object_st *)((MI3HEAD *)lpMdlMng->lpMi3Head + 1);
+
     lpVector = (ANIM_VECTOR *)((MIC_HEAD *)lpMdlMng->lpMdlData->lpMicHead)->VectorOffset;
+
 
     memcpy(lpMdlMng->Pos, lpVector[lpMi3Obj->InitPositionIndex], sizeof(float[3]));
     memcpy(lpMdlMng->Ang, lpVector[lpMi3Obj->InitAngleIndex], sizeof(float[3]));
+
+
+
+
 }
+
+
+
+
+
 
 void SetHokanFrame(struct _mdlmng *lpMdlMng, float HokanFrame)
 {
@@ -733,11 +1170,14 @@ void SetHokanFrame(struct _mdlmng *lpMdlMng, float HokanFrame)
 
     if (!lpAnimCtrl)
         return;
-
     for (i = 0; i < lpMi3Head->ObjectNum; i++, lpAnimCtrl++) {
         lpAnimCtrl->HokanFrame = HokanFrame;
     }
 }
+
+
+
+
 
 /* Marks the objects the cloth simulation moves. */
 void SetClothJointFlag(struct _mdlmng *lpMdlMng)
@@ -748,11 +1188,15 @@ void SetClothJointFlag(struct _mdlmng *lpMdlMng)
 
     if (lpAnimCtrl && lpVmdHead->lpHeadParam->ClothDataID) {
         for (i = 0; i < lpVmdHead->ObjectNum; i++, lpAnimCtrl++) {
-            lpAnimCtrl->ClothJoint =
-                CsMngCheckClothJoint((unsigned int)lpMdlMng, lpAnimCtrl->ObjId);
+            lpAnimCtrl->ClothJoint = CsMngCheckClothJoint((unsigned int)lpMdlMng, lpAnimCtrl->ObjId);
         }
     }
 }
+
+
+
+
+
 
 void SetAnimUserScale(struct _mdlmng *lpMdlMng, int ObjId, float *Scale)
 {
@@ -761,6 +1205,11 @@ void SetAnimUserScale(struct _mdlmng *lpMdlMng, int ObjId, float *Scale)
     lpAnimCtrl += ObjId;
     sceVu0CopyVector(lpAnimCtrl->UserScl, Scale);
 }
+
+
+
+
+
 
 void SetAnimInitData(struct _mdlmng *lpMdlMng)
 {
@@ -772,15 +1221,22 @@ void SetAnimInitData(struct _mdlmng *lpMdlMng)
 
     if (!lpAnimCtrl)
         return;
-
     for (i = 0; i < lpMi3Head->ObjectNum; i++, lpAnimCtrl++) {
         lpVector = lpAnimCtrl->lpVector;
         lpMi3Obj = lpAnimCtrl->lpMi3Obj;
 
         memcpy(lpAnimCtrl->Pos, lpVector[lpMi3Obj->InitPositionIndex], sizeof(float[3]));
         memcpy(lpAnimCtrl->Ang, lpVector[lpMi3Obj->InitAngleIndex], sizeof(float[3]));
+
+
+
     }
 }
+
+
+
+
+
 
 void SetAnimLastFrame(struct _mdlmng *lpMdlMng)
 {
@@ -790,12 +1246,16 @@ void SetAnimLastFrame(struct _mdlmng *lpMdlMng)
 
     if (!lpAnimCtrl)
         return;
-
     for (i = 0; i < lpMi3Head->ObjectNum; i++, lpAnimCtrl++) {
         lpAnimCtrl->HokanFrame = 0.0f;
         SetAnimFrame(lpAnimCtrl, lpAnimCtrl->EndFrame);
     }
 }
+
+
+
+
+
 
 void UpdateWorldMatrixInAnim(struct _mdlmng *lpMdlMng)
 {
@@ -803,34 +1263,51 @@ void UpdateWorldMatrixInAnim(struct _mdlmng *lpMdlMng)
 
     if (lpMdlMng->bPresetMatrix)
         return;
-
     if (lpMdlMng->bUseWorldMat) {
         sceVu0CopyMatrix(lw_mat, lpMdlMng->WorldMat);
     } else {
+
         MAKE_MATRIX(lw_mat, lpMdlMng->Pos, lpMdlMng->Ang, lpMdlMng->Scl);
     }
-
     /* A weapon hangs on the player's wrist. */
     if (!lpMdlMng->lpMi3Head) {
         if (lpMdlMng->lpMdlData->MdlType == 7) {
             struct _mdlmng *lpMy = &MdlMng[160];
 
-            UpdateWorldMatrixNoAnim(lpMdlMng,
-                                    lpMy->lpObjMat[((MY_CTRL *)lpMy->lpCtrlSt)->WristObjId]);
+
+            UpdateWorldMatrixNoAnim(lpMdlMng, lpMy->lpObjMat[((MY_CTRL *)lpMy->lpCtrlSt)->WristObjId]);
         } else {
+
             UpdateWorldMatrixNoAnim(lpMdlMng, lw_mat);
         }
     } else {
+
+
+
+
+
+
+
+
+
         if (lpMdlMng->lpMdlData->MdlType == 7) {
             struct _mdlmng *lpMy = &MdlMng[160];
+
 
             UpdateWorldMatrixWithAnim(lpMdlMng, lpMdlMng->lpAnimCtrl,
                                       lpMy->lpObjMat[((MY_CTRL *)lpMy->lpCtrlSt)->WristObjId]);
         } else {
+
             UpdateWorldMatrixWithAnim(lpMdlMng, lpMdlMng->lpAnimCtrl, lw_mat);
         }
     }
+
+
 }
+
+
+
+
 
 /* Puts the model on the frame it is at. */
 void ReCalcMi3Matrix(struct _mdlmng *lpMdlMng)
@@ -843,11 +1320,13 @@ void ReCalcMi3Matrix(struct _mdlmng *lpMdlMng)
     float HokanRate;
 
     for (i = 0; i < lpMi3Head->ObjectNum; i++, lpAnimCtrl++) {
+
         SetAnimFrame(lpAnimCtrl, NumFrames);
 
         lpAnimCtrl->HokanFrame = 0.0f;
 
         HokanRate = lpAnimCtrl->lpHokanFunc(AnimSpeed, lpAnimCtrl->HokanFrame);
+
 
         if (i == 0) {
             GetMasterAnimPosFrameData(lpAnimCtrl, &lpAnimCtrl->Pos, AnimSpeed, HokanRate);
@@ -855,6 +1334,7 @@ void ReCalcMi3Matrix(struct _mdlmng *lpMdlMng)
             GetAnimSclFrameData(lpAnimCtrl, &lpAnimCtrl->Scl, AnimSpeed, HokanRate);
             UpdateAnimLocalMatrix(lpAnimCtrl);
         } else {
+
             CalcMi3ObjectMatrix(lpAnimCtrl, AnimSpeed, HokanRate);
         }
     }

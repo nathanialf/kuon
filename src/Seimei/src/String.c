@@ -23,11 +23,92 @@ char *SearchFileName(char *lpStrTop)
     char *lpStr = lpStrTop;
     int strAdd;
 
-    while (strAdd = SearchChar(lpStr, '\\') != -1) {
-        lpStr += strAdd;
-    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    while (strAdd = SearchChar(lpStr, '\\') != -1) { lpStr += strAdd; }
+
     return lpStr;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void ChangeExtension(void *lpBuf, char *lpStrTop, char *lpExt)
 {
@@ -37,6 +118,12 @@ void ChangeExtension(void *lpBuf, char *lpStrTop, char *lpExt)
     strcat(lpBuf, lpExt);
 }
 
+
+
+
+
+
+
 void StringCorrectPath4Disc(char *lpStrTop, int mode)
 {
     char *lpStr = lpStrTop;
@@ -45,10 +132,8 @@ void StringCorrectPath4Disc(char *lpStrTop, int mode)
     if (strncmp(lpStrTop, "cdrom0:", 6))
         colonFlag = 1;
     while (*lpStr != 0) {
-        if (*lpStr == ':')
-            colonFlag = 1;
-        if (colonFlag && mode)
-            *lpStr = toupper(*lpStr);
+        if (*lpStr == ':') colonFlag = 1;
+        if (colonFlag && mode) *lpStr = toupper(*lpStr);
         if (*lpStr == '/') {
             *lpStr = '\\';
         }

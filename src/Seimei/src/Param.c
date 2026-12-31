@@ -4,18 +4,57 @@
 
 static unsigned char *lpEneParamBuf = NULL;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ReadEneParam(void)
 {
     ReadBinderFile("eneparam.bnd", (void **)&lpEneParamBuf, 0, 23);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ENEPARAM *GetEneParam(int EneID, unsigned char TeamNo)
 {
-    if (lpEneParamBuf == 0) {
-        return 0;
-    }
+    if (lpEneParamBuf == 0) { return 0; }
+
     if (TeamNo == 1) {
         return (ENEPARAM *)GetBindOffsetByIndex((BINDHEAD *)lpEneParamBuf, EneID);
     }
+
+
+
+
     return (ENEPARAM *)GetBindOffsetByIndex((BINDHEAD *)lpEneParamBuf, EneID + 50);
 }

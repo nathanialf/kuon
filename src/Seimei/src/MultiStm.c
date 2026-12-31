@@ -10,55 +10,109 @@ static char StmThreadBuf[2048] __attribute__((aligned(64)));
 static void StmReadEndCallBack(int StmIndex);
 static void StmReadErrCallBack(int StmIndex, int Error);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void InitMultiStm(void)
 {
     int i;
     CdRMode CdRMode = {0};
 
+
     memset(StmMng, 0, sizeof(StmMng));
+
 
     fsmfstrm_Init();
 
+
     fsmfstrm_ThreadInit(StmThreadBuf, sizeof(StmThreadBuf), 48);
 
+
     fsmfstrm_DmaInit();
+
     fsmfstrm_AllocDmaBuffer(32 * 1024);
+
 
     fsmfstrm_SetReadEndCallBack(StmReadEndCallBack);
     fsmfstrm_SetReadErrorCallBack(StmReadErrCallBack);
 
+
     fsmfstrm_SetReadPacketSize(64 * 1024);
 
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < 7; i++)
+    {
         StmMng[i].InfoIndex = fsmfstrm_AllocStream(64 * 1024);
+
 
         fsmfstrm_SetReloadSize(StmMng[i].InfoIndex, 32 * 1024);
 
+
+
         fsmfstrm_SetCdRMode(StmMng[i].InfoIndex, &CdRMode);
     }
+
 
     CdRMode.spindlctrl = 1;
     fsmfstrm_SetCdRMode(StmMng[0].InfoIndex, &CdRMode);
     fsmfstrm_SetReloadSize(StmMng[0].InfoIndex, 64 * 1024);
 }
 
+
+
+
+
+
 static void StmReadEndCallBack(int StmIndex)
 {
+
     fsmfstrm_FreeStreamBuffer(StmIndex);
+
     fsmfstrm_DetachFileSector(StmIndex);
+
+
 }
+
+
+
+
+
 
 static void StmReadErrCallBack(int StmIndex, int Error)
 {
-    if (StmIndex > 0 && StmIndex < 7) {
-        if (Error == SCECdErTRMOPN) {
+
+
+
+    if (StmIndex > 0 && StmIndex < 7)
+    {
+        if (Error == SCECdErTRMOPN)
+        {
             SetVagStmFade(0, 5, 10);
             SetVagStmFade(1, 5, 10);
             SetVagStmFade(2, 5, 10);
             SetVagStmFade(3, 5, 10);
             SetVagStmFade(4, 5, 10);
             SetVagStmFade(5, 5, 10);
-        } else {
+        }
+        else
+        {
             SetVagStmFade(0, 4, 60);
             SetVagStmFade(1, 4, 60);
             SetVagStmFade(2, 4, 60);

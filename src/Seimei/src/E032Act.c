@@ -12,12 +12,38 @@ static void SetE032Dead(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short A
 
 static void SetE032SpiritDead(void); /* derived name */
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void E032ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     lpCtrl->func.ActFunc[ENEACT_ATTACK] = E032ActAttack;
 
+
     lpCtrl->func.SetActFunc[ENEACT_DEAD] = (void *)SetE032Dead;
 }
+
+
+
+
+
 
 static void E032ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
@@ -25,26 +51,27 @@ static void E032ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     ENEPARAM *lpEnePrm = lpEne->lpMdlData->lpPrm;
     float CorrectAng = lpEnePrm->Attack[lpEne->AttackNo].angCorrect / 10.0f;
 
+
     if (lpEne->AttackNo == 0) {
         if (CheckAnimNumFrame(lpAnimCtrl, 35.0f) || CheckAnimNumFrame(lpAnimCtrl, 90.0f)) {
             sceVu0FVECTOR pos = {0.0f, -1.0f, 1.0f, 1.0f};
             sceVu0FVECTOR ang;
             sceVu0FMATRIX mEne;
-
             sceVu0CopyVector(ang, lpEne->Ang);
             ang[1] += PI;
             MakeMatrixFromAngPos(mEne, ang, lpEne->Pos);
             sceVu0ApplyMatrix(pos, mEne, pos);
             SFX_Create_OnDir_Dmg(470, pos, mEne[2], lpEnePrm ? lpEnePrm->no : 0, lpEne->AttackNo);
         }
+
     }
+
 
     if (lpEne->AttackNo == 2) {
         if (CheckAnimNumFrame(lpAnimCtrl, 72.0f)) {
             sceVu0FVECTOR pos = {0.0f, -1.0f, 1.0f, 1.0f};
             sceVu0FVECTOR ang;
             sceVu0FMATRIX mEne;
-
             sceVu0CopyVector(ang, lpEne->Ang);
             ang[1] += PI;
             MakeMatrixFromAngPos(mEne, ang, lpEne->Pos);
@@ -53,14 +80,15 @@ static void E032ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         }
     }
 
+
+
     if (lpEne->AttackNo == 1) {
         if (CheckAnimNumFrame(lpAnimCtrl, 90.0f)) {
             struct _mdlmng *lpSpirit = CheckE032UseSpirit(lpEne, lpCtrl);
 
-            if (lpSpirit) {
-                ENECTRL *lpSpiritCtrl;
-
+            if (lpSpirit) { ENECTRL *lpSpiritCtrl;
                 EneAppear(39, 1, lpSpirit, lpEne->Pos, lpEne->Ang[1], V1, 1, 6, 0, NULL, NULL);
+
                 lpSpiritCtrl = lpSpirit->lpCtrlSt;
                 lpSpiritCtrl->bFree = 1;
                 lpSpiritCtrl->NoSave = 1;
@@ -73,18 +101,27 @@ static void E032ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         if (lpEne->Target.lpMdl && lpCtrl->attackOff) {
             SetEneAttackOff(lpEne, lpCtrl);
         } else {
+
+
             lpCtrl->func.SetActFunc[ENEACT_STAY](lpEne, lpCtrl, 2);
         }
         lpEne->Target.angY = lpEne->Ang[1];
     }
 
+
     lpEne->Ang[1] = Math_GotoAngle(lpEne->Ang[1], lpEne->Target.angY, DEG2RAD(CorrectAng));
 }
+
+
+
+
+
 
 static void SetE032Dead(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short AnimIndex)
 {
     lpCtrl->func.actID = ENEACT_DEAD;
     ChangeAnimParam(lpEne, AnimIndex, 0.0f);
+
 
     SetE032SpiritDead();
 }

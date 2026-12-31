@@ -26,14 +26,10 @@
 #include "sce/libvu0.h"
 #include "sce/stdlib.h"
 #include "sce/string.h"
-
 #define BUF_BP 0x2A00 /* derived name: where the copy of the frame is */
-
-#define PSMCT16 2 /* derived name */
-#define PSMT4 20  /* derived name */
-
-#define GS_TEXA 59 /* derived name */
-
+#define PSMCT16 2     /* derived name */
+#define PSMT4 20      /* derived name */
+#define GS_TEXA 59    /* derived name */
 /* Values of GS registers.  Derived names. */
 #define FRAME(fbp, fbw, psm, fbmsk)                                                                \
     ((unsigned long)(fbp) | ((unsigned long)(fbw) << 16) | ((unsigned long)(psm) << 24) |          \
@@ -56,7 +52,6 @@
     (GS_SET_TEX0(tbp, tbw, psm, tw, th, tcc, tfx) | ((unsigned long)(cbp) << 37) |                 \
      ((unsigned long)(cpsm) << 51) | ((unsigned long)(csm) << 55) | ((unsigned long)(csa) << 56) | \
      ((unsigned long)(cld) << 61))
-
 typedef struct {
     unsigned char Use;
     unsigned char MakeTexture;
@@ -64,18 +59,15 @@ typedef struct {
     struct _mdlmng *lpMdlMng;
     void *lpImage;
 } MODEL_BLUR_MNG; /* derived name */
-
 typedef struct {
     unsigned char State;
     unsigned char Alpha;
     unsigned char unused[2];
 } DARK_FILTER_MNG; /* derived name */
-
 typedef struct {
     int WaitCounter;
     int AlreadyOn;
 } TV_EFFECT_MNG; /* derived name */
-
 typedef struct {
     unsigned char Use;
     unsigned char Mode;
@@ -83,7 +75,6 @@ typedef struct {
     unsigned char Alpha;
     int VoiceHdl;
 } TV_NOISE; /* derived name */
-
 typedef struct {
     unsigned char Use;
     unsigned char Alpha;
@@ -93,7 +84,6 @@ typedef struct {
     char ShiftY;
     unsigned char unused[2];
 } TV_FLASH; /* derived name */
-
 typedef struct {
     unsigned char Use;
     unsigned char Mode;
@@ -102,7 +92,6 @@ typedef struct {
     int Width;
     int Height;
 } TV_SWITCH; /* derived name */
-
 static unsigned char FrameBuffer[2][128 * 112 * 3];
 MODEL_BLUR_MNG ModelBlurMng[4];
 static DARK_FILTER_MNG DarkFilterMng;
@@ -113,7 +102,6 @@ static TV_SWITCH TVSwitch;
 static TV_NOISE TVNoise;
 static TV_FLASH TVFlash;
 static int FrameID = 0;
-
 static void CopySmallFrameBuffer(void);
 static void SwapFadedFrame(void);
 static void MakeGrayImage(unsigned char *lpImage, int Num);
@@ -125,21 +113,34 @@ static void ResetCharaPriority(unsigned char Priority);
 static void SetTVSwitch(void);
 static void SetTVNoise(void);
 static void SetTVFlash(void);
-
 void ClearFadedFilter(void)
 {
     memset(FrameBuffer, 0, sizeof(FrameBuffer));
     FrameID = 0;
 }
 
+
+
+
+
+
 void DrawFadedFilter(void)
 {
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
+
+
+
+
 
     SwapFadedFrame();
 
     BlendFrameFilter();
 }
+
+
+
+
+
 
 /* The frame, drawn at a quarter of its size where the filters keep their copy. */
 static void CopySmallFrameBuffer(void)
@@ -151,8 +152,10 @@ static void CopySmallFrameBuffer(void)
 
     *lpCurDMA++ = DMA_CNT(21);
     *lpCurDMA++ = 0;
+
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(21);
+
 
     *lpCurDMA++ = GIF_EOP(11);
     *lpCurDMA++ = GIF_PRIM(1, 0x156);
@@ -171,8 +174,7 @@ static void CopySmallFrameBuffer(void)
     *((unsigned long *)lpCurDMA)++ = GS_ZBUF_1;
     *((unsigned long *)lpCurDMA)++ = 96;
     *((unsigned long *)lpCurDMA)++ = GS_TEX1_1;
-    *((unsigned long *)lpCurDMA)++ = GS_SET_TEX0(lpDrawEnv->frame1.FBP * 32, lpDrawEnv->frame1.FBW,
-                                                 lpDrawEnv->frame1.PSM, 9, 9, 0, 0);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_TEX0(lpDrawEnv->frame1.FBP * 32, lpDrawEnv->frame1.FBW, lpDrawEnv->frame1.PSM, 9, 9, 0, 0);
     *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TEST_1;
@@ -193,6 +195,7 @@ static void CopySmallFrameBuffer(void)
     *((unsigned long *)lpCurDMA)++ = GS_SET_UV(512, 448);
     *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 + 64) * 16, (2048 + 56) * 16, 0xFFFFFFFF);
 
+
     *lpCurDMA++ = GIF_EOP(5);
     *lpCurDMA++ = 0x10000000;
     *lpCurDMA++ = 14;
@@ -209,6 +212,7 @@ static void CopySmallFrameBuffer(void)
     *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpDrawEnv->zbuf1;
     *((unsigned long *)lpCurDMA)++ = GS_ZBUF_1;
 
+
     *lpCurDMA++ = DMA_END(0);
     *lpCurDMA++ = 0;
     *lpCurDMA++ = 0;
@@ -218,6 +222,7 @@ static void CopySmallFrameBuffer(void)
 
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
 
+
     *D1_QWC = 0;
     *D1_MADR = 0;
     *D1_TADR = (int)DMABuf;
@@ -226,10 +231,16 @@ static void CopySmallFrameBuffer(void)
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
 }
 
+
+
+
+
+
 /* Makes an image of 24-bit pixels gray. */
 void MakeFadedFilter(void)
 {
     MakeGrayImage(FrameBuffer[1 - FrameID], 128 * 112);
+
 }
 
 /* Derived name: expanded where it is called, so the image keeps no name for it. */
@@ -268,6 +279,171 @@ static void SwapFadedFrame(void)
     sceGsSyncPath(0, 0);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void BlendFrameFilter(void)
 {
     static unsigned int DMABuf[48];
@@ -275,6 +451,7 @@ static void BlendFrameFilter(void)
 
     *lpCurDMA++ = DMA_CNT(9);
     *lpCurDMA++ = 0;
+
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(9);
 
@@ -290,7 +467,11 @@ static void BlendFrameFilter(void)
 
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA(0, 1, 2, 1, 64);
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
+
     *((unsigned long *)lpCurDMA)++ = GS_SET_TEX0(BUF_BP, 2, PSMCT24, 7, 7, 0, 0);
+
+
+
     *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
     *((unsigned long *)lpCurDMA)++ = GS_SET_RGBAQ(128, 128, 128, 128, 0x3F800000);
     *((unsigned long *)lpCurDMA)++ = GS_RGBAQ;
@@ -302,8 +483,13 @@ static void BlendFrameFilter(void)
 
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 - 256) * 16, (2048 - 224) * 16, 0xFFFFFFFF);
+
     *((unsigned long *)lpCurDMA)++ = GS_SET_UV(128, 112);
+
+
+
     *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 + 256) * 16, (2048 + 224) * 16, 0xFFFFFFFF);
+
 
     *lpCurDMA++ = DMA_END(0);
     *lpCurDMA++ = 0;
@@ -314,6 +500,7 @@ static void BlendFrameFilter(void)
 
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
 
+
     *D1_QWC = 0;
     *D1_MADR = 0;
     *D1_TADR = (int)DMABuf;
@@ -322,20 +509,157 @@ static void BlendFrameFilter(void)
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void InitPcrtc(void) {}
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SetPcrtc(void) {}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void SetBlurFilter(int Mode)
 {
     lpDrawMng->BlurMode = Mode;
+
 }
+
+
+
+
+
 
 void DrawBlurFilter(void)
 {
     unsigned int *lpCurDMA = lpMdlPacketMem;
     DRAWENV *lpDrawEnv;
     unsigned char Rate; /* derived name */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     if (lpDrawMng->BlurRate == 0)
         lpDrawMng->BlurRate = 32;
@@ -358,12 +682,15 @@ void DrawBlurFilter(void)
         break;
     }
 
+
     lpDrawEnv = lpDrawMng->dbBufID ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
     *lpCurDMA++ = DMA_CNT(10);
     *lpCurDMA++ = 0;
+
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(10);
+
 
     *lpCurDMA++ = 6;
     *lpCurDMA++ = GIF_PRIM(1, 0x156);
@@ -378,6 +705,7 @@ void DrawBlurFilter(void)
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
     *((unsigned long *)lpCurDMA)++ =
         GS_SET_TEX0(lpDrawEnv->frame1.FBP * 2048 / 64, 8, PSMCT24, 9, 9, 1, 0);
+
     *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
     *((unsigned long *)lpCurDMA)++ = 32;
     *((unsigned long *)lpCurDMA)++ = GS_TEX1_1;
@@ -432,10 +760,547 @@ static void SetDarkFilterOff(void) /* derived name */
     ResetCharaPriority(1);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 unsigned char CheckDarkFilter(void)
 {
     return DarkFilterMng.State >= 2;
+
+
 }
+
+
+
+
+
 
 void DrawDarkFilter(void)
 {
@@ -443,50 +1308,68 @@ void DrawDarkFilter(void)
     struct _mdlmng *lpMdlMng;
     sceVu0FVECTOR Color;
 
+
+
+
     if (MdlMng[160].IndexAnim == 47) {
         if (DarkFilterMng.State == 1)
             SetDarkFilterOn();
         else if (DarkFilterMng.State == 0)
             DarkFilterMng.State = 1;
-    } else {
+    }
+    else {
         if (DarkFilterMng.State == 2) {
-            DarkFilterMng.State = 3;
-        } else if (DarkFilterMng.State == 1) {
+            DarkFilterMng.State = 3; }
+        else if (DarkFilterMng.State == 1) {
             DarkFilterMng.State = 0;
         }
     }
 
     if (DarkFilterMng.State >= 2) {
+
+
         GetAmbientColor(&Color);
         Color[0] += (1.0f - Color[0]) * DarkFilterMng.Alpha / 100.0f;
         Color[1] += (1.0f - Color[1]) * DarkFilterMng.Alpha / 100.0f;
         Color[2] += (1.0f - Color[2]) * DarkFilterMng.Alpha / 100.0f;
 
         for (lpMdlMng = &MdlMng[144]; lpMdlMng < &MdlMng[219]; lpMdlMng++) {
+
+
+
             if (lpMdlMng->bUse && lpMdlMng->Priority == 5)
+
                 sceVu0CopyVector(lpMdlMng->AmbientCol, Color);
         }
+
         for (lpMdlMng = &MdlMng[48]; lpMdlMng < &MdlMng[144]; lpMdlMng++) {
             if (lpMdlMng->bUse && lpMdlMng->Priority == 5)
+
                 sceVu0CopyVector(lpMdlMng->AmbientCol, Color);
         }
+
 
         if (DarkFilterMng.State == 2) {
             if (DarkFilterMng.Alpha > 98)
                 DarkFilterMng.Alpha = 100;
             else
                 DarkFilterMng.Alpha += 2;
-        } else if (DarkFilterMng.State == 3) {
+        }
+        else if (DarkFilterMng.State == 3) {
             if (DarkFilterMng.Alpha > 2)
                 DarkFilterMng.Alpha -= 2;
+
             else {
                 SetDarkFilterOff();
                 return;
             }
         }
 
+
+
         *lpCurDMA++ = DMA_CNT(9);
         *lpCurDMA++ = 0;
+
         *lpCurDMA++ = 0;
         *lpCurDMA++ = VIF_DIRECTHL(9);
 
@@ -521,8 +1404,11 @@ void DrawDarkFilter(void)
         *((unsigned long *)lpCurDMA)++ = GS_ZBUF_1;
 
         lpMdlPacketMem = lpCurDMA;
-    }
-}
+    } }
+
+
+
+
 
 /* Moves the characters to a drawing priority, lit by the current ambient colour. */
 static void SetCharaPriority(unsigned char Priority)
@@ -530,26 +1416,37 @@ static void SetCharaPriority(unsigned char Priority)
     struct _mdlmng *lpMdlMng;
     VMDHEADPARAM *lpVmdHeadParam;
 
+
     for (lpMdlMng = &MdlMng[144]; lpMdlMng < &MdlMng[219]; lpMdlMng++) {
+
+
+
         if (!lpMdlMng->bUse) {
             continue;
         }
         lpVmdHeadParam = ((VMDHEAD *)lpMdlMng->lpMdlData->lpVmdHead)->lpHeadParam;
         if (lpVmdHeadParam && lpVmdHeadParam->AmbientID) {
-            continue;
-        }
+            continue; }
+
         if (lpMdlMng->lpMdlData->MdlType == 1 && CheckEneDead(lpMdlMng)) {
             continue;
         }
         lpMdlMng->Priority = Priority;
+
         lpMdlMng->bUseMdlAmbient = 1;
         GetAmbientColor(&lpMdlMng->AmbientCol);
+
+
+
+
     }
+
 
     for (lpMdlMng = &MdlMng[48]; lpMdlMng < &MdlMng[144]; lpMdlMng++) {
         if (!lpMdlMng->bUse) {
             continue;
         }
+
         if (!(lpMdlMng->Flags & 6)) {
             continue;
         }
@@ -561,18 +1458,33 @@ static void SetCharaPriority(unsigned char Priority)
             continue;
         }
         lpMdlMng->Priority = Priority;
+
         if (!(lpMdlMng->Flags & 4)) {
             lpMdlMng->bUseMdlAmbient = 1;
             GetAmbientColor(&lpMdlMng->AmbientCol);
         }
+
+
+
+
     }
+
 }
 
 static void ResetCharaPriority(unsigned char Priority)
 {
     struct _mdlmng *lpMdlMng;
 
+
+
+
+
+
+
     for (lpMdlMng = &MdlMng[144]; lpMdlMng < &MdlMng[219]; lpMdlMng++) {
+
+
+
         if (!lpMdlMng->bUse) {
             continue;
         }
@@ -582,6 +1494,7 @@ static void ResetCharaPriority(unsigned char Priority)
         lpMdlMng->Priority = Priority;
         lpMdlMng->bUseMdlAmbient = 0;
     }
+
 
     for (lpMdlMng = &MdlMng[48]; lpMdlMng < &MdlMng[144]; lpMdlMng++) {
         if (!lpMdlMng->bUse) {
@@ -593,7 +1506,14 @@ static void ResetCharaPriority(unsigned char Priority)
         lpMdlMng->Priority = Priority;
         lpMdlMng->bUseMdlAmbient = 0;
     }
+
 }
+
+
+
+
+
+
 
 /* Fades the frame into its negative. */
 void DrawNegaPosiFilter(void)
@@ -603,7 +1523,6 @@ void DrawNegaPosiFilter(void)
         (lpDrawMng->dbBufID == 0) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     unsigned char Rate = GameSt.NegaPosi;        /* derived name */
     unsigned char RateB = 128 - GameSt.NegaPosi; /* derived name */
-
     *lpCurDMA++ = DMA_CNT(27);
     *lpCurDMA++ = 0;
     *lpCurDMA++ = 0;
@@ -616,8 +1535,7 @@ void DrawNegaPosiFilter(void)
 
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TEXFLUSH;
-    *((unsigned long *)lpCurDMA)++ =
-        GS_SET_BITBLTBUF(lpDrawEnv->frame1.FBP * 32, 8, PSMCT24, BUF_BP, 8, PSMCT24);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_BITBLTBUF(lpDrawEnv->frame1.FBP * 32, 8, PSMCT24, BUF_BP, 8, PSMCT24);
     *((unsigned long *)lpCurDMA)++ = GS_BITBLTBUF;
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TRXPOS;
@@ -695,22 +1613,46 @@ void DrawNegaPosiFilter(void)
     lpMdlPacketMem = lpCurDMA;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void InitGlareFilter(void)
 {
+
     GameSt.GlareId = GetMapGlareID();
 }
+
+
+
+
+
 
 void SetGlareFilter(int Mode)
 {
     GameSt.GlareId = Mode;
 }
 
+
+
+
+
 /* What is brighter than a threshold, blurred eight times and added to the frame. */
 void DrawGlareFilter(void)
 {
     unsigned int *lpCurDMA = lpMdlPacketMem;
-    DRAWENV *lpDrawEnv =
-        (lpDrawMng->dbBufID == 0) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
+    DRAWENV *lpDrawEnv = (lpDrawMng->dbBufID == 0) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     GLARE_INFO *lpGlareInfo = &lpDebugParam->GlareInfo[GameSt.GlareId];
     int i;
     unsigned int Fbp;
@@ -726,14 +1668,19 @@ void DrawGlareFilter(void)
         {-0.0115470054f, 0.0115470054f},
     };
 
+
+
+
     if (GameSt.GlareId == 0) {
         return;
     }
 
     *lpCurDMA++ = DMA_CNT(90);
     *lpCurDMA++ = 0;
+
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(90);
+
 
     *lpCurDMA++ = GIF_EOP(7);
     *lpCurDMA++ = GIF_PRIM(1, 0x6);
@@ -752,9 +1699,7 @@ void DrawGlareFilter(void)
     *((unsigned long *)lpCurDMA)++ = GS_ZBUF_1;
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TEST_1;
-    *((unsigned long *)lpCurDMA)++ =
-        GS_SET_RGBAQ(lpGlareInfo->Threshold[0], lpGlareInfo->Threshold[1],
-                     lpGlareInfo->Threshold[2], 128, 0x3F800000);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_RGBAQ(lpGlareInfo->Threshold[0], lpGlareInfo->Threshold[1], lpGlareInfo->Threshold[2], 128, 0x3F800000);
     *((unsigned long *)lpCurDMA)++ = GS_RGBAQ;
 
     *lpCurDMA++ = GIF_EOP(2);
@@ -765,27 +1710,39 @@ void DrawGlareFilter(void)
     *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 - 65) * 16, (2048 - 57) * 16, 0xFFFFFFFF);
     *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 + 64) * 16, (2048 + 56) * 16, 0xFFFFFFFF);
 
+
+
     *lpCurDMA++ = GIF_EOP(5);
     *lpCurDMA++ = GIF_PRIM(1, 0x56);
+
+
+
+
     *lpCurDMA++ = 14;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 96;
     *((unsigned long *)lpCurDMA)++ = GS_TEX1_1;
-    *((unsigned long *)lpCurDMA)++ = GS_SET_TEX0(lpDrawEnv->frame1.FBP * 32, lpDrawEnv->frame1.FBW,
-                                                 lpDrawEnv->frame1.PSM, 9, 9, 0, 0);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_TEX0(lpDrawEnv->frame1.FBP * 32, lpDrawEnv->frame1.FBW, lpDrawEnv->frame1.PSM, 9, 9, 0, 0);
     *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
     *((unsigned long *)lpCurDMA)++ = GS_SET_RGBAQ(128, 128, 128, 128, 0x3F800000);
     *((unsigned long *)lpCurDMA)++ = GS_RGBAQ;
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA(0, 1, 2, 2, 128);
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
+
     *((unsigned long *)lpCurDMA)++ = GS_SET_CLAMP(2, 2, 0, 511, 0, 447);
     *((unsigned long *)lpCurDMA)++ = GS_CLAMP_1;
 
+
     *lpCurDMA++ = GIF_EOP(2);
     *lpCurDMA++ = GIF_REGLIST(2);
+
     *lpCurDMA++ = 0x42;
+
+
+
     *lpCurDMA++ = 0;
+
 
     *((float *)lpCurDMA)++ = -0.04f;
     *((float *)lpCurDMA)++ = -0.04f;
@@ -793,6 +1750,13 @@ void DrawGlareFilter(void)
     *((float *)lpCurDMA)++ = 1.04f;
     *((float *)lpCurDMA)++ = 0.915f;
     *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 + 64) * 16, (2048 + 56) * 16, 0xFFFFFFFF);
+
+
+
+
+
+
+
 
     *lpCurDMA++ = GIF_EOP(1);
     *lpCurDMA++ = 0x10000000;
@@ -802,11 +1766,14 @@ void DrawGlareFilter(void)
     *((unsigned long *)lpCurDMA)++ = GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
     *((unsigned long *)lpCurDMA)++ = GS_CLAMP_1;
 
+
     for (i = 0; i < 8; i++) {
+
         if (!(i & 1)) {
             Fbp = 344;
             Tbp = 10752;
-        } else {
+        }
+        else {
             Fbp = 336;
             Tbp = 11008;
         }
@@ -836,6 +1803,7 @@ void DrawGlareFilter(void)
         *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 + 64) * 16, (2048 + 56) * 16, 0xFFFFFFFF);
     }
 
+
     *lpCurDMA++ = GIF_EOP(5);
     *lpCurDMA++ = 0x10000000;
     *lpCurDMA++ = 14;
@@ -852,6 +1820,7 @@ void DrawGlareFilter(void)
     *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpDrawEnv->zbuf1;
     *((unsigned long *)lpCurDMA)++ = GS_ZBUF_1;
 
+
     *lpCurDMA++ = GIF_EOP(3);
     *lpCurDMA++ = GIF_PRIM(1, 0x156);
     *lpCurDMA++ = 14;
@@ -862,6 +1831,7 @@ void DrawGlareFilter(void)
     *((unsigned long *)lpCurDMA)++ = GS_SET_RGBAQ(128, 128, 128, 128, 0x3F800000);
     *((unsigned long *)lpCurDMA)++ = GS_RGBAQ;
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA(0, 2, 2, 1, lpGlareInfo->Rate);
+
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
 
     *lpCurDMA++ = GIF_EOP(2);
@@ -870,12 +1840,21 @@ void DrawGlareFilter(void)
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
+
+
     *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 - 257) * 16, (2048 - 225) * 16, 0xFFFFFFFF);
     *((unsigned long *)lpCurDMA)++ = GS_SET_UV(128, 111);
+
+
     *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 + 256) * 16, (2048 + 225) * 16, 0xFFFFFFFF);
 
     lpMdlPacketMem = lpCurDMA;
 }
+
+
+
+
+
 
 void DrawBilinerFilter(void)
 {
@@ -883,10 +1862,13 @@ void DrawBilinerFilter(void)
     DRAWENV *lpDrawEnv =
         (lpDrawMng->dbBufID == 0) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
+
     *lpCurDMA++ = DMA_CNT(28);
     *lpCurDMA++ = 0;
+
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(28);
+
 
     *lpCurDMA++ = GIF_EOP(6);
     *lpCurDMA++ = GIF_PRIM(1, 0x6);
@@ -906,6 +1888,7 @@ void DrawBilinerFilter(void)
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TEST_1;
 
+
     *lpCurDMA++ = GIF_EOP(4);
     *lpCurDMA++ = GIF_PRIM(1, 0x116);
     *lpCurDMA++ = 14;
@@ -913,8 +1896,7 @@ void DrawBilinerFilter(void)
 
     *((unsigned long *)lpCurDMA)++ = 96;
     *((unsigned long *)lpCurDMA)++ = GS_TEX1_1;
-    *((unsigned long *)lpCurDMA)++ = GS_SET_TEX0(lpDrawEnv->frame1.FBP * 32, lpDrawEnv->frame1.FBW,
-                                                 lpDrawEnv->frame1.PSM, 9, 9, 0, 0);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_TEX0(lpDrawEnv->frame1.FBP * 32, lpDrawEnv->frame1.FBW, lpDrawEnv->frame1.PSM, 9, 9, 0, 0);
     *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
     *((unsigned long *)lpCurDMA)++ = GS_SET_RGBAQ(128, 128, 128, 128, 0x3F800000);
     *((unsigned long *)lpCurDMA)++ = GS_RGBAQ;
@@ -931,6 +1913,7 @@ void DrawBilinerFilter(void)
     *((unsigned long *)lpCurDMA)++ = GS_SET_UV(512, 448);
     *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 + 256) * 16, (2048 + 224) * 16, 0xFFFFFFFF);
 
+
     *lpCurDMA++ = GIF_EOP(5);
     *lpCurDMA++ = 0x10000000;
     *lpCurDMA++ = 14;
@@ -946,6 +1929,7 @@ void DrawBilinerFilter(void)
     *((unsigned long *)lpCurDMA)++ = GS_SCISSOR_1;
     *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpDrawEnv->zbuf1;
     *((unsigned long *)lpCurDMA)++ = GS_ZBUF_1;
+
 
     *lpCurDMA++ = GIF_EOP(3);
     *lpCurDMA++ = GIF_PRIM(1, 0x156);
@@ -972,15 +1956,31 @@ void DrawBilinerFilter(void)
     lpMdlPacketMem = lpCurDMA;
 }
 
+
+
+
+
+
 void DrawFrameFilter(void)
 {
+
+
+
+
     unsigned int *lpCurDMA = lpMdlPacketMem;
     SPRITE SpriteData;
     SPRITE *lpSp = &SpriteData;
     int i;
     sceVu0IVECTOR col = {128, 128, 128, 255};
+
+
     DRAWENV *lpDrawEnv =
         (lpDrawMng->dbBufID == 0) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
+
+
+
+
+
 
     memset(lpSp, 0, sizeof(SPRITE));
 
@@ -1004,8 +2004,10 @@ void DrawFrameFilter(void)
     lpSp->uv[1][0] = 512 * 16;
     lpSp->uv[1][1] = 448 * 16;
 
+
     *lpCurDMA++ = DMA_CNT(18);
     *lpCurDMA++ = 0;
+
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(18);
 
@@ -1026,9 +2028,12 @@ void DrawFrameFilter(void)
     *((unsigned long *)lpCurDMA)++ = GS_TEX1_1;
     *((unsigned long *)lpCurDMA)++ =
         GS_SET_TEX0(lpDrawEnv->frame1.FBP * 2048 / 64, 8, PSMCT24, 9, 9, 1, 0);
+
     *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
     *((unsigned long *)lpCurDMA)++ = GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
     *((unsigned long *)lpCurDMA)++ = GS_CLAMP_1;
+
+
 
     *lpCurDMA++ = 2;
     *lpCurDMA++ = GIF_PRIM(3, 0x116);
@@ -1041,6 +2046,7 @@ void DrawFrameFilter(void)
         *((u_long128 *)lpCurDMA)++ = *(u_long128 *)lpSp->ver[i];
     }
 
+
     *lpCurDMA++ = GIF_EOP(2);
     *lpCurDMA++ = 0x10000000;
     *lpCurDMA++ = 14;
@@ -1048,25 +2054,98 @@ void DrawFrameFilter(void)
 
     *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpDrawEnv->zbuf1;
     *((unsigned long *)lpCurDMA)++ = GS_ZBUF_1;
+
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_CLAMP_1;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     lpMdlPacketMem = lpCurDMA;
+
 }
+
+
+
+
+
+
 
 /* Adds the frame to itself, or takes it away, by the option's brightness. */
 void DrawBrightnessFilter(void)
 {
+
+
+
+
+
     unsigned int *lpCurDMA = lpMdlPacketMem;
     DRAWENV *lpDrawEnv =
         (lpDrawMng->dbBufID == 0) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     int i;
 
+
+
+
+
+
     if (GameSt.Brightness) {
+
+
+
         *lpCurDMA++ = DMA_CNT(49);
         *lpCurDMA++ = 0;
         *lpCurDMA++ = 0;
         *lpCurDMA++ = VIF_DIRECTHL(49);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         *lpCurDMA++ = 6;
         *lpCurDMA++ = GIF_PRIM(1, 0x156);
@@ -1077,6 +2156,9 @@ void DrawBrightnessFilter(void)
         *((unsigned long *)lpCurDMA)++ = GS_TEXFLUSH;
         *((unsigned long *)lpCurDMA)++ = 0;
         *((unsigned long *)lpCurDMA)++ = GS_TEST_1;
+
+
+
         *((unsigned long *)lpCurDMA)++ =
             GS_SET_TEX0(lpDrawEnv->frame1.FBP * 32, 8, PSMCT24, 9, 9, 1, 0);
         *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
@@ -1085,11 +2167,12 @@ void DrawBrightnessFilter(void)
         if (GameSt.Brightness > 0)
             *((unsigned long *)lpCurDMA)++ = GS_ALPHA(0, 2, 2, 1, GameSt.Brightness);
         else
-            *((unsigned long *)lpCurDMA)++ = GS_ALPHA(
-                2, 0, 2, 1, (GameSt.Brightness < 0) ? -GameSt.Brightness : GameSt.Brightness);
+            *((unsigned long *)lpCurDMA)++ = GS_ALPHA(2, 0, 2, 1, (GameSt.Brightness < 0) ? -GameSt.Brightness : GameSt.Brightness);
         *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
         *((unsigned long *)lpCurDMA)++ = GS_SET_RGBAQ(128, 128, 128, 128, 0x3F800000);
         *((unsigned long *)lpCurDMA)++ = GS_RGBAQ;
+
+
 
         for (i = 0; i < 8; i++) {
             *lpCurDMA++ = 1;
@@ -1106,12 +2189,11 @@ void DrawBrightnessFilter(void)
             *lpCurDMA++ = 0;
 
             *((unsigned long *)lpCurDMA)++ = 0;
-            *((unsigned long *)lpCurDMA)++ =
-                GS_SET_XYZ((2048 - 256) * 16, (2048 - 224) * 16, 0xFFFFFFFF);
+            *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 - 256) * 16, (2048 - 224) * 16, 0xFFFFFFFF);
             *((unsigned long *)lpCurDMA)++ = GS_SET_UV(512, 449);
-            *((unsigned long *)lpCurDMA)++ =
-                GS_SET_XYZ((2048 + 256) * 16, (2048 + 224) * 16, 0xFFFFFFFF);
+            *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 + 256) * 16, (2048 + 224) * 16, 0xFFFFFFFF);
         }
+
 
         *lpCurDMA++ = 1;
         *lpCurDMA++ = 0x10000000;
@@ -1121,17 +2203,87 @@ void DrawBrightnessFilter(void)
         *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpDrawEnv->scissor1;
         *((unsigned long *)lpCurDMA)++ = GS_SCISSOR_1;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         lpMdlPacketMem = lpCurDMA;
     }
 }
 
+
+
+
+
+
+
 static void CopyFrameBuffer(void)
 {
     static unsigned int DMABuf[32];
+
     unsigned int *lpCurDMA = DMABuf;
+
+
+
     DRAWENV *lpDrawEnv =
         (lpDrawMng->dbBufID == 1) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
-
     *lpCurDMA++ = DMA_CNT(6);
     *lpCurDMA++ = 0;
     *lpCurDMA++ = 0;
@@ -1144,8 +2296,7 @@ static void CopyFrameBuffer(void)
 
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TEXFLUSH;
-    *((unsigned long *)lpCurDMA)++ =
-        GS_SET_BITBLTBUF(lpDrawEnv->frame1.FBP * 32, 8, PSMCT24, BUF_BP, 8, PSMCT24);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_BITBLTBUF(lpDrawEnv->frame1.FBP * 32, 8, PSMCT24, BUF_BP, 8, PSMCT24);
     *((unsigned long *)lpCurDMA)++ = GS_BITBLTBUF;
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TRXPOS;
@@ -1153,6 +2304,8 @@ static void CopyFrameBuffer(void)
     *((unsigned long *)lpCurDMA)++ = GS_TRXREG;
     *((unsigned long *)lpCurDMA)++ = 2;
     *((unsigned long *)lpCurDMA)++ = GS_TRXDIR;
+
+
 
     *lpCurDMA++ = DMA_END(0);
     *lpCurDMA++ = 0;
@@ -1163,18 +2316,31 @@ static void CopyFrameBuffer(void)
 
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
 
+
     *D1_QWC = 0;
     *D1_MADR = 0;
     *D1_TADR = (int)DMABuf;
     *D1_CHCR = 0x145;
 
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
+
+
+
 }
+
+
+
+
+
 
 static void ClearFrameBuffer(void)
 {
     static unsigned int DMABuf[32];
     unsigned int *lpCurDMA = DMABuf;
+
+
+
+
 
     *lpCurDMA++ = DMA_CNT(5);
     *lpCurDMA++ = 0;
@@ -1199,6 +2365,8 @@ static void ClearFrameBuffer(void)
     *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 - 256) * 16, (2048 - 224) * 16, 0xFFFFFFFF);
     *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 + 256) * 16, (2048 + 224) * 16, 0xFFFFFFFF);
 
+
+
     *lpCurDMA++ = DMA_END(0);
     *lpCurDMA++ = 0;
     *lpCurDMA++ = 0;
@@ -1208,19 +2376,31 @@ static void ClearFrameBuffer(void)
 
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
 
+
     *D1_QWC = 0;
     *D1_MADR = 0;
     *D1_TADR = (int)DMABuf;
     *D1_CHCR = 0x145;
 
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
+
+
+
 }
+
+
+
+
 
 /* The copy of the frame, drawn over the frame at another size. */
 static void ScaleFrameBuffer(int Width, int Height, int Offset, unsigned char Alpha)
 {
     static unsigned int DMABuf[48];
     unsigned int *lpCurDMA = DMABuf;
+
+
+
+
 
     *lpCurDMA++ = DMA_CNT(10);
     *lpCurDMA++ = 0;
@@ -1251,11 +2431,11 @@ static void ScaleFrameBuffer(int Width, int Height, int Offset, unsigned char Al
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
-    *((unsigned long *)lpCurDMA)++ =
-        GS_SET_XYZ((2048 - Width / 2) * 16, (Offset + 2048 - Height / 2) * 16, 0xFFFFFFFF);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 - Width / 2) * 16, (Offset + 2048 - Height / 2) * 16, 0xFFFFFFFF);
     *((unsigned long *)lpCurDMA)++ = GS_SET_UV(512, 449);
     *((unsigned long *)lpCurDMA)++ =
         GS_SET_XYZ((2048 + Width / 2) * 16, (Offset + 2048 + Height / 2) * 16, 0xFFFFFFFF);
+
 
     *lpCurDMA++ = DMA_END(0);
     *lpCurDMA++ = 0;
@@ -1266,12 +2446,16 @@ static void ScaleFrameBuffer(int Width, int Height, int Offset, unsigned char Al
 
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
 
+
     *D1_QWC = 0;
     *D1_MADR = 0;
     *D1_TADR = (int)DMABuf;
     *D1_CHCR = 0x145;
 
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
+
+
+
 }
 
 /* Two random 4-bit pixels a byte. Derived name. */
@@ -1301,10 +2485,43 @@ static void InitNoiseImage(void)
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void DrawNoiseEffect(unsigned char Alpha)
 {
     static unsigned int DMABuf[128];
     unsigned int *lpCurDMA = DMABuf;
+
+
+
+
 
     lpCurDMA = LoadImage(BUF_BP, 1, PSMT4, 0, 0, 32, 32, NoiseImageTex, 512, lpCurDMA);
     lpCurDMA = LoadImage(BUF_BP + 2, 1, PSMCT16, 0, 0, 8, 2, NoiseImageClut, 32, lpCurDMA);
@@ -1321,8 +2538,7 @@ static void DrawNoiseEffect(unsigned char Alpha)
 
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TEXFLUSH;
-    *((unsigned long *)lpCurDMA)++ =
-        GS_SET_TEX0_CLUT(BUF_BP, 1, PSMT4, 5, 5, 1, 0, BUF_BP + 2, PSMCT16, 0, 0, 1);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_TEX0_CLUT(BUF_BP, 1, PSMT4, 5, 5, 1, 0, BUF_BP + 2, PSMCT16, 0, 0, 1);
     *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TEX1_1;
@@ -1345,6 +2561,8 @@ static void DrawNoiseEffect(unsigned char Alpha)
     *((float *)lpCurDMA)++ = 7.0f;
     *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 + 256) * 16, (2048 + 224) * 16, 0xFFFFFFFF);
 
+
+
     *lpCurDMA++ = DMA_END(0);
     *lpCurDMA++ = 0;
     *lpCurDMA++ = 0;
@@ -1354,16 +2572,79 @@ static void DrawNoiseEffect(unsigned char Alpha)
 
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
 
+
     *D1_QWC = 0;
     *D1_MADR = 0;
     *D1_TADR = (int)DMABuf;
     *D1_CHCR = 0x145;
 
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
+
+
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void InitTVEffect(void)
 {
+
+
+
+
+
+
     TVEffectMng.WaitCounter = 0;
     TVEffectMng.AlreadyOn = 0;
 
@@ -1373,30 +2654,45 @@ void InitTVEffect(void)
     InitNoiseImage();
 }
 
+
+
+
+
 /* Once the player has left the game paused for three minutes, one of the three effects starts. */
 void CheckTVEffect(void)
 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     if (TVEffectMng.AlreadyOn == 0) {
+
+
         if (GameSt.Pause == 1 || GameSt.GameMode == 2) {
             TVEffectMng.WaitCounter++;
-        } else {
+        }
+        else {
             if (TVEffectMng.WaitCounter >= 10800 && rand() % 10 == 0) {
                 switch (rand() % 3) {
-                case 0:
-                    SetTVSwitch();
-                    break;
-                case 1:
-                    SetTVNoise();
-                    break;
-                case 2:
-                    SetTVFlash();
-                    break;
-                }
+                case 0: SetTVSwitch(); break;
+                case 1: SetTVNoise(); break;
+                case 2: SetTVFlash();
+                    break; }
                 TVEffectMng.AlreadyOn = 1;
             }
-            TVEffectMng.WaitCounter = 0;
-        }
+            TVEffectMng.WaitCounter = 0; }
     }
+
 }
 
 /* The picture shrinks to nothing and comes back, as when a set is switched off. Derived name. */
@@ -1430,19 +2726,45 @@ static void SetTVFlash(void) /* derived name */
     PadSetVib(0, 10.0f, 100.0f, 0, 1, 0);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void DrawTVEffect(void)
 {
+
+
+
     if (TVFlash.Use) {
         TEX_MNG *lpTexMng;
         SPRITE SpriteData;
 
+
+
         lpTexMng = GetTexMngByName(NULL, "fe_no.tm2");
+
         if (lpTexMng) {
+
             sceVu0IVECTOR col = {128, 128, 128, 96};
 
             col[3] = TVFlash.Alpha;
-            SetSprite(&SpriteData, -256 - TVFlash.ShiftX, -224 - TVFlash.ShiftY, 522, 458, col,
-                      lpTexMng->id, 1);
+
+            SetSprite(&SpriteData, -256 - TVFlash.ShiftX, -224 - TVFlash.ShiftY, 522, 458, col, lpTexMng->id, 1);
             SpriteData.st[2][1] = 0.875f;
             MakeAndKickSpritePacket(&SpriteData);
         }
@@ -1462,6 +2784,8 @@ void DrawTVEffect(void)
     }
 
     if (TVNoise.Use) {
+
+
         switch (TVNoise.Mode) {
         case 0:
             if (TVNoise.Alpha < 100)
@@ -1510,6 +2834,7 @@ void DrawTVEffect(void)
             TVSwitch.Width = 0;
             if (TVSwitch.Counter)
                 TVSwitch.Counter--;
+
             else {
                 TVSwitch.Width = 412;
                 TVSwitch.Height = 348;

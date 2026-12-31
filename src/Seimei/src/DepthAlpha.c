@@ -24,19 +24,114 @@ static void MakeDepthAlphaTexture(void);
 static unsigned int *CopyFrameBuffer(unsigned int *lpCurDMA, int Mode);
 static unsigned int *DrawBlurTexture(unsigned int *lpCurDMA);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void DrawDepthOfField(void)
 {
+
     unsigned int *lpCurDMA = DMABuf;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
 
+
     MakeDepthAlphaTexture();
+
+
+
+
 
     lpCurDMA = LoadImage(DEPTH_BP, DEPTH_W / 64, PSMT8H, 0, 0, DEPTH_W, DEPTH_H, AlphaData,
                          GetTexSize(DEPTH_W, DEPTH_H, PSMT8H), lpCurDMA);
+
+
     lpCurDMA = CopyFrameBuffer(lpCurDMA, 0);
+
+
     lpCurDMA = DrawBlurTexture(lpCurDMA);
+
+
+
     lpCurDMA = CopyFrameBuffer(lpCurDMA, 1);
+
+
 
     *lpCurDMA++ = DMA_END(0);
     *lpCurDMA++ = 0;
@@ -47,26 +142,27 @@ void DrawDepthOfField(void)
 
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
 
+
     *D1_QWC = 0;
     *D1_MADR = 0;
     *D1_TADR = (int)DMABuf;
     *D1_CHCR = 0x145;
 
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
+
 }
 
+
+
+
+
+
 static void MakeDepthAlphaTexture(void)
-{
-    u_long128 *dst;
-    sceGsStoreImage gs_simage;
-    unsigned char *lpZPixel;
-    unsigned char *lpAPixel;
-    int cntW;
+{ u_long128 *dst; sceGsStoreImage gs_simage; unsigned char *lpZPixel; unsigned char *lpAPixel; int cntW;
     int cntH;
     int numW;
     int numH;
     int Pixel;
-
     dst = MemAlloc(DEPTH_W * DEPTH_H * 3);
     sceGsSetDefStoreImage(&gs_simage, 7168, DEPTH_W / 64, PSMZ24, 0, 0, DEPTH_W, DEPTH_H);
     FlushCache(0);
@@ -75,28 +171,46 @@ static void MakeDepthAlphaTexture(void)
 
     memset(AlphaData, 32, sizeof(AlphaData));
 
+
+
+
+
+
+
+
+
+
     lpAPixel = AlphaData;
+
+
     lpZPixel = (unsigned char *)dst + 12;
     cntH = DEPTH_H / DEPTH_BLOCK;
     while (cntH--) {
         lpZPixel += DEPTH_W * 3 * 4;
         cntW = DEPTH_W / DEPTH_BLOCK;
         while (cntW--) {
+
             Pixel = lpZPixel[2];
+
             Pixel -= FOCUS_Z;
             Pixel = (Pixel < 0) ? -Pixel : Pixel;
-            if (Pixel > 63) {
-                Pixel = 63;
-            }
+            if (Pixel > 63) { Pixel = 63; }
+
+
+
+
+
 
             numW = DEPTH_BLOCK;
             while (numW--) {
                 *lpAPixel++ = Pixel >> 1;
             }
+
+
             lpZPixel += DEPTH_BLOCK * 3;
         }
-        lpZPixel += DEPTH_W * 3 * 3;
 
+        lpZPixel += DEPTH_W * 3 * 3;
         numH = DEPTH_BLOCK - 1;
         while (numH--) {
             memcpy(lpAPixel, lpAPixel - DEPTH_W, DEPTH_W);
@@ -104,8 +218,80 @@ static void MakeDepthAlphaTexture(void)
         }
     }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     MemFree(dst);
 }
+
+
+
+
+
+
+
+
+
+
 
 static unsigned int *CopyFrameBuffer(unsigned int *lpCurDMA, int Mode)
 {
@@ -114,8 +300,10 @@ static unsigned int *CopyFrameBuffer(unsigned int *lpCurDMA, int Mode)
 
     *lpCurDMA++ = DMA_CNT(7);
     *lpCurDMA++ = 0;
+
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(7);
+
 
     *lpCurDMA++ = 6;
     *lpCurDMA++ = 0x10000000;
@@ -125,12 +313,13 @@ static unsigned int *CopyFrameBuffer(unsigned int *lpCurDMA, int Mode)
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TEXFLUSH;
     if (Mode == 0) {
-        *((unsigned long *)lpCurDMA)++ =
-            GS_SET_BITBLTBUF(lpDrawEnv->frame1.FBP << 5, 8, PSMCT24, DEPTH_BP, 8, PSMCT24);
+
+        *((unsigned long *)lpCurDMA)++ = GS_SET_BITBLTBUF(lpDrawEnv->frame1.FBP << 5, 8, PSMCT24, DEPTH_BP, 8, PSMCT24);
         *((unsigned long *)lpCurDMA)++ = GS_BITBLTBUF;
     } else {
-        *((unsigned long *)lpCurDMA)++ =
-            GS_SET_BITBLTBUF(DEPTH_BP, 8, PSMCT24, lpDrawEnv->frame1.FBP << 5, 8, PSMCT24);
+
+
+        *((unsigned long *)lpCurDMA)++ = GS_SET_BITBLTBUF(DEPTH_BP, 8, PSMCT24, lpDrawEnv->frame1.FBP << 5, 8, PSMCT24);
         *((unsigned long *)lpCurDMA)++ = GS_BITBLTBUF;
     }
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -140,27 +329,45 @@ static unsigned int *CopyFrameBuffer(unsigned int *lpCurDMA, int Mode)
     *((unsigned long *)lpCurDMA)++ = 2;
     *((unsigned long *)lpCurDMA)++ = GS_TRXDIR;
 
+
     if (Mode == 0) {
         *((unsigned long *)lpCurDMA)++ = GS_SET_FRAME(DEPTH_BP >> 5, 8, 0, 0xFF000000);
         *((unsigned long *)lpCurDMA)++ = GS_FRAME_1;
     } else {
+
         *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpDrawEnv->frame1;
         *((unsigned long *)lpCurDMA)++ = GS_FRAME_1;
     }
+
+
     return lpCurDMA;
 }
+
+
+
+
+
+
 
 /* The copy of the frame, drawn eight times beside itself through its alpha. */
 static unsigned int *DrawBlurTexture(unsigned int *lpCurDMA)
 {
     int ShiftX[8] = {2, -2, 2, -2, 3, -3, 0, 0};
+
     int ShiftY[8] = {2, 2, -2, -2, 0, 0, 3, -3};
     int i;
+
+
+
+
+
     DRAWENV *lpDrawEnv =
         (lpDrawMng->dbBufID == 1) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
+
     *lpCurDMA++ = DMA_CNT(7);
     *lpCurDMA++ = 0;
+
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(7);
 
@@ -173,21 +380,36 @@ static unsigned int *DrawBlurTexture(unsigned int *lpCurDMA)
     *((unsigned long *)lpCurDMA)++ = GS_TEXFLUSH;
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TEX1_1;
+
+
+
     *((unsigned long *)lpCurDMA)++ =
         GS_SET_TEX0(lpDrawEnv->frame1.FBP << 5, 8, PSMCT24, 9, 9, 1, 0);
     *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TEST_1;
+
+
+
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA(0, 1, 1, 1, 32);
+
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
     *((unsigned long *)lpCurDMA)++ = 0x3F80000080808080;
     *((unsigned long *)lpCurDMA)++ = GS_RGBAQ;
 
     for (i = 0; i < 8; i++) {
+
         *lpCurDMA++ = DMA_CNT(5);
         *lpCurDMA++ = 0;
+
         *lpCurDMA++ = 0;
         *lpCurDMA++ = VIF_DIRECTHL(5);
+
+
+
+
+
+
 
         *lpCurDMA++ = 0x8000 | 2;
         *lpCurDMA++ = GIF_PRIM(2, 0x1D6);
@@ -212,5 +434,6 @@ static unsigned int *DrawBlurTexture(unsigned int *lpCurDMA)
         *lpCurDMA++ = 0;
         *lpCurDMA++ = 0;
     }
+
     return lpCurDMA;
 }

@@ -63,7 +63,6 @@ void SetAniData(int Index, void *lpMdlLink)
 
     if (!lpMdlLink)
         return;
-
     lpMdlData->lpAniHead = ((struct _mdllink *)lpMdlLink)->lpFile;
     lpAniHead = lpMdlData->lpAniHead;
 
@@ -80,26 +79,81 @@ void SetAniData(int Index, void *lpMdlLink)
         MakeAniChunk(lpMdlData, lpChunkHead);
     }
 
+
     lpAniHead->Flag = 1;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static unsigned int RemapAniNop(MDL_DATA *lpMdlData, void *lpChunk)
 {
     return 1;
 }
 
+
+
+
+
+
 static unsigned int RemapAniName(MDL_DATA *lpMdlData, void *lpChunk)
 {
     unsigned int i;
     ANI_CHUNK_HEAD *lpChunkHead = lpChunk;
+
     char *lpName = lpChunkHead->lpDataTop;
 
     for (i = 0; i < lpChunkHead->DataNum; i++) {
         REMAP(lpChunkHead->lpDataTop, *(void **)&lpName);
-        lpName++;
-    }
+        lpName++; }
+
     return 1;
 }
+
+
+
+
+
+
+
 
 static unsigned int MakeObjGroup(MDL_DATA *lpMdlData, void *lpChunk)
 {
@@ -107,8 +161,14 @@ static unsigned int MakeObjGroup(MDL_DATA *lpMdlData, void *lpChunk)
     return 1;
 }
 
+
+
+
+
+
 static unsigned int MakeMic(MDL_DATA *lpMdlData, void *lpChunk)
 {
+
     InitMic(lpMdlData, ((ANI_CHUNK_HEAD *)lpChunk)->lpDataTop);
     return 1;
 }
@@ -117,10 +177,21 @@ static unsigned int MakePlayParam(MDL_DATA *lpMdlData, void *lpChunk)
 {
     ANI_CHUNK_HEAD *lpChunkHead = lpChunk;
 
+
+
+
+
+
     lpMdlData->lpAnimParam = lpChunkHead->lpDataTop;
     lpMdlData->MaxAnimParam = lpChunkHead->DataNum;
     return 1;
 }
+
+
+
+
+
+
 
 static unsigned int MakeJcon(MDL_DATA *lpMdlData, void *lpChunk)
 {
@@ -143,8 +214,16 @@ static unsigned int MakeJcon(MDL_DATA *lpMdlData, void *lpChunk)
         }
         lpJcnFileHead->Remapped = 1;
     }
+
     return 1;
 }
+
+
+
+
+
+
+
 
 static unsigned int MakeAniName(MDL_DATA *lpMdlData, void *lpChunk)
 {

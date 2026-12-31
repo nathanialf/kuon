@@ -5,11 +5,40 @@ static void E035ThkStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 static void E035ThkWalk(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 static unsigned int CheckE035AttackState(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void E035ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     lpCtrl->func.ThkFunc[ENEACT_STAY] = E035ThkStay;
     lpCtrl->func.ThkFunc[ENEACT_WALK] = E035ThkWalk;
 }
+
+
+
+
+
 
 static void E035ThkStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
@@ -18,9 +47,14 @@ static void E035ThkStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
         lpCtrl->stayTimer++;
 
+
         SetMyCrouchDisable(1);
-    }
-}
+    } }
+
+
+
+
+
 
 static void E035ThkWalk(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
@@ -29,9 +63,9 @@ static void E035ThkWalk(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
         lpCtrl->walkTimer++;
 
+
         SetMyCrouchDisable(1);
-    }
-}
+    } }
 
 /* Never emitted: expanded in both callers. The name follows CheckE032AttackState (E032Thk.c). */
 static unsigned int CheckE035AttackState(struct _mdlmng *lpEne, ENECTRL *lpCtrl) /* derived name */

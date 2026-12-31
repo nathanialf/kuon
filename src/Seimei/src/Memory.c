@@ -35,69 +35,156 @@ static void *AllocateMemory(unsigned int size, unsigned int align, const char *l
                             const char *lpUseName);
 static unsigned int FreeMemory(void *lpMem);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void MemInit(void)
 {
     void *lp;
     struct _allocmng *lpAllocMng;
 
+
     memset(AllocMng, 0, sizeof(AllocMng));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     lp = malloc(GetHeapSize());
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     LastAddr = (unsigned int)lp + GetHeapSize();
+
 
     lpAllocMng = SetAllocMng((unsigned int)lp, GetHeapSize());
     lpAllocMng->addrB = lpAllocMng->addr;
 
+
+
+
     UseMemSize = 0;
     MaxHeapSize = GetHeapSize();
 }
-
 /* What the program and its stack leave of the 32 MB.  Derived name: the image has no copy of
-   this function. */
-static unsigned int GetHeapSize(void)
+   this function. */ static unsigned int GetHeapSize(void)
 {
     unsigned int StackSize = (unsigned int)&_stack_size + 0x1000;
     unsigned int HeapSize = 0x2000000 - ((unsigned int)&_end + StackSize + 0x14000);
-
     return HeapSize - 16;
 }
-
-void *MemAllocReal(unsigned int size, const char *lpFuncName, const char *lpUseName)
-{
+void *MemAllocReal(unsigned int size, const char *lpFuncName, const char *lpUseName) {
     void *lpAddr;
 
-    if (!size)
-        return NULL;
+    if (!size) return NULL;
+
 
     lpAddr = AllocateMemory(size, 16, lpFuncName, lpUseName);
+
+
+
+
+
+
+
+
 
     UseMemSize += size;
     return lpAddr;
 }
+
+
+
+
 
 void *MemAllocAlignReal(unsigned int size, unsigned int align, const char *lpFuncName,
                         const char *lpUseName)
 {
     void *lpAddr;
 
-    if (!size)
-        return NULL;
+    if (!size) return NULL;
+
 
     lpAddr = AllocateMemory(size, align, lpFuncName, lpUseName);
+
+
+
+
+
+
+
+
 
     UseMemSize += size;
     return lpAddr;
 }
 
+
+
+
+
+
 void MemFree(void *lpMem)
 {
     unsigned int size;
-
     if (lpMem) {
+
         size = FreeMemory(lpMem);
         UseMemSize -= size;
     }
+
+
+
+
 }
 
 /* Derived name: the image has no copy of this function. */
@@ -160,9 +247,85 @@ void ResetMemorySize(void) /* derived name */
     LastAddr = 0;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SetFixMemoryEndIndex(void)
 {
     FixMemEndIndex = AllocMng[0].prev->no;
+
+
+
+
+
+
+
 }
 
 static void *AllocateMemory(unsigned int size, unsigned int align, const char *lpFuncName,
@@ -174,19 +337,64 @@ static void *AllocateMemory(unsigned int size, unsigned int align, const char *l
     unsigned int AlignSize;
     unsigned int OldEndAddr;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     if ((lpBaseMng = SearchFreeMemory(size, align)) != NULL) {
+
+
+
         lpBaseMng->bFree = 0;
 
         AlignAddr = ~(align - 1) & (lpBaseMng->addrB + align - 1);
         OldEndAddr = lpBaseMng->addr + lpBaseMng->size;
 
         if ((void *)(AlignAddr + size) == (void *)OldEndAddr) {
+
             lpBaseMng->addr = AlignAddr;
             lpBaseMng->size = size;
             lpBaseMng->lpfuncname = lpFuncName;
 
+
+
+
             return (void *)lpBaseMng->addr;
         }
+
 
         lpAllocMng = GetFreeAllocMng();
         lpAllocMng->addr = AlignAddr + size;
@@ -203,21 +411,38 @@ static void *AllocateMemory(unsigned int size, unsigned int align, const char *l
         lpBaseMng->size = size;
         lpBaseMng->lpfuncname = lpFuncName;
 
+
+
+
+
         return (void *)lpBaseMng->addr;
     }
 
+
+
     lpBaseMng = AllocMng;
+
 
     AlignAddr = ~(align - 1) & (lpBaseMng->addr + align - 1);
     AlignSize = AlignAddr - lpBaseMng->addr;
 
+
+
+
+
     lpAllocMng = SetAllocMng(AlignAddr, size);
+
     lpAllocMng->addrB = lpBaseMng->addr;
     lpAllocMng->lpfuncname = lpFuncName;
+
+
+
+
 
     lpBaseMng->addr = AlignAddr + size;
     lpBaseMng->addrB = lpBaseMng->addr;
     lpBaseMng->size -= size + AlignSize;
+
 
     if (lpBaseMng->prev) {
         lpBaseMng->prev->next = lpAllocMng;
@@ -226,8 +451,17 @@ static void *AllocateMemory(unsigned int size, unsigned int align, const char *l
     lpBaseMng->prev = lpAllocMng;
     lpAllocMng->next = lpBaseMng;
 
+
+
+
+
     return (void *)lpAllocMng->addr;
 }
+
+
+
+
+
 
 static unsigned int FreeMemory(void *lpMem)
 {
@@ -244,6 +478,8 @@ static unsigned int FreeMemory(void *lpMem)
                 if (lpAllocMng->addr == FreeAddr) {
                     FreeSize = lpAllocMng->size;
 
+
+
                     lpLinkMng = lpAllocMng->prev;
                     while (lpLinkMng && lpLinkMng->bFree) {
                         EndAddr = lpAllocMng->addr + lpAllocMng->size;
@@ -251,12 +487,16 @@ static unsigned int FreeMemory(void *lpMem)
                         lpAllocMng->addrB = lpAllocMng->addr;
                         lpAllocMng->size = EndAddr - lpAllocMng->addr;
                         lpAllocMng->prev = lpLinkMng->prev;
-                        if (lpAllocMng->prev)
-                            lpAllocMng->prev->next = lpAllocMng;
+                        if (lpAllocMng->prev) lpAllocMng->prev->next = lpAllocMng;
+
                         lpLinkMng->bUse = 0;
                         lpLinkMng->bFree = 0;
                         lpLinkMng->next = NULL;
                         lpLinkMng->prev = NULL;
+
+
+
+
                         lpLinkMng = lpAllocMng->prev;
                     }
 
@@ -266,32 +506,41 @@ static unsigned int FreeMemory(void *lpMem)
                         lpAllocMng->size = EndAddr - lpAllocMng->addrB;
                         lpAllocMng->addr = lpAllocMng->addrB;
                         lpAllocMng->next = lpLinkMng->next;
-                        if (lpAllocMng->next)
-                            lpAllocMng->next->prev = lpAllocMng;
+                        if (lpAllocMng->next) lpAllocMng->next->prev = lpAllocMng;
+
                         lpLinkMng->bUse = 0;
                         lpLinkMng->bFree = 0;
                         lpLinkMng->next = NULL;
                         lpLinkMng->prev = NULL;
+
+
+
+
                         lpLinkMng = lpAllocMng->next;
                     }
+
 
                     if (lpAllocMng->next == lpBaseMng) {
                         lpBaseMng->size += lpBaseMng->addr - lpAllocMng->addrB;
                         lpBaseMng->addr = lpAllocMng->addrB;
                         lpBaseMng->addrB = lpBaseMng->addr;
-                        if (lpAllocMng->prev)
-                            lpAllocMng->prev->next = lpBaseMng;
+                        if (lpAllocMng->prev) lpAllocMng->prev->next = lpBaseMng;
                         lpBaseMng->prev = lpAllocMng->prev;
 
                         lpAllocMng->bUse = 0;
                         lpAllocMng->bFree = 0;
                         lpAllocMng->next = NULL;
+
+
+
                         lpAllocMng->prev = NULL;
                     } else {
+
+
                         lpAllocMng->bFree = 1;
                     }
-                    return FreeSize;
-                }
+                    return FreeSize; }
     }
+
     return 0;
 }

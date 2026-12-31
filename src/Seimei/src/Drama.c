@@ -34,29 +34,23 @@
 #include "sfx/Sfx.h"
 
 #define FILETYPE_DRAMA 21 /* derived name */
-
 /* Where a drama's models are in MdlMng and MdlData, and the objects of a map in MdlMng. */
 #define MDLMNG_OBJ 48       /* derived name */
 #define MDLMNG_MY 160       /* derived name */
 #define MDLMNG_DRAMA 219    /* derived name */
 #define MDLMNG_DRAMA_NUM 20 /* derived name */
 #define MDLDATA_DRAMA 124   /* derived name */
-
-#define DRAMA_NO_MDL 99  /* derived name: a voice that comes from no model */
-#define DRAMA_NO_DMY 255 /* derived name: an effect at the model itself */
-
+#define DRAMA_NO_MDL 99     /* derived name: a voice that comes from no model */
+#define DRAMA_NO_DMY 255    /* derived name: an effect at the model itself */
 /* The kinds of a frame's data. */
 #define DRAMA_KIND_CAM 0 /* derived name */
 #define DRAMA_KIND_MDL 1 /* derived name */
 #define DRAMA_KIND_ETC 2 /* derived name */
-
 /* Defined in other sources, declared here until their headers declare them. */
 extern sceVu0FMATRIX g_UnitMat; /* String.c */
-
 static ENEPARAM DmyDramaPrm;
 static DRAMA_MNG DramaMng;
 DRAMA_MNG *lpDramaMng = &DramaMng;
-
 static void FreeDramaData(void);
 static void FreeDramaMdlMng(void);
 static void PlayDramaFrameData(DRAMA_CUT *lpDramaCut);
@@ -69,15 +63,20 @@ static void SetDramaSkipFlag(void);
 static void CheckDramaSkip(void);
 static void StartDramaSkip(void);
 static void PlayLastDramaFrameData(void);
-
 void InitDramaMng(void)
 {
     memset(lpDramaMng, 0, sizeof(DRAMA_MNG));
 }
 
+
+
+
+
+
 void ReadDramaData(int sceneID, int dramaID, int bSetUp)
 {
     char filename[128];
+
 
     PadVibAllClear();
 
@@ -87,6 +86,7 @@ void ReadDramaData(int sceneID, int dramaID, int bSetUp)
     lpDramaMng->readFlag = 1;
     lpDramaMng->drama_id = dramaID;
 
+
     EneDramaStartFunc();
 }
 
@@ -95,7 +95,6 @@ void ReadDramaData(int sceneID, int dramaID, int bSetUp)
     if (offset) {                                                                                  \
         (offset) = (unsigned int)((char *)(lpTop) + (offset));                                     \
     }
-
 void RemapDramaData(void *lpBuf)
 {
     int i;
@@ -121,6 +120,11 @@ void RemapDramaData(void *lpBuf)
     }
 }
 
+
+
+
+
+
 void SetDramaData(void)
 {
     int i;
@@ -133,16 +137,20 @@ void SetDramaData(void)
     ENEPARAM *lpPrm;
     MY_CTRL *lpMyCtrl;
 
+
     PadVibAllClear();
     PadUpdate();
 
+
     for (i = 0; i < lpDramaHead->cam_num; i++, lpDramaDataInfo++) {
         lpDramaCamInfo = GetDramaCamInfo(lpDramaDataInfo->mdl_id);
+
         memset(lpDramaCamInfo, 0, sizeof(CAM_INFO));
         lpDramaCamInfo->lpCamData = (unsigned char *)lpDramaDataInfo->offset;
         RemapCamData(lpDramaCamInfo->lpCamData);
         SetEraseMapData(lpDramaCamInfo);
     }
+
 
     for (i = 0; i < lpDramaHead->mdl_num; i++, lpDramaDataInfo++) {
         lpMdlData = &MdlData[lpDramaDataInfo->mdl_id + MDLDATA_DRAMA];
@@ -164,6 +172,7 @@ void SetDramaData(void)
         }
         lpMdlMng->lpMdlData->lpPrm = lpPrm;
 
+
         sceVu0ScaleVectorXYZ(lpMdlMng->Scl, lpMdlMng->Scl, lpPrm->scale / 100.0f);
 
         lpMdlMng->HitSize = lpPrm->hitR / 100.0f * lpMdlMng->Scl[0];
@@ -171,10 +180,10 @@ void SetDramaData(void)
         lpMdlMng->ShadowSize = lpPrm->shadowSize / 100.0f * lpMdlMng->Scl[0];
         lpMdlMng->ShadowHigh = lpPrm->shadowHigh / 100.0f * lpMdlMng->Scl[0];
 
+
         PlayMi3(lpMdlMng);
-        if (lpMdlMng->lpMdlData->lpDss) {
-            DssPlay4Init(lpMdlMng);
-        }
+        if (lpMdlMng->lpMdlData->lpDss) { DssPlay4Init(lpMdlMng); }
+
 
         if (GetClothDataId(lpMdlMng) > 0) {
             SetMasterInitial(lpMdlMng);
@@ -184,16 +193,23 @@ void SetDramaData(void)
         lpMdlMng->AnimState = 2;
     }
 
+
     for (i = 0; i < lpDramaHead->lit_num; i++, lpDramaDataInfo++) {
         lpLightAnim = GetLightData(lpDramaDataInfo->mdl_id);
+
         memset(lpLightAnim, 0, sizeof(LIGHT_ANIM));
         lpLightAnim->lpLightData = (unsigned char *)lpDramaDataInfo->offset;
         RemapLightData(lpLightAnim->lpLightData);
     }
 
+
+
     SetPointLightOn(1, (float[4]){1.0f, 0.9f, 0.5f, 0.0f}, 1.0f);
 
+
     GameSt.GameMode = 1;
+
+
 
     StopVagStm(0);
     StopVagStm(1);
@@ -205,49 +221,64 @@ void SetDramaData(void)
 
     PlayBgmVagStm(GameSt.sceneNo, lpDramaMng->drama_id);
 
+
     SND_SqFadeStart(0, SND_SQSONG_FADE_OUT);
     SND_SqFadeStart(1, SND_SQSONG_FADE_OUT);
 
     SND_SetLoopSeVolumeScale(0.4f);
 
+
     lpMdlMng = &MdlMng[MDLMNG_MY];
     lpMdlMng->bErase = 1;
     SetMyLumpOff();
+
     StopHeartBeatSnd(lpMdlMng);
 
     lpMyCtrl = lpMdlMng->lpCtrlSt;
 
     if (lpMyCtrl->bCrouch) {
+
+
         lpMdlMng->HitHigh =
             ((ENEPARAM *)lpMdlMng->lpMdlData->lpPrm)->hitH / 100.0f * lpMdlMng->Scl[1];
-
         FECard_SetFade(2, 1);
         lpMyCtrl->bCrouch = 0;
     }
+
+
 
     if (!lpDramaHead->cinema_off) {
         TmpMenuMng_SetUDBlackDraw(&g_TmpMenuMng, 0);
     }
 
+
     FECard_Enable_Draw(0);
+
 
     {
         sceVu0IVECTOR Color = {0, 0, 0, 0};
 
-        if (lpDramaHead->whiteIn)
-            Color = (int[4]){255, 255, 255, 0};
+        if (lpDramaHead->whiteIn) Color = (int[4]){255, 255, 255, 0};
         SetFadeMng(0, Color, 60, NULL, NULL, 0, 0);
     }
 
+
     SetMyDizzy(0);
+
 
     if (lpDramaHead->bContinue) {
         lpDramaMng->bContinue = 1;
         lpDramaMng->nextDrama = lpDramaHead->nextDrama;
     }
 
+
     SfxFog_StartDrama(GameSt.sceneNo, lpDramaMng->drama_id);
 }
+
+
+
+
+
 
 static void FreeDramaData(void)
 {
@@ -255,8 +286,11 @@ static void FreeDramaData(void)
     DRAMA_HEAD *lpDramaHead = (DRAMA_HEAD *)lpDramaMng->lpDramaData;
     DRAMA_DATA_INFO *lpDramaDataInfo = (DRAMA_DATA_INFO *)(lpDramaHead + 1);
 
+
+
     FreeDramaCamData();
     lpDramaDataInfo += lpDramaHead->cam_num;
+
 
     for (i = 0; i < lpDramaHead->mdl_num; i++, lpDramaDataInfo++) {
         struct _mdlmng *lpMdlMng = &MdlMng[lpDramaDataInfo->mdl_id + MDLMNG_DRAMA];
@@ -264,30 +298,45 @@ static void FreeDramaData(void)
         FreeMdlData(lpMdlMng->lpMdlData, 0);
     }
 
+
+
     FreeLightData();
+
 
     MemFree(lpDramaMng->lpDramaData);
 
+
     KnMsgMng_MsgClear();
+
 
     SetMyControlOn();
 
+
     TmpMenuMng_SetUDBlackDraw(&g_TmpMenuMng, 1);
+
 
     FECard_Enable_Draw(1);
 
+
     SetFog(10.0f, 30.0f, (int[4]){0, 0, 0, 0});
+
 
     SfxFog_EndDrama();
 
+
     SfxPostEffect_SetEnable(0, 0);
+
 
     EneDramaEndFunc();
 
+
     if (!lpDramaMng->NoNext) {
+
+
         if (lpDramaHead->nextScene || lpDramaHead->nextCamera) {
             SetSceneLoad(lpDramaHead->nextScene, lpDramaHead->nextCamera);
         }
+
 
         if (lpDramaMng->bContinue) {
             int DramaId = lpDramaMng->nextDrama;
@@ -297,9 +346,10 @@ static void FreeDramaData(void)
             return;
         }
 
-        if (GameSt.sceneNo == 37 && lpDramaMng->drama_id == 7)
-            SetGoToEndingFlag();
+
+        if (GameSt.sceneNo == 37 && lpDramaMng->drama_id == 7) SetGoToEndingFlag();
     } else {
+
         if (CheckFadeType() == 5) {
             SetFadeMng(0, (int[4]){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
         }
@@ -308,32 +358,54 @@ static void FreeDramaData(void)
     memset(lpDramaMng, 0, sizeof(DRAMA_MNG));
 }
 
+
+
+
+
+
 static void FreeDramaMdlMng(void)
 {
     int i;
     DRAMA_HEAD *lpDramaHead = (DRAMA_HEAD *)lpDramaMng->lpDramaData;
     DRAMA_DATA_INFO *lpDramaDataInfo = (DRAMA_DATA_INFO *)(lpDramaHead + 1);
 
+
+
     lpDramaDataInfo += lpDramaHead->cam_num;
 
+
     for (i = 0; i < lpDramaHead->mdl_num; i++, lpDramaDataInfo++) {
+
         FreeMdlMng(&MdlMng[lpDramaDataInfo->mdl_id + MDLMNG_DRAMA]);
     }
 
+
+
+
+
     SetLightOff();
+
+
 
     MdlMng[MDLMNG_MY].bErase = 0;
     SetMyLumpOn();
 
+
     SetMyDizzy(1);
+
 
     SetBlurFilter(0);
 
+
     GameSt.PeepMask = 0;
+
 
     GameSt.FadedTest = 0;
 
+
     PadVibAllClear();
+
+
 
     StopVagStm(0);
     StopVagStm(1);
@@ -343,11 +415,17 @@ static void FreeDramaMdlMng(void)
 
     SetVagStmReverb(0, 1);
 
+
     SND_SqFadeStart(0, SND_SQSONG_FADE_IN);
     SND_SqFadeStart(1, SND_SQSONG_FADE_IN);
 
     SND_SetLoopSeVolumeScale(1.0f);
 }
+
+
+
+
+
 
 void PlayDrama(void)
 {
@@ -357,50 +435,58 @@ void PlayDrama(void)
     CAM_INFO *lpDramaCamInfo;
     int PlayFrameData = 0;
 
+
     if (GameSt.Pause) {
         return;
     }
     if (lpDramaMng->GameOver) {
         return;
     }
-
     lpDramaCut += lpDramaMng->cut_id;
+
 
     if (lpDramaMng->cut_id == 0 && lpDramaMng->nowFrame == 0.0f) {
         PlayDramaFrameData(lpDramaCut);
         PlayFrameData = 1;
     }
 
+
     CheckDramaSkip();
 
+
     if (lpDramaMng->DramaSkipFlag) {
+
         PlayLastDramaFrameData();
 
         if (lpDramaHead->gameover) {
+
             lpDramaMng->GameOver = 1;
             SetGameOver();
 
             TmpMenuMng_SetUDBlackDraw(&g_TmpMenuMng, 1);
         } else {
+
             lpDramaMng->DramaFreeFlag = 1;
             FreeDramaMdlMng();
         }
         return;
     }
 
+
     lpDramaMng->prevFrame = lpDramaMng->nowFrame;
-    if (!CheckDramaStop())
-        lpDramaMng->nowFrame += 1.0f;
+    if (!CheckDramaStop()) lpDramaMng->nowFrame += 1.0f;
     if (lpDramaMng->nowFrame > lpDramaCut->frames) {
         lpDramaMng->cut_id++;
 
         if (lpDramaMng->cut_id == lpDramaHead->cut_num && !lpDramaMng->DramaFreeFlag) {
             if (lpDramaHead->gameover) {
                 lpDramaMng->GameOver = 1;
+
                 SetGameOver();
 
                 TmpMenuMng_SetUDBlackDraw(&g_TmpMenuMng, 1);
             } else {
+
                 lpDramaMng->DramaFreeFlag = 1;
                 FreeDramaMdlMng();
             }
@@ -412,26 +498,35 @@ void PlayDrama(void)
         lpDramaMng->prevFrame = lpDramaMng->nowFrame;
     }
 
+
     if (lpDramaMng->cut_id < lpDramaHead->cut_num) {
-        if (!PlayFrameData) {
-            PlayDramaFrameData(lpDramaCut);
-        }
+
+
+        if (!PlayFrameData) { PlayDramaFrameData(lpDramaCut); }
+
 
         UpdateLightAnim(lpDramaMng->cut_id);
 
-        for (lpMdlMng = &MdlMng[MDLMNG_DRAMA]; lpMdlMng != &MdlMng[MDLMNG_DRAMA + MDLMNG_DRAMA_NUM];
-             lpMdlMng++) {
+
+        for (lpMdlMng = &MdlMng[MDLMNG_DRAMA]; lpMdlMng != &MdlMng[MDLMNG_DRAMA + MDLMNG_DRAMA_NUM]; lpMdlMng++) {
             if (lpMdlMng->bUse)
                 if (lpMdlMng->lpMdlData->MaxAnimParam)
                     MasterMove(lpMdlMng);
         }
 
+
+
+
+
         lpDramaCamInfo = GetDramaCamInfo(lpDramaMng->cut_id);
         UpdateCamAnim(lpDramaCamInfo, NULL);
-        if (!CheckDramaStop())
-            lpDramaCamInfo->frame += 1.0f;
-    }
+        if (!CheckDramaStop()) lpDramaCamInfo->frame += 1.0f; }
 }
+
+
+
+
+
 
 static void PlayDramaFrameData(DRAMA_CUT *lpDramaCut)
 {
@@ -446,20 +541,29 @@ static void PlayDramaFrameData(DRAMA_CUT *lpDramaCut)
     for (i = 0; i < lpDramaCut->data_num; i++) {
         skip = 1;
 
+
         if (lpDramaMng->prevFrame < lpFrameHead->frame &&
             lpDramaMng->nowFrame >= lpFrameHead->frame) {
             skip = 0;
         } else {
+
+
+
+
+
+
+
             if (lpDramaMng->nowFrame >= lpFrameHead->frame &&
                 lpDramaMng->nowFrame <
                     lpFrameHead->frame + lpFrameHead->framen + (lpFrameHead->framen == 0)) {
                 skip = 0;
             }
         }
-
         switch (lpFrameHead->kind) {
         case DRAMA_KIND_CAM:
             lpFrameCam = (DRAMA_FRAME_CAM *)(lpFrameHead + 1);
+
+
             if (!skip) {
                 SetDramaCam(lpFrameCam);
             }
@@ -467,6 +571,8 @@ static void PlayDramaFrameData(DRAMA_CUT *lpDramaCut)
             break;
         case DRAMA_KIND_MDL:
             lpFrameMdl = (DRAMA_FRAME_MDL *)(lpFrameHead + 1);
+
+
             if (!skip) {
                 SetDramaMdl(lpFrameMdl);
             }
@@ -474,6 +580,8 @@ static void PlayDramaFrameData(DRAMA_CUT *lpDramaCut)
             break;
         case DRAMA_KIND_ETC:
             lpFrameEtc = (DRAMA_FRAME_ETC *)(lpFrameHead + 1);
+
+
             if (!skip) {
                 PlayDramaEtcCtrl(lpFrameEtc);
             }
@@ -511,15 +619,30 @@ static void SetDramaMdl(DRAMA_FRAME_MDL *lpFrameMdl)
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
 {
+
+
     switch (lpFrameEtc->act) {
     case 0:
         if (!lpDramaMng->SkipStart) {
+
             sceVu0IVECTOR Color = {0, 0, 0, 0};
 
-            if (lpFrameEtc->flag[1] == 1)
-                Color = (int[4]){255, 255, 255, 0};
+            if (lpFrameEtc->flag[1] == 1) Color = (int[4]){255, 255, 255, 0};
             SetFadeMng(2, Color, lpFrameEtc->value[0], NULL, NULL, lpFrameEtc->value[1],
                        lpFrameEtc->value[0] - lpFrameEtc->value[2]);
         }
@@ -527,58 +650,59 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
     case 1:
         GameSt.PeepMask = lpFrameEtc->flag[0];
         break;
+
     case 2: {
         int ObjMdlIndex = GetMdlMngIndexByCtrlId(1, lpFrameEtc->value[0]);
         struct _mdlmng *lpObj = &MdlMng[ObjMdlIndex + MDLMNG_OBJ];
-
         lpObj->bErase = !lpFrameEtc->flag[0];
-        break;
-    }
+
+        break; }
     case 3: {
+
         int MapSfxHdl = GetMapSfxHdl(lpFrameEtc->value[0]);
         SFX_EnableDraw(MapSfxHdl, lpFrameEtc->flag[0], 0);
         SFX_EnableAction(MapSfxHdl, lpFrameEtc->flag[0], 0);
-        break;
-    }
+
+        break; }
     case 4: {
+
         sceVu0FVECTOR Col = {lpFrameEtc->value[0] / 100.0f, lpFrameEtc->value[1] / 100.0f,
                              lpFrameEtc->value[2] / 100.0f};
-
         SetPointLightOff(1);
         SetPointLightOn(1, Col, lpFrameEtc->value[3] / 100.0f);
-        break;
-    }
+
+        break; }
     case 5:
-        if (lpFrameEtc->flag[0] && lpFrameEtc->flag[1])
-            SetBlurFilter(2);
-        else
-            SetBlurFilter(lpFrameEtc->flag[0]);
+        if (lpFrameEtc->flag[0] && lpFrameEtc->flag[1]) SetBlurFilter(2);
+        else SetBlurFilter(lpFrameEtc->flag[0]);
         break;
     case 6:
         if (!lpDramaMng->SkipStart) {
+
             sceVu0IVECTOR Color = {0, 0, 0, 0};
 
-            if (lpFrameEtc->flag[0] == 1)
-                Color = (int[4]){255, 255, 255, 0};
+            if (lpFrameEtc->flag[0] == 1) Color = (int[4]){255, 255, 255, 0};
             SetFadeMng(1, Color, lpFrameEtc->value[0], NULL, NULL, 0, 0);
         }
         break;
     case 7:
         if (!lpDramaMng->SkipStart) {
+
             sceVu0IVECTOR Color = {0, 0, 0, 0};
 
-            if (lpFrameEtc->flag[0] == 1)
-                Color = (int[4]){255, 255, 255, 0};
+            if (lpFrameEtc->flag[0] == 1) Color = (int[4]){255, 255, 255, 0};
             SetFadeMng(0, Color, lpFrameEtc->value[0], NULL, NULL, 0, 0);
         }
         break;
     case 8:
-        ItemMng_GetItemProc(lpFrameEtc->value[0], lpFrameEtc->value[2], -1, -1,
-                            lpFrameEtc->value[1]);
+        ItemMng_GetItemProc(lpFrameEtc->value[0], lpFrameEtc->value[2], -1, -1, lpFrameEtc->value[1]);
         break;
+
     case 9: {
         int MsgId = lpFrameEtc->value[0] + (GameSt.sceneNo / 10 * 10000 + 400000);
         KnMsgMng_SendMsgEx(MsgId, 0, KUON_MSG__USER_DATA__PLAYER_RESTART_OFF);
+
+
 
         if (lpFrameEtc->flag[0] == 1) {
             int track = PlayVoiceVagStm(MsgId);
@@ -586,41 +710,59 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
             if (lpFrameEtc->value[1] != DRAMA_NO_MDL) {
                 struct _mdlmng *lpMdlMng = &MdlMng[lpFrameEtc->value[1] + MDLMNG_DRAMA];
                 float Range = lpFrameEtc->value[2] / 100.0f;
-                if (lpFrameEtc->value[2] == 0)
-                    Range = 1000.0f;
+                if (lpFrameEtc->value[2] == 0) Range = 1000.0f;
                 SetVagStm3D(track, V0, Range, lpMdlMng);
             }
         }
-        break;
-    }
+
+
+        break; }
     case 10:
         KnMsgMng_MsgClear();
         break;
+
     case 11:
         PlayGeneralVagStm(lpFrameEtc->value[1]);
+
         if (lpFrameEtc->value[0] != DRAMA_NO_MDL) {
+
+
             SetVagStm3D(5, V0, lpFrameEtc->value[2] / 100.0f,
                         &MdlMng[lpFrameEtc->value[0] + MDLMNG_DRAMA]);
         }
         break;
+
+
+
+
+
+
+
+
+
+
+
     case 12:
         SetBlast(0.03f, 120.0f, MdlMng[lpFrameEtc->value[0] + MDLMNG_DRAMA].Pos,
                  MdlMng[lpFrameEtc->value[1] + MDLMNG_DRAMA].Pos, 0);
         break;
     case 13: {
-        struct _mdlmng *lpMdlMng = &MdlMng[lpFrameEtc->value[0] + MDLMNG_DRAMA];
 
+
+
+
+        struct _mdlmng *lpMdlMng = &MdlMng[lpFrameEtc->value[0] + MDLMNG_DRAMA];
         ReCalcMi3Matrix(lpMdlMng);
         UpdateWorldMatrixInAnim(lpMdlMng);
         CsMngStabilize((unsigned int)lpMdlMng, lpFrameEtc->value[1]);
-        break;
-    }
+
+        break; }
     case 14:
         if (!lpDramaMng->SkipStart) {
+
             sceVu0IVECTOR Color = {0, 0, 0, 0};
 
-            if (lpFrameEtc->flag[0] == 1)
-                Color = (int[4]){255, 255, 255, 0};
+            if (lpFrameEtc->flag[0] == 1) Color = (int[4]){255, 255, 255, 0};
             SetFadeMng(5, Color, lpFrameEtc->value[0], NULL, NULL, 0, 0);
         }
         break;
@@ -633,7 +775,6 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
         SfxPostEffect_SetEnable(0, lpFrameEtc->flag[0]);
         if (lpFrameEtc->flag[0]) {
             struct SFXPOSTEFFECT_FLICKER_ST_ SfxFlicker;
-
             SfxFlicker.amplitude = lpFrameEtc->value[0] / 100.0f;
             SfxFlicker.speed = lpFrameEtc->value[1] / 100.0f;
             SfxFlicker.transparency = lpFrameEtc->value[2] / 100.0f;
@@ -641,14 +782,15 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
         }
         break;
     case 17: {
+
         sceVu0IVECTOR FogCol = {0, 0, 0, 0};
         float near = lpFrameEtc->value[3] / 100.0f;
         float far = lpFrameEtc->value[4] / 100.0f;
-
         FogCol[0] = 128.0f * lpFrameEtc->value[0] / 100.0f;
         FogCol[1] = 128.0f * lpFrameEtc->value[1] / 100.0f;
         FogCol[2] = 128.0f * lpFrameEtc->value[2] / 100.0f;
         SetFog(near, far, FogCol);
+
         break;
     }
     case 18: {
@@ -659,29 +801,29 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
         unsigned short ObjectId;
 
         if (lpFrameEtc->value[1] == DRAMA_NO_DMY) {
+
             lpPos = &VW;
             lpDir = &VZ;
             ObjectId = 0;
         } else {
+
+
+
             DMY_POLY *lpDmyPoly = GetDummyPolyData(lpObj->lpMdlData, 0, lpFrameEtc->value[1]);
-            if (!lpDmyPoly)
-                break;
+            if (!lpDmyPoly) break;
             lpPos = &lpDmyPoly->Pos;
             lpDir = &lpDmyPoly->Nrm;
             ObjectId = lpDmyPoly->ObjectId;
         }
         SFX_Create_OnDir_Attach(lpFrameEtc->value[2], *lpPos, *lpDir, lpObj, ObjectId, 0, 0);
-        break;
-    }
+
+        break; }
     case 19:
         SND_SetLoopSeVolumeScale(lpFrameEtc->value[0] / 100.0f);
         break;
     case 20:
-        if (lpFrameEtc->value[0]) {
-            SetEventFlag(lpFrameEtc->value[0]);
-        }
-        if (lpFrameEtc->value[1])
-            ResetEventFlag(lpFrameEtc->value[1]);
+        if (lpFrameEtc->value[0]) { SetEventFlag(lpFrameEtc->value[0]); }
+        if (lpFrameEtc->value[1]) ResetEventFlag(lpFrameEtc->value[1]);
         break;
     case 21:
         if (lpFrameEtc->value[0]) {
@@ -714,24 +856,106 @@ static void StabilizeDramaCloth(struct _mdlmng *lpMdlMng)
     CsMngStabilize((unsigned int)lpMdlMng, 30);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void CheckDramaFreeFlag(void)
 {
     if (lpDramaMng->DramaFreeFlag) {
+
         FreeDramaData();
 
         GameSt.GameMode = 0;
     }
 }
 
+
+
+
+
+
 int GetDramaFreeFlag(void)
 {
     return lpDramaMng->DramaFreeFlag;
 }
 
+
+
+
+
+
 int GetDramaReadFlag(void)
 {
     return lpDramaMng->readFlag;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static void SetDramaSkipFlag(void)
 {
@@ -760,6 +984,22 @@ static int CheckDramaStop(void)
     return 0;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void CheckFreeDramaData(void)
 {
     if (lpDramaMng->lpDramaData) {
@@ -769,10 +1009,20 @@ void CheckFreeDramaData(void)
     }
 }
 
+
+
+
+
+
 int CheckDramaGameOver(void)
 {
     return lpDramaMng->GameOver != 0;
+
 }
+
+
+
+
 
 /* What the last cut does on its last frame, for a drama that is skipped. */
 static void PlayLastDramaFrameData(void)
@@ -784,26 +1034,35 @@ static void PlayLastDramaFrameData(void)
     DRAMA_FRAME_ETC *lpFrameEtc;
     unsigned short LastFrame;
 
+
+
+
     lpDramaCut += lpDramaHead->cut_num - 1;
+
     LastFrame = lpDramaCut->frames;
+
 
     lpFrameHead = (DRAMA_FRAME_HEAD *)lpDramaCut->frameData;
     for (i = 0; i < lpDramaCut->data_num; i++) {
         skip = 1;
-        if (LastFrame == lpFrameHead->frame) {
-            skip = 0;
-        }
+
+
+        if (LastFrame == lpFrameHead->frame) { skip = 0; }
+
         switch (lpFrameHead->kind) {
         case DRAMA_KIND_CAM:
             lpFrameHead = (DRAMA_FRAME_HEAD *)((DRAMA_FRAME_CAM *)(lpFrameHead + 1) + 1);
+
             break;
         case DRAMA_KIND_MDL:
             lpFrameHead = (DRAMA_FRAME_HEAD *)((DRAMA_FRAME_MDL *)(lpFrameHead + 1) + 1);
+
             break;
         case DRAMA_KIND_ETC:
             lpFrameEtc = (DRAMA_FRAME_ETC *)(lpFrameHead + 1);
-            if (!skip)
-                PlayDramaEtcCtrl(lpFrameEtc);
+
+
+            if (!skip) PlayDramaEtcCtrl(lpFrameEtc);
             lpFrameHead = (DRAMA_FRAME_HEAD *)(lpFrameEtc + 1);
             break;
         }

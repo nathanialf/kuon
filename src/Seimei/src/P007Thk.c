@@ -3,16 +3,44 @@
 static void P007ThkStay(struct _mdlmng *, ENECTRL *);
 static unsigned int CheckP007AttackState(struct _mdlmng *, ENECTRL *);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void P007ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     lpCtrl->func.ThkFunc[ENEACT_STAY] = P007ThkStay;
 }
 
+
+
+
+
+
 static void P007ThkStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     if (CheckP007AttackState(lpEne, lpCtrl))
-        return;
-}
+        return; }
 
 static unsigned int CheckP007AttackState(struct _mdlmng *lpEne, ENECTRL *lpCtrl) /* derived name */
 {

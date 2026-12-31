@@ -56,165 +56,414 @@ static void RebootIop(void);
 static void InitGameSt(int argc, char **argv);
 static void InitTimer0(void);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int main(int argc, char **argv)
 {
     int LoopRet = 0;
     int FirstRead;
     unsigned char MovieId;
 
+
+
+
+
+
+
+
     MemInit();
+
+
+
 
     InitFileSystem();
 
+
+
+
+
     RebootIop();
+
+
 
     ChangeThreadPriority(GetThreadId(), 64);
 
+
     ReadRootPath(argv[0]);
 
+
+
+
     sceDmaReset(1);
+
     sceVpu0Reset();
+
     sceDevVif0Reset();
+
     DrawInit();
+
 
     Vu1Init();
     Vu1SendProg();
 
+
     DrawClearImage();
+
+
 
     SifLoadModule();
 
+
+
     InitGameSt(argc, argv);
+
 
     InitPad();
 
+
     InitFileRead();
+
 
     InitMemoryCard();
 
+
     ResetMdlPacketMem();
+
 
     InitTexMng();
 
+
     SetAllBindInfo();
+
+
+
+
+
+
 
     SND_Init();
 
+
     InitMultiStm();
+
     InitVagStm();
 
+
     SND_InitLoad();
+
 
     InitTimer0();
     InitPcrtc();
 
+
     InitMdlMng();
+
+
+
+
+
+
+
+
 
     DrawSetClearColor((int[4]){0, 0, 0, 0});
 
+
+
+
+
+
+
+
     FontInit(0);
+
+
+
+
+
+
+
 
     SFX_Initialize();
 
+
     TmpMenuMng_Init(&g_TmpMenuMng);
+
 
     InitFadeControl();
 
+
     InitSceneLoad();
 
+
     KnMsgMng_Initialize();
+
     KnMsgMng_Init();
+
 
     InitSavePointID();
 
+
+
     KnMenuMng_Initialize();
+
     KnMenuMng_Init(12);
 
+
+
     Menu_TD_Init();
+
 
     CsMngInitialize();
     CsMngInit();
 
+
     SND_SecLoadCommon();
 
-    while (1) {
+
+
+
+    while (1)
+    {
         GameSt.SystemCounter = 0;
 
         GoToTitleFlag = 0;
         GoToEndingFlag = 0;
 
+
         LoadTitleTexture();
+
+
 
         SetInitLoadScene(argc, argv);
 
+
+
         ClearEventFlag();
 
+
         ItemMng_Clear();
+
+
+
 
         LoadPrevTitleLoop(argc, argv);
         TitleLoop(LoopRet == 3);
         FreeTitleTexture();
 
-        while (1) {
-            if (GameSt.GameMode == 4) {
+
+
+
+
+
+
+
+
+
+
+
+
+        while (1)
+        {
+            if (GameSt.GameMode == 4)
+            {
+
+
+
+
                 InitGameData();
+
                 LoadMiniGameData(argc, argv);
+
 
                 LoadLoadingTexture();
                 LoadingLoop();
+
                 FreeLoadingTexture();
 
+
                 InitMiniGameData();
+
                 ResetMiniGameData();
                 MiniGameLoop();
+
+
 
                 FreeMiniGameData();
                 LoopRet = 1;
                 break;
             }
 
+
+
+
+
+
             FirstRead = 0;
             InitGameData();
+
+
+
+
+
+
 
             GameSt.sceneNo = lpSceneLoad->scene_id;
             LoadPrevGameLoop(argc, argv);
 
-            while (1) {
+
+            while (1)
+            {
+
+
+
+
                 InitBloodStain();
 
+
                 LoadLoadingTexture();
+
                 LoadSceneData(GameSt.sceneNo, GameSt.PlayerId);
+
                 LoadingLoop();
 
+
                 FreeLoadingTexture();
+
                 if (!FirstRead) {
                     FirstRead = 1;
                     InitGameDataAfterLoad();
                 }
                 ResetGameData();
+
                 LoopRet = GameLoop();
+
                 FreeSceneData();
+
+
+
 
                 ResetMdlPacketMem();
                 if (LoopRet)
                     break;
+                if ((MovieId = GetLoadMovieId()))
+                {
 
-                if ((MovieId = GetLoadMovieId())) {
                     SetKuonMovie(MovieId - 1);
+
                     ClearLoadMovieId();
                 }
+
+
+
             }
             FreePrevGameLoop();
 
             if (LoopRet == 1 || LoopRet == 3)
+
+
+
                 break;
         }
 
-        if (LoopRet == 3) {
+
+
+
+
+        if (LoopRet == 3)
+        {
+
+
+
+
+
+
+
+
+
+
+
+
             SetKuonMovie(GameSt.PlayerId + 1);
         }
 
+
+
         FreePrevTitleLoop();
+
+
+
+
+
+
     }
 
     return 0;
@@ -230,16 +479,45 @@ static void InitTimer0(void)
     gTime = 0;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void Timer0Handler()
 {
     gTime++;
     *T0_MODE |= 0x400;
 }
 
+
+
+
+
+
 unsigned int GetTime(void)
 {
     return *T0_COUNT + gTime * 60000;
 }
+
+
+
+
+
 
 void ClearTime(void)
 {
@@ -247,9 +525,15 @@ void ClearTime(void)
     gTime = 0;
 }
 
+
+
+
+
+
 static void SifLoadModule(void)
 {
     LoadModule("iop\\sio2man.irx;1");
+
     LoadModule("iop\\padman.irx;1");
     LoadModule("iop\\libsd.irx;1");
     LoadModule("iop\\sdrdrv.irx;1");
@@ -261,6 +545,9 @@ static void SifLoadModule(void)
     LoadModule("iop\\modsein.irx;1");
     LoadModule("iop\\fssd.irx;1");
     LoadModule("iop\\fssdsyth.irx;1");
+
+
+
     LoadModule("iop\\fsmfstrm.irx;1");
     LoadModule("iop\\fssdivag.irx;1");
 }
@@ -292,6 +579,35 @@ static void RebootIop(void)
     InitFileSystem();
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void InitGameSt(int argc, char **argv)
 {
     int i;
@@ -304,35 +620,78 @@ static void InitGameSt(int argc, char **argv)
     GameSt.GameLevel = 1;
     GameSt.AmbRate = 1.0f;
 
+
+
+
     GameSt.VoiceLanguage = GameSt.LastLanguage = 1;
 
+
+
     SetPadVibFlag(1);
+
 
     for (i = 0; i < argc; i++) {
         if (!strcmp(argv[i], "@padviboff"))
             SetPadVibFlag(0);
+
     }
+
 
     GameSt.KeyConfType = 0;
 
+
     sceCdReadClock(&rtc);
     srand(rtc.second);
+
+
+
+
 }
+
+
+
+
+
 
 void SetKeyConfig(unsigned char Type)
 {
     GameSt.KeyConfType = Type;
 }
 
+
+
+
+
+
 void SetGoToTitleFlag(void)
 {
     GoToTitleFlag = 1;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int CheckGoToTitleFlag(void)
 {
     return GoToTitleFlag;
 }
+
+
+
+
+
 
 void SetGoToTitleFade(void)
 {
@@ -341,15 +700,40 @@ void SetGoToTitleFade(void)
     SND_RemoveSound();
 }
 
+
+
+
+
+
 void SetGoToEndingFlag(void)
 {
     GoToEndingFlag = 1;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int CheckGoToEndingFlag(void)
 {
     return GoToEndingFlag;
 }
+
+
+
+
+
 
 void SetGoToEndingFade(void)
 {

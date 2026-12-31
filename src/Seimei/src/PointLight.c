@@ -7,6 +7,24 @@ POINTLIGHTMNG PointLightMng[16];
 static POINTLIGHTMNG DummyPointLightMng;
 static POINTLIGHTMNG *lpPointLightMng[4];
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void InitPointLight(void)
 {
     memset(PointLightMng, 0, sizeof(PointLightMng));
@@ -17,6 +35,12 @@ int GetFreePointLightIndex(void)
 {
     int i;
 
+
+
+
+
+
+
     for (i = 2; i < 16; i++)
         if (!PointLightMng[i].bUse) {
             return i;
@@ -24,28 +48,51 @@ int GetFreePointLightIndex(void)
     return -1;
 }
 
+
+
+
+
+
 void SetPointLightOn(int PLightNo, float *Col, float Radius)
 {
     if (PLightNo <= 16)
+
         if (!PointLightMng[PLightNo].bUse) {
+
+
             PointLightMng[PLightNo].bUse = 1;
             sceVu0CopyVector(PointLightMng[PLightNo].Col, Col);
-            PointLightMng[PLightNo].Radius = Radius;
-        }
+            PointLightMng[PLightNo].Radius = Radius; }
 }
+
+
+
+
+
 
 void SetPointLightOff(int PLightNo)
 {
     if (PLightNo <= 16) {
         if (PointLightMng[PLightNo].bUse)
+
+
             memset(&PointLightMng[PLightNo], 0, sizeof(POINTLIGHTMNG));
-    }
-}
+    } }
+
+
+
+
+
 
 void UpdatePointLight(void)
 {
     UpdateMyLump();
 }
+
+
+
+
+
 
 unsigned int CheckPointLightValid(struct _mdlmng *lpMdlMng, void *lpObject, int Mode)
 {
@@ -66,21 +113,28 @@ unsigned int CheckPointLightValid(struct _mdlmng *lpMdlMng, void *lpObject, int 
     if (lpObject) {
         lpVmdObj = lpObject;
         lpBox = lpVmdObj->lpBoundBox;
+
+
         ObjectId = lpVmdObj->ObjectId;
     } else {
+
+
         lpBox = lpVmdHead->lpBoundBox;
         ObjectId = 0;
     }
     sceVu0InversMatrix(InvObjMat, lpMdlMng->lpObjMat[ObjectId]);
+
 
     for (i = 0; i < 4; i++) {
         lpPointLightMng[i] = &DummyPointLightMng;
         Prio[i] = 10000000.0f;
     }
 
+
     for (i = 0; i < 16; i++) {
         if (PointLightMng[i].bUse)
             if (Mode != 1 || !PointLightMng[i].ShadowOff) {
+
                 sceVu0ApplyMatrix(PLightPos, InvObjMat, PointLightMng[i].Pos);
                 sceVu0ScaleVectorXYZ(PLightPos, PLightPos, GeomScale);
                 PLightSize = PointLightMng[i].Radius * 3.0f * GeomScale;
@@ -91,6 +145,9 @@ unsigned int CheckPointLightValid(struct _mdlmng *lpMdlMng, void *lpObject, int 
                     lpBox->MinMaxVertex[1][1] > PLightPos[1] - PLightSize &&
                     lpBox->MinMaxVertex[0][2] < PLightPos[2] + PLightSize &&
                     lpBox->MinMaxVertex[1][2] > PLightPos[2] - PLightSize) {
+
+
+
                     x = lpBox->AveVertex[0] - PLightPos[0];
                     y = lpBox->AveVertex[1] - PLightPos[1];
                     z = lpBox->AveVertex[2] - PLightPos[2];
@@ -107,57 +164,83 @@ unsigned int CheckPointLightValid(struct _mdlmng *lpMdlMng, void *lpObject, int 
                             PLightNum++;
                             break;
                         }
-                    }
-                }
+                    } }
             }
     }
     return PLightNum;
 }
+
+
+
+
+
 
 POINTLIGHTMNG **GetPointLightMng(void)
 {
     return lpPointLightMng;
 }
 
+
+
+
+
+
 int UpdatePointLightPos(int PLightNo, float *Pos)
 {
-    if (!PointLightMng[PLightNo].bUse) {
-        return 0;
-    }
+    if (!PointLightMng[PLightNo].bUse) { return 0; }
+
     sceVu0CopyVector(PointLightMng[PLightNo].Pos, Pos);
     return 1;
 }
 
+
+
+
+
+
 int EnablePointLightShadow(int PLightNo, int bEnable)
 {
-    if (!PointLightMng[PLightNo].bUse) {
-        return 0;
-    }
+    if (!PointLightMng[PLightNo].bUse) { return 0; }
+
     PointLightMng[PLightNo].ShadowOff = !bEnable;
     return 1;
 }
 
+
+
+
+
+
 int UpdatePointLightRadius(int PLightNo, float Radius)
 {
-    if (!PointLightMng[PLightNo].bUse) {
-        return 0;
-    }
+    if (!PointLightMng[PLightNo].bUse) { return 0; }
+
     PointLightMng[PLightNo].Radius = Radius;
     return 1;
 }
 
+
+
+
+
+
 int UpdatePointLightColor(int PLightNo, float *Col)
 {
-    if (!PointLightMng[PLightNo].bUse) {
-        return 0;
-    }
+    if (!PointLightMng[PLightNo].bUse) { return 0; }
+
     sceVu0CopyVector(PointLightMng[PLightNo].Col, Col);
     return 1;
 }
+
+
+
+
+
 
 void UpdateObjectPointLight(struct _mdlmng *lpMdlMng)
 {
     if (lpMdlMng->PLightIndex >= 2)
         if (PointLightMng[lpMdlMng->PLightIndex].bUse)
+
             UpdatePointLightPos(lpMdlMng->PLightIndex, lpMdlMng->Pos);
 }

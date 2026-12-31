@@ -21,7 +21,6 @@
 /* Defined under Sound/. */
 void PlayBgmVagStm(int sceneNo, int id);
 void StopVagStm(unsigned char track);
-
 /* PeepCamera's Status. Derived names. */
 #define PEEP_START 0
 #define PEEP_FADEIN 1
@@ -29,17 +28,13 @@ void StopVagStm(unsigned char track);
 #define PEEP_END 3
 #define PEEP_MANUAL_FADE 10
 #define PEEP_MANUAL 11
-
 /* TargetObj: none. */
 #define PEEP_NONE 255 /* derived name */
-
 /* The tangents of 4 and 8 degrees off the center of the view: seen, and in sight. Derived names. */
 #define TAN_4 0.06992681f
 #define TAN_8 0.14054083f
-
 #define XYZ(x, y)                                                                                  \
     ((unsigned long)((x) | ((y) << 16)) | ((unsigned long)0xffffffff << 32)) /* derived name */
-
 typedef struct {
     unsigned char CamIndex;
     unsigned char TargetObj[3];
@@ -51,7 +46,6 @@ typedef struct {
     int (*CtrlEventFunc)(void);
     int (*QuitEventFunc)(void);
 } PEEP_CAMERA_INFO; /* derived name */
-
 typedef struct {
     PEEP_CAMERA_INFO *lpInfo;
     CAM_PATH *lpCamPath;
@@ -64,7 +58,6 @@ typedef struct {
     unsigned char CancelOff;
     unsigned char unused;
 } PEEP_CAMERA; /* derived name */
-
 typedef struct {
     unsigned short key;
     unsigned short nframe;
@@ -75,7 +68,6 @@ typedef struct {
     sceVu0FVECTOR pos_intan;
     sceVu0FVECTOR pos_outtan;
 } CAM_POS_DATA; /* derived name */
-
 static int ControlPeepCamera(void);
 static int InitOlderSister(void);
 static int CtrlOlderSister(void);
@@ -87,7 +79,6 @@ static int CtrlPeep84_17(void);
 static int InitPeep71_11(void);
 static int QuitPeep71_11(void);
 static void DrawPeepManual(void);
-
 static PEEP_CAMERA_INFO PeepCameraInfo[] = {
     {25,
      {35, PEEP_NONE, PEEP_NONE},
@@ -145,13 +136,13 @@ static PEEP_CAMERA_INFO PeepCameraInfo[] = {
      NULL},
 };
 static PEEP_CAMERA PeepCamera;
-
 void SetPeepCamera(int PeepNo)
 {
     CAM_INFO *lpCamInfo = GetCamInfo();
 
     if (GetCamCtrlMode() == 0) {
         if (PeepNo < sizeof(PeepCameraInfo) / sizeof(PEEP_CAMERA_INFO)) {
+
             SetCamCtrlMode(2);
             PeepCamera.lpInfo = &PeepCameraInfo[PeepNo];
             PeepCamera.CamIndex = lpCamInfo->nowIndex;
@@ -162,11 +153,17 @@ void SetPeepCamera(int PeepNo)
             PeepCamera.Status = PEEP_START;
             SetFadeMng(1, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
 
+
+
             SetMyControlOn();
             SetMyDizzy(0);
         }
-    }
-}
+    } }
+
+
+
+
+
 
 int StopPeepCamera(void)
 {
@@ -178,14 +175,23 @@ int StopPeepCamera(void)
     return 0;
 }
 
+
+
+
+
+
 int CheckPeepManual(void)
 {
-    if (PeepCamera.Status == PEEP_START || PeepCamera.Status == PEEP_MANUAL_FADE ||
-        PeepCamera.Status == PEEP_MANUAL) {
+    if (PeepCamera.Status == PEEP_START || PeepCamera.Status == PEEP_MANUAL_FADE || PeepCamera.Status == PEEP_MANUAL) {
         return 1;
     }
     return 0;
 }
+
+
+
+
+
 
 void UpdatePeepCamera(void)
 {
@@ -195,31 +201,39 @@ void UpdatePeepCamera(void)
     if (GameSt.Pause) {
         return;
     }
-
     switch (PeepCamera.Status) {
     case PEEP_START:
         if (CheckFadeEnd()) {
             CAM_INFO *lpCamInfo = GetCamInfo();
 
+
             lpCamInfo->nowIndex = PeepCamera.lpInfo->CamIndex;
 
             PeepCamera.lpCamPath = GetCamPathData(lpCamInfo, lpCamInfo->nowIndex);
+
             SetCamAmbient(PeepCamera.lpCamPath);
+
             SetCamReverb(PeepCamera.lpCamPath);
             sceVu0CopyVector(lpDrawMng->camPos, PeepCamera.lpCamPath->position);
             sceVu0CopyVector(lpDrawMng->camAng, PeepCamera.lpCamPath->angle);
+
+
+
+
+
+
             lpDrawMng->fov = PeepCamera.lpCamPath->fov;
+
             DrawSetViewRange();
 
             FECard_Enable_Draw(0);
             SetFadeMng(0, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
             if (PeepCamera.Mask) {
                 GameSt.PeepMask = 1;
-                if (CheckEventFlag(120))
-                    PeepCamera.Status++;
-                else
-                    PeepCamera.Status = PEEP_MANUAL_FADE;
-            } else {
+                if (CheckEventFlag(120)) PeepCamera.Status++;
+                else PeepCamera.Status = PEEP_MANUAL_FADE;
+            }
+            else {
                 PeepCamera.Status++;
             }
 
@@ -236,7 +250,8 @@ void UpdatePeepCamera(void)
         if (ControlPeepCamera()) {
             SetFadeMng(1, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
             PeepCamera.Status++;
-        } else {
+        }
+        else {
             if (PeepCamera.lpInfo->CtrlEventFunc != NULL) {
                 if (PeepCamera.lpInfo->CtrlEventFunc()) {
                     SetFadeMng(1, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
@@ -252,14 +267,19 @@ void UpdatePeepCamera(void)
             DrawSetViewRange();
 
             lpCamInfo->nowIndex = PeepCamera.CamIndex;
+
             PeepCamera.lpCamPath = GetCamPathData(lpCamInfo, lpCamInfo->nowIndex);
+
             SetCamAmbient(PeepCamera.lpCamPath);
+
             SetCamReverb(PeepCamera.lpCamPath);
 
             FECard_Enable_Draw(1);
             SetFadeMng(0, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
             SetCamCtrlMode(0);
+
             SetMyDizzy(1);
+
             GameSt.PeepMask = 0;
 
             if (PeepCamera.lpInfo->QuitEventFunc != NULL)
@@ -280,36 +300,41 @@ void UpdatePeepCamera(void)
     }
 }
 
+
+
+
+
+
 static int ControlPeepCamera(void)
 {
     PADDATA *lpPad = lpPadData[GameSt.padport];
     float Speed;
     int i;
-    float NearTan = TAN_8;
-    float NearAng[2]; /* derived name */
-    float Stick[2];   /* derived name */
 
+
+    float NearTan = TAN_8; float NearAng[2]; /* derived name */
+    float Stick[2];   /* derived name */
     if (PeepCamera.CamLock)
         return 0;
+
 
     if (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown) {
         if (!PeepCamera.CancelOff) {
             return 1;
         }
     }
-
     for (i = 0; i < 3; i++) {
         if (PeepCamera.lpInfo->TargetObj[i] != PEEP_NONE) {
-            struct _mdlmng *lpObject =
-                &MdlMng[GetMdlMngIndexByCtrlId(1, PeepCamera.lpInfo->TargetObj[i]) + MDLMNG_OBJ];
-            sceVu0FVECTOR Vec;
+
+
+            struct _mdlmng *lpObject = &MdlMng[GetMdlMngIndexByCtrlId(1, PeepCamera.lpInfo->TargetObj[i]) + MDLMNG_OBJ]; sceVu0FVECTOR Vec;
             float Ang[2]; /* derived name */
             float x;
             float y;
             float l;
-
             if (lpObject->bUse)
                 if (!lpObject->bErase) {
+
                     sceVu0SubVector(Vec, lpObject->Pos, lpDrawMng->camPos);
                     Vec[1] -= 0.5f * lpObject->HitHigh;
                     Ang[0] = atan2f(-Vec[1], sqrtf(Vec[0] * Vec[0] + Vec[2] * Vec[2]));
@@ -326,20 +351,19 @@ static int ControlPeepCamera(void)
                         if (l < NearTan) {
                             NearTan = l;
                             NearAng[0] = Ang[0];
-                            NearAng[1] = Ang[1];
-                        }
+                            NearAng[1] = Ang[1]; }
                     }
                 }
         }
     }
-
     /* The view narrows while a thing is looked at. */
     if (PeepCamera.Look == PEEP_NONE) {
         if (lpDrawMng->fov >= PeepCamera.lpCamPath->fov - DEG2RAD(1.0f))
             lpDrawMng->fov = PeepCamera.lpCamPath->fov;
         else
             lpDrawMng->fov += DEG2RAD(1.0f);
-    } else {
+    }
+    else {
         if (lpDrawMng->fov <= DEG2RAD(26.0f))
             lpDrawMng->fov = DEG2RAD(25.0f);
         else
@@ -350,32 +374,63 @@ static int ControlPeepCamera(void)
     Stick[1] = (128 - lpPad->l3v) / 128.0f;
     Stick[0] = (lpPad->l3h - 128) / 128.0f;
 
+
     if (Stick[1] < -0.2f) {
         Speed = PeepCamera.lpInfo->MinAngX - lpDrawMng->camAng[0];
+
         lpDrawMng->camAng[0] -= Stick[1] * (0.02f * NORMALIZE_ANGLE(Speed));
-    } else if (Stick[1] > 0.2f) {
+    }
+    else if (Stick[1] > 0.2f) {
         Speed = PeepCamera.lpInfo->MaxAngX - lpDrawMng->camAng[0];
+
         lpDrawMng->camAng[0] += Stick[1] * (0.02f * NORMALIZE_ANGLE(Speed));
-    } else if (NearTan < TAN_8) {
-        /* The stick is at rest: the view is drawn to what is nearest. */
-        Speed = NearAng[0] - lpDrawMng->camAng[0];
+    }
+
+
+
+
+
+
+
+    else if (NearTan < TAN_8) {
+        /* The stick is at rest: the view is drawn to what is nearest. */ Speed =
+            NearAng[0] - lpDrawMng->camAng[0];
         lpDrawMng->camAng[0] += 0.02f * NORMALIZE_ANGLE(Speed);
     }
 
+
     if (Stick[0] < -0.2f) {
         Speed = PeepCamera.lpInfo->MinAngY - lpDrawMng->camAng[1];
+
         lpDrawMng->camAng[1] -= Stick[0] * (0.02f * NORMALIZE_ANGLE(Speed));
-    } else if (Stick[0] > 0.2f) {
+    }
+    else if (Stick[0] > 0.2f) {
         Speed = PeepCamera.lpInfo->MaxAngY - lpDrawMng->camAng[1];
+
         lpDrawMng->camAng[1] += Stick[0] * (0.02f * NORMALIZE_ANGLE(Speed));
-    } else if (NearTan < TAN_8) {
-        /* The stick is at rest: the view is drawn to what is nearest. */
-        Speed = NearAng[1] - lpDrawMng->camAng[1];
+    }
+
+
+
+
+
+
+
+    else if (NearTan < TAN_8) {
+        /* The stick is at rest: the view is drawn to what is nearest. */ Speed =
+            NearAng[1] - lpDrawMng->camAng[1];
         lpDrawMng->camAng[1] += 0.02f * NORMALIZE_ANGLE(Speed);
     }
 
+
     return 0;
 }
+
+
+
+
+
+
 
 static int InitOlderSister(void)
 {
@@ -396,8 +451,22 @@ static int InitOlderSister(void)
         break;
     }
 
+
+
+
+
+
+
+
+
+
     return 0;
 }
+
+
+
+
+
 
 static int CtrlOlderSister(void)
 {
@@ -405,18 +474,19 @@ static int CtrlOlderSister(void)
 
     switch (lpSister->State[1]) {
     case 1:
-        if (PeepCamera.Look == 35)
-            lpSister->State[2]++;
-        else
-            lpSister->State[2] = 0;
+        if (PeepCamera.Look == 35) lpSister->State[2]++;
+        else lpSister->State[2] = 0;
         if (lpSister->State[2] > 60) {
             ChangeAnimParam(lpSister, 1, 0.0f);
             lpSister->State[1] = 2;
             SetEventFlag8(120, (CheckEventFlag8(120) & 0xf) + 0x20);
 
+
             StopVagStm(0);
+
             PlayBgmVagStm(3, 51);
         }
+
         break;
     case 2:
         if (CheckAnimEndFrame(lpSister->lpAnimCtrl)) {
@@ -434,8 +504,18 @@ static int CtrlOlderSister(void)
         break;
     }
 
+
+
+
+
+
     return 0;
 }
+
+
+
+
+
 
 static int QuitOlderSister(void)
 {
@@ -444,6 +524,8 @@ static int QuitOlderSister(void)
     lpSister->bErase = 1;
 
     if (lpSister->State[1] == 2) {
+
+
         StopVagStm(0);
     }
 
@@ -454,6 +536,11 @@ static int QuitOlderSister(void)
 
     return 0;
 }
+
+
+
+
+
 
 static int InitPeep23_3(void)
 {
@@ -466,6 +553,11 @@ static int InitPeep23_3(void)
     return 0;
 }
 
+
+
+
+
+
 static int QuitPeep23_3(void)
 {
     struct _mdlmng *lpWindow = &MdlMng[GetMdlMngIndexByCtrlId(1, 1) + MDLMNG_OBJ];
@@ -475,6 +567,11 @@ static int QuitPeep23_3(void)
 
     return 0;
 }
+
+
+
+
+
 
 static int InitPeep84_17(void)
 {
@@ -490,13 +587,17 @@ static int InitPeep84_17(void)
     /* The path is played backward, from its last frame. */
     for (i = 0; i < lpCamPath->pos_key_num; i++) {
         TotalFrame += lpPosData->nframe;
-        lpPosData++;
-    }
+        lpPosData++; }
     lpCamInfo->frame = TotalFrame;
     UpdateCamAnim(lpCamInfo, NULL);
 
     return 0;
 }
+
+
+
+
+
 
 static int CtrlPeep84_17(void)
 {
@@ -518,9 +619,15 @@ static int CtrlPeep84_17(void)
     return 0;
 }
 
+
+
+
+
+
 static int InitPeep71_11(void)
 {
     struct _mdlmng *lpObject = &MdlMng[GetMdlMngIndexByCtrlId(1, 1) + MDLMNG_OBJ];
+
 
     lpObject->bErase = 1;
     MdlMng[MDLMNG_MY].bErase = 1;
@@ -529,9 +636,15 @@ static int InitPeep71_11(void)
     return 0;
 }
 
+
+
+
+
+
 static int QuitPeep71_11(void)
 {
     struct _mdlmng *lpObject = &MdlMng[GetMdlMngIndexByCtrlId(1, 1) + MDLMNG_OBJ];
+
 
     lpObject->bErase = 0;
     MdlMng[MDLMNG_MY].bErase = 0;
@@ -550,10 +663,24 @@ static int CheckDrawManual(void) /* derived name */
     return 0;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 void DrawPeepHole(void)
 {
     unsigned int *lpPacket = lpMdlPacketMem;
     TEX_MNG *lpTexMng;
+
 
     if (!GameSt.PeepMask) {
         return;
@@ -600,18 +727,27 @@ void DrawPeepHole(void)
 
     lpMdlPacketMem = lpPacket;
 
+
     if (CheckDrawManual()) {
         DrawPeepManual();
     }
 }
+
+
+
+
+
+
 
 static void DrawPeepManual(void)
 {
     unsigned int *lpPacket = lpMdlPacketMem;
     TEX_MNG *lpTexMng;
 
+
     lpTexMng = GetTexMngByName(NULL, "manual.tm2");
     if (lpTexMng != NULL) {
+
         lpPacket = MakeTexPacket(lpPacket, lpTexMng);
 
         *lpPacket++ = DMA_CNT(10);
@@ -649,5 +785,4 @@ static void DrawPeepManual(void)
         *((unsigned long *)lpPacket)++ = XYZ((2048 + 256) * 16, (2048 + 224) * 16);
 
         lpMdlPacketMem = lpPacket;
-    }
-}
+    } }

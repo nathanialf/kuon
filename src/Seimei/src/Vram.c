@@ -26,7 +26,8 @@ VRAMMNG *lpVramMng = &VramMngSt;
 /* The bytes of a frame buffer. */
 static int GetFrameSize(int w, int h, int psm) /* derived name */
 {
-    switch (psm) {
+    switch (psm)
+    {
     case PSMCT32:
         return w * h * 4;
     case PSMCT24:
@@ -41,7 +42,8 @@ static int GetFrameSize(int w, int h, int psm) /* derived name */
 /* The bytes of a depth buffer. */
 static int GetZBufSize(int w, int h, int zpsm) /* derived name */
 {
-    switch (zpsm) {
+    switch (zpsm)
+    {
     case PSMZ32:
         return w * h * 4;
     case PSMZ24:
@@ -56,69 +58,86 @@ static int GetZBufSize(int w, int h, int zpsm) /* derived name */
 void InitVramMng(int w, int h, int psm, int zpsm)
 {
     int BufferSize = GetFrameSize(w, h, psm) / 4 / 2048;
-
     sceGsSetDefDBuff((void *)&lpDrawMng->dbBuf, psm, w, h, 3, zpsm, 1);
-
     lpDrawMng->dbBuf.draw0.frame1.FBP = BufferSize;
     lpDrawMng->dbBuf.draw1.frame1.FBP = 0;
-
     lpDrawMng->dbBuf.draw0.frame1.FBMSK = 0xFF000000;
     lpDrawMng->dbBuf.draw1.frame1.FBMSK = 0xFF000000;
-
     lpDrawMng->dbBuf.draw0.zbuf1.ZBP = BufferSize * 2;
     lpDrawMng->dbBuf.draw1.zbuf1.ZBP = BufferSize * 2;
-
     lpDrawMng->dbBuf.disp[0].dispfb.FBP = 0;
     lpDrawMng->dbBuf.disp[1].dispfb.FBP = BufferSize;
     sceGsSwapDBuff((void *)&lpDrawMng->dbBuf, lpDrawMng->dbBufID);
-
     lpDrawMng->dbBufID = !lpDrawMng->dbBufID;
-
     lpVramMng->base = GetZBufSize(w, h, zpsm) + GetFrameSize(w, h, psm) * 2;
     lpVramMng->addr = lpVramMng->base;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int GetTexSize(int w, int h, int psm)
 {
-    switch (psm) {
+    switch (psm)
+    {
     case PSMCT32:
     case PSMCT24:
     case PSMZ32:
     case PSMZ24:
-        if (w < h && w <= 64) {
-            return w * h * 8;
-        }
+        if (w < h && w <= 64) { return w * h * 8; }
         return w * h * 4;
-
     case PSMCT16:
     case PSMCT16S:
     case PSMZ16:
     case PSMZ16S:
-        if (w < h && w <= 64) {
-            return w * h * 4;
-        }
-        return w * h * 2;
 
+        if (w < h && w <= 64) { return w * h * 4; }
+        return w * h * 2;
     case PSMT8:
     case PSMT8H:
-        if (w < h && w <= 64) {
-            return w * h * 2;
-        }
-        if (w / h == 8) {
-            return w * h / 2 * 4;
-        }
+
+        if (w < h && w <= 64) { return w * h * 2; }
+
+        if (w / h == 8) { return w * h / 2 * 4; }
         return w * h;
 
     case PSMT4:
     case PSMT4HL:
     case PSMT4HH:
-        if (w < h && w <= 64) {
-            return w * h / 2 * 2;
-        }
-        if (w / h == 4) {
-            return w * h / 2 * 2;
-        }
+        if (w < h && w <= 64) { return w * h / 2 * 2; }
+
+        if (w / h == 4) { return w * h / 2 * 2; }
+
         return w / h == 8 ? w * h / 2 * 4 : w * h / 2;
+
     }
     return w * h;
 }
@@ -126,7 +145,8 @@ int GetTexSize(int w, int h, int psm)
 /* The bytes of a CLUT entry. */
 static int GetClutByte(int cpsm) /* derived name */
 {
-    switch (cpsm) {
+    switch (cpsm)
+    {
     case PSMCT32:
         return 4;
     case PSMCT16:
@@ -143,7 +163,6 @@ int GetClutSize(int psm, int cpsm)
     case PSMT8:
     case PSMT8H:
         return GetClutByte(cpsm) * 256;
-
     case PSMT4:
     case PSMT4HL:
     case PSMT4HH:
@@ -152,21 +171,53 @@ int GetClutSize(int psm, int cpsm)
     return 0;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 int GetVramAddr(int align)
 {
     lpVramMng->addr = align * ((lpVramMng->addr + align - 1) / align);
     return (lpVramMng->addr + align - 1) / align;
 }
 
+
+
+
+
+
 void SetNextVramAddr(int size)
 {
     lpVramMng->addr += size;
+
+
+
 }
+
+
+
+
+
 
 void ResetVramAddr(void)
 {
     lpVramMng->addr = lpVramMng->base;
 }
+
+
+
+
+
+
 
 void ClearZBuffer(void)
 {

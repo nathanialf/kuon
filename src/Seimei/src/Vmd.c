@@ -16,6 +16,46 @@ static unsigned int *MakePresetMorphObjPacket(unsigned int *, MDL_DATA *, VMDOBJ
 static unsigned int *MakePresetMorphPrimListPacket(unsigned int *, VMDHEAD *, struct _vmdprimhead *,
                                                    struct _vmdprimhead **, VMDMATERIAL *);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void RemapVmdData(VMDHEAD *lpVmdHead)
 {
     VMDOBJ *lpVmdObj;
@@ -26,6 +66,7 @@ void RemapVmdData(VMDHEAD *lpVmdHead)
     VMDLIGHTOBJ *lpLightObj;
     unsigned int i, j, k;
 
+
     REMAP(lpVmdHead, lpVmdHead->lpAp2FileName);
     REMAP(lpVmdHead, lpVmdHead->lpMaterial);
     REMAP(lpVmdHead, lpVmdHead->lpMatrix);
@@ -35,7 +76,15 @@ void RemapVmdData(VMDHEAD *lpVmdHead)
     REMAP(lpVmdHead, lpVmdHead->lpHeadParam);
     REMAP(lpVmdHead, lpVmdHead->lpTexture);
     REMAP(lpVmdHead, lpVmdHead->lpHeadReserve);
+
+
+
+
+
+
     REMAP(lpVmdHead, lpVmdHead->lpPMObject);
+
+
 
     if (lpVmdHead->lpLightObject) {
         lpLightObj = lpVmdHead->lpLightObject;
@@ -44,14 +93,19 @@ void RemapVmdData(VMDHEAD *lpVmdHead)
         }
     }
 
+
     if (lpVmdHead->lpTexture) {
         lpTexture = lpVmdHead->lpTexture;
         for (i = 0; i < lpVmdHead->TextureNum; i++, lpTexture++) {
             REMAP(lpVmdHead, lpTexture->lpTexFileName);
             REMAP(lpVmdHead, lpTexture->lpTex0);
             REMAP(lpVmdHead, lpTexture->lpTex1);
+
+
+
         }
     }
+
 
     lpVmdObj = lpVmdHead->lpObject;
     for (i = 0; i < lpVmdHead->ObjectNum; i++, lpVmdObj++) {
@@ -62,6 +116,7 @@ void RemapVmdData(VMDHEAD *lpVmdHead)
         REMAP(lpVmdHead, lpVmdObj->lpObjParam);
         REMAP(lpVmdHead, lpVmdObj->lpTree);
         REMAP(lpVmdHead, lpVmdObj->lpObjReserve);
+
 
         lpVmdPrimHead = lpVmdObj->lpPrimHead;
         for (j = 0; j < lpVmdObj->PrimListNum; j++) {
@@ -77,22 +132,31 @@ void RemapVmdData(VMDHEAD *lpVmdHead)
             REMAP(lpVmdHead, lpVmdPrimHead->lpNextTree);
             REMAP(lpVmdHead, lpVmdPrimHead->lpMaterial);
             REMAP(lpVmdHead, lpVmdPrimHead->lpPrimHeadReserve);
-
             lpVertex = lpVmdPrimHead->lpVertex;
             for (k = 0; k < lpVmdPrimHead->PrimNum; k++, lpVertex++) {
                 lpVertex->MatrixId = (lpVertex->MatrixId << 2) + lpVertex->Cull;
                 lpVertex->Cull = !lpVertex->Dir;
             }
 
+
             if (lpVmdObj->MatrixNum > 17) {
+
                 lpVmdObj->MatrixNum = 17;
             }
+
+
+
+
+
+
 
             lpVmdPrimHead = lpVmdPrimHead->lpNext;
         }
 
+
         RemapVmdTree(lpVmdObj->lpTree, (unsigned int)lpVmdHead);
     }
+
 
     lpMaterial = lpVmdHead->lpMaterial;
     for (i = 0; i < lpVmdHead->MaterialNum; i++, lpMaterial++) {
@@ -101,7 +165,81 @@ void RemapVmdData(VMDHEAD *lpVmdHead)
         REMAP(lpVmdHead, lpMaterial->lpMaterialParam);
         REMAP(lpVmdHead, lpMaterial->lpMaterialReserve);
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
+
+
+
+
+
 
 void RemapVmdTree(struct _vmdtree *lpTree, unsigned int TopAddr)
 {
@@ -115,22 +253,50 @@ void RemapVmdTree(struct _vmdtree *lpTree, unsigned int TopAddr)
         if (lpTree->lpChild)
             RemapVmdTree(lpTree->lpChild, TopAddr);
         if (lpTree->lpSibling) {
-            RemapVmdTree(lpTree->lpSibling, TopAddr);
-        }
-    }
+            RemapVmdTree(lpTree->lpSibling, TopAddr); } }
 }
+
+
+
+
+
 
 void SetVmdData(MDL_DATA *lpMdlData)
 {
     unsigned int i;
     unsigned int *lpCurDMA;
     VMDHEAD *lpVmdHead = lpMdlData->lpVmdHead;
+
     sceVu0FVECTOR GeomScale = {0.0f};
     VMDOBJ *lpVmdObj, *lpLastVmdObj;
     int ObjectNum;
     unsigned char SortPrio;
 
+
     lpCurDMA = lpMdlData->lpCurrent;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     *lpCurDMA++ = DMA_CNT(1);
     *lpCurDMA++ = 0;
@@ -143,10 +309,12 @@ void SetVmdData(MDL_DATA *lpMdlData)
     GeomScale[3] = 255.0f;
     *((u_long128 *)lpCurDMA)++ = *(u_long128 *)GeomScale;
 
+
     *lpCurDMA++ = DMA_RET(0);
     *lpCurDMA++ = 0;
     *lpCurDMA++ = 0;
     *lpCurDMA++ = 0;
+
 
     lpVmdObj = lpVmdHead->lpObject;
     for (i = 0; i < lpVmdHead->ObjectNum; i++, lpVmdObj++) {
@@ -160,6 +328,7 @@ void SetVmdData(MDL_DATA *lpMdlData)
             lpVmdObj->lpObjParam->MorphID = 12;
         else if (!strcmp(lpVmdObj->lpObjectName, "lip-t2"))
             lpVmdObj->lpObjParam->MorphID = 13;
+
     }
 
     lpLastVmdObj = lpVmdHead->lpObject;
@@ -169,19 +338,59 @@ void SetVmdData(MDL_DATA *lpMdlData)
     while (ObjectNum) {
         lpVmdObj = lpVmdHead->lpObject + 1;
         for (i = 1; i < lpVmdHead->ObjectNum; i++, lpVmdObj++) {
+
             /* A morph target is not drawn itself. */
             if (lpVmdObj->lpObjParam->MorphID % 10) {
                 ObjectNum--;
                 continue;
             }
+
             if (lpVmdObj->lpObjParam->SortPrio == SortPrio) {
                 lpLastVmdObj->lpObjReserve->lpObjSort = (unsigned int *)lpVmdObj;
+
+
+
+
+
+
+
                 lpLastVmdObj = lpVmdObj;
                 ObjectNum--;
             }
         }
         SortPrio++;
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     lpVmdObj = lpVmdHead->lpObject;
     lpVmdHead->lpHeadParam->Specular = 0;
@@ -193,20 +402,53 @@ void SetVmdData(MDL_DATA *lpMdlData)
         lpVmdHead->lpHeadParam->Mirror |= lpVmdObj->lpObjParam->Mirror;
         lpVmdObj->lpObjParam->Scissor = 0;
 
+
+
+
+
+
+
+
+
+
+
+
+
         lpCurDMA = MakePresetObjPacket(lpCurDMA, lpMdlData, lpVmdObj, lpMdlData->MdlType);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         if (lpVmdObj->lpObjParam->Scissor) {
             lpVmdObj->lpObjReserve->MicroCodeAddr = GetMicroCodeMPG(Vu1ProgMCScissor);
-        } else if (lpVmdHead->lpHeadParam->PointLight) {
+        }
+        else if (lpVmdHead->lpHeadParam->PointLight) {
             if (lpVmdHead->lpHeadParam->PointLight == 1)
                 lpVmdObj->lpObjReserve->MicroCodeAddr = GetMicroCodeMPG(Vu1ProgMCClipAmbi);
             else
                 lpVmdObj->lpObjReserve->MicroCodeAddr = GetMicroCodeMPG(Vu1ProgMCClipJointAmbi);
-        } else if (!lpVmdHead->lpHeadParam->ParallelLight) {
+        }
+        else if (!lpVmdHead->lpHeadParam->ParallelLight) {
             lpVmdObj->lpObjReserve->MicroCodeAddr = GetMicroCodeMPG(Vu1ProgMCClipAmbi);
-        } else {
+        }
+
+
+        else {
             lpVmdObj->lpObjReserve->MicroCodeAddr = GetMicroCodeMPG(Vu1ProgMCClipJointLight);
         }
+
+
 
         switch (lpMdlData->MdlType) {
         case 3:
@@ -217,7 +459,10 @@ void SetVmdData(MDL_DATA *lpMdlData)
             break;
         }
 
+
+
         if (lpVmdObj->lpObjParam->MorphID != 0 && lpVmdObj->lpObjParam->MorphID % 10 == 0) {
+
             VMDOBJ *lpMorphObj = lpVmdHead->lpObject;
             VMDOBJ *apMorphTargetObj[3];
             int m, ID;
@@ -225,14 +470,17 @@ void SetVmdData(MDL_DATA *lpMdlData)
             memset(apMorphTargetObj, 0, sizeof(apMorphTargetObj));
             for (m = 0; m < lpVmdHead->ObjectNum; m++, lpMorphObj++) {
                 if (lpMorphObj->lpObjParam->MorphID != 0) {
+
                     ID = lpMorphObj->lpObjParam->MorphID - lpVmdObj->lpObjParam->MorphID;
                     if (ID > 0 && ID < 4)
-                        apMorphTargetObj[ID - 1] = lpMorphObj;
-                }
+                        apMorphTargetObj[ID - 1] = lpMorphObj; }
             }
+
             lpCurDMA = MakePresetMorphObjPacket(lpCurDMA, lpMdlData, lpVmdObj, apMorphTargetObj);
         }
+
     }
+
 
     lpMdlData->lpCurrent = lpCurDMA;
 }
@@ -266,34 +514,34 @@ static unsigned int *MakePresetObjPacket(unsigned int *lpCurDMA, MDL_DATA *lpMdl
                                          VMDOBJ *lpVmdObj, unsigned short MdlType)
 {
     struct _vmdprimhead *lpPrimHead = lpVmdObj->lpPrimHead;
-
     while (lpPrimHead) {
         lpPrimHead->KickMaterial = 0;
-
         if (lpPrimHead->lpMaterial && lpPrimHead->lpMaterial->DummyPolyId == 255) {
             if (lpPrimHead->lpMaterial) {
                 if (lpPrimHead->lpMaterial->lpReflectionTexture && !lpVmdObj->lpObjParam->Scissor)
                     lpPrimHead->KickMaterial = 1;
                 lpCurDMA = MakePresetMaterialPacket(lpCurDMA, lpPrimHead->lpMaterial, lpPrimHead,
                                                     lpMdlData->lpTexList);
-
                 if (lpPrimHead->KickMaterial && lpVmdObj->lpObjParam) {
                     if (lpVmdObj->lpObjParam->TexScroll != 0 &&
                         lpVmdObj->lpObjParam->TexScroll < 200)
                         lpVmdObj->lpObjParam->TexScroll += 200;
                 }
 
+
+
                 if (lpVmdObj->lpObjParam->Specular) {
                     lpCurDMA = MakePresetSpecularPacket(lpCurDMA, lpPrimHead->lpMaterial);
                 }
             }
 
-            lpCurDMA =
-                MakePresetPrimListPacket(lpCurDMA, lpMdlData->lpVmdHead, lpPrimHead,
-                                         lpPrimHead->lpMaterial, MdlType, lpVmdObj->lpObjParam);
+
+            lpCurDMA = MakePresetPrimListPacket(lpCurDMA, lpMdlData->lpVmdHead, lpPrimHead,
+                                                lpPrimHead->lpMaterial, MdlType, lpVmdObj->lpObjParam);
         }
         lpPrimHead = lpPrimHead->lpNext;
     }
+
 
     *lpCurDMA++ = DMA_RET(0);
     *lpCurDMA++ = 0;
@@ -302,6 +550,9 @@ static unsigned int *MakePresetObjPacket(unsigned int *lpCurDMA, MDL_DATA *lpMdl
 
     return lpCurDMA;
 }
+
+
+
 
 static unsigned int *MakePresetPrimListPacket(unsigned int *lpCurDMA, VMDHEAD *lpVmdHead,
                                               struct _vmdprimhead *lpPrimHead,
@@ -312,12 +563,20 @@ static unsigned int *MakePresetPrimListPacket(unsigned int *lpCurDMA, VMDHEAD *l
     unsigned int PrimQWC;
     unsigned int Scissor = lpObjParam->Scissor != 0;
 
+
+
+
     *lpCurDMA++ = DMA_CNT(1);
     *lpCurDMA++ = 0;
 
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_UNPACK(V4_32, 1, VIF_TOP | 14);
+
+
     *((u_long128 *)lpCurDMA)++ = *(u_long128 *)lpPrimHead;
+
+
+
 
     *lpCurDMA++ = DMA_CNT(Scissor + 1);
     *lpCurDMA++ = 0;
@@ -325,39 +584,50 @@ static unsigned int *MakePresetPrimListPacket(unsigned int *lpCurDMA, VMDHEAD *l
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_UNPACK(V4_32, Scissor + 1, VIF_TOP | 15);
 
+
+
+
+
+
     PrimReg = 12;
-    if (lpVmdHead->lpHeadParam->Fog) {
-        PrimReg |= 32;
-    }
+    if (lpVmdHead->lpHeadParam->Fog) { PrimReg |= 32; }
+
     switch (MdlType) {
     case 3:
-        if (lpMaterial && lpMaterial->AlphaBlend.Abe)
-            PrimReg |= 64;
+        if (lpMaterial && lpMaterial->AlphaBlend.Abe) PrimReg |= 64;
         break;
     default:
+
         PrimReg |= 64;
         break;
     }
-    if (lpMaterial && lpMaterial->lpDiffuseTexture) {
-        PrimReg |= 16;
-    }
+
+    if (lpMaterial && lpMaterial->lpDiffuseTexture) { PrimReg |= 16; }
+
+
     *lpCurDMA++ = 0x8000 | lpPrimHead->PrimNum;
     *lpCurDMA++ = 0x30004000 | (PrimReg << 15);
     *lpCurDMA++ = 0x412;
     *lpCurDMA++ = 0;
 
     if (lpObjParam->Scissor) {
+
+
         *lpCurDMA++ = 0x8000 | lpPrimHead->PrimNum;
         *lpCurDMA++ = 0x30004000 | ((PrimReg | 5) << 15);
         *lpCurDMA++ = 0x412;
         *lpCurDMA++ = 0;
     }
 
+
     *lpCurDMA++ = DMA_CNT(0);
     *lpCurDMA++ = 0;
 
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_STCYCL(1, 4);
+
+
+
 
     PrimQWC = QWC(lpPrimHead->PrimNum * sizeof(VMDVERTEX));
     *lpCurDMA++ = DMA_REF(PrimQWC);
@@ -366,8 +636,12 @@ static unsigned int *MakePresetPrimListPacket(unsigned int *lpCurDMA, VMDHEAD *l
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_UNPACK(V4_16, lpPrimHead->PrimNum, VIF_TOP | (Scissor + 16));
 
+
+
     if (lpVmdHead->PrimNodeFormat == 0x97A5) {
         PrimQWC = QWC(lpPrimHead->PrimNum * sizeof(VMDNORMAL));
+
+
         *lpCurDMA++ = DMA_REF(PrimQWC);
         *lpCurDMA++ = (unsigned int)lpPrimHead->lpNormal;
 
@@ -375,17 +649,20 @@ static unsigned int *MakePresetPrimListPacket(unsigned int *lpCurDMA, VMDHEAD *l
         *lpCurDMA++ = VIF_UNPACK(V3_8, lpPrimHead->PrimNum, VIF_TOP | (Scissor + 17));
     }
 
+
+
     PrimQWC = QWC(lpPrimHead->PrimNum * sizeof(VMDTEXCOORD));
-    /* The selector and the case are derived: a switch emptied of its work leaves no bytes. */
-    switch (lpVmdHead->PrimNodeFormat) {
-    case 0x97A5:
-        break;
-    }
+    /* The selector and the case are derived: a switch emptied of its work leaves no bytes. */ switch (lpVmdHead->PrimNodeFormat) { case 0x97A5:
+        break; }
     *lpCurDMA++ = DMA_REF(PrimQWC);
     *lpCurDMA++ = (unsigned int)lpPrimHead->lpTexCoord;
 
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_UNPACK(V2_16, lpPrimHead->PrimNum, VIF_TOP | (Scissor + 18));
+
+
+
+
 
     PrimQWC = QWC(lpPrimHead->PrimNum * sizeof(VMDCOLOR));
     *lpCurDMA++ = DMA_REF(PrimQWC);
@@ -394,11 +671,16 @@ static unsigned int *MakePresetPrimListPacket(unsigned int *lpCurDMA, VMDHEAD *l
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_UNPACK(V4_8, lpPrimHead->PrimNum, VIF_TOP | VIF_USN | (Scissor + 19));
 
+
+
+
     *lpCurDMA++ = DMA_CNT(0);
     *lpCurDMA++ = 0;
 
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_STCYCL(4, 4);
+
+
 
     *lpCurDMA++ = DMA_CNT(0);
     *lpCurDMA++ = 0;
@@ -409,6 +691,12 @@ static unsigned int *MakePresetPrimListPacket(unsigned int *lpCurDMA, VMDHEAD *l
     return lpCurDMA;
 }
 
+
+
+
+
+
+
 static unsigned int *MakePresetMaterialPacket(unsigned int *lpCurDMA, VMDMATERIAL *lpMaterial,
                                               struct _vmdprimhead *lpPrimHead, void *lpTexList)
 {
@@ -416,7 +704,6 @@ static unsigned int *MakePresetMaterialPacket(unsigned int *lpCurDMA, VMDMATERIA
     TM2_PICTURE *lpTm2;
     sceGsTex0 dummytex0;
     sceGsTex1 dummytex1;
-
     if (!lpMaterial->AlphaBlend.Abe) {
         lpMaterial->AlphaBlend.Alpha.A = 0;
         lpMaterial->AlphaBlend.Alpha.B = 1;
@@ -424,11 +711,16 @@ static unsigned int *MakePresetMaterialPacket(unsigned int *lpCurDMA, VMDMATERIA
         lpMaterial->AlphaBlend.Alpha.D = 1;
     }
 
+
     if (lpMaterial->lpDiffuseTexture) {
         if (lpMaterial->lpDiffuseTexture->lpTexFileName) {
+
             lpTexMng = GetTexMngByName(lpTexList, lpMaterial->lpDiffuseTexture->lpTexFileName);
+
             if (lpTexMng) {
                 lpTm2 = lpTexMng->lpTm2;
+
+
 
                 *lpCurDMA++ = DMA_CNT(5);
                 *lpCurDMA++ = 0;
@@ -436,10 +728,13 @@ static unsigned int *MakePresetMaterialPacket(unsigned int *lpCurDMA, VMDMATERIA
                 *lpCurDMA++ = 0;
                 *lpCurDMA++ = VIF_UNPACK(V4_32, 5, VIF_TOP | VIF_USN);
 
+
+
                 *lpCurDMA++ = 0x8000 | 4;
                 *lpCurDMA++ = 0x10000000;
                 *lpCurDMA++ = 14;
                 *lpCurDMA++ = 0;
+
 
                 lpTm2->tex0.CLD = 1;
 
@@ -452,11 +747,14 @@ static unsigned int *MakePresetMaterialPacket(unsigned int *lpCurDMA, VMDMATERIA
                 *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpMaterial->AlphaBlend.Alpha;
                 *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
 
+
                 if (lpPrimHead->KickMaterial) {
                     lpTexMng =
                         GetTexMngByName(lpTexList, lpMaterial->lpReflectionTexture->lpTexFileName);
                     if (lpTexMng) {
                         lpTm2 = lpTexMng->lpTm2;
+
+
 
                         *lpCurDMA++ = DMA_CNT(3);
                         *lpCurDMA++ = 0;
@@ -464,23 +762,30 @@ static unsigned int *MakePresetMaterialPacket(unsigned int *lpCurDMA, VMDMATERIA
                         *lpCurDMA++ = 0;
                         *lpCurDMA++ = VIF_UNPACK(V4_32, 3, VIF_TOP | VIF_USN | 6);
 
+
+
                         *lpCurDMA++ = 0x8000 | 2;
                         *lpCurDMA++ = 0x10000000;
                         *lpCurDMA++ = 14;
                         *lpCurDMA++ = 0;
 
+
+
+
                         *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpTm2->tex0;
                         *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
 
-                        if (lpMaterial->lpMaterialParam &&
-                            lpMaterial->lpMaterialParam->UseCompTex) {
+                        if (lpMaterial->lpMaterialParam && lpMaterial->lpMaterialParam->UseCompTex) {
                             *((unsigned long *)lpCurDMA)++ = GS_ALPHA(1, 2, 0, 2, 128);
                             *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
-                        } else {
+                        }
+
+                        else {
                             *((unsigned long *)lpCurDMA)++ = GS_ALPHA(0, 2, 2, 1, 128);
                             *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
                         }
-                    } else {
+                    }
+                    else {
                         lpPrimHead->KickMaterial = 0;
                     }
                 }
@@ -490,16 +795,25 @@ static unsigned int *MakePresetMaterialPacket(unsigned int *lpCurDMA, VMDMATERIA
         }
     }
 
+
+
+
+
+
+
     lpPrimHead->KickMaterial = 0;
 
     memset(&dummytex0, 0, sizeof(dummytex0));
     memset(&dummytex1, 0, sizeof(dummytex1));
+
 
     *lpCurDMA++ = DMA_CNT(5);
     *lpCurDMA++ = 0;
 
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_UNPACK(V4_32, 5, VIF_TOP | VIF_USN);
+
+
 
     *lpCurDMA++ = 0x8000 | 4;
     *lpCurDMA++ = 0x10000000;
@@ -515,8 +829,52 @@ static unsigned int *MakePresetMaterialPacket(unsigned int *lpCurDMA, VMDMATERIA
     *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpMaterial->AlphaBlend.Alpha;
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
 
+
     return lpCurDMA;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static unsigned int *MakePresetMorphObjPacket(unsigned int *lpCurDMA, MDL_DATA *lpMdlData,
                                               VMDOBJ *lpVmdObj, VMDOBJ **apMorphTargetObj)
@@ -524,6 +882,7 @@ static unsigned int *MakePresetMorphObjPacket(unsigned int *lpCurDMA, MDL_DATA *
     struct _vmdprimhead *lpPrimHead = lpVmdObj->lpPrimHead;
     struct _vmdprimhead *apMorphTargetPrim[3];
     int i;
+
 
     lpVmdObj->lpObjReserve->lpMorphPacket = lpCurDMA;
 
@@ -537,12 +896,17 @@ static unsigned int *MakePresetMorphObjPacket(unsigned int *lpCurDMA, MDL_DATA *
     while (lpPrimHead) {
         lpPrimHead->KickMaterial = 0;
 
+
         if (lpPrimHead->lpMaterial && lpPrimHead->lpMaterial->DummyPolyId == 255) {
             if (lpPrimHead->lpMaterial) {
+
+
                 if (lpPrimHead->lpMaterial->lpReflectionTexture && !lpVmdObj->lpObjParam->Scissor)
                     lpPrimHead->KickMaterial = 1;
+
                 lpCurDMA = MakePresetMaterialPacket(lpCurDMA, lpPrimHead->lpMaterial, lpPrimHead,
                                                     lpMdlData->lpTexList);
+
 
                 if (lpPrimHead->KickMaterial && lpVmdObj->lpObjParam) {
                     if (lpVmdObj->lpObjParam->TexScroll != 0 &&
@@ -550,20 +914,27 @@ static unsigned int *MakePresetMorphObjPacket(unsigned int *lpCurDMA, MDL_DATA *
                         lpVmdObj->lpObjParam->TexScroll += 200;
                 }
 
+
+
+
+
+
+
                 if (lpVmdObj->lpObjParam->Specular) {
                     lpCurDMA = MakePresetSpecularPacket(lpCurDMA, lpPrimHead->lpMaterial);
                 }
             }
+
 
             lpCurDMA = MakePresetMorphPrimListPacket(lpCurDMA, lpMdlData->lpVmdHead, lpPrimHead,
                                                      apMorphTargetPrim, lpPrimHead->lpMaterial);
         }
         lpPrimHead = lpPrimHead->lpNext;
         for (i = 0; i < 3; i++) {
-            if (apMorphTargetPrim[i])
-                apMorphTargetPrim[i] = apMorphTargetPrim[i]->lpNext;
+            if (apMorphTargetPrim[i]) apMorphTargetPrim[i] = apMorphTargetPrim[i]->lpNext;
         }
     }
+
 
     *lpCurDMA++ = DMA_RET(0);
     *lpCurDMA++ = 0;
@@ -572,10 +943,7 @@ static unsigned int *MakePresetMorphObjPacket(unsigned int *lpCurDMA, MDL_DATA *
 
     return lpCurDMA;
 }
-
-/* Turns the vertices of a morph target into differences from the base's, once. */
-static void SetMorphVertex(VMDVERTEX *lpTarget, VMDVERTEX *lpBase,
-                           unsigned char VertexNum) /* derived name */
+/* Turns the vertices of a morph target into differences from the base's, once. */ static void SetMorphVertex(VMDVERTEX *lpTarget, VMDVERTEX *lpBase, unsigned char VertexNum) /* derived name */
 {
     while (VertexNum--) {
         if (!lpTarget->Morph) {
@@ -588,22 +956,21 @@ static void SetMorphVertex(VMDVERTEX *lpTarget, VMDVERTEX *lpBase,
         lpBase++;
     }
 }
-
-static unsigned int *MakePresetMorphPrimListPacket(unsigned int *lpCurDMA, VMDHEAD *lpVmdHead,
-                                                   struct _vmdprimhead *lpPrimHead,
-                                                   struct _vmdprimhead **apMorphTargetPrim,
-                                                   VMDMATERIAL *lpMaterial)
-{
+static unsigned int *MakePresetMorphPrimListPacket(unsigned int *lpCurDMA, VMDHEAD *lpVmdHead, struct _vmdprimhead *lpPrimHead, struct _vmdprimhead **apMorphTargetPrim, VMDMATERIAL *lpMaterial) {
     unsigned int PrimReg;
     unsigned int PrimQWC;
     int i;
-
     *lpCurDMA++ = DMA_CNT(1);
     *lpCurDMA++ = 0;
 
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_UNPACK(V4_32, 1, VIF_TOP | 14);
+
+
     *((u_long128 *)lpCurDMA)++ = *(u_long128 *)lpPrimHead;
+
+
+
 
     *lpCurDMA++ = DMA_CNT(1);
     *lpCurDMA++ = 0;
@@ -611,24 +978,28 @@ static unsigned int *MakePresetMorphPrimListPacket(unsigned int *lpCurDMA, VMDHE
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_UNPACK(V4_32, 1, VIF_TOP | 15);
 
+
     PrimReg = 12;
-    if (lpVmdHead->lpHeadParam->Fog) {
-        PrimReg |= 32;
-    }
+    if (lpVmdHead->lpHeadParam->Fog) { PrimReg |= 32; }
     PrimReg |= 64;
-    if (lpMaterial && lpMaterial->lpDiffuseTexture) {
-        PrimReg |= 16;
-    }
+
+    if (lpMaterial && lpMaterial->lpDiffuseTexture) { PrimReg |= 16; }
+
+
     *lpCurDMA++ = 0x8000 | lpPrimHead->PrimNum;
     *lpCurDMA++ = 0x30004000 | (PrimReg << 15);
     *lpCurDMA++ = 0x412;
     *lpCurDMA++ = 0;
+
 
     *lpCurDMA++ = DMA_CNT(0);
     *lpCurDMA++ = 0;
 
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_STCYCL(1, 7);
+
+
+
 
     PrimQWC = QWC(lpPrimHead->PrimNum * sizeof(VMDVERTEX));
     *lpCurDMA++ = DMA_REF(PrimQWC);
@@ -639,9 +1010,10 @@ static unsigned int *MakePresetMorphPrimListPacket(unsigned int *lpCurDMA, VMDHE
 
     for (i = 0; i < 3; i++) {
         if (apMorphTargetPrim[i]) {
+
+
             SetMorphVertex(apMorphTargetPrim[i]->lpVertex, lpPrimHead->lpVertex,
                            lpPrimHead->PrimNum);
-
             *lpCurDMA++ = DMA_REF(PrimQWC);
             *lpCurDMA++ = (unsigned int)apMorphTargetPrim[i]->lpVertex;
 
@@ -650,8 +1022,11 @@ static unsigned int *MakePresetMorphPrimListPacket(unsigned int *lpCurDMA, VMDHE
         }
     }
 
+
     if (lpVmdHead->PrimNodeFormat == 0x97A5) {
         PrimQWC = QWC(lpPrimHead->PrimNum * sizeof(VMDNORMAL));
+
+
         *lpCurDMA++ = DMA_REF(PrimQWC);
         *lpCurDMA++ = (unsigned int)lpPrimHead->lpNormal;
 
@@ -659,17 +1034,38 @@ static unsigned int *MakePresetMorphPrimListPacket(unsigned int *lpCurDMA, VMDHE
         *lpCurDMA++ = VIF_UNPACK(V3_8, lpPrimHead->PrimNum, VIF_TOP | 20);
     }
 
+
+
+
+
+
+
+
+
+
+
+
     PrimQWC = QWC(lpPrimHead->PrimNum * sizeof(VMDTEXCOORD));
-    /* The selector and the case are derived: a switch emptied of its work leaves no bytes. */
-    switch (lpVmdHead->PrimNodeFormat) {
-    case 0x97A5:
-        break;
-    }
+    /* The selector and the case are derived: a switch emptied of its work leaves no bytes. */ switch (lpVmdHead->PrimNodeFormat) { case 0x97A5:
+        break; }
     *lpCurDMA++ = DMA_REF(PrimQWC);
     *lpCurDMA++ = (unsigned int)lpPrimHead->lpTexCoord;
 
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_UNPACK(V2_16, lpPrimHead->PrimNum, VIF_TOP | 21);
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     PrimQWC = QWC(lpPrimHead->PrimNum * sizeof(VMDCOLOR));
     *lpCurDMA++ = DMA_REF(PrimQWC);
@@ -678,11 +1074,25 @@ static unsigned int *MakePresetMorphPrimListPacket(unsigned int *lpCurDMA, VMDHE
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_UNPACK(V4_8, lpPrimHead->PrimNum, VIF_TOP | VIF_USN | 22);
 
+
+
+
+
+
+
+
+
+
+
+
+
     *lpCurDMA++ = DMA_CNT(0);
     *lpCurDMA++ = 0;
 
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_STCYCL(4, 4);
+
+
 
     *lpCurDMA++ = DMA_CNT(0);
     *lpCurDMA++ = 0;

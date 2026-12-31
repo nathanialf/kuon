@@ -36,10 +36,173 @@ static DEBUG_SYSTEM DebugSystem;
 DEBUG_SYSTEM *lpDebugSystem = &DebugSystem;
 DEBUG_PARAM *lpDebugParam;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ResetDebug(void)
 {
     DebugSystem.TexID = 3;
 }
+
+
+
+
+
 
 void LoadDebugParam(void)
 {
@@ -50,8 +213,10 @@ void LoadDebugParam(void)
 
     FileSize = FileRead("debug/DbgPrm.dpr", -1, (unsigned char **)&lpReadFile, 1, -1, 19, 0);
 
+
     if (FileSize > 0) {
         if (FileSize > sizeof(DEBUG_PARAM)) {
+
             FileSize = sizeof(DEBUG_PARAM);
         }
 
@@ -59,6 +224,7 @@ void LoadDebugParam(void)
             memcpy(lpDebugParam, lpReadFile, FileSize);
         } else {
             OLD_DEBUG_PARAM *lpOldParam = lpReadFile;
+
 
             lpDebugParam->FileVersion = lpOldParam->FileVersion;
             lpDebugParam->FileSize = lpOldParam->FileSize;
@@ -71,7 +237,6 @@ void LoadDebugParam(void)
                 OLD_TEX_SCROLL *lpOldScroll = lpOldParam->TexScroll;
                 TEX_SCROLL *lpNewScroll = lpDebugParam->TexScroll;
                 int i, j;
-
                 for (i = 0; i < 32; i++, lpOldScroll++, lpNewScroll++) {
                     for (j = 0; j < 2; j++) {
                         lpNewScroll->Type[j] = lpOldScroll->Type[j];
@@ -82,17 +247,18 @@ void LoadDebugParam(void)
             }
 
             if (lpDebugParam->FileVersion >= 0x300) {
-                memcpy(lpDebugParam->AmbientColor, lpOldParam->AmbientColor,
-                       sizeof(lpDebugParam->AmbientColor));
+                memcpy(lpDebugParam->AmbientColor, lpOldParam->AmbientColor, sizeof(lpDebugParam->AmbientColor));
             }
         }
         MemFree(lpReadFile);
     } else {
+
         lpDebugParam->FileVersion = 0;
     }
 
     /* What the file is too old to hold. */
     if (lpDebugParam->FileVersion < 0x100) {
+
         lpDebugParam->DizzyEffect.Num = 30;
         lpDebugParam->DizzyEffect.Length = 30;
         lpDebugParam->DizzyEffect.Speed = 1.0f;
@@ -117,21 +283,21 @@ void LoadDebugParam(void)
 
     if (lpDebugParam->FileVersion < 0x200) {
         TEX_SCROLL *lpTexScroll;
-        for (lpTexScroll = lpDebugParam->TexScroll; lpTexScroll < &lpDebugParam->TexScroll[32];
-             lpTexScroll++) {
+        for (lpTexScroll = lpDebugParam->TexScroll; lpTexScroll < &lpDebugParam->TexScroll[32]; lpTexScroll++) {
             lpTexScroll->Type[0] = 0;
             lpTexScroll->Type[1] = 0;
             lpTexScroll->Speed[0] = 0.0f;
             lpTexScroll->Speed[1] = 0.0f;
             lpTexScroll->Amplitude[0] = 1.0f;
             lpTexScroll->Amplitude[1] = 1.0f;
+
+
         }
     }
 
     if (lpDebugParam->FileVersion < 0x300) {
         sceVu0FVECTOR *lpAmbient;
-        for (lpAmbient = lpDebugParam->AmbientColor; lpAmbient < &lpDebugParam->AmbientColor[32];
-             lpAmbient++) {
+        for (lpAmbient = lpDebugParam->AmbientColor; lpAmbient < &lpDebugParam->AmbientColor[32]; lpAmbient++) {
             (*lpAmbient)[0] = 0.5f;
             (*lpAmbient)[1] = 0.5f;
             (*lpAmbient)[2] = 0.5f;
@@ -141,8 +307,7 @@ void LoadDebugParam(void)
 
     if (lpDebugParam->FileVersion < 0x400) {
         TEX_SCROLL *lpTexScroll;
-        for (lpTexScroll = lpDebugParam->TexScroll; lpTexScroll < &lpDebugParam->TexScroll[32];
-             lpTexScroll++) {
+        for (lpTexScroll = lpDebugParam->TexScroll; lpTexScroll < &lpDebugParam->TexScroll[32]; lpTexScroll++) {
             lpTexScroll->Wave[0] = 0;
             lpTexScroll->Wave[1] = 0;
             lpTexScroll->SinSpeed[0] = 0.01f;
@@ -156,8 +321,7 @@ void LoadDebugParam(void)
 
     if (lpDebugParam->FileVersion < 0x500) {
         GLARE_INFO *lpGlareInfo;
-        for (lpGlareInfo = lpDebugParam->GlareInfo; lpGlareInfo < &lpDebugParam->GlareInfo[32];
-             lpGlareInfo++) {
+        for (lpGlareInfo = lpDebugParam->GlareInfo; lpGlareInfo < &lpDebugParam->GlareInfo[32]; lpGlareInfo++) {
             lpGlareInfo->Threshold[0] = 128;
             lpGlareInfo->Threshold[1] = 128;
             lpGlareInfo->Threshold[2] = 128;

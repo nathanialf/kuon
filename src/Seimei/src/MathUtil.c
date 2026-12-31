@@ -16,6 +16,23 @@ sceVu0FMATRIX MRX1 = {
 };
 sceVu0FMATRIX MRX0;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 float Math_VectorToAngle(float xx, float zz)
 {
     float Angle;
@@ -24,33 +41,33 @@ float Math_VectorToAngle(float xx, float zz)
         Angle = atanf(xx / -zz);
 
         if (-zz > 0.0f) {
-            if (xx > 0.0f)
-                Angle -= PI;
-            else
-                Angle += PI;
+            if (xx > 0.0f) Angle -= PI;
+            else Angle += PI;
         }
-    } else {
-        if (xx > 0.0f)
-            Angle = -PI / 2.0f;
-        else
-            Angle = PI / 2.0f;
+    }
+    else {
+        if (xx > 0.0f) Angle = -PI / 2.0f;
+        else Angle = PI / 2.0f;
     }
 
     return NORM_ANGLE(-Angle);
 }
+
+
+
+
+
 
 void Math_VectorToAngleXY(float *Ang, float *Vec)
 {
     float dist = sqrtf(Vec[0] * Vec[0] + Vec[2] * Vec[2]);
 
     if (dist == 0.0f) {
-        if (Vec[1] < 0.0f)
-            Ang[0] = PI / 2.0f;
-        else if (Vec[1] > 0.0f)
-            Ang[0] = -PI / 2.0f;
+        if (Vec[1] < 0.0f) Ang[0] = PI / 2.0f;
+        else if (Vec[1] > 0.0f) Ang[0] = -PI / 2.0f;
         else
-            Ang[0] = 0.0f;
-    } else {
+            Ang[0] = 0.0f; }
+    else {
         Ang[0] = atanf(-Vec[1] / dist);
     }
 
@@ -58,30 +75,55 @@ void Math_VectorToAngleXY(float *Ang, float *Vec)
     Ang[2] = 0.0f, Ang[3] = 0.0f;
 }
 
+
+
+
+
+
 float Math_GotoAngle(float FromAngle, float ToAngle, float Rate)
 {
     float GoAngle = ToAngle - FromAngle;
 
     if (GoAngle > PI) {
         GoAngle -= PI * 2.0f;
-    } else if (GoAngle < -PI) {
+    }
+    else if (GoAngle < -PI) {
         GoAngle += PI * 2.0f;
     }
 
     if (GoAngle > Rate) {
         FromAngle += Rate;
-        if (FromAngle > PI)
-            FromAngle -= PI * 2.0f;
-    } else if (GoAngle < -Rate) {
+        if (FromAngle > PI) FromAngle -= PI * 2.0f;
+    }
+    else if (GoAngle < -Rate) {
         FromAngle -= Rate;
-        if (FromAngle < -PI)
-            FromAngle += PI * 2.0f;
-    } else {
+        if (FromAngle < -PI) FromAngle += PI * 2.0f;
+    }
+    else {
         FromAngle = ToAngle;
     }
 
     return FromAngle;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 float Math_GetDist(float *v1, float *v2)
 {
@@ -100,12 +142,18 @@ float Math_GetDist(float *v1, float *v2)
         sqc2     vf16, 0x0(%0)
         " : : "r"(ret), "r"(v1), "r"(v2));
 
+
     return ret[0];
 }
 
 float Math_GetDist2(float *v1, float *v2)
 {
     float dx, dy, dz;
+
+
+
+
+
 
     dx = v2[0] - v1[0];
     dy = v2[1] - v1[1];
@@ -118,6 +166,11 @@ float Math_GetDistXZ(float *v1, float *v2)
 {
     float dx, dz, dd;
 
+
+
+
+
+
     dx = v2[0] - v1[0];
     dz = v2[2] - v1[2];
     dd = sqrtf(dx * dx + dz * dz);
@@ -125,16 +178,54 @@ float Math_GetDistXZ(float *v1, float *v2)
     return dd;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 float Math_GetAngle360(float ang)
 {
     return ang >= 0.0f ? ang : PI * 2.0f + ang;
+
 }
 
 float Math_GetAngleDist(float ang1, float ang2)
 {
     float AngDist;
 
+
+
+
     AngDist = NORM_ANGLE(ang1) - NORM_ANGLE(ang2);
+
 
     return NORM_ANGLE(AngDist);
 }
@@ -152,17 +243,22 @@ unsigned int Math_GotoVectorXZ(float *now, float *end, float add)
     float rx, ry;
     float Old[4];
 
+
+
+
+
     Vec[0] = now[0] - end[0];
     Vec[2] = now[2] - end[2];
 
-    if (Vec[0] == 0.0f && Vec[1] == 0.0f && Vec[2] == 0.0f)
-        return 2;
+    if (Vec[0] == 0.0f && Vec[1] == 0.0f && Vec[2] == 0.0f) return 2;
+
     dd = sqrtf(Vec[0] * Vec[0] + Vec[2] * Vec[2]);
     if (dd <= add) {
         now[0] = end[0];
         now[2] = end[2];
         return 1;
     }
+
 
     rx = atan2f(0.0f, sqrtf(Vec[0] * Vec[0] + Vec[2] * Vec[2]));
     ry = atan2f(Vec[0], Vec[2]);
@@ -180,6 +276,11 @@ unsigned int Math_GotoVectorXZ(float *now, float *end, float add)
     return 0;
 }
 
+
+
+
+
+
 unsigned int Math_GotoVector(float *now, float *end, float add)
 {
     float Vec[4];
@@ -188,12 +289,16 @@ unsigned int Math_GotoVector(float *now, float *end, float add)
     float rx, ry;
     float Old[4];
 
+
+
+
+
     Vec[0] = now[0] - end[0];
     Vec[1] = now[1] - end[1];
     Vec[2] = now[2] - end[2];
 
-    if (Vec[0] == 0.0f && Vec[2] == 0.0f)
-        return 2;
+    if (Vec[0] == 0.0f && Vec[2] == 0.0f) return 2;
+
     dd = sqrtf(Vec[0] * Vec[0] + Vec[1] * Vec[1] + Vec[2] * Vec[2]);
     if (dd <= add) {
         now[0] = end[0];
@@ -221,20 +326,23 @@ unsigned int Math_GotoVector(float *now, float *end, float add)
     return 0;
 }
 
+
+
+
+
+
 unsigned int Math_GotoVector2(float *now, float *end, float per, float min, float max)
-{
-    float Vec[4];
+{ float Vec[4];
     float dd;
     float add, addxz;
     float rx, ry;
     float Old[4];
-
     Vec[0] = now[0] - end[0];
     Vec[1] = now[1] - end[1];
     Vec[2] = now[2] - end[2];
 
-    if (Vec[0] == 0.0f && Vec[1] == 0.0f && Vec[2] == 0.0f)
-        return 2;
+    if (Vec[0] == 0.0f && Vec[1] == 0.0f && Vec[2] == 0.0f) return 2;
+
     dd = sqrtf(Vec[0] * Vec[0] + Vec[1] * Vec[1] + Vec[2] * Vec[2]);
     if (dd <= min) {
         now[0] = end[0];
@@ -244,10 +352,8 @@ unsigned int Math_GotoVector2(float *now, float *end, float per, float min, floa
     }
 
     add = dd * per;
-    if (add < min)
-        add = min;
-    if (add > max)
-        add = max;
+    if (add < min) add = min;
+    if (add > max) add = max;
 
     rx = atan2f(Vec[1], sqrtf(Vec[0] * Vec[0] + Vec[2] * Vec[2]));
     ry = atan2f(Vec[0], Vec[2]);

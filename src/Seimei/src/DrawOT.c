@@ -29,47 +29,138 @@ static struct DRAW_OT_ST_tag *GetFreeDrawOT(void);
 static int CheckMirrorModel(struct DRAW_OT_ST_tag *lpOT) /* derived name */;
 static void MakeOffsetZMatrix(sceVu0FMATRIX ScrMat, float *Pos, float Offset) /* derived name */;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ClearDrawOT(void)
 {
+
+
     memset(DrawOT, 0, sizeof(DrawOT));
+
     lpDrawOTTop[0] = lpDrawOTTop[1] = lpDrawOTTop[2] = lpDrawOTTop[3] = lpDrawOTTop[4] =
         lpDrawOTTop[5] = lpDrawOTTop[6] = lpDrawOTTop[7] = NULL;
 }
+
+
+
+
+
+
+
+
+
+
 
 static int _SetDrawOT(unsigned char type_, void *pData_, float *world_pos_, unsigned char priority_)
 {
     struct DRAW_OT_ST_tag *lpNewOT;
 
+
     lpNewOT = GetFreeDrawOT();
-    if (lpNewOT == NULL) {
-        return 0;
-    }
+    if (lpNewOT == NULL) { return 0; }
+
 
     lpNewOT->Use = 1;
     lpNewOT->Type = type_;
-    if (type_ == DRAWOT_TYPE_MODEL) {
+    if (type_ == DRAWOT_TYPE_MODEL)
+    {
         lpNewOT->lpMdlMng = pData_;
-    } else {
+    }
+    else
+    {
         lpNewOT->lpSprite = pData_;
     }
 
-    if (priority_ == DRAWOT_PRIORITY_FIRST)
-        priority_ = 1;
-    else if (0 < priority_)
-        priority_++;
+
+
+
+
+
+    if (priority_ == DRAWOT_PRIORITY_FIRST) priority_ = 1;
+    else if (0 < priority_) priority_++;
+
+
+
+
+
+
+
+
+
+
+
 
     lpNewOT->Dist2 = Math_GetDist2(world_pos_, lpDrawMng->camPos);
     _AddDrawOT(lpNewOT, priority_);
+
+
+
     return 1;
 }
 
+
+
+
+
+
 int SetDrawOTModel(struct _mdlmng *lpMdlMng, float *WorldPos, unsigned char Priority)
-{
-    if (CheckDrawModel(lpMdlMng)) {
+{ if (CheckDrawModel(lpMdlMng)) {
         return _SetDrawOT(DRAWOT_TYPE_MODEL, lpMdlMng, WorldPos, Priority);
     }
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
 
 int SetDrawOTSprite(SPRITE *lpSprite, float *WorldPos, unsigned char Priority)
 {
@@ -81,34 +172,53 @@ static struct DRAW_OT_ST_tag *GetFreeDrawOT(void)
 {
     struct DRAW_OT_ST_tag *lpOT;
 
-    for (lpOT = DrawOT; lpOT < &DrawOT[DRAWOT_MAX]; lpOT++) {
-        if (!lpOT->Use) {
+    for (lpOT = DrawOT; lpOT < &DrawOT[DRAWOT_MAX]; lpOT++)
+    {
+        if (!lpOT->Use)
+        {
             return lpOT;
         }
     }
     return NULL;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void _AddDrawOT(struct DRAW_OT_ST_tag *lpNewOT, unsigned char Priority)
 {
-    if (lpDrawOTTop[Priority]) {
+    if (lpDrawOTTop[Priority])
+    {
         struct DRAW_OT_ST_tag *lpCurOT = lpDrawOTTop[Priority];
         struct DRAW_OT_ST_tag *lpPreOT = NULL;
-
         while (lpCurOT) {
-            if (lpNewOT->Dist2 > lpCurOT->Dist2)
-                break;
+            if (lpNewOT->Dist2 > lpCurOT->Dist2) break;
             lpPreOT = lpCurOT;
             lpCurOT = lpCurOT->lpNextOT;
         }
+
         if (lpCurOT)
             lpNewOT->lpNextOT = lpCurOT;
         if (lpPreOT) {
-            lpPreOT->lpNextOT = lpNewOT;
-        } else {
-            lpDrawOTTop[Priority] = lpNewOT;
-        }
-    } else {
+            lpPreOT->lpNextOT = lpNewOT; }
+        else
+        {
+            lpDrawOTTop[Priority] = lpNewOT; } }
+    else {
         lpDrawOTTop[Priority] = lpNewOT;
     }
 }
@@ -127,6 +237,17 @@ static void MakeOffsetZMatrix(sceVu0FMATRIX ScrMat, float *Pos, float Offset) /*
     SFX_MUL_MATRIX(ScrMat, lpDrawMng->csMat, ScrMat);
 }
 
+
+
+
+
+
+
+
+
+
+
+
 void DrawByOT(void)
 {
     struct DRAW_OT_ST_tag *lpCurOT;
@@ -134,9 +255,18 @@ void DrawByOT(void)
     int TransMapTex = 0;
     sceVu0FMATRIX mOldWS;
 
-    for (Priority = 0; Priority < DRAWOT_PRIORITY_NUM; Priority++) {
-        switch (Priority) {
+
+
+
+    for (Priority = 0; Priority < DRAWOT_PRIORITY_NUM; Priority++)
+    {
+
+        switch (Priority)
+        {
         case 3:
+
+
+
             if (CheckDarkFilter() == 0)
                 DrawMirror();
             break;
@@ -150,30 +280,56 @@ void DrawByOT(void)
             break;
         }
 
-        lpCurOT = lpDrawOTTop[Priority];
-        if (lpCurOT == NULL) {
-            continue;
-        }
 
-        if (Priority == 0 || Priority == 1) {
-            if (!TransMapTex) {
+
+        lpCurOT = lpDrawOTTop[Priority];
+
+
+        if (lpCurOT == NULL)
+        {
+            continue; }
+        if (Priority == 0 || Priority == 1)
+        {
+            if (!TransMapTex)
+            {
                 lpMdlPacketMem = TransMapTexPacket(lpCurOT->lpMdlMng, lpMdlPacketMem, 0);
                 TransMapTex = 1;
             }
         }
 
-        while (lpCurOT) {
-            switch (lpCurOT->Type) {
+
+
+
+
+
+
+
+
+        while (lpCurOT)
+        {
+
+            switch (lpCurOT->Type)
+            {
             case DRAWOT_TYPE_MODEL:
-                if (lpCurOT->lpMdlMng->Z_Offset != 0.0f) {
+                if (lpCurOT->lpMdlMng->Z_Offset != 0.0f)
+                {
+
+
                     sceVu0CopyMatrix(mOldWS, lpDrawMng->wsMat);
-                    MakeOffsetZMatrix(lpDrawMng->wsMat, lpCurOT->lpMdlMng->Pos,
-                                      lpCurOT->lpMdlMng->Z_Offset);
+                    MakeOffsetZMatrix(lpDrawMng->wsMat, lpCurOT->lpMdlMng->Pos, lpCurOT->lpMdlMng->Z_Offset);
                     DrawModel(lpCurOT->lpMdlMng);
                     sceVu0CopyMatrix(lpDrawMng->wsMat, mOldWS);
-                } else {
+                }
+
+                else
+                {
                     DrawModel(lpCurOT->lpMdlMng);
                 }
+
+
+
+
+
                 break;
             case DRAWOT_TYPE_PTCL:
                 SFX_DrawSinglePtcl(lpCurOT->lpSprite);
@@ -182,10 +338,18 @@ void DrawByOT(void)
                 SFX_DrawSingleEmitter(lpCurOT->lpSprite);
                 break;
             }
+
+
             lpCurOT = lpCurOT->lpNextOT;
         }
+
     }
 }
+
+
+
+
+
 
 void DrawReverseByOT(void)
 {
@@ -193,7 +357,6 @@ void DrawReverseByOT(void)
     int Priority;
     sceVu0FMATRIX ReverseMat;
     sceVu0FMATRIX mOldWS;
-
     DrawSetViewRange16();
     DrawCalcView();
     lpDrawMng->DrawFlag = 3;
@@ -209,28 +372,33 @@ void DrawReverseByOT(void)
 
     for (Priority = 0; Priority < DRAWOT_PRIORITY_NUM; Priority++) {
         lpCurOT = lpDrawOTTop[Priority];
-        if (lpCurOT == NULL) {
-            continue;
-        }
-
+        if (lpCurOT == NULL)
+        {
+            continue; }
         if (Priority == 0) {
-            if (!CheckMirrorModel(lpCurOT))
-                continue;
+            if (!CheckMirrorModel(lpCurOT)) continue;
             lpMdlPacketMem = TransMapTexPacket(lpCurOT->lpMdlMng, lpMdlPacketMem, 0);
         }
 
         while (lpCurOT) {
-            switch (lpCurOT->Type) {
+            switch (lpCurOT->Type)
+            {
             case DRAWOT_TYPE_MODEL:
-                if (lpCurOT->lpMdlMng->Z_Offset != 0.0f) {
+                if (lpCurOT->lpMdlMng->Z_Offset != 0.0f)
+                {
+
+
                     sceVu0CopyMatrix(mOldWS, lpDrawMng->wsMat);
-                    MakeOffsetZMatrix(lpDrawMng->wsMat, lpCurOT->lpMdlMng->Pos,
-                                      lpCurOT->lpMdlMng->Z_Offset);
+                    MakeOffsetZMatrix(lpDrawMng->wsMat, lpCurOT->lpMdlMng->Pos, lpCurOT->lpMdlMng->Z_Offset);
                     DrawModel(lpCurOT->lpMdlMng);
                     sceVu0CopyMatrix(lpDrawMng->wsMat, mOldWS);
-                } else {
+                }
+
+                else
+                {
                     DrawModel(lpCurOT->lpMdlMng);
                 }
+
                 break;
             case DRAWOT_TYPE_PTCL:
                 SFX_DrawSinglePtcl(lpCurOT->lpSprite);
@@ -240,8 +408,11 @@ void DrawReverseByOT(void)
         }
     }
 
+
     SfxTracer_DrawAll();
+
     SFX_EnableMillorMode(0);
+
     DrawSetViewRange();
     DrawCalcView();
     lpDrawMng->DrawFlag = 0;
@@ -250,9 +421,12 @@ void DrawReverseByOT(void)
 /* Never emitted: whether a model of the list is a mirror's. */
 static int CheckMirrorModel(struct DRAW_OT_ST_tag *lpOT) /* derived name */
 {
-    while (lpOT) {
-        if (lpOT->Type == DRAWOT_TYPE_MODEL) {
-            if (((VMDHEAD *)lpOT->lpMdlMng->lpMdlData->lpVmdHead)->lpHeadParam->Mirror) {
+    while (lpOT)
+    {
+        if (lpOT->Type == DRAWOT_TYPE_MODEL)
+        {
+            if (((VMDHEAD *)lpOT->lpMdlMng->lpMdlData->lpVmdHead)->lpHeadParam->Mirror)
+            {
                 return 1;
             }
         }

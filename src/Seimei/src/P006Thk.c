@@ -3,10 +3,34 @@
 
 static void P006ThkStay(struct _mdlmng *, ENECTRL *);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void P006ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     lpCtrl->func.ThkFunc[ENEACT_STAY] = P006ThkStay;
 }
+
+
+
+
+
 
 static void P006ThkStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
@@ -20,5 +44,6 @@ static void P006ThkStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             break;
         }
     }
+
     lpCtrl->stayTimer++;
 }

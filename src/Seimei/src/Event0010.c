@@ -27,25 +27,130 @@ static void PlayS0010Event003(EVENT_MNG_ST *lpEvent);
 static void InitS0010Event004(EVENT_MNG_ST *lpEvent);
 static void PlayS0010Event004(EVENT_MNG_ST *lpEvent);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SetEventFuncS0010(void)
 {
     EventMngSt[0].InitFunc = InitS0010Event000;
     EventMngSt[0].PlayFunc = PlayS0010Event000;
+
     EventMngSt[1].InitFunc = InitS0010Event001;
     EventMngSt[1].PlayFunc = PlayS0010Event001;
     EventMngSt[1].ActiFunc = ActiS0010Event001;
+
     EventMngSt[2].InitFunc = InitS0010Event002;
     EventMngSt[2].PlayFunc = PlayS0010Event002;
+
     EventMngSt[3].InitFunc = InitS0010Event003;
     EventMngSt[3].PlayFunc = PlayS0010Event003;
+
     EventMngSt[4].InitFunc = InitS0010Event004;
     EventMngSt[4].PlayFunc = PlayS0010Event004;
 }
+
+
+
+
+
 
 static void InitS0010Event000(EVENT_MNG_ST *lpEvent)
 {
     struct _mdlmng *lpObj = &MdlMng[MDLMNG_OBJ];
     int ObjIndex;
+
 
     ObjIndex = GetMdlMngIndexByCtrlId(1, 43);
     lpEvent->lpMdl[0] = &lpObj[ObjIndex];
@@ -56,14 +161,16 @@ static void InitS0010Event000(EVENT_MNG_ST *lpEvent)
     ObjIndex = GetMdlMngIndexByCtrlId(1, 45);
     lpEvent->lpMdl[2] = &lpObj[ObjIndex];
 
-    if (GameSt.PlayerId != 1 || CheckEventFlag(1350)) {
+    if (GameSt.PlayerId != 1 || CheckEventFlag(1350))
+    {
         ChangeAnimParam(lpEvent->lpMdl[0], 1, 0.0f);
         SetAnimLastFrame(lpEvent->lpMdl[0]);
 
         FreeMdlMng(lpEvent->lpMdl[1]);
-
         lpEvent->State[0] = 0;
-    } else {
+    }
+    else
+    {
         lpEvent->lpMdl[0]->bErase = 1;
 
         lpEvent->lpMdl[2]->Pos[1] = 10.0f;
@@ -71,21 +178,28 @@ static void InitS0010Event000(EVENT_MNG_ST *lpEvent)
     }
 }
 
+
+
+
+
+
 static void PlayS0010Event000(EVENT_MNG_ST *lpEvent)
 {
     struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
 
     switch (lpEvent->State[0]) {
     case 1:
-        if (CheckEventFlag(1002)) {
-            lpEvent->State[0] = 2;
-        }
+        if (CheckEventFlag(1002))
+        {
+            lpEvent->State[0] = 2; }
         break;
-    case 2: {
+    case 2:
+    {
         sceVu0FVECTOR Range = {49.2f, 10.0f, 51.3f, 10.8f};
 
         if (CheckSquareRange(lpMy->Pos, Range) && CheckMyControlOff(lpMy)) {
             sceVu0FVECTOR FallPos = {50.2f, -0.035f, 9.9f, 1.0f};
+
 
             lpEvent->lpMdl[0]->bErase = 0;
             ChangeAnimParam(lpEvent->lpMdl[0], 1, 0.0f);
@@ -106,24 +220,41 @@ static void PlayS0010Event000(EVENT_MNG_ST *lpEvent)
     }
 }
 
+
+
+
+
+
+
 static void InitS0010Event001(EVENT_MNG_ST *lpEvent)
 {
+
     lpEvent->State[9] = 0;
-    if (GameSt.PlayerId || CheckEventFlag(1731)) {
+    if (GameSt.PlayerId || CheckEventFlag(1731))
+    {
         lpEvent->State[1] = 3;
     }
+
 }
+
+
+
+
+
+
 
 static void PlayS0010Event001(EVENT_MNG_ST *lpEvent)
 {
+
     struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
     struct _mdlmng *lpObj = &MdlMng[GetMdlMngIndexByCtrlId(1, 43) + MDLMNG_OBJ];
 
-    switch (lpEvent->State[1]) {
+    switch (lpEvent->State[1])
+    {
     case 1:
-        if (++lpEvent->State[9] == 30) {
+        if (++lpEvent->State[9] == 30)
+        {
             sceVu0FVECTOR PosTmp;
-
             PosTmp[0] = lpObj->Pos[0];
             PosTmp[1] = lpObj->Pos[1] - 1.0f;
             PosTmp[2] = lpObj->Pos[2];
@@ -136,9 +267,9 @@ static void PlayS0010Event001(EVENT_MNG_ST *lpEvent)
         }
         break;
     case 2:
-        if (++lpEvent->State[9] == 60) {
+        if (++lpEvent->State[9] == 60)
+        {
             sceVu0FVECTOR PosTmp;
-
             PosTmp[0] = lpObj->Pos[0];
             PosTmp[1] = lpMy->Pos[1];
             PosTmp[2] = lpObj->Pos[2];
@@ -147,8 +278,10 @@ static void PlayS0010Event001(EVENT_MNG_ST *lpEvent)
             lpEvent->State[9] = 0;
             lpEvent->State[1] = 3;
 
+
             SetMyActFreeFlag(0);
             SetMyControlOn();
+
 
             SetBlast(0.3f, 120.0f, PosTmp, lpMy->Pos, 40);
             SetEventFlag(1731);
@@ -157,41 +290,72 @@ static void PlayS0010Event001(EVENT_MNG_ST *lpEvent)
     }
 }
 
+
+
+
+
+
+
 static void ActiS0010Event001(EVENT_MNG_ST *lpEvent, unsigned int Id)
 {
     switch (Id) {
     case 1:
-        if (!lpEvent->State[1]) {
-            if (!CheckEventFlag(1730)) {
+        if (!lpEvent->State[1])
+        {
+            if (!CheckEventFlag(1730))
+            {
                 KnMsgMng_SendMsg(410065);
                 SetEventFlag(1730);
-            } else if (!CheckEventFlag(1731)) {
+
+            }
+            else if (!CheckEventFlag(1731))
+            {
                 struct _mdlmng *lpObj = &MdlMng[GetMdlMngIndexByCtrlId(1, 43) + MDLMNG_OBJ];
                 SND_Play3D(2124, 64, 0, &lpObj->Pos, 100.0f);
 
                 lpEvent->State[9] = 0;
                 lpEvent->State[1] = 1;
 
+
                 SetMyActFreeFlag(1);
                 SetMyControlOff();
-            } else {
+            }
+            else
+            {
                 KnMsgMng_SendMsg(410066);
             }
-        } else {
+        }
+        else
+        {
             if (GameSt.PlayerId == 0)
                 KnMsgMng_SendMsg(410066);
+
             else if (GameSt.PlayerId == 2 || CheckEventFlag(1350))
                 KnMsgMng_SendMsg(410067);
         }
+
+
         break;
     }
 }
 
+
+
+
+
+
+
 static void InitS0010Event002(EVENT_MNG_ST *lpEvent)
 {
-    if (GameSt.PlayerId || CheckEventFlag(1734) || !CheckEventFlag(1740)) {
+
+    if (GameSt.PlayerId || CheckEventFlag(1734) || !CheckEventFlag(1740))
+    {
+
+
         lpEvent->State[2] = 4;
-    } else if (CheckEventFlag(1733)) {
+    }
+    else if (CheckEventFlag(1733))
+    {
         lpEvent->State[2] = 4;
 
         EasyEneAppear(5);
@@ -202,32 +366,50 @@ static void InitS0010Event002(EVENT_MNG_ST *lpEvent)
     }
 }
 
+
+
+
+
+
+
+
 static void PlayS0010Event002(EVENT_MNG_ST *lpEvent)
 {
+
+
     struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
     int EventMdlMngIndex;
     struct _mdlmng *lpEne;
+
+
+
     sceVu0FVECTOR ComeInPos = {46.0f, -1.0f, -7.2f};
 
-    switch (lpEvent->State[2]) {
-    case 0: {
+    switch (lpEvent->State[2])
+    {
+    case 0:
+    {
         sceVu0FVECTOR Range = {34.0f, -4.0f, 36.5f, -3.4f};
-        if (CheckSquareRange(lpMy->Pos, Range)) {
+        if (CheckSquareRange(lpMy->Pos, Range))
+        {
             lpEvent->State[2] = 1;
         }
-        break;
-    }
-    case 1: {
-        sceVu0FVECTOR Range = {34.0f, -2.4f, 36.5f, -1.7f};
-        if (CheckSquareRange(lpMy->Pos, Range)) {
-            float xx, zz, Angle;
 
+        break; }
+    case 1:
+    {
+        sceVu0FVECTOR Range = {34.0f, -2.4f, 36.5f, -1.7f};
+        if (CheckSquareRange(lpMy->Pos, Range))
+        {
+            float xx, zz, Angle;
             lpEvent->State[2] = 2;
+
 
             EasyEneAppearEx(4, 11, 1);
 
             EventMdlMngIndex = GetMdlMngIndexByCtrlId(2, 4);
             lpEne = &MdlMng[EventMdlMngIndex + MDLMNG_ENE];
+
 
             xx = ComeInPos[0] - lpEne->Pos[0];
             zz = ComeInPos[2] - lpEne->Pos[2];
@@ -237,52 +419,84 @@ static void PlayS0010Event002(EVENT_MNG_ST *lpEvent)
 
             SetEventFlag(1733);
         }
-        break;
-    }
+
+        break; }
     case 2:
+
         EventMdlMngIndex = GetMdlMngIndexByCtrlId(2, 4);
         lpEne = &MdlMng[EventMdlMngIndex + MDLMNG_ENE];
 
+
+
         EventEneHitCheck(lpEne);
 
-        if (Math_GetDistXZ(ComeInPos, lpEne->Pos) < 1.0f) {
+        if (Math_GetDistXZ(ComeInPos, lpEne->Pos) < 1.0f)
+        {
             lpEvent->State[2] = 3;
         }
+
         break;
+
     case 3:
         EventMdlMngIndex = GetMdlMngIndexByCtrlId(2, 4);
         lpEne = &MdlMng[EventMdlMngIndex + MDLMNG_ENE];
 
+
+
         EventEneHitCheck(lpEne);
         lpEne->Alpha -= 0.05f;
 
-        if (lpEne->Alpha <= 0.0f) {
+        if (lpEne->Alpha <= 0.0f)
+        {
+
             FreeMdlMng(lpEne);
             lpEvent->State[2] = 4;
         }
+
         break;
     }
 }
 
+
+
+
+
+
+
 static void InitS0010Event003(EVENT_MNG_ST *lpEvent)
 {
-    if (GameSt.PlayerId || CheckEventFlag(1742)) {
+
+    if (GameSt.PlayerId || CheckEventFlag(1742))
+    {
         lpEvent->State[0] = 2;
     }
 }
+
+
+
+
+
+
+
 
 static void PlayS0010Event003(EVENT_MNG_ST *lpEvent)
 {
     struct _mdlmng *lpEne;
     ENECTRL *lpEneCtrl;
-    sceVu0FVECTOR AwayPos = {44.3f, -1.6f, -6.76f};
-    float Dist;
-    int EventMdlMngIndex;
-    float xx, zz, Angle;
 
-    switch (lpEvent->State[0]) {
+
+
+
+
+    sceVu0FVECTOR AwayPos = {44.3f, -1.6f, -6.76f}; float Dist; int EventMdlMngIndex;
+    float xx, zz, Angle;
+    switch (lpEvent->State[0])
+    {
     case 0:
-        if (CheckEventFlag(999) && GetCurCamID() == 1) {
+
+        if (CheckEventFlag(999) && GetCurCamID() == 1)
+        {
+
             lpEvent->State[0] = 1;
             lpEvent->State[1] = 0;
             lpEvent->State[2] = 0;
@@ -293,17 +507,25 @@ static void PlayS0010Event003(EVENT_MNG_ST *lpEvent)
         }
         break;
     case 1:
+
+
         EventMdlMngIndex = GetMdlMngIndexByCtrlId(2, 8);
         lpEne = &MdlMng[EventMdlMngIndex + MDLMNG_ENE];
         lpEneCtrl = lpEne->lpCtrlSt;
 
-        switch (lpEvent->State[1]) {
+        switch (lpEvent->State[1])
+        {
         case 0:
-            if (++lpEvent->State[2] > 480) {
+            if (++lpEvent->State[2] > 480)
+            {
                 lpEvent->State[1] = 1;
                 lpEvent->State[2] = 0;
             }
             break;
+
+
+
+
         case 1:
             xx = AwayPos[0] - lpEne->Pos[0];
             zz = AwayPos[2] - lpEne->Pos[2];
@@ -311,7 +533,8 @@ static void PlayS0010Event003(EVENT_MNG_ST *lpEvent)
 
             lpEne->Ang[1] -= DEG2RAD(0.8f);
 
-            if (ABS(Math_GetAngleDist(lpEne->Ang[1], Angle)) < DEG2RAD(0.8f)) {
+            if (ABS(Math_GetAngleDist(lpEne->Ang[1], Angle)) < DEG2RAD(0.8f))
+            {
                 lpEvent->State[1] = 2;
                 lpEne->Ang[1] = NORMALIZE_ANGLE(Angle);
 
@@ -324,7 +547,9 @@ static void PlayS0010Event003(EVENT_MNG_ST *lpEvent)
             if (++lpEvent->State[2] > 240) {
                 lpEne->Alpha -= 0.02f;
             }
-            if (lpEne->Alpha <= 0.0f) {
+            if (lpEne->Alpha <= 0.0f)
+            {
+
                 FreeMdlMng(lpEne);
                 lpEvent->State[0] = 2;
                 lpEvent->State[2] = 0;
@@ -333,15 +558,21 @@ static void PlayS0010Event003(EVENT_MNG_ST *lpEvent)
             break;
         }
 
+
         EventEneHitCheck(lpEne);
 
         /* The character's record itself is passed where its position was meant. */
         Dist = Math_GetDist2((float *)lpEne, MdlMng[MDLMNG_MY].Pos);
 
-        if (Dist <= 6.0f) {
+        if (Dist <= 6.0f)
+        {
+
             if (Dist < 3.0f || CheckMyDash(&MdlMng[MDLMNG_MY]) ||
-                (MdlMng[MDLMNG_MY].IndexAnim >= 41 && MdlMng[MDLMNG_MY].IndexAnim <= 43)) {
-                if (lpEne->Alpha >= 1.0f) {
+                (MdlMng[MDLMNG_MY].IndexAnim >= 41 && MdlMng[MDLMNG_MY].IndexAnim <= 43))
+            {
+
+                if (lpEne->Alpha >= 1.0f)
+                {
                     lpEneCtrl->func.freeEnd = 1;
                     lpEvent->State[0] = 3;
                 }
@@ -351,22 +582,31 @@ static void PlayS0010Event003(EVENT_MNG_ST *lpEvent)
     }
 }
 
+
+
+
+
+
+
+
 static void InitS0010Event004(EVENT_MNG_ST *lpEvent)
 {
+
     struct _mdlmng *lpObj = &MdlMng[MDLMNG_OBJ];
     int ObjIndex;
 
     lpEvent->State[0] = 1;
-    if (GameSt.PlayerId == 1 && !CheckEventFlag(981)) {
+    if (GameSt.PlayerId == 1 && !CheckEventFlag(981))
+    {
         ObjIndex = GetMdlMngIndexByCtrlId(1, 52);
         FreeMdlMng(&lpObj[ObjIndex]);
-
         ObjIndex = GetMdlMngIndexByCtrlId(1, 53);
         FreeMdlMng(&lpObj[ObjIndex]);
-    } else if (!GameSt.PlayerId && !CheckEventFlag(1114)) {
+    }
+    else if (!GameSt.PlayerId && !CheckEventFlag(1114))
+    {
         ObjIndex = GetMdlMngIndexByCtrlId(1, 52);
         SetEventModelDrawAndHit(&lpObj[ObjIndex], 1);
-
         ObjIndex = GetMdlMngIndexByCtrlId(1, 53);
         SetEventModelDrawAndHit(&lpObj[ObjIndex], 1);
 
@@ -374,16 +614,25 @@ static void InitS0010Event004(EVENT_MNG_ST *lpEvent)
     }
 }
 
+
+
+
+
+
+
+
 static void PlayS0010Event004(EVENT_MNG_ST *lpEvent)
 {
+
     struct _mdlmng *lpObj = &MdlMng[MDLMNG_OBJ];
     int ObjIndex;
 
-    if (!lpEvent->State[0]) {
-        if (CheckEventFlag(1114)) {
+    if (!lpEvent->State[0])
+    {
+        if (CheckEventFlag(1114))
+        {
             ObjIndex = GetMdlMngIndexByCtrlId(1, 52);
             SetEventModelDrawAndHit(&lpObj[ObjIndex], 0);
-
             ObjIndex = GetMdlMngIndexByCtrlId(1, 53);
             SetEventModelDrawAndHit(&lpObj[ObjIndex], 0);
 

@@ -192,56 +192,34 @@ unsigned char **GetMapFileBuf(void)
 {
     return &lpMapFile;
 }
-
 void RemapMapFile(void *lpBuf)
 {
     MAP_HEAD *lpMapHead = lpBuf;
     int i, AllNum;
     MAP_PARTS_INFO *lpParts;
-
-    if (lpMapHead->MapMdlInfo)
-        lpMapHead->MapMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->MapMdlInfo);
-    if (lpMapHead->ObjMdlInfo)
-        lpMapHead->ObjMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->ObjMdlInfo);
-    if (lpMapHead->EneMdlInfo)
-        lpMapHead->EneMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->EneMdlInfo);
-    if (lpMapHead->PathMdlInfo)
-        lpMapHead->PathMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->PathMdlInfo);
-    if (lpMapHead->SfxMdlInfo)
-        lpMapHead->SfxMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->SfxMdlInfo);
-    if (lpMapHead->EventMdlInfo)
-        lpMapHead->EventMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->EventMdlInfo);
-    if (lpMapHead->SeMdlInfo)
-        lpMapHead->SeMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->SeMdlInfo);
-    if (lpMapHead->ItemMdlInfo)
-        lpMapHead->ItemMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->ItemMdlInfo);
-    if (lpMapHead->MapData)
-        lpMapHead->MapData = (unsigned int)((char *)lpBuf + lpMapHead->MapData);
-    if (lpMapHead->ObjData)
-        lpMapHead->ObjData = (unsigned int)((char *)lpBuf + lpMapHead->ObjData);
-    if (lpMapHead->EneData)
-        lpMapHead->EneData = (unsigned int)((char *)lpBuf + lpMapHead->EneData);
-    if (lpMapHead->PathData)
-        lpMapHead->PathData = (unsigned int)((char *)lpBuf + lpMapHead->PathData);
-    if (lpMapHead->SfxData)
-        lpMapHead->SfxData = (unsigned int)((char *)lpBuf + lpMapHead->SfxData);
-    if (lpMapHead->EventData)
-        lpMapHead->EventData = (unsigned int)((char *)lpBuf + lpMapHead->EventData);
-    if (lpMapHead->SeData)
-        lpMapHead->SeData = (unsigned int)((char *)lpBuf + lpMapHead->SeData);
-    if (lpMapHead->ItemData)
-        lpMapHead->ItemData = (unsigned int)((char *)lpBuf + lpMapHead->ItemData);
-
+    if (lpMapHead->MapMdlInfo) lpMapHead->MapMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->MapMdlInfo);
+    if (lpMapHead->ObjMdlInfo) lpMapHead->ObjMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->ObjMdlInfo);
+    if (lpMapHead->EneMdlInfo) lpMapHead->EneMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->EneMdlInfo);
+    if (lpMapHead->PathMdlInfo) lpMapHead->PathMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->PathMdlInfo);
+    if (lpMapHead->SfxMdlInfo) lpMapHead->SfxMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->SfxMdlInfo);
+    if (lpMapHead->EventMdlInfo) lpMapHead->EventMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->EventMdlInfo);
+    if (lpMapHead->SeMdlInfo) lpMapHead->SeMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->SeMdlInfo);
+    if (lpMapHead->ItemMdlInfo) lpMapHead->ItemMdlInfo = (unsigned int)((char *)lpBuf + lpMapHead->ItemMdlInfo);
+    if (lpMapHead->MapData) lpMapHead->MapData = (unsigned int)((char *)lpBuf + lpMapHead->MapData);
+    if (lpMapHead->ObjData) lpMapHead->ObjData = (unsigned int)((char *)lpBuf + lpMapHead->ObjData);
+    if (lpMapHead->EneData) lpMapHead->EneData = (unsigned int)((char *)lpBuf + lpMapHead->EneData);
+    if (lpMapHead->PathData) lpMapHead->PathData = (unsigned int)((char *)lpBuf + lpMapHead->PathData);
+    if (lpMapHead->SfxData) lpMapHead->SfxData = (unsigned int)((char *)lpBuf + lpMapHead->SfxData);
+    if (lpMapHead->EventData) lpMapHead->EventData = (unsigned int)((char *)lpBuf + lpMapHead->EventData);
+    if (lpMapHead->SeData) lpMapHead->SeData = (unsigned int)((char *)lpBuf + lpMapHead->SeData);
+    if (lpMapHead->ItemData) lpMapHead->ItemData = (unsigned int)((char *)lpBuf + lpMapHead->ItemData);
     AllNum = lpMapHead->MapNum + lpMapHead->ObjNum + lpMapHead->EneNum + lpMapHead->PathNum +
              lpMapHead->SfxNum + lpMapHead->EventNum + lpMapHead->SeNum + lpMapHead->ItemNum;
-
     lpParts = (MAP_PARTS_INFO *)lpMapHead->MapData;
     for (i = 0; i < AllNum; i++, lpParts++) {
-        if (lpParts->MapObjData)
-            lpParts->MapObjData = (unsigned int)((char *)lpBuf + lpParts->MapObjData);
+        if (lpParts->MapObjData) lpParts->MapObjData = (unsigned int)((char *)lpBuf + lpParts->MapObjData);
     }
 }
-
 void ReadMapMdlFile(void *lpBuf)
 {
     MAP_HEAD *lpMapHead = lpBuf;
@@ -249,7 +227,6 @@ void ReadMapMdlFile(void *lpBuf)
     int i;
     char BndFile[128];
     char *lpStr;
-
     lpMdlInfo = GetMdlInfoStart(PARTS_MAP);
     for (i = 0; i < lpMapHead->MapMdlNum; i++, lpMdlInfo++) {
         memset(BndFile, 0, sizeof(BndFile));
@@ -257,7 +234,6 @@ void ReadMapMdlFile(void *lpBuf)
         ChangeExtension(BndFile, lpStr, ".bnd");
         ReadMdlBndFile(BndFile, i + MDLDATA_MAP, NULL);
     }
-
     lpMdlInfo = GetMdlInfoStart(PARTS_OBJ);
     for (i = 0; i < lpMapHead->ObjMdlNum; i++, lpMdlInfo++) {
         memset(BndFile, 0, sizeof(BndFile));
@@ -265,7 +241,6 @@ void ReadMapMdlFile(void *lpBuf)
         ChangeExtension(BndFile, lpStr, ".bnd");
         ReadMdlBndFile(BndFile, i + MDLDATA_OBJ, NULL);
     }
-
     lpMdlInfo = GetMdlInfoStart(PARTS_ENE);
     for (i = 0; i < lpMapHead->EneMdlNum; i++, lpMdlInfo++) {
         memset(BndFile, 0, sizeof(BndFile));
@@ -273,7 +248,6 @@ void ReadMapMdlFile(void *lpBuf)
         ChangeExtension(BndFile, lpStr, ".bnd");
         ReadMdlBndFile(BndFile, i + MDLDATA_ENE, NULL);
     }
-
     lpMdlInfo = GetMdlInfoStart(PARTS_ITEM);
     for (i = 0; i < lpMapHead->ItemMdlNum; i++, lpMdlInfo++) {
         memset(BndFile, 0, sizeof(BndFile));
@@ -282,7 +256,6 @@ void ReadMapMdlFile(void *lpBuf)
         ReadMdlBndFile(BndFile, i + MDLDATA_ITEM, NULL);
     }
 }
-
 void SetMapModel(void)
 {
     unsigned int i;
@@ -293,13 +266,11 @@ void SetMapModel(void)
     struct _ENE_DATA_ST *lpEneData;
     int MapMdlMngIndex;
     ENESAVE *lpEneSave;
-
     /* The map. */
     lpMdlMng = &MdlMng[0];
     lpParts = GetMapPartsStart(PARTS_MAP);
     for (i = 0; i < lpMapHead->MapNum; i++, lpMdlMng++, lpParts++) {
         SetMdlMng(lpMdlMng, &MdlData[lpParts->ModelID + MDLDATA_MAP]);
-
         lpMdlMng->lpParts = lpParts;
         lpParts->Pos[3] = 1.0f;
         sceVu0CopyVector(lpMdlMng->Pos, lpParts->Pos);
@@ -308,10 +279,8 @@ void SetMapModel(void)
         lpParts->Ang[1] = DEG2RAD(lpParts->Ang[1]);
         lpParts->Ang[2] = DEG2RAD(lpParts->Ang[2]);
         sceVu0CopyVector(lpMdlMng->Ang, lpParts->Ang);
-
         MakePresetMdlMatrix(lpMdlMng);
     }
-
     /* The objects. */
     lpMdlMng = &MdlMng[MDLMNG_OBJ];
     lpParts = GetMapPartsStart(PARTS_OBJ);
@@ -320,31 +289,23 @@ void SetMapModel(void)
         lpParts->Ang[0] = DEG2RAD(lpParts->Ang[0]);
         lpParts->Ang[1] = DEG2RAD(lpParts->Ang[1]);
         lpParts->Ang[2] = DEG2RAD(lpParts->Ang[2]);
-
         ObjAppear(lpParts->ModelID, lpMdlMng, lpParts->Pos, lpParts->Ang, lpParts->Scl);
-
         lpObjData = (struct _OBJ_DATA_ST *)lpParts->MapObjData;
         ChangeAnimParam(lpMdlMng, (unsigned short)lpObjData->AnimId, 0.0f);
-
         MakePresetMdlMatrix(lpMdlMng);
-
         if (lpObjData->draw_use) {
             MapMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_MAP, lpObjData->DrawOn_MP_CtrlId);
-
             lpMdlMng->lpHitMap[0] = &MdlMng[MapMdlMngIndex];
         } else if (!lpObjData->vault) {
             SetMdlHitMap(lpMdlMng);
         }
-        if (lpObjData->use_item)
-            lpMdlMng->Flags |= 2;
-
+        if (lpObjData->use_item) lpMdlMng->Flags |= 2;
         if (GetClothDataId(lpMdlMng) > 0) {
             ReCalcMi3Matrix(lpMdlMng);
             UpdateWorldMatrixInAnim(lpMdlMng);
             CsMngStabilize((unsigned int)lpMdlMng, 30);
         }
     }
-
     /* The enemies. */
     lpMdlMng = &MdlMng[MDLMNG_ENE];
     lpParts = GetMapPartsStart(PARTS_ENE);
@@ -353,7 +314,6 @@ void SetMapModel(void)
         lpParts->Ang[0] = DEG2RAD(lpParts->Ang[0]);
         lpParts->Ang[1] = DEG2RAD(lpParts->Ang[1]);
         lpParts->Ang[2] = DEG2RAD(lpParts->Ang[2]);
-
         lpEneData = (struct _ENE_DATA_ST *)lpParts->MapObjData;
         if (!GameSt.EnemyOff) {
             lpEneSave = GetEneSave(GameSt.sceneNo, lpMdlMng);
@@ -361,7 +321,6 @@ void SetMapModel(void)
                 EneAppear(lpParts->MdlKindId, lpParts->ModelID, lpMdlMng, lpParts->Pos,
                           lpParts->Ang[1], lpParts->Scl, 1, 0xFFFF, 0, NULL, lpEneSave);
             }
-
             if (lpEneData->AutoAppearOn)
                 if (!lpEneData->AA_EventFlag || !CheckEventFlag(lpEneData->AA_EventFlag))
                     if (!lpEneData->AA_RandRatio || rand() % 100 <= lpEneData->AA_RandRatio) {
@@ -372,7 +331,6 @@ void SetMapModel(void)
         }
     }
     SFX_Idle(120);
-
     /* The items. */
     lpMdlMng = &MdlMng[MDLMNG_ITEM];
     lpParts = GetMapPartsStart(PARTS_ITEM);
@@ -381,25 +339,16 @@ void SetMapModel(void)
         lpParts->Ang[0] = DEG2RAD(lpParts->Ang[0]);
         lpParts->Ang[1] = DEG2RAD(lpParts->Ang[1]);
         lpParts->Ang[2] = DEG2RAD(lpParts->Ang[2]);
-
         ItemAppear(lpParts->ModelID, lpMdlMng, lpParts->Pos, lpParts->Ang, lpParts->Scl);
-
         MakePresetMdlMatrix(lpMdlMng);
-
         SetMdlHitMap(lpMdlMng);
-
         lpMdlMng->Flags |= 2;
     }
-
     SetMapEventData();
-
     SetEventFunc();
     InitEventFunc();
-
     SetMapSfxData();
-
     SetMapSeData();
-
     SetMapPathData();
 }
 
@@ -419,6 +368,30 @@ static void SetMdlHitMap(struct _mdlmng *lpMdlMng)
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void FreeMapData(int bDataFree)
 {
     unsigned int i;
@@ -434,29 +407,44 @@ void FreeMapData(int bDataFree)
     }
     lpMdlMng = &MdlMng[MDLMNG_OBJ];
     for (i = 0; i < lpMapHead->ObjNum; i++, lpMdlMng++) {
-        if (GetClothDataId(lpMdlMng) > 0)
-            CsMngFreeRtaData((unsigned int)lpMdlMng);
+        if (GetClothDataId(lpMdlMng) > 0) CsMngFreeRtaData((unsigned int)lpMdlMng);
         FreeMdlMng(lpMdlMng);
     }
     lpMdlMng = &MdlMng[MDLMNG_ENE];
     for (i = 0; i < lpMapHead->EneNum; i++, lpMdlMng++) {
-        if (lpMdlMng->bUse)
-            SetEneSave(lpMdlMng);
-        if (GetClothDataId(lpMdlMng) > 0)
-            CsMngFreeRtaData((unsigned int)lpMdlMng);
+
+        if (lpMdlMng->bUse) SetEneSave(lpMdlMng);
+        if (GetClothDataId(lpMdlMng) > 0) CsMngFreeRtaData((unsigned int)lpMdlMng);
         FreeMdlMng(lpMdlMng);
     }
     lpMdlMng = &MdlMng[MDLMNG_ITEM];
     for (i = 0; i < lpMapHead->ItemNum; i++, lpMdlMng++) {
-        if (GetClothDataId(lpMdlMng) > 0)
-            CsMngFreeRtaData((unsigned int)lpMdlMng);
+        if (GetClothDataId(lpMdlMng) > 0) CsMngFreeRtaData((unsigned int)lpMdlMng);
         FreeMdlMng(lpMdlMng);
     }
+
+
+
+
+
+
+
+
+
+
+
+
 
     for (lpMdlMng = &MdlMng[MDLMNG_ENE]; lpMdlMng != &MdlMng[211]; lpMdlMng++) {
         if (lpMdlMng->bUse)
             FreeMdlMng(lpMdlMng);
     }
+
+
+
+
+
+
 
     lpMdlData = &MdlData[MDLDATA_MAP];
     for (i = 0; i < lpMapHead->MapMdlNum; i++, lpMdlData++) {
@@ -475,10 +463,12 @@ void FreeMapData(int bDataFree)
         FreeMdlData(lpMdlData, bDataFree);
     }
 
+
     for (lpMapSfx = &MapSfxSt[0]; lpMapSfx != &MapSfxSt[64]; lpMapSfx++) {
         SFX_Delete(lpMapSfx->SfxHdl, 1);
     }
     memset(MapSfxSt, 0, sizeof(MapSfxSt));
+
 
     for (lpMapSe = &MapSeSt[0]; lpMapSe != &MapSeSt[48]; lpMapSe++) {
         SND_Stop(lpMapSe->SeHdl);
@@ -489,19 +479,50 @@ void FreeMapData(int bDataFree)
 
     FreeMovePath();
 
-    if (bDataFree)
-        MemFree(lpMapFile);
+    if (bDataFree) MemFree(lpMapFile);
     lpMapFile = NULL;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 MAP_PARTS_INFO *GetMapPartsInfo(int Type, int Index)
 {
     MAP_PARTS_INFO *lpParts = GetMapPartsStart(Type);
 
-    if (Index >= GetMapPartsNum(Type))
-        return NULL;
+
+
+
+
+    if (Index >= GetMapPartsNum(Type)) return NULL;
+
+
     return &lpParts[Index];
 }
+
+
+
+
+
 
 MAP_PARTS_INFO *GetMapPartsInfoByCtrlId(int Type, int CtrlId)
 {
@@ -510,12 +531,17 @@ MAP_PARTS_INFO *GetMapPartsInfoByCtrlId(int Type, int CtrlId)
     int i;
 
     for (i = 0; i < PartsNum; i++, lpParts++) {
-        if (((struct _EVT_DATA_ST *)lpParts->MapObjData)->CtrlId == CtrlId)
-            return lpParts;
+        if (((struct _EVT_DATA_ST *)lpParts->MapObjData)->CtrlId == CtrlId) return lpParts;
     }
+
 
     return NULL;
 }
+
+
+
+
+
 
 int GetMdlMngIndexByCtrlId(int Type, int CtrlId)
 {
@@ -525,6 +551,11 @@ int GetMdlMngIndexByCtrlId(int Type, int CtrlId)
     return lpParts - lpTop;
 }
 
+
+
+
+
+
 int GetMdlDataIndexFromMapMdlInfo(int Type, int MdlId)
 {
     int i;
@@ -532,8 +563,7 @@ int GetMdlDataIndexFromMapMdlInfo(int Type, int MdlId)
     int PartsNum = GetMapPartsNum(Type);
 
     for (i = 0; i < PartsNum; i++, lpParts++) {
-        if (lpParts->MdlKindId == MdlId)
-            return lpParts->ModelID;
+        if (lpParts->MdlKindId == MdlId) return lpParts->ModelID;
     }
 
     return -1;
@@ -595,6 +625,19 @@ MAP_MDL_INFO *GetMdlInfoStart(int Type)
 {
     MAP_HEAD *lpMapHead = (MAP_HEAD *)lpMapFile;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
     switch (Type) {
     case PARTS_MAP:
         return (MAP_MDL_INFO *)lpMapHead->MapMdlInfo;
@@ -616,6 +659,41 @@ MAP_MDL_INFO *GetMdlInfoStart(int Type)
     return NULL;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void SetMapEventData(void)
 {
     int EventNum = GetMapPartsNum(PARTS_EVENT);
@@ -632,7 +710,6 @@ static void SetMapEventData(void)
 
             if (lpEventData->EventKind == 3) {
                 MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpEventData->FollowId);
-
                 lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_OBJ];
                 lpMdlMng->lpEventData = lpEventData;
             }
@@ -645,18 +722,18 @@ static void SetMapEventData(void)
 
             if (lpEventData->EventKind == 3) {
                 MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpEventData->FollowId);
-
                 lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_OBJ];
                 lpMdlMng->lpEventData = lpEventData;
             }
-
             break;
         }
+
         switch (lpEventData->EventKind) {
         case 1:
             if (lpEventData->FollowType == PARTS_OBJ) {
                 InitFadeObj(lpEventData->FollowId, lpEventData->EventSaveFlag);
-            } else if (lpEventData->FollowType == PARTS_ITEM) {
+            }
+            else if (lpEventData->FollowType == PARTS_ITEM) {
                 InitFadeItem(lpEventData->FollowId, lpEventData->EventSaveFlag);
             }
             break;
@@ -665,20 +742,23 @@ static void SetMapEventData(void)
                 InitFadeObj(lpEventData->EventData2, lpEventData->EventSaveFlag);
             }
             break;
+
         case 6: {
             int BoatIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpEventData->EventData1);
-
             lpMdlMng = &MdlMng[BoatIndex + MDLMNG_OBJ];
             lpMdlMng->bErase = 1;
 
-            break;
-        }
+            break; }
         case 10: {
+
             int bInit = 0;
             if (lpEventData->EventSaveCtrlFlag) {
-                if (CheckEventFlag(lpEventData->EventSaveCtrlFlag))
-                    bInit = 1;
+                if (CheckEventFlag(lpEventData->EventSaveCtrlFlag)) bInit = 1;
             }
+
+
+
+
 
             if (!bInit)
                 break;
@@ -687,7 +767,8 @@ static void SetMapEventData(void)
                 lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_OBJ];
                 ChangeAnimParam(lpMdlMng, 102, 0.0f);
                 SetAnimLastFrame(lpMdlMng);
-            } else if (lpEventData->FollowType == PARTS_ITEM) {
+            }
+            else if (lpEventData->FollowType == PARTS_ITEM) {
                 MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ITEM, lpEventData->FollowId);
                 lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_ITEM];
                 ChangeAnimParam(lpMdlMng, 102, 0.0f);
@@ -697,6 +778,10 @@ static void SetMapEventData(void)
         }
     }
 }
+
+
+
+
 
 /* What the player's button does where he stands. */
 void CheckMapEventData(struct _mdlmng *lpMdlMng)
@@ -712,33 +797,25 @@ void CheckMapEventData(struct _mdlmng *lpMdlMng)
     int EventMdlMngIndex;
     struct _mdlmng *lpEventMdlMng;
 
-    if (!lpPadData[GameSt.padport]->edge.bit.Rright)
-        return;
-    if (!CheckMyEventStart(lpMdlMng))
-        return;
-    if (!CheckMyControlOff(lpMdlMng))
-        return;
-    if (CheckNowFade(3))
-        return;
-    if (CheckNowFade(6))
-        return;
-    if (CheckNowFade(10))
-        return;
+    if (!lpPadData[GameSt.padport]->edge.bit.Rright) return;
+    if (!CheckMyEventStart(lpMdlMng)) return;
+    if (!CheckMyControlOff(lpMdlMng)) return;
+    if (CheckNowFade(3)) return;
+    if (CheckNowFade(6)) return;
+    if (CheckNowFade(10)) return;
     if (CheckNowFade(11))
         return;
-
-    for (i = 0; i < EventNum; i++, lpEventParts++) {
-        float AngDistObj, AngDistMy; /* derived names */
-
+    for (i = 0; i < EventNum; i++, lpEventParts++) { float AngDistObj, AngDistMy; /* derived names */
         lpEventData = (struct _EVT_DATA_ST *)lpEventParts->MapObjData;
+
 
         if (lpEventData->EventSaveCtrlFlag)
             if (CheckEventFlag(lpEventData->EventSaveCtrlFlag))
                 continue;
         if (lpEventData->EventSaveCtrlFlag2) {
             if (!CheckEventFlag(lpEventData->EventSaveCtrlFlag2))
-                continue;
-        }
+                continue; }
+
 
         switch (lpEventData->FollowType) {
         case PARTS_EVENT:
@@ -748,86 +825,84 @@ void CheckMapEventData(struct _mdlmng *lpMdlMng)
         case PARTS_OBJ:
             EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpEventData->FollowId);
             lpEventMdlMng = &MdlMng[EventMdlMngIndex + MDLMNG_OBJ];
-            if (!lpEventMdlMng->bUse)
-                continue;
+            if (!lpEventMdlMng->bUse) continue;
             sceVu0CopyVector(EventPos, lpEventMdlMng->Pos);
             sceVu0CopyVector(EventAng, lpEventMdlMng->Ang);
             break;
         case PARTS_ENE:
             EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, lpEventData->FollowId);
             lpEventMdlMng = &MdlMng[EventMdlMngIndex + MDLMNG_ENE];
-            if (!lpEventMdlMng->bUse)
-                continue;
+            if (!lpEventMdlMng->bUse) continue;
             sceVu0CopyVector(EventPos, lpEventMdlMng->Pos);
             sceVu0CopyVector(EventAng, lpEventMdlMng->Ang);
             break;
         case PARTS_ITEM:
             EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ITEM, lpEventData->FollowId);
             lpEventMdlMng = &MdlMng[EventMdlMngIndex + MDLMNG_ITEM];
-            if (!lpEventMdlMng->bUse)
-                continue;
+            if (!lpEventMdlMng->bUse) continue;
             sceVu0CopyVector(EventPos, lpEventMdlMng->Pos);
             sceVu0CopyVector(EventAng, lpEventMdlMng->Ang);
             break;
         default:
             lpParts = GetMapPartsInfoByCtrlId(lpEventData->FollowType, lpEventData->FollowId);
-            if (!lpParts)
-                continue;
+            if (!lpParts) continue;
             sceVu0CopyVector(EventPos, lpParts->Pos);
             sceVu0CopyVector(EventAng, lpParts->Ang);
             break;
         }
 
+
         Dist = Math_GetDistXZ(lpMdlMng->Pos, EventPos);
         if (Dist > lpEventData->EventDist)
             continue;
 
-        Ang = Math_VectorToAngle(-(EventPos[0] - lpMdlMng->Pos[0]),
-                                 -(EventPos[2] - lpMdlMng->Pos[2]));
+
+        Ang = Math_VectorToAngle(-(EventPos[0] - lpMdlMng->Pos[0]), -(EventPos[2] - lpMdlMng->Pos[2]));
         AngDistObj = ABS(Math_GetAngleDist(EventAng[1], NORMALIZE_ANGLE(Ang + PI)));
         AngDistMy = ABS(Math_GetAngleDist(lpMdlMng->Ang[1], Ang));
 
-        if (ABS(AngDistObj) > DEG2RAD(lpEventData->EventAng))
-            continue;
+        if (ABS(AngDistObj) > DEG2RAD(lpEventData->EventAng)) continue;
         switch (lpEventData->EventKind) {
         case 1:
         case 2:
             if (Dist > 0.2f) {
-                if (ABS(AngDistMy) > PI / 4)
-                    continue;
+                if (ABS(AngDistMy) > PI / 4) continue;
             }
             break;
         default:
             if (ABS(AngDistMy) > PI / 4)
                 continue;
-            break;
-        }
+            break; }
 
         switch (lpEventData->EventKind) {
         case 0: {
             int j;
             KnMsgMng_SendMsg(lpEventData->EventData1);
             if (lpEventData->EventData2 > 0) {
+
+
                 for (j = 0; j < lpEventData->EventData2; j++) {
                     KnMsgMng_SendMsg(lpEventData->EventData1 + j + 1);
                 }
             }
-            if (lpEventData->EventSaveFlag)
-                SetEventFlag(lpEventData->EventSaveFlag);
+            if (lpEventData->EventSaveFlag) SetEventFlag(lpEventData->EventSaveFlag);
             return;
         }
+
+
         case 1: {
             int AddNum = lpEventData->EventData2;
-            if (AddNum == 0)
-                AddNum = 1;
+            if (AddNum == 0) AddNum = 1;
             ItemMng_GetItemProc(lpEventData->EventData1, lpEventData->EventSaveFlag,
                                 lpEventData->FollowType, lpEventData->FollowId, AddNum);
-            return;
-        }
+
+            return; }
         case 2:
+
             if (lpEventData->EventData2 == 0) {
                 SetScriptDirect(lpEventData->EventData1);
-            } else {
+            }
+            else {
                 ActiEventFunc(lpEventData->EventData1, lpEventData->EventData2);
             }
             return;
@@ -836,71 +911,71 @@ void CheckMapEventData(struct _mdlmng *lpMdlMng)
             struct _mdlmng *lpDoor;
             ENEPARAM *lpDoorPrm;
 
-            DoorObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpEventData->FollowId);
 
+            DoorObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpEventData->FollowId);
             lpDoor = &MdlMng[DoorObjIndex + MDLMNG_OBJ];
             lpDoorPrm = lpDoor->lpMdlData->lpPrm;
 
             if (lpDoorPrm && lpDoorPrm->no == 20) {
-                if (AngDistObj < PI / 2)
-                    AnimID = 1;
+
+                if (AngDistObj < PI / 2) AnimID = 1;
                 else
-                    AnimID = 2;
-            } else if (lpDoorPrm && lpDoorPrm->no == 19) {
+                    AnimID = 2; }
+            else if (lpDoorPrm && lpDoorPrm->no == 19) {
+
                 switch (GameSt.PlayerId) {
                 case 0:
                 case 2:
-                    if (AngDistObj < PI / 2)
-                        AnimID = 1;
-                    else
-                        AnimID = 2;
+                    if (AngDistObj < PI / 2) AnimID = 1;
+                    else AnimID = 2;
                     break;
                 case 1:
-                    if (AngDistObj < PI / 2)
-                        AnimID = 10;
+                    if (AngDistObj < PI / 2) AnimID = 10;
                     else
                         AnimID = 11;
-                    break;
-                }
-            } else {
+                    break; }
+            }
+
+            else {
                 switch (GameSt.PlayerId) {
                 case 0:
-                    if (AngDistObj < PI / 2)
-                        AnimID = 1;
-                    else
-                        AnimID = 2;
+                    if (AngDistObj < PI / 2) AnimID = 1;
+                    else AnimID = 2;
                     break;
                 case 1:
-                    if (AngDistObj < PI / 2)
-                        AnimID = 10;
-                    else
-                        AnimID = 11;
+                    if (AngDistObj < PI / 2) AnimID = 10;
+                    else AnimID = 11;
                     break;
                 case 2:
-                    if (AngDistObj < PI / 2)
-                        AnimID = 20;
-                    else
-                        AnimID = 21;
+                    if (AngDistObj < PI / 2) AnimID = 20;
+                    else AnimID = 21;
                     break;
                 }
             }
             CheckDoorOpen(lpEventData, AnimID);
 
-            return;
-        }
+            return; }
         case 4:
+
+
+
+
             SetMyJump(lpMdlMng, lpEventData->EventData1, EventAng[0], lpEventParts->Scl);
             return;
         case 6:
+
+
+
+
+
+
             if (SaveEvent.State == 0) {
+
                 unsigned short ItemNum = ItemMng_GetItemNum_Direct(14029);
                 int BoatIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpEventData->EventData1);
 
-                if (ItemNum == 0)
-                    KnMsgMng_SendMsg(120033);
-                else
-                    KnMsgMng_SendMsgEx_SetArg3(120030, 1, KUON_MSG__USER_DATA__SET_ARG_ID3,
-                                               ItemNum);
+                if (ItemNum == 0) KnMsgMng_SendMsg(120033);
+                else KnMsgMng_SendMsgEx_SetArg3(120030, 1, KUON_MSG__USER_DATA__SET_ARG_ID3, ItemNum);
                 memset(&SaveEvent, 0, sizeof(SaveEvent));
                 SaveEvent.ItemNum = ItemNum;
                 SaveEvent.State = 1;
@@ -912,6 +987,10 @@ void CheckMapEventData(struct _mdlmng *lpMdlMng)
         }
     }
 }
+
+
+
+
 
 /* What happens by itself where the player walks. */
 void CheckAutoEvent(struct _mdlmng *lpMdlMng)
@@ -930,6 +1009,7 @@ void CheckAutoEvent(struct _mdlmng *lpMdlMng)
     for (i = 0; i < EventNum; i++, lpEventParts++) {
         lpEventData = (struct _EVT_DATA_ST *)lpEventParts->MapObjData;
 
+
         switch (lpEventData->EventKind) {
         case 8:
         case 9:
@@ -939,14 +1019,14 @@ void CheckAutoEvent(struct _mdlmng *lpMdlMng)
             continue;
         }
 
+
         if (lpEventData->EventSaveCtrlFlag) {
             if (CheckEventFlag(lpEventData->EventSaveCtrlFlag))
-                continue;
-        }
+                continue; }
         if (lpEventData->EventSaveCtrlFlag2) {
             if (!CheckEventFlag(lpEventData->EventSaveCtrlFlag2))
-                continue;
-        }
+                continue; }
+
 
         switch (lpEventData->FollowType) {
         case PARTS_EVENT:
@@ -956,113 +1036,116 @@ void CheckAutoEvent(struct _mdlmng *lpMdlMng)
         case PARTS_OBJ:
             EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpEventData->FollowId);
             lpEventMdlMng = &MdlMng[EventMdlMngIndex + MDLMNG_OBJ];
-            if (!lpEventMdlMng->bUse)
-                continue;
+            if (!lpEventMdlMng->bUse) continue;
             sceVu0CopyVector(EventPos, lpEventMdlMng->Pos);
             sceVu0CopyVector(EventAng, lpEventMdlMng->Ang);
             break;
         case PARTS_ENE:
             EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, lpEventData->FollowId);
             lpEventMdlMng = &MdlMng[EventMdlMngIndex + MDLMNG_ENE];
-            if (!lpEventMdlMng->bUse)
-                continue;
+            if (!lpEventMdlMng->bUse) continue;
             sceVu0CopyVector(EventPos, lpEventMdlMng->Pos);
             sceVu0CopyVector(EventAng, lpEventMdlMng->Ang);
             break;
         case PARTS_ITEM:
             EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ITEM, lpEventData->FollowId);
             lpEventMdlMng = &MdlMng[EventMdlMngIndex + MDLMNG_ITEM];
-            if (!lpEventMdlMng->bUse)
-                continue;
+            if (!lpEventMdlMng->bUse) continue;
             sceVu0CopyVector(EventPos, lpEventMdlMng->Pos);
             sceVu0CopyVector(EventAng, lpEventMdlMng->Ang);
             break;
         default:
             lpParts = GetMapPartsInfoByCtrlId(lpEventData->FollowType, lpEventData->FollowId);
-            if (!lpParts)
-                continue;
+            if (!lpParts) continue;
             sceVu0CopyVector(EventPos, lpParts->Pos);
             sceVu0CopyVector(EventAng, lpParts->Ang);
             break;
         }
 
+
         if (Math_GetDistXZ(lpMdlMng->Pos, EventPos) > lpEventData->EventDist)
             continue;
-
         if (lpEventData->EventAng != 0.0f) {
-            Ang = Math_VectorToAngle(-(EventPos[0] - lpMdlMng->Pos[0]),
-                                     -(EventPos[2] - lpMdlMng->Pos[2]));
+
+
+            Ang = Math_VectorToAngle(-(EventPos[0] - lpMdlMng->Pos[0]), -(EventPos[2] - lpMdlMng->Pos[2]));
             AngDistObj = Math_GetAngleDist(EventAng[1], NORMALIZE_ANGLE(Ang + PI));
 
             if (ABS(AngDistObj) > DEG2RAD(lpEventData->EventAng))
                 continue;
         }
-
         switch (lpEventData->EventKind) {
         case 8: {
             int bBlast = 1;
+
+
+
+
+
+
             int E044Num = lpEventData->EventData1;
 
-            if (!lpEventData->Flag1 && !lpMyCtrl->bDash)
-                bBlast = 0;
+
+            if (!lpEventData->Flag1 && !lpMyCtrl->bDash) bBlast = 0;
+
 
             if (bBlast) {
                 SetBlast(0.03f, 120.0f, EventPos, lpMdlMng->Pos, 40);
-                if (lpEventData->EventSaveFlag)
-                    SetEventFlag(lpEventData->EventSaveFlag);
-                if (lpEventData->EventSaveFlag2)
-                    ResetEventFlag(lpEventData->EventSaveFlag2);
+                if (lpEventData->EventSaveFlag) SetEventFlag(lpEventData->EventSaveFlag);
+                if (lpEventData->EventSaveFlag2) ResetEventFlag(lpEventData->EventSaveFlag2);
+
 
                 if (lpEventData->EventData1) {
-                    if (lpEventData->Flag1 && !lpMyCtrl->bDash)
-                        E044Num /= 2;
+                    if (lpEventData->Flag1 && !lpMyCtrl->bDash) E044Num /= 2;
                     SetE044RandomAppear(lpMdlMng->Pos, E044Num, lpEventData->EventData2, 2.0f);
                 }
             }
+
             break;
         }
         case 9:
-            if (lpEventData->EventSaveFlag && CheckEventFlag(lpEventData->EventSaveFlag))
-                break;
+            if (lpEventData->EventSaveFlag && CheckEventFlag(lpEventData->EventSaveFlag)) break;
 
             if (lpEventData->EventData1 == -1) {
-                if (lpEventData->EventSaveFlag)
-                    SetEventFlag(lpEventData->EventSaveFlag);
-                if (lpEventData->EventSaveFlag2)
-                    ResetEventFlag(lpEventData->EventSaveFlag2);
-            } else {
+                if (lpEventData->EventSaveFlag) SetEventFlag(lpEventData->EventSaveFlag);
+                if (lpEventData->EventSaveFlag2) ResetEventFlag(lpEventData->EventSaveFlag2);
+            }
+            else {
                 int MapMdlIndex = GetMdlMngIndexByCtrlId(PARTS_MAP, lpEventData->EventData1);
                 if (CheckDrawMapByCamParam(MapMdlIndex)) {
-                    if (lpEventData->EventSaveFlag)
-                        SetEventFlag(lpEventData->EventSaveFlag);
-                    if (lpEventData->EventSaveFlag2)
-                        ResetEventFlag(lpEventData->EventSaveFlag2);
+                    if (lpEventData->EventSaveFlag) SetEventFlag(lpEventData->EventSaveFlag);
+                    if (lpEventData->EventSaveFlag2) ResetEventFlag(lpEventData->EventSaveFlag2);
                 }
             }
             break;
         case 10:
 
+
+
+
             if (lpMyCtrl->bDash) {
-                if (lpEventData->EventSaveFlag)
-                    SetEventFlag(lpEventData->EventSaveFlag);
-                if (lpEventData->EventSaveFlag2)
-                    ResetEventFlag(lpEventData->EventSaveFlag2);
+
+                if (lpEventData->EventSaveFlag) SetEventFlag(lpEventData->EventSaveFlag);
+                if (lpEventData->EventSaveFlag2) ResetEventFlag(lpEventData->EventSaveFlag2);
+
 
                 if (ABS(AngDistObj) < PI / 2) {
-                    if (lpEventData->EventSaveFlag)
-                        SetEventFlag(lpEventData->EventSaveFlag + 1);
+                    if (lpEventData->EventSaveFlag) SetEventFlag(lpEventData->EventSaveFlag + 1);
                     ChangeAnimParam(lpEventMdlMng, 103, 0.0f);
-                } else {
-                    if (lpEventData->EventSaveFlag)
-                        SetEventFlag(lpEventData->EventSaveFlag + 2);
+                }
+                else {
+                    if (lpEventData->EventSaveFlag) SetEventFlag(lpEventData->EventSaveFlag + 2);
                     ChangeAnimParam(lpEventMdlMng, 101, 0.0f);
                 }
 
                 if (lpEventData->Flag1) {
+
                     lpEventMdlMng->CtrlMode = 4;
                     lpEventMdlMng->State[8] = lpEventData->EventData1;
                     lpEventMdlMng->State[9] = lpEventData->EventData2;
-                } else {
+                }
+
+                else {
                     if (rand() % 100 < lpEventData->EventData2)
                         SetE044RandomAppear(lpMdlMng->Pos, lpEventData->EventData1, 100, 8.0f);
                 }
@@ -1084,6 +1167,61 @@ void DrawMapEvent(void) /* derived name */
     memset(Color, 0, sizeof(Color));
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void SetMapSfxData(void)
 {
     int i;
@@ -1104,6 +1242,9 @@ static void SetMapSfxData(void)
     for (i = 0; i < SfxNum; i++, lpSfxParts++) {
         lpSfxData = (struct _SFX_DATA_ST *)lpSfxParts->MapObjData;
 
+
+
+
         switch (lpSfxData->FollowType) {
         case PARTS_SFX:
             lpSfxParts->Pos[3] = 1.0f;
@@ -1115,7 +1256,6 @@ static void SetMapSfxData(void)
             lpMapSfx->bUse = 1;
             lpMapSfx->SfxHdl =
                 SFX_Create_OnAng(lpSfxParts->MdlKindId, lpSfxParts->Pos, lpSfxParts->Ang);
-
             break;
         default:
             lpParts = GetMapPartsInfoByCtrlId(lpSfxData->FollowType, lpSfxData->FollowId);
@@ -1144,6 +1284,7 @@ static void SetMapSfxData(void)
             }
             lpMdlMng += MdlMngIndex;
 
+
             lpMapSfx = &MapSfxSt[lpSfxData->CtrlId];
             lpMapSfx->bUse = 1;
             lpMapSfx->SfxHdl = SFX_Create_OnAng(lpSfxParts->MdlKindId, lpParts->Pos, lpParts->Ang);
@@ -1155,12 +1296,18 @@ static void SetMapSfxData(void)
         }
 
         if (lpSfxData->draw_use) {
+
             int MapMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_MAP, lpSfxData->DrawOn_MP_CtrlId);
 
             lpMapSfx->lpMap = &MdlMng[MapMdlMngIndex];
         }
     }
 }
+
+
+
+
+
 
 static void SetMapSeData(void)
 {
@@ -1180,10 +1327,14 @@ static void SetMapSeData(void)
     for (i = 0; i < SeNum; i++, lpSeParts++) {
         lpSeData = (struct _SE_DATA_ST *)lpSeParts->MapObjData;
 
+
+
+
         lpSeParts->Pos[3] = 1.0f;
         lpSeParts->Ang[0] = DEG2RAD(lpSeParts->Ang[0]);
         lpSeParts->Ang[1] = DEG2RAD(lpSeParts->Ang[1]);
         lpSeParts->Ang[2] = DEG2RAD(lpSeParts->Ang[2]);
+
 
         if (lpSeData->StopFlag && CheckEventFlag(lpSeData->StopFlag))
             continue;
@@ -1202,29 +1353,31 @@ static void SetMapSeData(void)
             lpParts = GetMapPartsInfoByCtrlId(lpSeData->FollowType, lpSeData->FollowId);
             if (!lpParts)
                 continue;
-
             lpMapSe = &MapSeSt[lpSeData->CtrlId];
             lpMapSe->bUse = 1;
             sceVu0CopyVector(lpMapSe->Pos, lpParts->Pos);
             break;
         }
 
-        if (lpSeData->InitWaitRand == 0)
-            Wait = lpSeData->InitWait;
+
+        if (lpSeData->InitWaitRand == 0) Wait = lpSeData->InitWait;
         else {
             unsigned int rndwait = rand() % lpSeData->InitWaitRand * 2 - lpSeData->InitWaitRand;
             Wait = rndwait + lpSeData->InitWait;
-            if (Wait < 0)
-                Wait = 0;
+            if (Wait < 0) Wait = 0;
         }
 
         lpMapSe->SeId = lpSeParts->MdlKindId;
         lpMapSe->WaitTimer = Wait;
         lpMapSe->lpSeData = lpSeData;
-        if (lpSeData->PlayFrm == 0)
-            lpMapSe->PlayTimer = -1;
+        if (lpSeData->PlayFrm == 0) lpMapSe->PlayTimer = -1;
     }
 }
+
+
+
+
+
 
 static void SetMapPathData(void)
 {
@@ -1236,11 +1389,13 @@ static void SetMapPathData(void)
 
     lpPathParts1 = GetMapPartsStart(PARTS_PATH);
     for (i = 0; i < PathNum; i++, lpPathParts1++) {
+
         lpPathParts1->Pos[3] = 1.0f;
         lpPathParts1->Ang[0] = DEG2RAD(lpPathParts1->Ang[0]);
         lpPathParts1->Ang[1] = DEG2RAD(lpPathParts1->Ang[1]);
         lpPathParts1->Ang[2] = DEG2RAD(lpPathParts1->Ang[2]);
     }
+
 
     lpPathParts1 = GetMapPartsStart(PARTS_PATH);
     for (i = 0; i < PathNum; i++, lpPathParts1++) {
@@ -1255,6 +1410,7 @@ static void SetMapPathData(void)
         if (lpPathData1->ParentPath < 0) {
             lpPathMng = GetFreeMovePath();
 
+
             lpPathMng->lpNowPath = &lpPathMng->PathData[0];
             lpPathMng->lpPrePath = NULL;
             lpPathMng->Type = lpPathData1->FollowType;
@@ -1263,13 +1419,13 @@ static void SetMapPathData(void)
             PathIndex = 0;
             lpPathParts2 = lpPathParts1;
             while (1) {
+
                 lpPathData2 = (struct _PATH_DATA_ST *)lpPathParts2->MapObjData;
                 sceVu0CopyVector(lpPathMng->PathData[PathIndex].Pos, lpPathParts2->Pos);
 
-                if (lpPathData2->ParentPath < 0)
-                    lpPathMng->PathData[PathIndex].lpParent = NULL;
-                else
-                    lpPathMng->PathData[PathIndex].lpParent = &lpPathMng->PathData[PathIndex - 1];
+
+                if (lpPathData2->ParentPath < 0) lpPathMng->PathData[PathIndex].lpParent = NULL;
+                else lpPathMng->PathData[PathIndex].lpParent = &lpPathMng->PathData[PathIndex - 1];
                 if (lpPathData2->ChildPath < 0) {
                     lpPathMng->PathData[PathIndex].lpChild = NULL;
 
@@ -1290,112 +1446,116 @@ static void SetMapPathData(void)
     }
 }
 
+
+
+
+
+
 void UpdateMapSfx(void)
 {
     MAP_SFX_ST *lpMapSfx;
     int bDraw;
 
     for (lpMapSfx = &MapSfxSt[0]; lpMapSfx != &MapSfxSt[64]; lpMapSfx++) {
-        if (!lpMapSfx->bUse)
-            continue;
-        if (!lpMapSfx->lpMap)
-            continue;
+        if (!lpMapSfx->bUse) continue;
+        if (!lpMapSfx->lpMap) continue;
         bDraw = CheckDrawMapByCamParam(lpMapSfx->lpMap - &MdlMng[0]);
         SFX_EnableDraw(lpMapSfx->SfxHdl, bDraw, 1);
         SFX_EnableAction(lpMapSfx->SfxHdl, bDraw, 1);
     }
 }
 
+
+
+
+
+
 void UpdateMapSe(void)
 {
     MAP_SE_ST *lpMapSe;
     struct _SE_DATA_ST *lpSeData;
 
+
     for (lpMapSe = &MapSeSt[0]; lpMapSe != &MapSeSt[48]; lpMapSe++) {
         if (!lpMapSe->bUse)
             continue;
-
         lpSeData = lpMapSe->lpSeData;
+
 
         if (lpSeData->StopFlag && CheckEventFlag(lpSeData->StopFlag)) {
             SND_Stop(lpMapSe->SeHdl);
             lpMapSe->bUse = 0;
         }
 
+
         if (lpMapSe->WaitTimer == 0 && lpMapSe->PlayTimer <= 0) {
             int Wait, PlayFrame;
             short Vol, Pitch;
 
-            if (lpSeData->MaxVolRand == 0)
-                Vol = lpSeData->MaxVol;
+
+            if (lpSeData->MaxVolRand == 0) Vol = lpSeData->MaxVol;
             else {
                 unsigned int rndvol = rand() % lpSeData->MaxVolRand * 2 - lpSeData->MaxVolRand;
 
                 Vol = rndvol + lpSeData->MaxVol;
-                if (Vol < 0)
-                    Vol = 0;
-                else if (Vol > 127)
-                    Vol = 127;
+                if (Vol < 0) Vol = 0;
+                else if (Vol > 127) Vol = 127;
             }
 
-            if (lpSeData->PitchRand == 0)
-                Pitch = lpSeData->Pitch;
+            if (lpSeData->PitchRand == 0) Pitch = lpSeData->Pitch;
             else {
                 unsigned int rndpitch = rand() % lpSeData->PitchRand * 2 - lpSeData->PitchRand;
 
                 Pitch = rndpitch + lpSeData->Pitch;
-                if (Pitch < -2400)
-                    Pitch = -2400;
-                else if (Pitch > 2400)
-                    Pitch = 2400;
+                if (Pitch < -2400) Pitch = -2400;
+                else if (Pitch > 2400) Pitch = 2400;
             }
+
 
             SND_Stop(lpMapSe->SeHdl);
             lpMapSe->SeHdl =
                 SND_Play3D(lpMapSe->SeId, Vol, Pitch, &lpMapSe->Pos, lpSeData->MaxDist);
 
             if (lpSeData->InitWait) {
-                if (lpSeData->InitWaitRand == 0)
-                    Wait = lpSeData->InitWait;
+                if (lpSeData->InitWaitRand == 0) Wait = lpSeData->InitWait;
                 else {
                     unsigned int rndwait =
                         rand() % lpSeData->InitWaitRand * 2 - lpSeData->InitWaitRand;
-
                     Wait = rndwait + lpSeData->InitWait;
-                    if (Wait < 0)
-                        Wait = 0;
+                    if (Wait < 0) Wait = 0;
                 }
-
                 lpMapSe->WaitTimer = Wait;
             } else
                 lpMapSe->WaitTimer = -1;
 
+
             if (lpSeData->PlayFrm) {
-                if (lpSeData->PlayFrmRand == 0)
-                    PlayFrame = lpSeData->PlayFrm;
+                if (lpSeData->PlayFrmRand == 0) PlayFrame = lpSeData->PlayFrm;
                 else {
                     unsigned int rndplay =
                         rand() % lpSeData->PlayFrmRand * 2 - lpSeData->PlayFrmRand;
-
                     PlayFrame = rndplay + lpSeData->PlayFrm;
-                    if (PlayFrame < 0)
-                        PlayFrame = 0;
+                    if (PlayFrame < 0) PlayFrame = 0;
                 }
-
                 lpMapSe->PlayTimer = PlayFrame;
             } else
                 lpMapSe->PlayTimer = -1;
         }
 
-        if (lpMapSe->PlayTimer == 0)
-            SND_Stop(lpMapSe->SeHdl);
 
-        if (lpMapSe->PlayTimer > 0)
-            lpMapSe->PlayTimer--;
-        else if (lpMapSe->WaitTimer > 0)
-            lpMapSe->WaitTimer--;
+        if (lpMapSe->PlayTimer == 0) SND_Stop(lpMapSe->SeHdl);
+
+
+        if (lpMapSe->PlayTimer > 0) lpMapSe->PlayTimer--;
+        else if (lpMapSe->WaitTimer > 0) lpMapSe->WaitTimer--;
     }
+
 }
+
+
+
+
+
 
 int GetMapSfxHdl(int CtrlId)
 {
@@ -1412,6 +1572,10 @@ int GetMapSeHdl(int CtrlId) /* derived name */
     return MapSeSt[CtrlId].SeHdl;
 }
 
+
+
+
+
 /* Where the player looks: at a thing of the map or at an enemy. */
 int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVECTOR *lpTargetPos)
 {
@@ -1426,27 +1590,22 @@ int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVE
     float Ang;
     struct _mdlmng *lpLookEne = NULL;
 
-    if (!CheckMyHeadUpdate(lpMdlMng))
-        return 0;
 
-    for (i = 0; i < EventNum; i++, lpEventParts++) {
-        struct _mdlmng *lpEventMdlMng;
-        int EventMdlMngIndex;
-        float AngDist; /* derived name */
 
+    if (!CheckMyHeadUpdate(lpMdlMng)) return 0;
+
+    for (i = 0; i < EventNum; i++, lpEventParts++) { struct _mdlmng *lpEventMdlMng; int EventMdlMngIndex; float AngDist; /* derived name */
         lpEventData = (struct _EVT_DATA_ST *)lpEventParts->MapObjData;
 
         if (lpEventData->NeckLevel == 0)
             continue;
-
         if (lpEventData->EventSaveCtrlFlag) {
             if (CheckEventFlag(lpEventData->EventSaveCtrlFlag))
-                continue;
-        }
+                continue; }
         if (lpEventData->EventSaveCtrlFlag2) {
             if (!CheckEventFlag(lpEventData->EventSaveCtrlFlag2))
-                continue;
-        }
+                continue; }
+
 
         switch (lpEventData->FollowType) {
         case PARTS_EVENT:
@@ -1454,11 +1613,11 @@ int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVE
             break;
         default:
             lpParts = GetMapPartsInfoByCtrlId(lpEventData->FollowType, lpEventData->FollowId);
-            if (!lpParts)
-                continue;
+            if (!lpParts) continue;
             sceVu0CopyVector(EventPos, lpParts->Pos);
             break;
         }
+
 
         lpEventMdlMng = NULL;
         switch (lpEventData->FollowType) {
@@ -1480,10 +1639,8 @@ int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVE
             break;
         }
         if (lpEventMdlMng) {
-            if (!lpEventMdlMng->bUse)
-                continue;
-            if (!lpEventMdlMng->bErase)
-                continue;
+            if (!lpEventMdlMng->bUse) continue;
+            if (!lpEventMdlMng->bErase) continue;
             if (lpEventMdlMng->Alpha <= 0.0f)
                 continue;
         }
@@ -1492,24 +1649,25 @@ int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVE
         if (EventDist > Dist)
             continue;
 
-        Ang = Math_VectorToAngle(-(EventPos[0] - lpMdlMng->Pos[0]),
-                                 -(EventPos[2] - lpMdlMng->Pos[2]));
+
+        Ang = Math_VectorToAngle(-(EventPos[0] - lpMdlMng->Pos[0]), -(EventPos[2] - lpMdlMng->Pos[2]));
         AngDist = ABS(Math_GetAngleDist(lpMdlMng->Ang[1], Ang));
 
         if (ABS(AngDist) > AngY)
             continue;
-
         if (lpEventData->MapParts != -1) {
             int MapMdlIndex = GetMdlMngIndexByCtrlId(PARTS_MAP, lpEventData->MapParts);
 
+
             if (!CheckDrawMapByCamParam(&MdlMng[MapMdlIndex] - &MdlMng[0]))
-                continue;
-        }
+                continue; }
+
 
         if (lpEventData->FollowType == PARTS_OBJ) {
-            int MdlIndex = GetMdlMngIndexByCtrlId(lpEventData->FollowType, lpEventData->FollowId);
-            ENEPARAM *lpPrm = GetObjParam(MdlIndex);
+            int MdlIndex = GetMdlMngIndexByCtrlId(lpEventData->FollowType, lpEventData->FollowId); ENEPARAM *lpPrm = GetObjParam(MdlIndex);
+
             if (lpPrm) {
+
                 EventPos[1] -= lpPrm->hitH;
             }
         }
@@ -1518,7 +1676,9 @@ int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVE
             lpLookEvent = lpEventData;
             sceVu0CopyVector(LookPos, EventPos);
             LookDist = EventDist;
-        } else if (lpEventData->NeckLevel >= lpLookEvent->NeckLevel)
+        }
+
+        else if (lpEventData->NeckLevel >= lpLookEvent->NeckLevel)
             if (LookDist >= EventDist) {
                 lpLookEvent = lpEventData;
                 sceVu0CopyVector(LookPos, EventPos);
@@ -1526,14 +1686,12 @@ int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVE
             }
     }
 
+
     if (!lpLookEvent || lpLookEvent->NeckLevel != 4) {
         struct _mdlmng *lpEne;
 
-        for (lpEne = &MdlMng[MDLMNG_ENE]; lpEne != &MdlMng[211]; lpEne++) {
-            float AngDist; /* derived name */
-
-            if (!lpEne->bUse || lpEne->Hp <= 0)
-                continue;
+        for (lpEne = &MdlMng[MDLMNG_ENE]; lpEne != &MdlMng[211]; lpEne++) { float AngDist; /* derived name */
+            if (!lpEne->bUse || lpEne->Hp <= 0) continue;
             if (lpEne->bErase || lpEne->bEraseByMapDraw)
                 continue;
 
@@ -1541,19 +1699,20 @@ int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVE
             if (EventDist > Dist)
                 continue;
 
-            Ang = Math_VectorToAngle(-(lpEne->Pos[0] - lpMdlMng->Pos[0]),
-                                     -(lpEne->Pos[2] - lpMdlMng->Pos[2]));
+
+            Ang = Math_VectorToAngle(-(lpEne->Pos[0] - lpMdlMng->Pos[0]), -(lpEne->Pos[2] - lpMdlMng->Pos[2]));
             AngDist = ABS(Math_GetAngleDist(lpMdlMng->Ang[1], Ang));
 
             if (ABS(AngDist) > AngY)
                 continue;
-
             if (!lpLookEne) {
                 lpLookEne = lpEne;
                 sceVu0CopyVector(LookPos, lpEne->Pos);
                 LookPos[1] -= 0.8f * lpEne->HitSize;
                 LookDist = EventDist;
-            } else if (LookDist >= EventDist) {
+            }
+
+            else if (LookDist >= EventDist) {
                 lpLookEne = lpEne;
                 sceVu0CopyVector(LookPos, lpEne->Pos);
                 LookPos[1] -= 0.8f * lpEne->HitSize;
@@ -1562,13 +1721,16 @@ int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVE
         }
     }
 
-    if (!lpLookEvent && !lpLookEne)
-        return 0;
+    if (!lpLookEvent && !lpLookEne) return 0;
 
     sceVu0CopyVector(*lpTargetPos, LookPos);
     (*lpTargetPos)[3] = 1.0f;
     return 1;
 }
+
+
+
+
 
 /* Uses an item where the player stands; 1 if something took it. */
 int CheckItemUseEvent(unsigned short ItemId)
@@ -1582,21 +1744,20 @@ int CheckItemUseEvent(unsigned short ItemId)
     struct _mdlmng *lpMdlMng = &MdlMng[MDLMNG_MY];
     float Ang, EventDist;
 
-    for (i = 0; i < EventNum; i++, lpEventParts++) {
-        float AngDistObj, AngDistMy; /* derived names */
+    for (i = 0; i < EventNum; i++, lpEventParts++) { float AngDistObj, AngDistMy; /* derived names */
         lpEventData = (struct _EVT_DATA_ST *)lpEventParts->MapObjData;
+
 
         if (lpEventData->EventData2 != ItemId)
             continue;
 
         if (lpEventData->EventSaveCtrlFlag) {
             if (CheckEventFlag(lpEventData->EventSaveCtrlFlag))
-                continue;
-        }
+                continue; }
         if (lpEventData->EventSaveCtrlFlag2) {
             if (!CheckEventFlag(lpEventData->EventSaveCtrlFlag2))
-                continue;
-        }
+                continue; }
+
 
         switch (lpEventData->FollowType) {
         case PARTS_EVENT:
@@ -1605,33 +1766,37 @@ int CheckItemUseEvent(unsigned short ItemId)
             break;
         default:
             lpParts = GetMapPartsInfoByCtrlId(lpEventData->FollowType, lpEventData->FollowId);
-            if (!lpParts)
-                continue;
+            if (!lpParts) continue;
             sceVu0CopyVector(EventPos, lpParts->Pos);
             sceVu0CopyVector(EventAng, lpParts->Ang);
             break;
         }
 
+
         EventDist = Math_GetDistXZ(lpMdlMng->Pos, EventPos);
         if (EventDist > lpEventData->EventDist)
             continue;
 
-        Ang = Math_VectorToAngle(-(EventPos[0] - lpMdlMng->Pos[0]),
-                                 -(EventPos[2] - lpMdlMng->Pos[2]));
+
+        Ang = Math_VectorToAngle(-(EventPos[0] - lpMdlMng->Pos[0]), -(EventPos[2] - lpMdlMng->Pos[2]));
         AngDistObj = ABS(Math_GetAngleDist(EventAng[1], NORMALIZE_ANGLE(Ang + PI)));
         AngDistMy = ABS(Math_GetAngleDist(lpMdlMng->Ang[1], Ang));
 
         if (ABS(AngDistObj) <= DEG2RAD(lpEventData->EventAng) && ABS(AngDistMy) <= PI / 4) {
+
+
             SetScriptDirect(lpEventData->EventData1);
-            if (lpEventData->EventSaveFlag)
-                SetEventFlag(lpEventData->EventSaveFlag);
-            if (lpEventData->EventSaveFlag2)
-                ResetEventFlag(lpEventData->EventSaveFlag2);
-            return 1;
-        }
+            if (lpEventData->EventSaveFlag) SetEventFlag(lpEventData->EventSaveFlag);
+            if (lpEventData->EventSaveFlag2) ResetEventFlag(lpEventData->EventSaveFlag2);
+            return 1; }
     }
+
     return 0;
 }
+
+
+
+
 
 /* Whether the player stands where his heart is to be heard. */
 int CheckHeartBeatEvent(struct _mdlmng *lpMdlMng)
@@ -1646,9 +1811,9 @@ int CheckHeartBeatEvent(struct _mdlmng *lpMdlMng)
     int EventMdlMngIndex;
     struct _mdlmng *lpEventMdlMng;
 
-    for (i = 0; i < EventNum; i++, lpEventParts++) {
-        float AngDistObj; /* derived name */
+    for (i = 0; i < EventNum; i++, lpEventParts++) { float AngDistObj; /* derived name */
         lpEventData = (struct _EVT_DATA_ST *)lpEventParts->MapObjData;
+
 
         if (lpEventData->EventKind != 7)
             continue;
@@ -1658,8 +1823,8 @@ int CheckHeartBeatEvent(struct _mdlmng *lpMdlMng)
                 continue;
         if (lpEventData->EventSaveCtrlFlag2) {
             if (!CheckEventFlag(lpEventData->EventSaveCtrlFlag2))
-                continue;
-        }
+                continue; }
+
 
         switch (lpEventData->FollowType) {
         case PARTS_EVENT:
@@ -1669,61 +1834,62 @@ int CheckHeartBeatEvent(struct _mdlmng *lpMdlMng)
         case PARTS_OBJ:
             EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpEventData->FollowId);
             lpEventMdlMng = &MdlMng[EventMdlMngIndex + MDLMNG_OBJ];
-            if (!lpEventMdlMng->bUse)
-                continue;
+            if (!lpEventMdlMng->bUse) continue;
             sceVu0CopyVector(EventPos, lpEventMdlMng->Pos);
             sceVu0CopyVector(EventAng, lpEventMdlMng->Ang);
             break;
         case PARTS_ENE:
             EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, lpEventData->FollowId);
             lpEventMdlMng = &MdlMng[EventMdlMngIndex + MDLMNG_ENE];
-            if (!lpEventMdlMng->bUse)
-                continue;
+            if (!lpEventMdlMng->bUse) continue;
             sceVu0CopyVector(EventPos, lpEventMdlMng->Pos);
             sceVu0CopyVector(EventAng, lpEventMdlMng->Ang);
             break;
         case PARTS_ITEM:
             EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ITEM, lpEventData->FollowId);
             lpEventMdlMng = &MdlMng[EventMdlMngIndex + MDLMNG_ITEM];
-            if (!lpEventMdlMng->bUse)
-                continue;
+            if (!lpEventMdlMng->bUse) continue;
             sceVu0CopyVector(EventPos, lpEventMdlMng->Pos);
             sceVu0CopyVector(EventAng, lpEventMdlMng->Ang);
             break;
         default:
             lpParts = GetMapPartsInfoByCtrlId(lpEventData->FollowType, lpEventData->FollowId);
-            if (!lpParts)
-                continue;
+            if (!lpParts) continue;
             sceVu0CopyVector(EventPos, lpParts->Pos);
             sceVu0CopyVector(EventAng, lpParts->Ang);
             break;
         }
 
+
         if (Math_GetDistXZ(lpMdlMng->Pos, EventPos) > lpEventData->EventDist)
             continue;
 
-        Ang = Math_VectorToAngle(-(EventPos[0] - lpMdlMng->Pos[0]),
-                                 -(EventPos[2] - lpMdlMng->Pos[2]));
+
+        Ang = Math_VectorToAngle(-(EventPos[0] - lpMdlMng->Pos[0]), -(EventPos[2] - lpMdlMng->Pos[2]));
         AngDistObj = ABS(Math_GetAngleDist(EventAng[1], NORMALIZE_ANGLE(Ang + PI)));
 
         if (ABS(AngDistObj) <= DEG2RAD(lpEventData->EventAng))
+
             return 1;
     }
     return 0;
 }
 
+
+
+
+
 /* Saving at a boat: the question, the menu, and the way back. */
 void CheckSaveEvent(void)
-{
-    int SelectId;
+{ int SelectId;
     struct _mdlmng *lpMy;
     MY_CTRL *lpMyCtrl;
-
     switch (SaveEvent.State) {
     case 1:
         if (KnMsgMng_CheckMsgNone()) {
             if (SaveEvent.ItemNum) {
                 SelectId = KnMsgMng_GetSelectNum();
+
 
                 if (SelectId == 0) {
                     KnMenuMng_CallSave();
@@ -1735,10 +1901,12 @@ void CheckSaveEvent(void)
         }
         break;
     case 2:
+
         lpMy = &MdlMng[MDLMNG_MY];
         lpMyCtrl = lpMy->lpCtrlSt;
 
         if (lpMy->IndexAnim == 89) {
+
             if (CheckAnimEndFrame(lpMy->lpAnimCtrl)) {
                 SetMyControlOn();
                 SetMyStay(lpMy, lpMyCtrl, 0);
@@ -1746,6 +1914,7 @@ void CheckSaveEvent(void)
             }
         } else
             SaveEvent.State = 0;
+
         break;
     case 3:
         ReadDramaData(51, 1, 1);
@@ -1754,20 +1923,30 @@ void CheckSaveEvent(void)
     }
 }
 
+
+
+
+
+
 void InitSaveEvent(void)
 {
     memset(&SaveEvent, 0, sizeof(SaveEvent));
 }
+
+
+
+
 
 /* The boat leaves when the game has been saved. */
 void SetSaveBoat(void)
 {
     struct _mdlmng *lpMy;
     MAP_PARTS_INFO *lpParts;
-
     if (((ENEPARAM *)SaveEvent.lpBoat->lpMdlData->lpPrm)->no == 11) {
         lpParts = GetMapPartsInfoByCtrlId(PARTS_OBJ, SaveEvent.BoatId);
         lpMy = &MdlMng[MDLMNG_MY];
+
+
 
         sceVu0CopyVector(SaveEvent.lpBoat->Pos, lpParts->Pos);
         sceVu0CopyVector(SaveEvent.lpBoat->Ang, lpParts->Ang);
@@ -1778,18 +1957,22 @@ void SetSaveBoat(void)
         SaveEvent.lpBoat->State[1] = 1;
         SetObjMovePath(SaveEvent.lpBoat, SaveEvent.PathId, 1, 0);
 
+
         SetMyControlOff();
         ChangeAnimParam(lpMy, 89, 0.0f);
         SetHokanFrame(lpMy, 0.0f);
     }
 }
 
+
+
+
+
+
 int SetSaveDrama(void)
 {
-    if (GameSt.PlayerId != 0 || GameSt.sceneNo != 51)
-        return 0;
-    if (CheckEventFlag(1151))
-        return 0;
+    if (GameSt.PlayerId != 0 || GameSt.sceneNo != 51) return 0;
+    if (CheckEventFlag(1151)) return 0;
 
     SetEventFlag(1151);
     SaveEvent.State = 3;
@@ -1804,9 +1987,25 @@ static ENEPARAM *GetObjParam(int ObjIndex)
     return lpMdlMng->lpMdlData->lpPrm;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void GetMapAmbient(sceVu0FVECTOR *lpAmbCol)
 {
     sceVu0FVECTOR AmbCol;
+
     MAP_INFO *lpMapInfo = (MAP_INFO *)(lpMapFile + sizeof(MAP_HEAD));
 
     AmbCol[0] = lpMapInfo->MapAmbR / 127.0f;
@@ -1814,15 +2013,20 @@ void GetMapAmbient(sceVu0FVECTOR *lpAmbCol)
     AmbCol[2] = lpMapInfo->MapAmbB / 127.0f;
     AmbCol[3] = 1.0f;
 
-    if (AmbCol[0] > 2.0f)
-        AmbCol[0] = 2.0f;
-    if (AmbCol[1] > 2.0f)
-        AmbCol[1] = 2.0f;
-    if (AmbCol[2] > 2.0f)
-        AmbCol[2] = 2.0f;
+    if (AmbCol[0] > 2.0f) AmbCol[0] = 2.0f;
+    if (AmbCol[1] > 2.0f) AmbCol[1] = 2.0f;
+    if (AmbCol[2] > 2.0f) AmbCol[2] = 2.0f;
 
     sceVu0CopyVector(*lpAmbCol, AmbCol);
 }
+
+
+
+
+
+
+
+
 
 unsigned char GetMapGlareID(void)
 {

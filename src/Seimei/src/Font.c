@@ -31,6 +31,59 @@ static int bUseFontColor = 0;
 
 static unsigned int *MakeFontTexPacket(unsigned int *lpCurDMA);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void FontInit(int Type)
 {
     TM2_PICTURE *lpTm2;
@@ -40,11 +93,20 @@ void FontInit(int Type)
     char ccmstr[128];
     char tm2str[128];
 
+
     CurrentFont = 0;
     lpTexPacket = FontTexPacket[CurrentFont];
 
+
+
     strcpy(ccmstr, "font/English/Font.ccm");
     strcpy(tm2str, "font/English/Font%.2d.tm2");
+
+
+
+
+
+
 
     FileRead(ccmstr, -1, &lpFontCcm[CurrentFont], 1, -1, 3, 0);
 
@@ -53,46 +115,88 @@ void FontInit(int Type)
         sprintf(fontstr, tm2str, i);
         FileRead(fontstr, -1, &lpFontTm2[CurrentFont][i], 1, -1, 4, 0);
 
+
         lpTm2 = (TM2_PICTURE *)lpFontTm2[CurrentFont][i];
-        if (i == 0)
-            lpTm2->tex0.PSM = 44;
-        else
-            lpTm2->tex0.PSM = 36;
+
+
+
+
+
+        if (i == 0) lpTm2->tex0.PSM = 44;
+        else lpTm2->tex0.PSM = 36;
+
         lpTm2->tex0.CLD = 1;
         SetTm2Data(NULL, lpTm2, fontstr);
         lpTm2->tex0.TBP0 = 0;
-        if (i == 0)
-            lpTm2->tex0.CBP = 16380;
-        else
-            lpTm2->tex0.CBP = 16381;
+
+
+
+
+
+        if (i == 0) lpTm2->tex0.CBP = 16380;
+        else lpTm2->tex0.CBP = 16381;
+
+
+
+
+
     }
+
 
     ResetVramAddr();
 
+
     MakeFontTexPacket(lpTexPacket);
+
+
+
+
+
+
+
+
+
+
+
+
     TransFontTex();
 
+
+
     FsFontInit(&FsFont[CurrentFont]);
+
+
     FsFont_SetMode(FSFONT_MODE_TRANS, 0);
     FsFont_SetMode(FSFONT_MODE_DMAOVERDRAW, 1);
     FsFont_SetMode(FSFONT_MODE_CONTEXT, 0);
     FsFont_SetMode(FSFONT_MODE_FFMD, 0);
 
+
     FontDmaBufSize[CurrentFont] = FsFont_GetDmaBufferSize(2048, 0);
     FontDmaID[CurrentFont] = 0;
+
     lpFontDmaBuf[CurrentFont][0] = MemAlloc(FontDmaBufSize[CurrentFont]);
     lpFontDmaBuf[CurrentFont][1] = MemAlloc(FontDmaBufSize[CurrentFont]);
 
+
     FsFontSetCCMBuf(lpFontCcm[CurrentFont]);
+
 
     for (i = 0; i < 2; i++) {
         FsFontSetTexBuf(i, lpFontTm2[CurrentFont][i]);
     }
 
+
     FontDrawFlag[CurrentFont] = 1;
+
 
     FsFontInitBugPath();
 }
+
+
+
+
+
 
 static unsigned int *MakeFontTexPacket(unsigned int *lpCurDMA)
 {
@@ -101,9 +205,11 @@ static unsigned int *MakeFontTexPacket(unsigned int *lpCurDMA)
     char fontstr[128];
     char tm2str[128];
 
+
     if (CurrentFont == 0) {
         strcpy(tm2str, "font/English/Font%.2d.tm2");
-    } else {
+    }
+    else {
         strcpy(tm2str, "font/DbFont%.2d.tm2");
     }
 
@@ -114,18 +220,60 @@ static unsigned int *MakeFontTexPacket(unsigned int *lpCurDMA)
         lpCurDMA = MakeTexPacket(lpCurDMA, lpTexMng);
     }
 
+
     lpCurDMA[0] = 0x60000000;
     lpCurDMA[1] = 0;
     lpCurDMA[2] = 0;
     lpCurDMA[3] = 0;
+
     return lpCurDMA + 4;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void FontDrawBegin(int bPacket)
 {
     CurrentFont = 0;
-    if (FontDrawFlag[CurrentFont] == 1) {
+
+    if (FontDrawFlag[CurrentFont] == 1)
+    {
+
         FsFontSetCurrent(&FsFont[CurrentFont]);
+
 
         FontDmaID[CurrentFont] ^= 1;
         FsFont_SetDmaBuffer(lpFontDmaBuf[CurrentFont][FontDmaID[CurrentFont]],
@@ -133,35 +281,49 @@ void FontDrawBegin(int bPacket)
 
         FsFontBegin();
 
+
+
         FsFontSetScale(2.0f / 3.0f, 2.0f / 3.0f);
-        AutoPosX = 70.0f;
-        AutoPosY = 16.0f;
+
+        AutoPosX = 70.0f; AutoPosY = 16.0f;
         FsFontSetBrightness(GameSt.Brightness);
-        FontDrawFlag[CurrentFont] = 0;
-    }
+        FontDrawFlag[CurrentFont] = 0; }
 }
+
+
+
+
+
 
 void FontDrawEnd(void)
 {
     unsigned int *lpCurDMA;
     static unsigned int DMABuf[212] __attribute__((aligned(16)));
 
-    if (FontDrawFlag[CurrentFont] == 0) {
+    if (FontDrawFlag[CurrentFont] == 0)
+    {
         FsFontEnd();
         FlushCache(0);
         FontDrawFlag[CurrentFont] = 1;
 
         lpCurDMA = DMABuf;
 
+
         if (FsFontGetSendTexFlag()) {
             lpCurDMA = MakeTexPacket(lpCurDMA, GetTexMngByName(GetGameTexList(), "iconfont.tm2"));
             FsFontReSetSendTexFlag();
         }
 
+
+
+
+
+
         lpCurDMA[0] = 0x50000000;
         lpCurDMA[1] = (unsigned int)lpFontDmaBuf[CurrentFont][FontDmaID[CurrentFont]];
         lpCurDMA[2] = 0;
         lpCurDMA[3] = 0;
+
 
         lpCurDMA[4] = 0x70000000;
         lpCurDMA[5] = 0;
@@ -169,9 +331,9 @@ void FontDrawEnd(void)
         lpCurDMA[7] = 0;
 
         FlushCache(0);
-
         while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100))
             ;
+
 
         *D1_QWC = 0;
         *D1_MADR = 0;
@@ -179,11 +341,27 @@ void FontDrawEnd(void)
         *D1_CHCR = 325;
         while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100))
             ;
-    }
-}
+    } }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void SetFontColor(FONT_COLOR col)
 {
+
     FontColorLast = FontColor;
 
     FontColor = col.a << 24;
@@ -195,12 +373,21 @@ void SetFontColor(FONT_COLOR col)
     FsFontSetBaseColor(FontColor);
 }
 
+
+
+
+
+
 void SetFontColorRGBA(unsigned int rgba)
 {
     FONT_COLOR col = {rgba >> 24, rgba >> 16, rgba >> 8, rgba};
-
     SetFontColor(col);
 }
+
+
+
+
+
 
 void SetLastFontColor(void)
 {
@@ -208,6 +395,24 @@ void SetLastFontColor(void)
     FsFontSetColor(FontColor);
     FsFontSetBaseColor(FontColor);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void GetFontColor(FONT_COLOR *col)
 {
@@ -230,23 +435,57 @@ void FontPrint(void) /* derived name */
     FsFontDrawText(AutoPosX, AutoPosY, (unsigned short *)tmp);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void FontPrintXY(float x, float y, char *lpFormat, ...)
 {
     va_list vlist;
     char tmp[768];
 
-    if (FontDrawFlag[CurrentFont] == 0) {
+    if (FontDrawFlag[CurrentFont] == 0)
+    {
         va_start(vlist, lpFormat);
-        if (lpFormat != NULL) {
+        if (lpFormat != NULL)
+        {
             FsFontReplaceText(tmp, lpFormat, vlist);
             tmp[767] = 0;
+
+
+
             tmp[766] = 0;
-        } else
-            tmp[0] = 0;
+        }
+        else tmp[0] = 0;
+
 
         FsFontDrawText(70.0f + x, y, (unsigned short *)tmp);
     }
 }
+
+
+
+
+
 
 void FontPrintInRect(float left, float top, float right, float bottom, char *lpFormat, ...)
 {
@@ -254,18 +493,24 @@ void FontPrintInRect(float left, float top, float right, float bottom, char *lpF
     char tmp[768];
     struct _FS_FONT_RECT_ST rect = {left, top, right, bottom};
 
-    if (FontDrawFlag[CurrentFont] == 0) {
+    if (FontDrawFlag[CurrentFont] == 0)
+    {
         va_start(vlist, lpFormat);
-        if (lpFormat != NULL) {
+        if (lpFormat != NULL)
+        {
             FsFontReplaceText(tmp, lpFormat, vlist);
             tmp[767] = 0;
+
+
+
             tmp[766] = 0;
-        } else
-            tmp[0] = 0;
+        }
+        else tmp[0] = 0;
+
 
         FsFontDrawTextInRect(&rect, (unsigned short *)tmp);
-    }
-}
+
+    } }
 
 /* The link removed this function.  The debug information has a second array char[768] without an owner,
    and 32 lines are free here.  Name and the form of the statement are derived; the rest of its text is
@@ -277,23 +522,43 @@ void FontGetSize(void) /* derived name */
     memset(tmp, 0, sizeof(tmp));
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TransFontTex(void)
 {
     static unsigned int DMABuf[8] __attribute__((aligned(16)));
 
-    DMABuf[0] = 0x50000000;
-    DMABuf[1] = (unsigned int)FontTexPacket[CurrentFont];
-    DMABuf[2] = 0;
-    DMABuf[3] = 0;
+
+    DMABuf[0] = 0x50000000; DMABuf[1] = (unsigned int)FontTexPacket[CurrentFont]; DMABuf[2] = 0; DMABuf[3] = 0;
+
+
     DMABuf[4] = 0x70000000;
     DMABuf[5] = 0;
     DMABuf[6] = 0;
     DMABuf[7] = 0;
 
     FlushCache(0);
-
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100))
         ;
+
 
     *D1_QWC = 0;
     *D1_MADR = 0;
