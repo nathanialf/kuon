@@ -105,7 +105,11 @@ def linker_symbols(elf_path):
         for sym in (tab.iter_symbols() if tab else ()):
             if not sym.name or sym["st_info"]["bind"] == "STB_LOCAL" or sym["st_shndx"] == "SHN_UNDEF":
                 continue
-            if sym["st_shndx"] == "SHN_ABS" or not lo <= sym["st_value"] < hi:
+            # The linker gives its own symbols a section index, so a value
+            # inside the segment needs the name: `_stack_size` is 0x100000,
+            # the segment's first address.
+            if (sym["st_shndx"] == "SHN_ABS" or not lo <= sym["st_value"] < hi
+                    or sym.name in ("_stack_size", "_stack", "_heap_size")):
                 out[sym.name] = sym["st_value"]
     return out
 

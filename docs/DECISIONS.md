@@ -565,3 +565,29 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   expands cannot be expanded and still keep their out-of-line copy (worker
   measurement). Neither row explains both sets; files that hinge on it are
   held, with no filler statements.
+
+- D6, the `inline` keyword in game code (2026-12-31). It is written where
+  the base expands a function the automatic inliner does not take (too
+  large) and that function has no out-of-line copy in the base's table:
+  under every row measured only the keyword gives that. First case:
+  `Rta.c` (two helpers, and `RtaMemAlloc`, whose `@STRING@...__FUi` symbol
+  is the image's one direct trace of the keyword). It is not written on a
+  function the row already expands, and nothing is written to stop an
+  expansion. Six small functions the base calls and the row expands stay
+  an open residual (`Snd.c`, `SndSq.c`, `SndVoice.c`, `KuonMenu.c` held):
+  the supervisor probed 29 ordinary constructs (only a variadic function
+  stops the inliner) and measured the limit (15 statements; a compiled-out
+  `assert` counts 1, an empty macro 0), and no natural form explains
+  `SND_SetMode` or `_TransBankData_EE2SPU`. No stand-in statements.
+- D6, SDK: a register named in a declaration is accepted in `src/sce/`
+  where a marked (C) object keeps a C variable in a register the compiler
+  never chooses for it (`InitTLB32MB` keeps its counter in `t9` across
+  calls; a plain `int` is 86 words off): Sony's C named it. One row of
+  `tools/dev_native_allow.txt` per site. Kernel patch code that the SDK
+  carries as data (`tlbsrc`, `osdsrc`, `srcfile`) is machine code Sony
+  wrote as assembly and is written as assembly source, never as data
+  words.
+- D3, open: `crt0` is byte-equal as a `.s` but for three `move`s that the
+  base encodes as `or` and the 2.9 assembler as `daddu`; the 2.96
+  assembler with `-mgp32` gives `or`. Which assembler and mode built the
+  2.8.0 start-up module is not settled; it stays a stub.
