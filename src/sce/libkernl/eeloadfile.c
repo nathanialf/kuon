@@ -11,7 +11,7 @@ static int _bind_check = -1;
 
 static char *_lfwildcard = "....";
 
-/* the member's .bss: the loadfile RPC buffer (0x200 bytes sent), the
+/* the member's .bss: the loadfile RPC buffer (512 bytes sent), the
    server's client record and the IOP module's version stamp */
 static char _senddata[512] __attribute__((aligned(64)));
 
@@ -74,14 +74,14 @@ int sceSifLoadFileReset(void)
     return 0;
 }
 
-/* The request's 0xFC-byte argument block.  The oversize copy below is a record
+/* The request's 252-byte argument block.  The oversize copy below is a record
    assignment, which gcc expands inline through movstrsi; memcpy stays a call at
    -fno-builtin, so the inline ldl/ldr run can only come from a record. */
 typedef struct { /* field names derived */
     char v[252];
 } SceLfArgBuf; /* derived name */
 
-/* The loadfile RPC send buffer at _senddata (0x200 bytes sent, 8 read back). */
+/* The loadfile RPC send buffer at _senddata (512 bytes sent, 8 read back). */
 typedef struct { /* field names derived */
     int addr;
     int arglen;
@@ -244,8 +244,8 @@ static int _sceSifLoadModule(void *name, int arglen, int args, int ret, int rpcn
     if (sceSifCallRpc(&cd, rpcno, 0, _senddata, 512, _senddata, 8, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
-    r = *(int *)(_senddata + 0);
-    *(int *)ret = *(int *)(_senddata + 4);
+    r = ((SceLfRpcBuf *)_senddata)->addr;
+    *(int *)ret = ((SceLfRpcBuf *)_senddata)->arglen;
     return r;
 }
 
@@ -298,6 +298,19 @@ int sceSifLoadElf(void *name, int out)
     return _sceSifLoadElfPart(name, (int)"all", out, 1);
 }
 
+/* the request that reads or writes IOP memory: the address, the width (0 a
+   byte, 1 a half-word, 2 a word) and the value a write carries */
+typedef struct { /* field names derived */
+    int addr;
+    int type;
+
+    union {
+        unsigned char b;
+        unsigned short h;
+        int w;
+    } val;
+} SceLfAddrReq; /* derived name */
+
 int sceSifGetIopAddr(int addr, void *data, int type)
 {
     int r;
@@ -307,8 +320,8 @@ int sceSifGetIopAddr(int addr, void *data, int type)
     if ((unsigned int)type >= 3) {
         return 0xFFFEFFFE;
     }
-    *(int *)(_senddata + 0) = addr;
-    *(int *)(_senddata + 4) = type;
+    ((SceLfAddrReq *)_senddata)->addr = addr;
+    ((SceLfAddrReq *)_senddata)->type = type;
     r = sceSifCallRpc(&cd, 3, 0, _senddata, 32, _senddata, 32, 0, 0);
     if (r < 0) {
         return 0xFFFEFFFF;
@@ -330,14 +343,14 @@ int sceSifSetIopAddr(int addr, void *data, int type)
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
     }
-    *(int *)(_senddata + 0) = addr;
-    *(int *)(_senddata + 4) = type;
+    ((SceLfAddrReq *)_senddata)->addr = addr;
+    ((SceLfAddrReq *)_senddata)->type = type;
     if (type == 0) {
-        *(unsigned char *)(_senddata + 8) = *(unsigned char *)data;
+        ((SceLfAddrReq *)_senddata)->val.b = *(unsigned char *)data;
     } else if (type == 1) {
-        *(unsigned short *)(_senddata + 8) = *(unsigned short *)data;
+        ((SceLfAddrReq *)_senddata)->val.h = *(unsigned short *)data;
     } else if (type == 2) {
-        *(int *)(_senddata + 8) = *(int *)data;
+        ((SceLfAddrReq *)_senddata)->val.w = *(int *)data;
     } else {
         return 0xFFFEFFFE;
     }
