@@ -54,7 +54,7 @@ struct _FS_CCM_HEADER_ST {
 
 /* a font; its pairs are indexed by "is this ruby" */
 struct _FS_FONT_ST {
-    unsigned char *pTex[16];
+    const unsigned char *pTex[16];
     struct _FS_CCM_HEADER_ST *pCCM;
     unsigned int baseColor[4];
     unsigned int color[4];
