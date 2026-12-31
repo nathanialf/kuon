@@ -984,3 +984,42 @@ different expression and blocks merging of loads and constants.
 the getter `SList_GetExistElemNum`; `PlayS0006Event001` is byte-equal
 when the limit compared with `<` has a const type (which spelling, the
 bytes do not say).
+
+### What a crutch is; claims may be dropped for the right code (maintainer, 2026-12-31)
+
+The maintainer's definition: a crutch is a way around writing the source
+the developers wrote because that is hard. It applies to flags and link
+settings as much as to code. A matched claim may be dropped when that
+leads to the right code (this permits removing a row of
+`config/matched.aug2.txt` for that reason only, never to pass the gate).
+
+Suspects under that definition, measured by the supervisor over the 182
+game objects of 57e43e7 (every allocated section compared):
+- `bottomup`: without it 170 of 182 are equal; 31 functions in 12 files
+  change (Map.c 12, Camera.c 5, Tex.c 3, MyAct.c 2, Shadow.c 2, and one
+  each in Main.c, Hmd.c, Msg.c, E003Thk.c, E011Thk.c, Sfx.c, Menu.c).
+  No source cause has been looked for yet. Open.
+- `-opt nointrinsics`: without it 180 of 182; `FontInit`,
+  `MakeFontTexPacket` (Font.c) and `strFileOpen` change. The base calls
+  `strcpy` with a string constant into a local the `.debug` types
+  `char[128]`. Ten natural forms were tested without the flag (prototype,
+  none, `int` return, non-const source, a macro, `&b[0]`, the result
+  used, parenthesised name, through a pointer): all are expanded. Only a
+  destination of another type is called, which `.debug` refutes. The flag
+  stays, on that evidence.
+- `ALIGNALL(8)` on `.rodata` and `ALIGNALL(4)` on `.sbss` in the
+  generated link script: reproduce the layout; the developer's cause is
+  unknown. Open.
+
+### The hidden-buffer mechanism: plausible, unattested (2026-12-31)
+
+A worker read the frames of all 2653 game functions against their
+`.debug` locals (not rerun by the supervisor). No function keeps an
+unused buffer in its frame; a used block buffer IS listed in `.debug`;
+the two live debug forms (a 256-byte text buffer in the effects code, a
+plain `printf` in fslibsd.c) are too small and are expanded in the base;
+the thirteen called functions have frames of 0 to 80 bytes, fully
+accounted for; no by-value aggregate over 64 bytes exists in the game;
+between preview and retail no buffer appears or disappears. Nothing
+attests a buffer over 1024 bytes and nothing refutes one. The thirteen
+stay held; writing such a buffer would be invention.
