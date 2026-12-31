@@ -1772,3 +1772,19 @@ orphan local: not kept.
    report names the rest with its cause. An interval closes only when
    a witness for the missing text is found (another image's bytes, a
    type, a variable, a row).
+
+### Rta.c: two helpers stay typed and open (2026-12-31)
+
+Worker P70 measured what a helper leaves in `.debug`: a `static`
+helper lists the types of its parameters and locals even when every
+call is expanded, an `inline` one lists none, a cast alone lists
+none; line rows do not separate a macro from an expanded function.
+`SetMdlObjWMat` and `GetWindVec` need a pointer local for the bytes.
+Typed (`struct _mdlmng *`, `BLAST_MNG *`), ours lists 7 records and
+8 arrays the base lacks; `inline` on the two, or an untyped local,
+gives the base's `.debug` in full. Ruling: the typed local stays (the
+sibling `GetMdlObjWMat` in `rta_util.c` has exactly that local), the
+keyword is not added because a spelling without it reaches the base
+(the bar of `docs/INLINE_PROOF.md` is not met), and the untyped local
+is not written because nothing attests it and its only effect is on
+`.debug`. The surplus types are a named open difference of `Rta.c`.
