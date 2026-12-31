@@ -9,8 +9,8 @@
 #include "util.h"
 
 enum _RTA_MNG__SET_MAT_TYPE_EN {
-    _MNG__SET_MAT_TYPE__NOW = 0x41544D00,
-    _MNG__SET_MAT_TYPE__INIT = 0x41544D01,
+    RTA_MNG__SET_MAT_TYPE__NOW = 0,
+    RTA_MNG__SET_MAT_TYPE__INIT = 1,
 };
 
 int CsMngInitialize(void);

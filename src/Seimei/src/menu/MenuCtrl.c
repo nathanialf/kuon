@@ -39,7 +39,7 @@
         if (!pMenuItemMng->wait_flag.ctrl_wait) {                                                  \
             pCtrlGS->get_goto_order = pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].ctrl_move;       \
             if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].menu_ctrl_param_flag.ctrl_end) {       \
-                pMenuCtrlMng->state_order = U_CTRL_MNG__MENU_CTRL_STATE__EXEC_END;                 \
+                pMenuCtrlMng->state_order = MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END;              \
             }                                                                                      \
         }                                                                                          \
     }
@@ -95,8 +95,8 @@ int MenuCtrlMng_Init(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng, int file_id, int me
     pMenuCtrlMng->now_cursor_id = 0;
     pMenuCtrlMng->force_change_cursor_id = -1;
     pMenuCtrlMng->check_cursor_id = 0;
-    pMenuCtrlMng->state = U_CTRL_MNG__MENU_CTRL_STATE__NONE;
-    pMenuCtrlMng->state_order = U_CTRL_MNG__MENU_CTRL_STATE__NONE;
+    pMenuCtrlMng->state = MENU_CTRL_MNG__MENU_CTRL_STATE__NONE;
+    pMenuCtrlMng->state_order = MENU_CTRL_MNG__MENU_CTRL_STATE__NONE;
     pMenuCtrlMng->key_enable = 0;
     pMenuCtrlMng->MenuCtrlData.temp_wait = 0;
     pMenuCtrlMng->MenuCtrlData.get_goto_order = 0;
@@ -120,7 +120,7 @@ int MenuCtrlMng_Init(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng, int file_id, int me
         return 0;
     }
     SetItemStateOrder(&pMenuCtrlMng->pMenuItemMng[pMenuCtrlMng->now_cursor_id],
-                      U_ITEM_MNG__MENU_ITEM_STATE__EXEC_INIT);
+                      MENU_ITEM_MNG__MENU_ITEM_STATE__EXEC_INIT);
 
     pMenuCtrlMng->mng_state.state = 2;
 
@@ -283,7 +283,7 @@ static int InitItemGS(struct _MENU_ITEM_GET_SET_DATA_ST *pItemGS) /* derived nam
         return 0;
     }
 
-    pItemGS->get_state = U_ITEM_MNG__MENU_ITEM_STATE__EXEC_DUMMY;
+    pItemGS->get_state = MENU_ITEM_MNG__MENU_ITEM_STATE__EXEC_DUMMY;
     pItemGS->get_goto = 0;
     pItemGS->get_through = 0;
 
@@ -320,12 +320,12 @@ int MenuCtrlMng_Update(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
                                            pMenuCtrlFileHeader->data_offset);
 
         pMenuCtrlMng->key_enable = key_enable;
-        if (pMenuCtrlMng->state == U_CTRL_MNG__MENU_CTRL_STATE__NONE &&
-            pMenuCtrlMng->state_order == U_CTRL_MNG__MENU_CTRL_STATE__NONE) {
+        if (pMenuCtrlMng->state == MENU_CTRL_MNG__MENU_CTRL_STATE__NONE &&
+            pMenuCtrlMng->state_order == MENU_CTRL_MNG__MENU_CTRL_STATE__NONE) {
             return 1;
         }
 
-        if (pMenuCtrlMng->state == U_CTRL_MNG__MENU_CTRL_STATE__NONE) {
+        if (pMenuCtrlMng->state == MENU_CTRL_MNG__MENU_CTRL_STATE__NONE) {
             Menu_SetNoSndOff(1);
         }
 
@@ -350,7 +350,7 @@ int MenuCtrlMng_Update(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
             }
         }
 
-        if (pMenuCtrlMng->state == U_CTRL_MNG__MENU_CTRL_STATE__NONE) {
+        if (pMenuCtrlMng->state == MENU_CTRL_MNG__MENU_CTRL_STATE__NONE) {
             Menu_SetNoSndOff(0);
         }
 
@@ -375,13 +375,13 @@ int MenuCtrlMng_Update(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
             (struct _MENU_CTRL_PARAM_ST *)((unsigned char *)pMenuCtrlFileHeader +
                                            pMenuCtrlFileHeader->data_offset);
         switch (pMenuCtrlMng->state) {
-        case U_CTRL_MNG__MENU_CTRL_STATE__NONE:
+        case MENU_CTRL_MNG__MENU_CTRL_STATE__NONE:
             tmp_next++;
             Memu_CtrlFunc(0, pMenuCtrlMng->state);
             pMenuCtrlMng->MenuCtrlData.colA = 0.0f;
 
             NEXT_STATE();
-        case U_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT:
+        case MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT:
             tmp_next++;
             if (pMenuCtrlFileHeader->system_fade_in_time > 0) {
                 SetFadeMng(11, (int[4]){0, 0, 0, 0}, pMenuCtrlFileHeader->system_fade_in_time, NULL,
@@ -404,21 +404,22 @@ int MenuCtrlMng_Update(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
 
             if (pMenuCtrlFileHeader->restart_default_item_id_on) {
                 for (i = 0; i < pMenuCtrlFileHeader->item_num; i++) {
-                    pMenuCtrlMng->pMenuItemMng[i].state = U_ITEM_MNG__MENU_ITEM_STATE__NONE;
-                    pMenuCtrlMng->pMenuItemMng[i].state_order = U_ITEM_MNG__MENU_ITEM_STATE__NONE;
+                    pMenuCtrlMng->pMenuItemMng[i].state = MENU_ITEM_MNG__MENU_ITEM_STATE__NONE;
+                    pMenuCtrlMng->pMenuItemMng[i].state_order =
+                        MENU_ITEM_MNG__MENU_ITEM_STATE__NONE;
                 }
                 pMenuCtrlMng->pMenuItemMng[pMenuCtrlFileHeader->default_item_id].state =
-                    U_ITEM_MNG__MENU_ITEM_STATE__EXEC_INIT;
+                    MENU_ITEM_MNG__MENU_ITEM_STATE__EXEC_INIT;
                 pMenuCtrlMng->pMenuItemMng[pMenuCtrlFileHeader->default_item_id].state_order =
-                    U_ITEM_MNG__MENU_ITEM_STATE__EXEC_INIT;
+                    MENU_ITEM_MNG__MENU_ITEM_STATE__EXEC_INIT;
                 pMenuCtrlMng->now_cursor_id = pMenuCtrlFileHeader->default_item_id;
             }
 
             if (pMenuCtrlMng->state == pMenuCtrlMng->state_order) {
-                pMenuCtrlMng->state_order = U_CTRL_MNG__MENU_CTRL_STATE__EXEC_START;
+                pMenuCtrlMng->state_order = MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_START;
             }
             NEXT_STATE();
-        case U_CTRL_MNG__MENU_CTRL_STATE__EXEC_START_INIT:
+        case MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_START_INIT:
             tmp_next++;
             pMenuCtrlMng->MenuCtrlData.colA = 1.0f;
             Memu_CtrlFunc(0, pMenuCtrlMng->state);
@@ -427,7 +428,7 @@ int MenuCtrlMng_Update(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
             pMenuCtrlMng->MenuCtrlData.temp_wait = pMenuCtrlFileHeader->ctrl_init_time;
             NEXT_STATE();
             Menu_SND_Play2D(pMenuCtrlFileHeader->init_se_id, 100, 0);
-        case U_CTRL_MNG__MENU_CTRL_STATE__EXEC_START:
+        case MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_START:
             tmp_next++;
             Memu_CtrlFunc(0, pMenuCtrlMng->state);
 
@@ -447,19 +448,19 @@ int MenuCtrlMng_Update(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
             }
 
             if (pMenuCtrlMng->state == pMenuCtrlMng->state_order) {
-                pMenuCtrlMng->state_order = U_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT;
+                pMenuCtrlMng->state_order = MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT;
             }
             NEXT_STATE();
-        case U_CTRL_MNG__MENU_CTRL_STATE__EXEC_START_TERMINATE:
+        case MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_START_TERMINATE:
             tmp_next++;
             Memu_CtrlFunc(0, pMenuCtrlMng->state);
 
             NEXT_STATE();
-        case U_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT_INIT:
+        case MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT_INIT:
             tmp_next++;
             Memu_CtrlFunc(0, pMenuCtrlMng->state);
             NEXT_STATE();
-        case U_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT:
+        case MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT:
             tmp_next++;
             Memu_CtrlFunc(0, pMenuCtrlMng->state);
 
@@ -472,7 +473,7 @@ int MenuCtrlMng_Update(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
             if (ItemGS.get_goto == 0) {
                 if (ItemGS.get_through) {
                     switch (ItemGS.get_state) {
-                    case U_ITEM_MNG__MENU_ITEM_STATE__NONE:
+                    case MENU_ITEM_MNG__MENU_ITEM_STATE__NONE:
                         if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id]
                                 .item_state_none_change_type == 1) {
                             pMenuCtrlMng->now_cursor_id =
@@ -480,7 +481,7 @@ int MenuCtrlMng_Update(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
                                     .item_state_none_change_id;
                             SetItemStateOrder(
                                 &pMenuCtrlMng->pMenuItemMng[pMenuCtrlMng->now_cursor_id],
-                                U_ITEM_MNG__MENU_ITEM_STATE__EXEC_INIT);
+                                MENU_ITEM_MNG__MENU_ITEM_STATE__EXEC_INIT);
                         }
                         if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id]
                                 .item_state_none_change_type == 2) {
@@ -494,14 +495,14 @@ int MenuCtrlMng_Update(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
                             }
                         }
                         break;
-                    case U_ITEM_MNG__MENU_ITEM_STATE__EXEC_END:
+                    case MENU_ITEM_MNG__MENU_ITEM_STATE__EXEC_END:
                         if (pMenuCtrlParam->item_state_end_change_type == 1) {
                             pMenuCtrlMng->now_cursor_id =
                                 pMenuCtrlParam[pMenuCtrlMng->now_cursor_id]
                                     .item_state_end_change_id;
                             SetItemStateOrder(
                                 &pMenuCtrlMng->pMenuItemMng[pMenuCtrlMng->now_cursor_id],
-                                U_ITEM_MNG__MENU_ITEM_STATE__EXEC_INIT);
+                                MENU_ITEM_MNG__MENU_ITEM_STATE__EXEC_INIT);
                         }
                         if (pMenuCtrlParam->item_state_end_change_type == 2) {
                             if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id]
@@ -521,12 +522,12 @@ int MenuCtrlMng_Update(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
             pMenuCtrlMng->MenuCtrlData.get_goto_order = pCtrlGS->get_goto_order;
 
             NEXT_STATE();
-        case U_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT_TERMINATE:
+        case MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT_TERMINATE:
             tmp_next++;
             Memu_CtrlFunc(0, pMenuCtrlMng->state);
 
             NEXT_STATE();
-        case U_CTRL_MNG__MENU_CTRL_STATE__EXEC_END_INIT:
+        case MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END_INIT:
             tmp_next++;
             Memu_CtrlFunc((union _VARIABLE_UN *)&pCtrlGS->get_goto_order, pMenuCtrlMng->state);
 
@@ -539,7 +540,7 @@ int MenuCtrlMng_Update(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
             }
             NEXT_STATE();
             Menu_SND_Play2D(pMenuCtrlFileHeader->end_se_id, 100, 0);
-        case U_CTRL_MNG__MENU_CTRL_STATE__EXEC_END:
+        case MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END:
             tmp_next++;
             Memu_CtrlFunc(0, pMenuCtrlMng->state);
 
@@ -568,23 +569,23 @@ int MenuCtrlMng_Update(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
             }
 
             if (pMenuCtrlMng->state == pMenuCtrlMng->state_order) {
-                pMenuCtrlMng->state_order = U_CTRL_MNG__MENU_CTRL_STATE__EXEC_TERMINATE;
+                pMenuCtrlMng->state_order = MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_TERMINATE;
             }
             NEXT_STATE();
-        case U_CTRL_MNG__MENU_CTRL_STATE__EXEC_END_TERMINATE:
+        case MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END_TERMINATE:
             tmp_next++;
             pMenuCtrlMng->MenuCtrlData.colA = 0.0f;
             Memu_CtrlFunc(0, pMenuCtrlMng->state);
 
             NEXT_STATE();
-        case U_CTRL_MNG__MENU_CTRL_STATE__EXEC_TERMINATE:
-            tmp_next = U_CTRL_MNG__MENU_CTRL_STATE__NONE;
+        case MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_TERMINATE:
+            tmp_next = MENU_CTRL_MNG__MENU_CTRL_STATE__NONE;
             pMenuCtrlMng->MenuCtrlData.colA = 0.0f;
             Memu_CtrlFunc(0, pMenuCtrlMng->state);
             pCtrlGS->get_goto = pMenuCtrlMng->MenuCtrlData.get_goto_order;
 
             if (pMenuCtrlMng->state == pMenuCtrlMng->state_order) {
-                pMenuCtrlMng->state_order = U_CTRL_MNG__MENU_CTRL_STATE__NONE;
+                pMenuCtrlMng->state_order = MENU_CTRL_MNG__MENU_CTRL_STATE__NONE;
             }
             if (pMenuCtrlMng->state != pMenuCtrlMng->state_order) {
                 pMenuCtrlMng->state = tmp_next;
@@ -605,10 +606,10 @@ static void MenuCtrlMng_SetCursorId(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng, int 
 {
     if (id >= 0) {
         SetItemStateOrder(&pMenuCtrlMng->pMenuItemMng[pMenuCtrlMng->now_cursor_id],
-                          U_ITEM_MNG__MENU_ITEM_STATE__NONE);
+                          MENU_ITEM_MNG__MENU_ITEM_STATE__NONE);
         pMenuCtrlMng->now_cursor_id = id;
         SetItemStateOrder(&pMenuCtrlMng->pMenuItemMng[pMenuCtrlMng->now_cursor_id],
-                          U_ITEM_MNG__MENU_ITEM_STATE__EXEC_INIT);
+                          MENU_ITEM_MNG__MENU_ITEM_STATE__EXEC_INIT);
     }
 }
 
@@ -633,19 +634,19 @@ static int MenuCtrlMng_Update_ExeWaitFunc(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng
             pMenuItemMngNow->pMenuItemParam->p_data);
         func_id = pMenuItemMngNow->MenuItemData.func_id;
 
-        if (MENU_KEY_ON(U__KEY_TYPE__DECIDE) && !pMenuItemMngNow->wait_flag.exe_decide) {
+        if (MENU_KEY_ON(MENU__KEY_TYPE__DECIDE) && !pMenuItemMngNow->wait_flag.exe_decide) {
             func_type_id = pMenuCtrlParamNow->func_exe_decide;
-        } else if (MENU_KEY_ON(U__KEY_TYPE__CANCEL) && !pMenuItemMngNow->wait_flag.exe_cancel) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__CANCEL) && !pMenuItemMngNow->wait_flag.exe_cancel) {
             func_type_id = pMenuCtrlParamNow->func_exe_cancel;
-        } else if (MENU_KEY_ON(U__KEY_TYPE__UP) && !pMenuItemMngNow->wait_flag.exe_up) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__UP) && !pMenuItemMngNow->wait_flag.exe_up) {
             func_type_id = pMenuCtrlParamNow->func_exe_up;
-        } else if (MENU_KEY_ON(U__KEY_TYPE__DOWN) && !pMenuItemMngNow->wait_flag.exe_down) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__DOWN) && !pMenuItemMngNow->wait_flag.exe_down) {
             func_type_id = pMenuCtrlParamNow->func_exe_down;
-        } else if (MENU_KEY_ON(U__KEY_TYPE__LEFT) && !pMenuItemMngNow->wait_flag.exe_left) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__LEFT) && !pMenuItemMngNow->wait_flag.exe_left) {
             func_type_id = pMenuCtrlParamNow->func_exe_left;
-        } else if (MENU_KEY_ON(U__KEY_TYPE__RIGHT) && !pMenuItemMngNow->wait_flag.exe_right) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__RIGHT) && !pMenuItemMngNow->wait_flag.exe_right) {
             func_type_id = pMenuCtrlParamNow->func_exe_right;
-        } else if (MENU_KEY_ON(U__KEY_TYPE__OPTION) && !pMenuItemMngNow->wait_flag.exe_option) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__OPTION) && !pMenuItemMngNow->wait_flag.exe_option) {
             func_type_id = pMenuCtrlParamNow->func_exe_option;
         }
         if (func_type_id != -1) {
@@ -739,23 +740,23 @@ static int MenuCtrlMng_Update_ExeWaitFunc(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng
         if (pMenuCtrlMng->force_change_cursor_id >= 0) {
             next_id = pMenuCtrlMng->force_change_cursor_id;
             pMenuCtrlMng->force_change_cursor_id = -1;
-        } else if (MENU_KEY_ON(U__KEY_TYPE__DECIDE) && !pMenuItemMngNow->wait_flag.item_decide) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__DECIDE) && !pMenuItemMngNow->wait_flag.item_decide) {
             next_id = pMenuCtrlParam->item_move_decide;
             Menu_SND_Play2D(pMenuItemMngNow->pMenuItemParam->decide_se_id, 100, 0);
-        } else if (MENU_KEY_ON(U__KEY_TYPE__DECIDE) && pMenuItemMngNow->wait_flag.item_decide) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__DECIDE) && pMenuItemMngNow->wait_flag.item_decide) {
             ;
-        } else if (MENU_KEY_ON(U__KEY_TYPE__CANCEL) && !pMenuItemMngNow->wait_flag.item_cancel) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__CANCEL) && !pMenuItemMngNow->wait_flag.item_cancel) {
             next_id = pMenuCtrlParam->item_move_cancel;
             Menu_SND_Play2D(pMenuItemMngNow->pMenuItemParam->cancel_se_id, 100, 0);
-        } else if (MENU_KEY_ON(U__KEY_TYPE__UP) && !pMenuItemMngNow->wait_flag.item_up) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__UP) && !pMenuItemMngNow->wait_flag.item_up) {
             next_id = pMenuCtrlParam->item_move_up;
-        } else if (MENU_KEY_ON(U__KEY_TYPE__DOWN) && !pMenuItemMngNow->wait_flag.item_down) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__DOWN) && !pMenuItemMngNow->wait_flag.item_down) {
             next_id = pMenuCtrlParam->item_move_down;
-        } else if (MENU_KEY_ON(U__KEY_TYPE__LEFT) && !pMenuItemMngNow->wait_flag.item_left) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__LEFT) && !pMenuItemMngNow->wait_flag.item_left) {
             next_id = pMenuCtrlParam->item_move_left;
-        } else if (MENU_KEY_ON(U__KEY_TYPE__RIGHT) && !pMenuItemMngNow->wait_flag.item_right) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__RIGHT) && !pMenuItemMngNow->wait_flag.item_right) {
             next_id = pMenuCtrlParam->item_move_right;
-        } else if (MENU_KEY_ON(U__KEY_TYPE__OPTION) && !pMenuItemMngNow->wait_flag.item_option) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__OPTION) && !pMenuItemMngNow->wait_flag.item_option) {
             next_id = pMenuCtrlParam->item_move_option;
         }
         if (next_id != -1) {
@@ -778,17 +779,17 @@ static int MenuCtrlMng_Update_ExeWaitFunc(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng
                                            pMenuCtrlFileHeader->data_offset);
         pMenuItemMngNow = &pMenuCtrlMng->pMenuItemMng[pMenuCtrlMng->now_cursor_id];
 
-        if (MENU_KEY_ON(U__KEY_TYPE__DECIDE)) {
+        if (MENU_KEY_ON(MENU__KEY_TYPE__DECIDE)) {
             if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].ctrl_move_decide) {
                 MOVE_CTRL(ctrl_decide, ctrl_move_decide, decide_end);
                 return 1;
             }
-        } else if (MENU_KEY_ON(U__KEY_TYPE__CANCEL)) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__CANCEL)) {
             if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].ctrl_move_cancel) {
                 MOVE_CTRL(ctrl_cancel, ctrl_move_cancel, cancel_end);
                 return 1;
             }
-        } else if (MENU_KEY_ON(U__KEY_TYPE__UP)) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__UP)) {
             if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].ctrl_move_up) {
                 g_MapFuncTable[pMenuItemMngNow->MenuItemData.func_id].CheckFunc(
                     (union _VARIABLE_UN *)&pMenuItemMngNow->wait_flag,
@@ -797,12 +798,12 @@ static int MenuCtrlMng_Update_ExeWaitFunc(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng
                     pCtrlGS->get_goto_order =
                         pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].ctrl_move_up;
                     if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].menu_ctrl_param_flag.up_end) {
-                        pMenuCtrlMng->state_order = U_CTRL_MNG__MENU_CTRL_STATE__EXEC_END;
+                        pMenuCtrlMng->state_order = MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END;
                     }
                 }
                 return 1;
             }
-        } else if (MENU_KEY_ON(U__KEY_TYPE__DOWN)) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__DOWN)) {
             if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].ctrl_move_down) {
                 g_MapFuncTable[pMenuItemMngNow->MenuItemData.func_id].CheckFunc(
                     (union _VARIABLE_UN *)&pMenuItemMngNow->wait_flag,
@@ -811,12 +812,12 @@ static int MenuCtrlMng_Update_ExeWaitFunc(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng
                     pCtrlGS->get_goto_order =
                         pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].ctrl_move_down;
                     if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].menu_ctrl_param_flag.down_end) {
-                        pMenuCtrlMng->state_order = U_CTRL_MNG__MENU_CTRL_STATE__EXEC_END;
+                        pMenuCtrlMng->state_order = MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END;
                     }
                 }
                 return 1;
             }
-        } else if (MENU_KEY_ON(U__KEY_TYPE__LEFT)) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__LEFT)) {
             if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].ctrl_move_left) {
                 g_MapFuncTable[pMenuItemMngNow->MenuItemData.func_id].CheckFunc(
                     (union _VARIABLE_UN *)&pMenuItemMngNow->wait_flag,
@@ -825,12 +826,12 @@ static int MenuCtrlMng_Update_ExeWaitFunc(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng
                     pCtrlGS->get_goto_order =
                         pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].ctrl_move_left;
                     if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].menu_ctrl_param_flag.left_end) {
-                        pMenuCtrlMng->state_order = U_CTRL_MNG__MENU_CTRL_STATE__EXEC_END;
+                        pMenuCtrlMng->state_order = MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END;
                     }
                 }
                 return 1;
             }
-        } else if (MENU_KEY_ON(U__KEY_TYPE__RIGHT)) {
+        } else if (MENU_KEY_ON(MENU__KEY_TYPE__RIGHT)) {
             if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].ctrl_move_right) {
                 g_MapFuncTable[pMenuItemMngNow->MenuItemData.func_id].CheckFunc(
                     (union _VARIABLE_UN *)&pMenuItemMngNow->wait_flag,
@@ -840,7 +841,7 @@ static int MenuCtrlMng_Update_ExeWaitFunc(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng
                         pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].ctrl_move_right;
                     if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id]
                             .menu_ctrl_param_flag.right_end) {
-                        pMenuCtrlMng->state_order = U_CTRL_MNG__MENU_CTRL_STATE__EXEC_END;
+                        pMenuCtrlMng->state_order = MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END;
                     }
                 }
                 return 1;
@@ -854,7 +855,7 @@ static int MenuCtrlMng_Update_ExeWaitFunc(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng
                     pCtrlGS->get_goto_order = -2;
                     if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id]
                             .menu_ctrl_param_flag.cancel_end) {
-                        pMenuCtrlMng->state_order = U_CTRL_MNG__MENU_CTRL_STATE__EXEC_END;
+                        pMenuCtrlMng->state_order = MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END;
                     }
                     Menu_SND_Play2D(19, 100, 0);
                 }
@@ -892,7 +893,7 @@ int MenuCtrlMng_Draw(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng)
         return 1;
     }
 
-    if (pMenuCtrlMng->state != U_CTRL_MNG__MENU_CTRL_STATE__NONE) {
+    if (pMenuCtrlMng->state != MENU_CTRL_MNG__MENU_CTRL_STATE__NONE) {
         pMenuCtrlFileHeader = (struct _MENU_CTRL_FILE_HEADER_ST *)pMenuCtrlMng->pMenuCtrlFileBuf;
         pMenuCtrlParam = (struct _MENU_CTRL_PARAM_ST *)((unsigned char *)pMenuCtrlFileHeader +
                                                         sizeof(struct _MENU_CTRL_FILE_HEADER_ST));

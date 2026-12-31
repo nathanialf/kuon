@@ -118,7 +118,7 @@ static int InitCtrlGS(struct _MENU_CTRL_GET_SET_DATA_ST *pCtrlGS) /* derived nam
         return 0;
     }
 
-    pCtrlGS->get_state = U_CTRL_MNG__MENU_CTRL_STATE__EXEC_DUMMY;
+    pCtrlGS->get_state = MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_DUMMY;
     pCtrlGS->get_goto = 0;
     pCtrlGS->get_goto_order = 0;
     pCtrlGS->get_call_menu_id = -1;
@@ -139,10 +139,10 @@ static int SetNowCtrlNode(struct _MENU_MNG_ST *pMenuMng, int node, int restart)
     pMenuMng->now_ctrl_node = node;
     if (node >= 0 && restart) {
         SetCtrlStateOrder(&pMenuMng->pMenuCtrlMng[pMenuMng->now_ctrl_node],
-                          U_CTRL_MNG__MENU_CTRL_STATE__EXEC_START);
+                          MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_START);
     } else if (node < 0) {
         SetCtrlStateOrder(&pMenuMng->pMenuCtrlMng[pMenuMng->now_ctrl_node],
-                          U_CTRL_MNG__MENU_CTRL_STATE__NONE);
+                          MENU_CTRL_MNG__MENU_CTRL_STATE__NONE);
     }
 
     return 1;
@@ -421,7 +421,7 @@ int MenuMng_CheckCtrlPlay(struct _MENU_MNG_ST *pMenuMng, int ctrl)
         return -1;
     }
 
-    if (pMenuMng->pMenuCtrlMng[ctrl].state != U_CTRL_MNG__MENU_CTRL_STATE__NONE) {
+    if (pMenuMng->pMenuCtrlMng[ctrl].state != MENU_CTRL_MNG__MENU_CTRL_STATE__NONE) {
         return 1;
     }
 
@@ -441,7 +441,7 @@ int MenuMng_CheckCtrlPlayWait(struct _MENU_MNG_ST *pMenuMng, int ctrl)
         return -1;
     }
 
-    if (pMenuMng->pMenuCtrlMng[ctrl].state == U_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT) {
+    if (pMenuMng->pMenuCtrlMng[ctrl].state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT) {
         return 1;
     }
 
