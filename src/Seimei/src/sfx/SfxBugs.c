@@ -230,7 +230,7 @@ int SfxBugs_DrawAll(void)
     return 1;
 }
 
-static void MakeMatrixFromPYRPos(float (*mrx)[4], float *pyr, float *pos) /* derived name */
+static void MakeMatrixFromPYRPos(sceVu0FMATRIX mrx, float *pyr, float *pos) /* derived name */
 {
     SfxCalc_MakeMatrixFromPYR(mrx, pyr[0], pyr[1], pyr[2]);
     sceVu0CopyVector(mrx[3], pos);

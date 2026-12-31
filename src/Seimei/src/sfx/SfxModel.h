@@ -7,16 +7,18 @@
 #ifndef SEIMEI_SFXMODEL_H
 #define SEIMEI_SFXMODEL_H
 
+#include "sce/libvu0.h"
+
 void SfxMdl_InitMgr(void);
 unsigned short SfxMdl_Alloc(unsigned short model_id_, int bEnableReflectDraw_);
 int SfxMdl_Free(unsigned short hSfxMdl_);
-int SfxMdl_SetMatrix(unsigned short hSfxMdl_, float (*mrx_)[4]);
+int SfxMdl_SetMatrix(unsigned short hSfxMdl_, sceVu0FMATRIX mrx_);
 int SfxMdl_SetColor(unsigned short hSfxMdl_, float red_, float green_, float blue_);
 int SfxMdl_SetAlpha(unsigned short hSfxMdl_, float alpha_);
 int SfxMdl_SetTexScroll(unsigned short hSfxMdl_, float s_, float t_);
 int SfxMdl_SetZOffset(unsigned short hSfxMdl_, float z_offset_);
 int SfxMdl_GetTexScroll_ByPtr(void *pMdlMgr_, float *pS_, float *pT_);
-int SfxMdl_SetMatrix_LEGACY(unsigned short hSfxMdl_, float (*mrx_)[4]);
+int SfxMdl_SetMatrix_LEGACY(unsigned short hSfxMdl_, sceVu0FMATRIX mrx_);
 int SfxMdl_SetScale_LEGACY(unsigned short hSfxMdl_, float *vScl_);
 int SfxMdl_SetTest(unsigned short hSfxMdl_, unsigned int test_);
 int SfxMdl_GetTest(unsigned short hSfxMdl_, unsigned int *pTest_);

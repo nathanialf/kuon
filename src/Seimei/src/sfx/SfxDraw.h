@@ -8,6 +8,7 @@
 #define SEIMEI_SFXDRAW_H
 
 #include "sce/libpkt.h"
+#include "sce/libvu0.h"
 #include "../MiniGame/MGSprite.h"
 
 void SfxDraw_SetBlendType(unsigned short type_);
@@ -21,22 +22,23 @@ void SfxDraw_UseTexture(int bUse_);
 void SfxDraw_SetPrimitiveType(unsigned short type_);
 void SfxDraw_UseST(int bUse_);
 void SfxDraw_Initialize(void);
-void SfxDraw_DrawSprite_Scr(float *pos_, float (*scale_)[4], float rot_, float (*pRGBA_)[4],
-                            float (*aTexPos_)[4]);
-void SfxDraw_DrawSprite_Wld(float *pos_, float (*scale_)[4], float rot_, float (*pRGBA_)[4],
-                            float (*aTexPos_)[4], float z_offset_);
+void SfxDraw_DrawSprite_Scr(float *pos_, sceVu0FVECTOR *scale_, float rot_, sceVu0FVECTOR *pRGBA_,
+                            sceVu0FVECTOR *aTexPos_);
+void SfxDraw_DrawSprite_Wld(float *pos_, sceVu0FVECTOR *scale_, float rot_, sceVu0FVECTOR *pRGBA_,
+                            sceVu0FVECTOR *aTexPos_, float z_offset_);
 void SfxDraw_DrawSprite_Wld2(float *pos_, float *scale_, float rot_, float *tex_rect_,
                              float z_offset_);
-void SfxDraw_DrawSprite_Wld2Pt(float *pos0_, float *pos1_, float scale_, float (*pRGBA_)[4],
+void SfxDraw_DrawSprite_Wld2Pt(float *pos0_, float *pos1_, float scale_, sceVu0FVECTOR *pRGBA_,
                                float z_offset_);
 void SfxDraw_SetTexture(TEX_MNG *pTex_);
 void SfxDraw_SetTexture_NoLoad(TEX_MNG *pTex_);
 void SfxDraw_SetTexture_FrameBuff(unsigned short width_pow_, unsigned short height_pow_,
-                                  float (*pLURD_)[4]);
-void SfxDraw_DrawIndexedPrimitive(float (*aVert_)[4], float (*aTexPos_)[4], unsigned short *aIdx_,
-                                  unsigned short num_vert_);
-void SfxDraw_DrawIndexedPrimitive2(float (*aVert_)[4], unsigned int *aColor_, float (*aTexPos_)[4],
-                                   unsigned short *aIdx_, unsigned short num_vert_);
+                                  sceVu0FVECTOR *pLURD_);
+void SfxDraw_DrawIndexedPrimitive(sceVu0FVECTOR *aVert_, sceVu0FVECTOR *aTexPos_,
+                                  unsigned short *aIdx_, unsigned short num_vert_);
+void SfxDraw_DrawIndexedPrimitive2(sceVu0FVECTOR *aVert_, unsigned int *aColor_,
+                                   sceVu0FVECTOR *aTexPos_, unsigned short *aIdx_,
+                                   unsigned short num_vert_);
 void SfxDraw_DrawIndexedPrimitive3(unsigned short fvf_, void *aVert_, unsigned short *aIdx_,
                                    unsigned short num_indices_);
 

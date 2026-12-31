@@ -831,3 +831,7 @@
 00257590 002575ac .sdata src/Seimei/src/Title.c
 00257a14 00257a24 .sbss src/Seimei/src/Title.c
 00a33060 00a330ac .bss src/Seimei/src/Title.c
+00248880 002488c0 .data src/Seimei/src/sfx/SfxTracer.c
+00257b90 00257b98 .sbss src/Seimei/src/sfx/SfxTracer.c
+00a45ec0 00a48ac0 .bss src/Seimei/src/sfx/SfxTracer.c
+001cfd20 001d0f08 .text src/Seimei/src/sfx/SfxTracer.c
