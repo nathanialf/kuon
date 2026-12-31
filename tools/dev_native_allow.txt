@@ -35,3 +35,9 @@ src/sce/libcdvd/cdvd000.c 1 `__asm__ __volatile__("move %0, $28\n\tlw $28, %1" :
 src/sce/libcdvd/cdvd000.c 2 `__asm__ __volatile__("move $28, %0" : : "r"(old));` the switches back in _Cdvd_cbLoop and _sceCd_Poff_Intr, SDK marked object
 src/sce/libcdvd/cdvd000.c 1 `__asm__ __volatile__("sw $28, %0" : "=m"(sceCdCbPoff_Gp));` sceCdPOffCallback's store of gp, SDK marked object
 src/sce/libcdvd/cdvd000.c 1 `__asm__ __volatile__("move %0, $28\n\tlw $28, %1" : "=&r"(old) : "m"(sceCdCbPoff_Gp));` _sceCd_Poff_Intr's switch to the callback's gp, SDK marked object
+src/sce/libmpeg/pack.c 2 `__asm__ __volatile__("move %0, $28\n\tmove $28, %1"` sceMpegDemuxPssRing's switches to the callback's gp, SDK marked object
+src/sce/libmpeg/pack.c 2 `__asm__ __volatile__("move $28, %0" : : "r"(old) : "memory");` sceMpegDemuxPssRing's switches back, SDK marked object
+src/sce/libmpeg/pack.c 1 `__asm__ __volatile__("move %0, $28" : "=r"(tbl[i].gp) : : "memory");` sceMpegAddStrCallback's store of gp, SDK marked object
+src/sce/libmpeg/mpeg.c 1 `__asm__ __volatile__("move %0, $28" : "=r"(p->cb[type].gp) : : "memory");` sceMpegAddCallback's store of gp, SDK marked object
+src/sce/libmpeg/mpeg.c 1 `__asm__ __volatile__("move %0, $28\n\tmove $28, %1"` _dispatchMpegCallback's switch to the callback's gp, SDK marked object
+src/sce/libmpeg/mpeg.c 1 `__asm__ __volatile__("move $28, %0" : : "r"(old) : "memory");` _dispatchMpegCallback's switch back, SDK marked object
