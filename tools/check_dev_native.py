@@ -98,7 +98,7 @@ MACHINE_ONLY = ("sync", "sync.l", "sync.p", "ei", "di")
 MACHINE_ONLY_RE = re.compile(r"(?<![A-Za-z0-9_])(__asm__|__asm|asm)\s*(volatile\s*|__volatile__\s*)?\(\s*\"\s*("
                              + "|".join(re.escape(m) for m in MACHINE_ONLY) + r")\s*\"\s*\)\s*;")
 # Instructions no C statement produces that carry a C value: operands, never clobbers.
-MACHINE_OPERAND = ("mfc0", "mtc0", "cache", "cfc2", "ctc2", "multu")
+MACHINE_OPERAND = ("mfc0", "mtc0", "cache", "cfc2", "ctc2", "multu", "mfpc", "mtpc")
 MACHINE_OPERAND_RE = re.compile(r"(?<![A-Za-z0-9_])(__asm__|__asm|asm)\s*(volatile\s*|__volatile__\s*)?\(\s*\"\s*("
                                 + "|".join(MACHINE_OPERAND) + r")\s[^\";\\]*\"\s*:[^:;]*(:[^:;]*)?\)\s*;")
 VOLATILE_RE = re.compile(r"(?<![A-Za-z0-9_])volatile(?![A-Za-z0-9_])")
