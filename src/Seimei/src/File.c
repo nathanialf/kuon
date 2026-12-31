@@ -63,6 +63,16 @@ unsigned char *GetRootPath(void)
     return RootPath;
 }
 
+/*
+ * The link stripped this function: nothing calls it and the image has no code of it. The order of
+ * the file's variables in .debug has a use of ScePath behind GetRootPath, and the lines leave room
+ * for a function of GetRootPath's size there.
+ */
+unsigned char *GetScePath(void) /* derived name */
+{
+    return ScePath;
+}
+
 void InitFileRead(void)
 {
     InitCdvdRead();
