@@ -10,8 +10,9 @@ prose is written by hand and gives a number only with the part it comes from.
 .venv/bin/python -I tools/proof/audit.py link       # one part, its rows printed
 ```
 
-The whole run takes about 20 minutes on the maintainer's machine (four cores, in
-parallel, about 1500 variants). It needs a built tree and is not part of the gate.
+The whole run takes 20 minutes on the maintainer's machine (four cores, in
+parallel, about 1500 variants), 33 with other work on it. The target is `aug2`, and
+a line number is that of the target's own text (`tools/version_text.py`). It needs a built tree and is not part of the gate.
 The CodeWarrior builds it finds in `tools/cc/` are rows, so with others there the
 check fails.
 

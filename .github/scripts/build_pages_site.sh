@@ -6,11 +6,11 @@
 #   _site/index.html          the dashboard page (docs/index.html)
 #   _site/aug2/progress.json  the preview build's data (docs/aug2/, this branch)
 #   _site/aug2/PROGRESS.md
-#   _site/usa/progress.json   the retail target's data, read from branch `usa`
-#   _site/usa/PROGRESS.md     (docs/usa/ there) with `git show`
+#   _site/usa/...             the same for the USA retail disc (docs/usa/)
 #   _site/pal/..., jpn/..., kor/...
 #                             the same for the European, Japanese and Korean
-#                             targets, each on the branch of its own name.
+#                             targets, each on the branch of its own name,
+#                             read with `git show`.
 #                             A branch that is absent, or has no data, leaves
 #                             a warning and no file, and the page then does
 #                             not offer that target
@@ -24,10 +24,10 @@
 # =============================================================================
 set -euo pipefail
 
-SLUGS="aug2"
+SLUGS="aug2 usa"
 DEFAULT_SLUG="aug2"
 DATA_FILES="progress.json PROGRESS.md"
-OTHER="usa:usa pal:pal jpn:jpn kor:kor"
+OTHER="pal:pal jpn:jpn kor:kor"
 
 rm -rf _site
 mkdir -p _site

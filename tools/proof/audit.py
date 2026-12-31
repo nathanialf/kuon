@@ -8,7 +8,7 @@ Each test copies the tree to build/audit/<pid>/, changes the copy, compiles the 
 tree's own compiler and flags, links, and compares the ELF and the objects with the built tree. The tree
 and build/ are never written. Without an option the rows are printed. --write fills the tables of
 docs/AUDIT.md; --check fails when that file says another thing than the run. Needs a built tree
-(./build.sh). A row that breaks nothing is a finding, not a failure: only a row the tool could not test
+(./build.sh). First the unchanged tree is held to itself. A row that breaks nothing is a finding, not a failure: only a row the tool could not test
 fails the run.
 """
 from __future__ import annotations
@@ -38,6 +38,7 @@ import debug_dump as dd  # noqa: E402
 import file_report  # noqa: E402
 import inline_proof as ip  # noqa: E402
 import kuon_version  # noqa: E402
+import version_text  # noqa: E402
 from gen_ninja import read_flags  # noqa: E402
 from kuon_elf import base_image, obj_path, read_link_order  # noqa: E402
 
@@ -66,6 +67,17 @@ HEADERS = sorted(str(h.relative_to(ROOT)) for top in TOPS for h in (ROOT / top).
 SLOT = None
 
 
+NOT_BUILT = shutil.ignore_patterns("cc_*", "view_*", "tree")  # what a compile leaves for itself
+
+
+def put_back(src):
+    """A file of the slot as the tree has it, with its times; a game source as the target's own text."""
+    shutil.copy2(ROOT / src, SLOT / src)
+    if src.startswith(compile_game.GAME) and src.endswith((".c", ".h")) and version_text.NAME.search((ROOT / src).read_text(encoding="latin-1")):
+        (SLOT / src).write_text(text_of(src), encoding="latin-1")
+        shutil.copystat(ROOT / src, SLOT / src)
+
+
 def make_slot(at):
     """A whole tree of its own: copies of what a build reads or writes, links to what it only runs."""
     at.mkdir(parents=True)
@@ -76,7 +88,7 @@ def make_slot(at):
     for link in ("tools/cc", ".venv", "baserom"):
         (at / link).symlink_to((ROOT / link).resolve())
     (at / "build").mkdir()
-    shutil.copytree(PATHS["build"], at / "build" / SLUG, ignore=shutil.ignore_patterns("cc_*"))
+    shutil.copytree(PATHS["build"], at / "build" / SLUG, ignore=NOT_BUILT)
     for f in ("build.ninja", ".ninja_log", ".ninja_deps"):
         for d in ("", f"build/{SLUG}"):
             if (ROOT / d / f).exists() and not (at / d / f).exists():
@@ -86,7 +98,10 @@ def make_slot(at):
 def start(queue):
     global SLOT
     SLOT = Path(queue.get())
-    compile_game.ROOT = SLOT
+    compile_game.ROOT = version_text.ROOT = SLOT
+    for s in {*SOURCES, *HEADERS}:
+        if s.startswith(compile_game.GAME):
+            put_back(s)
 
 
 def slot_paths():
@@ -94,11 +109,15 @@ def slot_paths():
 
 
 def text_of(src):
-    return (ROOT / src).read_text(encoding="latin-1")
+    """A source's text: of the game's, the target's own, whose lines are the base's."""
+    t = (ROOT / src).read_text(encoding="latin-1")
+    return version_text.target_text(t, SLUG) if src.startswith(compile_game.GAME) else t
 
 
-LINK = next(m[1] for m in [re.search(r"(?m)^rule ld\n  command = (.*)$", (ROOT / "build.ninja").read_text())])
-WIBO, MWLD = (re.search(rf"(?m)^{k} = (.*)$", (ROOT / "build.ninja").read_text())[1] for k in ("wibo", "mwld"))
+NINJA = (ROOT / "build.ninja").read_text()
+LINK = re.sub(r"\$(\w+)", lambda m: m[0] if m[1] in ("wibo", "mwld", "out", "lcf") else re.search(rf"(?m)^{m[1]} = (.*)$", NINJA)[1],
+              re.search(r"(?m)^rule ld\n  command = (.*)$", NINJA)[1])
+WIBO, MWLD = (re.search(rf"(?m)^{k} = (.*)$", NINJA)[1] for k in ("wibo", "mwld"))
 
 
 def link(command=None, lcf=None):
@@ -346,7 +365,7 @@ def judge(job):
         return out
     finally:
         for s in over:
-            shutil.copy2(ROOT / s, SLOT / s)
+            put_back(s)
         for u, b in keep.items():
             obj_path(p["build"], u).write_bytes(b)
 
@@ -431,9 +450,9 @@ def build(job):
         return out
     finally:  # everything back with its old times, or the next build would do this one's work again
         for f in over:
-            shutil.copy2(ROOT / f, SLOT / f)
+            put_back(f)
         shutil.rmtree(SLOT / "build" / SLUG)
-        shutil.copytree(PATHS["build"], SLOT / "build" / SLUG, ignore=shutil.ignore_patterns("cc_*"))
+        shutil.copytree(PATHS["build"], SLOT / "build" / SLUG, ignore=NOT_BUILT)
         shutil.copy2(ROOT / "build.ninja", SLOT / "build.ninja")
 
 
@@ -1385,6 +1404,10 @@ def main(argv):
         sys.exit("audit: no built tree; run ./build.sh")
     open_pool()
     try:
+        s = GAME[0]
+        for f, x in ((relink, (LINK, PATHS["lcf"].read_text())), (judge, ((s, text_of(s) + "\n"),)), (build, ((s, text_of(s) + "\n"),))):
+            if d := run(f, [x])[0]:  # the tree against itself
+                sys.exit(f"audit: {f.__name__} finds a difference in the unchanged tree: {said(d)}")
         got = {p: globals()["part_" + p]() for p in parts}
     finally:
         POOL.terminate()

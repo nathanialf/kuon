@@ -30,6 +30,9 @@
 #include "Title.h"
 #include "TmpMenu.h"
 #include "Vu1.h"
+#ifdef VERSION_USA
+#include "sce/ck01.h"
+#endif
 #include "sce/eekernel.h"
 #include "sce/eeregs.h"
 #include "sce/libcdvd.h"
@@ -131,6 +134,10 @@ int main(int argc, char **argv)
     int LoopRet = 0;
     int FirstRead;
     unsigned char MovieId;
+#ifdef VERSION_USA
+    int CheckId;     /* derived name */
+    int CheckResult; /* derived name */
+#endif
 
 
 
@@ -152,6 +159,9 @@ int main(int argc, char **argv)
 
     RebootIop();
 
+#ifdef VERSION_USA
+    CheckId = ck01Check(&CheckResult);
+#endif
 
 
     ChangeThreadPriority(GetThreadId(), 64);
@@ -288,6 +298,12 @@ int main(int argc, char **argv)
 
     SND_SecLoadCommon();
 
+#ifdef VERSION_USA
+    if (0 <= CheckId && CheckResult)
+    {
+        return 0;
+    }
+#endif
 
 
 

@@ -13,7 +13,9 @@
 | `SURVEY.md` | the ELF's map, written by `tools/survey_elf.py --md` |
 | `LEGAL.md` | what is and is not in this repository |
 | `index.html` | the progress dashboard (GitHub Pages) |
-| `aug2/PROGRESS.md`, `aug2/progress.json` | the target's progress, written by `tools/progress.py` (`usa/` on branch `usa`) |
+| `aug2/PROGRESS.md`, `aug2/progress.json` | the target's progress, written by `tools/progress.py` |
+| `usa/PROGRESS.md`, `usa/progress.json`, `usa/SURVEY.md` | the same for `usa` |
+| `usa/DIFFERENCES.md` | what the two ELFs differ in |
 | `aug2/WHOLE_FILE.md` | the whole rebuilt file against the base, written by `tools/build.sh report` |
 
 `NOTES.md` and `COOKBOOK.md` are local working notes and are not tracked.

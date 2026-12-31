@@ -15,8 +15,8 @@ Interactive Entertainment Inc., or any of their affiliates. *Kuon* and
 - Build scripts and tooling written for this project.
 - Documentation written for this project.
 - Configuration that describes how the user's own disc image is checked
-  and how the rebuilt ELF is compared. `<slug>` is `aug2` on `main`,
-  and `usa`, `pal`, `jpn` or `kor` on the branch of that name: the SHA-1 of the expected ELF
+  and how the rebuilt ELF is compared. `<slug>` is `aug2` or `usa` on `main`,
+  and `pal`, `jpn` or `kor` on the branch of that name: the SHA-1 of the expected ELF
   (`config/sha1sums.<slug>.txt`), the list of the ELF's functions as address
   and size (`config/functions.<slug>.txt`), the sources in link order and
   the linker command file (`config/link_order.<slug>.txt`,
@@ -175,8 +175,8 @@ so your contributions can be reviewed for provenance.
 
 ## The discs and the ELFs
 
-`main` targets the preview build of 2004-08-02 (`aug2`); branch `usa`
-targets the USA retail disc, `SLUS-21007`, published by Agetec (`usa`), and
+`main` targets the preview build of 2004-08-02 (`aug2`) and
+the USA retail disc, `SLUS-21007`, published by Agetec (`usa`), and
 branches `pal`, `jpn` and `kor` the European disc, `SLES-53411`, the Japanese
 one, `SLPS-25329`, and the Korean one, `SLKA-25171` (no source yet). For
 each, the build reads two files of the user's own image
@@ -187,16 +187,15 @@ files are never read.
 
 The preview build's ELF is not stripped. Its symbol table and debug sections
 are read from the user's copy at build time, and names in this tree come from
-them. The retail ELFs are stripped; on `usa`, names come from facts in the
-image (strings, source file names, byte equality with a build of known
-source). On both, a name invented from context is marked `/* derived name
+them. The retail ELFs are stripped; `usa` is built from the same
+sources and has their names. On both, a name invented from context is marked `/* derived name
 */`. No address is copied from any file other than the user's own ELF: every
 address under `config/` was found in it by this tree's tools.
 
 ## What you need to build
 
 You must legally own a copy of the build you want to rebuild (the preview
-build for `main`, the USA retail disc of *Kuon* for branch `usa`, the European, Japanese or Korean one for `pal`, `jpn`
+build for `aug2`; that and the USA retail disc of *Kuon* for `usa`; the European, Japanese or Korean one for `pal`, `jpn`
 or `kor`) and supply
 the disc image yourself. The build checks the boot ELF's SHA-1 before it
 proceeds and refuses any other file (`config/sha1sums.<slug>.txt`). A SHA-1
