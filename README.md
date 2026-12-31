@@ -40,9 +40,20 @@ ln -s "/path/to/your/preview-build image" baserom/Kuon_Aug2.bin
 ./build.sh
 ```
 
-x86-64 Linux, `python3`, `curl`. `./build.sh` fetches wibo, Metrowerks
-CodeWarrior for PlayStation 2 and ee-gcc from public archives, extracts the
-ELF, builds and runs the gate. For a retail ELF, check out branch `usa`,
+You need x86-64 Linux that runs 32-bit programs, with the 32-bit C library;
+`python3` (3.9 or later) with `venv`; `git`, `curl`, `tar`, `xz`; a C compiler
+and `make`. On Debian or Ubuntu:
+
+```sh
+sudo apt install python3-venv git curl xz-utils gcc make libc6-dev libc6-i386
+```
+
+`./build.sh` fetches wibo, Metrowerks CodeWarrior for PlayStation 2 and ee-gcc
+from public archives, each checked against a pinned SHA-256, builds the VU
+assembler `dvp-as` from public source, extracts the ELF, builds and runs the
+gate. The first run takes a few minutes and about 1 GB of disk, most of it
+temporary. It ends with `gate: OK [aug2]`.
+For a retail ELF, check out branch `usa`,
 `pal`, `jpn` or `kor` and read its own `README.md`. Details: `docs/BUILDING.md`.
 
 ## Layout

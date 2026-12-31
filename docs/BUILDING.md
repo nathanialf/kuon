@@ -9,10 +9,21 @@ none of them is a configured target here (`tools/kuon_version.py`).
 
 ## Requirements
 
-- x86-64 Linux that can run 32-bit binaries (wibo is one).
-- `python3` with `venv`, `curl`, `git`.
-- A host C compiler and `make`, once, for the VU assembler `dvp-as`, which
-  `tools/setup.sh` builds from source.
+- x86-64 Linux that can run 32-bit binaries, with the 32-bit C library
+  (Debian/Ubuntu: `libc6-i386`): wibo is a static 32-bit program, the ee-gcc
+  programs are dynamic ones.
+- `python3` with `venv` (Debian/Ubuntu: `python3-venv`). The tools' syntax and
+  library calls need 3.9; the build has been run with 3.13 only.
+- `git` (the build lists the sources with it), `curl`, `tar`, `xz`.
+- A host C compiler, its C library headers and `make`, once, for the VU
+  assembler `dvp-as`, which `tools/setup.sh` builds from source. No C++
+  compiler, `bison`, `flex` or `makeinfo`.
+- Network access, once: github.com, and PyPI for the packages of
+  `tools/requirements.txt`.
+- Disk: 150 MB for the clone with its tools and build, and 650 MB in `TMPDIR`
+  (`/tmp` by default) while `dvp-as` is built.
+- Time: the first `./build.sh` took a minute and a half on the maintainer's
+  machine (4 threads); a clean build after that about 20 seconds.
 - `mips-linux-gnu-objdump` (Debian/Ubuntu: `binutils-mips-linux-gnu`) for
   `tools/quick_diff.py`'s listings; the build itself does not use it.
 - Your own image of the preview build, as an ISO 9660 image with 2048-byte
@@ -26,30 +37,36 @@ ln -s "/path/to/your/preview-build image" baserom/Kuon_Aug2.bin
 ./build.sh
 ```
 
-`./build.sh` runs `tools/setup.sh` when the toolchain is missing (a venv;
-wibo from decompals/wibo; Metrowerks CodeWarrior for PlayStation 2 and
-ee-gcc 2.9-991111 and 2.96 from decompme/compilers; `dvp-as`, the VU assembler,
-built from a pinned commit of ps2dev/binutils-gdb, all into `tools/cc/`),
-`tools/extract_elf.py` when the boot ELF has not been extracted (it checks
-the ELF's SHA-1 against `config/sha1sums.aug2.txt`), then `tools/build.sh
-gate`. The last line is the gate's:
+`./build.sh` runs `tools/setup.sh` when anything of the toolchain is missing
+("The toolchain" below), `tools/extract_elf.py` when the boot ELF has not been
+extracted (it checks the ELF's SHA-1 against `config/sha1sums.aug2.txt`), then
+`tools/build.sh gate`. The last line is the gate's:
 
 ```
 gate: OK [aug2] build/aug2/kuon.elf loaded segment SHA-1 294a1d49a96589c9caf68837b8d914b7a1ba2ce1 (1407104 bytes at 0x100000)
 ```
 
-**By hand, for now: the second CodeWarrior build.** The row
-`src/fslib/fsmmo/ mwcc52` needs `tools/cc/mwcps2-3.0b52-030722/`, and
-`tools/setup.sh` fetches only the game's build. On a new machine unpack it once:
-
-```sh
-mkdir -p tools/cc/mwcps2-3.0b52-030722
-curl -fsSL https://github.com/decompme/compilers/releases/download/compilers/mwcps2-3.0b52-030722.tar.gz |
-    tar -xz -C tools/cc/mwcps2-3.0b52-030722
-```
-
 That SHA-1 is the loaded segment's. The one in `config/sha1sums.aug2.txt` is
 the whole base ELF's, and identifies your input.
+
+### The toolchain
+
+`tools/build.sh tools` lists the programs the target's build runs: those that
+the compiler words of `config/flags.aug2.txt` name ("The compiler words" below),
+wibo and the linker. `tools/build.sh missing` lists those that are not there.
+`tools/setup.sh` puts what is missing into `tools/cc/` (untracked):
+
+| `tools/cc/` | from |
+|---|---|
+| `wibo` | https://github.com/decompals/wibo, release 1.3.0 |
+| `mwcps2-3.0b38-030307`, `mwcps2-3.0b52-030722` | https://github.com/decompme/compilers, release `compilers` |
+| `ee-gcc2.9-991111`, `ee-gcc2.96` | the same |
+| `dvp-as` | built from https://github.com/ps2dev/binutils-gdb at a pinned commit |
+
+Each archive has its SHA-256 in the script and is refused with any other. A
+tool the flags file names and the script has no pin for is an error: a new
+compiler needs its line in `PINS`. `./build.sh` and `tools/build.sh gate` stop
+before the build when a tool is missing, and name it.
 
 ## What the build does
 
@@ -102,9 +119,20 @@ The second column of `config/flags.aug2.txt` names the program
 | `dvpas` | `dvp-as` | the VU1 programs |
 
 `src/Seimei/vu1/Vu1Prog.dsm` is the one VU1 unit. It includes the `.vsm` texts,
-one per program, and a changed `.vsm` rebuilds it. Its assembly prints two
-"operand out of range" warnings for `MC_Scissor.vsm`; they are expected
-(`docs/MATCH_VU.md`).
+one per program, and a changed `.vsm` rebuilds it.
+
+### The warnings a clean build prints
+
+Three, and each is expected:
+
+- `MC_Scissor.vsm:27` and `:33`, "operand out of range", from `dvp-as`
+  (`docs/MATCH_VU.md`).
+- `src/sce/libc/stdio/vfprintf.c:443`, "cast from pointer to integer of
+  different size", from ee-gcc 2.96: `%p` converts a 32-bit pointer to the
+  64-bit `_uquad`. The bytes are those of the direct conversion, which extends
+  the sign. A cast through `unsigned int` silences the warning and gives other
+  bytes; one through `int` gives equal bytes, but would be there only for the
+  warning (`docs/FINISHING.md`, rule 10).
 
 ### One process for the game
 
