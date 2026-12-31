@@ -349,7 +349,10 @@ static int MCProcLoadList(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
-        return (lpMCMng->Message[lpMCMng->Port] != 72) ? -1 : 1;
+        if (lpMCMng->Message[lpMCMng->Port] != 72)
+            return -1;
+
+        return 1;
     }
 
     return 0;
@@ -724,7 +727,10 @@ static int MCProcFormat(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
-        return (lpMCMng->Message[lpMCMng->Port] != 52) ? -1 : 1;
+        if (lpMCMng->Message[lpMCMng->Port] != 52)
+            return -1;
+
+        return 1;
     }
 
     return 0;
