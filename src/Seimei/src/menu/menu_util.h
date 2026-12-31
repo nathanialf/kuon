@@ -325,6 +325,8 @@ void Menu_SetGetItemNum(int num);
 void Menu_SetGetItemId(int item_id);
 int Menu_GetGetItemId(void);
 int Menu_GetNowDocId(void);
+void MI_Evrfrm_ItemStr(union _VARIABLE_UN *pVariable, int id);
+void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id);
 int Menu_CursorMoveNext(int id, enum _MENU_UDLR_TYPE_EN udlr);
 void Menu_SetEndSave(int on_off);
 void Menu_SetLoadSlotOffsetReset(void);
@@ -356,10 +358,10 @@ void Menu_DialogDraw(void);
 void Menu_SetDialogMsg(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr, int arg,
                        enum _MENU_DIALOG_CALL_TYPE_EN type);
 void Menu_SetDialogMsgStr(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr, int arg,
-                          enum _MENU_DIALOG_CALL_TYPE_EN type); /* derived name */
-int Menu_GetDialogResult(enum _MENU_DIALOG_RESULT_ID id);       /* derived name */
-void Menu_ResetDialog(enum _MENU_DIALOG_RESULT_ID id);          /* derived name */
-int Menu_IsDialogUse(void);                                     /* derived name */
+                          enum _MENU_DIALOG_CALL_TYPE_EN type, int iSndId); /* derived name */
+int Menu_GetDialogResult(enum _MENU_DIALOG_RESULT_ID id);                   /* derived name */
+void Menu_ResetDialog(enum _MENU_DIALOG_RESULT_ID id);                      /* derived name */
+int Menu_IsDialogUse(void);                                                 /* derived name */
 void Menu_UtilUpdate(void);
 void Menu_SetNoSndOff(int off);
 int Menu_GetNoSndOff(void);
