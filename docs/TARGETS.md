@@ -6,10 +6,10 @@
 | `usa` | `main` | USA retail, SLUS-21007, `VER = 1.02` | `SLUS_210.07` | 1409200 | `daaee74780e8294dd27f06c8649a1d08a141734b` |
 | `pal` | `pal`, no source yet | PAL retail, SLES-53411, `VER = 1.01` | `SLES_534.11` | 1434928 | `bd495fc0bb5b905b2459ac2441622d19c33bad42` |
 | `jpn` | `jpn`, no source yet | Japanese retail, SLPS-25329, `VER = 1.10` | `SLPS_253.29` | 1394992 | `da035f4d0075fa441ebb2a202e1d7785f40b5769` |
-| `kor` | `kor`, no source yet | Korean retail, SLKA-25171, `VER = 1.01` | `SLKA_251.71` | 1404592 | `681ff3bb7e34d5c147d1d99aea4a01cf01a223e8` |
+| `kor` | `main` | Korean retail, SLKA-25171, `VER = 1.01` | `SLKA_251.71` | 1404592 | `681ff3bb7e34d5c147d1d99aea4a01cf01a223e8` |
 
 `main` rebuilds the preview build by the maintainer's ruling of 2026-12-30
-(`docs/DECISIONS.md` D7), and `usa` from the same sources (F12). Branch `usa`
+(`docs/DECISIONS.md` D7), and `usa` and `kor` from the same sources (F12). Branch `usa`
 has the earlier single-target tree. The `SYSTEM.CNF` of `aug2` and `usa` reads `BOOT2 =
 cdrom0:\SLUS_210.07;1` (read by `tools/extract_elf.py`). The retail disc's
 volume date is 2004-09-21.
@@ -82,14 +82,25 @@ types and names of the content tables come from `aug2`'s ELF, since this one
 has none, so building `usa` needs both discs. What the two ELFs differ in is in
 `docs/usa/DIFFERENCES.md`.
 
+### `kor`
+
+The same tools and the same rows (`config/flags.kor.txt`), without the game's
+`-g`. All 3842 functions come out equal under them and the whole file has the
+disc's SHA-1. The build is 3.0b38: with 3.0b52 for the game, 126 of the
+functions differ (`docs/DECISIONS.md`, "`kor` on `main`"). The compiler's process
+is `aug2`'s (`sghKoma.c` before the game), the linker's `-keeplocal off` is
+`usa`'s, and the types and names of the content tables come from `aug2`'s ELF, so
+building `kor` needs both discs. What it differs in is in
+`docs/kor/DIFFERENCES.md`.
+
 ## Other targets
 
-`pal`, `jpn` and `kor` are known and not started: the branch of each holds its
+`pal` and `jpn` are known and not started: the branch of each holds its
 configuration and no source. Every other known version is under "Known versions". The FromSoftware
 IRX modules on the disc (`FSSD.IRX`, `FSSDIVAG.IRX`, `FSSDSYTH.IRX`,
 `FSMFSTRM.IRX`) are candidates too; `aug2`, `jpn` and `kor` carry them with
-their symbol tables ("Known versions"). `usa` has joined `main`, its
-differences inline in the shared files as `VERSION_USA` blocks, never a
+their symbol tables ("Known versions"). `usa` and `kor` have joined `main`, their
+differences inline in the shared files as `VERSION_<SLUG>` blocks, never a
 per-target copy (D7, `docs/FINISHING.md` F12); any later target joins the same
 way.
 
@@ -218,13 +229,14 @@ functions of 12 instructions or more; 1165 to 1173 under 3.0.1):
 66 functions come out differently under 3.0b38 and 3.0b52. `jpn` and `kor` each
 have 65 of them as 3.0b38 writes them and none as 3.0b52 does; `pal` has none
 and 63. `DrawGameOver` equals neither in `jpn` and `kor`. 3.0b38 and 3.0b50
-differ in 65, of which `jpn` and `kor` have 64 and none. Unverified: that the
+differ in 65, of which `jpn` and `kor` have 64 and none. For `kor` the
+whole file has settled the build and the flags since ("Toolchain", `kor`);
+`DrawGameOver` was the bit order of `PADBIT`. For `jpn` it is unverified that the
 flags are the same (none was varied), and that it is this build and not a
 neighbour the archive does not have.
 
-What is still needed before the first source lands on either: what `pal` needs,
-above. `kor` has `aug2`'s order and nearly its functions, so names and rows can
-start from the pairing with `aug2`; `jpn`'s addresses have to be found file by
+What is still needed before the first source lands on `jpn`: what `pal` needs,
+above. Its addresses have to be found file by
 file, because of its order.
 
 ## Names for the other targets
@@ -297,7 +309,7 @@ as its only source, or sources that disagree.
 |---|---|---|---|---|---|---|
 | Japan | 九怨 -kuon-, FromSoftware [a] | SLPS-25329 (read, b) | 2004-04-01 [a, b] | DVD-5 [b] | Japanese [b] | `jpn`, branch `jpn`: ready, not started |
 | Asia | Kuon, FromSoftware [c] | SCAJ-20078 [c] | 2004-04-01 [c], *unverified* | DVD-5 [c] | Japanese [c], *unverified* | not held under this code; Redump gives it and SLPS-25329 one entry with one image, `jpn`'s [o] |
-| Korea | 구원, YBM Sisa.com [d, e]; publisher field `YBMSISA.COM` (read) | SLKA-25171 (read, d) | 2004-06-24 [d, e] | DVD-5 [d] | Korean text, Japanese voices [d] | `kor`, branch `kor`: ready, not started |
+| Korea | 구원, YBM Sisa.com [d, e]; publisher field `YBMSISA.COM` (read) | SLKA-25171 (read, d) | 2004-06-24 [d, e] | DVD-5 [d] | Korean text, Japanese voices [d] | `kor`, branch `main` |
 | preview | no title on the disc; publisher field `AGETEC` (read) | SLUS-21007 (read, from the boot file's name) | none; built 2004-08-02 (read, f) | DVD-R [f] | English text (read, the font's path in the ELF) | `aug2`, branch `main`: the main target |
 | USA | Kuon, Agetec [g] | SLUS-21007 (read, g) | 2004-12-07 [f, h] or 2004-12-16 [g], *unverified* | DVD-5 [g] | English text (read); English and Japanese voices [g] | `usa`, branch `main` |
 | Europe | Kuon, Indie Games Productions and Nobilis [h, i] | SLES-53411 (read, i) | *unverified*, below | DVD-5 [i] | English, French, German text (read, i); English and Japanese voices [i] | `pal`, branch `pal`: ready, not started |
