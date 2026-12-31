@@ -2608,7 +2608,7 @@ void _dispRefImageField(MpegSys *p, RefImage *top, RefImage *bot, int frame)
  * chaining over two 48 quadword tags a reference. */
 static void dmaRefImage(MpegSys *p)
 {
-    static long long _sprtagdata[64] __attribute__((aligned(64)));
+    static long long _sprtagdata[64] __attribute__((section(".bss"), aligned(64)));
     long long *tag = (long long *)(((int)_sprtagdata & 0x0FFFFFFF) | 0x20000000);
     int cnt = p->mbcont.rec[p->mbcont.cur].count;
     int i = 0;
