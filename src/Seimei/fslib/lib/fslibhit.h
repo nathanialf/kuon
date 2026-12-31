@@ -5,6 +5,8 @@
 #ifndef FSLIBHIT_H
 #define FSLIBHIT_H
 
+#include "sce/libvu0.h"
+
 struct __fshit_line_st {
     float P[4];
     float V[4];
@@ -25,8 +27,8 @@ struct __fshit_sphere_st {
 };
 
 struct __fshit_cylinder_st {
-    float P[4];
-    float N[4];
+    sceVu0FVECTOR P;
+    sceVu0FVECTOR N;
     float H;
     float R;
 };

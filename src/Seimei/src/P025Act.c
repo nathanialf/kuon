@@ -62,10 +62,12 @@ static int CalcP025Damage(void *lpDamageParam)
     struct _mdlmng *lpEne = lpDmgPrm->lpTarget;
     ENECTRL *lpEneCtrl = lpEne->lpCtrlSt;
     float Power;
+    float Rate; /* derived name */
 
     Power =
         ((ENEPARAM *)lpDmgPrm->lpMasterPrm)->Attack[lpDmgPrm->AttackNo].power * lpDmgPrm->PowerScl;
-    Power *= 1.0f + (rand() % 10 < 5 ? (rand() % 30) / 100.0f : -((rand() % 30) / 100.0f));
+    Rate = rand() % 10 < 5 ? (rand() % 30) / 100.0f : -((rand() % 30) / 100.0f);
+    Power *= 1.0f + Rate;
 
     if (lpEne->Hp - (int)Power <= 10) {
         Power = lpEne->Hp - 10.0f;

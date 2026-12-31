@@ -3,6 +3,7 @@
 #include "File.h"
 #include "Main.h"
 #include "My.h"
+#include "Riddle.h"
 #include "sce/libpad.h"
 #include "sce/stddef.h"
 #include "sce/string.h"
@@ -19,8 +20,6 @@ void fspad_PadSetRepeat(int port, int slot, unsigned short key, unsigned short d
 void fspad_PadSetVibraSepMode(int port, int slot, unsigned short vibrasep_mode);
 void fspad_PadSetVibra(int port, int slot, unsigned char pow);
 void fspad_PadSetSmallVibra(int port, int slot, unsigned short on);
-int GetDramaReadFlag(void);
-int CheckRiddleMode(void);
 int KnMenu_CheckSaveLoadSoftResetOff(void);
 int Menu_TD_IsPlay(void);
 
@@ -44,11 +43,11 @@ typedef struct {
 } PADVIBPLAN; /* derived name */
 
 PADDATA *lpPadData[2];
-int PadState[2];
-int PadReqState[2];
+static int PadState[2];
+static int PadReqState[2];
 
-PADVIB PadVib[2];
-PADVIBPLAN PadVibPlan[8];
+static PADVIB PadVib[2];
+static PADVIBPLAN PadVibPlan[8];
 
 static void UpdatePadVib(int port);
 static void UpdatePadVibPlan(void);
@@ -229,26 +228,30 @@ static void UpdatePadVibPlan(void)
     PADVIB *lpPadVib;
 
     for (i = 0; i < 8; i++, lpPadVibPlan++) {
-        if (lpPadVibPlan->bUse && lpPadVibPlan->Frame == GameSt.SystemCounter) {
-            lpPadVib = &PadVib[lpPadVibPlan->Port];
+        if (lpPadVibPlan->bUse) {
+            if (lpPadVibPlan->Frame == GameSt.SystemCounter) {
+                lpPadVib = &PadVib[lpPadVibPlan->Port];
 
-            if (lpPadVibPlan->Type == 0) {
-                lpPadVib->AddType = lpPadVibPlan->PadVib.AddType;
-                lpPadVib->LargeFrame = lpPadVibPlan->PadVib.LargeFrame;
-                if (lpPadVib->AddType == 0) {
-                    lpPadVib->NowLPower = lpPadVibPlan->PadVib.NowLPower;
-                    lpPadVib->AddLPower = 0.0f;
+                if (lpPadVibPlan->Type == 0) {
+                    lpPadVib->AddType = lpPadVibPlan->PadVib.AddType;
+                    lpPadVib->LargeFrame = lpPadVibPlan->PadVib.LargeFrame;
+                    if (lpPadVib->AddType == 0) {
+                        lpPadVib->NowLPower = lpPadVibPlan->PadVib.NowLPower;
+                        lpPadVib->AddLPower = 0.0f;
+                    } else {
+                        lpPadVib->AddLPower =
+                            (lpPadVibPlan->PadVib.AddLPower - lpPadVib->NowLPower) /
+                            lpPadVib->LargeFrame;
+                    }
+                    fspad_PadSetVibra(lpPadVibPlan->Port, 0, lpPadVib->NowLPower);
                 } else {
-                    lpPadVib->AddLPower = (lpPadVibPlan->PadVib.AddLPower - lpPadVib->NowLPower) /
-                                          lpPadVib->LargeFrame;
+                    lpPadVib->NowSPower = lpPadVibPlan->PadVib.NowSPower;
+                    lpPadVib->SmallFrame = lpPadVibPlan->PadVib.SmallFrame;
+                    fspad_PadSetSmallVibra(lpPadVibPlan->Port, 0,
+                                           (unsigned char)lpPadVib->NowSPower);
                 }
-                fspad_PadSetVibra(lpPadVibPlan->Port, 0, lpPadVib->NowLPower);
-            } else {
-                lpPadVib->NowSPower = lpPadVibPlan->PadVib.NowSPower;
-                lpPadVib->SmallFrame = lpPadVibPlan->PadVib.SmallFrame;
-                fspad_PadSetSmallVibra(lpPadVibPlan->Port, 0, (unsigned char)lpPadVib->NowSPower);
+                ClearPadVibPlan(i);
             }
-            ClearPadVibPlan(i);
         }
     }
 }
@@ -409,9 +412,7 @@ int CheckResetPad(void)
 
 int CheckPadEnable(unsigned char port)
 {
-    int state = PadState[port];
-
-    if (state != 2 && state != 6) {
+    if (PadState[port] != 2 && PadState[port] != 6) {
         return 0;
     }
     if (PadReqState[port] != 0) {

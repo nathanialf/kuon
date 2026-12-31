@@ -1,11 +1,7 @@
 #include "PointLight.h"
+#include "My.h"
 #include "Vmd.h"
 #include "sce/string.h"
-
-/* Defined in other sources. */
-void UpdateMyLump(void);
-void sceVu0ApplyMatrix(sceVu0FVECTOR v0, sceVu0FMATRIX m0, sceVu0FVECTOR v1);
-void sceVu0ScaleVectorXYZ(sceVu0FVECTOR v0, sceVu0FVECTOR v1, float t);
 
 POINTLIGHTMNG PointLightMng[16];
 static POINTLIGHTMNG DummyPointLightMng;
@@ -31,10 +27,12 @@ int GetFreePointLightIndex(void)
 
 void SetPointLightOn(int PLightNo, float *Col, float Radius)
 {
-    if (PLightNo <= 16 && !PointLightMng[PLightNo].bUse) {
-        PointLightMng[PLightNo].bUse = 1;
-        sceVu0CopyVector(PointLightMng[PLightNo].Col, Col);
-        PointLightMng[PLightNo].Radius = Radius;
+    if (PLightNo <= 16) {
+        if (!PointLightMng[PLightNo].bUse) {
+            PointLightMng[PLightNo].bUse = 1;
+            sceVu0CopyVector(PointLightMng[PLightNo].Col, Col);
+            PointLightMng[PLightNo].Radius = Radius;
+        }
     }
 }
 

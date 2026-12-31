@@ -1,5 +1,6 @@
 #include "Scene.h"
 #include "Camera.h"
+#include "Fade.h"
 #include "File.h"
 #include "Main.h"
 #include "Map.h"
@@ -9,15 +10,13 @@
 #include "Script.h"
 #include "String.h"
 #include "Tex.h"
+#include "sfx/Sfx.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
 
 /* Defined in other sources. */
-void ReadDramaData(int sceneID, int dramaID, int bSetUp);
 unsigned int GetBindOffsetByName(void *lpBindHead, char *fname);
-void RemapBinderFile(void *lpBuf);
 void FECard_CancelVannishAll(void);
-void SFX_DeleteAll(int bImmediately_);
 int SND_SecLoadMap(int id);
 int SND_SecRemoveMap(void);
 
@@ -66,7 +65,7 @@ typedef struct {
 
 static SCENE_LOAD SceneLoad;
 SCENE_LOAD *lpSceneLoad = &SceneLoad;
-static unsigned char *lpSceneFile;
+unsigned char *lpSceneFile;
 static unsigned short LoadCamReserve = 0xFFFF;
 
 static void SetMapMdlFile(void *lpMapFileBuf);
@@ -88,9 +87,11 @@ void SetSceneLoad(unsigned short scene_id, unsigned short cam_id)
     lpSceneLoad->scene_id = scene_id;
     lpSceneLoad->cam_id = cam_id;
 
-    if (!GameSt.LoadStart && LoadCamReserve != 0xFFFF) {
-        lpSceneLoad->cam_id = LoadCamReserve;
-        LoadCamReserve = 0xFFFF;
+    if (!GameSt.LoadStart) {
+        if (LoadCamReserve != 0xFFFF) {
+            lpSceneLoad->cam_id = LoadCamReserve;
+            LoadCamReserve = 0xFFFF;
+        }
     }
 }
 
