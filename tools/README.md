@@ -9,6 +9,7 @@
 | `gen_ninja.py` | writes `build.ninja` from `config/matched.<slug>.txt` and `config/flags.<slug>.txt`; fails on a source no row names |
 | `link_kpatch.py` | links the kernel patch code of `src/sce/libkernl/kpatch/` at its address and writes it as an array header under `build/<slug>/kpatch/` |
 | `gen_data_inc.py` | writes the initialisers `config/data.<slug>.txt` names from the user's ELF to `build/<slug>/inc/` ("Values" below) |
+| `test_gen_data_inc.py` | the self-test of `gen_data_inc.py`'s `expr=` and `from=` options, on made-up input |
 | `gen_link.py` | writes the stub objects for unclaimed ranges from the user's ELF, and the linker command file and object list; reads the base's symbol table for the addresses of names, for what the developer's link stripped and for the linker script's own symbols |
 | `check_elf.py` | `--gate`: the rebuilt ELF against the base. `aug2`: the loaded segment (address, memory size, every byte); `usa`: the whole file's SHA-1. On failure the first differing addresses and their owners |
 | `quick_diff.py` | compiles one source and compares each of its functions and initialised variables with the base at its address; prints the rows to claim |
@@ -69,8 +70,10 @@ record a function initialises is `<function>.<local>`, in the row and in the
 path (`"ItemMng/_InitSequenceData.aP0_Tool.inc"`), inside the function's own
 braces. `hex=<member>` writes a member in hex (`hex=*`: every integer),
 `text=<member>` an `unsigned char` array as a string. `type=` and `image=`
-are for what the debug information does not describe; they, and what the tool
-refuses, are in its docstring. A variable the developer's link stripped
+are for what the debug information does not describe. `expr=` and `from=` write
+a member as a run-time expression whose number per row is decoded from the
+function's code (`docs/BUILDING.md`). All of them, and what the tool refuses,
+are in its docstring. A variable the developer's link stripped
 (address 0 in the debug dump) has no values in the image: no row can name it.
 
 `quick_diff.py` writes the source's files before it compiles; `ninja` writes
