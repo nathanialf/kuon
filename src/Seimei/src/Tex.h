@@ -5,8 +5,9 @@
  */
 #pragma once
 
-#include "Model.h"
 #include "sce/eestruct.h"
+
+struct _mdlmng;
 
 typedef struct {
     unsigned int size;
@@ -41,7 +42,6 @@ void SetTm2Data(void *lpTexList, TM2_PICTURE *lpTm2, char *filename);
 void ReadTexList(char *filename, void **lplpBuf, int filetype, int index);
 void SetTexList(void *lpTexList, unsigned int ResetFlag);
 void FreeTexList(void *lpTexList);
-void SetMdlTexListPacket(MDL_DATA *lpMdlData);
 unsigned int *MakeTexListPacket(unsigned int *lpCurDMA, void *lpTexList);
 unsigned int *MakeTexPacket(unsigned int *lpCurDMA, TEX_MNG *lpTexMng);
 unsigned int *LoadImage(int DstBP, int DstBW, int DstPSM, int x, int y, int w, int h, void *lpImage,

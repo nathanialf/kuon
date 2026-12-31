@@ -170,6 +170,7 @@ void SetModelEraseByMapDraw(struct _mdlmng *lpMdlMng);
 void SetModelTargetToPos(struct _mdlmng *lpMdlMng, float *Pos);
 void SetModelTargetToModel(struct _mdlmng *lpMdlMng, struct _mdlmng *lpTarget);
 void SetModelWorldMatrix(struct _mdlmng *lpMdlMng, sceVu0FMATRIX w_mat);
+void SetMdlTexListPacket(MDL_DATA *lpMdlData);
 void SetDummyPolyData(MDL_DATA *lpMdlData);
 DMY_POLY *GetDummyPolyData(MDL_DATA *lpMdlData, unsigned char type, unsigned char id);
 int GetMdlCtrlId(struct _mdlmng *lpMdlMng);

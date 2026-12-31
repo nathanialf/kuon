@@ -6,6 +6,7 @@
 #include "MenuCtrl.h"
 #include "Fade.h"
 #include "Memory.h"
+#include "Model.h"
 #include "Tex.h"
 #include "Vram.h"
 #include "menu_util.h"
@@ -33,7 +34,6 @@ static void SetItemStateOrder(struct _MENU_ITEM_MNG_ST *pMenuItemMng,
 {
     pMenuItemMng->state_order = state_order;
 }
-
 
 
 
