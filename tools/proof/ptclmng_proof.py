@@ -98,7 +98,7 @@ def address_of(path, name="MRX1"):
 def part_image():
     """The seven uses in the image. The landed object's relocations say where the address is, once its code is the image's."""
     base, rows = ip.Base.get(), []
-    path, msg = ip.Tree(held=False).compile(SRC, ("-g",))
+    path, msg = ip.Tree().compile(SRC, ("-g",))
     if not path.exists():
         return [Row(SRC, "compile", msg[-120:], "UNTESTED")]
     code, obj, at = base.file(SRC), line_check.Obj(path), address_of(path)
@@ -337,7 +337,7 @@ def part_file():
     def one(kv):
         out = []
         for build in (ip.B38, B52):
-            path, msg = ip.Tree({SRC: kv[1]}, held=False).compile(SRC, ("-g",), ip.CC / build / "mwccps2.exe")
+            path, msg = ip.Tree({SRC: kv[1]}).compile(SRC, ("-g",), ip.CC / build / "mwccps2.exe")
             if not path.exists():
                 return kv[0], msg[-160:]
             out.append((line_check.Obj(path), locals_of(path)))

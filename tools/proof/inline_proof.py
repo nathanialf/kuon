@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """inline_proof.py: is the keyword `inline` the only way to what the image shows?
 
-    inline_proof.py [--held DIR] [part ...]     run the parts (default: all), print one verdict per row
-    inline_proof.py [--held DIR] --write        run all and fill the tables of docs/INLINE_PROOF.md
-    inline_proof.py [--held DIR] --check        run all and fail when the tables of the document differ
+    inline_proof.py [part ...]     run the parts (default: all), print one verdict per row
+    inline_proof.py --write        run all and fill the tables of docs/INLINE_PROOF.md
+    inline_proof.py --check        run all and fail when the tables of the document differ
 
 Parts: image, binary, pragmas, keywords, options, structures, builds, linker, files, minimal.
 
 Every inventory is read from the compiler (pinned by SHA-1), from its -help or
 from the image, never typed here. What is typed here is how an item with an
 argument is tried; an item of an inventory without a test is a row UNTESTED,
-and any such row fails the run. --held DIR holds sources that are not in the
-tree yet, by file name; they win over the tree's. Scratch: build/proof/.
+and any such row fails the run. The sources are the tree's: the C files that
+config/flags.aug2.txt compiles with the game's row. Scratch: build/proof/.
 
 Two facts are watched. (i) EXPANSION: in the small source below the compiler's
 automatic inliner leaves M (28 instructions of asm, 3 operands) and S (20
@@ -49,11 +49,12 @@ ROOT = Path(kuon_version.ROOT)
 WORK, DOC = ROOT / f"build/proof/{os.getpid()}", ROOT / "docs/INLINE_PROOF.md"
 B38 = "mwcps2-3.0b38-030307"
 PATHS = dict(kuon_version.paths())
-ROW = next(f for p, f in read_flags(PATHS["flags"]) if "src/Seimei/x".startswith(p))[1].split()
+FLAGS = read_flags(PATHS["flags"])
+GAME_ROW = next(f for p, f in FLAGS if "src/Seimei/x".startswith(p))
+ROW = GAME_ROW[1].split()
 CC = ROOT / "tools/cc"
 PARTS = ("image", "binary", "pragmas", "keywords", "options", "structures", "builds", "linker", "files", "minimal")
 Row = collections.namedtuple("Row", "item test result verdict")
-HELD = None
 KEYWORD = re.compile(r"(?m)^[^/*#]*\b(?:__)?inline(?:__)?\b")
 
 
@@ -702,7 +703,9 @@ SFX = ["SfxMng.c", "SfxCommon.c", "SfxDraw.c", "SfxFlicker.c", "SfxDomanString.c
 
 
 def landed():
-    return sorted({r[3] for r in read_matched(PATHS["matched"]) if r[3].startswith("src/Seimei/")})
+    """The C sources of the game's flags row; not the VU1 unit, the SDK or a library built apart."""
+    return sorted({s for *_, s in read_matched(PATHS["matched"])
+                   if s.endswith(".c") and next(f for p, f in FLAGS if s.startswith(p)) == GAME_ROW})
 
 
 def where(name):
@@ -736,13 +739,10 @@ class Base:
 
 
 class Tree:
-    """The tree's sources with the held ones and any changed text laid over them."""
+    """The tree's sources with any changed text laid over them."""
 
-    def __init__(self, changed=(), held=True):
-        self.over = {}
-        if held and HELD:
-            self.over = {where(p.name): p.read_text(encoding="latin-1") for p in Path(HELD).iterdir() if p.name in GAME}
-        self.over.update(changed)
+    def __init__(self, changed=()):
+        self.over = dict(changed)
 
     def text(self, src):
         p = ROOT / src
@@ -875,7 +875,7 @@ def limited(definition):
 def part_files():
     rows, tree = [], Tree()
     missing = [n for n in (*SFX, "SfxFormat.c", "Rta.c", "DrawOT.c") if tree.text(where(n)) is None]
-    rows += [Row(n, "none", "the source is neither in the tree nor in --held", "UNTESTED") for n in missing]
+    rows += [Row(n, "none", "the source is not in the tree", "UNTESTED") for n in missing]
     if missing:
         return rows
     # As written: only the keywords asked for.
@@ -943,7 +943,7 @@ def part_files():
             p.unlink()
             return {n: v for n, v in o.funcs.items() if n != name}
         return many(one, files)
-    first = objects(Tree(held=False))
+    first = objects(Tree())
     for k, x in (("the keyword", definition), ("the pragma", limited(definition))):
         now = objects(put(x))
         n = sum(a is not None and a == b for a, b in zip(first, now))
@@ -952,9 +952,8 @@ def part_files():
     t = tree.text(where("DrawOT.c"))
     rows.append(Row("DrawOT.c", "its own product", "no keyword and no pragma in the file" if not re.search(r"\binline\b|inline_max", t) else "keyword",
                     "equal" if not known["DrawOT.c"] else "breaks"))
-    held = {where(n) for n in GAME}
     headers = {str(h.relative_to(ROOT)) for h in (ROOT / "src/Seimei").rglob("*.h")}
-    kw = [s for s in {*landed(), *headers, *(h for h in held if tree.text(h))} if KEYWORD.search(strip(tree.text(s) or ""))]
+    kw = [s for s in {*landed(), *headers} if KEYWORD.search(strip(tree.text(s) or ""))]
     rows.append(Row("every game source and header", "search for the keyword", ", ".join(sorted(os.path.basename(k) for k in kw)), "listed below"))
     return rows
 
@@ -1035,11 +1034,6 @@ def count(rows):
 
 
 def main(argv):
-    global HELD
-    if "--held" in argv:
-        i = argv.index("--held")
-        HELD = argv[i + 1]
-        del argv[i:i + 2]
     write, check = "--write" in argv, "--check" in argv
     parts = [a for a in argv if not a.startswith("-")] or list(PARTS)
     if (set(parts) - set(PARTS)) or ((write or check) and len(parts) < len(PARTS)):
