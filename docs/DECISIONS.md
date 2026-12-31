@@ -1282,3 +1282,49 @@ All functions equal under it (`tools/quick_diff.py`): the held `sghKoma.c`,
 `KnMenuModel.c` and `MenuItem.c` as they are, and `Title.c` with `FsFont.h`
 included, the third parameter of `KnMenuMng_CallMenu` in `KuonMenu.h` and two
 rows in `config/data.aug2.txt`. No other held function changes.
+
+### Rulings by the heuristic "what the developers would have written" (2026-12-31)
+
+The maintainer: these decisions are the supervisor's, made by that
+heuristic, not handed back. Each is subject to the finishing audit (F21).
+
+1. `inline`. The exhaustion proof (`docs/INLINE_PROOF.md`, 899 rows, none
+   untested) leaves, as the only other ways, C++ `friend` bodies inside a
+   C file and a `push`/`inline_max_auto_size`/`pop` pragma region. A 2004
+   C programmer wrote neither; the image carries the inline bit on exactly
+   28 symbols. So the developer wrote `inline` on the 27 functions of
+   SfxFormat.c and on `RtaMemAlloc`, and it is written there. For the
+   matrix product in SfxCommon.h the same author, in the same directory,
+   used the keyword 27 times and no pragma is attested anywhere in the
+   game: the product is an `inline` function too. The exception is those
+   29 definitions and no other; each has a row in
+   `tools/dev_native_allow.txt`. Not accepted: the four-function split of
+   DrawOT.c's product (a steer), and PtclMng.c's cast through `int` on a
+   matrix address (a steer; the file stays held).
+2. Relayed names. `docs/LEGAL.md` stands: no symbol table is tracked. The
+   relay is a build-time step from the user's own ELFs
+   (`tools/relay_symbols.py`); a name is tracked when landed source uses
+   it. The `usa` branch's renames of functions in its sources are such
+   names and are pushed; the bulk name files of `kor`, `jpn` and `pal`
+   are not.
+3. Functions the link removed. The developers wrote a function there;
+   leaving it out is certainly not their text. Where the image proves
+   that a function stood at a place (the order of literals or variables
+   that only it explains), it is written as a minimal reconstruction: a
+   derived name, a body holding only what the traces attest (the literal
+   it used, the variable only it touched, the helper it expanded), under
+   a comment that says it was stripped and what the evidence is, as F19
+   does for data.
+4. Text that leaves no bytes, where the author's habit decides. The
+   minigame (`sgh`) author initialises scalars at their declaration:
+   `sghKoma_UpdatePos` proves it uniquely (`pPos`, `knum`, `knum_c`, `i`).
+   The same author's `sghMarker_SetTgtPos` (the same variable names) and
+   `__sghEneThk_GetGoalByAddSai` are written the same way, every scalar
+   that fits initialised; the `posID` form is not taken, since `.debug`
+   lists no such local. `CheckP019AttackState` gets
+   `ENECTRL *lpTargetCtrl = NULL;` if the sibling `Thk` files of that
+   author initialise their pointers so; otherwise it stays held.
+5. Dead code with two forms that fit. A `switch` whose cases were emptied
+   is what a developer leaves behind; an `if/else` with two equal arms is
+   not. `SCR_SetPhantomBlast` gets the empty `switch (ss->arg[0].val)`,
+   Vmd.c's two functions the `switch` on the node format, marked derived.
