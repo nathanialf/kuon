@@ -91,6 +91,7 @@ static unsigned int *SetPointLightPacket(unsigned int *lpCurDMA, VMDHEAD *lpVmdH
 static unsigned int *SetTexScrollPacket(unsigned int *lpCurDMA, unsigned char TexScrollID,
                                         float GeomScale);
 static unsigned int *SetTexScrollSfxPacket(unsigned int *lpCurDMA, struct _mdlmng *lpMdlMng);
+static float GetScreenDist(float fov);
 
 void DrawInit(void)
 {
@@ -134,13 +135,6 @@ void DrawInit(void)
 void ResetDraw(void)
 {
     InitVramMng(SCREEN_W, SCREEN_H, PSMCT24, PSMZ24);
-}
-
-/* The scale of the screen for an angle of view; the image calls atanf, not tanf. Never emitted: expanded below.
-   Derived name. */
-static float GetScreenDist(float fov)
-{
-    return 320.0f / atanf(fov / 2.0f);
 }
 
 void DrawSetViewScreenClipMatrix(sceVu0FMATRIX m, sceVu0FMATRIX mc, sceVu0FMATRIX mcs, float fov,
@@ -216,6 +210,13 @@ void DrawSetViewRange16(void)
     DrawSetViewScreenClipMatrix(lpDrawMng->vsMat, lpDrawMng->lcMat, lpDrawMng->csMat,
                                 lpDrawMng->fov, 0.4f, 0.5f, 2048.0f, 2048.0f, 0.0f, VIEW_ZMAX16,
                                 VIEW_NEAR, VIEW_FAR, 2047.0f, 2047.0f);
+}
+
+/* The scale of the screen for an angle of view; the image calls atanf, not tanf.  Never emitted:
+   expanded in DrawSetViewScreenClipMatrix.  Derived name. */
+static float GetScreenDist(float fov)
+{
+    return 320.0f / atanf(fov / 2.0f);
 }
 
 void InitLightMat(void)
@@ -1243,6 +1244,50 @@ unsigned int CheckDrawModel(struct _mdlmng *lpMdlMng)
     return 1;
 }
 
+/*
+ * The link stripped this function: nothing calls it and the image has no code of it. The debug
+ * information of the file has two arrays of eight vectors and a vector of integers that no function
+ * left in it declares; the order of its variables says that lpMdlPacketMem had a user between
+ * CheckDrawModel and SetAmbientColor, where 218 lines are free. That it drew the corners of the box
+ * CheckPointInBoundBox tests, and how, is inference.
+ */
+void DrawBoundBox(struct _mdlmng *lpMdlMng) /* derived name */
+{
+    VMDHEAD *lpVmdHead = lpMdlMng->lpMdlData->lpVmdHead;
+    VMDBOUNDBOX *lpBox = lpVmdHead->lpBoundBox;
+    float GeomScale = 1.0f / lpVmdHead->GeomScale;
+    sceVu0FVECTOR BoundVert[8];
+    sceVu0FVECTOR WorldVert[8];
+    sceVu0IVECTOR ScrVert;
+    unsigned int *lpPacket = lpMdlPacketMem;
+    int i;
+
+    lpPacket[0] = 0x10000009;
+    lpPacket[1] = 0;
+    lpPacket[2] = 0;
+    lpPacket[3] = 0x51000009;
+
+    lpPacket[4] = 0x8008;
+    lpPacket[5] = 0x10004000;
+    lpPacket[6] = 5;
+    lpPacket[7] = 0;
+    lpPacket += 8;
+
+    for (i = 0; i < 8; i++, lpPacket += 4) {
+        SET_VECTOR(BoundVert[i], lpBox->MinMaxVertex[i & 1][0] * GeomScale,
+                   lpBox->MinMaxVertex[(i >> 1) & 1][1] * GeomScale,
+                   lpBox->MinMaxVertex[(i >> 2) & 1][2] * GeomScale, 1.0f);
+        sceVu0ApplyMatrix(WorldVert[i], lpMdlMng->lpObjMat[0], BoundVert[i]);
+        sceVu0RotTransPers(ScrVert, lpDrawMng->wsMat, WorldVert[i], 0);
+        lpPacket[0] = ScrVert[0];
+        lpPacket[1] = ScrVert[1];
+        lpPacket[2] = ScrVert[2];
+        lpPacket[3] = 0;
+    }
+
+    lpMdlPacketMem = lpPacket;
+}
+
 void SetAmbientColor(float *Amb)
 {
     sceVu0CopyVector(sgColorMat[3], Amb);
@@ -1279,6 +1324,17 @@ int CheckPointInBoundBox(float *Pos, struct _mdlmng *lpMdlMng)
         Pos[1] < WorldMax[1] && WorldMin[2] < Pos[2] && Pos[2] < WorldMax[2])
         return 1;
     return 0;
+}
+
+/*
+ * The link stripped this function: nothing calls it and the image has no code of it. The order of
+ * the variables in the debug information says that MdlMng had a user after GetAmbientColor; none is
+ * left, and 25 lines are free here. That it asked for a map part, whose number is its place in
+ * MdlMng, is inference.
+ */
+int CheckPointInMapBoundBox(float *Pos, int MapNo) /* derived name */
+{
+    return CheckPointInBoundBox(Pos, &MdlMng[MapNo]);
 }
 
 void MakePresetMdlMatrix(struct _mdlmng *lpMdlMng)
