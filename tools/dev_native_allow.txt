@@ -8,3 +8,6 @@
 # source for it was C; the bytes hold what ee-gcc makes from no C.
 src/sce/libkernl/sifrpc.c 1 `__asm__ __volatile__("move %0, $28" : "=r"(gp) : : "memory");` sceSifCallRpc's read of gp, SDK marked object
 src/sce/libkernl/sifrpc.c 1 `__asm__ __volatile__("move %0, $28\n\tmove $28, %1" : "=&r"(old) : "r"(gp) : "memory");` _request_end's switches of gp, SDK marked object
+src/sce/libkernl/filestub.c 1 `__asm__ __volatile__("sw $28, %0" : "=m"(sceCbPoff_Gp));` scePowerOffHandler's store of gp, SDK marked object
+src/sce/libkernl/filestub.c 1 `__asm__ __volatile__("move %0, $28\n\tlw $28, %1" : "=&r"(old) : "m"(sceCbPoff_Gp));` _sceFs_Poff_Intr's switch to the handler's gp, SDK marked object
+src/sce/libkernl/filestub.c 1 `__asm__ __volatile__("move $28, %0" : : "r"(old));` _sceFs_Poff_Intr's switch back, SDK marked object
