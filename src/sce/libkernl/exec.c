@@ -1,4 +1,4 @@
-/* libkernl.a: leaving the program, for another or for the browser */
+/* libkernl.a(exec.o): leaving the program, for another or for the browser */
 #include <eekernel.h>
 #include <libkernl_internal.h>
 #include <string.h>
@@ -6,7 +6,32 @@
 /* the words of the argument area, the program's name first */
 #define ARG_MAX 16
 
-static SyscallEntry SysEntry[1] = {{90, exec_kCopy}};
+static int kCopy(unsigned char *dest, unsigned char *src, unsigned int size);
+
+static SyscallEntry SysEntry[1] = {{90, kCopy}};
+
+/* system call 90, kCopy once SetArg has set it */
+static int Copy(void *dest, void *src, unsigned int size)
+{
+    __asm__ __volatile__("li $3, 90\n\tsyscall");
+}
+
+/* copies bytes */
+static int kCopy(unsigned char *dest, unsigned char *src, unsigned int size)
+{
+    unsigned int i;
+
+    for (i = 0; i < size; i++) {
+        *dest++ = *src++;
+    }
+    return 0;
+}
+
+/* sets the entry of a system call */
+static void setup(int num, void *func)
+{
+    __asm__ __volatile__("li $3, 116\n\tsyscall");
+}
 
 /* copies the program's name and arguments to the kernel's argument area;
    answers the name's address there */
@@ -21,18 +46,18 @@ static char *SetArg(char *name, int argc, char **argv)
     arg = _kExecArg;
     str = (char *)(arg + ARG_MAX);
     ret = str;
-    exec_setup(SysEntry[0].num, SysEntry[0].func);
+    setup(SysEntry[0].num, SysEntry[0].func);
     argc = argc < ARG_MAX ? argc : ARG_MAX - 1;
-    exec_Copy(arg, &str, 4);
+    Copy(arg, &str, 4);
     arg++;
     len = strlen(name) + 1;
-    exec_Copy(str, name, len);
+    Copy(str, name, len);
     str += len;
     for (i = 0; i < argc; i++) {
-        exec_Copy(arg, &str, 4);
+        Copy(arg, &str, 4);
         arg++;
         len = strlen(argv[i]) + 1;
-        exec_Copy(str, argv[i], len);
+        Copy(str, argv[i], len);
         str += len;
     }
     return ret;

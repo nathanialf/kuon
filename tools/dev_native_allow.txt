@@ -17,3 +17,14 @@ src/sce/libkernl/sifcmd.c 1 `__asm__ __volatile__(".set noreorder\n"` sceSifWrit
 src/sce/libdev/vu1.c 1 `__asm__ __volatile__("cfc2 %0, $vi1\n"` sceVu0MemWriteQ's store to VU0 memory, SDK marked object
 src/sce/libdev/vu1.c 1 `__asm__ __volatile__("cfc2 %1, $vi1\n"` sceVu0MemReadQ's load from VU0 memory, SDK marked object
 src/sce/libgraph/graph002.c 1 `__asm__ __volatile__("cfc2 %0, $vi28\n\tori %0, %0, 0x200\n\tctc2 %0, $vi28\n\tsync.p"` sceGsResetPath's reset of VU1, SDK marked object
+src/sce/libkernl/thread.c 2 `__asm__ __volatile__("li $3, -47\n\tsyscall\n\tmove %0, $2" : "=r"(tid));` the thread id iWakeupThread and iSuspendThread ask the kernel for, SDK marked object
+src/sce/libkernl/initsys.c 1 `__asm__ __volatile__("li $3, 90\n\tsyscall");` Copy, a system call's thunk, SDK marked object
+src/sce/libkernl/initsys.c 1 `__asm__ __volatile__("li $3, 131\n\tsyscall");` FindAddress, a system call's thunk, SDK marked object
+src/sce/libkernl/initsys.c 1 `__asm__ __volatile__("li $3, 116\n\tsyscall");` setup, a system call's thunk, SDK marked object
+src/sce/libkernl/exec.c 1 `__asm__ __volatile__("li $3, 90\n\tsyscall");` Copy, a system call's thunk, SDK marked object
+src/sce/libkernl/exec.c 1 `__asm__ __volatile__("li $3, 116\n\tsyscall");` setup, a system call's thunk, SDK marked object
+src/sce/libkernl/diei.c 1 `__asm__ __volatile__("di\n\tsync.p\n\tmfc0 %0, $12" : "=r"(st));` DIntr's loop; the assembler's short-loop padding counts the three as one statement, SDK marked object
+src/sce/libkernl/pc.c 1 `__asm__ __volatile__("di\n\tsync.p\n\tmfc0 %0, $12" : "=r"(st));` scePcStart's loop, as DIntr's, SDK marked object
+src/sce/libkernl/pc.c 1 `__asm__ __volatile__(".set noreorder\n"` scePcStart's start of the counters by eret, SDK marked object
+src/sce/libkernl/pc.c 1 `__asm__ __volatile__("mfps %0, 0" : "=r"(pccr));` scePcStop's read of PCCR, SDK marked object
+src/sce/libkernl/pc.c 1 `__asm__ __volatile__("or %0, %0, %1\n\txor %0, %0, %1\n\tmtps %0, 0"` scePcStop's write; the allocation gives the constant v0 only when the two or/xor are in the statement, SDK marked object
