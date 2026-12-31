@@ -98,7 +98,7 @@ unsigned char sghDice_UseSpots(unsigned char spots_)
     return 0;
 }
 
-void sghDice_SetAnimeInit(unsigned char modeID_)
+void sghDice_SetAnimeInit(unsigned char modeID_, unsigned char playerID_ /* derived name */)
 {
     struct _mdlmng *lpMdlMng0 = &MdlMng[DICE_MDLMNG_TOP];
     struct _mdlmng *lpMdlMng1 = &MdlMng[DICE_MDLMNG_TOP + 1];

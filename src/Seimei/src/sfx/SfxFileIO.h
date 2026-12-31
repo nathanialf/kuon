@@ -7,7 +7,7 @@
 #ifndef SEIMEI_SFXFILEIO_H
 #define SEIMEI_SFXFILEIO_H
 
-/* Of Binder.c and Tex.c, declared here until this source can use their headers. */
+/* Of Binder.c, declared here until this source can use their headers. */
 typedef struct {
     unsigned short fileID;   /* 0 */
     unsigned short groupID;  /* 2 */
@@ -25,7 +25,6 @@ typedef struct {
 unsigned int GetBindNum(BINDHEAD *lpBindHead);
 void RemapBinderFile(void *lpBuf);
 unsigned int GetBindOffsetByIndex(BINDHEAD *lpBindHead, unsigned short Index);
-void SetTexList(void *lpTexList, unsigned int ResetFlag);
 
 char *SfxFIO_GetSfxDataFile_Data(void);
 char *SfxFIO_GetPtclDataFile_Data(void);

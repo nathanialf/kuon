@@ -3,7 +3,7 @@
 
 void MGFontDrawBegin(int curFont)
 {
-    FontDrawBegin();
+    FontDrawBegin(curFont);
 }
 
 void MGFontDrawEnd(void)

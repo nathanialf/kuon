@@ -15,35 +15,18 @@
 #include "TMKSpriteInit.h"
 #include "sce/eekernel.h"
 #include "sce/libgraph.h"
+#include "Filter.h"
+#include "Game.h"
+#include "KuonMsg.h"
+#include "Mirror.h"
+#include "Snd.h"
+#include "TmpMenu.h"
+#include "sghMain.h"
 #include "sce/libvu0.h"
 
-/* Declared here until their owners' headers land. */
-struct _TMP_MENU_MNG_ST;
-
-enum _TMP_MENU__UDDRAW_ORDER_EN {
-    TMP_MENU__UDDRAW_ORDER__ON,
-    TMP_MENU__UDDRAW_ORDER__OFF,
-    TMP_MENU__UDDRAW_ORDER__OFF_FORCE
-};
-
-extern struct _TMP_MENU_MNG_ST g_TmpMenuMng;
-
-int TmpMenuMng_SetUDBlackDraw(struct _TMP_MENU_MNG_ST *pTmpMenuMng,
-                              enum _TMP_MENU__UDDRAW_ORDER_EN order); /* TmpMenu.c */
-int CheckVagStmFade(unsigned char track);                             /* Sound/VagStm.c */
-void PlayBgmVagStm(int sceneNo, int id);                              /* Sound/VagStm.c */
-void PlayGeneralVagStm(int id);
-int CheckVagStmState(unsigned char track);
-int SND_Update(void);
-void InitMirror(void);                                        /* Mirror.c */
-void InitTVEffect(void);                                      /* Filter.c */
-int sghMainLoop(void);                                        /* sgh/sghMain.c */
-void SND_SetMode(int mode);                                   /* Sound/Snd.c */
-void InitDizzyFilter(void);                                   /* Dizzy.c */
-void InitTextureScroll(void);                                 /* TexEffect.c */
-void InitPointLight(void);                                    /* PointLight.c */
-void SetPointLightOn(int PLightNo, float *Col, float Radius); /* PointLight.c */
-int KnMsgMng_MsgAllClear(void);                               /* KuonMsg.c */
+/* Sound/VagStm.c, whose header does not declare them yet. */
+int CheckVagStmFade(unsigned char track);
+void PlayBgmVagStm(int sceneNo, int id);
 
 #define MDL_NUM 770
 #define MDL_TOP 48    /* the first model the minigame moves and draws */

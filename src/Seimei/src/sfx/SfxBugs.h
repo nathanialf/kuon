@@ -29,6 +29,11 @@ struct SFXBUGS_CREATEPRM_ST_ {
     unsigned char bWallL;    /* 81 */
 };
 
+int SfxBugs_Initialize(void);
+int SfxBugs_Action(unsigned short hMng_, float dt_);
+int SfxBugs_ActionAll(float dt_);
+int SfxBugs_Draw(unsigned short hMng_);
+int SfxBugs_DrawAll(void);
 unsigned short SfxBugs_Create(struct SFXBUGS_CREATEPRM_ST_ *pParam_);
 
 #endif /* SEIMEI_SFXBUGS_H */

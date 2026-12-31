@@ -7,11 +7,8 @@
 #ifndef SEIMEI_SGHDRAW_H
 #define SEIMEI_SGHDRAW_H
 
-#include "../../Model.h"
-
-/* Entry points of files whose headers are not in the tree yet. */
-void PlayMi3(struct _mdlmng *lpMdlMng);    /* Anim.c */
-void MasterMove(struct _mdlmng *lpMdlMng); /* Anim.c */
+#include "Anim.h"
+#include "Model.h"
 
 void sghDraw(void);
 
