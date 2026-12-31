@@ -26,6 +26,7 @@
 /* Timers. */ /* derived name */
 #define T0_COUNT ((volatile int *)0x10000000)
 #define T0_MODE ((volatile int *)0x10000010)
+#define T0_COMP ((volatile int *)0x10000020)
 #define T1_COUNT ((volatile int *)0x10000800)
 #define T1_MODE ((volatile int *)0x10000810)
 #define T2_COUNT ((volatile int *)0x10001000)

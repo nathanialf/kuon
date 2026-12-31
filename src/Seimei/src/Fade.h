@@ -33,7 +33,5 @@ void SetFadeSceneLoad(int SceneNo, int CamId);
 void SetFadeMovieLoad(int SceneNo, int CamId, int MovieId);
 
 /* The other sources' entry points this file calls, whose headers are not in the tree yet. */
-int GetDramaReadFlag(void);                                        /* Drama.c */
-void ReadDramaData(int sceneID, int dramaID, int bSetUp);          /* Drama.c */
-void SetSceneLoad(unsigned short scene_id, unsigned short cam_id); /* Scene.c */
-void SetLoadMovieId(unsigned char MovieId);                        /* Scene.c */
+int GetDramaReadFlag(void);                               /* Drama.c */
+void ReadDramaData(int sceneID, int dramaID, int bSetUp); /* Drama.c */
