@@ -1,5 +1,6 @@
 #include "Fade.h"
 #include "Main.h"
+#include "Scene.h"
 #include "Sprite.h"
 #include "sce/stddef.h"
 #include "sce/string.h"

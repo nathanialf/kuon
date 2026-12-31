@@ -10,6 +10,7 @@
 #include "Miz.h"
 #include "Model.h"
 #include "My.h"
+#include "Sound/Snd.h"
 #include "Tex.h"
 #include "sce/libcdvd.h"
 #include "sce/sifrpc.h"
@@ -35,7 +36,7 @@ void InitFileSystem(void)
     sceCdMmode(2);
 }
 
-void ReadRootPath(void)
+void ReadRootPath(char *lpArg)
 {
     memset(RootPath, 0, sizeof(RootPath));
     memset(ScePath, 0, sizeof(ScePath));

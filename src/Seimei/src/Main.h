@@ -60,3 +60,20 @@ void SetGoToTitleFade(void);
 void SetGoToEndingFlag(void);
 int CheckGoToEndingFlag(void);
 void SetGoToEndingFade(void);
+
+/* The other sources' entry points main calls, whose headers are not in the tree yet. */
+void DrawInit(void);                       /* Draw.c */
+void DrawClearImage(void);                 /* Draw.c */
+void DrawSetClearColor(int *col);          /* Draw.c */
+void SetAllBindInfo(void);                 /* Binder.c */
+void InitVagStm(void);                     /* VagStm.c */
+void InitBloodStain(void);                 /* TexEffect.c */
+int Menu_TD_Init(void);                    /* MenuTD.c */
+int CsMngInitialize(void);                 /* ClothSimulator.c */
+int CsMngInit(void);                       /* ClothSimulator.c */
+void LoadTitleTexture(void);               /* Title.c */
+void TitleLoop(int AfterClear);            /* Title.c */
+void FreeTitleTexture(void);               /* Title.c */
+int KnMenuMng_Initialize(void);            /* KuonMenu.c */
+int KnMenuMng_Init(unsigned int menu_num); /* KuonMenu.c */
+int SND_SecLoadCommon(void);               /* Sec.c, whose header declares GameSt itself */

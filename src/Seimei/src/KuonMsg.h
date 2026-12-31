@@ -6,6 +6,7 @@
 #pragma once
 
 #include "Msg.h"
+#include "TmpMenu.h"
 
 enum _KUON_MSG__USER_DATA_EN {
     KUON_MSG__USER_DATA__PLAYER_RESTART_OFF = 0x1,
@@ -53,23 +54,3 @@ int KnMsgMng_MsgClear(void);
 int KnMsgMng_MsgAllClear(void);
 int KnMsgMng_CheckMsgNone(void);
 unsigned short **KnMsgMng_GetMapNameMsg(void);
-
-/* TmpMenu.c's, whose header is not in the tree yet. */
-enum _TMP_MENU__UDDRAW_ORDER_EN {
-    TMP_MENU__UDDRAW_ORDER__ON,
-    TMP_MENU__UDDRAW_ORDER__OFF,
-    TMP_MENU__UDDRAW_ORDER__OFF_FORCE,
-};
-
-struct _TMP_MENU_MNG_ST {
-    struct _MNG_STATE_ST mng_state;
-    int DrawState;
-    unsigned char **pTmpMenuFileBuf;
-    float draw_up_rate;
-    unsigned char dmy[12];
-};
-
-extern struct _TMP_MENU_MNG_ST g_TmpMenuMng;
-
-int TmpMenuMng_SetUDBlackDraw(struct _TMP_MENU_MNG_ST *pTmpMenuMng,
-                              enum _TMP_MENU__UDDRAW_ORDER_EN order);

@@ -64,16 +64,8 @@ typedef struct {
     unsigned int ItemObjectData;
 } MAP_HEAD; /* derived name */
 
-typedef struct {
-    unsigned char bLoad;
-    unsigned char movie_id;
-    unsigned char unused[2];
-    unsigned short scene_id;
-    unsigned short cam_id;
-} SCENE_LOAD; /* derived name */
-
 static SCENE_LOAD SceneLoad;
-static SCENE_LOAD *lpSceneLoad = &SceneLoad;
+SCENE_LOAD *lpSceneLoad = &SceneLoad;
 static unsigned char *lpSceneFile;
 static unsigned short LoadCamReserve = 0xFFFF;
 

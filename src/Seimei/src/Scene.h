@@ -7,6 +7,17 @@
 #ifndef SEIMEI_SCENE_H
 #define SEIMEI_SCENE_H
 
+/* The scene a load is waiting for. */
+typedef struct {
+    unsigned char bLoad;
+    unsigned char movie_id;
+    unsigned char unused[2];
+    unsigned short scene_id;
+    unsigned short cam_id;
+} SCENE_LOAD; /* derived name */
+
+extern SCENE_LOAD *lpSceneLoad;
+
 void InitSceneLoad(void);
 void InitSceneLoadFlag(void);
 void SetSceneLoad(unsigned short scene_id, unsigned short cam_id);

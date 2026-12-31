@@ -10,16 +10,7 @@
 #include "sce/stddef.h"
 #include "sce/string.h"
 
-#define PI 3.14159265f                 /* derived name */
 #define RADIAN(deg) ((deg) * 0.01745f) /* derived name */
-
-/* Derived name. */
-#define ABS(x) ((x) < 0.0f ? -(x) : (x))
-
-/* Brings an angle back into -PI to PI.  Derived name. */
-#define NORM_ANGLE(ang)                                                                            \
-    ((PI + (ang) >= 0.0f) ? (ang) - PI * 2.0f * (int)((PI + (ang)) / (PI * 2.0f))                  \
-                          : PI * 2.0f + ((ang) - PI * 2.0f * (int)((PI + (ang)) / (PI * 2.0f))))
 
 static int GetMyDamageAnim(void *lpDamageParam);
 
@@ -116,7 +107,7 @@ static int GetMyDamageAnim(void *lpDamageParam)
     Ang =
         Math_VectorToAngle(lpMy->Pos[0] - lpDmgPrm->DmgPos[0], lpMy->Pos[2] - lpDmgPrm->DmgPos[2]) -
         lpMy->Ang[1];
-    Ang = NORM_ANGLE(Ang);
+    Ang = NORMALIZE_ANGLE(Ang);
 
     switch (lpMy->IndexAnim) {
     case 70:
@@ -190,7 +181,7 @@ int CheckP030Counter(void *lpDamageParam, struct _mdlmng *lpMaster)
         sceVu0CopyVector(DmgPos, lpDmgPrm->DmgPos);
 
     Ang = Math_VectorToAngle(-(DmgPos[0] - lpMy->Pos[0]), -(DmgPos[2] - lpMy->Pos[2]));
-    lpMyCtrl->lpP030->Ang[1] = NORM_ANGLE(Ang);
+    lpMyCtrl->lpP030->Ang[1] = NORMALIZE_ANGLE(Ang);
 
     return 1;
 }

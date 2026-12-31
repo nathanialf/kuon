@@ -249,10 +249,10 @@ static int _sceSifLoadModule(void *name, int arglen, int args, int ret, int rpcn
     return r;
 }
 
-int sceSifLoadModule(void *name, int arglen, int args)
+int sceSifLoadModule(void *name, int arglen, const char *args)
 {
     int local;
-    return _sceSifLoadModule(name, arglen, args, (int)&local, 0);
+    return _sceSifLoadModule(name, arglen, (int)args, (int)&local, 0);
 }
 
 int sceSifLoadStartModule(void *name, int arglen, int args, int ret)

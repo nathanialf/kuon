@@ -14,7 +14,7 @@ typedef struct {
     unsigned char a;
 } FONT_COLOR; /* derived name */
 
-void FontInit(void);
+void FontInit(int Type);         /* the parameter is unused: its name is derived */
 void FontDrawBegin(int bPacket); /* the parameter is unused: its name is derived */
 void FontDrawEnd(void);
 void SetFontColor(FONT_COLOR col);

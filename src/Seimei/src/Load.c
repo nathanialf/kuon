@@ -10,8 +10,12 @@
 #include "My.h"
 #include "Pad.h"
 #include "Param.h"
+#include "Scene.h"
+#include "Sound/Snd.h"
 #include "Sprite.h"
 #include "Tex.h"
+#include "TmpMenu.h"
+#include "Vram.h"
 #include "sce/stddef.h"
 #include "sce/stdio.h"
 
@@ -32,7 +36,7 @@ static int LoadSceneAndCamera[3][2] = {
 static void DrawLoading(void);
 static void DrawMapTitle(unsigned short MoveFontRange);
 
-void LoadPrevGameLoop(void)
+void LoadPrevGameLoop(int argc, char **argv)
 {
     InitMyEquip();
 
@@ -55,7 +59,7 @@ void FreePrevGameLoop(void)
     TmpMenuMng_SetUDBlackDraw(&g_TmpMenuMng, TMP_MENU__UDDRAW_ORDER__OFF_FORCE);
 }
 
-void LoadPrevTitleLoop(void)
+void LoadPrevTitleLoop(int argc, char **argv)
 {
     static int Load = 0;
 
@@ -75,7 +79,7 @@ void FreePrevTitleLoop(void)
     SFX_DeleteAll(1);
 }
 
-void LoadMiniGameData(void)
+void LoadMiniGameData(int argc, char **argv)
 {
     MGLoadTexture();
 
@@ -93,7 +97,7 @@ void FreeMiniGameData(void)
     SND_SecRemoveMap();
 }
 
-void SetInitLoadScene(void)
+void SetInitLoadScene(int argc, char **argv)
 {
     SetSceneLoad(LoadSceneAndCamera[GameSt.PlayerId][0], LoadSceneAndCamera[GameSt.PlayerId][1]);
 }
@@ -151,20 +155,12 @@ void FreeLoadingTexture(void)
         lpTexMng->bUse = 0;
 }
 
-/* Derived name: the image has no copy of this function. */
-static void SetFadeBlack(unsigned char Type, int Timer)
-{
-    int Col[4] = {0, 0, 0, 0};
-
-    SetFadeMng(Type, Col, Timer, NULL, NULL, 0, 0);
-}
-
 void LoadingLoop(void)
 {
     unsigned int State = 1;
     unsigned short MoveFontRange = 200;
 
-    SetFadeBlack(0, 30);
+    SetFadeMng(0, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
 
     do {
         KickMdlPacket();
@@ -176,14 +172,14 @@ void LoadingLoop(void)
             break;
         case 2:
             if (!FileCheckAsyncBusy()) {
-                SetFadeBlack(1, 30);
+                SetFadeMng(1, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
 
                 State = 3;
             }
             break;
         case 3:
             if (CheckFadeEnd()) {
-                SetFadeBlack(0, 30);
+                SetFadeMng(0, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
                 State = 0;
             }
             break;
