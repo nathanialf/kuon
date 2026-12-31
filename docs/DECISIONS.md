@@ -1426,3 +1426,27 @@ final, and b50 against b52 when `MmoFsFontDraw.c` lands.
 The movie player `src/fslib/fsmpg/` is prebuilt too and the game's row
 gives its bytes; `mpgCallback.c` is its own file (mpg.o calls its
 functions where the automatic inliner would have expanded them).
+
+### Three one-function holds: what the compiler says, and one refusal (2026-12-31)
+
+Read in `mwccps2.exe` 3.0b38 by worker P39 (addresses are the
+compiler's):
+- `FontReplaceUnicode`: the allocator colours by cost over degree
+  (0x4c4060, 0x516530); a block's weight is set by its first statement
+  (0x4361f0) and a loop's exit label keeps the loop's weight. With the
+  `vsprintf` block's weight forced to 1 in the compiler's memory the
+  held text is equal in all 29 words. So the developer's text has, on
+  free lines 177 to 179, a statement outside the loop followed by a
+  block boundary that leaves no instructions. Its spelling is not found.
+- `IopToEeRpcDispatch`: the differing word is `addu a1,v1,zero`, the
+  peephole's fold of an add whose other operand became the zero
+  register (0x4bdb80), not a register copy. The text has the buffer
+  plus a zero that the optimiser did not fold.
+- `__sghMode_OrderPlayerEnd`: equal in all 72 words with a helper
+  `int n = spots; switch (n) { case 0: break; } return n;`. Refused as
+  written: a function that only returns its argument is a steer. It
+  shows the shape of the developer's text (an expanded helper with an
+  `int` local and an emptied `switch`); it is adopted only as a real
+  helper with a place in the file's free lines and the counter's
+  support.
+No compiler difference is indicated in any of the three.
