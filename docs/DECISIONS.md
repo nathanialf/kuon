@@ -1149,3 +1149,15 @@ in the base; plain text gives the wrong order. The 28-instruction matrix
 product (31 units, 63 sites) cannot be expanded under `auto` and needs
 the keyword or a raised limit. The keyword remains forbidden in game
 code by the maintainer's ruling; this evidence is for the maintainer.
+
+### The bar for an `inline` exception (maintainer, 2026-12-31)
+
+The keyword stays out of game code. An exception can be asked for only
+when both hold: it is minimal (the fewest functions, each one named, each
+with its own evidence in the image), and it is proven that nothing else
+can be done at all, by exhausting the compiler: every mechanism the
+compiler binary offers (options, pragmas, declaration specifiers,
+attributes, header and macro structures, every build that accepts the
+row) enumerated, tested and recorded, so that the proof can be rerun.
+Until such a proof exists and the maintainer grants the exception, the
+files concerned stay held.
