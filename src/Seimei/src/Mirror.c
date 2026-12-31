@@ -9,6 +9,7 @@
 #include "Draw.h"
 #include "DrawOT.h"
 #include "Main.h"
+#include "MathUtil.h"
 #include "Model.h"
 #include "Packet.h"
 #include "Vmd.h"
@@ -17,7 +18,6 @@
 #include "sce/string.h"
 
 #define NULL 0
-#define PI 3.14159265f /* derived name */
 
 #define WATER_SURFACE_NUM 32 /* derived name */
 #define WATER_GRID_NUM 6     /* derived name: points on a side of a surface */
@@ -34,46 +34,13 @@
      ((unsigned long)(datm) << 15) | ((unsigned long)(zte) << 16) |                                \
      ((unsigned long)(ztst) << 17)) /* derived name */
 
-/* Brings an angle back into -PI to PI.  Derived name. */
-#define NORM_ANGLE(ang)                                                                            \
-    ((PI + (ang) >= 0.0f) ? (ang) - PI * 2.0f * (int)((PI + (ang)) / (PI * 2.0f))                  \
-                          : PI * 2.0f + ((ang) - PI * 2.0f * (int)((PI + (ang)) / (PI * 2.0f))))
-
-/* A matrix from a position, an angle and a scale, each taken once.  The base has no local for them,
-   so a function was expanded here.  Derived name. */
-#define MAKE_MATRIX(mat, pos, ang, scl)                                                            \
+/* MAKE_MATRIX with the position and the scale each taken once: the image makes the scale's vector
+   once and reads the surface's record once.  Derived name. */
+#define MAKE_MATRIX_ONCE(mat, pos, ang, scl)                                                       \
     {                                                                                              \
         float *_scl = (scl);                                                                       \
-        float *_ang = (ang);                                                                       \
         float *_pos = (pos);                                                                       \
-        float _r[3];                                                                               \
-        float _s[3];                                                                               \
-        float _c[3];                                                                               \
-        _r[0] = NORM_ANGLE(_ang[0]);                                                               \
-        _r[1] = NORM_ANGLE(_ang[1]);                                                               \
-        _r[2] = NORM_ANGLE(_ang[2]);                                                               \
-        _s[0] = sinf(_r[0]);                                                                       \
-        _c[0] = cosf(_r[0]);                                                                       \
-        _s[2] = sinf(_r[2]);                                                                       \
-        _c[2] = cosf(_r[2]);                                                                       \
-        _s[1] = sinf(_r[1]);                                                                       \
-        _c[1] = cosf(_r[1]);                                                                       \
-        (mat)[0][0] = _scl[0] * _c[1] * _c[2];                                                     \
-        (mat)[0][1] = _scl[0] * _s[2];                                                             \
-        (mat)[0][2] = _scl[0] * -_s[1] * _c[2];                                                    \
-        (mat)[0][3] = 0.0f;                                                                        \
-        (mat)[1][0] = _scl[1] * (_s[1] * _s[0] - _c[1] * _s[2] * _c[0]);                           \
-        (mat)[1][1] = _scl[1] * _c[2] * _c[0];                                                     \
-        (mat)[1][2] = _scl[1] * (_c[1] * _s[0] + _s[1] * _s[2] * _c[0]);                           \
-        (mat)[1][3] = 0.0f;                                                                        \
-        (mat)[2][0] = _scl[2] * (_s[1] * _c[0] + _c[1] * _s[2] * _s[0]);                           \
-        (mat)[2][1] = _scl[2] * -_c[2] * _s[0];                                                    \
-        (mat)[2][2] = _scl[2] * (_c[1] * _c[0] - _s[1] * _s[2] * _s[0]);                           \
-        (mat)[2][3] = 0.0f;                                                                        \
-        (mat)[3][0] = _pos[0];                                                                     \
-        (mat)[3][1] = _pos[1];                                                                     \
-        (mat)[3][2] = _pos[2];                                                                     \
-        (mat)[3][3] = 1.0f;                                                                        \
+        MAKE_MATRIX(mat, _pos, ang, _scl);                                                         \
     }
 
 /* If a screen position is one the GS can draw.  Derived name. */
@@ -321,8 +288,8 @@ static void UpdateWaterSurface(WATER_SURFACE_MNG *lpWaterMng)
         }
     }
 
-    MAKE_MATRIX(lsMat, lpWaterMng->lpWaterInfo->Pos, lpWaterMng->lpWaterInfo->Ang,
-                ((sceVu0FVECTOR){1.0f, 1.0f, 1.0f, 1.0f}));
+    MAKE_MATRIX_ONCE(lsMat, lpWaterMng->lpWaterInfo->Pos, lpWaterMng->lpWaterInfo->Ang,
+                     ((sceVu0FVECTOR){1.0f, 1.0f, 1.0f, 1.0f}));
     sceVu0MulMatrix(lsMat, lpDrawMng->wsMat, lsMat);
 
     sceVu0RotTransPersN(ScreenXYZ[0], lsMat, WorldPos[0], WATER_GRID_NUM * WATER_GRID_NUM, 0);
