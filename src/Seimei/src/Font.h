@@ -110,5 +110,3 @@ int FsFontEnd(void);
 void FsFontReSetSendTexFlag(void);
 int FsFontGetSendTexFlag(void);
 void FsFontInitBugPath(void);
-void ResetVramAddr(void);   /* Vram.c */
-void *GetGameTexList(void); /* TexList.c */
