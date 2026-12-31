@@ -44,3 +44,17 @@ src/Seimei/src/Riddle.c PlayRiddle002.OffSet
 src/Seimei/src/Riddle.c InitRiddle003.BasePos
 src/Seimei/src/Riddle.c InitRiddle003.InitPos
 src/Seimei/src/Peep.c PeepCameraInfo
+src/Seimei/src/MiniGame/MiniGame.c InitMiniGameData.pos image=@724
+src/Seimei/src/MiniGame/sgh/sghDice.c DICE_ANIME_INIT_POS
+src/Seimei/src/MiniGame/sgh/sghDice.c DICE_ANIME_INIT_SCALE
+src/Seimei/src/MiniGame/sgh/sghDice.c __sghDice_AnimeCast.aSteptbl
+src/Seimei/src/MiniGame/sgh/sghDice.c __sghDice_AnimeCast.aSlanttbl
+src/Seimei/src/MiniGame/sgh/sghDice.c __sghDice_AnimeCast.aBoundSndtbl
+src/Seimei/src/MiniGame/sgh/sghMap.c sghMap_MainInit.map0 type=@anon0 image=@724
+src/Seimei/src/MiniGame/sgh/sghMap.c sghMap_MainInit.map1 type=@anon0 image=@726
+src/Seimei/src/MiniGame/sgh/sghMsg.c CL_CHOICE
+src/Seimei/src/MiniGame/sgh/sghMsg.c CL_UNCHOICE
+src/Seimei/src/MiniGame/sgh/sghMsg.c __sghMsg_OrderPlayer.nameposXtbl image=@760
+src/Seimei/src/MiniGame/sgh/sghSprite.c sghSprite_Frontend.aWinBgSprite
+src/Seimei/src/MiniGame/sgh/sghSprite.c sghSprite_Frontend.aWinFeSprite
+src/Seimei/src/MiniGame/sgh/sghSprite.c sghSprite_Frontend.aWinBlSprite

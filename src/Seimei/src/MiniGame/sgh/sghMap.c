@@ -96,8 +96,12 @@ SGHKNUMLIST sghMap_Eval(SGHKNUM *map_, unsigned char ktgt_, unsigned char spots_
 
 static void __sghMap_MainMapInit(void)
 {
-    SGHKNUM map0 = {{0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 3, 0, 5}};
-    SGHKNUM map1 = {{0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 3, 0, 5}};
+    SGHKNUM map0 = {
+#include "sghMap/sghMap_MainInit.map0.inc"
+    };
+    SGHKNUM map1 = {
+#include "sghMap/sghMap_MainInit.map1.inc"
+    };
 
     gMainTblMap.knumlist.map[0] = map0;
     gMainTblMap.knumlist.map[1] = map1;

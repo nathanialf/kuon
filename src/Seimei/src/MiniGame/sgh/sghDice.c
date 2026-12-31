@@ -22,10 +22,11 @@ typedef struct {
 } SGHDICEMNG;                            /* derived name */
 
 const sceVu0FVECTOR DICE_ANIME_INIT_POS[DICE_NUM] = {
-    {0.7f, -0.4f, 0.04f, 1.0f},
-    {0.75f, -0.4f, -0.06f, 1.0f},
+#include "sghDice/DICE_ANIME_INIT_POS.inc"
 };
-const sceVu0FVECTOR DICE_ANIME_INIT_SCALE = {1.2f, 1.2f, 1.2f, 1.0f};
+const sceVu0FVECTOR DICE_ANIME_INIT_SCALE = {
+#include "sghDice/DICE_ANIME_INIT_SCALE.inc"
+};
 
 static void __sghDice_AnimeRot(struct _mdlmng *lpMdlMng);
 static void __sghDice_AnimeCast(struct _mdlmng *lpMdlMng);
@@ -216,9 +217,15 @@ static void __sghDice_AnimeRot(struct _mdlmng *lpMdlMng)
 static void __sghDice_AnimeCast(struct _mdlmng *lpMdlMng)
 {
     SGHINFO *pGmInfo = sghGetGameInfo();
-    int aSteptbl[DICE_BOUND_NUM] = {20, 24, 28};
-    float aSlanttbl[DICE_BOUND_NUM] = {0.002f, 0.001f, 0.0002f};
-    int aBoundSndtbl[DICE_BOUND_NUM] = {5004, 5011, 5012};
+    int aSteptbl[DICE_BOUND_NUM] = {
+#include "sghDice/__sghDice_AnimeCast.aSteptbl.inc"
+    };
+    float aSlanttbl[DICE_BOUND_NUM] = {
+#include "sghDice/__sghDice_AnimeCast.aSlanttbl.inc"
+    };
+    int aBoundSndtbl[DICE_BOUND_NUM] = {
+#include "sghDice/__sghDice_AnimeCast.aBoundSndtbl.inc"
+    };
     float inv_step;
     float difx; /* derived name */
     float dify;
