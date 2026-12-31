@@ -208,7 +208,7 @@ void SetPieceAnimeMovePos(unsigned int PieceID)
 
 void SetChoisePiecePosSearch(unsigned char mode)
 {
-    MGPIECETBL *pTable;
+    const MGPIECETBL *pTable;
 
     pTable = GetPieceTable();
     g_ChoisePiecePos = mode * 12;
@@ -590,7 +590,7 @@ static void PadDiceThrowPlayer(void)
 
 static void PadChoisePiecePlayer(void)
 {
-    MGPIECETBL *pTable = GetPieceTable();
+    const MGPIECETBL *pTable = GetPieceTable();
     PADDATA *lpPad = lpPadData[GameSt.padport];
     MGPIECEANIME *pPieceAnime = GetPieceAnimeInfo(); /* derived name */
     MGDIEANIME *pDieAnime = GetDieAnimeInfo();
@@ -1258,7 +1258,7 @@ static void PadTutorialThrow1(void)
 
 static void PadTutorialChoicePiece(void)
 {
-    MGPIECETBL *pTable = GetPieceTable();
+    const MGPIECETBL *pTable = GetPieceTable();
     PADDATA *lpPad = lpPadData[GameSt.padport];
     MGPIECEANIME *pPieceAnime = GetPieceAnimeInfo(); /* derived name */
     MGDIEANIME *pDieAnime = GetDieAnimeInfo();
@@ -1706,7 +1706,7 @@ static void Pad2PMode1PDiceThrowPlayer(void)
 
 static void Pad2PMode1PChoisePiecePlayer(void)
 {
-    MGPIECETBL *pTable = GetPieceTable();
+    const MGPIECETBL *pTable = GetPieceTable();
     PADDATA *lpPad = lpPadData[0];
     MGPIECEANIME *pPieceAnime = GetPieceAnimeInfo(); /* derived name */
     MGDIEANIME *pDieAnime = GetDieAnimeInfo();
@@ -1894,7 +1894,7 @@ static void Pad2PMode2PDiceThrowPlayer(void)
 
 static void Pad2PMode2PChoisePiecePlayer(void)
 {
-    MGPIECETBL *pTable = GetPieceTable();
+    const MGPIECETBL *pTable = GetPieceTable();
     PADDATA *lpPad = lpPadData[1];
     MGPIECEANIME *pPieceAnime = GetPieceAnimeInfo(); /* derived name */
     MGDIEANIME *pDieAnime = GetDieAnimeInfo();
