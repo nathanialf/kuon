@@ -5,6 +5,8 @@
  */
 #pragma once
 
+#include "Tex.h"
+
 void ItemMng_SetCollectData(void *pData_);
 void *ItemMng_GetCollectData(void);
 void ItemMng_Clear(void);
@@ -12,10 +14,12 @@ void ItemMng_CallBack_FinishLoadFile_ItemList(void);
 int ItemMng_GetItemProc(int ItemId, int EventFlag, int CtrlObjType, int CtrlObjId, int num_);
 int ItemMng_Add(unsigned short type_, unsigned short idx_, short num_);
 unsigned short ItemMng_GetItemNum(unsigned short type_, unsigned short idx_);
+TEX_MNG *ItemMng_GetItemTex(unsigned short type_, unsigned short idx_);
 char *ItemMng_GetItemNote(unsigned short type_, unsigned short idx_);
 char *ItemMng_GetItemName(unsigned short type_, unsigned short idx_);
 int ItemMng_Add_Direct(unsigned short item_id_, short num_);
 unsigned short ItemMng_GetItemNum_Direct(unsigned short item_id_);
+TEX_MNG *ItemMng_GetItemTex_Direct(unsigned short item_id_);
 char *ItemMng_GetItemNote_Direct(unsigned short item_id_);
 char *ItemMng_GetItemName_Direct(unsigned short item_id_);
 int ItemMng_GetItemBySequence(unsigned short type_, unsigned short sequence_);
