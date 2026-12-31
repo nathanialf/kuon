@@ -33,6 +33,7 @@ typedef struct {
 
 struct sceCdCLOCK;
 
+int sceCdDiskReady(int mode); /* definition in sce/ */
 int sceCdInit(int mode);
 int sceCdMmode(int media);                                                /* definition in sce/ */
 int sceCdRead(int lsn, int sectors, void *buf, CdRMode *mode);            /* definition in sce/ */
@@ -40,9 +41,12 @@ int sceCdReadClock(struct sceCdCLOCK *clock);                             /* def
 int sceCdSearchFile(sceCdlFILE *fp, const char *name);                    /* definition in sce/ */
 int sceCdStInit(int bufmax, int bankmax, void *buf);                      /* definition in sce/ */
 int sceCdStRead(int sectors, void *buf, int mode, int *err);              /* definition in sce/ */
+int sceCdStSeekF(int lsn);                                                /* definition in sce/ */
 int sceCdStStart(int lsn, CdRMode *mode);                                 /* definition in sce/ */
 int sceCdStStat(void);                                                    /* definition in sce/ */
 int sceCdStStop(void);                                                    /* definition in sce/ */
 int sceCdStream(int lsn, int sectors, void *buf, int cmd, CdRMode *mode); /* definition in sce/ */
+
+int sceCdTrayReq(int param, int *traychk); /* definition in sce/ */
 
 #endif /* SCE_LIBCDVD_LIBCDVD_H */

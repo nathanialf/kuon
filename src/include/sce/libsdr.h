@@ -24,6 +24,7 @@
 #define SD_C_SPDIF_MODE 0x0a
 #define SD_SPDIF_MEDIA_DVD 0x0800
 
+int sceSdRemote(int wait, int func, ...);
 int sceSdRemoteInit(void);
 int sceSdTransToIOP(unsigned int src, unsigned int dest, int size, int block);
 
