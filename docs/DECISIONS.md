@@ -608,3 +608,29 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   and source file carries the name the image gives, in the sources and on
   the dashboard, unmatched functions included
   (`publish_unmatched_names` in `tools/kuon_version.py`).
+
+- D3, `crt0` settled (2026-12-31; replaces the open note above). The
+  start-up module was assembled by CodeWarrior's own assembler
+  (`asm_r5900_elf.exe`), not by any ee-gcc one: the developer's project
+  assembled SCE's `crt0.s` itself. Evidence (worker's table over the 15
+  assembly files; the supervisor ran the gate): every ee-gcc assembler
+  and option leaves `crt0` four words off or loses the libc files; the
+  CodeWarrior assembler of builds 2.4, 3.0b38, 3.0.1b95 and 3.0.1b103
+  gives it byte-equal; the base has four `or`-form moves in the SDK
+  region, all in `crt0`, against 4818 `daddu` ones; and `crt0`'s section
+  symbols alone carry sizes (552, 324), as a scratch link reproduces only
+  from the CodeWarrior object. Flags word `mwas` (build 3.0b38's
+  assembler; the bytes do not separate the four builds), row
+  `src/sce/crt0/`.
+- D6 corrected: the kernel code three libkernl members carry (`tlbsrc`,
+  `osdsrc`, `srcfile`) is NOT assembly, and the ruling above that it be
+  written as assembly is withdrawn. The symbols are sized local C arrays
+  in the member's `.data`, and their contents are compiled C: C sources
+  built with the 2.9 compiler at `-G 0 -O2` and linked at 0x80075000,
+  0x80074000 and 0x80076000 equal all three arrays with no differing
+  word. So Sony built that code separately and included the result as an
+  array; the tree does the same: `src/sce/libkernl/kpatch/` holds the C
+  (and the two routines that are assembly, `usercall.s` and `eenull.s`),
+  `tools/link_kpatch.py` links it at build time into array headers under
+  `build/`, never tracked. Kernel-side functions with no name in any
+  image are `FUN_8000xxxx`.

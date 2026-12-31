@@ -15,3 +15,5 @@ src/sce/libdma/ eegcc_as210 -G 0 -O2
 src/sce/libcdvd/ eegcc_as210 -G 0 -O2
 src/sce/libdev/ eegcc_as210 -G 0 -O2
 src/fslib/fscconv/ eegcc296 -G 0 -O2
+src/sce/crt0/ mwas -gnu
+src/sce/libkernl/kpatch/ eegcc_as210 -G 0 -O2

@@ -41,33 +41,17 @@ typedef struct { /* field names derived */
     void *func;
 } SyscallEntry; /* derived name */
 
-/* The members' own thunks of system calls 90, 91 and 116.  Call 90 is what
-   the member first sets, by call 116, to its copy routine; 91 it then sets to
-   an entry of the code it copied, which answers the handler of a call. */
-int tlb_Copy(void *dest, void *src, unsigned int size);
-void *tlb_GetEntryAddress(int num);
-void tlb_setup(int num, void *func);
 int SetTLBEntry(int index, unsigned int mask, unsigned int hi, unsigned int lo0, unsigned int lo1);
-void osd_setup(int num, void *func);
-int osd_Copy(void *dest, void *src, unsigned int size);
-void *osd_GetEntryAddress(int num);
-void alarm_setup(int num, void *func);
-int alarm_Copy(void *dest, void *src, unsigned int size);
-void *alarm_GetEntryAddress(int num);
 
 void *SetTLBHandler(void *handler);
 unsigned int SetDebugHandler(int cause, void *handler);
-int tlb_kCopy(unsigned int *dest, unsigned int *src, unsigned int size);
 void InitTLBFunctions(void);
 int InitTLB(void);
-int InitTLB32MB(void);
 extern int __sce_sema_id;
 int __sceKernlGetEhSemaId(void);
 unsigned int GetSystemCallEntry(int num);
 void _InitSys(void);
-int osd_kCopy(unsigned int *dest, unsigned int *src, unsigned int size);
 void InitExecPS2(void);
-int alarm_kCopy(unsigned int *dest, unsigned int *src, unsigned int size);
 void InitAlarm(void);
 void sceSifInitRebootNotify(void);
 

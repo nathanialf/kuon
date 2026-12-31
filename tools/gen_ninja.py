@@ -30,8 +30,21 @@ EEGCC = {
     "eegcc296": "tools/cc/ee-gcc2.96/bin/ee-gcc",
     # cc1 of 2.9-991111 with the assembler of the 2.96 release
     # (2.10-ee-001003-1): -B puts that as ahead of the driver's own.
+    "mwas": "tools/cc/wibo tools/cc/mwcps2-3.0b38-030307/asm_r5900_elf.exe",
     "eegcc_as210": "tools/cc/ee-gcc2.9-991111/bin/ee-gcc -Btools/cc/ee-gcc2.96/ee/bin/",
 }
+
+
+# Kernel code three libkernl members carry as an array of words: the array's
+# name, the address its sources are linked at, the sources. The array goes to
+# a header under build/, never tracked.
+KPATCH_DIR = "src/sce/libkernl/kpatch"
+KPATCH = [
+    ("tlbsrc", 0x80075000, ["tlbsrc.c"]),
+    ("osdsrc", 0x80074000, ["osdsrc.c"]),
+    ("srcfile", 0x80076000, ["srcfile.c", "usercall.s"]),
+    ("eenull", 0x00082000, ["eenull.s"]),
+]
 
 
 def read_flags(path):
@@ -54,7 +67,8 @@ def main() -> int:
     flags = read_flags(p["flags"])
     on_disk = set(subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "src/*.c", "src/*.s"],
                                  cwd=ROOT, capture_output=True, text=True).stdout.split())
-    stray = sorted(on_disk - set(sources))
+    patch_sources = [f"{KPATCH_DIR}/{f}" for _, _, files in KPATCH for f in files]
+    stray = sorted(on_disk - set(sources) - set(patch_sources))
     absent = sorted(s for s in sources if not (ROOT / s).exists())
     if stray or absent:
         for s in stray:
@@ -85,12 +99,15 @@ def main() -> int:
         "  description = MWCC $in",
         *(line for name, driver in EEGCC.items() for line in (
             f"rule {name}",
-            f"  command = {driver} -c $flags -nostdinc -Isrc/include/sce -o $out $in",
+            f"  command = {driver} $flags -o $out $in" if name == "mwas" else f"  command = {driver} -c $flags -nostdinc -Isrc/include/sce -Ibuild/{slug}/kpatch -o $out $in",
             f"  description = {name.upper()} $in")),
         "rule geninc",
         f"  command = VERSION={slug} {py} tools/gen_data_inc.py",
         "  description = DATA INC",
         "  restat = 1",
+        "rule kpatch",
+        f"  command = {py} tools/link_kpatch.py $name $out $addr 256 $in",
+        "  description = KPATCH $name",
         "rule genlink",
         f"  command = VERSION={slug} {py} tools/gen_link.py",
         "  description = STUBS + LCF",
@@ -105,7 +122,19 @@ def main() -> int:
         "",
     ]
     objs = []
-    headers = sorted(str(h.relative_to(ROOT)) for h in (ROOT / "src").rglob("*.h"))
+    patch_headers = []
+    for name, addr, files in KPATCH:
+        po = []
+        for f in files:
+            s = f"{KPATCH_DIR}/{f}"
+            o = str(obj_path(p["build"], s).relative_to(ROOT))
+            fl = next(f for pre, f in flags if s.startswith(pre))
+            po.append(o)
+            out += [f"build {o}: {fl[0]} {s} | {KPATCH_DIR}/kpatch.h", f"  flags = {fl[1]}"]
+        h = f"{b}/kpatch/{name}.h"
+        patch_headers.append(h)
+        out += [f"build {h}: kpatch {' '.join(po)} | tools/link_kpatch.py", f"  name = {name}", f"  addr = {addr:#x}"]
+    headers = patch_headers + sorted(str(h.relative_to(ROOT)) for h in (ROOT / "src").rglob("*.h"))
     for s in sources:
         o = str(obj_path(p["build"], s).relative_to(ROOT))
         fl = next((f for pre, f in flags if s.startswith(pre)), None)
