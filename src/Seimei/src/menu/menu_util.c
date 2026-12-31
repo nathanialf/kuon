@@ -493,8 +493,8 @@ void MI_CntUp_SldBar(union _VARIABLE_UN *pVariable, int id)
     {
     case 1: /* BGM */
 
-        bgm_vol = 32.0f * ((int)GetVagMasterVolume(0) / 16383.0f);
-        wari = bgm_vol;
+        bgm_vol = GetVagMasterVolume(0);
+        wari = (int)(32.0f * (bgm_vol / 16383.0f));
         if ((int)wari < 32)
         {
             wari = wari + 1.0f;
@@ -516,8 +516,8 @@ void MI_CntUp_SldBar(union _VARIABLE_UN *pVariable, int id)
 
     case 2: /* SE */
 
-        se_vol = 32.0f * ((int)SND_GetVol(SND_VOLKIND_SE) / 127.0f);
-        wari = se_vol;
+        se_vol = SND_GetVol(SND_VOLKIND_SE);
+        wari = (int)(32.0f * (se_vol / 127.0f));
         if ((int)wari < 32)
         {
             wari = wari + 1.0f;
@@ -537,8 +537,8 @@ void MI_CntUp_SldBar(union _VARIABLE_UN *pVariable, int id)
 
     case 3: /* voice */
 
-        voice_vol = 32.0f * ((int)GetVagMasterVolume(1) / 16383.0f);
-        wari = voice_vol;
+        voice_vol = GetVagMasterVolume(1);
+        wari = (int)(32.0f * (voice_vol / 16383.0f));
         if ((int)wari < 32)
         {
             wari = wari + 1.0f;
@@ -557,9 +557,9 @@ void MI_CntUp_SldBar(union _VARIABLE_UN *pVariable, int id)
         break;
 
     case 4: /* brightness */
-        se_vol = 32.0f * ((GameSt.Brightness + 100) / 200.0f);
+        se_vol = GameSt.Brightness + 100;
 
-        wari = se_vol;
+        wari = (int)(32.0f * (se_vol / 200.0f));
         if ((int)wari < 32)
         {
             wari = wari + 1.0f;
@@ -588,10 +588,10 @@ void MI_CntDown_SldBar(union _VARIABLE_UN *pVariable, int id)
     int voice_vol;
     switch (id / 10000000)
     {
-    case 1: /* BGM */ bgm_vol = 32.0f * ((int)GetVagMasterVolume(0) / 16383.0f); wari = bgm_vol; if ((int)wari > 0) { wari = wari - 1.0f; wari = (int)wari; wari += 0.01f; Menu_SND_Play2D(20, 100, 600); } else { wari = (int)wari; Menu_SND_Play2D(22, 100, 0); } SetVagMasterVolume(0, 16383.0f * (wari / 32.0f)); SND_SqSetVolume((unsigned char)(255.0f * (wari / 32.0f))); break;
-    case 2: /* SE */ se_vol = 32.0f * ((int)SND_GetVol(SND_VOLKIND_SE) / 127.0f); wari = se_vol; if ((int)wari > 0) { wari = wari - 1.0f; wari = (int)wari; wari += 0.25f; Menu_SND_Play2D(20, 100, 600); } else { wari = (int)wari; Menu_SND_Play2D(22, 100, 0); } SND_SetVol(SND_VOLKIND_SE, 127.0f * (wari / 32.0f)); break;
-    case 3: /* voice */ voice_vol = 32.0f * ((int)GetVagMasterVolume(1) / 16383.0f); wari = voice_vol; if ((int)wari > 0) { wari = wari - 1.0f; wari = (int)wari; wari += 0.01f; Menu_SND_Play2D(20, 100, 600); } else { wari = (int)wari; Menu_SND_Play2D(22, 100, 0); } SetVagMasterVolume(1, 16383.0f * (wari / 32.0f)); break;
-    case 4: /* brightness */ se_vol = 32.0f * ((GameSt.Brightness + 100) / 200.0f); wari = se_vol; if ((int)wari > 0) { wari = wari - 1.0f; wari = (int)wari; wari += 0.15f; Menu_SND_Play2D(20, 100, 600); } else { wari = (int)wari; Menu_SND_Play2D(22, 100, 0); } GameSt.Brightness = 200.0f * (wari / 32.0f) - 100.0f; break;
+    case 1: /* BGM */ bgm_vol = GetVagMasterVolume(0); wari = (int)(32.0f * (bgm_vol / 16383.0f)); if ((int)wari > 0) { wari = wari - 1.0f; wari = (int)wari; wari += 0.01f; Menu_SND_Play2D(20, 100, 600); } else { wari = (int)wari; Menu_SND_Play2D(22, 100, 0); } SetVagMasterVolume(0, 16383.0f * (wari / 32.0f)); SND_SqSetVolume((unsigned char)(255.0f * (wari / 32.0f))); break;
+    case 2: /* SE */ se_vol = SND_GetVol(SND_VOLKIND_SE); wari = (int)(32.0f * (se_vol / 127.0f)); if ((int)wari > 0) { wari = wari - 1.0f; wari = (int)wari; wari += 0.25f; Menu_SND_Play2D(20, 100, 600); } else { wari = (int)wari; Menu_SND_Play2D(22, 100, 0); } SND_SetVol(SND_VOLKIND_SE, 127.0f * (wari / 32.0f)); break;
+    case 3: /* voice */ voice_vol = GetVagMasterVolume(1); wari = (int)(32.0f * (voice_vol / 16383.0f)); if ((int)wari > 0) { wari = wari - 1.0f; wari = (int)wari; wari += 0.01f; Menu_SND_Play2D(20, 100, 600); } else { wari = (int)wari; Menu_SND_Play2D(22, 100, 0); } SetVagMasterVolume(1, 16383.0f * (wari / 32.0f)); break;
+    case 4: /* brightness */ se_vol = GameSt.Brightness + 100; wari = (int)(32.0f * (se_vol / 200.0f)); if ((int)wari > 0) { wari = wari - 1.0f; wari = (int)wari; wari += 0.15f; Menu_SND_Play2D(20, 100, 600); } else { wari = (int)wari; Menu_SND_Play2D(22, 100, 0); } GameSt.Brightness = 200.0f * (wari / 32.0f) - 100.0f; break;
     default: pVariable->_s32 = 0;
     }
 }
