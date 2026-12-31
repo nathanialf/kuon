@@ -21,8 +21,13 @@ typedef struct {
     unsigned short L1 : 1;
     unsigned short R1 : 1;
     unsigned short Rup : 1;
+#ifdef VERSION_KOR
+    unsigned short Rright : 1;
+    unsigned short Rdown : 1;
+#else
     unsigned short Rdown : 1;
     unsigned short Rright : 1;
+#endif
     unsigned short Rleft : 1;
 } PADBIT; /* derived name */
 

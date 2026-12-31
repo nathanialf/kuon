@@ -80,6 +80,10 @@ DISCS = {
         "product": "SLKA-25171",
         "image": "Kuon_KOR.iso",
         "text": (0x100000, 0x21BA64),
+        "described_by": "aug2",
+        # The process of `aug2` (the same record: four functions show it).
+        "compiled_before": ("Seimei/src/MiniGame/sgh/sghKoma.c",),
+        "ldflags": "-keeplocal off",
     },
 }
 

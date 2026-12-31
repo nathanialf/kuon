@@ -12,7 +12,9 @@ int SND_SecLoadSpirit(int button, int id);
 int SND_SecRemovePlayer(void);
 int SND_SecRemoveMap(void);
 int SND_SecRemoveSpirit(int button);
+#ifndef VERSION_KOR
 void ChangeLanguageSound(void);
 void RestartMapSe(void);
+#endif
 
 #endif /* SEC_H */

@@ -275,8 +275,10 @@ int FsFontInit(struct _FS_FONT_ST *p)
         mask.a = 0;
         sState.colorMask = mask.color;
 
+#ifndef VERSION_KOR
         sState.maxChar = 100000.0f;
         sState.lastAlpha = 127;
+#endif
 
 
 
@@ -419,12 +421,14 @@ struct _FS_CCM_GLYPH_ST *FontFindGlyph(unsigned short code)
 
 
 
+#ifndef VERSION_KOR
 int FsFontSetMaxChar(float n)
 {
     sState.maxChar = n;
     sState.lastAlpha = (unsigned int)(127.0f * (n - (int)n));
     return FSFONT_OK;
 }
+#endif
 
 
 
@@ -907,8 +911,13 @@ int FontGetLineSize(float *pWidth, float *pHeight, float *pLine, unsigned short 
 
 
         pGlyph = FontFindGlyph(code);
+#ifdef VERSION_KOR
+        if (!pGlyph)
+            return FSFONT_ERR_NO_GLYPH;
+#else
         if (!pGlyph)
             continue;
+#endif
 
 
 
@@ -1263,7 +1272,9 @@ int FontDrawTextInRect(struct _FS_FONT_RECT_ST *pRect, unsigned short *str, floa
     int saveRet;
     float width;
 
+#ifndef VERSION_KOR
     float charCount = 0.0f;
+#endif
 
 
     p = (unsigned char *)str;
@@ -1284,8 +1295,10 @@ int FontDrawTextInRect(struct _FS_FONT_RECT_ST *pRect, unsigned short *str, floa
     {
 
 
+#ifndef VERSION_KOR
         if (charCount >= sState.maxChar)
             return FSFONT_OK;
+#endif
 
 
 
@@ -1327,8 +1340,12 @@ int FontDrawTextInRect(struct _FS_FONT_RECT_ST *pRect, unsigned short *str, floa
             break;
         }
 
+#ifdef VERSION_KOR
+        ret = FontDrawChar(code, lineWidthAry);
+#else
         ret = FontDrawChar(code, sState.maxChar - charCount < 1.0f);
         charCount += 1.0f;
+#endif
 
 
 
@@ -1395,7 +1412,11 @@ int FsFontReplaceText(void *dstStr, void *srcStr, ...)
 
 
 
+#ifdef VERSION_KOR
+int FontDrawChar(unsigned short code, float *lineWidthAry)
+#else
 int FontDrawChar(unsigned short code, unsigned int isLast)
+#endif
 {
     struct _FS_CCM_GLYPH_ST *pGlyph;
     float pos[4];
@@ -1405,7 +1426,9 @@ int FontDrawChar(unsigned short code, unsigned int isLast)
     unsigned int color[4];
     unsigned char *pColorElement;
     int i;
+#ifndef VERSION_KOR
     union _COLOR_UN tmp;
+#endif
     int wk;
 
 
@@ -1502,6 +1525,7 @@ int FontDrawChar(unsigned short code, unsigned int isLast)
                 sState.flag.isBold;
 
 
+#ifndef VERSION_KOR
     tmp.color = 0;
     tmp.a = sState.lastAlpha;
     for (i = 0; i < 4; i++)
@@ -1513,6 +1537,7 @@ int FontDrawChar(unsigned short code, unsigned int isLast)
             color[i] = (color[i] & sState.colorMask) | (tmp.color & ~sState.colorMask);
 
     }
+#endif
 
 
 

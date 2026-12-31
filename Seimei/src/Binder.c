@@ -7,7 +7,11 @@
 #include "sce/libcdvd.h"
 #include "sce/string.h"
 
+#ifdef VERSION_KOR
+#define ALLBIND_MAX 2240 /* derived name */
+#else
 #define ALLBIND_MAX 3200 /* derived name */
+#endif
 
 /* An entry of the bind file that holds all the files. */
 typedef struct {

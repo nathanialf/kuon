@@ -394,9 +394,17 @@ void GetAnalogPad(PADDATA *lpPadData, unsigned short *stick)
     if (lpPadData->l3v < 15) { *stick |= 0x10; }
     if (lpPadData->l3v > 240) { *stick |= 0x40; }
     if (lpPadData->r3h < 15) { *stick |= 0x8000; }
+#ifdef VERSION_KOR
+    if (lpPadData->r3h > 240) { *stick |= 0x2000; }
+#else
     if (lpPadData->r3h > 240) { *stick |= 0x4000; }
+#endif
     if (lpPadData->r3v < 15) { *stick |= 0x1000; }
+#ifdef VERSION_KOR
+    if (lpPadData->r3v > 240) { *stick |= 0x4000; }
+#else
     if (lpPadData->r3v > 240) { *stick |= 0x2000; }
+#endif
 }
 
 

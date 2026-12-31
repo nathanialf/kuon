@@ -1872,6 +1872,59 @@ sources. What was settled on the way:
   is kept under `src/sce/` for its compiler; whose code it is, Sony's or the
   publisher's, is unverified.
 
+### `kor` on `main`, from the shared sources (2026-12-31)
+
+`VERSION=kor tools/build.sh gate` gives the Korean file's SHA-1 from `main`'s
+sources, by the way "`usa` on `main`" set. What is its own:
+
+- **The game's row is `aug2`'s**, without `-g`, and the build is 3.0b38.
+  Measured on the whole link, one setting changed at a time; "functions" are
+  those of 3833 paired by name that no longer equal the base's with address and
+  constant fields masked:
+
+  | changed | gate | functions |
+  |---|---|---:|
+  | nothing | OK | 0 |
+  | without `-Op` | fails | 1769 |
+  | without `-opt level=4` | fails | 2873 |
+  | without `-str readonly` | fails | 59 |
+  | without `-inline auto,deferred,bottomup` | fails | 599 |
+  | without `auto` | fails | 581 |
+  | without `deferred` | fails | 244 |
+  | without `bottomup` | fails | 74 of 3824 |
+  | without `-enum min` | fails | 164 |
+  | without `-pragma "cats off"` | OK | 0 |
+  | `-g` added to the game | OK | 0 |
+  | the game with 3.0b52 | fails | 126 |
+  | `src/fslib/fsmmo/` with 3.0b38 | fails | 10 |
+
+  So `cats off` and `-g` have their evidence in `aug2` alone, here too.
+- **The compiler's process** is `aug2`'s, as "The developer's compiler process"
+  derived: `compiled_before` `sghKoma.c`. One new process leaves four functions
+  unlike, `usa`'s way (`sghKoma.c` again at the end) three.
+- **The linker** has `usa`'s `-keeplocal off`; with `-g`, or with neither, the
+  file has 1977308 or 1977292 bytes for 1404592.
+- **One stub**, `usa`'s: the register masks of `.reginfo`
+  (`config/stubs.kor.txt`).
+- **Four content tables have other values** than `aug2`'s, and one another
+  length. `tools/gen_data_inc.py` finds a table by its contents in `aug2`; it
+  now also takes one whose neighbours on both sides moved by the same distance,
+  and two columns say the rest: `count=` and `place=`
+  (`config/data.kor.txt`). The gate proves the places.
+- **`CursorInfo` is a row of `config/data.kor.txt`.** `Title.c` types this small
+  table for the other two. With `kor`'s rows typed beside them
+  `tools/check_content.py` counts 56 numbers for one name (its limit is 48, and
+  each target alone is under it) and refuses. Its two ways out are a row in
+  `tools/content_allow.txt` and the values from the ELF; the second needs no
+  exception and was taken for `kor`. Open for a ruling: to type it, by an
+  exception or by counting each target's text.
+- **A block is where the text differs.** The bit order of `PADBIT` is one block
+  in `Pad.h` for the 60 functions it changes. No block names two targets: where
+  `usa` has another text than `aug2`, `kor` has `aug2`'s.
+- **Removed functions keep `aug2`'s text.** `FontPrint` and `FontGetSize`
+  (`Font.c`) are in no image; their `char[768]` is `aug2`'s debug information's.
+  Whether they had 512 in `kor`, as the two that are left, nothing shows.
+
 ### `Seimei/` stands at the root (2026-12-31)
 
 `src/Seimei/` is now `Seimei/` (F18). The base's `.debug` names 209 source
@@ -2004,12 +2057,12 @@ would be fitting.
   `-O2 -g -fexceptions -fno-builtin` and `-O0 -fexceptions`. GCC's Makefile
   compiles the member with `-fexceptions`; the row has no such flag, and the
   mask is the same.
-- The stub of `usa`, `config/stubs.usa.txt` and `tools/gen_stubs.py` are gone.
-  `usa`'s whole file is built from source, and `aug2`'s `.reginfo` is equal
-  (`docs/aug2/WHOLE_FILE.md`). `jpn`, `kor` and `pal` need the one line in
-  their link order.
+- The stubs of `usa` and `kor`, their `config/stubs.<slug>.txt` and
+  `tools/gen_stubs.py` are gone. Both whole files are built from source, and
+  `aug2`'s `.reginfo` is equal (`docs/aug2/WHOLE_FILE.md`). `jpn` and `pal` need
+  the one line in their link order.
 - A build without the fetched files stops and names them; there is no stand-in.
 - What is not proven stays on the audit list (`docs/FINISHING.md`, F21).
 
 This supersedes "Rulings on the whole file", 2, and "One stub" in "`usa` on
-`main`, from the shared sources".
+`main`, from the shared sources" and in the record of `kor`.
