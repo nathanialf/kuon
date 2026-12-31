@@ -77,7 +77,7 @@ typedef struct {
     struct _mdlmng *lpMdl;
 } MDL_TARGET; /* derived name */
 
-struct _mdlmng {
+typedef struct _mdlmng {
     unsigned char bUse;
     unsigned char bMultiDraw;
     unsigned char bErase;
@@ -147,7 +147,7 @@ struct _mdlmng {
     MDL_TARGET Target;
     int remnant_HP;
     unsigned short blood_pool_sfx_idx;
-};
+} MDLMNG __attribute__((aligned(16))); /* derived name */
 
 extern unsigned int *lpMdlPacketMem;
 extern struct _mdlmng MdlMng[770];

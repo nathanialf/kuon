@@ -53,12 +53,6 @@ struct VERT_ST_ {
     float pos[4];      /* 16 */
 };
 
-/*
- * derived name. The image has s_apHitChar on 16 bytes, and the compiler puts an array of pointers
- * there only when the type pointed to is a typedef with this alignment.
- */
-typedef struct _mdlmng MDLMNG __attribute__((aligned(16)));
-
 static struct VERT_ST_ s_stage_mdl[4];
 static sceVu0FVECTOR s_pos;
 static MDLMNG *s_apHitChar[HIT_CHAR_NUM];
