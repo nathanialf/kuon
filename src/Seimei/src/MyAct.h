@@ -7,7 +7,7 @@
 
 #include "My.h"
 
-void MyActInit(MY_CTRL *lpCtrl);
+void MyActInit(struct _mdlmng *lpMy, MY_CTRL *lpCtrl); /* lpMy is unused */
 void MyActPlay(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 void SetMyStay(struct _mdlmng *lpMy, MY_CTRL *lpCtrl, unsigned short AnimIndex);
 void SetMyDamage(struct _mdlmng *lpMy, MY_CTRL *lpCtrl, unsigned short AnimIndex);

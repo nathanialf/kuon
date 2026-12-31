@@ -706,3 +706,6 @@
 002579ec 00257a0c .sbss src/Seimei/src/Filter.c
 00a15e00 00a2b690 .bss src/Seimei/src/Filter.c
 00182060 00185110 .text src/Seimei/src/Filter.c
+00228920 00228930 .data src/Seimei/src/MyAct.c
+00257520 00257528 .sdata src/Seimei/src/MyAct.c
+001536c0 00156ea0 .text src/Seimei/src/MyAct.c
