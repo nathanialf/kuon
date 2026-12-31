@@ -935,3 +935,7 @@
 00248ae0 00249de0 .data src/Seimei/src/menu/menu_util.c
 00255b18 00256e9c .rodata src/Seimei/src/menu/menu_util.c
 001d95a0 001ebb58 .text src/Seimei/src/menu/menu_util.c
+00a01200 00a15e00 .bss src/Seimei/src/Cdvd.c
+00257560 0025756c .sdata src/Seimei/src/Cdvd.c
+00253ff0 0025405f .rodata src/Seimei/src/Cdvd.c
+00181890 00182058 .text src/Seimei/src/Cdvd.c
