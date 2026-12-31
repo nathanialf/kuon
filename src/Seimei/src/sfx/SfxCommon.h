@@ -142,5 +142,4 @@ static void MakeMatrixFromAngPos(sceVu0FMATRIX mrx_, const float *ang_,
     sceVu0CopyVector(mrx_[3], pos_);
 }
 
-
 #endif /* SEIMEI_SFXCOMMON_H */
