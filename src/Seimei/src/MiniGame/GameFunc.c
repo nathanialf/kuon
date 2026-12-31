@@ -335,14 +335,8 @@ static void MGDiceThrowPlayer1(void)
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
 }
 
-/*
- * i and j, here and in ten functions below: two locals on one declaration line that nothing uses.
- * Each function has a free line there and the compiler's counter is two short without them; their
- * names and type are not in the image (derived).
- */
 static void MGChoisePiecePlayer(void)
 {
-    int i, j;
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
@@ -356,7 +350,6 @@ static void MGChoisePiecePlayer(void)
 
 static void MGChoiseDiePlayer(void)
 {
-    int i, j;
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
@@ -370,7 +363,6 @@ static void MGChoiseDiePlayer(void)
 
 static void MGDiceThrowCPU(void)
 {
-    int i, j;
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
@@ -513,10 +505,7 @@ static void MGTutorialThrowText(void)
                               (char *)KnMsgMng_GetMsgStr(300345));
 }
 
-static void MGTutorialThrowNowText(void)
-{
-    int i, j;
-}
+static void MGTutorialThrowNowText(void) {}
 
 static void MGTutorialChoisePiece(void)
 {
@@ -742,7 +731,6 @@ static void MG2PMode1PDiceThrowPlayer1(void)
 
 static void MG2PMode1PChoisePiecePlayer(void)
 {
-    int i, j;
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
@@ -756,7 +744,6 @@ static void MG2PMode1PChoisePiecePlayer(void)
 
 static void MG2PMode1PChoiseDiePlayer(void)
 {
-    int i, j;
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
@@ -770,7 +757,6 @@ static void MG2PMode1PChoiseDiePlayer(void)
 
 static void MG2PMode2PDiceThrowPlayer(void)
 {
-    int i, j;
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
@@ -784,7 +770,6 @@ static void MG2PMode2PDiceThrowPlayer(void)
 
 static void MG2PMode2PDiceThrowPlayer1(void)
 {
-    int i, j;
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
@@ -796,7 +781,6 @@ static void MG2PMode2PDiceThrowPlayer1(void)
 
 static void MG2PMode2PChoisePiecePlayer(void)
 {
-    int i, j;
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
@@ -810,7 +794,6 @@ static void MG2PMode2PChoisePiecePlayer(void)
 
 static void MG2PMode2PChoiseDiePlayer(void)
 {
-    int i, j;
     unsigned char *pDie = GetDiceNum();
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};
@@ -829,7 +812,6 @@ static void MG2PMode2PChoiseDiePlayer(void)
  */
 static void MG2PMode2PDiceThrowPlayer2(void) /* derived name */
 {
-    int i, j;
     unsigned char *pDie = GetDiceNum();
 
     FONT_COLOR FontCol = {255, 255, 255, 128};
