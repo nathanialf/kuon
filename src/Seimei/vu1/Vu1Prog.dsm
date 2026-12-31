@@ -84,3 +84,43 @@ Vu1ProgMCClipJointAmbiPLight:
 	.include "MC_ClipJointFogAmbiPLightN1.vsm"
 	.EndMPG
 	.EndDmaData
+
+	.global Vu1ProgMCJointLight
+Vu1ProgMCJointLight:
+	DMAret *
+	MPG 0x200, *
+	.include "MC_JointFogLight.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCScrollJointLight
+Vu1ProgMCScrollJointLight:
+	DMAret *
+	MPG 0x200, *
+	.include "MC_ScrollJointFogLight.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCClipJointLight
+Vu1ProgMCClipJointLight:
+	DMAret *
+	MPG 0x300, *
+	.include "MC_ClipJointFogLight.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCScrollClipJointLight
+Vu1ProgMCScrollClipJointLight:
+	DMAret *
+	MPG 0x300, *
+	.include "MC_ScrollClipJointFogLight.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCMorphClipJointLight
+Vu1ProgMCMorphClipJointLight:
+	DMAret *
+	MPG 0x300, *
+	.include "MC_MorphClipJointFogLight.vsm"
+	.EndMPG
+	.EndDmaData
