@@ -13,7 +13,7 @@ file and line.
   parameters and locals the compiler kept. It does not record typedefs,
   macros, labels, or functions without code of their own (`tools/debug_dump.py`).
 - Strings in an image: what `__FUNCTION__` left (`ListMng_Alloc`,
-  `RemakeTexPacket`, `RemakeMdlPacket`), and messages (`CallRpcSyncWait`).
+  `RemakeTexPacket`, `RemakeMdlPacket`, `RtaMemAlloc`), and messages (`CallRpcSyncWait`).
 - The game's own IOP drivers on the discs, which keep their symbol table:
   `FSSDIVAG.IRX` (`_GetInfo`, `_LinkInfo`, `_UnlinkInfo` of `fsspummng.c`),
   `FSMFSTRM.IRX` (`_CallRpcSyncWait` of `fsmfstrm.c`), `FSSD.IRX` (`MemCopy`).

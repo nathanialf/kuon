@@ -2388,7 +2388,7 @@ does show it: intervals that were equal in `VagStm.c`, `SndVoice.c` and
 `docs/NAMES.md` has the tables, `tools/names_report.py` writes and checks them.
 
 1. **More than one image attests names.** `aug2`'s `.debug` and `.symtab` come
-   first. The strings `__FUNCTION__` left give three more names, and the game's
+   first. The strings `__FUNCTION__` left give four more names, and the game's
    own IOP drivers, which `aug2`, `jpn` and `kor` carry unstripped, give the name
    of a function whose twin on the EE has the same body: `_GetInfo`, `_LinkInfo`
    and `_UnlinkInfo` (`FSSDIVAG.IRX`, for `fsspummng.c`) and `_CallRpcSyncWait`
