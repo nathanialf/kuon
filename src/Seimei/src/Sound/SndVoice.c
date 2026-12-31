@@ -1140,15 +1140,15 @@ int SND_LoadRandSeFromFileInMemory(void *pRandSe)
     cnt = 0;
 
 
-    for (i = 0; i < SND_RAND_SE_MAX; i++, pSeGrp++) {
+    for (i = 0; i < SND_RAND_SE_MAX; i++) {
 
-        if (pSeGrp->ausSe[0] == SND_NO_SE) break;
+        if (pSeGrp[i].ausSe[0] == SND_NO_SE) break;
         cnt++;
     }
 
 
     if (s_aSeGroup) { MemFree(s_aSeGroup); }
-    if (s_aucGrpLastOn) { MemFree(s_aucGrpLastOn); } else { DEBUG_PRINT(); }
+    if (s_aucGrpLastOn) { MemFree(s_aucGrpLastOn); }
 
 
     s_aSeGroup = MemAllocAlignReal(cnt * sizeof(SND_SE_GROUP), 16, (char *)__FUNCTION__, "");

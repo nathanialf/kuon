@@ -6,7 +6,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 
 | part | against the base |
 |---|---|
-| `ELF header` | e_shoff 5700100, want 5677844 |
+| `ELF header` | e_shoff 5700596, want 5677844 |
 | `program header 0` | equal |
 | `program header 1` | equal |
 | `(null)` | equal |
@@ -16,7 +16,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | `main` | equal |
 | `.relmain` | differs: 366160 bytes, want 366160; 45770 of 45770 equal in offset, type and address; 0 out of order |
 | `heap` | equal |
-| `.debug` | differs: 3082797 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 205 files with the base's types and variables, 21 in its order; functions: 5 differ in names or types, 0 in order, 8 in places |
+| `.debug` | differs: 3083288 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 206 files with the base's types and variables, 21 in its order; functions: 1 differ in names or types, 0 in order, 3 in places |
 | `.line` | differs: 634434 bytes, want 616404; of 2653 tables 1703 equal, 361 up to one offset |
 | `.comment` | equal |
 | `.reginfo` | differs: 24 bytes, want 24; FPU mask 07ffffff, want ffffffff |
@@ -26,19 +26,14 @@ whole file against the base". The columns are explained in the tool's docstring.
 | source | .debug | ± | .line | ± | types | arrays | variables | names | order | places | sequence | lines | numbers |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | src/Rta.c | 15029 | +5543 | 4990 | +730 | 0 / 7 | +8 | 0 | 0 | 0 | 0 | no | 0 / 3 / 12 | 8 |
-| lib/libaio.c | 4331 | -667 | 1182 | +0 | 2 / 0 | -5 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 4 |
 | fslib/lib/fslibhit.c | 2201 | -263 | 118 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 1 / 0 | 0 |
-| src/Anim.c | 33984 | +155 | 5158 | +0 | 0 | +0 | 0 | 2 | 0 | 0 | no | 31 / 0 / 0 | 2 |
 | fslib/lib/fslibsd.c | 7190 | +93 | 1414 | +40 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 4 / 9 | 1 |
-| src/FrontEnd/FrontEnd_Card.c | 21892 | +75 | 6218 | +0 | 0 | +0 | 0 | 2 | 0 | 1 | no | 21 / 0 / 0 | 28 |
 | fslib/lib/fslibsdsynth.c | 19498 | -72 | 9110 | +90 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 12 / 28 | 4 |
 | src/menu/MenuItem.c | 18222 | -49 | 6514 | +930 | 0 | +0 | 1 / 0 | 1 | 0 | 0 | no | 0 / 1 / 7 | 11 |
-| src/Hmd.c | 26798 | -36 | 5730 | +0 | 0 | -1 | 0 | 0 | 0 | 0 | no | 15 / 0 / 0 | 0 |
 | src/sfx/SfxDraw.c | 23812 | +36 | 12558 | +210 | 0 | +1 | 0 | 0 | 0 | 0 | no | 0 / 2 / 24 | 6 |
 | src/sfx/SfxFileIO.c | 5563 | +36 | 1102 | +30 | 0 | +1 | 0 | 0 | 0 | 0 | no | 1 / 4 / 4 | 21 |
 | src/sfx/SfxPLight.c | 8691 | +36 | 2550 | +240 | 0 | +1 | 0 | 0 | 0 | 0 | no | 0 / 0 / 15 | 3 |
 | src/sfx/SfxScriptIF.c | 2175 | +36 | 464 | +10 | 0 | +1 | 0 | 0 | 0 | 0 | no | 0 / 1 / 2 | 2 |
-| src/MyThk.c | 33272 | -18 | 3826 | +0 | 0 | +0 | 0 | 0 | 0 | 3 | no | 12 / 0 / 0 | 3 |
 | src/sfx/SfxBugs.c | 12571 | -6 | 1976 | +30 | 0 | +0 | 0 | 0 | 0 | 1 | no | 0 / 0 / 7 | 3 |
 | fslib/lib/FsFont.c | 14519 | +0 | 6454 | +150 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 5 / 23 | 0 |
 | fslib/lib/FsFontDraw.c | 16165 | +0 | 5256 | +150 | 0 | +0 | 0 | 0 | 0 | 0 | no | 1 / 4 / 12 | 0 |
@@ -52,7 +47,9 @@ whole file against the base". The columns are explained in the tool's docstring.
 | fslib/lib/hit_basic.c | 819 | +0 | 218 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 0 / 1 | 0 |
 | fslib/lib/hit_calc.c | 852 | +0 | 154 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 3 / 0 | 0 |
 | fslib/lib/hit_info.c | 531 | +0 | 88 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 1 / 0 | 0 |
+| lib/libaio.c | 4331 | +0 | 1182 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 4 |
 | src/AniFile.c | 5585 | +0 | 764 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 8 / 0 / 0 | 0 |
+| src/Anim.c | 33984 | +0 | 5158 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 31 / 0 / 0 | 2 |
 | src/Binder.c | 4725 | +0 | 1046 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 0 | 6 |
 | src/Blast.c | 22264 | +0 | 1520 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 0 |
 | src/Camera.c | 33455 | +0 | 5240 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 35 / 0 / 0 | 4 |
@@ -116,8 +113,10 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/File.c | 9390 | +0 | 1292 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 9 / 0 / 0 | 2 |
 | src/Filter.c | 32895 | +0 | 16956 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 27 / 0 / 0 | 10 |
 | src/Font.c | 11124 | +0 | 2398 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 11 / 0 / 0 | 8 |
+| src/FrontEnd/FrontEnd_Card.c | 21892 | +0 | 6218 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 21 / 0 / 0 | 28 |
 | src/FsMsg.c | 1074 | +0 | 218 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 1 / 0 / 0 | 0 |
 | src/Game.c | 25636 | +0 | 2846 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 0 | 3 |
+| src/Hmd.c | 26798 | +0 | 5730 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 15 / 0 / 0 | 0 |
 | src/ItemMng.c | 18508 | +0 | 3000 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 25 / 0 / 0 | 137 |
 | src/KuonMsg.c | 10145 | +0 | 1468 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 16 / 0 / 0 | 18 |
 | src/Light.c | 2775 | +0 | 270 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 0 |
@@ -166,6 +165,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/My.c | 46343 | +0 | 9298 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 51 / 0 / 0 | 11 |
 | src/MyAct.c | 31465 | +0 | 9678 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 31 / 0 / 0 | 2 |
 | src/MyDamage.c | 17847 | +0 | 1062 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 0 |
+| src/MyThk.c | 33272 | +0 | 3826 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 0 | 3 |
 | src/Object.c | 24460 | +0 | 7566 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 27 / 0 / 0 | 2 |
 | src/P004Act.c | 13074 | +0 | 792 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 0 |
 | src/P004Thk.c | 11711 | +0 | 412 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 6 |
@@ -199,7 +199,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/Sound/Snd.c | 16882 | +0 | 2500 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 15 / 0 / 0 | 2 |
 | src/Sound/SndReverb.c | 4549 | +0 | 660 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 0 |
 | src/Sound/SndSq.c | 7728 | +0 | 2316 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 0 | 1 |
-| src/Sound/SndVoice.c | 21009 | +0 | 4588 | +0 | 0 | +0 | 0 | 0 | 0 | 1 | no | 21 / 0 / 0 | 3 |
+| src/Sound/SndVoice.c | 21009 | +0 | 4588 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 21 / 0 / 0 | 3 |
 | src/Sound/VagStm.c | 28633 | +0 | 4718 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 21 / 0 / 0 | 8 |
 | src/Spirit.c | 929 | +0 | 232 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 4 / 0 / 0 | 0 |
 | src/Sprite.c | 13273 | +0 | 3120 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 1 |
