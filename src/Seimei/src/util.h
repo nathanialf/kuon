@@ -14,6 +14,9 @@ struct _MNG_STATE_ST {
     unsigned int dmy[3];
 };
 
+extern float g_ZeroVec[4];
+extern float g_UnitMat[4][4];
+
 int ReadFile(unsigned char **pOutputData, char *pFileName, int file_type);
 void *_MemAlloc(unsigned int size);
 int MngState_Init(struct _MNG_STATE_ST *pMngState);
