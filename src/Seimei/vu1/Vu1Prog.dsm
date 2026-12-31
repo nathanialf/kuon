@@ -44,3 +44,27 @@ Vu1ProgMCEnvClipAmbi:
 	.include "MC_EnvClipFogAmbi.vsm"
 	.EndMPG
 	.EndDmaData
+
+	.global Vu1ProgMCClipAmbiPLight
+Vu1ProgMCClipAmbiPLight:
+	DMAret *
+	MPG 0x100, *
+	.include "MC_ClipFogAmbiPLightN.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCScrollClipAmbiPLight
+Vu1ProgMCScrollClipAmbiPLight:
+	DMAret *
+	MPG 0x100, *
+	.include "MC_ScrollClipFogAmbiPLightN.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCEnvClipAmbiPLight
+Vu1ProgMCEnvClipAmbiPLight:
+	DMAret *
+	MPG 0x100, *
+	.include "MC_EnvClipFogAmbiPLightN.vsm"
+	.EndMPG
+	.EndDmaData
