@@ -384,6 +384,11 @@ static unsigned int *MakePresetPrimListPacket(unsigned int *lpCurDMA, VMDHEAD *l
     }
 
     PrimQWC = QWC(lpPrimHead->PrimNum * sizeof(VMDTEXCOORD));
+    /* The selector and the case are derived: a switch emptied of its work leaves no bytes. */
+    switch (lpVmdHead->PrimNodeFormat) {
+    case 0x97A5:
+        break;
+    }
     *lpCurDMA++ = DMA_REF(PrimQWC);
     *lpCurDMA++ = (unsigned int)lpPrimHead->lpTexCoord;
 
@@ -667,6 +672,11 @@ static unsigned int *MakePresetMorphPrimListPacket(unsigned int *lpCurDMA, VMDHE
     }
 
     PrimQWC = QWC(lpPrimHead->PrimNum * sizeof(VMDTEXCOORD));
+    /* The selector and the case are derived: a switch emptied of its work leaves no bytes. */
+    switch (lpVmdHead->PrimNodeFormat) {
+    case 0x97A5:
+        break;
+    }
     *lpCurDMA++ = DMA_REF(PrimQWC);
     *lpCurDMA++ = (unsigned int)lpPrimHead->lpTexCoord;
 
