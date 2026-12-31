@@ -56,7 +56,7 @@ void SFX_DeleteAll(int bImmediately_);
 int SFX_AttachMdlMng(int hSfx_, struct _mdlmng *pMdlMng_, unsigned short parts_id_);
 int SFX_EnableDraw(int hSfx_, int bEnable_, unsigned short ctrl_);
 int SFX_EnableAction(int hSfx_, int bEnable_, unsigned short ctrl_);
-int SFX_ConfirmReflect(unsigned short sfx_idx_);
+int SFX_ConfirmReflect(unsigned short sfx_idx_, int unused_);
 void SFX_Idle(unsigned short nLoop_);
 void SFX_DeleteBySfxIdx(unsigned short sfx_idx_);
 unsigned short ConvBloodPool_Nml_Reset(unsigned short sfx_idx_);

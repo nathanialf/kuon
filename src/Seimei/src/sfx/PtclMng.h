@@ -7,6 +7,8 @@
 #ifndef SEIMEI_PTCLMNG_H
 #define SEIMEI_PTCLMNG_H
 
+#include "sce/libvu0.h"
+
 struct _mdlmng;
 
 struct PTCL_PB_ST_ {
@@ -17,7 +19,28 @@ struct PTCL_PB_ST_ {
     unsigned char dmy;       /* 71 */
 };
 
-struct PTCL_DESC_ST_;
+/* What an emitter is created from. */
+struct PTCL_DESC_ST_ {
+    sceVu0FMATRIX mRot;      /* 0 */
+    sceVu0FVECTOR loc;       /* 64 */
+    sceVu0FVECTOR ang;       /* 80 */
+    sceVu0FVECTOR scale;     /* 96 */
+    float (*p_matrix)[4][4]; /* 112 */
+    int prev_ptcl;           /* 116 */
+    short life_time;         /* 120 */
+    unsigned short ptcl_num; /* 122 */
+    unsigned short prog_no;  /* 124 */
+
+    struct {
+        unsigned short disable_draw_scr : 1;
+        unsigned short disable_draw_map : 1;
+        unsigned short disable_act_scr : 1;
+        unsigned short disable_act_map : 1;
+        unsigned short unused : 12;
+    } flag; /* 126 */
+
+    unsigned short sfx_sttdata_idx; /* 128 */
+};
 
 void PtclMng_EnableMillorMode(int bEnable_);
 void PtclMng_InitDebug(void *p_param_buf, int emtr_max, int ptcl_max, int allocate, int num_file_);

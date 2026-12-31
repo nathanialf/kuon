@@ -28,6 +28,37 @@
         sceVu0CopyVector(dst, vec);                                                                \
     }
 
+/*
+ * Derived names: the products the effect files expand in place, one source line each. The text
+ * is fslibvu0.c's.
+ */
+static void SFX_ApplyMatrix(float *v0, float (*m0)[4], const float *v1)
+{
+    asm("
+        lqc2 $vf1, 0x00(%1)
+        lqc2 $vf2, 0x10(%1)
+        lqc2 $vf3, 0x20(%1)
+        lqc2 $vf4, 0x30(%1)
+        lqc2 $vf16, 0x00(%2)
+        vmulax.xyzw ACC, $vf1, $vf16x
+        vmadday.xyzw ACC, $vf2, $vf16y
+        vmaddaz.xyzw ACC, $vf3, $vf16z
+        vmaddw.xyzw $vf16, $vf4, $vf16w
+        sqc2 $vf16, 0x00(%0)
+        " : : "r"(v0), "r"(m0), "r"(v1));
+}
+
+static void SFX_OuterProduct(float *op, const float *v0, const float *v1)
+{
+    asm("
+        lqc2 $vf16, 0x00(%1)
+        lqc2 $vf17, 0x00(%2)
+        vopmula.xyz ACC, $vf16, $vf17
+        vopmsub.xyz $vf16, $vf17, $vf16
+        sqc2 $vf16, 0x00(%0)
+        " : : "r"(op), "r"(v0), "r"(v1));
+}
+
 unsigned long SfxDbg_GetDebugFlag(void);
 void SfxCalc_RandInit(void);
 unsigned int SfxCalc_RandU32(void);

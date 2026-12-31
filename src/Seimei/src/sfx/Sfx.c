@@ -400,7 +400,7 @@ int SFX_EnableAction(int hSfx_, int bEnable_, unsigned short ctrl_)
     return SfxMng_EnableAction(hSfx_, bEnable_, 0, ctrl_);
 }
 
-int SFX_ConfirmReflect(unsigned short sfx_idx_)
+int SFX_ConfirmReflect(unsigned short sfx_idx_, int unused_) /* second parameter: derived name */
 {
     return s_setting.abDrawMillor[sfx_idx_];
 }
