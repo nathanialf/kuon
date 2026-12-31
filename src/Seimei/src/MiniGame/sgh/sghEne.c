@@ -2,8 +2,8 @@
 
 SGHACTLIST sghEneThinking(SGHDICE *dice_)
 {
-    SGHACTLIST act = {0};
     unsigned int outside_num;
+    SGHACTLIST act = {0};
 
     outside_num = sghEneThk_GetOutSideKomaNum();
 
