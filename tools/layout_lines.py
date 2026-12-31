@@ -31,7 +31,10 @@ From one demanded token to the next the base leaves D line breaks:
 - D is less: blank lines go first, then breaks inside an expression, then a
   comment shares the line of what it stands above, then braces, bodies, `case`
   labels, and statements share a line. A block that begins on the line of its
-  header and has nothing after that line closes there.
+  header and has nothing after that line closes there. Last of all, where the
+  functions above and below leave no room for what stands between them, `case`
+  labels that follow each other in a function without rows, and the parts of
+  one element of a table, share a line.
 
 The brace style is the file's own: a file whose rows leave two breaks between
 most control headers and the first statement in their braces has the brace on a
@@ -84,8 +87,9 @@ ALLMAN = ("{BasedOnStyle: InheritParentConfig, BreakBeforeBraces: Custom, BraceW
 ASSIGN = {"=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>="}
 BINARY = ASSIGN | {"&&", "||", "?", ":", "+", "-", "*", "/", "%", "|", "&", "^", "<<", ">>", "==", "!=", "<", ">", "<=", ">="}
 # What a line break is worth when there are too many: the least goes first.
-OPEN, WRAP, COMMENT, ELSE_BODY, CLOSE, BRACE, FIRST, BODY, ELSE, CASE, STATEMENT, FIXED = (
-    1, 2, 3, 5, 20, 30, 40, 45, 50, 55, 100, 1000)
+# LIST is where only the rows of the functions around it speak: no row stands in it.
+OPEN, WRAP, COMMENT, ELSE_BODY, CLOSE, BRACE, FIRST, BODY, ELSE, CASE, STATEMENT, LIST, FIXED = (
+    1, 2, 3, 5, 20, 30, 40, 45, 50, 55, 100, 900, 1000)
 
 
 class Item:
@@ -253,8 +257,8 @@ class Layout:
             return ELSE
         if p.text in (";", "}"):
             return fixed or STATEMENT
-        if p.text == "," and o is not None:  # the elements of an initialiser
-            return fixed or WRAP
+        if p.text == "," and o is not None:  # the elements of an initialiser; one element's own breaks can go
+            return (LIST if self.inside[o] is not None else FIXED) if fixed else WRAP
         return WRAP
 
     def part(self, i):
@@ -283,7 +287,8 @@ class Layout:
         while k < b:  # a function without rows between the two keeps its shape
             o = self.match[k]
             if it[k].text == "{" and self.inside[k] is None and self.code[k] and o is not None and o < b:
-                natural.update({i: FIXED for i in range(k, o + 1) if natural.get(i, 0) > COMMENT})
+                natural.update({i: LIST if it[i].text == "case" and self.label(self.prev[i]) else FIXED
+                                for i in range(k, o + 1) if natural.get(i, 0) > COMMENT})
                 k = o
             k += 1
         high = sum(it[i].height for i in gaps[:-1])
