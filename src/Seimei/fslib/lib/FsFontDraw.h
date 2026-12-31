@@ -17,8 +17,6 @@ typedef enum {
     FSFONT_MODE_MAX
 } FSFONT_MODE;
 
-extern float BugPath[300][64][2];
-
 unsigned int FsFont_GetDmaBufferSize(unsigned int uiStrNum, int iUseItalicFlag);
 void FsFont_SetDmaBuffer(void *pDmaBuffer, unsigned int uiDmaBufferSize);
 void FsFont_SetMode(FSFONT_MODE Mode, int iNum);

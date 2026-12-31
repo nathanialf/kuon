@@ -21,7 +21,7 @@ static sceVu0FVECTOR win_pos = {0.0f, 0.0f, 30.0f, 1.0f};
 static float radius = 15.0f;
 static float rate = 0.1f;
 static float pos_z = 30.0f;
-float power;
+static float power;
 static float top_rate;
 static float pos_y;
 static float pos_time;

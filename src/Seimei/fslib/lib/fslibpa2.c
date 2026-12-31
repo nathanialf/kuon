@@ -87,7 +87,7 @@ typedef struct {
     unsigned char open_slot[PAD_PORT_MAX];
 } PADMNG; /* derived name */
 
-PADMNG __PADMNG;
+static PADMNG __PADMNG;
 
 #define PAD_GET_SDATA(port, slot)                                                                  \
     (&__PADMNG.sdata[(port) * PAD_SLOT_MAX + (slot)]) /* derived name */
