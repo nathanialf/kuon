@@ -15,7 +15,8 @@
 | `index.html` | the progress dashboard (GitHub Pages) |
 | `aug2/PROGRESS.md`, `aug2/progress.json` | the target's progress, written by `tools/progress.py` |
 | `usa/PROGRESS.md`, `usa/progress.json`, `usa/SURVEY.md` | the same for `usa` |
-| `usa/DIFFERENCES.md` | what the two ELFs differ in |
+| `usa/DIFFERENCES.md` | what `usa` differs from `aug2` in |
+| `kor/PROGRESS.md`, `kor/progress.json`, `kor/SURVEY.md`, `kor/DIFFERENCES.md` | the same four for `kor` |
 | `aug2/WHOLE_FILE.md` | the whole rebuilt file against the base, written by `tools/build.sh report` |
 
 `NOTES.md` and `COOKBOOK.md` are local working notes and are not tracked.

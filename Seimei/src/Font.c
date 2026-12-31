@@ -99,8 +99,13 @@ void FontInit(int Type)
 
 
 
+#ifdef VERSION_KOR
+    strcpy(ccmstr, "font/Hangle/Font.ccm");
+    strcpy(tm2str, "font/Hangle/Font%.2d.tm2");
+#else
     strcpy(ccmstr, "font/English/Font.ccm");
     strcpy(tm2str, "font/English/Font%.2d.tm2");
+#endif
 
 
 
@@ -207,7 +212,11 @@ static unsigned int *MakeFontTexPacket(unsigned int *lpCurDMA)
 
 
     if (CurrentFont == 0) {
+#ifdef VERSION_KOR
+        strcpy(tm2str, "font/Hangle/Font%.2d.tm2");
+#else
         strcpy(tm2str, "font/English/Font%.2d.tm2");
+#endif
     }
     else {
         strcpy(tm2str, "font/DbFont%.2d.tm2");
@@ -461,7 +470,11 @@ void FontPrint(void) /* derived name */
 void FontPrintXY(float x, float y, char *lpFormat, ...)
 {
     va_list vlist;
+#ifdef VERSION_KOR
+    char tmp[512];
+#else
     char tmp[768];
+#endif
 
     if (FontDrawFlag[CurrentFont] == 0)
     {
@@ -469,11 +482,19 @@ void FontPrintXY(float x, float y, char *lpFormat, ...)
         if (lpFormat != NULL)
         {
             FsFontReplaceText(tmp, lpFormat, vlist);
+#ifdef VERSION_KOR
+            tmp[511] = 0;
+#else
             tmp[767] = 0;
+#endif
 
 
 
+#ifdef VERSION_KOR
+            tmp[510] = 0;
+#else
             tmp[766] = 0;
+#endif
         }
         else tmp[0] = 0;
 
@@ -490,7 +511,11 @@ void FontPrintXY(float x, float y, char *lpFormat, ...)
 void FontPrintInRect(float left, float top, float right, float bottom, char *lpFormat, ...)
 {
     va_list vlist;
+#ifdef VERSION_KOR
+    char tmp[512];
+#else
     char tmp[768];
+#endif
     struct _FS_FONT_RECT_ST rect = {left, top, right, bottom};
 
     if (FontDrawFlag[CurrentFont] == 0)
@@ -499,11 +524,19 @@ void FontPrintInRect(float left, float top, float right, float bottom, char *lpF
         if (lpFormat != NULL)
         {
             FsFontReplaceText(tmp, lpFormat, vlist);
+#ifdef VERSION_KOR
+            tmp[511] = 0;
+#else
             tmp[767] = 0;
+#endif
 
 
 
+#ifdef VERSION_KOR
+            tmp[510] = 0;
+#else
             tmp[766] = 0;
+#endif
         }
         else tmp[0] = 0;
 

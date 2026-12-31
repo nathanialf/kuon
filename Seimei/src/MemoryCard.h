@@ -24,8 +24,12 @@ typedef struct {
     unsigned short VoiceVolume;
     unsigned char SEVolume;
     unsigned char SndMode;
+#ifdef VERSION_KOR
+    unsigned char unused[2];
+#else
     unsigned char VoiceLanguage;
     unsigned char unused;
+#endif
     SAVE_DATA_HEADER SaveDataHeader[8];
 } SAVE_SYSTEM; /* derived name */
 
