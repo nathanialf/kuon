@@ -17,6 +17,8 @@
 /* The act of an enemy that wards off attacks from the front. */
 #define ENEACT_WARD 9 /* derived name */
 
+static int CheckEneWard(struct _mdlmng *lpEne, DAMAGEPARAM *lpDmgPrm);
+
 int CheckEneDamage(struct _mdlmng *lpEne)
 {
     ENECTRL *lpCtrl = lpEne->lpCtrlSt;
@@ -81,28 +83,6 @@ int CheckEneLockOn(struct _mdlmng *lpEne)
     case ENEACT_DEAD:
     case ENEACT_FREE:
     case ENEACT_JUMP:
-        return 0;
-    }
-    return 1;
-}
-
-/* Never emitted: expanded in SetEneDamageProc.  Derived name. */
-static int CheckEneWard(struct _mdlmng *lpEne, DAMAGEPARAM *lpDmgPrm)
-{
-    float Ang;
-
-    if (!CheckAnimParam(lpEne, 85)) {
-        return 0;
-    }
-
-    Ang = Math_VectorToAngle(lpEne->Pos[0] - lpDmgPrm->DmgPos[0],
-                             lpEne->Pos[2] - lpDmgPrm->DmgPos[2]) -
-          lpEne->Ang[1];
-    Ang = NORMALIZE_ANGLE(Ang);
-    if (ABS(Ang) > DEG2RAD(120.0f)) {
-        return 0;
-    }
-    if (rand() % 100 < 50) {
         return 0;
     }
     return 1;
@@ -454,4 +434,26 @@ void SetChainDamage(struct _mdlmng *lpEne)
             }
         }
     }
+}
+
+/* Never emitted: expanded in SetEneDamageProc.  Derived name. */
+static int CheckEneWard(struct _mdlmng *lpEne, DAMAGEPARAM *lpDmgPrm)
+{
+    float Ang;
+
+    if (!CheckAnimParam(lpEne, 85)) {
+        return 0;
+    }
+
+    Ang = Math_VectorToAngle(lpEne->Pos[0] - lpDmgPrm->DmgPos[0],
+                             lpEne->Pos[2] - lpDmgPrm->DmgPos[2]) -
+          lpEne->Ang[1];
+    Ang = NORMALIZE_ANGLE(Ang);
+    if (ABS(Ang) > DEG2RAD(120.0f)) {
+        return 0;
+    }
+    if (rand() % 100 < 50) {
+        return 0;
+    }
+    return 1;
 }

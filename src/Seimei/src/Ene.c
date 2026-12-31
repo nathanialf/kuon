@@ -49,6 +49,10 @@ static void ApplyEneSave(struct _mdlmng *lpEne, ENESAVE *lpEneSave);
 static void EneCaptureProc(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 static void EneSetItemId(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 static void SetEneNoFloorDead(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+static void EneTimerProc(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+static void EnePadProc(ENECTRL *lpCtrl);
+static void EnePullInProc(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
+static ENESAVE *GetFreeEneSave(void);
 
 /* The think and act table builders of each enemy, and from 50 on of each summoned friend. */
 static void (*EneInitFunc[101][2])() = {
@@ -395,50 +399,6 @@ void EnePlayAll(void)
     }
 }
 
-/* Never emitted: expanded in EnePlay.  Derived name. */
-static void EneTimerProc(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
-{
-    lpEne->timer++;
-    if (lpEne->DmgCnt) {
-        lpEne->DmgCnt--;
-    }
-    if (lpCtrl->attackOff) {
-        lpCtrl->attackOff--;
-    }
-    if (lpEne->NoSearched > 0) {
-        lpEne->NoSearched--;
-    }
-    if (lpCtrl->DisableSearch > 0) {
-        lpCtrl->DisableSearch--;
-    }
-    if (lpCtrl->noDamage != 0xffff && lpCtrl->noDamage) {
-        lpCtrl->noDamage--;
-    }
-}
-
-/* Never emitted: expanded in EnePlay.  Derived name. */
-static void EnePadProc(ENECTRL *lpCtrl)
-{
-    lpCtrl->key.lpPad = lpPadData[GameSt.padport];
-    lpCtrl->key.L3H = lpCtrl->key.lpPad->l3h - 128;
-    lpCtrl->key.L3V = lpCtrl->key.lpPad->l3v - 128;
-    lpCtrl->key.R3H = lpCtrl->key.lpPad->r3h - 128;
-    lpCtrl->key.R3V = lpCtrl->key.lpPad->r3v - 128;
-}
-
-/* Never emitted: expanded in EnePlay.  Derived name. */
-static void EnePullInProc(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
-{
-    if (lpCtrl->lpP019) {
-        if (!lpCtrl->lpP019->bUse || lpCtrl->lpP019->Hp <= 0) {
-            lpCtrl->lpP019 = NULL;
-        } else if (Math_GotoVectorXZ(lpEne->Pos, lpCtrl->lpP019->Pos, 0.05f)) {
-            sceVu0CopyVector(lpEne->Pos, lpEne->PosB);
-            sceVu0CopyVector(lpEne->Ang, lpEne->AngB);
-        }
-    }
-}
-
 void EnePlay(struct _mdlmng *lpEne)
 {
     ENECTRL *lpCtrl = lpEne->lpCtrlSt;
@@ -476,6 +436,27 @@ void EnePlay(struct _mdlmng *lpEne)
 
     if (lpCtrl->func.FrameLastFunc)
         lpCtrl->func.FrameLastFunc(lpEne, lpCtrl);
+}
+
+/* Never emitted: expanded in EnePlay.  Derived name. */
+static void EneTimerProc(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
+{
+    lpEne->timer++;
+    if (lpEne->DmgCnt) {
+        lpEne->DmgCnt--;
+    }
+    if (lpCtrl->attackOff) {
+        lpCtrl->attackOff--;
+    }
+    if (lpEne->NoSearched > 0) {
+        lpEne->NoSearched--;
+    }
+    if (lpCtrl->DisableSearch > 0) {
+        lpCtrl->DisableSearch--;
+    }
+    if (lpCtrl->noDamage != 0xffff && lpCtrl->noDamage) {
+        lpCtrl->noDamage--;
+    }
 }
 
 /* Aims at the nearest one of the other team in sight. */
@@ -718,6 +699,16 @@ void EneDeadProc(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     }
 }
 
+/* Never emitted: expanded in EnePlay.  Derived name. */
+static void EnePadProc(ENECTRL *lpCtrl)
+{
+    lpCtrl->key.lpPad = lpPadData[GameSt.padport];
+    lpCtrl->key.L3H = lpCtrl->key.lpPad->l3h - 128;
+    lpCtrl->key.L3V = lpCtrl->key.lpPad->l3v - 128;
+    lpCtrl->key.R3H = lpCtrl->key.lpPad->r3h - 128;
+    lpCtrl->key.R3V = lpCtrl->key.lpPad->r3v - 128;
+}
+
 /* An enemy stands or goes with the map part under it. */
 static void SetEneDrawByMap(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
@@ -786,6 +777,19 @@ void InitEneSave(void)
     memset(EneSaveSt, 0, sizeof(EneSaveSt));
 }
 
+/* Never emitted: expanded in SetEneSave.  Derived name. */
+static ENESAVE *GetFreeEneSave(void)
+{
+    ENESAVE *lpEneSave;
+
+    for (lpEneSave = EneSaveSt; lpEneSave != &EneSaveSt[128]; lpEneSave++) {
+        if (!lpEneSave->bUse) {
+            return lpEneSave;
+        }
+    }
+    return NULL;
+}
+
 /* The record of an enemy left behind in a scene, if there is one. */
 ENESAVE *GetEneSave(unsigned char sceneNo, struct _mdlmng *lpEne)
 {
@@ -805,19 +809,6 @@ ENESAVE *GetEneSave(unsigned char sceneNo, struct _mdlmng *lpEne)
         if (lpEneSave->MdlMngIndex != MdlMngIndex)
             continue;
         return lpEneSave;
-    }
-    return NULL;
-}
-
-/* Never emitted: expanded in SetEneSave.  Derived name. */
-static ENESAVE *GetFreeEneSave(void)
-{
-    ENESAVE *lpEneSave;
-
-    for (lpEneSave = EneSaveSt; lpEneSave != &EneSaveSt[128]; lpEneSave++) {
-        if (!lpEneSave->bUse) {
-            return lpEneSave;
-        }
     }
     return NULL;
 }
@@ -908,6 +899,19 @@ static void ApplyEneSave(struct _mdlmng *lpEne, ENESAVE *lpEneSave)
     }
 
     lpEne->blood_pool_sfx_idx = lpEneSave->blood_pool_sfx_idx;
+}
+
+/* Never emitted: expanded in EnePlay.  Derived name. */
+static void EnePullInProc(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
+{
+    if (lpCtrl->lpP019) {
+        if (!lpCtrl->lpP019->bUse || lpCtrl->lpP019->Hp <= 0) {
+            lpCtrl->lpP019 = NULL;
+        } else if (Math_GotoVectorXZ(lpEne->Pos, lpCtrl->lpP019->Pos, 0.05f)) {
+            sceVu0CopyVector(lpEne->Pos, lpEne->PosB);
+            sceVu0CopyVector(lpEne->Ang, lpEne->AngB);
+        }
+    }
 }
 
 /* A captured enemy sinks into the ground and leaves its spirits. */

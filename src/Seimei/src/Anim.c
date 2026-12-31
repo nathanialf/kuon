@@ -62,6 +62,11 @@ static float HokanLinear(float CurFrame, float FrameNum);
 static void GetAnimFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpPos,
                              sceVu0FVECTOR *lpAng, sceVu0FVECTOR *lpScl);
 static void MasterMoveCalc(struct _mdlmng *lpMdlMng);
+static void SetMorphTarget(VMDHEAD *lpVmdHead);
+static struct _animCtrl *GetObjAnimCtrl(struct _animCtrl *lpAnimCtrl, int Index);
+static void SetAnimLink(struct _animCtrl *lpAnimCtrl, struct _mi3_object_st *lpMi3Obj,
+                        short ObjNum);
+static ANIM_PARAM *GetAnimParam(struct _mdlmng *lpMdlMng, int AnimID);
 
 static MORPH_TARGET MorphTargetMng;
 
@@ -116,57 +121,6 @@ static float HokanLinear(float CurFrame, float FrameNum)
     if (FrameNum <= CurFrame)
         return 1.0f;
     return CurFrame / FrameNum;
-}
-
-/* Lists the objects that are morph targets.  Never emitted: expanded in InitAnimCtrl.  Derived
-   name. */
-static void SetMorphTarget(VMDHEAD *lpVmdHead)
-{
-    VMDOBJ *lpVmdObj = lpVmdHead->lpObject;
-    int i;
-
-    MorphTargetMng.Num = 0;
-    for (i = 0; i < lpVmdHead->ObjectNum; i++, lpVmdObj++) {
-        if (lpVmdObj->lpObjParam->MorphID % 10) {
-            MorphTargetMng.List[MorphTargetMng.Num] = i;
-            MorphTargetMng.Num++;
-        }
-    }
-}
-
-/* The control of an object of the file: the morph targets before it have none.  Never emitted:
-   expanded in SetAnimLink.  Derived name. */
-static struct _animCtrl *GetObjAnimCtrl(struct _animCtrl *lpAnimCtrl, int Index)
-{
-    int i;
-    int Num = 0;
-
-    for (i = 0; i < MorphTargetMng.Num; i++) {
-        if (MorphTargetMng.List[i] < Index) {
-            Num++;
-        }
-    }
-    return &lpAnimCtrl[Index - Num];
-}
-
-/* Links the controls as the objects are linked.  Never emitted: expanded in InitAnimCtrl.  Derived
-   name. */
-static void SetAnimLink(struct _animCtrl *lpAnimCtrl, struct _mi3_object_st *lpMi3Obj, short ObjNum)
-{
-    int Num = ObjNum;
-    struct _animCtrl *lpCtrl = lpAnimCtrl;
-    struct _mi3_object_st *lpObj = lpMi3Obj;
-    int Index;
-    int i;
-
-    for (i = 0; i < Num; i++, lpCtrl++, lpObj++) {
-        Index = lpObj->lpChild - lpMi3Obj;
-        if (Index > 0)
-            lpCtrl->lpChild = GetObjAnimCtrl(lpAnimCtrl, Index);
-        Index = lpObj->lpSibling - lpMi3Obj;
-        if (Index > 0)
-            lpCtrl->lpSibling = GetObjAnimCtrl(lpAnimCtrl, Index);
-    }
 }
 
 void InitAnimCtrl(struct _mdlmng *lpMdlMng)
@@ -225,6 +179,57 @@ void InitAnimCtrl(struct _mdlmng *lpMdlMng)
     lpAnimCtrl = lpMdlMng->lpAnimCtrl;
     lpMi3Obj = (struct _mi3_object_st *)(lpMi3Head + 1);
     SetAnimLink(lpAnimCtrl, lpMi3Obj, (int)lpMi3Head->ObjectNum);
+}
+
+/* Lists the objects that are morph targets.  Never emitted: expanded in InitAnimCtrl.  Derived
+   name. */
+static void SetMorphTarget(VMDHEAD *lpVmdHead)
+{
+    VMDOBJ *lpVmdObj = lpVmdHead->lpObject;
+    int i;
+
+    MorphTargetMng.Num = 0;
+    for (i = 0; i < lpVmdHead->ObjectNum; i++, lpVmdObj++) {
+        if (lpVmdObj->lpObjParam->MorphID % 10) {
+            MorphTargetMng.List[MorphTargetMng.Num] = i;
+            MorphTargetMng.Num++;
+        }
+    }
+}
+
+/* The control of an object of the file: the morph targets before it have none.  Never emitted:
+   expanded in SetAnimLink.  Derived name. */
+static struct _animCtrl *GetObjAnimCtrl(struct _animCtrl *lpAnimCtrl, int Index)
+{
+    int i;
+    int Num = 0;
+
+    for (i = 0; i < MorphTargetMng.Num; i++) {
+        if (MorphTargetMng.List[i] < Index) {
+            Num++;
+        }
+    }
+    return &lpAnimCtrl[Index - Num];
+}
+
+/* Links the controls as the objects are linked.  Never emitted: expanded in InitAnimCtrl.  Derived
+   name. */
+static void SetAnimLink(struct _animCtrl *lpAnimCtrl, struct _mi3_object_st *lpMi3Obj, short ObjNum)
+{
+    int Num = ObjNum;
+    struct _animCtrl *lpCtrl = lpAnimCtrl;
+    struct _mi3_object_st *lpObj = lpMi3Obj;
+    int Index;
+    int i;
+
+    for (i = 0; i < Num; i++, lpCtrl++, lpObj++) {
+        Index = lpObj->lpChild - lpMi3Obj;
+        if (Index > 0)
+            lpCtrl->lpChild = GetObjAnimCtrl(lpAnimCtrl, Index);
+        Index = lpObj->lpSibling - lpMi3Obj;
+        if (Index > 0)
+            lpCtrl->lpSibling = GetObjAnimCtrl(lpAnimCtrl, Index);
+    }
 }
 
 void SetAnimFrame(struct _animCtrl *lpAnimCtrl, float Frame)
@@ -504,6 +509,29 @@ void PlayMi3(struct _mdlmng *lpMdlMng)
         DssPlay(lpMdlMng);
 }
 
+/* The parameters of an animation, or NULL.  Derived name: expanded where it is called. */
+static ANIM_PARAM *GetAnimParam(struct _mdlmng *lpMdlMng, int AnimID)
+{
+    int High, Low, Mid;
+    ANIM_PARAM *lpAnimParam = lpMdlMng->lpMdlData->lpAnimParam;
+
+    High = MIN(lpMdlMng->lpMdlData->MaxAnimParam - 1, AnimID);
+    if (High < 0)
+        return NULL;
+    if (lpAnimParam[High].ID == AnimID)
+        return &lpAnimParam[High];
+
+    Low = 0;
+    while (Low < High) {
+        Mid = (Low + High) / 2;
+        if (lpAnimParam[Mid].ID < AnimID)
+            Low = Mid + 1;
+        else
+            High = Mid;
+    }
+    return (lpAnimParam[Low].ID == AnimID) ? &lpAnimParam[Low] : NULL;
+}
+
 static void CalcMi3ObjectMatrix(struct _animCtrl *lpAnimCtrl, float AnimSpeed, float HokanRate)
 {
     if (!lpAnimCtrl->ClothJoint) {
@@ -595,29 +623,6 @@ static void MasterMoveCalc(struct _mdlmng *lpMdlMng)
         lpMdlMng->Pos[1] += lpAnimCtrl->Pos[1] * lpMdlMng->Scl[1];
         break;
     }
-}
-
-/* The parameters of an animation, or NULL.  Derived name: expanded where it is called. */
-static ANIM_PARAM *GetAnimParam(struct _mdlmng *lpMdlMng, int AnimID)
-{
-    int High, Low, Mid;
-    ANIM_PARAM *lpAnimParam = lpMdlMng->lpMdlData->lpAnimParam;
-
-    High = MIN(lpMdlMng->lpMdlData->MaxAnimParam - 1, AnimID);
-    if (High < 0)
-        return NULL;
-    if (lpAnimParam[High].ID == AnimID)
-        return &lpAnimParam[High];
-
-    Low = 0;
-    while (Low < High) {
-        Mid = (Low + High) / 2;
-        if (lpAnimParam[Mid].ID < AnimID)
-            Low = Mid + 1;
-        else
-            High = Mid;
-    }
-    return (lpAnimParam[Low].ID == AnimID) ? &lpAnimParam[Low] : NULL;
 }
 
 /* The frame of a start or an end: FLT_MAX is the last one of the file.  Derived name. */

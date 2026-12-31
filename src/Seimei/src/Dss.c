@@ -28,6 +28,8 @@ static void DssPlaySnd(struct _mdlmng *lpMdlMng, DSS_SND *lpDssSnd);
 static void DssPlayFlg(struct _mdlmng *lpMdlMng, DSS_FLG *lpDssFlg);
 static void ChangeFootStepSnd(struct _mdlmng *lpMdlMng, unsigned short *sndIndex);
 static int ChangeSfxId(struct _mdlmng *lpMdlMng, unsigned short *sfxIndex);
+static DSS_PLAY *GetFreeDss(void);
+static void DssPlayDmg(struct _mdlmng *lpMdlMng, DSS_DMG *lpDssDmg);
 
 /* Never emitted: expanded in DssInit and FreeDss.  Derived name. */
 static void ClearDss(DSS_PLAY *lpDss)
@@ -48,18 +50,6 @@ void DssInit(void)
     }
 }
 
-void FreeDss(struct _mdlmng *lpMdlMng)
-{
-    DSS_PLAY *lpDss;
-
-    for (lpDss = DssPlaySt; lpDss != &DssPlaySt[DSS_PLAY_MAX]; lpDss++) {
-        if (lpDss->lpMdl == lpMdlMng) {
-            ClearDss(lpDss);
-            break;
-        }
-    }
-}
-
 /* Never emitted: expanded in SetDss.  Derived name. */
 static DSS_PLAY *GetFreeDss(void)
 {
@@ -73,6 +63,18 @@ static DSS_PLAY *GetFreeDss(void)
     return NULL;
 }
 
+void FreeDss(struct _mdlmng *lpMdlMng)
+{
+    DSS_PLAY *lpDss;
+
+    for (lpDss = DssPlaySt; lpDss != &DssPlaySt[DSS_PLAY_MAX]; lpDss++) {
+        if (lpDss->lpMdl == lpMdlMng) {
+            ClearDss(lpDss);
+            break;
+        }
+    }
+}
+
 DSS_PLAY *SetDss(struct _mdlmng *lpMdlMng)
 {
     DSS_PLAY *lpDss = GetFreeDss();
@@ -83,29 +85,6 @@ DSS_PLAY *SetDss(struct _mdlmng *lpMdlMng)
 
     lpDss->lpMdl = lpMdlMng;
     return lpDss;
-}
-
-/* Never emitted: expanded in DssPlay and DssPlay4Init.  Derived name. */
-static void DssPlayDmg(struct _mdlmng *lpMdlMng, DSS_DMG *lpDssDmg)
-{
-    DMY_POLY *lpDmyPoly;
-    sceVu0FVECTOR *lpPos;
-    unsigned short ObjectId;
-
-    if (lpDssDmg->dmyID == DSS_DMY_NONE) {
-        lpPos = &VW;
-        ObjectId = 0;
-    } else {
-        lpDmyPoly = GetDummyPolyData(lpMdlMng->lpMdlData, 1, lpDssDmg->dmyID);
-        if (lpDmyPoly == NULL) {
-            return;
-        }
-        lpPos = &lpDmyPoly->Pos;
-        ObjectId = lpDmyPoly->ObjectId;
-    }
-
-    SetDamageMng(lpMdlMng, ObjectId, lpPos, (float)lpDssDmg->r / 100.0f * lpMdlMng->Scl[0],
-                 lpMdlMng->TeamNo, NULL, NULL, -1, lpMdlMng->AttackNo);
 }
 
 void DssPlay(struct _mdlmng *lpMdlMng)
@@ -292,6 +271,29 @@ void DssPlay4Init(struct _mdlmng *lpMdlMng)
             break;
         }
     }
+}
+
+/* Never emitted: expanded in DssPlay and DssPlay4Init.  Derived name. */
+static void DssPlayDmg(struct _mdlmng *lpMdlMng, DSS_DMG *lpDssDmg)
+{
+    DMY_POLY *lpDmyPoly;
+    sceVu0FVECTOR *lpPos;
+    unsigned short ObjectId;
+
+    if (lpDssDmg->dmyID == DSS_DMY_NONE) {
+        lpPos = &VW;
+        ObjectId = 0;
+    } else {
+        lpDmyPoly = GetDummyPolyData(lpMdlMng->lpMdlData, 1, lpDssDmg->dmyID);
+        if (lpDmyPoly == NULL) {
+            return;
+        }
+        lpPos = &lpDmyPoly->Pos;
+        ObjectId = lpDmyPoly->ObjectId;
+    }
+
+    SetDamageMng(lpMdlMng, ObjectId, lpPos, (float)lpDssDmg->r / 100.0f * lpMdlMng->Scl[0],
+                 lpMdlMng->TeamNo, NULL, NULL, -1, lpMdlMng->AttackNo);
 }
 
 static void DssPlaySfx(struct _mdlmng *lpMdlMng, DSS_SFX *lpDssSfx)

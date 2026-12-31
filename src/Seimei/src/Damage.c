@@ -22,6 +22,7 @@ static unsigned int DamageNum;
 
 static void GetDmgMasterPrm(struct _mdlmng *lpMdlMng, short SfxId, DAMAGEPARAM *lpDmgPrm);
 static int CheckFinishAttack(struct _mdlmng *lpMaster, DAMAGEPARAM *lpDmgPrm);
+static int CheckCylinderHit(float *Pos0, float Size0, float *Pos1, float Size1, float High1);
 
 void InitDamageMng(void)
 {
@@ -56,23 +57,6 @@ void SetDamageMng(struct _mdlmng *lpMaster, unsigned char ObjId, sceVu0FVECTOR *
     lpDamage->lpFunc = lpFunc;
 
     DamageNum++;
-}
-
-/* Never emitted: expanded in DamageProc.  Derived name. */
-static int CheckCylinderHit(float *Pos0, float Size0, float *Pos1, float Size1, float High1)
-{
-    float x = Pos1[0] - Pos0[0];
-    float y = Pos1[1] - Pos0[1];
-    float z = Pos1[2] - Pos0[2];
-    float r = Size1 + Size0;
-
-    if (y > High1 + Size0 || y < -Size0) {
-        return 0;
-    }
-    if (x * x + z * z > r * r) {
-        return 0;
-    }
-    return 1;
 }
 
 void DamageProc(void)
@@ -145,6 +129,23 @@ void DamageProc(void)
     }
 
     DamageNum = 0;
+}
+
+/* Never emitted: expanded in DamageProc.  Derived name. */
+static int CheckCylinderHit(float *Pos0, float Size0, float *Pos1, float Size1, float High1)
+{
+    float x = Pos1[0] - Pos0[0];
+    float y = Pos1[1] - Pos0[1];
+    float z = Pos1[2] - Pos0[2];
+    float r = Size1 + Size0;
+
+    if (y > High1 + Size0 || y < -Size0) {
+        return 0;
+    }
+    if (x * x + z * z > r * r) {
+        return 0;
+    }
+    return 1;
 }
 
 static void GetDmgMasterPrm(struct _mdlmng *lpMdlMng, short SfxId, DAMAGEPARAM *lpDmgPrm)

@@ -25,25 +25,15 @@ static struct DRAW_OT_ST_tag *lpDrawOTTop[DRAWOT_PRIORITY_NUM];
 static int _SetDrawOT(unsigned char type_, void *pData_, float *world_pos_,
                       unsigned char priority_);
 static void _AddDrawOT(struct DRAW_OT_ST_tag *lpNewOT, unsigned char Priority);
+static struct DRAW_OT_ST_tag *GetFreeDrawOT(void);
+static int CheckMirrorModel(struct DRAW_OT_ST_tag *lpOT) /* derived name */;
+static void MakeOffsetZMatrix(sceVu0FMATRIX ScrMat, float *Pos, float Offset) /* derived name */;
 
 void ClearDrawOT(void)
 {
     memset(DrawOT, 0, sizeof(DrawOT));
     lpDrawOTTop[0] = lpDrawOTTop[1] = lpDrawOTTop[2] = lpDrawOTTop[3] = lpDrawOTTop[4] =
         lpDrawOTTop[5] = lpDrawOTTop[6] = lpDrawOTTop[7] = NULL;
-}
-
-/* Never emitted: expanded in _SetDrawOT.  Derived name. */
-static struct DRAW_OT_ST_tag *GetFreeDrawOT(void)
-{
-    struct DRAW_OT_ST_tag *lpOT;
-
-    for (lpOT = DrawOT; lpOT < &DrawOT[DRAWOT_MAX]; lpOT++) {
-        if (!lpOT->Use) {
-            return lpOT;
-        }
-    }
-    return NULL;
 }
 
 static int _SetDrawOT(unsigned char type_, void *pData_, float *world_pos_, unsigned char priority_)
@@ -86,6 +76,19 @@ int SetDrawOTSprite(SPRITE *lpSprite, float *WorldPos, unsigned char Priority)
     return _SetDrawOT(DRAWOT_TYPE_PTCL, lpSprite, WorldPos, Priority);
 }
 
+/* Never emitted: expanded in _SetDrawOT.  Derived name. */
+static struct DRAW_OT_ST_tag *GetFreeDrawOT(void)
+{
+    struct DRAW_OT_ST_tag *lpOT;
+
+    for (lpOT = DrawOT; lpOT < &DrawOT[DRAWOT_MAX]; lpOT++) {
+        if (!lpOT->Use) {
+            return lpOT;
+        }
+    }
+    return NULL;
+}
+
 static void _AddDrawOT(struct DRAW_OT_ST_tag *lpNewOT, unsigned char Priority)
 {
     if (lpDrawOTTop[Priority]) {
@@ -122,20 +125,6 @@ static void MakeOffsetZMatrix(sceVu0FMATRIX ScrMat, float *Pos, float Offset) /*
                               ((SCREEN_FAR + SCREEN_NEAR) * ViewPos[2] * (ViewPos[2] + Offset));
     SFX_MUL_MATRIX(ScrMat, LcMat, lpDrawMng->wvMat);
     SFX_MUL_MATRIX(ScrMat, lpDrawMng->csMat, ScrMat);
-}
-
-/* Never emitted: whether a model of the list is a mirror's. */
-static int CheckMirrorModel(struct DRAW_OT_ST_tag *lpOT) /* derived name */
-{
-    while (lpOT) {
-        if (lpOT->Type == DRAWOT_TYPE_MODEL) {
-            if (((VMDHEAD *)lpOT->lpMdlMng->lpMdlData->lpVmdHead)->lpHeadParam->Mirror) {
-                return 1;
-            }
-        }
-        lpOT = lpOT->lpNextOT;
-    }
-    return 0;
 }
 
 void DrawByOT(void)
@@ -256,4 +245,18 @@ void DrawReverseByOT(void)
     DrawSetViewRange();
     DrawCalcView();
     lpDrawMng->DrawFlag = 0;
+}
+
+/* Never emitted: whether a model of the list is a mirror's. */
+static int CheckMirrorModel(struct DRAW_OT_ST_tag *lpOT) /* derived name */
+{
+    while (lpOT) {
+        if (lpOT->Type == DRAWOT_TYPE_MODEL) {
+            if (((VMDHEAD *)lpOT->lpMdlMng->lpMdlData->lpVmdHead)->lpHeadParam->Mirror) {
+                return 1;
+            }
+        }
+        lpOT = lpOT->lpNextOT;
+    }
+    return 0;
 }
