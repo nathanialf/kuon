@@ -52,6 +52,36 @@ typedef enum {
 #define SND_BANK_MAX 16   /* derived name */
 #define SND_SE_ID_MAX 128 /* derived name */
 
+/*
+ * A debug message, compiled out. The text of the messages is not in the image; that there were such
+ * statements is read from it: the compiler's numbers count else blocks without code (PlayBgmVagStm,
+ * SetVagMasterVolume and others), and the lines they stood on are free. Derived name.
+ */
+#define DEBUG_PRINT() ((void)0)
+
+#define SND_DEBUG 0 /* whether SND_CHECK reports; derived name */
+
+/*
+ * Checks a condition, reports the failure in a debug build and returns. Derived names. The image
+ * shows a macro: _GetBankInfo and SND_LoadSecFromFile have a line row for each check where only a
+ * loop or block around the test gives one; the compiler's numbers count 12 more per check than for a
+ * plain if; and SND_SetMode, SND_SqStop, _Proc2D and _Proc3D are called, not expanded, because each
+ * check holds that many statements. What it reports is not known.
+ */
+#define SND_CHECK(expr, ret)                                                                       \
+    do {                                                                                           \
+        if (!(expr)) {                                                                             \
+            if (SND_DEBUG) {                                                                       \
+                DEBUG_PRINT();                                                                     \
+                DEBUG_PRINT();                                                                     \
+                DEBUG_PRINT();                                                                     \
+                DEBUG_PRINT();                                                                     \
+            }                                                                                      \
+            return ret;                                                                            \
+        }                                                                                          \
+    } while (0)
+#define SND_CHECK_VOID(expr) SND_CHECK(expr, )
+
 /* derived name */
 #define SND_CLAMP(x, lo, hi)                                                                       \
     {                                                                                              \
@@ -99,6 +129,7 @@ typedef struct {
     SND_BANK_PARAM aParam[128];
 } SND_BANK_INFO; /* derived name */
 
+/* The alignment is read from the image: g_pSndMng stands on 16 bytes behind a gap. */
 typedef struct {
     SND_LISTENER Listener;
     SND_PARAM Param;
@@ -118,7 +149,7 @@ typedef struct {
     SND_BANK_INFO aBankInfo[SE_KIND_MAX];
     unsigned short aaIdTable[SE_KIND_MAX][SND_SE_ID_MAX];
     unsigned int uiUseVoiceNum;
-} SND_MNG; /* derived name */
+} SND_MNG __attribute__((aligned(16))); /* derived name */
 
 extern SND_MNG *g_pSndMng;
 extern int g_SndProcCounter;
