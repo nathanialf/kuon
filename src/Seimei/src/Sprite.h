@@ -43,3 +43,4 @@ typedef struct {
 void SetSprite(SPRITE *lpSp, int PosX, int PosY, int w, int h, int *col, unsigned short texID,
                unsigned char Fst);
 unsigned int *MakeSpritePacketUseSpr(SPRITE *lpSp, unsigned int *lpPacket);
+void MakeAndKickSpritePacket(SPRITE *lpSp);

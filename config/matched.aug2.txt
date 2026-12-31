@@ -329,3 +329,7 @@
 00257508 00257518 .sdata src/Seimei/src/Load.c
 0025789c 002578a4 .sbss src/Seimei/src/Load.c
 003255b0 003a5e10 .bss src/Seimei/src/Load.c
+00180720 001810f8 .text src/Seimei/src/Fade.c
+00253f90 00253ff0 .rodata src/Seimei/src/Fade.c
+00257550 00257560 .sdata src/Seimei/src/Fade.c
+00a00fc0 00a00ff0 .bss src/Seimei/src/Fade.c
