@@ -78,6 +78,17 @@ void SfxDomanString_SetAzim(float azim_)
     s_azim = azim_;
 }
 
+static int IsPlayer(const struct _mdlmng *pChar) /* derived name */
+{
+    return pChar->lpMdlData->MdlType == 0 && pChar->TeamNo == 0;
+}
+
+/* from the middle of the circle */
+static float GetDistToChar(struct _mdlmng *pChar) /* derived name */
+{
+    return Math_GetDist(s_pos, pChar->Pos);
+}
+
 void SfxDomanString_Start(float max_time_, unsigned short dmg_id_)
 {
     s_max_time = max_time_;
@@ -96,17 +107,6 @@ void SfxDomanString_Init(void)
     s_max_time = 0.0f;
     s_curr_time = 0.0f;
     s_bAct = 0;
-}
-
-static int IsPlayer(const struct _mdlmng *pChar) /* derived name */
-{
-    return pChar->lpMdlData->MdlType == 0 && pChar->TeamNo == 0;
-}
-
-/* from the middle of the circle */
-static float GetDistToChar(struct _mdlmng *pChar) /* derived name */
-{
-    return Math_GetDist(s_pos, pChar->Pos);
 }
 
 void SfxDomanString_Act(float dt_)

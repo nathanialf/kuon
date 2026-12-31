@@ -63,6 +63,13 @@ struct _MENU_CTRL_MNG_ST g_MenuCtrlMng;
 
 unsigned char *sMenuTexListBuf[8];
 
+/* derived names */
+static void SetItemStateOrder(struct _MENU_ITEM_MNG_ST *pMenuItemMng,
+                              enum _MENU_ITEM_STATE_EN state_order)
+{
+    pMenuItemMng->state_order = state_order;
+}
+
 int MenuCtrlMng_Initialize(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng)
 {
     pMenuCtrlMng->pMenuCtrlFileBuf = 0;
@@ -71,13 +78,6 @@ int MenuCtrlMng_Initialize(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng)
     pMenuCtrlMng->pMenuTexlistBuf = 0;
 
     return 1;
-}
-
-/* derived names */
-static void SetItemStateOrder(struct _MENU_ITEM_MNG_ST *pMenuItemMng,
-                              enum _MENU_ITEM_STATE_EN state_order)
-{
-    pMenuItemMng->state_order = state_order;
 }
 
 static int MenuCtrlMng_Alloc(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng, unsigned char *pPath);

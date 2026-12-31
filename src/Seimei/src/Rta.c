@@ -921,6 +921,18 @@ static int RhrCheckHitParam(float *new_pos, float *old_pos, struct _RHR_PARAM_ST
     return hit;
 }
 
+/*
+ * The link removed this function: nothing calls it and the image has no code of it. .debug keeps an
+ * array of four ints that no function left owns. The place is one of 174 free lines; the name and
+ * the use of the array are derived.
+ */
+void RhrGetIntPos(float *pos) /* derived name */
+{
+    int ipos[4];
+
+    sceVu0FTOI0Vector(ipos, pos);
+}
+
 unsigned int RhrCheckHit(struct _RTA_MNG_ST *pRtaMng, unsigned int rhr_file_id, float *new_pos,
                          float *new_vec, float *_old_pos, float *_move_vec, float rebound_k,
                          unsigned int mdl_handle, unsigned int check_type_flag)

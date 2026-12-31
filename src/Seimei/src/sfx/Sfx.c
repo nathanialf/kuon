@@ -21,6 +21,7 @@
 #include "SfxScriptIF.h"
 #include "SfxTracer.h"
 #include "StaticList.h"
+#include "sce/string.h"
 
 #define SFX_NONE -1              /* derived name: no effect was created */
 #define SLIST_NONE 0xFFFF        /* derived name: no element */
@@ -361,6 +362,18 @@ int SFX_Create_OnAng_Attach(unsigned short sfx_idx_, float *vPos_, float *vAng_,
                             unsigned char dmg_id_, unsigned char atk_no_)
 {
     return CreateAttach(sfx_idx_, vPos_, vAng_, pMdlMng_, parts_id_, dmg_id_, atk_no_, 0);
+}
+
+/*
+ * The link removed this function: nothing calls it and the image has no code of it. .debug keeps an
+ * array of 64 chars that no function left owns. The place is one of 78 free lines; the name and the
+ * use of the array are derived.
+ */
+void SFX_SetMsg(char *szMsg_) /* derived name */
+{
+    char szMsg[64];
+
+    strcpy(szMsg, szMsg_);
 }
 
 int SFX_Delete(int hSfx_, int bImmediately_)

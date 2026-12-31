@@ -489,6 +489,12 @@ int KnMenuMng_CallMenu(enum _KUON_MENU__TYPE_EN menu_id, unsigned char *pMenuMng
     return KnMenuMng_CallMenu_(menu_id, pMenuMng_Open);
 }
 
+/* derived name */
+static float MenuCtrl_GetCalA(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng)
+{
+    return pMenuCtrlMng->MenuCtrlData.colA;
+}
+
 static int KnMenuMng_CallMenu_(enum _KUON_MENU__TYPE_EN menu_id, unsigned char *pMenuMng_Open)
 {
     if (menu_id == KUON_MENU__END_SAVE_MENU) {
@@ -545,12 +551,6 @@ int KnMenuMng_CheckCtrlPlayWait(enum _KUON_MENU__TYPE_EN menu_id, int ctrl)
         return 0;
 
     return MenuMng_CheckCtrlPlayWait(s_KnMenuMng.pMenuMngList[menu_id], ctrl);
-}
-
-/* derived name */
-static float MenuCtrl_GetCalA(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng)
-{
-    return pMenuCtrlMng->MenuCtrlData.colA;
 }
 
 float KnMenuMng_GetCtrlCalA(enum _KUON_MENU__TYPE_EN menu_id, int ctrl)

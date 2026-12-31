@@ -930,6 +930,28 @@ int fssdsynthSqVolume(int st_idx, signed short vol)
     return fssdCallRpc(SD_MODULE_SYNTH, SD_BLOCK, 0x10600, s_esmData.sq_tbl[st_idx].midi_port, vol);
 }
 
+/* The bits of an SPU2 envelope (derived names, but those of the members). */
+typedef struct {
+    unsigned int RR : 5;
+    unsigned int Z : 1;
+    unsigned int SR : 7;
+    unsigned int Y : 3;
+    unsigned int SL : 4;
+    unsigned int DR : 4;
+    unsigned int AR : 7;
+    unsigned int X : 1;
+} SND_ADSR;
+
+/*
+ * The link removed this function: nothing calls it and the image has no code of it. .debug keeps the
+ * record of an SPU2 envelope's bits, which no function left uses. The place is one of 253 free
+ * lines; the names and the use of the record are derived.
+ */
+int fssdsynthGetAttackRate(SND_ADSR *pAdsr) /* derived name */
+{
+    return pAdsr->AR;
+}
+
 int fssdsynthSeFlush(void)
 {
     unsigned int did;

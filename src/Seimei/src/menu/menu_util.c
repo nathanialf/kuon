@@ -3109,6 +3109,20 @@ static void Menu_MemocaCheckProc(int mode, int port, int *pRet)
     }
 }
 
+/*
+ * The link removed this function: nothing calls it and the image has no code of it. .debug keeps two
+ * arrays of 512 unsigned ints that no function left owns. The place is one of 173 free lines; that
+ * one function had both, the name and the uses of the arrays are derived.
+ */
+void GetPacketBuf(unsigned int **lpPacket1, unsigned int **lpPacket2) /* derived name */
+{
+    static unsigned int DMABuf1[512];
+    static unsigned int DMABuf2[512];
+
+    *lpPacket1 = DMABuf1;
+    *lpPacket2 = DMABuf2;
+}
+
 void Menu_ClearMemocaMng(void)
 {
     memset(&MemocaMng, 0, sizeof(MemocaMng));
@@ -5455,6 +5469,12 @@ static int s_menu_map_old_tex_id;
 static void *pMenuMapTexList;
 static int s_menu_map_text_id;
 
+/* derived name */
+static float Menu_GetTexEdge(float *r, float *t, int a, int b)
+{
+    return r[b] - (r[b] - r[a]) * (t[b] / (t[b] - t[a]));
+}
+
 enum _MENU_RELOAD_MAP_TYPE_EN Menu_GetMapTexSorL(void)
 {
     return s_MapTex_SorL;
@@ -5500,12 +5520,6 @@ static int Menu_GetTexIndex(int tex_id)
             return i;
     }
     return -1;
-}
-
-/* derived name */
-static float Menu_GetTexEdge(float *r, float *t, int a, int b)
-{
-    return r[b] - (r[b] - r[a]) * (t[b] / (t[b] - t[a]));
 }
 
 void Menu_GetTexCenter(int tex_id, float *center)

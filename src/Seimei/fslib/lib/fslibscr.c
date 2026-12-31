@@ -89,29 +89,6 @@ static void SetAutoValue(SCR_VALUE *rv, SCR_WORK *Sp, int nn, int dd);
 static void InitGameValue(void);
 static void InitScriptFunc(void);
 
-int fsScr_ScriptInit(unsigned char *pBuf, int size)
-{
-    SCR_WORK *Sp;
-
-    if (pBuf == NULL || size <= 0)
-        return 0;
-
-    SCRP = pBuf;
-    ScrSize = size;
-    ScrWk = NULL;
-    memset(ScrStaticMem, 0, sizeof(ScrStaticMem));
-    memset(SCR, 0, sizeof(SCR));
-    for (Sp = SCR; Sp < &SCR[SCR_MAX]; Sp++) {
-        Sp->ScrNow = (unsigned int *)SCRP;
-    }
-
-    InitGameValue();
-
-    InitScriptFunc();
-
-    return 1;
-}
-
 /* runs the functions of a script; how many are left (derived name) */
 static int ExecFifo(SCR_WORK *Sp)
 {
@@ -133,6 +110,60 @@ static int ExecFifo(SCR_WORK *Sp)
     }
 
     return cnt;
+}
+
+/* the word after an operation (derived name) */
+static unsigned int *NextScript(unsigned int *now)
+{
+    unsigned int op = SCR_GET_OP(*now);
+    unsigned int num = SCR_GET_NUM(*now);
+
+    now++;
+    switch (op) {
+    case SCR_OP_START:
+    case SCR_OP_END:
+    case SCR_OP_BLOCK:
+    case SCR_OP_BLOCK_END:
+    case SCR_OP_JUMP:
+        break;
+    case SCR_OP_IF:
+        now += (num >> 8) * 5 + 1;
+        break;
+    case SCR_OP_CALC:
+        now += num;
+        break;
+    case SCR_OP_DATA:
+        now += num + 1;
+        break;
+    default:
+        now += num * 2;
+        break;
+    }
+
+    return now;
+}
+
+int fsScr_ScriptInit(unsigned char *pBuf, int size)
+{
+    SCR_WORK *Sp;
+
+    if (pBuf == NULL || size <= 0)
+        return 0;
+
+    SCRP = pBuf;
+    ScrSize = size;
+    ScrWk = NULL;
+    memset(ScrStaticMem, 0, sizeof(ScrStaticMem));
+    memset(SCR, 0, sizeof(SCR));
+    for (Sp = SCR; Sp < &SCR[SCR_MAX]; Sp++) {
+        Sp->ScrNow = (unsigned int *)SCRP;
+    }
+
+    InitGameValue();
+
+    InitScriptFunc();
+
+    return 1;
 }
 
 void fsScr_ScriptProc(void)
@@ -167,37 +198,6 @@ static SCR_WORK *GetFreeScript(unsigned int num)
     }
 
     return Sp;
-}
-
-/* the word after an operation (derived name) */
-static unsigned int *NextScript(unsigned int *now)
-{
-    unsigned int op = SCR_GET_OP(*now);
-    unsigned int num = SCR_GET_NUM(*now);
-
-    now++;
-    switch (op) {
-    case SCR_OP_START:
-    case SCR_OP_END:
-    case SCR_OP_BLOCK:
-    case SCR_OP_BLOCK_END:
-    case SCR_OP_JUMP:
-        break;
-    case SCR_OP_IF:
-        now += (num >> 8) * 5 + 1;
-        break;
-    case SCR_OP_CALC:
-        now += num;
-        break;
-    case SCR_OP_DATA:
-        now += num + 1;
-        break;
-    default:
-        now += num * 2;
-        break;
-    }
-
-    return now;
 }
 
 /* whether the script fsScr_ScriptStart numbered no still runs (derived name) */

@@ -1069,6 +1069,18 @@ void MenuItemMng_MakeAndKickSpritePacket(SPRITE *lpSp,
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100)) {}
 }
 
+/*
+ * The link removed this function: nothing calls it and the image has no code of it. .debug keeps a
+ * second array of 192 unsigned ints, the type of the DMABuf above, that no function left owns. The
+ * place is one of 42 free lines; the name and the use of the array are derived.
+ */
+unsigned int *MenuItemMng_GetPacketBuf(void) /* derived name */
+{
+    static unsigned int DMABuf[192];
+
+    return DMABuf;
+}
+
 static unsigned int *
 MenuItemMng_MakeSpritePacketUseSpr(SPRITE *lpSp, unsigned int *lpPacket,
                                    enum _MENU_ITEM__RENDER_BREND__TYPE_EN blend_type,

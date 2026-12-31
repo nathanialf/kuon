@@ -44,39 +44,6 @@ static void LoadDramaFogSphere(void);
 static void LoadInhibitReflect(unsigned char *abDrawMillor);
 static void *ReadBindFile(char *szFilename_);
 
-char *SfxFIO_GetSfxDataFile_Data(void)
-{
-    return (char *)GetBindOffsetByIndex((BINDHEAD *)s_pFileData_Sfx, 0);
-}
-
-char *SfxFIO_GetPtclDataFile_Data(void)
-{
-    return (char *)GetBindOffsetByIndex((BINDHEAD *)s_pFileData_Ptcl, 0);
-}
-
-char *SfxFIO_GetTextureFile_Data(void)
-{
-    return s_pFileData_Texture;
-}
-
-unsigned short SfxFIO_GetSfxDataNum(void)
-{
-    return ((BINDHEAD *)s_pFileData_Sfx)->filenum;
-}
-
-unsigned short SfxFIO_GetPtclDataNum(void)
-{
-    return ((BINDHEAD *)s_pFileData_Ptcl)->filenum;
-}
-
-int SfxFIO_StartLoadSfxBindFile(char *szFilename_)
-{
-    s_pBindHead = ReadBindFile(szFilename_);
-    s_SfxBndFile_LoadState = LOADSTATE_LOADING;
-
-    return 1;
-}
-
 static char *SetSfxFile(char *pData) /* derived name */
 {
     RemapBinderFile(pData);
@@ -110,6 +77,39 @@ static void SetTextureFile(char *pData) /* derived name */
     s_pFileData_Texture = pData;
     RemapMdlLink(pData);
     SetTexList(pData, 2);
+}
+
+char *SfxFIO_GetSfxDataFile_Data(void)
+{
+    return (char *)GetBindOffsetByIndex((BINDHEAD *)s_pFileData_Sfx, 0);
+}
+
+char *SfxFIO_GetPtclDataFile_Data(void)
+{
+    return (char *)GetBindOffsetByIndex((BINDHEAD *)s_pFileData_Ptcl, 0);
+}
+
+char *SfxFIO_GetTextureFile_Data(void)
+{
+    return s_pFileData_Texture;
+}
+
+unsigned short SfxFIO_GetSfxDataNum(void)
+{
+    return ((BINDHEAD *)s_pFileData_Sfx)->filenum;
+}
+
+unsigned short SfxFIO_GetPtclDataNum(void)
+{
+    return ((BINDHEAD *)s_pFileData_Ptcl)->filenum;
+}
+
+int SfxFIO_StartLoadSfxBindFile(char *szFilename_)
+{
+    s_pBindHead = ReadBindFile(szFilename_);
+    s_SfxBndFile_LoadState = LOADSTATE_LOADING;
+
+    return 1;
 }
 
 int SfxFIO_CheckLoadSfxBindFile(void)
