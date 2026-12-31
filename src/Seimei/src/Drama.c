@@ -571,7 +571,7 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
         break;
     case 9: {
         int MsgId = lpFrameEtc->value[0] + (GameSt.sceneNo / 10 * 10000 + 400000);
-        KnMsgMng_SendMsgEx(MsgId, 0, 1);
+        KnMsgMng_SendMsgEx(MsgId, 0, KUON_MSG__USER_DATA__PLAYER_RESTART_OFF);
 
         if (lpFrameEtc->flag[0] == 1) {
             int track = PlayVoiceVagStm(MsgId);
