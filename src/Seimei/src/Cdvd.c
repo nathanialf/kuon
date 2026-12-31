@@ -248,14 +248,12 @@ int CdvdCheckAsyncBusy(void)
  * The link stripped this function: nothing calls it and the image has no code of it. That one stood
  * after CdvdAsync is read from the pool of literals: "\\%s;1", which only MakeCdvdSearchPath uses,
  * is numbered before the strings of CdvdAsync, so a later function had MakeCdvdSearchPath expanded
- * in it. The path goes to sname, which CdvdAsync searches for and nothing left in the image writes.
- * The debug information has a second char[128] that no function left declares; that it was in this
- * one, and the form of its use, are inference. Its other text is not known.
+ * in it. The debug information has a second char[128] without an owner; that the path went there is
+ * derived. The rest of its text is not known.
  */
 static void SetCdvdSearchPath(char *filename) /* derived name */
 {
     char TmpStr[128];
 
-    strcpy(TmpStr, filename);
-    MakeCdvdSearchPath(lpSetCdvd->sname, TmpStr);
+    MakeCdvdSearchPath(TmpStr, filename);
 }

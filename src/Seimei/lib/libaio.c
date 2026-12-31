@@ -201,12 +201,12 @@ int AioInit(int priority)
 }
 
 /*
- * Derived. The link removed this function: nothing refers to it. .debug names esid and ssid before
- * the variables of AioInit, which only a last function that uses these two, ssid first, gives. That
- * it deletes the semaphores is a guess.
+ * The link removed this function: nothing refers to it. .debug names esid and ssid before the
+ * variables of AioInit, which only a last function that uses these two, ssid first, gives. The form
+ * of the statements is derived; the rest of its text is not known.
  */
 void AioExit(void) /* derived name */
 {
-    DeleteSema(ssid);
-    DeleteSema(esid);
+    ssid = 0;
+    esid = 0;
 }
