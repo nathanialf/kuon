@@ -171,7 +171,7 @@ unsigned int Math_GotoVectorXZ(float *now, float *end, float add)
         return 1;
     }
 
-    rx = atan2f(0.0f, dd);
+    rx = atan2f(0.0f, sqrtf(Vec[0] * Vec[0] + Vec[2] * Vec[2]));
     ry = atan2f(Vec[0], Vec[2]);
 
     Old[0] = now[0];

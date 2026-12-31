@@ -698,6 +698,7 @@ float CheckHitLineHmdPrimList(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
     int i;
     struct __fshit_polygon_st MapHit;
     struct __fshit_hit_line_st HitReturn __attribute__((aligned(16)));
+    struct _HMD_COLOR_ST *lpColor; /* derived name: the optimiser left no trace of the variable */
 
     if (lpHmdPrimList->Box.Max.x >= lpLineBox->Min.x &&
         lpHmdPrimList->Box.Min.x <= lpLineBox->Max.x &&
@@ -708,7 +709,9 @@ float CheckHitLineHmdPrimList(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
         lpHmdPrim = (struct _HMD_PRIM_ST *)(lpHmdPrimList + 1);
 
         for (i = 0; i < lpHmdPrimList->PrimNum; i++, lpHmdPrim++) {
-            if ((unsigned int)(lpColorTop[lpHmdPrim->ColorID].g - 200) <= 3)
+            lpColor = &lpColorTop[lpHmdPrim->ColorID];
+
+            if (lpColor->g == 200 || lpColor->g == 201 || lpColor->g == 202 || lpColor->g == 203)
                 continue;
 
             sceVu0CopyVector(MapHit.P1,
