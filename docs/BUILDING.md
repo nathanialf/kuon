@@ -2,8 +2,10 @@
 
 This is branch `main`, target `aug2`: the preview build of 2004-08-02. The
 USA retail ELF (`usa`) is built from branch `usa`, with that branch's own
-copy of this file. `config/sha1sums.usa.txt` is not on `main`, so `usa` is
-not a configured target here (`tools/kuon_version.py`).
+copy of this file. The PAL ELF (`pal`) has a
+branch `pal` in the same way, with no source yet. Neither
+`config/sha1sums.usa.txt` nor `config/sha1sums.pal.txt` is on `main`, so
+neither is a configured target here (`tools/kuon_version.py`).
 
 ## Requirements
 

@@ -4,12 +4,16 @@ A matching decompilation of Kuon (FromSoftware, 2004, PlayStation 2): C
 source that, compiled and linked with the developer's own tools, gives the
 game's boot ELF.
 
-There are two targets, one branch each (`docs/DECISIONS.md` D7):
+There are three targets, one branch each (`docs/DECISIONS.md` D7):
 
 | slug | branch | base ELF | what every commit proves |
 |---|---|---|---|
 | `aug2` | `main` | the preview build of 2004-08-02 | the loaded segment is equal: address, size, every byte |
 | `usa` | `usa` | the USA retail disc, SLUS-21007 | the whole file has the disc's SHA-1 |
+| `pal` | `pal` | the European disc, SLES-53411 | the same; ready, not started: no source yet |
+
+Every known release, preview and promotional disc, held or not, is listed in
+`docs/TARGETS.md`, "Known versions".
 
 This branch is `aug2`. Its base ELF is not stripped: the ELF's own symbol
 table and debug sections name every function, its source file and its lines.
@@ -36,8 +40,8 @@ ln -s "/path/to/your/preview-build image" baserom/Kuon_Aug2.bin
 
 x86-64 Linux, `python3`, `curl`. `./build.sh` fetches wibo, Metrowerks
 CodeWarrior for PlayStation 2 and ee-gcc from public archives, extracts the
-ELF, builds and runs the gate. For the retail ELF, check out branch `usa`
-and read its own `README.md`. Details: `docs/BUILDING.md`.
+ELF, builds and runs the gate. For a retail ELF, check out branch `usa` or
+`pal` and read its own `README.md`. Details: `docs/BUILDING.md`.
 
 ## Layout
 

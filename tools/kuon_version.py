@@ -1,9 +1,11 @@
 """Target slug and per-target paths for the Kuon tools.
 
-Two targets are known: `aug2`, the preview build of 2004-08-02, and `usa`, the
-USA retail disc SLUS-21007. On both discs SYSTEM.CNF names the boot ELF
-`SLUS_210.07`. A target is configured when config/sha1sums.<slug>.txt exists:
-`aug2` on branch `main`, `usa` on branch `usa` (docs/DECISIONS.md D7).
+Three targets are known: `aug2`, the preview build of 2004-08-02, `usa`, the
+USA retail disc SLUS-21007 (on both discs SYSTEM.CNF names the boot ELF
+`SLUS_210.07`), and `pal`, the European disc SLES-53411 (`SLES_534.11`). A
+target is configured when config/sha1sums.<slug>.txt exists: `aug2` on branch
+`main`, `usa` on branch `usa`, `pal` on branch `pal`, which holds no source yet
+(docs/DECISIONS.md D7, docs/TARGETS.md).
 `VERSION=<slug>` picks one, otherwise the first configured in VERSIONS order.
 Another target (another region, the disc's IRX modules) joins by adding its
 slug here and its config files, with its differences inline in the shared
@@ -15,7 +17,7 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSIONS = ("aug2", "usa")
+VERSIONS = ("aug2", "usa", "pal")
 
 # image: the file (or symlink) the user puts under baserom/.
 DISCS = {
@@ -38,11 +40,16 @@ DISCS = {
         # reaches (docs/SURVEY.md). VU microcode and data follow.
         "text": (0x100000, 0x21C8EC),
     },
+    "pal": {
+        "region": "PAL retail",
+        "product": "SLES-53411",
+        "image": "Kuon_PAL.iso",
+        # Not the build of the other two: the bytes of 60 functions say so
+        # (docs/TARGETS.md, "The PAL ELF").
+        "compiler": "mwcps2-3.0b52-030722",
+        "text": (0x100000, 0x22140C),
+    },
 }
-
-# The compiler build and the linker (tools/setup.sh fetches them; docs/DECISIONS.md D1, D2).
-COMPILER = "mwcps2-3.0b38-030307"
-
 
 def configured_versions() -> list[str]:
     return [v for v in VERSIONS if (ROOT / "config" / f"sha1sums.{v}.txt").exists()]
@@ -56,6 +63,11 @@ def version() -> str:
         return v
     conf = configured_versions()
     return conf[0] if conf else VERSIONS[0]
+
+
+# The compiler build and the linker (tools/setup.sh fetches them; docs/DECISIONS.md
+# D1, D2), unless the target's row of DISCS names its own.
+COMPILER = DISCS[version()].get("compiler", "mwcps2-3.0b38-030307")
 
 
 def paths(slug: str | None = None) -> dict[str, Path]:

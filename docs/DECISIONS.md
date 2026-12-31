@@ -14,7 +14,7 @@ it.
 
 | subject | stands | replaced or narrowed |
 |---|---|---|
-| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa` on its branch, gate on the whole file | D2 "the gate is the whole file": `usa` only |
+| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa` on its branch, gate on the whole file; `pal` known, not started, on its branch ("`pal` is known" under the records of 2026-12-31) | D2 "the gate is the whole file": `usa` only |
 | Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere; the table untracked except the names in the progress data | D4 "named by address": `usa` only. Its rule on other projects stands |
 | Game compiler and flags | D8, "Status of D1 and D8", "the measured table" and `-opt nointrinsics`: inferred, 3.0b38, the row of `config/flags.aug2.txt` | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup` |
 | Link | D2; under D8 "D2, link" (`.rodata` on 8, stripped symbols) and "D2 link fact, `.sbss`" (on 4) | |
@@ -870,3 +870,21 @@ Disabled debug statements were tested as the cause: plausible, not
 attested (no disabled form is visible in the image; retail shows no
 function that flips between called and expanded; line gaps do not
 correlate with the shortfall). Nothing is written on that basis.
+
+### `pal` is known, on its own branch, not started (2026-12-31)
+
+The maintainer added the European disc: it need not be started, it has to be
+ready, and every version that can be had is to be included and cataloged
+(`docs/TARGETS.md`, "Known versions"). By D7, one branch per version, its
+configuration is on branch `pal`; `main` only knows the slug, so `main`'s
+build and gate do not change. The branch has no source: `src/` and the `aug2`
+files are not on it, and its link is stubs only. Its gate is the whole file,
+as for `usa`.
+
+Its compiler is not D1's. Measured over the 164 game sources of `main`
+(`docs/TARGETS.md`, "The PAL ELF"): of 63 functions that build 3.0b38 and
+build 3.0b52 write differently, `pal` has 60 as 3.0b52 writes them and none
+as 3.0b38 does. `pal`'s row of `DISCS` in `tools/kuon_version.py` therefore
+names 3.0b52, for the compiler and the linker. One function separates 3.0b52
+from 3.0b50, so the choice between those two is weak. No flag was varied for
+`pal`: unverified.

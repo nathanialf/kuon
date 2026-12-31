@@ -15,8 +15,8 @@ Interactive Entertainment Inc., or any of their affiliates. *Kuon* and
 - Build scripts and tooling written for this project.
 - Documentation written for this project.
 - Configuration that describes how the user's own disc image is checked
-  and how the rebuilt ELF is compared. `<slug>` is `aug2` on `main` and
-  `usa` on branch `usa`: the SHA-1 of the expected ELF
+  and how the rebuilt ELF is compared. `<slug>` is `aug2` on `main`,
+  `usa` on branch `usa` and `pal` on branch `pal`: the SHA-1 of the expected ELF
   (`config/sha1sums.<slug>.txt`), the list of the ELF's functions as address
   and size (`config/functions.<slug>.txt`), the address ranges tracked
   source produces (`config/matched.<slug>.txt`), the few names with their
@@ -38,7 +38,7 @@ Interactive Entertainment Inc., or any of their affiliates. *Kuon* and
 
 - The disc image (`.iso`, `.bin`, `.cue` or any other form), in whole or
   in part.
-- A boot ELF (`SLUS_210.07`, retail or preview) in any form, or any part of
+- A boot ELF (`SLUS_210.07`, retail or preview, or `SLES_534.11`) in any form, or any part of
   its bytes; the IOP modules under the disc's `IOP/` directory.
 - Audio, video, images, textures, models, text or other assets from the
   disc (`ALL.BND`, the `.PSS` movies).
@@ -149,16 +149,17 @@ so your contributions can be reviewed for provenance.
 ## The discs and the ELFs
 
 `main` targets the preview build of 2004-08-02 (`aug2`); branch `usa`
-targets the USA retail disc, `SLUS-21007`, published by Agetec (`usa`). For
-either, the build reads two files of the user's own image
+targets the USA retail disc, `SLUS-21007`, published by Agetec (`usa`), and
+branch `pal` the European disc, `SLES-53411` (`pal`, no source yet). For
+each, the build reads two files of the user's own image
 (`tools/extract_elf.py`): `SYSTEM.CNF`, to find the boot file, and the boot
-ELF it names, `SLUS_210.07`, which it hashes, writes under gitignored
+ELF it names, `SLUS_210.07` or `SLES_534.11`, which it hashes, writes under gitignored
 `baserom/<slug>/` and compares the rebuilt ELF against. The disc's other
 files are never read.
 
 The preview build's ELF is not stripped. Its symbol table and debug sections
 are read from the user's copy at build time, and names in this tree come from
-them. The retail ELF is stripped; on `usa`, names come from facts in the
+them. The retail ELFs are stripped; on `usa`, names come from facts in the
 image (strings, source file names, byte equality with a build of known
 source). On both, a name invented from context is marked `/* derived name
 */`. No address is copied from any file other than the user's own ELF: every
@@ -167,7 +168,7 @@ address under `config/` was found in it by this tree's tools.
 ## What you need to build
 
 You must legally own a copy of the build you want to rebuild (the preview
-build for `main`, the USA retail disc of *Kuon* for branch `usa`) and supply
+build for `main`, the USA retail disc of *Kuon* for branch `usa`, the European one for `pal`) and supply
 the disc image yourself. The build checks the boot ELF's SHA-1 before it
 proceeds and refuses any other file (`config/sha1sums.<slug>.txt`). A SHA-1
 is a fingerprint, not a copy of the work; the disc and the ELF remain the

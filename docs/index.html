@@ -154,6 +154,7 @@
     border:1px solid var(--ctl); border-radius:0; cursor:pointer;
     transition:background-color 150ms ease, color 150ms ease, border-color 150ms ease;
   }
+  .seg-btn[hidden] { display:none; }
   .seg-btn + .seg-btn { margin-left:-1px; }            /* collapse shared edge */
   /* A 48px target on a 40px container: grow the hit area without growing the
      button. Offsets are 5px, not 4px, because an absolutely positioned child
@@ -401,6 +402,11 @@
                 aria-label="USA retail (SLUS-21007)" title="USA retail, SLUS-21007 (branch usa)">
           <span>USA retail</span>
         </button>
+        <!-- Shown only when the deploy published its data (its branch exists). -->
+        <button type="button" class="seg-btn" role="radio" data-v="pal" aria-checked="false" tabindex="-1" hidden
+                aria-label="PAL retail (SLES-53411), not started" title="PAL retail, SLES-53411 (branch pal), not started">
+          <span>PAL retail</span>
+        </button>
       </div>
     </div>
   </div>
@@ -587,11 +593,12 @@ document.getElementById("expand").addEventListener("change", e=>{
     .forEach(n=> setOpen(n, e.target.checked));
 });
 
-// Two targets, one branch each: the preview build of 2004-08-02 (slug
-// `aug2`, branch `main`) and the USA retail disc (slug `usa`, branch `usa`).
-const VLABEL = { aug2: "Preview build of 2004-08-02", usa: "USA retail (SLUS-21007)" };
-const VBRANCH = { aug2: "main", usa: "usa" };
-const VGROUP = { aug2: "directory", usa: "directory" };
+// One branch per target: the preview build of 2004-08-02 (slug `aug2`, branch
+// `main`), the USA retail disc (`usa`, branch `usa`) and the European disc
+// (`pal`, branch `pal`, not started).
+const VLABEL = { aug2: "Preview build of 2004-08-02", usa: "USA retail (SLUS-21007)", pal: "PAL retail (SLES-53411)" };
+const VBRANCH = { aug2: "main", usa: "usa", pal: "pal" };
+const VGROUP = { aug2: "directory", usa: "directory", pal: "directory" };
 const VDEFAULT = "aug2";
 
 function pickVersion(){
@@ -599,7 +606,18 @@ function pickVersion(){
   return (h in VLABEL) ? h : VDEFAULT;
 }
 
-const segBtns = [...document.querySelectorAll("#vtabs [data-v]")];
+const segAll = [...document.querySelectorAll("#vtabs [data-v]")];
+let segBtns = segAll.filter(b => !b.hidden);
+
+// A target marked `hidden` in the markup joins the picker when its data was
+// published; without it the picker is as if the target did not exist.
+segAll.filter(b => b.hidden).forEach(b =>
+  fetch(`${b.dataset.v}/progress.json`, { method: "HEAD" }).then(r=>{
+    if(!r.ok) return;
+    b.hidden = false;
+    segBtns = segAll.filter(x => !x.hidden);
+    syncSeg(pickVersion());
+  }).catch(()=>{}));
 
 function syncSeg(v){
   segBtns.forEach(b=>{
@@ -619,7 +637,7 @@ function syncSeg(v){
 function selectVersion(v){
   if(pickVersion() === v) syncSeg(v); else location.hash = v;
 }
-segBtns.forEach(b => b.addEventListener("click", ()=> selectVersion(b.dataset.v)));
+segAll.forEach(b => b.addEventListener("click", ()=> selectVersion(b.dataset.v)));
 document.getElementById("vtabs").addEventListener("keydown", e=>{
   const i = segBtns.indexOf(document.activeElement);
   if(i < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
