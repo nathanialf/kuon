@@ -570,3 +570,5 @@
 00257cf0 00257cf8 .sbss src/Seimei/src/sfx/SfxBugs.c
 00a51020 00a58820 .bss src/Seimei/src/sfx/SfxBugs.c
 002043f0 002050c4 .text src/Seimei/src/sfx/SfxBugs.c
+00255af8 00255b14 .rodata src/Seimei/src/menu/Menu.c
+001d8480 001d9594 .text src/Seimei/src/menu/Menu.c
