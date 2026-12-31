@@ -23,8 +23,8 @@ extern const int _end;
 unsigned int UseMemSize;
 unsigned int MaxHeapSize;
 unsigned int LastAddr;
-static int FixMemEndIndex;
-struct _allocmng AllocMng[2048];
+static int FixMemEndIndex = 0;
+static struct _allocmng AllocMng[2048];
 
 static unsigned int GetHeapSize(void);
 static struct _allocmng *GetFreeAllocMng(void);

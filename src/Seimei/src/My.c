@@ -49,9 +49,9 @@ void SetMyPadMode(int Mode);
 /* The player's control record, from the model that has it. */
 #define MY_CTRL_ST ((MY_CTRL *)MdlMng[MDLMNG_MY].lpCtrlSt) /* derived name */
 
-MY_CTRL MyCtrlSt[1];
-MY_EQUIP MyEquip[1][2];
-unsigned char MySpiritBuf[2][734000];
+static MY_CTRL MyCtrlSt[1];
+static MY_EQUIP MyEquip[1][2];
+static unsigned char MySpiritBuf[2][734000];
 
 static unsigned char ScriptHeart = 0;
 

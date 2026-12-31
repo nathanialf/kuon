@@ -7,6 +7,11 @@
 
 #include "sce/stdlib.h"
 
+float E022JumpDst[2][4] = {
+    {-123.6f, -9.352f, 2.6f, 1.0f},
+    {-119.5f, -8.0f, 1.8f, 1.0f},
+};
+
 static void E022ThkStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 static void E022ThkWalk(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 static void E022ThkJump(struct _mdlmng *lpEne, ENECTRL *lpCtrl);

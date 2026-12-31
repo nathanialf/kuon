@@ -152,11 +152,6 @@ struct _mdlmng {
 extern unsigned int *lpMdlPacketMem;
 extern struct _mdlmng MdlMng[770];
 extern MDL_DATA MdlData[304];
-extern unsigned int MdlPacketMem[524288];
-extern unsigned int FrdFixMdlPacketBuf[2][11812];
-extern unsigned int FrdFixTexPacketBuf[2][220];
-extern unsigned int TmpTexBuf[8192];
-extern unsigned int TmpMdlBuf[98304];
 
 void InitMdlMng(void);
 void ReadMdlBndFile(char *filename, int Index, void *lpFixBuf);

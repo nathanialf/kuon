@@ -33,9 +33,9 @@
 
 int sceFsReset(void); /* sifdev.h */
 
-unsigned int GlobalLoadTimer;
-unsigned char RootPath[128];
-unsigned char ScePath[128];
+unsigned int GlobalLoadTimer = 0;
+static unsigned char RootPath[128];
+static unsigned char ScePath[128];
 
 void InitFileSystem(void)
 {

@@ -10,8 +10,6 @@ typedef struct {
     float frame;
 } LIGHT_ANIM; /* derived name */
 
-extern LIGHT_ANIM LightAnim[32];
-
 void RemapLightData(void *lpBuf);
 LIGHT_ANIM *GetLightData(int LightNo);
 void FreeLightData(void);

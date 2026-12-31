@@ -9,6 +9,4 @@ typedef struct {
     int InfoIndex;
 } STM_MNG; /* derived name */
 
-extern STM_MNG StmMng[7];
-
 void InitMultiStm(void);

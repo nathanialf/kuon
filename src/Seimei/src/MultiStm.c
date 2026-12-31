@@ -4,8 +4,8 @@
 #include "Sound/VagStm.h"
 #include "fsmfstrm.h"
 
-STM_MNG StmMng[7];
-char StmThreadBuf[2048];
+static STM_MNG StmMng[7];
+static char StmThreadBuf[2048];
 
 static void StmReadEndCallBack(int StmIndex);
 static void StmReadErrCallBack(int StmIndex, int Error);

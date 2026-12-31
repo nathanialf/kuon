@@ -2,7 +2,7 @@
 #include "Main.h"
 #include "sce/stddef.h"
 
-struct _KUON_MSG_MNG_ST s_KnMsgMng;
+static struct _KUON_MSG_MNG_ST s_KnMsgMng;
 
 static int KnMsgMng_Alloc(void);
 static void KnMsgMng_Free(void);

@@ -30,9 +30,9 @@
 #define OBJ_CTRL_FOLLOW 3
 #define OBJ_CTRL_APPEAR 4
 
-ENEPARAM DmyObjPrm;
-void (*ObjPrmInitFunc[50])();
-void (*ObjPrmProcFunc[50])();
+static ENEPARAM DmyObjPrm;
+static void (*ObjPrmInitFunc[50])();
+static void (*ObjPrmProcFunc[50])();
 
 static void ObjPlay(struct _mdlmng *lpObj);
 static void SetDoorProc(struct _mdlmng *lpDoor, unsigned int AnimID, struct _mdlmng *lpChar);

@@ -49,12 +49,12 @@ struct ITEMCOLLECT_ST_ {
     };
 };
 
-struct ITEMDATA_ST_ s_aItemData[ITEM_KIND_MAX][ITEM_IDX_MAX];
-unsigned short s_aMaxNumData[ITEM_KIND_MAX];
+static struct ITEMDATA_ST_ s_aItemData[ITEM_KIND_MAX][ITEM_IDX_MAX];
+static unsigned short s_aMaxNumData[ITEM_KIND_MAX];
 /* The order the menu shows the items in, per player character and kind. */
-unsigned short s_aSeq[3][ITEM_KIND_MAX][ITEM_IDX_MAX];
-unsigned short s_aSeqSize[3][ITEM_KIND_MAX];
-struct ITEMCOLLECT_ST_ s_aItemNum[ITEM_KIND_MAX][ITEM_IDX_MAX];
+static unsigned short s_aSeq[3][ITEM_KIND_MAX][ITEM_IDX_MAX];
+static unsigned short s_aSeqSize[3][ITEM_KIND_MAX];
+static struct ITEMCOLLECT_ST_ s_aItemNum[ITEM_KIND_MAX][ITEM_IDX_MAX];
 
 /* The file also had two unused statics the developer's link dropped, s_szDmyComment[5] and
    s_pBuff_ItemList; the image does not hold their values. */

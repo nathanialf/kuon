@@ -110,7 +110,7 @@ static unsigned char NoiseImageClut[32];
 static TV_SWITCH TVSwitch;
 static TV_NOISE TVNoise;
 static TV_FLASH TVFlash;
-static int FrameID;
+static int FrameID = 0;
 
 static void CopySmallFrameBuffer(void);
 static void SwapFadedFrame(void);

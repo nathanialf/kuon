@@ -67,6 +67,7 @@ static void SetDramaMdl(DRAMA_FRAME_MDL *lpFrameMdl);
 static int CheckDramaStop(void);
 static void SetDramaSkipFlag(void);
 static void CheckDramaSkip(void);
+static void StartDramaSkip(void);
 static void PlayLastDramaFrameData(void);
 
 void InitDramaMng(void)
@@ -705,6 +706,16 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
     }
 }
 
+/* Never emitted: expanded in PlayDrama.  Derived name. */
+static void CheckDramaSkip(void)
+{
+    PADDATA *lpPad = lpPadData[GameSt.padport];
+
+    if (!lpDramaMng->SkipStart && lpPad->edge.bit.start) {
+        StartDramaSkip();
+    }
+}
+
 /* The cloth of a model that has just been set, let down.  Never emitted: expanded in SetDramaData.
    Derived name. */
 static void StabilizeDramaCloth(struct _mdlmng *lpMdlMng)
@@ -737,6 +748,24 @@ int GetDramaReadFlag(void)
     return lpDramaMng->readFlag;
 }
 
+static void SetDramaSkipFlag(void)
+{
+    lpDramaMng->DramaSkipFlag = 1;
+}
+
+/* Never emitted: expanded in PlayDrama.  Derived name. */
+static void StartDramaSkip(void)
+{
+    if (((DRAMA_HEAD *)lpDramaMng->lpDramaData)->gameover) {
+        lpDramaMng->DramaSkipFlag = 1;
+    } else if (lpDramaMng->bContinue) {
+        SetFadeMng(5, (int[4]){0, 0, 0, 0}, 30, NULL, SetDramaSkipFlag, 0, 0);
+    } else {
+        SetFadeMng(4, (int[4]){0, 0, 0, 0}, 80, SetDramaSkipFlag, NULL, 30, 50);
+    }
+    lpDramaMng->SkipStart = 1;
+}
+
 /* Never emitted: expanded in PlayDrama.  Derived name. */
 static int CheckDramaStop(void)
 {
@@ -744,28 +773,6 @@ static int CheckDramaStop(void)
         return 1;
     }
     return 0;
-}
-
-static void SetDramaSkipFlag(void)
-{
-    lpDramaMng->DramaSkipFlag = 1;
-}
-
-/* Never emitted: expanded in PlayDrama.  Derived name. */
-static void CheckDramaSkip(void)
-{
-    PADDATA *lpPad = lpPadData[GameSt.padport];
-
-    if (!lpDramaMng->SkipStart && lpPad->edge.bit.start) {
-        if (((DRAMA_HEAD *)lpDramaMng->lpDramaData)->gameover) {
-            lpDramaMng->DramaSkipFlag = 1;
-        } else if (lpDramaMng->bContinue) {
-            SetFadeMng(5, (int[4]){0, 0, 0, 0}, 30, NULL, SetDramaSkipFlag, 0, 0);
-        } else {
-            SetFadeMng(4, (int[4]){0, 0, 0, 0}, 80, SetDramaSkipFlag, NULL, 30, 50);
-        }
-        lpDramaMng->SkipStart = 1;
-    }
 }
 
 void CheckFreeDramaData(void)

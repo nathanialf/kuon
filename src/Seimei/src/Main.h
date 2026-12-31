@@ -48,7 +48,6 @@ typedef struct {
 } GAME_ST; /* derived name */
 
 extern GAME_ST GameSt;
-extern int gTime;
 
 int main(int argc, char **argv);
 unsigned int GetTime(void);

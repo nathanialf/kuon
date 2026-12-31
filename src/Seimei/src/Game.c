@@ -56,7 +56,7 @@
 
 #define FRAME_SEC 0.0166666f /* derived name */
 
-void *lpGameTexList;
+static void *lpGameTexList;
 
 static void DrawGamePause(void);
 

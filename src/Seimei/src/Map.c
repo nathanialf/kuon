@@ -170,14 +170,14 @@ enum {
 #define MDLDATA_OBJ 76   /* derived name */
 #define MDLDATA_ITEM 288 /* derived name */
 
-static unsigned char *lpMapFile;
+static unsigned char *lpMapFile = NULL;
 /* The developer's link removed this one: its contents are not in the image (docs/FINISHING.md,
    F19). */
 static char PartsTypeStr[8][16];
 
-MAP_SE_ST MapSeSt[48];
-MAP_SFX_ST MapSfxSt[64];
-SAVE_EVENT SaveEvent;
+static MAP_SE_ST MapSeSt[48];
+static MAP_SFX_ST MapSfxSt[64];
+static SAVE_EVENT SaveEvent;
 
 static MAP_PARTS_INFO *GetMapPartsStart(int Type);
 static int GetMapPartsNum(int Type);
@@ -1394,14 +1394,6 @@ int GetMapSfxHdl(int CtrlId)
     return MapSfxSt[CtrlId].SfxHdl;
 }
 
-/* The parameters of an object. Derived name: expanded where it is called. */
-static ENEPARAM *GetObjParam(int ObjIndex)
-{
-    struct _mdlmng *lpMdlMng = &MdlMng[ObjIndex + MDLMNG_OBJ];
-
-    return lpMdlMng->lpMdlData->lpPrm;
-}
-
 /* Where the player looks: at a thing of the map or at an enemy. */
 int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVECTOR *lpTargetPos)
 {
@@ -1785,6 +1777,14 @@ int SetSaveDrama(void)
     SetEventFlag(1151);
     SaveEvent.State = 3;
     return 1;
+}
+
+/* The parameters of an object. Derived name: expanded where it is called. */
+static ENEPARAM *GetObjParam(int ObjIndex)
+{
+    struct _mdlmng *lpMdlMng = &MdlMng[ObjIndex + MDLMNG_OBJ];
+
+    return lpMdlMng->lpMdlData->lpPrm;
 }
 
 void GetMapAmbient(float (*lpAmbCol)[4])

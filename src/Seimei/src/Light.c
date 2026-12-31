@@ -6,7 +6,7 @@
 #include "Mi2.h"
 #include "PointLight.h"
 
-LIGHT_ANIM LightAnim[32];
+static LIGHT_ANIM LightAnim[32];
 
 void RemapLightData(void *lpBuf)
 {

@@ -22,7 +22,7 @@ int SND_SecRemoveMap(void);
 
 static SCENE_LOAD SceneLoad;
 SCENE_LOAD *lpSceneLoad = &SceneLoad;
-unsigned char *lpSceneFile;
+unsigned char *lpSceneFile = NULL;
 static unsigned short LoadCamReserve = 0xFFFF;
 
 static void SetMapMdlFile(void *lpMapFileBuf);

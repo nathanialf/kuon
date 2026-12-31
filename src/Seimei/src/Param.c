@@ -1,7 +1,8 @@
 #include "Param.h"
 #include "Binder.h"
+#include "sce/stddef.h"
 
-static unsigned char *lpEneParamBuf;
+static unsigned char *lpEneParamBuf = NULL;
 
 void ReadEneParam(void)
 {

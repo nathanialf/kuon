@@ -25,9 +25,9 @@ typedef struct {
     unsigned int hash;  /* 136 */
 } ALLBINDINFO;          /* derived name */
 
-static unsigned int AllBindDataNum;
 static CDVDREAD CdvdAllBind __attribute__((aligned(128)));
 static CDVDREAD *lpCdvd = &CdvdAllBind;
+static unsigned int AllBindDataNum = 0;
 static ALLBINDINFO AllBindInfo[ALLBIND_MAX];
 
 static unsigned int CalcHash(char *fname);

@@ -2,6 +2,7 @@
 #include "sce/libvu0.h"
 #include "sce/math.h"
 
+sceVu0FVECTOR V0 = {0.0f, 0.0f, 0.0f, 0.0f};
 sceVu0FVECTOR V1 = {1.0f, 1.0f, 1.0f, 1.0f};
 sceVu0FVECTOR VX = {1.0f, 0.0f, 0.0f, 0.0f};
 sceVu0FVECTOR VY = {0.0f, 1.0f, 0.0f, 0.0f};
@@ -13,7 +14,6 @@ sceVu0FMATRIX MRX1 = {
     {0.0f, 0.0f, 1.0f, 0.0f},
     {0.0f, 0.0f, 0.0f, 1.0f},
 };
-sceVu0FVECTOR V0;
 sceVu0FMATRIX MRX0;
 
 float Math_VectorToAngle(float xx, float zz)
