@@ -198,7 +198,8 @@ In this order, per region then for the whole:
   over every such declaration: names, types and what can be said of the
   contents. Known today: `Map.c` `PartsTypeStr`, `Mirror.c` six
   `WaterInfo_*` arrays, `VagStm.c` `s_strVagFiles` and `s_CurFile`,
-  `Camera.c` `s_aVibrationActDat`, `SfxFlicker.c` `s_zoffset`.
+  `Camera.c` `s_aVibrationActDat`, `SfxFlicker.c` `s_zoffset`,
+  `Draw.c` `RegsData` and `RegsNum`.
 - **F15 Review.** A code review of `src/` on the newest opus-tier model at
   high effort, fixes applied under the gate, once, after every other
   ticket.
