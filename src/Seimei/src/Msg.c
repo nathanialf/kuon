@@ -1,6 +1,7 @@
 #include "Msg.h"
 #include "Fade.h"
 #include "Font.h"
+#include "FsFont.h"
 #include "Main.h"
 #include "Memory.h"
 #include "Pad.h"

@@ -43,7 +43,4 @@ void InitDizzyWorm(void);
 void SetGameOver(void);
 void DrawGameOver(void);
 
-/* Of fslib/lib/FsFont.c: Font.h defines the font's records too, so FsFont.h cannot follow it. */
-int FsFontGetSize(float *pWidth, float *pHeight, unsigned short *str, unsigned short lastCode);
-
 #endif /* SEIMEI_DIZZY_H */

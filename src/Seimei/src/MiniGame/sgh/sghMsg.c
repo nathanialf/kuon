@@ -1,4 +1,5 @@
 #include "sghMsg.h"
+#include "FsFont.h"
 #include "KuonMsg.h"
 #include "MGFont.h"
 #include "MiniGame.h"

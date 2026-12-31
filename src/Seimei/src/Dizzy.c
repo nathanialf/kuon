@@ -4,6 +4,7 @@
 #include "Draw.h"
 #include "Font.h"
 #include "FrontEnd/FrontEnd_Card.h"
+#include "FsFont.h"
 #include "KuonMsg.h"
 #include "Main.h"
 #include "MathUtil.h"

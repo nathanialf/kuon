@@ -6,6 +6,7 @@
 #include "Ene.h"
 #include "Event.h"
 #include "Fade.h"
+#include "FrontEnd/FrontEnd_Card.h"
 #include "Game.h"
 #include "Main.h"
 #include "Map.h"

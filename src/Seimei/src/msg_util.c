@@ -1,6 +1,8 @@
 #include "msg_util.h"
 #include "Anim.h"
 #include "Font.h"
+#include "FrontEnd/FrontEnd_Card.h"
+#include "FsFont.h"
 #include "Game.h"
 #include "Main.h"
 #include "Model.h"

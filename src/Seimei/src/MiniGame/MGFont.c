@@ -1,4 +1,5 @@
 #include "MGFont.h"
+#include "FsFont.h"
 #include "stdarg.h"
 
 void MGFontDrawBegin(int curFont)

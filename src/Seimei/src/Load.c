@@ -1,8 +1,11 @@
 #include "Load.h"
+#include "Debug.h"
+#include "Draw.h"
 #include "Fade.h"
 #include "File.h"
 #include "Filter.h"
 #include "Font.h"
+#include "FsFont.h"
 #include "Game.h"
 #include "KuonMenu.h"
 #include "KuonMsg.h"
@@ -13,11 +16,13 @@
 #include "Pad.h"
 #include "Param.h"
 #include "Scene.h"
+#include "Sound/Sec.h"
 #include "Sound/Snd.h"
 #include "Sprite.h"
 #include "Tex.h"
 #include "TmpMenu.h"
 #include "Vram.h"
+#include "sfx/Sfx.h"
 #include "sce/stddef.h"
 #include "sce/stdio.h"
 
@@ -264,9 +269,9 @@ static void DrawLoading(void)
 static void DrawMapTitle(unsigned short MoveFontRange)
 {
     unsigned short *lpMsg;
-    unsigned char Alpha = MoveFontRange / 2;
     FONT_COLOR Color = {127, 127, 127, 127};
     FONT_COLOR Shadow = {0, 0, 0, 127};
+    unsigned char Alpha = MoveFontRange / 2;
     float w, h;
 
     if (Alpha < 127) {

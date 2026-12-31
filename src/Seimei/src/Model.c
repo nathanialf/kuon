@@ -1,5 +1,7 @@
 #include "Model.h"
+#include "AniFile.h"
 #include "Anim.h"
+#include "Binder.h"
 #include "Camera.h"
 #include "ClothSimulator.h"
 #include "Dss.h"

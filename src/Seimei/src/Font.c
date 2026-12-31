@@ -1,5 +1,7 @@
 #include "Font.h"
 #include "File.h"
+#include "FsFont.h"
+#include "FsFontDraw.h"
 #include "Game.h"
 #include "Main.h"
 #include "Memory.h"

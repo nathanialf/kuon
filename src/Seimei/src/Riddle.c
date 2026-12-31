@@ -8,6 +8,7 @@
 #include "Ene.h"
 #include "Fade.h"
 #include "File.h"
+#include "FrontEnd/FrontEnd_Card.h"
 #include "Game.h"
 #include "ItemMng.h"
 #include "KuonMsg.h"

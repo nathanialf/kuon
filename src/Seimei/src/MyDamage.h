@@ -23,6 +23,3 @@ typedef struct {
 int CheckMyDamage(struct _mdlmng *lpMy, struct _mdlmng *lpEne);
 void SetMyDamageProc(void *lpDamageParam);
 int CheckP030Counter(void *lpDamageParam, struct _mdlmng *lpMaster);
-
-/* Of sfx/Sfx.c, whose header is not in the tree yet. */
-int SFX_BurnModel(struct _mdlmng *pMdl_);

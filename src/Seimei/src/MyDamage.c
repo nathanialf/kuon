@@ -6,6 +6,7 @@
 #include "My.h"
 #include "MyAct.h"
 #include "Param.h"
+#include "sfx/Sfx.h"
 #include "sce/libvu0.h"
 #include "sce/stddef.h"
 #include "sce/string.h"

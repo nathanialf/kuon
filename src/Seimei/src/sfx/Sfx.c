@@ -1,4 +1,5 @@
 #include "Sfx.h"
+#include "Draw.h"
 #include "Ene.h"
 #include "Game.h"
 #include "Main.h"

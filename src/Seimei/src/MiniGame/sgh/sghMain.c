@@ -1,4 +1,5 @@
 #include "sghMain.h"
+#include "Draw.h"
 #include "sce/eekernel.h"
 #include "sgh.h"
 #include "sghDraw.h"
