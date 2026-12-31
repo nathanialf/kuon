@@ -837,3 +837,7 @@
 00257b90 00257b98 .sbss src/Seimei/src/sfx/SfxTracer.c
 00a45ec0 00a48ac0 .bss src/Seimei/src/sfx/SfxTracer.c
 001cfd20 001d0f08 .text src/Seimei/src/sfx/SfxTracer.c
+001c4220 001c5bd0 .text src/Seimei/src/sfx/SfxFlicker.c
+00248660 002486b0 .data src/Seimei/src/sfx/SfxFlicker.c
+00257b50 00257b54 .sbss src/Seimei/src/sfx/SfxFlicker.c
+00a42ca0 00a43270 .bss src/Seimei/src/sfx/SfxFlicker.c
