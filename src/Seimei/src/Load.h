@@ -36,3 +36,8 @@ void MGFreeModel(void);                                                       /*
 void MGLoadModel(void);                                                       /* MGLoad.c */
 void MGFreeTexture(void);                                                     /* MGLoad.c */
 void MGLoadTexture(void);                                                     /* MGLoad.c */
+int SND_SecLoadPlayer(
+    int id); /* Sec.c, as are the next three: Sound/Sec.h declares GameSt itself */
+int SND_SecLoadMap(int id);
+int SND_SecRemovePlayer(void);
+int SND_SecRemoveMap(void);
