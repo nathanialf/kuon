@@ -201,41 +201,41 @@ void SfxDraw_Initialize(void)
 
 
 
+/* derived name: the texture and its palette sent to the GS (Tex.c's MakeTexPacket, a copy) */
+static unsigned int *MakePacket_Tex(unsigned int *lpCurDMA, const TEX_MNG *lpTexMng)
+{
+    TM2_PICTURE *lpTm2 = lpTexMng->lpTm2;
+    unsigned char *lpImage;
+    unsigned char *lpClut;
+    int texSize;
+    int clutSize;
 
+    texSize = GetTexSize(1 << lpTm2->tex0.TW, 1 << lpTm2->tex0.TH, lpTm2->tex0.PSM);
+    lpImage = (unsigned char *)(lpTm2 + 1);
+    lpClut = lpImage + lpTm2->wnum;
 
+    lpCurDMA = LoadImage(lpTm2->tex0.TBP0, lpTexMng->texTBW, lpTexMng->texPSM, 0, 0, lpTexMng->texW,
+                         lpTexMng->texH, lpImage, texSize, lpCurDMA);
 
+    switch (lpTm2->tex0.PSM)
+    {
+    case 19:
+    case 27:
+        clutSize = GetClutSize(lpTm2->tex0.PSM, lpTm2->tex0.CPSM);
+        lpCurDMA = LoadImage(lpTm2->tex0.CBP, 1, lpTm2->tex0.CPSM, 0, 0, 16, 16, lpClut, clutSize,
+                             lpCurDMA);
+        break;
+    case 20:
+    case 36:
+    case 44:
+        clutSize = GetClutSize(lpTm2->tex0.PSM, lpTm2->tex0.CPSM);
+        lpCurDMA =
+            LoadImage(lpTm2->tex0.CBP, 1, lpTm2->tex0.CPSM, 0, 0, 8, 2, lpClut, clutSize, lpCurDMA);
+        break;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return lpCurDMA;
+}
 
 void SfxDraw_DrawSprite_Scr(float *pos_, sceVu0FVECTOR *scale_, float rot_, sceVu0FVECTOR *pRGBA_,
                             sceVu0FVECTOR *aTexPos_)
@@ -1431,53 +1431,53 @@ static unsigned int *_MakePacket_DrawSprite2(sceVu0IVECTOR *aPos_, unsigned int 
     return pPacket_;
 }
 
-/* derived name: the texture and its palette sent to the GS (Tex.c's MakeTexPacket, a copy) */
-static unsigned int *MakePacket_Tex(unsigned int *lpCurDMA, const TEX_MNG *lpTexMng)
-{
-    TM2_PICTURE *lpTm2 = lpTexMng->lpTm2;
-    unsigned char *lpImage;
-    unsigned char *lpClut;
-    int texSize;
-    int clutSize;
 
-    texSize = GetTexSize(1 << lpTm2->tex0.TW, 1 << lpTm2->tex0.TH, lpTm2->tex0.PSM);
-    lpImage = (unsigned char *)(lpTm2 + 1);
-    lpClut = lpImage + lpTm2->wnum;
 
-    lpCurDMA = LoadImage(lpTm2->tex0.TBP0, lpTexMng->texTBW, lpTexMng->texPSM, 0, 0, lpTexMng->texW,
-                         lpTexMng->texH, lpImage, texSize, lpCurDMA);
 
-    switch (lpTm2->tex0.PSM)
-    {
-    case 19:
-    case 27:
-        clutSize = GetClutSize(lpTm2->tex0.PSM, lpTm2->tex0.CPSM);
-        lpCurDMA = LoadImage(lpTm2->tex0.CBP, 1, lpTm2->tex0.CPSM, 0, 0, 16, 16, lpClut, clutSize,
-                             lpCurDMA);
-        break;
-    case 20:
-    case 36:
-    case 44:
-        clutSize = GetClutSize(lpTm2->tex0.PSM, lpTm2->tex0.CPSM);
-        lpCurDMA =
-            LoadImage(lpTm2->tex0.CBP, 1, lpTm2->tex0.CPSM, 0, 0, 8, 2, lpClut, clutSize, lpCurDMA);
-        break;
-    }
 
-    return lpCurDMA;
-}
+
+
 
 void SfxDraw_SetTexture(TEX_MNG *pTex_)
 {
     s_rndr_stt.b.tex_mode = TEXMODE_NORMAL;
     s_pTex = pTex_;
+
+
     lpMdlPacketMem = MakePacket_Tex(lpMdlPacketMem, s_pTex);
 }
+
+
+
+
+
+
+
+
+
 void SfxDraw_SetTexture_NoLoad(TEX_MNG *pTex_)
 {
     s_rndr_stt.b.tex_mode = TEXMODE_NORMAL;
     s_pTex = pTex_;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
