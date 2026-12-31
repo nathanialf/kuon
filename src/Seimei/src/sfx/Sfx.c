@@ -46,9 +46,9 @@ struct SFX_MDLLINK_ {
     unsigned short parts_id; /* 8 */
 };
 
-struct SFX_SETTINGS_ST_ s_setting;
-char s_add_data_buff[1024];
-union SfxControlStates_ s_states;
+static struct SFX_SETTINGS_ST_ s_setting;
+static char s_add_data_buff[1024];
+static union SfxControlStates_ s_states;
 static unsigned int s_draw_time;
 static unsigned int s_act_time;
 static void *s_pAddDataList;

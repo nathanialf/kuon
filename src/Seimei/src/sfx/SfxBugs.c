@@ -43,8 +43,8 @@ struct BUG_OBJ_ST_ {
 
 static void _InitMng(struct MNG_OBJ_ST_ *pMng_, struct SFXBUGS_CREATEPRM_ST_ *pParam_);
 
-char s_data_buff_mng[10240];
-char s_data_buff_bug[20480];
+static char s_data_buff_mng[10240];
+static char s_data_buff_bug[20480];
 
 static void *s_pBugObjList;
 static void *s_pMngObjList;
