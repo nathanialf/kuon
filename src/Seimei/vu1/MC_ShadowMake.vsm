@@ -1,0 +1,133 @@
+; MC_ShadowMake.vsm: a model into the shadow texture: positions only, no clipping
+;
+; The assembler text Sony's VCL made of C:\cs4\Seimei\vu1\MC_ShadowMake.GSP, the file
+; its labels name; the extension of this one is derived. The schedule and the
+; registers are VCL's. A line's comment names one step of one vertex; steps of the
+; vertices before and after it stand between.
+;
+; vi04 vertex, vi06 output, vi05 the buffer
+; vi01 End bit, vi02 Adc bit, vi03 the mask of MatrixId, which counts quadwords
+
+; How many matrices the object has, where they are, and the scale of the model.
+; Entered by MSCALF, once for each object.
+__v_C__cs4_Seimei_vu1_MC_ShadowMake_GSP_4:
+	nop                                 ilw.x   vi01, 28(vi00)
+	nop                                 iaddiu  vi02, vi00, 32
+	nop                                 lq.x    vf01, 29(vi00)
+
+; For each matrix of the object: the object-to-screen matrix.
+MC_SM_CalcMatrix:
+	nop                                 iaddiu  vi03, vi00, 4
+	nop                                 bal     vi05, _MC_SM_MulMatrix
+	nop                                 iaddiu  vi04, vi02, 68
+	nop                                 iaddi   vi01, vi01, -1
+	nop                                 nop
+	nop                                 ibgtz   vi01, MC_SM_CalcMatrix
+	nop                                 iaddi   vi02, vi02, 4
+
+; The constants of the object. The end bit gives the VIF the unit back; MSCNT goes
+; on at the next label with the first list.
+	nop                                 iaddiu  vi01, vi00, 16384
+	nop[e]                              iaddiu  vi02, vi01, 16384
+	nop                                 iaddiu  vi03, vi00, 4092
+
+; A list of vertices: the GIF tag first, then the first vertices on the way into
+; the loop, whose steps overlap.
+MC_SM_NextPrimList:
+	nop                                 xtop    vi05
+	nop                                 lq.xyzw vf01, 15(vi05) ; GIF tag
+	nop                                 iaddiu  vi06, vi05, 212
+	nop                                 iaddiu  vi04, vi05, 16
+	nop                                 ilw.w   vi08, 0(vi04)  ; End, Adc and matrix of the vertex
+	nop                                 sqi.xyzw vf01, (vi06++) ; store it
+	nop                                 lq.xyz  vf01, 0(vi04)  ; load position
+	nop                                 iaddiu  vi04, vi04, 4
+	nop                                 iand    vi07, vi08, vi02
+	nop                                 iand    vi08, vi08, vi03
+	itof0.xyz    vf01, vf01             lq.xyzw vf05, 100(vi08) ; object-to-screen matrix of the vertex
+	nop                                 lq.xyzw vf04, 101(vi08)
+	nop                                 lq.xyzw vf03, 102(vi08)
+	nop                                 lq.xyzw vf02, 103(vi08)
+	mulax.xyzw   acc, vf05, vf01x       ilw.w   vi08, 0(vi04)  ; screen position = position * object-to-screen matrix; End, Adc and matrix of the vertex
+	madday.xyzw  acc, vf04, vf01y       nop
+	maddaz.xyzw  acc, vf03, vf01z       isw.w   vi07, 0(vi06)  ; store the Adc bit
+	maddw.xyzw   vf01, vf02, vf00w      lq.xyz  vf02, 0(vi04)  ; load position
+	nop                                 iand    vi07, vi08, vi02
+	nop                                 iand    vi08, vi08, vi03
+	nop                                 lq.xyzw vf06, 100(vi08) ; object-to-screen matrix of the vertex
+	itof0.xyz    vf02, vf02             div     q, vf00w, vf01w ; 1 / w
+	nop                                 lq.xyzw vf05, 101(vi08)
+	nop                                 lq.xyzw vf04, 102(vi08)
+	mulax.xyzw   acc, vf06, vf02x       lq.xyzw vf03, 103(vi08) ; screen position = position * object-to-screen matrix
+	madday.xyzw  acc, vf05, vf02y       iaddiu  vi06, vi06, 1
+	maddaz.xyzw  acc, vf04, vf02z       iaddiu  vi04, vi04, 4
+	mulq.xyz     vf01, vf01, q          isw.w   vi07, 0(vi06)  ; screen position / w; store the Adc bit
+	maddw.xyzw   vf02, vf03, vf00w      iaddiu  vi06, vi06, 1
+
+; One vertex a turn, until the End bit.
+EXPL_C__cs4_Seimei_vu1_MC_ShadowMake_GSP_MC_SM_NextPrimNode__MAIN_LOOP:
+	nop                                 ilw.w   vi09, 0(vi04)  ; End, Adc and matrix of the vertex
+	nop                                 lq.xyz  vf03, 0(vi04)  ; load position
+	nop                                 iaddiu  vi04, vi04, 4
+	nop                                 div     q, vf00w, vf02w ; 1 / w
+	nop                                 iand    vi08, vi09, vi02
+	nop                                 iand    vi07, vi09, vi01
+	itof0.xyz    vf03, vf03             iand    vi09, vi09, vi03
+	ftoi4.xyz    vf07, vf01             lq.xyzw vf06, 100(vi09) ; screen position to 12.4 fixed point; object-to-screen matrix of the vertex
+	nop                                 lq.xyzw vf05, 101(vi09)
+	nop                                 lq.xyzw vf04, 102(vi09)
+	mulq.xyz     vf01, vf02, q          lq.xyzw vf02, 103(vi09) ; screen position / w
+	mulax.xyzw   acc, vf06, vf03x       sq.xyz  vf07, -2(vi06) ; store screen position
+	madday.xyzw  acc, vf05, vf03y       isw.w   vi08, 0(vi06)  ; store the Adc bit
+	maddaz.xyzw  acc, vf04, vf03z       ibeq    vi07, vi00, EXPL_C__cs4_Seimei_vu1_MC_ShadowMake_GSP_MC_SM_NextPrimNode__MAIN_LOOP
+	maddw.xyzw   vf02, vf02, vf00w      iaddiu  vi06, vi06, 1
+
+; The steps the last vertices still need.
+	ftoi4.xyz    vf01, vf01             div     q, vf00w, vf02w ; screen position to 12.4 fixed point; 1 / w
+	nop                                 sq.xyz  vf01, -2(vi06) ; store screen position
+	nop                                 waitq
+	mulq.xyz     vf02, vf02, q          iaddiu  vi04, vi05, 212 ; screen position / w
+	ftoi4.xyz    vf02, vf02             nop                    ; screen position to 12.4 fixed point
+	nop                                 sq.xyz  vf02, -1(vi06) ; store screen position
+
+; Kick the vertices.
+	nop                                 xgkick  vi04
+
+; End. MSCNT goes on behind it, with the next list.
+	nop[e]                              nop
+	nop                                 nop
+	nop                                 b       MC_SM_NextPrimList
+	nop                                 nop
+
+; vi04[0..3] = vi02[0..3] * vi03[0..3]: an object matrix O, scaled by vf01.x, times M.
+; vi05 is the return address.
+_MC_SM_MulMatrix:
+	nop                                 lq.xyzw vf03, 0(vi03)  ; M, row 0
+	nop                                 lq.xyzw vf08, 0(vi02)  ; O, rows 0 to 3
+	nop                                 lq.xyzw vf04, 1(vi02)
+	nop                                 lq.xyzw vf02, 2(vi02)
+	nop                                 lq.xyzw vf09, 3(vi02)
+	mulx.xyz     vf08, vf08, vf01x      lq.xyzw vf07, 1(vi03)  ; O scaled: positions are integers
+	mulx.xyz     vf04, vf04, vf01x      lq.xyzw vf06, 2(vi03)
+	mulx.xyz     vf02, vf02, vf01x      lq.xyzw vf05, 3(vi03)
+	mulax.xyzw   acc, vf03, vf09x       nop                    ; row 3 of O * M
+	madday.xyzw  acc, vf07, vf09y       nop
+	maddaz.xyzw  acc, vf06, vf09z       nop
+	maddw.xyzw   vf09, vf05, vf09w      nop
+	mulax.xyzw   acc, vf03, vf08x       nop                    ; row 0
+	madday.xyzw  acc, vf07, vf08y       nop
+	maddaz.xyzw  acc, vf06, vf08z       nop
+	maddw.xyzw   vf08, vf05, vf08w      nop
+	mulax.xyzw   acc, vf03, vf04x       nop                    ; row 1
+	madday.xyzw  acc, vf07, vf04y       nop
+	maddaz.xyzw  acc, vf06, vf04z       nop
+	maddw.xyzw   vf04, vf05, vf04w      sq.xyzw vf08, 0(vi04)
+	mulax.xyzw   acc, vf03, vf02x       nop                    ; row 2
+	madday.xyzw  acc, vf07, vf02y       nop
+	maddaz.xyzw  acc, vf06, vf02z       nop
+	maddw.xyzw   vf03, vf05, vf02w      sq.xyzw vf09, 3(vi04)
+	nop                                 sq.xyzw vf04, 1(vi04)
+	nop                                 jr      vi05
+	nop                                 sq.xyzw vf03, 2(vi04)
+
+	.align 4

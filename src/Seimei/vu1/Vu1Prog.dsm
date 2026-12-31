@@ -124,3 +124,27 @@ Vu1ProgMCMorphClipJointLight:
 	.include "MC_MorphClipJointFogLight.vsm"
 	.EndMPG
 	.EndDmaData
+
+	.global Vu1ProgMCBase
+Vu1ProgMCBase:
+	DMAret *
+	MPG 0x400, *
+	.include "MC_SandEffect.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCShadowMake
+Vu1ProgMCShadowMake:
+	DMAret *
+	MPG 0x500, *
+	.include "MC_ShadowMake.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCShadowDraw
+Vu1ProgMCShadowDraw:
+	DMAret *
+	MPG 0x600, *
+	.include "MC_ShadowDraw.vsm"
+	.EndMPG
+	.EndDmaData
