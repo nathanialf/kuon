@@ -1023,3 +1023,18 @@ accounted for; no by-value aggregate over 64 bytes exists in the game;
 between preview and retail no buffer appears or disappears. Nothing
 attests a buffer over 1024 bytes and nothing refutes one. The thirteen
 stay held; writing such a buffer would be invention.
+
+### The toolchain of the other Kuon project, for comparison (2026-12-31)
+
+At the maintainer's request the build scripts (not the sources) of
+`weirdbeardgame/Mulberry` were read on 2026-12-31 (`configure.py`,
+`config/checksum.sha1`, `config/report.json`); no code or names were
+taken. It targets the same preview build (its checksum is our
+loaded-segment SHA-1). It uses `mwccps2` 3.0b52 with
+`-O4,p -sym on -str readonly -cwd source -inline deferred`, and a link
+script with `ALIGNALL` per section (`.rodata` 8, `.sbss` 4, as ours). Its
+report counts 67 matched functions in 5 complete units, so its row is
+little tested. Measured here over our 182 game objects: its flags keep 95
+(3.0b38) and 91 (3.0b52); our row on 3.0b52 keeps 161; without `auto`
+301 functions change. What we have and it does not: `auto`, `bottomup`,
+`-opt nointrinsics`, `-enum min`, and compiled SDK sources.
