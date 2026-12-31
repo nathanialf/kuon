@@ -5,6 +5,8 @@
  */
 #pragma once
 
+#include "File.h"
+
 void LoadPrevGameLoop(void);
 void FreePrevGameLoop(void);
 void LoadPrevTitleLoop(void);
@@ -15,3 +17,22 @@ void SetInitLoadScene(void);
 void LoadLoadingTexture(void);
 void FreeLoadingTexture(void);
 void LoadingLoop(void);
+
+/* The other sources' entry points this file calls, whose headers are not in the tree yet. */
+void LoadDebugParam(void);                                         /* Debug.c */
+void DrawSynch(void);                                              /* Draw.c */
+void ResetVramAddr(void);                                          /* Vram.c */
+void SetSceneLoad(unsigned short scene_id, unsigned short cam_id); /* Scene.c */
+int FsFontGetSize(float *pWidth, float *pHeight, unsigned short *str,
+                  unsigned short lastCode);                                   /* FsFont.c */
+int FsFontSetPiecesParam(unsigned char piecePixel, unsigned short moveRange); /* FsFont.c */
+int FsFontSetScale(float x, float y);                                         /* FsFont.c */
+int FsFontSetEnableColor(void);                                               /* FsFont.c */
+int FsFontSetDisableColor(void);                                              /* FsFont.c */
+int SND_Update(void);                                                         /* Snd.c */
+void SFX_DeleteAll(int bImmediately_);                                        /* Sfx.c */
+int KnMenuMng_ReLoadMenu(enum _KUON_MENU__RELOAD_FLAG_EN load_flag);          /* KuonMenu.c */
+void MGFreeModel(void);                                                       /* MGLoad.c */
+void MGLoadModel(void);                                                       /* MGLoad.c */
+void MGFreeTexture(void);                                                     /* MGLoad.c */
+void MGLoadTexture(void);                                                     /* MGLoad.c */

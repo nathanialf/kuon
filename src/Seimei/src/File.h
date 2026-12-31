@@ -44,6 +44,7 @@ void SND_SqPrepare(void);                                          /* SndSq.c */
 void SfxFIO_CallBack_FinishLoadSfxBindFile(void);                  /* SfxFileIO.c */
 
 enum _KUON_MENU__TYPE_EN {
+    KUON_MENU__MAKE_NONE = 100,
     KUON_MENU__MAKE_TITLE = 101,
     KUON_MENU__MAKE_GAME = 102,
 };
