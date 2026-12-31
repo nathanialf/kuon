@@ -10,6 +10,15 @@ src/Seimei/src/MathUtil.c 1 `    __asm__ __volatile__("` Math_GetDist, .line 133
 # definitions and no other. The proof is docs/INLINE_PROOF.md. The 21 functions
 # SfxFormat.c makes with three macros have the keyword once a macro.
 src/Seimei/src/sfx/SfxCommon.h 1 `inline void SFX_MUL_MATRIX(sceVu0FMATRIX m0, const sceVu0FMATRIX m1, const sceVu0FMATRIX m2)` the matrix product: 32 units, over the automatic limit, expanded at 63 sites of the effect files (docs/INLINE_PROOF.md, case C)
+src/Seimei/src/sfx/SfxFormat.c 1 `inline void __SFX_GetErpValue_##name(void *param, void *param0, void *param1, int num,         \` 7 functions with symbol binding 13: __SFX_GetErpValue_char, __SFX_GetErpValue_u_char, __SFX_GetErpValue_short, __SFX_GetErpValue_u_short, __SFX_GetErpValue_int, __SFX_GetErpValue_u_int, __SFX_GetErpValue_float (docs/INLINE_PROOF.md, case A)
+src/Seimei/src/sfx/SfxFormat.c 1 `inline void __SFX_ZeroValue_##name(void *param, int num)                                       \` 7 functions with symbol binding 13: __SFX_ZeroValue_char, __SFX_ZeroValue_u_char, __SFX_ZeroValue_short, __SFX_ZeroValue_u_short, __SFX_ZeroValue_int, __SFX_ZeroValue_u_int, __SFX_ZeroValue_float (docs/INLINE_PROOF.md, case A)
+src/Seimei/src/sfx/SfxFormat.c 1 `inline void __SFX_GetValue_##name(void *param, void *value, int num, unsigned char diff)       \` 7 functions with symbol binding 13: __SFX_GetValue_char, __SFX_GetValue_u_char, __SFX_GetValue_short, __SFX_GetValue_u_short, __SFX_GetValue_int, __SFX_GetValue_u_int, __SFX_GetValue_float (docs/INLINE_PROOF.md, case A)
+src/Seimei/src/sfx/SfxFormat.c 1 `inline float erp_linear(float itp)` symbol binding 13 (docs/INLINE_PROOF.md, case A)
+src/Seimei/src/sfx/SfxFormat.c 1 `inline float erp_none(float itp)` symbol binding 13 (docs/INLINE_PROOF.md, case A)
+src/Seimei/src/sfx/SfxFormat.c 1 `inline float erp_ei(float itp)` symbol binding 13 (docs/INLINE_PROOF.md, case A)
+src/Seimei/src/sfx/SfxFormat.c 1 `inline float erp_eo(float itp)` symbol binding 13 (docs/INLINE_PROOF.md, case A)
+src/Seimei/src/sfx/SfxFormat.c 1 `inline float erp_sei(float itp)` symbol binding 13 (docs/INLINE_PROOF.md, case A)
+src/Seimei/src/sfx/SfxFormat.c 1 `inline float erp_seo(float itp)` symbol binding 13 (docs/INLINE_PROOF.md, case A)
 # docs/DECISIONS.md D6, "SDK objects with the marker": inline assembly in a
 # src/sce member whose object in the base carries gcc2_compiled., so Sony's
 # source for it was C; the bytes hold what ee-gcc makes from no C.
