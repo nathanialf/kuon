@@ -1,4 +1,7 @@
 #include "sce/stdio.h"
+#include "Camera.h"
+#include "Main.h"
+#include "My.h"
 #include "Sec.h"
 #include "Snd.h"
 #include "SndSq.h"

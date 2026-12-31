@@ -18,9 +18,10 @@ struct SE_STR_SUR_PACK {
     int update;
 };
 
-#define FSSD_SYNTH_BANK_MAX 16  /* derived name */
-#define FSSD_SYNTH_SQ_MAX 4     /* derived name */
-#define FSSD_SYNTH_REVERB_MAX 4 /* derived name */
+#define FSSD_SYNTH_BANK_MAX 16                                          /* derived name */
+#define FSSD_SYNTH_SQ_MAX 4                                             /* derived name */
+#define FSSD_SYNTH_IS_SQ(sid) (0 <= (sid) && (sid) < FSSD_SYNTH_SQ_MAX) /* derived name */
+#define FSSD_SYNTH_REVERB_MAX 4                                         /* derived name */
 
 signed short _Sinf511(int theta);
 signed short _Cosf511(int theta);
@@ -48,8 +49,10 @@ void fssdsynthSetReverb(int rt_idx);
 void fssdsynthDefineSeStream(int port, int f_bank);
 int fssdsynthSeStreamOn(int se_idx, int bt_idx, char bank, char prog, char key, char vol, char pan,
                         unsigned short usPitch);
+int fssdsynthSeStreamOn_forSurround(int se_idx, int bt_idx, char bank, char prog, char key,
+                                    unsigned short usPitch);
 int fssdsynthSeStreamOff(int se_idx);
-void fssdsynthPackSeStreamSurroundOn(int SurNum, struct SE_STR_SUR_PACK *packP);
+void fssdsynthPackSeStreamSurroundOn(int port, int SurNum, struct SE_STR_SUR_PACK *packP);
 int fssdsynthUpdateVoiceInfo(void);
 int fssdsynthPortSoundOff(unsigned int port);
 int fssdsynthSetMVolume(unsigned short vol);

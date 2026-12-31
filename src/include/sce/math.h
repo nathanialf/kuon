@@ -32,6 +32,7 @@ float atanf(float x);              /* definition in sce/ */
 float fabsf(float x);              /* definition in sce/ */
 float floorf(float x);             /* definition in sce/ */
 float fmodf(float x, float y);     /* definition in sce/ */
+float sqrtf(float x);              /* compiled to sqrt.s */
 float sinf(float x);               /* definition in sce/ */
 float sqrtf(float x);              /* compiled to sqrt.s */
 float copysignf(float x, float y); /* definition in sce/ */
