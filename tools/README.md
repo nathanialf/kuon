@@ -11,6 +11,7 @@
 | `gen_data_inc.py` | writes the initialisers `config/data.<slug>.txt` names from the user's ELF to `build/<slug>/inc/` ("Values" below) |
 | `test_gen_data_inc.py` | the self-test of `gen_data_inc.py`'s `expr=` and `from=` options and of its string pointers, on made-up input |
 | `gen_link.py` | writes the stub objects for unclaimed ranges from the user's ELF, and the linker command file and object list; reads the base's symbol table for the addresses of names, for what the developer's link stripped and for where each kind of section starts |
+| `relay_symbols.py` | pairs `aug2`'s functions and data objects with those of a stripped target and writes the names it can place, with a class per row ("Names for the other targets" below) |
 | `check_elf.py` | `--gate`: the rebuilt ELF against the base. `aug2`: the loaded segment (address, memory size, every byte); the others: the whole file's SHA-1. On failure the first differing addresses and their owners |
 | `quick_diff.py` | compiles one source and compares each of its functions and initialised variables with the base at its address, relocated fields included (symbol plus addend); names what it could not compare and why; prints the rows to claim |
 | `line_check.py` | a report, not a gate: compiles game sources with `-g` and compares each function's line table with the base's; says where equal bytes hide another text |
@@ -83,6 +84,24 @@ are in its docstring. A variable the developer's link stripped
 them all before the compiles that include them. After adding a row run
 `tools/build.sh regen`. `gen_ninja.py` refuses a row whose source does not
 include its file, and `check_no_rom.sh` any tracked `.inc`.
+
+## Names for the other targets
+
+`relay_symbols.py <usa|pal|jpn|kor>` reads `aug2`'s ELF (symbol table,
+relocations), its listing (`tools/build.sh debug`, for the source files) and
+the other target's ELF, all under `baserom/`. It writes names, addresses, sizes
+and classes, never a byte, to `build/relay/`:
+
+- `symbol_addrs.<slug>.txt`, in the format of `config/symbol_addrs.<slug>.txt`:
+  `<name> <address> # <class> <kind> <size> <source file>`. A row that begins
+  `#=` is a comment to `gen_link.py`: a static's name at several addresses;
+- `report.<slug>.txt`: counts, checks, the files that differ, every changed
+  function with its evidence, and what could not be paired with the reason.
+
+`--compare <symbol_addrs file> [<source dir>]` adds how the names of an existing
+tree agree. The classes are in `docs/TARGETS.md`, "Names for the other
+targets", and in the tool's docstring. It runs on `main`, for any target whose
+ELF has been extracted, and never writes under `config/`.
 
 ## What the generated link follows
 

@@ -129,7 +129,7 @@ a later 3.0 one the archive does not have, and that the flags are the same.
 
 What is still needed before the first source lands on `pal`: names of
 functions in `config/symbol_addrs.pal.txt` as sources call them (the ELF has
-none), and a way for `tools/gen_data_inc.py` to take types from another
+none; "Names for the other targets" below), and a way for `tools/gen_data_inc.py` to take types from another
 target's debug information, since it reads them from the target's own ELF.
 
 ## The Japanese and Korean ELFs (`jpn`, `kor`)
@@ -208,6 +208,62 @@ What is still needed before the first source lands on either: what `pal` needs,
 above. `kor` has `aug2`'s order and nearly its functions, so names and rows can
 start from the pairing with `aug2`; `jpn`'s addresses have to be found file by
 file, because of its order.
+
+## Names for the other targets
+
+`tools/relay_symbols.py <slug>` carries `aug2`'s names to a stripped target. It
+masks exactly the operands `aug2`'s own relocation table lists and compares
+every other bit, so "equal" is stricter here than in the tables above. Each row
+has the class that placed it:
+
+| class | what places it |
+|---|---|
+| `a` | a function equal after masking, whose text occurs once in each image; under 6 instructions also a reference or a neighbour that agrees |
+| `b` | equal, but the text occurs more than once: placed by the calls and pointers of paired code or by its position between paired neighbours |
+| `c` | the text differs: position between two class a neighbours of the same file, and the call graph |
+| `c2` | the text differs and one side of its file has no class a neighbour: calls or pointers of paired code name it, in the file's order |
+| `d` | a data object that the same relocated operand of a paired function, or the same pointer of a paired object, names in both images |
+
+What no class places is listed as unpaired, not guessed. Sizes of data are
+`aug2`'s, given only where the next object follows at the same distance.
+
+Measured 2026-12-31 (the tool's own counts; `aug2` has 3854 functions with
+`crt0` counted as one, and 1097 objects with a name of the developer's):
+
+| | `usa` | `kor` | `jpn` | `pal` |
+|---|---:|---:|---:|---:|
+| class `a` | 3079 | 2978 | 2865 | 2879 |
+| class `b` | 755 | 731 | 684 | 724 |
+| class `c` | 16 | 84 | 139 | 136 |
+| class `c2` | 3 | 41 | 101 | 78 |
+| functions of `aug2` unpaired | 1 | 20 | 65 | 37 |
+| functions of the target unpaired | 1 | 6 | 51 | 44 |
+| class `d`, named objects | 970 | 966 | 939 | 960 |
+| calls and addresses of functions checked in equal functions | 15107 | 14273 | 12575 | 13509 |
+| of these, pointing at another function than `aug2`'s | 0 | 0 | 0 | 0 |
+
+No function or object is paired twice and none is out of its file's order. The
+check of calls is independent for the class `a` rows of 6 instructions or more,
+placed by their own text alone; the others are partly placed by those calls. On `usa` the relay can be
+held against names found without it (byte equality with a build of known
+source): of 577 rows of `config/symbol_addrs.usa.txt` 568 agree, 6 differ and 3
+have no counterpart.
+
+The equal functions (`a` and `b`) are the ones whose `aug2` source should carry
+over as it is; for `pal` that still depends on its other compiler. The files
+with the most functions that are not equal or not paired:
+
+| target | files (functions not equal or not paired, of all) |
+|---|---|
+| `usa` | `menu_util.c` 12 of 308; one each in `MenuItem.c`, `KnMenuModel.c`, `KuonMenu.c`, `Main.c`, `Title.c`, `Blast.c`, `MenuTD.c`, and `tlbtrap.s` (unpaired) |
+| `kor` | `MGPad.c` 32 of 71, `menu_util.c` 27 of 308, `GameFunc.c` 22 of 44, `sghPad.c` 10 of 14, `Msg.c` 9 of 9 |
+| `jpn` | `MGPad.c` 52 of 71, `menu_util.c` 45 of 308, `GameFunc.c` 42 of 44, `TMKSpriteInit.c` 30 of 31, `sghMsg.c` 12 of 13 |
+| `pal` | `TMKSpriteInit.c` 30 of 31, `menu_util.c` 25 of 308, `GameFunc.c` 22 of 44, `MGPad.c` 20 of 71, `Filter.c` 15 of 27 |
+
+The output goes to `build/relay/`, untracked. Written out in full it is most of
+the preview build's symbol table at other addresses, and `docs/LEGAL.md` keeps
+symbol tables out of the tree but for one ruled exception, so whether a branch
+publishes it is for the maintainer to rule.
 
 ## Known versions
 
