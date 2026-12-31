@@ -1464,3 +1464,27 @@ the bytes attest. Accepted as developer text and listed for F21:
 the parameter's `void *` is our derivation, the library has no
 `.debug`) and the cursor `uiAddr = uiTbp` in `_TransTexture` (the loop
 advances it).
+
+### PtclMng.c: a text without the cast, and what is ruled about it (2026-12-31)
+
+Worker P46 found a text with no integer conversion that is equal in all
+63 functions in aug2 and PAL, with equal `.debug` locals and clean line
+verdicts: the five Act functions set a pointer in the `for`
+initialiser from an expanded getter (`for (ii = 0, p_unit =
+UnitMatrix(); ...)`), and four of them have an emptied `switch` in the
+loop. Witnesses: the base's `.line` rows put the address instructions
+on the `for` line (a declaration would not); the base lists no such
+local, and a local is unlisted only when it takes the result of an
+expanded helper that has a local of its own and the loop holds a
+surviving `switch`; `ActDefault` has a live `switch` at exactly the
+place where the other four have free lines (2316-2324, 4217-4226,
+3778-3783).
+Rulings: (1) the emptied `switch` in the four is ruling 5's case with
+its place attested: they are copies of `ActDefault`'s loop with the
+cases emptied; it is written with `ActDefault`'s selector and labels as
+far as the free lines hold them. (2) The getter is adopted in the
+simplest body that keeps the local unlisted; if that needs a local
+inside the getter, the mechanism is the evidence that the developer's
+helper had one, and the body is listed for F21 as derived. (3) The
+integer cast stays refused. Counter intervals still short are audit
+items, not a bar.
