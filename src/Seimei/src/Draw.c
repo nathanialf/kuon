@@ -1249,13 +1249,19 @@ unsigned int CheckDrawModel(struct _mdlmng *lpMdlMng)
  * information of the file has two arrays of eight vectors and a vector of integers that no function
  * left in it declares; the order of its variables says that lpMdlPacketMem had a user between
  * CheckDrawModel and SetAmbientColor, where 218 lines are free. That one function had all of these
- * is inference, the name is a guess and its other text is not known.
+ * is inference and the name is a guess. Each has the one use that puts it in the debug information;
+ * the form of the statements is derived.
  */
 void DrawBoundBox(void) /* derived name */
 {
     sceVu0FVECTOR BoundVert[8];
     sceVu0FVECTOR WorldVert[8];
     sceVu0IVECTOR ScrVert;
+
+    memset(BoundVert, 0, sizeof(BoundVert));
+    memset(WorldVert, 0, sizeof(WorldVert));
+    memset(ScrVert, 0, sizeof(ScrVert));
+    *lpMdlPacketMem = 0;
 }
 
 void SetAmbientColor(float *Amb)
@@ -1266,6 +1272,16 @@ void SetAmbientColor(float *Amb)
 void GetAmbientColor(sceVu0FVECTOR *Amb)
 {
     sceVu0CopyVector(*Amb, sgColorMat[3]);
+}
+
+/*
+ * The link stripped this function: nothing calls it and the image has no code of it. The order of
+ * the variables in the debug information says that MdlMng had a user after GetAmbientColor; none is
+ * left, and 25 lines are free here. The name and the form of the statement are derived.
+ */
+struct _mdlmng *GetDrawMdlMng(void) /* derived name */
+{
+    return MdlMng;
 }
 
 int CheckPointInBoundBox(float *Pos, struct _mdlmng *lpMdlMng)

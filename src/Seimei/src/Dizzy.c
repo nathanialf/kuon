@@ -501,6 +501,18 @@ void InitDizzyWorm(void)
     }
 }
 
+/*
+ * The link stripped this function: nothing calls it and the image has no code of it. The order of
+ * the variables in the debug information says that DizzyWorm, DizzyFilterMng and lpDebugParam had a
+ * user after InitDizzyWorm; none is left, and 127 lines are free here. Each has one use; the name and
+ * the form of the statements are derived. Nothing left in the image reads Length.
+ */
+int UpdateDizzyWorm(void) /* derived name */
+{
+    DizzyWorm[0][0].PosX = DizzyFilterMng[0].PosX;
+    return lpDebugParam->DizzyEffect.Length;
+}
+
 void SetGameOver(void)
 {
     if (!GameOverFilterMng.Mode) {

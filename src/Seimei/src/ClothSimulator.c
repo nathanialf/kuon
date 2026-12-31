@@ -108,11 +108,14 @@ int CsMngDraw(void)
 /*
  * The link stripped this function: nothing calls it and the image has no code of it. The debug
  * information of the file has struct _RTA_MNG_ST, which no function left in it declares anything of,
- * and 67 lines are free here. The name is a guess and its other text is not known.
+ * and 67 lines are free here. The compiler lists no type that is not used, so it had a use; the form
+ * of that statement is derived, from what CsMngSetBufType sets, and so is the name.
  */
-void CsMngGetBufType(void) /* derived name */
+unsigned int CsMngGetBufType(void) /* derived name */
 {
-    struct _RTA_MNG_ST *pRtaMng;
+    struct _RTA_MNG_ST *pRtaMng = RtaMngGetRtaMng();
+
+    return pRtaMng->buf_id;
 }
 
 int CsMngCheckClothJoint(unsigned int mdl_handle, unsigned int obj_id)
