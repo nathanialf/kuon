@@ -805,6 +805,23 @@ static void MG2PMode2PChoiseDiePlayer(void)
                               (char *)gsHelpChoiDice);
 }
 
+/*
+ * Derived. The link removed this function: nothing refers to it. .debug names gsHdPlayerName and
+ * gsHdNowPlayerMsg behind MG2PModeViewResult and before gsHelpChoiDice, which only a user of the two
+ * between MG2PMode2PChoiseDiePlayer and MG2PModeViewResult gives. The body is the siblings'.
+ */
+static void MG2PMode2PDiceThrowPlayer2(void) /* derived name */
+{
+    unsigned char *pDie = GetDiceNum();
+
+    FONT_COLOR FontCol = {255, 255, 255, 128};
+    FONT_COLOR ShadowCol = {0, 0, 0, 128};
+    char tmp[256];
+
+    FsFontReplaceText(tmp, gsHdNowPlayerMsg[1][1], (char *)gsHdPlayerName[1][1]);
+    MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+}
+
 static void MG2PModeViewResult(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128};

@@ -6,10 +6,10 @@
 
 extern void *_gp;
 
-AIO aio;
-int tid;
-int ssid;
-int esid;
+static AIO aio;
+static int tid;
+static int ssid;
+static int esid;
 
 int AioCmdSync(int mode, int *cmd, int *result)
 {
@@ -198,4 +198,15 @@ int AioInit(int priority)
     memset(&aio, 0, sizeof(aio));
     StartThread(tid, &aio);
     return 0;
+}
+
+/*
+ * Derived. The link removed this function: nothing refers to it. .debug names esid and ssid before
+ * the variables of AioInit, which only a last function that uses these two, ssid first, gives. That
+ * it deletes the semaphores is a guess.
+ */
+void AioExit(void) /* derived name */
+{
+    DeleteSema(ssid);
+    DeleteSema(esid);
 }

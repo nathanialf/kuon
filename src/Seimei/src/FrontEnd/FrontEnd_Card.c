@@ -62,12 +62,13 @@ static void _CardFuncs_Draw_Reload(CARD_WINDOW_ST *pWnd_);
 static void _CardFuncs_Draw_CrossFade(CARD_WINDOW_ST *pWnd_);
 static void _DrawFont(float x_, float y_, unsigned int color_, char *szFormat, ...);
 static unsigned short _GetEquipButton(unsigned short btn_);
+static TEX_MNG *_GetButtonTex(unsigned short btn_);
 static int _GetEquipCard(unsigned short btn_);
 static TEX_MNG *_GetCardTex(int card_id_);
 static TEX_MNG *_GetEquipCardTex(unsigned short btn_);
-static int _GetAnimNum(int num_h_, int num_v_);
 static unsigned short _GetAnimTime(int anim_);
 static int _GetAnimNumH(int anim_);
+static int _GetAnimNumV(int anim_);
 static float _GetAnimW(int anim_);
 static float _GetAnimH(int anim_);
 static unsigned short _GetTexW(TEX_MNG *pTex_);
@@ -174,8 +175,7 @@ void FECard_Action(float dt_)
 {
     int i;
 
-    s_aFade[FADE_GAME].state =
-        GameSt.DizzyTest == 0 && GameSt.GameMode == 0 ? FADE_STATE_IN : FADE_STATE_OUT;
+    FECard_SetFade(FADE_GAME, GameSt.DizzyTest == 0 && GameSt.GameMode == 0);
 
     for (i = 0; i < CARD_NUM; i++) {
         _Action(&s_aCardWnd[i], dt_);
@@ -202,12 +202,11 @@ void FECard_Draw(void)
 {
     int i;
 
-    if (TmpMenuMng_CheckDraw(&g_TmpMenuMng))
-        return;
-
-    if (s_bEnableDraw) {
-        for (i = 0; i < CARD_NUM; i++) {
-            _Draw(&s_aCardWnd[i]);
+    if (!TmpMenuMng_CheckDraw(&g_TmpMenuMng)) {
+        if (s_bEnableDraw) {
+            for (i = 0; i < CARD_NUM; i++) {
+                _Draw(&s_aCardWnd[i]);
+            }
         }
     }
 }
@@ -251,9 +250,12 @@ static void _Action(CARD_WINDOW_ST *pWnd_, float dt_)
 /* the card a button is equipped with; 0 when it is something else (derived name) */
 static int _GetEquipCard(unsigned short btn_)
 {
-    unsigned short item_id = ItemMng_GetPcEquip(_GetEquipButton(btn_));
+    int item_id = ItemMng_GetPcEquip(_GetEquipButton(btn_));
 
-    return item_id / 10000 == 3 ? item_id : 0;
+    if (item_id / 10000 == 3)
+        return item_id;
+    else
+        return 0;
 }
 
 /* a card's picture (derived name) */
@@ -272,12 +274,6 @@ static TEX_MNG *_GetCardTex(int card_id_)
 static TEX_MNG *_GetEquipCardTex(unsigned short btn_)
 {
     return _GetCardTex(_GetEquipCard(btn_));
-}
-
-/* the picture of the button a window belongs to (derived name) */
-static TEX_MNG *_GetButtonTex(unsigned short btn_)
-{
-    return s_apButtonTex[btn_];
 }
 
 /* the button of the game that a card shows (derived name) */
@@ -436,7 +432,7 @@ static void _CardFuncs_Draw_Blood(CARD_WINDOW_ST *pWnd_)
         float aAnimSizeV[2] = {1.0f / s_aNumAnimV[0], 1.0f / s_aNumAnimV[1]};
         float size[4] = {42.0f, 82.0f, 1.0f, 1.0f};
         int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_BLOOD] %
-                      _GetAnimNum(s_aNumAnimH[ANIM_BLOOD], s_aNumAnimV[ANIM_BLOOD]);
+                      (_GetAnimNumH(ANIM_BLOOD) * _GetAnimNumV(ANIM_BLOOD));
         float color[4] = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
         float st[4];
 
@@ -480,7 +476,7 @@ static void _CardFuncs_Draw_Vanish(CARD_WINDOW_ST *pWnd_)
         float aAnimSizeH[2] = {1.0f / s_aNumAnimH[0], 1.0f / s_aNumAnimH[1]};
         float aAnimSizeV[2] = {1.0f / s_aNumAnimV[0], 1.0f / s_aNumAnimV[1]};
         float size[4] = {42.0f, 82.0f, 1.0f, 1.0f};
-        int anim_no = _GetAnimNum(s_aNumAnimH[ANIM_BLOOD], s_aNumAnimV[ANIM_VANISH]) - 1;
+        int anim_no = (_GetAnimNumH(ANIM_BLOOD) * _GetAnimNumV(ANIM_VANISH)) - 1;
         float color[4] = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
         float st[4];
         float alpha;
@@ -506,7 +502,7 @@ static void _CardFuncs_Draw_Vanish(CARD_WINDOW_ST *pWnd_)
         float aAnimSizeV[2] = {1.0f / s_aNumAnimV[0], 1.0f / s_aNumAnimV[1]};
         float size[4] = {80.0f, 160.0f, 1.0f, 1.0f};
         int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_VANISH] %
-                      _GetAnimNum(s_aNumAnimH[ANIM_VANISH], s_aNumAnimV[ANIM_VANISH]);
+                      (_GetAnimNumH(ANIM_VANISH) * _GetAnimNumV(ANIM_VANISH));
         float st[4] = {aAnimSizeH[1] * (anim_no % s_aNumAnimH[ANIM_VANISH]),
                        aAnimSizeV[1] * (anim_no / s_aNumAnimH[ANIM_VANISH]),
                        aAnimSizeH[1] + aAnimSizeH[1] * (anim_no % s_aNumAnimH[ANIM_VANISH]),
@@ -535,7 +531,7 @@ static void _CardFuncs_Draw_Reload(CARD_WINDOW_ST *pWnd_)
     {
         float size[4] = {40.0f, 80.0f, 1.0f, 1.0f};
         int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_RELOAD] %
-                      _GetAnimNum(s_aNumAnimH[ANIM_RELOAD], s_aNumAnimV[ANIM_RELOAD]);
+                      (_GetAnimNumH(ANIM_RELOAD) * _GetAnimNumV(ANIM_RELOAD));
         unsigned short w = _GetTexW(s_pReloadTex); /* derived name */
         unsigned short h = _GetTexH(s_pReloadTex); /* derived name */
         float st[4] = {w * (anim_no % s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimH[ANIM_RELOAD],
@@ -648,22 +644,21 @@ static void _DrawFont(float x_, float y_, unsigned int color_, char *szFormat, .
     SetLastFontColor();
 }
 
-/* how many pictures an animated texture holds (derived name) */
-static int _GetAnimNum(int num_h_, int num_v_)
-{
-    return num_h_ * num_v_;
-}
-
 /* how many frames an animation lasts (derived name) */
 static unsigned short _GetAnimTime(int anim_)
 {
-    return s_aAnimTime[anim_] * _GetAnimNum(s_aNumAnimH[anim_], s_aNumAnimV[anim_]);
+    return s_aAnimTime[anim_] * (_GetAnimNumH(anim_) * _GetAnimNumV(anim_));
 }
 
-/* the part of the texture one picture of an animated texture takes (derived names) */
+/* how many pictures an animated texture holds each way, and the part of it one takes (derived names) */
 static int _GetAnimNumH(int anim_)
 {
     return s_aNumAnimH[anim_];
+}
+
+static int _GetAnimNumV(int anim_)
+{
+    return s_aNumAnimV[anim_];
 }
 
 static float _GetAnimW(int anim_)
@@ -687,6 +682,12 @@ static unsigned short _GetTexH(TEX_MNG *pTex_)
     return 1 << pTex_->lpTm2->tex0.TH;
 }
 
+/* the picture of the button a window belongs to (derived name) */
+static TEX_MNG *_GetButtonTex(unsigned short btn_)
+{
+    return s_apButtonTex[btn_];
+}
+
 /* the enemy a button is worked by, and its hit points at full (derived names) */
 static struct _mdlmng *_GetEne(unsigned short btn_)
 {
@@ -695,5 +696,7 @@ static struct _mdlmng *_GetEne(unsigned short btn_)
 
 static int _GetMaxHp(const struct _mdlmng *p_)
 {
-    return p_->bUse ? ((ENEPARAM *)p_->lpMdlData->lpPrm)->hp : 0;
+    if (p_->bUse)
+        return ((ENEPARAM *)p_->lpMdlData->lpPrm)->hp;
+    return 0;
 }
