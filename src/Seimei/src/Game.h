@@ -11,8 +11,3 @@ void LoadGameTexture(void);
 void ResetGameData(void);
 int GameLoop(void);
 void *GetGameTexList(void);
-
-/* The other sources' entry points this file calls, whose headers are not in the tree yet. */
-struct _mdlmng;
-struct _ETC_EVENT_MNG_ST;
-extern struct _ETC_EVENT_MNG_ST g_EtcEventMng; /* EtcEvent.c */

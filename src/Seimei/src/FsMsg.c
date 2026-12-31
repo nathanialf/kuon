@@ -18,10 +18,11 @@ int FsMsgGet(unsigned short **pMsgPtr, void *pFileBuf, int msgID)
         } else if (msgID < blockAry[cur].low) {
             high = cur - 1;
         } else {
-            cur = offsetAry[blockAry[cur].begin + (msgID - blockAry[cur].low)];
-            if (cur == 0)
+            if (offsetAry[blockAry[cur].begin + (msgID - blockAry[cur].low)] == 0)
                 return -3;
-            *pMsgPtr = (unsigned short *)((char *)pFileBuf + cur);
+            *pMsgPtr =
+                (unsigned short *)((char *)pFileBuf +
+                                   offsetAry[blockAry[cur].begin + (msgID - blockAry[cur].low)]);
             return 0;
         }
     }

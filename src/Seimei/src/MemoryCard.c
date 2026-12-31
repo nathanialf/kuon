@@ -349,7 +349,10 @@ static int MCProcLoadList(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
-        return (lpMCMng->Message[lpMCMng->Port] != 72) ? -1 : 1;
+        if (lpMCMng->Message[lpMCMng->Port] != 72)
+            return -1;
+
+        return 1;
     }
 
     return 0;
@@ -724,7 +727,10 @@ static int MCProcFormat(void)
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
-        return (lpMCMng->Message[lpMCMng->Port] != 52) ? -1 : 1;
+        if (lpMCMng->Message[lpMCMng->Port] != 52)
+            return -1;
+
+        return 1;
     }
 
     return 0;
@@ -808,6 +814,7 @@ static void MakeSaveData(int Index)
     struct _mdlmng *lpMy;
     MY_CTRL *lpMyCtrl;
     MY_EQUIP *lpEquip;
+    int i;
 
     SaveSys.ClearCount[0] |= GameSt.ClearCount[0];
     SaveSys.ClearCount[1] |= GameSt.ClearCount[1];
@@ -844,10 +851,10 @@ static void MakeSaveData(int Index)
     SaveData.PlayerInfo.Position[1] = lpMy->Pos[1];
     SaveData.PlayerInfo.Position[2] = lpMy->Pos[2];
     SaveData.PlayerInfo.Angle = lpMy->Ang[1];
-    SaveData.PlayerInfo.EquipType[0] = lpEquip[0].type;
-    SaveData.PlayerInfo.EquipId[0] = lpEquip[0].id;
-    SaveData.PlayerInfo.EquipType[1] = lpEquip[1].type;
-    SaveData.PlayerInfo.EquipId[1] = lpEquip[1].id;
+    for (i = 0; i < 2; i++) {
+        SaveData.PlayerInfo.EquipType[i] = lpEquip[i].type;
+        SaveData.PlayerInfo.EquipId[i] = lpEquip[i].id;
+    }
     SaveData.PlayerInfo.WepId = GetMyWeaponId(lpMy);
     SaveData.PlayerInfo.Hp = lpMy->Hp;
     SaveData.PlayerInfo.HeartBeat = lpMyCtrl->HeartBeat;

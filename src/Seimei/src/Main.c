@@ -27,6 +27,7 @@
 #include "String.h"
 #include "Tex.h"
 #include "TexEffect.h"
+#include "Title.h"
 #include "TmpMenu.h"
 #include "Vu1.h"
 #include "sce/eekernel.h"

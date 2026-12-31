@@ -7,6 +7,50 @@
 
 #include "Model.h"
 
+/* What a scene's map file starts with. */
+typedef struct {
+    unsigned short MapMdlNum;
+    unsigned short ObjMdlNum;
+    unsigned short EneMdlNum;
+    unsigned short PathMdlNum;
+    unsigned short SfxMdlNum;
+    unsigned short EventMdlNum;
+    unsigned short SeMdlNum;
+    unsigned short ItemMdlNum;
+    unsigned short MapNum;
+    unsigned short ObjNum;
+    unsigned short EneNum;
+    unsigned short PathNum;
+    unsigned short SfxNum;
+    unsigned short EventNum;
+    unsigned short SeNum;
+    unsigned short ItemNum;
+    unsigned int MapMdlInfo;
+    unsigned int ObjMdlInfo;
+    unsigned int EneMdlInfo;
+    unsigned int PathMdlInfo;
+    unsigned int SfxMdlInfo;
+    unsigned int EventMdlInfo;
+    unsigned int SeMdlInfo;
+    unsigned int ItemMdlInfo;
+    unsigned int MapData;
+    unsigned int ObjData;
+    unsigned int EneData;
+    unsigned int PathData;
+    unsigned int SfxData;
+    unsigned int EventData;
+    unsigned int SeData;
+    unsigned int ItemData;
+    unsigned int MapObjectData;
+    unsigned int ObjObjectData;
+    unsigned int EneObjectData;
+    unsigned int PathObjectData;
+    unsigned int SfxObjectData;
+    unsigned int EvtObjectData;
+    unsigned int SeObjectData;
+    unsigned int ItemObjectData;
+} MAP_HEAD; /* derived name */
+
 typedef struct {
     float Pos[4];
     float Ang[4];
@@ -58,7 +102,7 @@ void CheckAutoEvent(struct _mdlmng *lpMdlMng);
 void UpdateMapSfx(void);
 void UpdateMapSe(void);
 int GetMapSfxHdl(int CtrlId);
-int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, float (*lpTargetPos)[4]);
+int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVECTOR *lpTargetPos);
 int CheckItemUseEvent(unsigned short ItemId);
 int CheckHeartBeatEvent(struct _mdlmng *lpMdlMng);
 void CheckSaveEvent(void);

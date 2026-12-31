@@ -1,4 +1,5 @@
 #include "Fade.h"
+#include "Drama.h"
 #include "Main.h"
 #include "Scene.h"
 #include "Sprite.h"

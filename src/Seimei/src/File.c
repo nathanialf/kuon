@@ -17,6 +17,7 @@
 #include "Model.h"
 #include "My.h"
 #include "Riddle.h"
+#include "Rta.h"
 #include "Scene.h"
 #include "Script.h"
 #include "ShadowVolume.h"

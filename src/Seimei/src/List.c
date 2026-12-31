@@ -168,7 +168,8 @@ int ListMng_AddList(struct _LIST_MNG_ST *pListMng, unsigned char *pData)
         pListMng->end_node_id = pListMng->pList[pListMng->end_node_id].next;
         now_node_id = pListMng->end_node_id;
 
-        memcpy(pListMng->pDataTop + pListMng->data_size * now_node_id, pData, pListMng->data_size);
+        memcpy(pListMng->pDataTop + pListMng->data_size * pListMng->end_node_id, pData,
+               pListMng->data_size);
 
         do {
             unsigned char *pPriorityData_prev;
