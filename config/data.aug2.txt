@@ -60,3 +60,4 @@ src/Seimei/src/MiniGame/MGInit.c MGInitTexInfo.a_table expr=id:lpTextureInfo->a_
 src/Seimei/src/Title.c TexPosInfo
 src/Seimei/src/Title.c TitleMessageInfo
 src/Seimei/fslib/lib/fslibsdsynth.c s_SinTable
+src/Seimei/fslib/lib/FsFont.c OptFontGlyph
