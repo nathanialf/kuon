@@ -30,7 +30,10 @@ void CsMngSetBufType(unsigned int buf_type);
 struct _RTA_DATA_ST;
 
 struct rta_table_flag_tag {
-    RTAFLAG
+    unsigned int no_use : 1;
+    unsigned int wind_type : 1;
+    unsigned int acosf_table : 1;
+    unsigned int reserve : 29;
 };
 
 struct _RTA_TABLE_ST {
