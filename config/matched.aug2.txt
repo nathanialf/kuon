@@ -321,3 +321,5 @@
 0017ca10 0017d0b8 .text src/Seimei/src/KuonMsg.c
 00253d00 00253f3c .rodata src/Seimei/src/KuonMsg.c
 00a00a10 00a00c70 .bss src/Seimei/src/KuonMsg.c
+0017d0c0 0017d8a0 .text src/Seimei/src/List.c
+00253f40 00253f54 .rodata src/Seimei/src/List.c
