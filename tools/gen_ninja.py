@@ -27,7 +27,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kuon_version  # noqa: E402
 import version_text  # noqa: E402
 from compile_game import GAME, compiled_before  # noqa: E402
-import gen_stubs  # noqa: E402
 from gen_data_inc import include_name, read_schema, schema_path  # noqa: E402
 from kuon_elf import obj_path, read_link_order  # noqa: E402
 
@@ -59,6 +58,20 @@ KPATCH = [
     ("srcfile", 0x80076000, ["srcfile.c", "usercall.s"]),
     ("eenull", 0x00082000, ["eenull.s"]),
 ]
+
+
+# Text of others that a source includes and the tree does not hold (docs/LEGAL.md):
+# the source, the directory tools/setup.sh fetches at a pinned commit, its files.
+FETCHED = {
+    "src/sce/libgcc/_eh.c": ("tools/cc/gcc-2.96-20000731", (
+        "libgcc2.c", "libgcc2.h", "longlong.h", "eh-common.h", "frame.h", "defaults.h",
+        "gthr.h", "gthr-single.h", "machmode.h", "machmode.def", "tsystem.h")),
+}
+
+
+def fetched(slug=None):
+    """The fetched files the target's sources include."""
+    return [f"{FETCHED[s][0]}/{f}" for s in read_link_order(slug) if s in FETCHED for f in FETCHED[s][1]]
 
 
 def read_flags(path):
@@ -95,6 +108,12 @@ def main() -> int:
                   file=sys.stderr)
         for s in absent:
             print(f"gen_ninja: {p['link_order'].name} lists {s}, which does not exist", file=sys.stderr)
+        return 1
+    unfetched = [f for f in fetched(slug) if not (ROOT / f).exists()]
+    if unfetched:
+        for f in unfetched:
+            print(f"gen_ninja: {f} is missing; run tools/setup.sh (it needs the network, and nothing stands in for the file)",
+                  file=sys.stderr)
         return 1
     blocks = version_text.problems(GAME)
     if blocks:
@@ -135,9 +154,6 @@ def main() -> int:
         "rule kpatch",
         f"  command = {py} tools/link_kpatch.py $name $out $addr 256 $in",
         "  description = KPATCH $name",
-        "rule stubs",
-        f"  command = VERSION={slug} {py} tools/gen_stubs.py",
-        "  description = STUBS",
         "rule ld",
         "  command = rm -f $out && MWLibraries=. $wibo $mwld $ldflags -nostdlib -main _start -map -o $out $lcf @$out.rsp",
         "  rspfile = $out.rsp",
@@ -177,8 +193,9 @@ def main() -> int:
             out += [f"build {o}: {fl[0]} {s} | {' '.join(vu_texts[s])}".rstrip(" |"), f"  flags = {fl[1]}",
                     f"  dir = {os.path.dirname(s)}"]
             continue
+        others = [f"{FETCHED[s][0]}/{f}" for f in FETCHED[s][1]] if s in FETCHED else []
         values = f" -Wa,-I{b}/inc" if s.endswith(".s") and s in incs else ""
-        out += [f"build {o}: {fl[0]} {s} | {' '.join(headers + incs.get(s, []))}".rstrip(" |"), f"  flags = {fl[1]}{values}"]
+        out += [f"build {o}: {fl[0]} {s} | {' '.join(headers + incs.get(s, []) + others)}".rstrip(" |"), f"  flags = {fl[1]}{values}"]
     for n, ((word, fl), group) in enumerate(game.items()):
         o = " ".join(str(obj_path(p["build"], s).relative_to(ROOT)) for s in group)
         needs = headers + [i for s in group for i in incs.get(s, [])] + ["tools/compile_game.py", "tools/version_text.py", "tools/kuon_version.py"]
@@ -190,10 +207,6 @@ def main() -> int:
         out.append(f"build {' '.join(i for v in incs.values() for i in v)}: geninc | "
                    f"{schema_path(slug).relative_to(ROOT)} {p['baseelf'].relative_to(ROOT)} "
                    "tools/gen_data_inc.py tools/debug_dump.py")
-    stubs = [str(o.relative_to(ROOT)) for o in gen_stubs.objects(slug)]
-    if stubs:
-        out.append(f"build {' '.join(stubs)}: stubs | {p['stubs'].relative_to(ROOT)} {p['baseelf'].relative_to(ROOT)} tools/gen_stubs.py")
-        objs += stubs
     out += [
         f"build {b}/kuon.elf | {b}/kuon.elf.xMAP: ld {' '.join(objs)} | {p['lcf'].relative_to(ROOT)}",
         f"  lcf = {p['lcf'].relative_to(ROOT)}",

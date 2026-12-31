@@ -28,6 +28,9 @@
 #   8. An initialiser file (.inc): the build writes them from the user's ELF
 #      under build/<slug>/inc/ (tools/gen_data_inc.py); none is ever tracked,
 #      under any name.
+#   9. GCC's text, which tools/setup.sh fetches into tools/cc/ for libgcc's
+#      _eh.o: any path under tools/cc/, and any file with the notice of GCC or of
+#      the Free Software Foundation, wherever it lies (docs/LEGAL.md).
 #
 # Exit non-zero on any hit.
 # =============================================================================
@@ -168,6 +171,17 @@ for f in "${files[@]}"; do
         note "initialiser file (values are written at build time): $f"
     elif [[ -f "$f" ]] && grep -q '^/\* Written by tools/gen_data_inc\.py' "$f"; then
         note "output of tools/gen_data_inc.py: $f"
+    fi
+done
+
+# --- 9. text fetched into tools/cc/ ---
+fsf_re='(This file is part of|and this file is part of) GNU C|Copyright.*Free Software[ ]Foundation'
+for f in "${files[@]}"; do
+    [[ -z "$f" ]] && continue
+    if [[ "$f" == tools/cc || "$f" == tools/cc/* ]]; then
+        note "under tools/cc/ (fetched by tools/setup.sh, never committed): $f"
+    elif [[ -f "$f" ]] && grep -qE "$fsf_re" "$f"; then
+        note "GCC's or the FSF's text (fetched by tools/setup.sh, never committed): $f"
     fi
 done
 

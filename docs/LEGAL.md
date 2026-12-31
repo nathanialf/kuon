@@ -122,6 +122,18 @@ downloaded by `tools/setup.sh` from the public `decompme/compilers` and
 `dvp-as` is built there from the public `ps2dev/binutils-gdb` sources. They are not
 part of this repository and are not redistributed by it.
 
+One member of the compiler's runtime library, libgcc's `_eh.o`, is compiled
+from GCC's own source. `tools/setup.sh` fetches the eleven files it takes from
+the public mirror `gcc-mirror/gcc`, at commit
+`6ead1e9971df29c9e71b19d3f2faae33c78e13e0` and with a pinned SHA-256 each, into
+gitignored `tools/cc/gcc-2.96-20000731/`. They are the Free Software
+Foundation's, under the GNU General Public License version 2 or later, and
+`libgcc2.c` has the exception that permits linking its compiled form with other
+programs. They are never committed: the repository holds a source that includes
+`libgcc2.c` (`src/sce/libgcc/_eh.c`) and the target's settings, both written
+here, and `tools/check_no_rom.sh` refuses the text and anything under
+`tools/cc/`.
+
 ## Other projects
 
 [Mulberry](https://github.com/weirdbeardgame/Mulberry) (MIT) is an existing,

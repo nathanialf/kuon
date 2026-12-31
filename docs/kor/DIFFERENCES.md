@@ -115,5 +115,5 @@ user's ELF at build time like the others (`config/data.kor.txt`), and so is
 ## The file
 
 The gate is the whole file, as for `usa`: the linker's `-keeplocal off` in place
-of `-g`, and one thing from the user's ELF, the register masks of `.reginfo`
-(`config/stubs.kor.txt`), one byte.
+of `-g`. Nothing of it comes from the user's ELF: the register masks of
+`.reginfo` are those of the objects, libgcc's `_eh.o` among them.

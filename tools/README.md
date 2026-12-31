@@ -2,12 +2,11 @@
 
 | tool | what it does |
 |---|---|
-| `setup.sh` | idempotent host setup: the venv from `requirements.txt`; wibo, the Metrowerks compiler, assembler and linker, ee-gcc 2.9-991111 and 2.96, and the VU assembler `dvp-as` (built from a pinned commit) into `tools/cc/`; the git hooks |
+| `setup.sh` | idempotent host setup: the venv from `requirements.txt`; wibo, the Metrowerks compiler, assembler and linker, ee-gcc 2.9-991111 and 2.96, the VU assembler `dvp-as` (built from a pinned commit) and the GCC source of libgcc's `_eh.o` into `tools/cc/`; the git hooks |
 | `kuon_version.py` | the target slug (`VERSION`, or the first configured: `aug2` on `main`), its paths, the disc table with each target's gate, the compiler build (`pal` has its own; `jpn` and `kor` have `aug2`'s) |
 | `extract_elf.py` | reads the boot ELF from the user's disc image into `baserom/<slug>/` and checks or records its SHA-1 |
 | `survey_elf.py` | the function list `config/functions.<slug>.txt`, and `docs/SURVEY.md` with `--md` (`docs/<slug>/SURVEY.md` for another target than `aug2`). A base with a symbol table (`aug2`) gives the list itself; a stripped one (`usa`, `kor`) is scanned for boundaries |
 | `version_text.py` | the text one target compiles: a shared source without the `VERSION_<SLUG>` lines of the others, in `build/<slug>/tree/`; checks the blocks (`--self-test`) |
-| `gen_stubs.py` | what `config/stubs.<slug>.txt` says the link still takes from the user's ELF, as an object under `build/<slug>/stubs/`; none for `aug2` |
 | `gen_ninja.py` | writes `build.ninja` from `config/link_order.<slug>.txt` and `config/flags.<slug>.txt`; fails on a source the link order does not list and on a `.vsm` no `.dsm` includes |
 | `compile_game.py` | compiles the game's sources in one `mwccps2` process, in link order and in the state the developer's process had, by the developer's paths; `quick_diff.py` and `line_check.py` compile single files through it |
 | `link_kpatch.py` | links the kernel patch code of `src/sce/libkernl/kpatch/` at its address and writes it as an array header under `build/<slug>/kpatch/` |

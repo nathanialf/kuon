@@ -94,7 +94,9 @@ listed as a tie below is a named difference from certainty, not a claim.
 - **Places.** No witness but the counter fixes the place of the 25 helpers tested.
 - **Linkage.** No witness tells `static` from none for a function the image lacks.
 
-Pending: libgcc's `_eh.o`, which another worker has.
+Not covered here: libgcc's `_eh.o` (`src/sce/libgcc/_eh.c`), which landed after
+the first pass. That it is the only member with f27 to f31 is not proven
+(`docs/DECISIONS.md`, "libgcc's `_eh.o` lands from GCC's text").
 
 ### Not told apart from the plain text
 

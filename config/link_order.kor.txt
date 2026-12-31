@@ -121,6 +121,7 @@ src/sce/libgcc/_floatdisf.c
 src/sce/libgcc/_fixunsdfdi.c
 src/sce/libgcc/_fixdfdi.c
 src/sce/libgcc/_fixunssfdi.c
+src/sce/libgcc/_eh.c
 src/sce/libgcc/_pack_sf.c
 src/sce/libgcc/_unpack_sf.c
 src/sce/libgcc/_make_sf.c
