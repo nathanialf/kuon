@@ -3,6 +3,7 @@
 #include "Main.h"
 #include "Map.h"
 #include "Model.h"
+#include "Script.h"
 
 static void InitS0009Event000(EVENT_MNG_ST *lpEvent);
 

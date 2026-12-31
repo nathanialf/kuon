@@ -111,28 +111,19 @@ static int CheckEneWard(struct _mdlmng *lpEne, DAMAGEPARAM *lpDmgPrm)
 
 void SetEneDamageProc(void *lpDamageParam)
 {
-    DAMAGEPARAM *lpDmgPrm;
-    ENEPARAM *lpMasterPrm;
-    ENEATTACKPARAM *lpAttack;
-    ENECTRL *lpEneCtrl;
-    ENEPARAM *lpEnePrm;
+    DAMAGEPARAM *lpDmgPrm = lpDamageParam;
+    ENEPARAM *lpMasterPrm = lpDmgPrm->lpMasterPrm;
+    ENEATTACKPARAM *lpAttack = &lpMasterPrm->Attack[lpDmgPrm->AttackNo];
+    ENECTRL *lpEneCtrl = lpDmgPrm->lpTarget->lpCtrlSt;
+    ENEPARAM *lpEnePrm = lpDmgPrm->lpTarget->lpMdlData->lpPrm;
     int AnimID;
-    float azim;
-    float dir[4];
-    int RebirthRate;
-    ENECTRL *lpP019Ctrl;
-    int NoDamage;
-    struct _mdlmng *lpEne;
-
-    lpDmgPrm = lpDamageParam;
-    lpMasterPrm = lpDmgPrm->lpMasterPrm;
-    lpAttack = &lpMasterPrm->Attack[lpDmgPrm->AttackNo];
-    lpEne = lpDmgPrm->lpTarget;
-    lpEneCtrl = lpEne->lpCtrlSt;
-    lpEnePrm = lpEne->lpMdlData->lpPrm;
+    struct _mdlmng *lpEne = lpDmgPrm->lpTarget;
 
     if (lpEneCtrl->func.actID == ENEACT_WARD) {
         if (lpEnePrm->no == 34) {
+            float azim;
+            float dir[4];
+
             sceVu0SubVector(dir, lpEne->Pos, lpDmgPrm->DmgPos);
             sceVu0Normalize(dir, dir);
             SfxCalc_Vec2Ang(dir, NULL, &azim);
@@ -180,7 +171,8 @@ void SetEneDamageProc(void *lpDamageParam)
     if (lpEne->Hp > 0) {
         lpEneCtrl->func.SetActFunc[ENEACT_DAMAGE](lpEne, lpEneCtrl, (unsigned short)AnimID);
     } else {
-        RebirthRate = lpMasterPrm->revival_rate;
+        int RebirthRate = lpMasterPrm->revival_rate;
+
         if (RebirthRate == 0) {
             RebirthRate = 40;
         }
@@ -199,11 +191,8 @@ void SetEneDamageProc(void *lpDamageParam)
         }
     }
 
-    NoDamage = lpEnePrm->no_damage_time;
-    if (NoDamage == 0) {
-        NoDamage = 45;
-    }
-    lpEne->DmgCnt = NoDamage - lpAttack->disnodamage;
+    lpEne->DmgCnt =
+        (lpEnePrm->no_damage_time == 0 ? 45 : lpEnePrm->no_damage_time) - lpAttack->disnodamage;
     if (lpEne->DmgCnt < 0) {
         lpEne->DmgCnt = 0;
     }
@@ -213,7 +202,8 @@ void SetEneDamageProc(void *lpDamageParam)
     }
 
     if (lpEneCtrl->lpP019) {
-        lpP019Ctrl = lpEneCtrl->lpP019->lpCtrlSt;
+        ENECTRL *lpP019Ctrl = lpEneCtrl->lpP019->lpCtrlSt;
+
         lpEneCtrl->lpP019->Hp = 0;
         lpP019Ctrl->func.SetActFunc[ENEACT_DEAD](lpEneCtrl->lpP019, lpP019Ctrl, 40);
     }
@@ -318,21 +308,23 @@ int GetEneDamageAnim(void *lpDamageParam)
         } else {
             animID = 32;
         }
-    } else if (lpEne->Hp > 0) {
-        if (ABS(Ang) < DEG2RAD(45.0f)) {
-            animID = 22;
-        } else if (ABS(Ang) > DEG2RAD(135.0f)) {
-            animID = 23;
-        } else if (Ang < 0.0f) {
-            animID = 21;
-        } else if (Ang > 0.0f) {
-            animID = 20;
-        }
     } else {
-        if (ABS(Ang) < DEG2RAD(90.0f)) {
-            animID = 40;
+        if (lpEne->Hp > 0) {
+            if (ABS(Ang) < DEG2RAD(45.0f)) {
+                animID = 22;
+            } else if (ABS(Ang) > DEG2RAD(135.0f)) {
+                animID = 23;
+            } else if (Ang < 0.0f) {
+                animID = 21;
+            } else if (Ang > 0.0f) {
+                animID = 20;
+            }
         } else {
-            animID = 41;
+            if (ABS(Ang) < DEG2RAD(90.0f)) {
+                animID = 40;
+            } else {
+                animID = 41;
+            }
         }
     }
 
@@ -347,7 +339,7 @@ int GetEneDamageAnim(void *lpDamageParam)
 
     if (CheckAnimParam(lpEne, (unsigned short)animID))
         return animID;
-    else if (lpEne->Hp > 0)
+    if (lpEne->Hp > 0)
         return 22;
     return 40;
 }
@@ -355,12 +347,10 @@ int GetEneDamageAnim(void *lpDamageParam)
 /* The life of a summoned one runs out by itself. */
 void EneLifeCutProc(struct _mdlmng *lpEne)
 {
-    static ENEPARAM dmyParam;
     ENEPARAM *lpEnePrm = lpEne->lpMdlData->lpPrm;
     ENECTRL *lpCtrl = lpEne->lpCtrlSt;
     unsigned short LifeCutScl = 1;
-    DAMAGEPARAM DmgPrm;
-    int AnimID;
+    static ENEPARAM dmyParam;
 
     if (lpEne->Hp <= 0) {
         return;
@@ -397,6 +387,9 @@ void EneLifeCutProc(struct _mdlmng *lpEne)
     }
 
     if (lpEne->Hp <= 0) {
+        DAMAGEPARAM DmgPrm;
+        int AnimID;
+
         /* Dead without an attack: the damage has no master. */
         memset(&DmgPrm, 0, sizeof(DmgPrm));
         DmgPrm.lpTarget = lpEne;

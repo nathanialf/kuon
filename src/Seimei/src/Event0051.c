@@ -7,6 +7,7 @@
 #include "MathUtil.h"
 #include "Model.h"
 #include "My.h"
+#include "Script.h"
 #include "sce/libvu0.h"
 
 static void InitS0051Event000(EVENT_MNG_ST *lpEvent);
@@ -300,7 +301,6 @@ static void PlayS0051Event002(EVENT_MNG_ST *lpEvent)
         break;
     }
 
-    if (lpEvent->lpMdl[1] && CheckEneDead(lpEvent->lpMdl[1])) {
+    if (lpEvent->lpMdl[1] && CheckEneDead(lpEvent->lpMdl[1]))
         SetEventFlag(1739);
-    }
 }

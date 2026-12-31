@@ -5,6 +5,7 @@
 #include "Map.h"
 #include "Model.h"
 #include "My.h"
+#include "Script.h"
 
 static void InitS0085Event000(EVENT_MNG_ST *lpEvent);
 static void PlayS0085Event000(EVENT_MNG_ST *lpEvent);

@@ -6,6 +6,7 @@
 #include "Map.h"
 #include "Model.h"
 #include "My.h"
+#include "Script.h"
 #include "sce/libvu0.h"
 
 static void InitS0032Event000(EVENT_MNG_ST *lpEvent);
@@ -70,6 +71,8 @@ static void PlayS0032Event000(EVENT_MNG_ST *lpEvent)
             SetCamCtrlMode(0);
             lpEvent->State[0] = 0;
         }
+        break;
+    default:
         break;
     }
 }

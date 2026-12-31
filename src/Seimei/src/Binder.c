@@ -30,6 +30,8 @@ static CDVDREAD CdvdAllBind __attribute__((aligned(128)));
 static CDVDREAD *lpCdvd = &CdvdAllBind;
 static ALLBINDINFO AllBindInfo[ALLBIND_MAX];
 
+static unsigned int CalcHash(char *fname);
+
 void ReadBinderFile(char *filename, void **lplpBuf, int dataindex, int filetype)
 {
     FileRead(filename, -1, (unsigned char **)lplpBuf, 0, dataindex, filetype, 0);
@@ -94,28 +96,6 @@ unsigned int GetBindNum(BINDHEAD *lpBindHead)
     return lpBindHead->filenum;
 }
 
-/* Never emitted: expanded in SetAllBindInfo and GetAllBindInfo.  Derived name. */
-static unsigned int CalcHash(char *fname)
-{
-    unsigned int hash = 0;
-    unsigned int i = 0;
-    int prime0[32] = {2,  3,  5,  7,  11, 13, 17, 19, 23, 29,  31,  37,  41,  43,  47,  53,
-                      59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131};
-    int prime1[32] = {127,  353,  607,  877,  1153, 1453, 1741, 2063, 2371,  2689, 3001,
-                      3343, 3659, 4001, 4327, 4663, 5009, 5393, 5701, 6067,  6373, 6763,
-                      7109, 7507, 7841, 8221, 8599, 8933, 9293, 9643, 10009, 10357};
-
-    while (*fname) {
-        i++;
-        if (i >= 32) {
-            while (1) {}
-        }
-        hash += *fname * (prime1[i] * prime0[i]);
-        fname++;
-    }
-    return hash;
-}
-
 void SetAllBindInfo(void)
 {
     int i;
@@ -153,16 +133,13 @@ void SetAllBindInfo(void)
     }
 
     AllBindDataNum = lpBindHead->filenum;
-    for (i = 0; i < lpBindHead->filenum; i++) {
+    for (i = 0; i < lpBindHead->filenum; i++, lpOffset++, lpAllBindInfo++) {
         /* Of the bind file's own names, the place on the disc, the size and the hash are kept. */
         lpOffset->nameoffset += (unsigned int)lpBindHead;
         strcpy(lpAllBindInfo->filename, (char *)lpOffset->nameoffset);
         lpAllBindInfo->lsn = (lpOffset->dataoffset >> 11) + lpCdvd->cdlfile.lsn;
         lpAllBindInfo->size = lpOffset->filesize;
         lpAllBindInfo->hash = CalcHash(lpAllBindInfo->filename);
-
-        lpOffset++;
-        lpAllBindInfo++;
     }
 
     MemFree(lpCdvd->lpDmyData);
@@ -183,4 +160,26 @@ void GetAllBindInfo(char *fname, unsigned int *lsn, unsigned int *size)
             return;
         }
     }
+}
+
+/* Never emitted: expanded in SetAllBindInfo and GetAllBindInfo.  Derived name. */
+static unsigned int CalcHash(char *fname)
+{
+    unsigned int hash = 0;
+    unsigned int i = 0;
+    int prime0[32] = {2,  3,  5,  7,  11, 13, 17, 19, 23, 29,  31,  37,  41,  43,  47,  53,
+                      59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131};
+    int prime1[32] = {127,  353,  607,  877,  1153, 1453, 1741, 2063, 2371,  2689, 3001,
+                      3343, 3659, 4001, 4327, 4663, 5009, 5393, 5701, 6067,  6373, 6763,
+                      7109, 7507, 7841, 8221, 8599, 8933, 9293, 9643, 10009, 10357};
+
+    while (*fname) {
+        i++;
+        if (i >= 32) {
+            while (1) {}
+        }
+        hash += *fname * (prime1[i] * prime0[i]);
+        fname++;
+    }
+    return hash;
 }

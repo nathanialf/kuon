@@ -6,6 +6,7 @@
 #include "MathUtil.h"
 #include "Model.h"
 #include "My.h"
+#include "Script.h"
 
 static void InitS0034Event000(EVENT_MNG_ST *lpEvent);
 static void PlayS0034Event000(EVENT_MNG_ST *lpEvent);

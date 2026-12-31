@@ -4,7 +4,9 @@
 #include "Main.h"
 #include "Map.h"
 #include "Model.h"
+#include "Script.h"
 #include "Sound/Snd.h"
+#include "Sound/SndVoice.h"
 #include "sce/libvu0.h"
 
 static void InitS0008Event000(EVENT_MNG_ST *lpEvent);

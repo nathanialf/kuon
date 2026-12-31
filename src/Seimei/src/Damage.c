@@ -7,6 +7,7 @@
 #include "My.h"
 #include "MyDamage.h"
 #include "Param.h"
+#include "Peep.h"
 #include "sce/libvu0.h"
 #include "sce/string.h"
 
@@ -46,9 +47,8 @@ void SetDamageMng(struct _mdlmng *lpMaster, unsigned char ObjId, float (*lpHitPo
     lpDamage->lpMaster = lpMaster;
     if (ObjId != DAMAGE_NOPARTS) {
         sceVu0ApplyMatrix(lpDamage->Pos, lpMaster->lpObjMat[ObjId], *lpHitPos);
-    } else {
+    } else
         sceVu0CopyVector(lpDamage->Pos, *lpHitPos);
-    }
     lpDamage->Size = HitSize;
     lpDamage->TeamNo = TeamNo;
     lpDamage->AttackNo = AttackNo;

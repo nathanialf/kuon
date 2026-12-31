@@ -6,6 +6,8 @@
 #include "MathUtil.h"
 #include "Model.h"
 #include "My.h"
+#include "Riddle.h"
+#include "Script.h"
 #include "sce/libvu0.h"
 
 static void InitS0031Event000(EVENT_MNG_ST *lpEvent);
@@ -29,8 +31,6 @@ static void InitS0031Event000(EVENT_MNG_ST *lpEvent) {}
 
 static void PlayS0031Event000(EVENT_MNG_ST *lpEvent)
 {
-    int Result;
-
     switch (lpEvent->State[0]) {
     case 1:
         if (KnMsgMng_CheckMsgNone()) {
@@ -44,8 +44,9 @@ static void PlayS0031Event000(EVENT_MNG_ST *lpEvent)
             }
         }
         break;
-    case 2:
-        Result = GetRiddleResult();
+    case 2: {
+        int Result = GetRiddleResult();
+
         if (Result != -1) {
             if (Result) {
                 SetEventFlag(1360);
@@ -61,6 +62,7 @@ static void PlayS0031Event000(EVENT_MNG_ST *lpEvent)
             lpEvent->State[0] = 0;
         }
         break;
+    }
     }
 }
 
@@ -129,8 +131,6 @@ static void InitS0031Event001(EVENT_MNG_ST *lpEvent)
 
 static void PlayS0031Event001(EVENT_MNG_ST *lpEvent)
 {
-    int i;
-
     switch (lpEvent->State[0]) {
     case 1:
         if (KnMsgMng_CheckMsgNone()) {
@@ -178,6 +178,8 @@ static void PlayS0031Event001(EVENT_MNG_ST *lpEvent)
                              (sceVu0FVECTOR){-29.0f, -14.0f, -26.0f, -9.0f})) {
             lpEvent->State[1] = 4;
         } else if (Math_GetDist2(lpEvent->lpMdl[0]->Pos, MdlMng[MDLMNG_MY].Pos) > 3.0f * 3.0f) {
+            int i;
+
             lpEvent->State[1] = 7;
             for (i = 1; i <= 2; i++) {
                 if (lpEvent->lpMdl[i] && !CheckEneDead(lpEvent->lpMdl[i]) &&
@@ -209,12 +211,10 @@ static void PlayS0031Event001(EVENT_MNG_ST *lpEvent)
         break;
     }
 
-    if (lpEvent->lpMdl[1] && CheckEneDead(lpEvent->lpMdl[1])) {
+    if (lpEvent->lpMdl[1] && CheckEneDead(lpEvent->lpMdl[1]))
         SetEventFlag(1362);
-    }
-    if (lpEvent->lpMdl[2] && CheckEneDead(lpEvent->lpMdl[2])) {
+    if (lpEvent->lpMdl[2] && CheckEneDead(lpEvent->lpMdl[2]))
         SetEventFlag(1363);
-    }
 }
 
 static void ActiS0031Event001(EVENT_MNG_ST *lpEvent, unsigned int Id)

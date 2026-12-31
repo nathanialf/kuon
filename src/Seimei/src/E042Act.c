@@ -112,11 +112,10 @@ int SetE042ClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     ClearMyStruggleStick(lpCtrl->lpCling, lpMyCtrl);
     SetEneBackClingPos(lpEne, lpCtrl);
 
-    if (!lpEnePrm->breakfollow) {
+    if (!lpEnePrm->breakfollow)
         lpMyCtrl->BreakFollow = 50;
-    } else {
+    else
         lpMyCtrl->BreakFollow = lpEnePrm->breakfollow;
-    }
 
     return 1;
 }

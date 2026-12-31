@@ -13,6 +13,24 @@
 #include "Model.h"
 #include "MovePath.h"
 #include "My.h"
+#include "P004Act.h"
+#include "P004Thk.h"
+#include "P006Thk.h"
+#include "P007Act.h"
+#include "P007Thk.h"
+#include "P008Act.h"
+#include "P018Act.h"
+#include "P018Thk.h"
+#include "P019Act.h"
+#include "P019Thk.h"
+#include "P020Act.h"
+#include "P025Act.h"
+#include "P025Thk.h"
+#include "P027Act.h"
+#include "P027Thk.h"
+#include "P030Act.h"
+#include "P030Thk.h"
+#include "P036Act.h"
 #include "Pad.h"
 #include "Param.h"
 #include "Spirit.h"
@@ -24,8 +42,6 @@
 #include "sce/math.h"
 #include "sce/stdlib.h"
 #include "sce/string.h"
-
-extern PADDATA *lpPadData[2]; /* Pad.c */
 
 static struct _mdlmng *EneSearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 static void SetEneDrawByMap(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
@@ -254,11 +270,10 @@ void EneAppear(int EneId, int EneDataIndex, struct _mdlmng *lpEne, float *Pos, f
             EneInitFunc[EneId + 50][1](lpEne, lpCtrl);
         }
 
-        if (lpCtrl->AppearTypeAlpha) {
+        if (lpCtrl->AppearTypeAlpha)
             lpEne->Alpha = 0.0f;
-        } else {
+        else
             lpEne->Scl[0] = lpEne->Scl[1] = lpEne->Scl[2] = 0.0f;
-        }
         lpEne->HitOff = 1;
     }
 
@@ -268,26 +283,30 @@ void EneAppear(int EneId, int EneDataIndex, struct _mdlmng *lpEne, float *Pos, f
         if (AnimId == 0xffff) {
             ChangeAnimParam(lpEne, 10, 0.0f);
             lpCtrl->func.actID = ENEACT_WALK;
-        } else if (TeamNo == 0) {
-            ChangeAnimParam(lpEne, AnimId, 0.0f);
-            lpCtrl->func.actID = ENEACT_APPEAR;
-        } else if (ChangeAnimParam(lpEne, AnimId, 0.0f)) {
-            switch (AnimId) {
-            case 0:
-            case 2:
-            case 3:
-                lpCtrl->func.actID = ENEACT_STAY;
-                break;
-            case 10:
-            case 11:
-                lpCtrl->func.actID = ENEACT_WALK;
-                break;
-            default:
-                lpCtrl->func.actID = ENEACT_APPEAR;
-                break;
-            }
         } else {
-            lpCtrl->func.actID = ENEACT_STAY;
+            if (TeamNo == 0) {
+                ChangeAnimParam(lpEne, AnimId, 0.0f);
+                lpCtrl->func.actID = ENEACT_APPEAR;
+            } else {
+                if (ChangeAnimParam(lpEne, AnimId, 0.0f)) {
+                    switch (AnimId) {
+                    case 0:
+                    case 2:
+                    case 3:
+                        lpCtrl->func.actID = ENEACT_STAY;
+                        break;
+                    case 10:
+                    case 11:
+                        lpCtrl->func.actID = ENEACT_WALK;
+                        break;
+                    default:
+                        lpCtrl->func.actID = ENEACT_APPEAR;
+                        break;
+                    }
+                } else {
+                    lpCtrl->func.actID = ENEACT_STAY;
+                }
+            }
         }
 
         if (ActFree) {

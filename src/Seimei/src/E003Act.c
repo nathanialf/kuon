@@ -152,11 +152,10 @@ int SetE003ClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         lpCtrl->ClingFree = 0;
     }
 
-    if (!lpEnePrm->breakfollow) {
+    if (!lpEnePrm->breakfollow)
         lpMyCtrl->BreakFollow = 50;
-    } else {
+    else
         lpMyCtrl->BreakFollow = lpEnePrm->breakfollow;
-    }
 
     return 1;
 }

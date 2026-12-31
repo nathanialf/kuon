@@ -1,3 +1,4 @@
+#include "Script.h"
 #include "TexEffect.h"
 #include "Debug.h"
 #include "DrawMng.h"

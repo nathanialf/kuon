@@ -43,14 +43,7 @@ void InitDizzyWorm(void);
 void SetGameOver(void);
 void DrawGameOver(void);
 
-/* Defined in other sources, declared here until their headers declare them. */
-void PlayBgmVagStm(int sceneNo, int id); /* Sound/VagStm.c */
-int CheckVagStmState(unsigned char track);
-void StopVagStm(unsigned char track);
-int FsFontGetSize(float *pWidth, float *pHeight, unsigned short *str,
-                  unsigned short lastCode); /* fslib/lib/FsFont.c */
-int FsFontSetScale(float x, float y);
-int SND_SecRemoveMap(void);          /* Sound/Sec.c: Sound/Sec.h declares GameSt itself */
-int FECard_Enable_Draw(int bEnable); /* FrontEnd/FrontEnd_Card.c */
+/* Of fslib/lib/FsFont.c: Font.h defines the font's records too, so FsFont.h cannot follow it. */
+int FsFontGetSize(float *pWidth, float *pHeight, unsigned short *str, unsigned short lastCode);
 
 #endif /* SEIMEI_DIZZY_H */
