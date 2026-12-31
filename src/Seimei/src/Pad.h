@@ -70,6 +70,8 @@ typedef struct {
     unsigned int unused[2]; /* 8 */
 } PADKEY;                   /* derived name */
 
+extern PADDATA *lpPadData[2];
+
 void InitPad(void);
 void SetPadDefaultRepeat(void);
 void SetPadVibFlag(unsigned char bFlag);

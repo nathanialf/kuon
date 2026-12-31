@@ -589,3 +589,7 @@
 001a6dc0 001a8500 .text src/Seimei/src/TexEffect.c
 002550e8 00255164 .rodata src/Seimei/src/TexEffect.c
 00a3a270 00a3c890 .bss src/Seimei/src/TexEffect.c
+0018f6f0 00190ed4 .text src/Seimei/src/Peep.c
+0022c2a0 0022c380 .data src/Seimei/src/Peep.c
+00254d18 00254d34 .rodata src/Seimei/src/Peep.c
+00a330b0 00a330c0 .bss src/Seimei/src/Peep.c
