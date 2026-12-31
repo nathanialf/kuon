@@ -1502,3 +1502,20 @@ cast-free text is a diagnostic, not the developer's text. The file
 stays held. What the diagnostic does establish: the base's temporary is
 set on the `for` line, is numbered after the loop body's locals, and is
 not a listed local.
+
+### FontReplaceUnicode landed; correction to "Three one-function holds" (2026-12-31)
+
+The cause was not a statement on free lines 177 to 179. A conditional
+inside the loop whose two arms compile to the same code makes 3.0b38
+set every statement weight to 1 (which gives the tie and s6) and
+3.0b52 not (which gives PAL's s2). The text adopted is the argument
+skip by length modifier in the integer cases
+(`if (formatType & 2) va_arg(vaList, unsigned long); else
+va_arg(vaList, unsigned int);`): the same test the function uses in its
+`c` and `s` cases, and it fills base lines 136 to 139 exactly. Equal in
+aug2 and in PAL under its build. For F21: the bytes do not choose the
+wording (80 variants tie).
+Still held: `IopToEeRpcDispatch` (no text gives the `addu` with zero)
+and `__sghMode_OrderPlayerEnd` (equal only with a codeless nest after
+the last `return`, on free lines 390 to 405, whose content nothing
+attests).
