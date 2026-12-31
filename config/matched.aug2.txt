@@ -698,3 +698,6 @@
 00254de8 00254f20 .rodata src/Seimei/src/Movie.c
 00257a38 00257a44 .sbss src/Seimei/src/Movie.c
 00a332a0 00a332ec .bss src/Seimei/src/Movie.c
+0022b1a0 0022b1f0 .data src/Seimei/src/util.c
+00253f58 00253f6c .rodata src/Seimei/src/util.c
+0017d8a0 0017da60 .text src/Seimei/src/util.c
