@@ -1209,7 +1209,7 @@ static unsigned int *_MakePacket_CopyFrameBuffer(unsigned int *lpCurDMA)
     return lpCurDMA;
 }
 
-static unsigned long GetAlpha(unsigned int type) /* derived names */
+static inline unsigned long GetAlpha(unsigned int type) /* derived names */
 {
     switch (type)
     {

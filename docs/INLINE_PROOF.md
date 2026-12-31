@@ -13,8 +13,9 @@ not in the tree gives an UNTESTED row, and so does an item of an inventory that
 has no test; any such row fails the run. The compiler is pinned by SHA-1.
 
 `docs/DECISIONS.md`, "Rulings by the heuristic", 1 (a ruling the maintainer left
-to the supervisor), grants the exception for the 29 definitions named here and
-for no other. They have landed (`SfxFormat.c`, `Rta.c`, `SfxCommon.h`), each with a row
+to the supervisor), grants the exception for the first 29 definitions named here;
+the thirtieth, `GetAlpha` (case E), is a later ruling of the supervisor on the
+same bar. They have landed (`SfxFormat.c`, `Rta.c`, `SfxCommon.h`, `SfxDraw.c`), each with a row
 in `tools/dev_native_allow.txt`. Ticket F21 of `docs/FINISHING.md` reruns this
 driver on the finished tree; an exception that then fails is taken out.
 
@@ -25,13 +26,14 @@ The question has two halves, and the compiler answers them separately.
 **The literal bar, "nothing else at all", is not met by any case.** What is left
 beside the keyword is one of two `#pragma` constructions, which
 `tools/check_dev_native.py` refuses. No form without the keyword and without a
-pragma was found for the three cases below.
+pragma was found for the four cases below. (Case D, `DrawOT.c`'s own product, needs none.)
 
 | Case | Keyword | What else gives the same bytes and symbols |
 | --- | --- | --- |
 | A. `SfxFormat.c`, 27 functions with binding 13 | `inline`, on each | each function a `friend` with its body in a C++ class, `#pragma cplusplus on` and `off` round it |
 | B. `Rta.c`, `RtaMemAlloc` (`@STRING@RtaMemAlloc__FUi`) | `inline` | the same |
 | C. the matrix product of the effect files, one definition in `SfxCommon.h` | `inline` or `static inline` | `#pragma push`, `inline_max_auto_size(32)`, `pop` round a `static` definition; or the friend |
+| E. `SfxDraw.c`, `GetAlpha` | `static inline` | `#pragma sym off` and `reset` round a `static` definition |
 
 A pragma in a project's header is ordinary for a CodeWarrior project of 2004. A
 C++ class wrapped round each of 28 functions of a C file is not; it is listed
@@ -50,10 +52,12 @@ keyword, on one condition ("The types in `.debug`"); the friend it does not.
 | `MakeWSMatrix`, `WldToScr` (`SfxDraw.c`) | plain `static`, they are under the limit |
 | `PlayNoAnim`'s matrix code (`Anim.c`) | landed without it |
 
-The smallest list is therefore 29 definitions, and those were granted: the 27 of
-`SfxFormat.c`, `RtaMemAlloc`, and one in `SfxCommon.h`. Taking the keyword from
-any one of them breaks the symbol, order or bytes named under Minimality. In
-`SfxFormat.c` and for `RtaMemAlloc` it has to be `inline` without `static`.
+The smallest list is therefore 30 definitions: the 27 of `SfxFormat.c`,
+`RtaMemAlloc`, one in `SfxCommon.h` and `GetAlpha`. Taking the keyword from
+any one of them breaks the symbol, order, bytes or type list named under
+Minimality. In `SfxFormat.c` and for `RtaMemAlloc` it has to be `inline` without
+`static`; for `GetAlpha` it has to be `static inline`, since `inline` alone names
+its two strings `@STRING@GetAlpha__FUi...`, which the image's symbol table lacks.
 
 ## The types in `.debug`, a second witness
 
@@ -78,7 +82,8 @@ with the image's list (column "Types in `.debug`" under "The game's sources" and
 - **A and B: silent.** The 27 functions of `SfxFormat.c` are emitted, so their
   types are listed under either spelling, and `RtaMemAlloc` has scalars only.
   Their evidence stays the symbol binding.
-- No definition of the 29 is contradicted.
+- **E, `GetAlpha`: the evidence is this witness alone.** See "Case E".
+- No definition of the 30 is contradicted.
 
 ## Why, from the compiler's code
 
@@ -1085,20 +1090,73 @@ The candidate texts against the image: bytes of every function (relocations mask
 | SfxCommon.h | the keyword: the objects of the other landed game sources | all equal | equal |  |
 | SfxCommon.h | the pragma: the objects of the other landed game sources | all equal | equal |  |
 | DrawOT.c | its own product | no keyword and no pragma in the file | equal |  |
-| every game source and header | search for the keyword | Rta.c, SfxCommon.h, SfxFormat.c | listed below |  |
+| every game source and header | search for the keyword | Rta.c, SfxCommon.h, SfxDraw.c, SfxFormat.c | listed below |  |
 <!-- /files -->
+
+## Case E: `GetAlpha`
+
+`_MakePacket_DrawSprite` and `_MakePacket_DrawSprite2` hold the choice of the
+blending register, and behind its last case they copy `__FILE__` to a buffer in
+the frame and report "Undefined Blending" with line 1224: the message macro's
+text, in a function both expand. The macro's buffer is a `char[256]`. The image's
+`.debug` lists one such type for the file, the one of `_MakePacket_SetBlend`,
+which has a message of its own; and it lists no `szFile` among the locals of the
+two users. A plain function adds the type, a macro adds the type and the local to
+each user, a buffer without a type entry (a compound literal, `__alloca`) changes
+the bytes. One typedef for the buffer of every message would hide it here, and
+is refuted by `SfxMng.c` and `PtclMng.c`, where the image has one entry a message.
+Each row compiles `SfxDraw.c` (the typedef's row every file that includes
+`SfxCommon.h`) and compares bytes, bindings, order, strings, the type lists and
+each function's locals with the image.
+
+The name `GetAlpha` is derived. That it is one function and not two is not shown.
+
+<!-- alpha -->
+27 rows, 0 untested: 25 breaks, 2 equal
+
+| Item | Test | Result | Verdict |
+| --- | --- | --- | --- |
+| GetAlpha | `static inline`, as landed | nothing differs | equal |
+| GetAlpha | `inline` alone | string: @STRING@GetAlpha__FUi, @STRING@GetAlpha__FUi@0 | breaks |
+| GetAlpha | plain `static` | types the image lacks: char[256] | breaks |
+| GetAlpha | global | types the image lacks: char[256] | breaks |
+| GetAlpha | plain, a prototype first | types the image lacks: char[256] | breaks |
+| GetAlpha | plain, behind its users, a prototype first | types the image lacks: char[256] | breaks |
+| GetAlpha | plain, the parameter declared the old way | types the image lacks: char[256] | breaks |
+| GetAlpha | plain, the message in the `default` of the `switch` | types the image lacks: char[256] | breaks |
+| GetAlpha | plain, one variable for the result | types the image lacks: char[256] | breaks |
+| GetAlpha | plain, the message in a second plain function | types the image lacks: char[256] | breaks |
+| GetAlpha | no message | bytes: _MakePacket_DrawSprite2, _MakePacket_DrawSprite | breaks |
+| GetAlpha | plain, the buffer of a typedef of its own | types the image lacks: char[256] | breaks |
+| GetAlpha | plain, the buffer `static` | bytes: _MakePacket_DrawSprite2, _MakePacket_DrawSprite; types the image lacks: char[256]; locals: _MakePacket_DrawSprite2 has szFile | breaks |
+| GetAlpha | plain, the buffer in a record | types the image lacks: char[256], struct without a tag | breaks |
+| GetAlpha | plain, the buffer of two dimensions | types the image lacks: char[256], char[1][256] | breaks |
+| GetAlpha | plain, the buffer `unsigned char` | types the image lacks: unsigned char[256] | breaks |
+| GetAlpha | plain, the buffer 16 quadwords | types the image lacks: mw_a510_128bit[16] | breaks |
+| GetAlpha | plain, the buffer 4 matrices | types the image lacks: float[4][4][4] | breaks |
+| GetAlpha | plain, the buffer a compound literal | bytes: _MakePacket_DrawSprite2, _MakePacket_DrawSprite | breaks |
+| GetAlpha | plain, the buffer a compound literal of the path | bytes: _MakePacket_DrawSprite2, _MakePacket_DrawSprite | breaks |
+| GetAlpha | plain, the buffer from __alloca | bytes: _MakePacket_DrawSprite2, _MakePacket_DrawSprite | breaks |
+| GetAlpha | a macro, ({ }) | types the image lacks: char[256] (2 times); locals: _MakePacket_DrawSprite2 has uiAlpha, szFile, _MakePacket_DrawSprite has uiAlpha, szFile | breaks |
+| GetAlpha | a macro, do while | types the image lacks: char[256] (2 times); locals: _MakePacket_DrawSprite2 has uiAlpha, szFile, _MakePacket_DrawSprite has uiAlpha, szFile | breaks |
+| GetAlpha | written out at both uses | types the image lacks: char[256] (2 times); locals: _MakePacket_DrawSprite2 has uiAlpha, szFile, _MakePacket_DrawSprite has uiAlpha, szFile | breaks |
+| GetAlpha | plain, the buffer of the message macro of one typedef | PtclMng.c: types missing: char[256] (6 times); SfxMng.c: types missing: char[256] (8 times) | breaks |
+| GetAlpha | a friend in a C++ class, #pragma cplusplus on and off round it | string: @STRING@GetAlpha__FUi, @STRING@GetAlpha__FUi@0 | breaks |
+| GetAlpha | plain, a #pragma round it: 188 switches, on and off | equal with: sym off | equal |
+<!-- /alpha -->
 
 ## Minimality
 
 The keyword removed from one function at a time.
 
 <!-- minimal -->
-29 rows, 0 untested: 29 needed
+30 rows, 0 untested: 30 needed
 
 | Item | Test | Result | Verdict | Types in `.debug` |
 | --- | --- | --- | --- | --- |
 | Rta.c: RtaMemAlloc | keyword removed here alone | string: @STRING@RtaMemAlloc__FUi | needed | silent |
 | SfxCommon.h: SFX_MUL_MATRIX | keyword removed here alone | SfxMng.c: bytes: _SubFunc_Plume_Move, __SFXMNG_Ground_Act, __SFXMNG_Ground_Init, __SFXMNG_CallSfx_Act and 3 more; SfxCommon.c: bytes: SfxCalc_MakeMatrix_SPYRT, SfxCalc_MakeRotTransMatrix_I; SfxDraw.c: bytes: SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld; SfxFlicker.c: bytes: _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D; SfxDomanString.c: bytes: SfxDomanString_Draw; PtclMng.c: bytes: _Model2_SetMdlParamToMdlMng, __SFX_ActModel2, __SFX_InitModel2, __SFX_ActPlume and 15 more | needed | not this form: it adds a type the image lacks in SfxFileIO.c, SfxPLight.c, SfxScriptIF.c |
+| SfxDraw.c: GetAlpha | keyword removed here alone | nothing breaks | needed | not this form: it adds a type the image lacks in SfxDraw.c |
 | SfxFormat.c: erp_linear | keyword removed here alone | binding: erp_linear | needed | silent |
 | SfxFormat.c: erp_none | keyword removed here alone | binding: erp_none | needed | silent |
 | SfxFormat.c: erp_ei | keyword removed here alone | binding: erp_ei | needed | silent |
