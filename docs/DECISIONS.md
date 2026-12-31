@@ -2031,8 +2031,60 @@ them expanded, and `RhrCheckHit` alone calls them, once each (0x169a94,
 | | `level=3`, `4`, `8`; `auto,deferred`, `level=1`, `all` | 788; 436 |
 | compiler | 3.0b52 for 3.0b38 | not equal either |
 
-So no property of the caller found so far makes the difference, and no plain text
-that was tried keeps the two calls.
+No plain text that was tried keeps the two calls. The compiler's code says why,
+and names the text that does.
+
+**How this compiler expands, bottom-up** (`mwccps2.exe` 3.0b38; addresses in its
+disassembly). Bodies are kept as they were parsed and nothing is expanded in them.
+A function is then written in up to eight passes over its statements (0x468f00 to
+0x468fc3); an expansion made in one pass has its own calls looked at in the next.
+At a call, 0x467700 answers yes or no:
+
+1. The callee must have the keyword's bit 0x10 or the mark 0x800 (at most 15
+   statements), and a kept body. All of this belongs to the declared object, not to the call.
+2. Its size is counted (0x467450): its nodes, plus in full those of every callee
+   below it that could be expanded. Over 256 (`inline_max_size`) the answer is no.
+   A callee deeper than the passes that are left counts as over.
+3. One exception (0x4677ad to 0x4677be): in the last pass a function with the
+   **keyword**, not one with the mark, is taken whatever its size.
+
+So a marked function goes in with everything below it or not at all: if the whole
+is small enough each level goes in one pass after the other, and if not it is
+refused in the first pass and in each later one, where the count is never smaller.
+That is the 348 bytes: the helper is over 256 with the two leaves in it (the count
+lies above 300 and at most at 400: `inline_max_size(400)` takes it), and in `aug2`
+it is under, because the leaves are external there and count 1. Neither depth, order,
+place nor the caller's size enters the answer. "Helper expanded, leaves called"
+is what rule 3 gives: taken in the last pass, no pass is left for its calls.
+
+**The text that gives the disc's bytes** is one helper with the whole `switch` in it,
+written `static inline`; it was predicted from rule 3 and was equal in the first
+compile. A measurement, not in the tree, because the keyword is refused in game
+code beyond the 30 ruled definitions:
+
+| form, `jpn` | `RhrCheckHit` |
+|---|---|
+| one helper, `static inline` or `inline` | equal, 14 of 14 functions of `Rta.c`; the gate says `OK [jpn]` |
+| the same, `static` only | 348 |
+| the helper that calls the ground and sphere helpers, keyword on it or on all three | 436, the two helpers stay calls |
+| keyword on the ground and sphere helpers only | 348 |
+| one helper, `static inline`, rule 3 off: `#pragma inline_bottom_up_once off`, or the branch at 0x4677bc of a copy of the compiler made unconditional | 348 |
+| one helper, `static inline`, `inline_max_size(1000)` | 788 |
+| no keyword, `inline_depth` 0 to 8; `inline_max_size` 64 to 1000 (11 values), alone and with `inline_max_auto_size(200)` on one helper | 348 or 788, never 668 |
+| no keyword, `inline_bottom_up off` with `inline_depth(2)` | equal: the `level=2` of the table above for one file |
+
+A block-scope prototype works by rule 1: it makes another object, without mark
+and body, so the call counts 1 and stays. No other declaration that was tried does that.
+
+**The same text in `aug2`.** The loaded segment and all 15 line tables stay equal.
+`.debug` is a second witness, by the measure of `docs/INLINE_PROOF.md`: with the
+helper's parameter and locals written with their own types (`struct _RHR_PARAM_ST *`,
+`RHR_MATRIX`) and the keyword, the unit is the size and has the types of
+the tree's text; the same without the keyword adds `_RHR_PARAM_ST`,
+`RHR_MATRIX` and their arrays, which the image lacks. The `unsigned char *` and the casts
+of the three helpers in the tree are there only to keep those types out.
+
+**Open, for a ruling:** `RhrCheckHitParam` as the 31st `inline` definition, for every version.
 
 **What is `jpn`'s own:**
 
