@@ -28,3 +28,7 @@ src/sce/libkernl/pc.c 1 `__asm__ __volatile__("di\n\tsync.p\n\tmfc0 %0, $12" : "
 src/sce/libkernl/pc.c 1 `__asm__ __volatile__(".set noreorder\n"` scePcStart's start of the counters by eret, SDK marked object
 src/sce/libkernl/pc.c 1 `__asm__ __volatile__("mfps %0, 0" : "=r"(pccr));` scePcStop's read of PCCR, SDK marked object
 src/sce/libkernl/pc.c 1 `__asm__ __volatile__("or %0, %0, %1\n\txor %0, %0, %1\n\tmtps %0, 0"` scePcStop's write; the allocation gives the constant v0 only when the two or/xor are in the statement, SDK marked object
+src/sce/libkernl/timer.c 1 `__asm__ __volatile__("di\n\tsync.p\n\tmfc0 %0, $12" : "=r"(st));` SetT2's loop, as DIntr's, SDK marked object
+src/sce/libkernl/timer.c 2 `__asm__ __volatile__(".set noreorder\n"` SetT2's write and eret; and the read of the timer, whose t0, t1 and t2 are the same where it is inlined, SDK marked object
+src/sce/libkernl/timer.c 1 `__asm__ __volatile__("lw $28, %0" : : "m"(p->gp));` cbTimerHandler loads gp from the counter, SDK marked object
+src/sce/libkernl/timer.c 1 `__asm__ __volatile__("sw $28, %0" : "=m"(p->gp) : : "memory");` iSetTimerHandler stores gp in the counter, SDK marked object

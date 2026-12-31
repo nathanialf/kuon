@@ -19,7 +19,8 @@ typedef struct { /* field names derived */
     KernEvent ent[512];
 } KernEventRing; /* derived name */
 
-static long _DelayThreadHandler(int id, unsigned long target, unsigned long now, void *arg);
+static long _DelayThreadHandler(int id, unsigned long target, unsigned long now, void *arg,
+                                void *addr);
 
 /* the kernel event thread's id, zero until InitThread creates it */
 static int topId = 0;
@@ -183,7 +184,8 @@ int DelayThread(unsigned int usec)
 }
 
 /* the alarm's handler: arg is the semaphore the sleeping thread waits on */
-static long _DelayThreadHandler(int id, unsigned long target, unsigned long now, void *arg)
+static long _DelayThreadHandler(int id, unsigned long target, unsigned long now, void *arg,
+                                void *addr)
 {
     iSignalSema((int)arg);
     __asm__ __volatile__("sync");
