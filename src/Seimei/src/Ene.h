@@ -11,7 +11,6 @@
 #include "Model.h"
 #include "Pad.h"
 #include "My.h"
-#include "sfx/SfxCommon.h"
 
 #ifndef NULL
 #define NULL 0
@@ -185,14 +184,6 @@ void SetChainDamage(struct _mdlmng *lpEne);
     (((ang) + PI >= 0.0f)                                                                          \
          ? (ang) - (2.0f * PI) * (float)(int)(((ang) + PI) / (2.0f * PI))                          \
          : (2.0f * PI) + ((ang) - (2.0f * PI) * (float)(int)(((ang) + PI) / (2.0f * PI))))
-
-/* A matrix from pitch, yaw and roll, and a position. */
-static void MakeMatrixFromAngPos(sceVu0FMATRIX mrx_, const float *ang_,
-                                 float *pos_) /* derived name */
-{
-    SfxCalc_MakeMatrixFromPYR(mrx_, ang_[0], ang_[1], ang_[2]);
-    sceVu0CopyVector(mrx_[3], pos_);
-}
 
 /* The per-enemy act and think tables. */
 void E003ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);

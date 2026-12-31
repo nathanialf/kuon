@@ -134,4 +134,13 @@ void SfxCalc_VecTransformByQtn(float *vOut_, float *qtn_, float *vIn_);
 void SfxCalc_VecHermite(float *vOut_, float *v0_, float *v1_, float *v2_, float *v3_, float ratio_);
 void NM_GetPcHeadPos(float *pos_);
 
+/* A matrix from pitch, yaw and roll, and a position. */
+static void MakeMatrixFromAngPos(sceVu0FMATRIX mrx_, const float *ang_,
+                                 float *pos_) /* derived name */
+{
+    SfxCalc_MakeMatrixFromPYR(mrx_, ang_[0], ang_[1], ang_[2]);
+    sceVu0CopyVector(mrx_[3], pos_);
+}
+
+
 #endif /* SEIMEI_SFXCOMMON_H */
