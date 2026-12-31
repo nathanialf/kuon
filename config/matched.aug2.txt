@@ -267,6 +267,7 @@
 00226128 00226130 .data src/sce/libkernl/reboot.c
 00226130 00226174 .data src/sce/libpad/libpad.c
 00226178 00226190 .data src/sce/libsdr/libsdr.c
+00226190 002261b8 .data src/sce/libsdr/sdr_callback.c
 002261c0 00227d68 .data src/sce/libcdvd/cdvd000.c
 00227d68 00227d74 .data src/sce/libcdvd/sceCdMmode.c
 00227d78 00227d7c .data src/sce/libcdvd/cdvd047.c
