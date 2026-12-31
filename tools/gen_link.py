@@ -174,7 +174,8 @@ def script_steps(symbols, starts, rows, funcs_end, vaddr, mem_end, gp):
     step(data, starts[".data"], 1, ".data", "__data_start = .;", ". = ALIGN(0x80);")
     step(starts[".rodata"], starts[".rodata"], 0x80, ".rodata", ". = ALIGN(0x80);")
     tables = symbols["__static_init"]
-    step(tables, small, 0x10, ".sdata", ". = ALIGN(0x10);", "__static_init = .;", "__static_init_end = .;",
+    # The file aligns to 0x80 again for .rdata, which no object has.
+    step(tables, small, 0x80, ".sdata", ". = ALIGN(0x80);", ". = ALIGN(0x10);", "__static_init = .;", "__static_init_end = .;",
          "__exception_table_start__ = .;", "__exception_table_end__ = .;", "_overlay_group_addresses = .;",
          "WRITEW ADDR(.main);", "__data_end = .;", "__data_size = __data_end - __data_start;", set_gp,
          ". = ALIGN(0x80);", words=(vaddr,))
