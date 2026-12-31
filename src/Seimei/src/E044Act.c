@@ -57,19 +57,6 @@ static void E044FrameLast(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     }
 }
 
-/* Never emitted: expanded in SetE044RandomAppear. */
-static struct _mdlmng *GetE044FreeMdlMng(void)
-{
-    struct _mdlmng *lpEne;
-
-    for (lpEne = &MdlMng[196]; lpEne != &MdlMng[206]; lpEne++) {
-        if (!lpEne->bUse) {
-            return lpEne;
-        }
-    }
-    return NULL;
-}
-
 void SetE044RandomAppear(float *Pos, int Num, int Rate, float Dist)
 {
     int i, EneDataIndex, DistBase;
@@ -101,4 +88,17 @@ void SetE044RandomAppear(float *Pos, int Num, int Rate, float Dist)
             }
         }
     }
+}
+
+/* Never emitted: expanded in SetE044RandomAppear. */
+static struct _mdlmng *GetE044FreeMdlMng(void)
+{
+    struct _mdlmng *lpEne;
+
+    for (lpEne = &MdlMng[196]; lpEne != &MdlMng[206]; lpEne++) {
+        if (!lpEne->bUse) {
+            return lpEne;
+        }
+    }
+    return NULL;
 }

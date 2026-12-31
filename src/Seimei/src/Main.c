@@ -66,16 +66,7 @@ static void SifLoadModule(void);
 static void LoadModule(char *lpName);
 static void RebootIop(void);
 static void InitGameSt(int argc, char **argv);
-
-/* Derived name: the image has no copy of this function. */
-static void InitTimer(void)
-{
-    *T0_MODE = 449;
-    *T0_COMP = 60000;
-    AddIntcHandler(9, (int (*)(int))Timer0Handler, -1);
-    EnableIntc(9);
-    gTime = 0;
-}
+static void InitTimer(void); /* derived name */
 
 int main(int argc, char **argv)
 {
@@ -239,6 +230,16 @@ int main(int argc, char **argv)
     }
 
     return 0;
+}
+
+/* Derived name: the image has no copy of this function. */
+static void InitTimer(void)
+{
+    *T0_MODE = 449;
+    *T0_COMP = 60000;
+    AddIntcHandler(9, (int (*)(int))Timer0Handler, -1);
+    EnableIntc(9);
+    gTime = 0;
 }
 
 static void Timer0Handler()

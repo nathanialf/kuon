@@ -70,17 +70,7 @@ static int MCProcSaveHeader(void);
 static int MCProcFormat(void);
 static void CopyLoadData(int Index);
 static void MakeSaveData(int Index);
-
-/* What the game has cleared goes into the system save.
-   Derived name: the image has no copy of this function. */
-static void SetSaveClear(void)
-{
-    SaveSys.ClearCount[0] |= GameSt.ClearCount[0];
-    SaveSys.ClearCount[1] |= GameSt.ClearCount[1];
-    SaveSys.ClearCount[2] |= GameSt.ClearCount[2];
-    SaveSys.ExtraClear |= GameSt.ExtraClear;
-    SaveSys.Sugoroku |= GameSt.Sugoroku;
-}
+static void SetSaveClear(void); /* derived name */
 
 /* The save point of a scene.  Derived name: the image has no copy of this function. */
 static unsigned char GetSavePointID(unsigned char SceneNo)
@@ -863,6 +853,17 @@ static void MakeSaveData(int Index)
     memcpy(SaveData.GameEventFlag, GameEventFlag, sizeof(SaveData.GameEventFlag));
 
     memcpy(SaveData.ItemData, ItemMng_GetCollectData(), sizeof(SaveData.ItemData));
+}
+
+/* What the game has cleared goes into the system save.
+   Derived name: the image has no copy of this function. */
+static void SetSaveClear(void)
+{
+    SaveSys.ClearCount[0] |= GameSt.ClearCount[0];
+    SaveSys.ClearCount[1] |= GameSt.ClearCount[1];
+    SaveSys.ClearCount[2] |= GameSt.ClearCount[2];
+    SaveSys.ExtraClear |= GameSt.ExtraClear;
+    SaveSys.Sugoroku |= GameSt.Sugoroku;
 }
 
 void InitSavePointID(void)

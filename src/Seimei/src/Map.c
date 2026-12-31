@@ -1394,14 +1394,6 @@ int GetMapSfxHdl(int CtrlId)
     return MapSfxSt[CtrlId].SfxHdl;
 }
 
-/* The parameters of an object. Derived name: expanded where it is called. */
-static ENEPARAM *GetObjParam(int ObjIndex)
-{
-    struct _mdlmng *lpMdlMng = &MdlMng[ObjIndex + MDLMNG_OBJ];
-
-    return lpMdlMng->lpMdlData->lpPrm;
-}
-
 /* Where the player looks: at a thing of the map or at an enemy. */
 int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVECTOR *lpTargetPos)
 {
@@ -1785,6 +1777,14 @@ int SetSaveDrama(void)
     SetEventFlag(1151);
     SaveEvent.State = 3;
     return 1;
+}
+
+/* The parameters of an object. Derived name: expanded where it is called. */
+static ENEPARAM *GetObjParam(int ObjIndex)
+{
+    struct _mdlmng *lpMdlMng = &MdlMng[ObjIndex + MDLMNG_OBJ];
+
+    return lpMdlMng->lpMdlData->lpPrm;
 }
 
 void GetMapAmbient(float (*lpAmbCol)[4])

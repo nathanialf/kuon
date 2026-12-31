@@ -52,8 +52,10 @@ static PADVIBPLAN PadVibPlan[8];
 static void UpdatePadVib(int port);
 static void UpdatePadVibPlan(void);
 static int CheckPauseEnable(void);
+static PADVIBPLAN *GetFreePadVibPlan(void); /* derived name */
+static void ClearPadVibPlan(int no);        /* derived name */
 
-/* The four below are derived: the line table gives their expansions one source line each. */
+/* The two below are derived: the line table gives their expansions one source line each. */
 static void ClearPadLargeVib(int port) /* derived name */
 {
     PADVIB *lpPadVib = &PadVib[port];
@@ -70,27 +72,6 @@ static void ClearPadSmallVib(int port) /* derived name */
 
     fspad_PadSetSmallVibra(port, 0, 0);
     lpPadVib->SmallFrame = 0.0f;
-}
-
-static void ClearPadVibPlan(int no) /* derived name */
-{
-    if (no < 8) {
-        memset(&PadVibPlan[no], 0, sizeof(PADVIBPLAN));
-    }
-}
-
-static PADVIBPLAN *GetFreePadVibPlan(void) /* derived name */
-{
-    int i;
-    PADVIBPLAN *lpPadVibPlan = PadVibPlan;
-
-    for (i = 0; i < 8; i++, lpPadVibPlan++) {
-        if (!lpPadVibPlan->bUse) {
-            ClearPadVibPlan(i);
-            return lpPadVibPlan;
-        }
-    }
-    return NULL;
 }
 
 void InitPad(void)
@@ -195,6 +176,20 @@ void PadSetVib(int port, float frame, float power, unsigned char addtype, unsign
     }
 }
 
+static PADVIBPLAN *GetFreePadVibPlan(void) /* derived name */
+{
+    int i;
+    PADVIBPLAN *lpPadVibPlan = PadVibPlan;
+
+    for (i = 0; i < 8; i++, lpPadVibPlan++) {
+        if (!lpPadVibPlan->bUse) {
+            ClearPadVibPlan(i);
+            return lpPadVibPlan;
+        }
+    }
+    return NULL;
+}
+
 static void UpdatePadVib(int port)
 {
     PADVIB *lpPadVib = &PadVib[port];
@@ -253,6 +248,13 @@ static void UpdatePadVibPlan(void)
                 ClearPadVibPlan(i);
             }
         }
+    }
+}
+
+static void ClearPadVibPlan(int no) /* derived name */
+{
+    if (no < 8) {
+        memset(&PadVibPlan[no], 0, sizeof(PADVIBPLAN));
     }
 }
 
