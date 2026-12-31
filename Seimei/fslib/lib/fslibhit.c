@@ -31,21 +31,21 @@ void fsHit_GetHitPolygonCapsule(struct __fshit_capsule_st *pCa,
     pH->depth = pCa->R;
 }
 
+/*
+ * Removed too. .debug keeps three types of functions called by pointer that nothing left here uses:
+ * one void (void *, void *, float *) and two void (void *, void *, void *, float). Each has the one
+ * use that lists it here. That one function had all three, and what it did with them, is not known.
+ */
+void fsHit_CallHitFunc(void *pA, void *pB, void *pHit, void (*pDepthFunc)(void *, void *, float *),
+                       void (*pHitFuncA)(void *, void *, void *, float),
+                       void (*pHitFuncB)(void *, void *, void *, float)) /* derived names */
+{
+    float depth;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    pDepthFunc(pA, pB, &depth);
+    pHitFuncA(pA, pB, pHit, depth);
+    pHitFuncB(pA, pB, pHit, depth);
+}
 
 
 

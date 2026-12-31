@@ -4,7 +4,7 @@
 #include "Model.h"
 #include "Param.h"
 #include "sfx/Sfx.h"
-#include "sfx/SfxCommon.h"
+#include "sfx/SfxMatrix.h"
 #include "sce/libvu0.h"
 
 static void E032ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl);

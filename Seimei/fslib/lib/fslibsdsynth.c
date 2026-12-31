@@ -3912,28 +3912,28 @@ static void SetSurroundVolume2(int *Vol_l, int *Vol_r, int n_velo, int n_pan, in
     }
 }
 
+/* The link removed this function.  The debug information has two more types signed short (int) than
+   the functions left have uses of: the two pointers of the function above, whose name ends in 2.  The
+   name and the form of the statements are derived; the rest of its text is not known. */
+static void SetSurroundVolume(int *Vol_l, int *Vol_r, int n_velo, int n_pan) /* derived name */
+{
+    signed short (*SinFunc)(int);
+    signed short (*CosFunc)(int);
 
+    SinFunc = _Sinf511;
+    CosFunc = _Cosf511;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    if (n_pan >= 0)
+    {
+        *Vol_l = n_velo * CosFunc(n_pan) / 127;
+        *Vol_r = n_velo * SinFunc(n_pan) / 127;
+    }
+    else
+    {
+        *Vol_l = n_velo * CosFunc(-n_pan) / 127;
+        *Vol_r = -n_velo * SinFunc(-n_pan) / 127;
+    }
+}
 
 
 

@@ -22,7 +22,7 @@ static void *IopToEeRpcDispatch(unsigned int uiFno, void *pData, int iSize);
 
 static sceSifRpcClientData s_scdRpc;
 static unsigned char s_ucRpcStack[FSSD_RPC_STACK_SIZE];
-static void *(*s_psrcFunc[16])(unsigned int, void *, int, int *);
+static FSSD_SRC_FUNC s_psrcFunc[16];
 static sceSifQueueData s_qdIopToEeRpc;
 static sceSifServeData s_sdIopToEeRpc;
 unsigned char g_ucEeToIopRpcBuff[FSSD_RPC_BUFF_SIZE] __attribute__((aligned(64)));
@@ -449,7 +449,7 @@ unsigned int *fssdGetCalledRpcResult(void)
 
 
 
-void fssdRegister(int iSdModuleId, void *(*psrcFunc)(unsigned int, void *, int, int *))
+void fssdRegister(int iSdModuleId, FSSD_SRC_FUNC psrcFunc)
 {
     s_psrcFunc[iSdModuleId] = psrcFunc;
 }

@@ -74,15 +74,15 @@ void clearGsMem(void *packet, int r, int g, int b, int width, int height)
 
     gif = sceDmaGetChan(2);
 
-    mpg_GetDBuff()->giftag0.q = 0;
+    *(u_long128 *)&mpg_GetDBuff()->giftag0 = 0;
     __asm__ __volatile__("sync");
-    mpg_GetDBuff()->giftag0.tag.NLOOP = 8;
-    mpg_GetDBuff()->giftag0.tag.EOP = 1;
-    mpg_GetDBuff()->giftag0.tag.NREG = 1;
-    mpg_GetDBuff()->giftag0.tag.REGS0 = 14;
-    sceGsSetDefDrawEnv((sceGsDrawEnv *)&mpg_GetDBuff()->draw0, 0, width,
+    mpg_GetDBuff()->giftag0.NLOOP = 8;
+    mpg_GetDBuff()->giftag0.EOP = 1;
+    mpg_GetDBuff()->giftag0.NREG = 1;
+    mpg_GetDBuff()->giftag0.REGS0 = 14;
+    sceGsSetDefDrawEnv(&mpg_GetDBuff()->draw0, 0, width,
                        (((height / 2 + 31) & ~31) + ((height + 31) & ~31)) * 2, 0, 0);
-    mpg_GetDBuff()->draw0.xyoffset1 = 0;
+    *(unsigned long *)&mpg_GetDBuff()->draw0.xyoffset1 = 0;
     FlushCache(0);
     sceGsSyncPath(0, 0);
     sceGsPutDrawEnv(&mpg_GetDBuff()->giftag0);

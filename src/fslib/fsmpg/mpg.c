@@ -66,7 +66,7 @@ typedef struct MpgMng {
     int defTh;                      /* 0x1F8 */
     int unk1FC;                     /* 0x1FC */
     int hasAudio;                   /* 0x200 */
-    MpgDBuff *dbuff;                /* 0x204 */
+    sceGsDBuff *dbuff;              /* 0x204 */
     unsigned long *fadeColor[2][2]; /* 0x208, by picture and field */
 
     union {
@@ -139,7 +139,7 @@ AudioDec *mpg_GetDigitalAudioDec(void)
     return s_pMpgMng->isDigital ? &s_pMpgMng->digitalDec : 0;
 }
 
-MpgDBuff *mpg_GetDBuff(void)
+sceGsDBuff *mpg_GetDBuff(void)
 {
     return s_isInit ? s_pMpgMng->dbuff : 0;
 }
@@ -271,7 +271,8 @@ int mpg_InitPss(void *buff, int size, int mode, unsigned int color, unsigned int
     s_pMpgMng->videoStack = p + READBUF_AREA;
     s_pMpgMng->defStack = p + READBUF_AREA + VIDEO_STACK_SIZE;
     s_pMpgMng->ts = (TimeStamp *)(p + READBUF_AREA + VIDEO_STACK_SIZE + DEF_STACK_SIZE);
-    s_pMpgMng->dbuff = (MpgDBuff *)(p + READBUF_AREA + VIDEO_STACK_SIZE + DEF_STACK_SIZE + TS_SIZE);
+    s_pMpgMng->dbuff =
+        (sceGsDBuff *)(p + READBUF_AREA + VIDEO_STACK_SIZE + DEF_STACK_SIZE + TS_SIZE);
     s_pMpgMng->drawPacket = (MpgDrawPacket *)(p + READBUF_AREA + VIDEO_STACK_SIZE + DEF_STACK_SIZE +
                                               TS_SIZE + DBUFF_SIZE);
 
@@ -295,8 +296,7 @@ int mpg_InitPss(void *buff, int size, int mode, unsigned int color, unsigned int
     sceGsSyncV(0);
     sceGsResetGraph(0, 1, s_pMpgMng->mode, 0);
     clearGsMem(s_pMpgMng->tag, 0, 0, 0, g_MPG_DISP_WIDTH, g_MPG_DISP_HEIGHT);
-    sceGsSetDefDBuff((sceGsDBuff *)s_pMpgMng->dbuff, 0, g_MPG_DISP_WIDTH, g_MPG_DISP_HEIGHT, 0, 0,
-                     0);
+    sceGsSetDefDBuff(s_pMpgMng->dbuff, 0, g_MPG_DISP_WIDTH, g_MPG_DISP_HEIGHT, 0, 0, 0);
     s_pMpgMng->dbuff->disp[1].dispfb.FBP =
         ((g_MPG_MAX_WIDTH + 63) & 0xffffffc0) * ((g_MPG_MAX_HEIGHT + 31) & 0xffffffe0) / 2048;
     s_pMpgMng->dbuff->disp[0].display.DX +=
@@ -463,9 +463,9 @@ static void _waitGif(void)
 void mpg_ChangeDrawEnv(int frame)
 {
     if (!(frame & 1)) {
-        memcpy(&s_pMpgMng->drawPacket->draw, &s_pMpgMng->dbuff->draw0, sizeof(MpgDrawEnv));
+        memcpy(&s_pMpgMng->drawPacket->draw, &s_pMpgMng->dbuff->draw0, sizeof(sceGsDrawEnv));
     } else {
-        memcpy(&s_pMpgMng->drawPacket->draw, &s_pMpgMng->dbuff->draw1, sizeof(MpgDrawEnv));
+        memcpy(&s_pMpgMng->drawPacket->draw, &s_pMpgMng->dbuff->draw1, sizeof(sceGsDrawEnv));
     }
     FlushCache(0);
     _waitGif();
