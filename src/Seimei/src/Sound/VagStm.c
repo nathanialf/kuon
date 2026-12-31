@@ -5,6 +5,7 @@
 #include "DrawMng.h"
 #include "Main.h"
 #include "Model.h"
+#include "Pad.h"
 #include "Snd.h"
 #include "SndVoice.h"
 #include "String.h"
@@ -708,6 +709,36 @@ static void UpdateVolumePack(void)
     }
 
     fssdivagSetVolumePack(VolSet, pVol - VolSet);
+}
+
+/*
+ * Derived. The link removed this function: nothing refers to it. .debug names lpPadData, GameSt and
+ * Snd.c's four counters, the last of them first, ahead of the variables of UpdateVagStm3D. Nothing
+ * left here uses them, and only a function that stood behind UpdateVolumePack, where 167 lines are
+ * free, gives that order. The arrays are the debug information's too: types no variable has.
+ * s_strVagFiles and s_CurFile have no other user either: a test of the streams. The words of the
+ * seven states are not in the image; the formats, the button and what it does are guesses.
+ */
+void TestVagStm(void) /* derived name */
+{
+    char *StateStr[7] = {0};
+    char FileName[20];
+    char Str[128];
+    unsigned int i;
+
+    for (i = 0; i < VAGSTM_MAX; i++) {
+        strncpy(FileName, (char *)VagStmMng[i].FileName, sizeof(FileName));
+        sprintf(Str, "%s %s\n", FileName, StateStr[VagStmMng[i].State]);
+        printf(Str);
+    }
+    printf("%d %d %d %d\n", g_SndProcCounter, g_SndProcCounterMax, g_SndProcDcacheMiss,
+           g_SndProcDcacheMissMax);
+
+    if (lpPadData[GameSt.padport]->edge.bit.Rright) {
+        if (SetUpVagStm(s_strVagFiles[s_CurFile], VAGSTM_TRACK_GENERAL, 6))
+            ReservePlay(VAGSTM_TRACK_GENERAL);
+        s_CurFile++;
+    }
 }
 
 int CheckVagStmState(unsigned char track)

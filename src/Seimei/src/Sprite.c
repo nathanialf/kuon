@@ -1,4 +1,5 @@
 #include "Sprite.h"
+#include "DrawMng.h"
 #include "Packet.h"
 #include "Tex.h"
 #include "sce/eekernel.h"
@@ -295,6 +296,26 @@ unsigned int *MakeSpritePacketUseSpr(SPRITE *lpSp, unsigned int *lpPacket)
     }
 
     return lpPacket;
+}
+
+/*
+ * Derived. The link removed this function: nothing refers to it. .debug names lpDrawMng, which
+ * nothing left here uses. The image does not say where the function stood; lines 350 to 371 are
+ * free. It fills the scratchpad buffers of the drawing manager because the two functions above are
+ * named for the scratchpad and nothing passes them one; what it does with them is a guess.
+ */
+void MakeSpritePacket(SPRITE *lpSp) /* derived name */
+{
+    unsigned int *lpPacket = lpDrawMng->sprBuf[lpDrawMng->sprBufID];
+
+    lpPacket = MakeSpritePacketUseSpr(lpSp, lpPacket);
+
+    *lpPacket++ = DMA_END(0);
+    *lpPacket++ = 0;
+    *lpPacket++ = 0;
+    *lpPacket++ = 0;
+
+    lpDrawMng->sprBufID = !lpDrawMng->sprBufID;
 }
 
 void MakeAndKickSpritePacket(SPRITE *lpSp)
