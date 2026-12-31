@@ -1,7 +1,7 @@
 /*
  * MiniGame.h
  *
- * The minigame mode. The image does not name its headers: this one's name is
+ * The minigame mode: its loop, its status and the board's tables. The image does not name its headers: this one's name is
  * derived from the source it declares for (MiniGame.c).
  */
 #ifndef SEIMEI_MINIGAME_H
@@ -39,8 +39,25 @@ typedef struct {
     MG_SPRITE_INFO a_sprite[108]; /* 0 */
 } MG_SPRITE_DRAW;                 /* derived name */
 
+typedef struct {
+    float x;   /* 0 */
+    float y;   /* 4 */
+} MGSHADOWPOS; /* derived name */
+
+typedef struct {
+    unsigned char PieceNum;     /* 0 */
+    unsigned char PieceID[16];  /* 1 */
+    sceVu0FVECTOR PiecePos[16]; /* 32 */
+    MGSHADOWPOS ShadowPos[16];  /* 288 */
+} MGPIECETBL;                   /* derived name */
+
 MGPRCSTATUS *GetMGPrcStatus(void);
 MG_SPRITE_DRAW *GetSpriteDraw(void);
+MGPIECETBL *GetPieceTable(void);
+unsigned char *GetDiceNum(void);
+void InitMiniGameData(void);
+void ResetMiniGameData(void);
+int MiniGameLoop(void);
 
 /* MGSprite.c */
 void DrawBackSprite(MG_SPRITE_DRAW *lpSprite);

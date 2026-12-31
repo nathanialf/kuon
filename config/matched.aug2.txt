@@ -333,3 +333,7 @@
 002500c0 002500fc .data src/Seimei/src/MiniGame/sgh/sghDice.c
 00a5a120 00a5a1e0 .bss src/Seimei/src/MiniGame/sgh/sghDice.c
 00207e20 002087d8 .text src/Seimei/src/MiniGame/sgh/sghDice.c
+00257ccc 00257cf0 .sbss src/Seimei/src/MiniGame/MiniGame.c
+00a4b970 00a51020 .bss src/Seimei/src/MiniGame/MiniGame.c
+0024f250 0024f260 .data src/Seimei/src/MiniGame/MiniGame.c
+001ff000 001ff848 .text src/Seimei/src/MiniGame/MiniGame.c
