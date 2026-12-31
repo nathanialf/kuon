@@ -1,35 +1,12 @@
 /* libgraph.a member graph015.o */
 #include <eekernel.h>
+#include <eestruct.h>
+#include <libgraph.h>
 
 typedef unsigned int u128 __attribute__((mode(TI)));
 
-typedef struct { /* field names derived */
-    unsigned long long nloop : 15;
-    unsigned long long eop : 1;
-    unsigned long long pad1 : 30;
-    unsigned long long pre : 1;
-    unsigned long long prim : 11;
-    unsigned long long flg : 2;
-    unsigned long long nreg : 4;
-    unsigned long long regs0 : 4;
-    unsigned long long regs1 : 60;
-} GifTag; /* derived name */
-
-typedef struct {          /* field names derived */
-    GifTag gif;           /* 0x00 */
-    long long bitbltbuf;  /* 0x10 */
-    long long abitbltbuf; /* 0x18 */
-    long long trxpos;     /* 0x20 */
-    long long atrxpos;    /* 0x28 */
-    long long trxreg;     /* 0x30 */
-    long long atrxreg;    /* 0x38 */
-    long long trxdir;     /* 0x40 */
-    long long atrxdir;    /* 0x48 */
-    GifTag gif2;          /* 0x50 */
-} LoadImage;              /* derived name */
-
-int sceGsSetDefLoadImage(LoadImage *di, short dbp, short dbw, short dpsm, short dsax, short dsay,
-                         short rrw, short rrh)
+int sceGsSetDefLoadImage(sceGsLoadImage *di, short dbp, short dbw, short dpsm, short dsax,
+                         short dsay, short rrw, short rrh)
 {
     int size = 0;
 
@@ -62,22 +39,23 @@ int sceGsSetDefLoadImage(LoadImage *di, short dbp, short dbw, short dpsm, short 
         scePrintf("sceGsSetDefLoadImage: too big size\r\n");
         return 0;
     }
-    *(u128 *)&di->gif = 0;
-    di->gif.nloop = 4;
-    di->gif.nreg = 1;
-    di->gif.regs0 = 0xE;
-    di->bitbltbuf = ((long long)dbp << 32) | ((long long)dbw << 48) | ((long long)dpsm << 56);
-    di->abitbltbuf = 0x50;
-    di->trxpos = ((long long)dsax << 32) | ((long long)dsay << 48);
-    di->atrxpos = 0x51;
-    di->trxreg = (long long)rrw | ((long long)rrh << 32);
-    di->atrxreg = 0x52;
-    di->trxdir = 0;
-    di->atrxdir = 0x53;
-    *(u128 *)&di->gif2 = 0;
-    di->gif2.nloop = size;
-    di->gif2.eop = 1;
-    di->gif2.flg = 2;
+    *(u128 *)&di->giftag0 = 0;
+    di->giftag0.NLOOP = 4;
+    di->giftag0.NREG = 1;
+    di->giftag0.REGS0 = 0xE;
+    *(long *)&di->bitbltbuf =
+        ((long long)dbp << 32) | ((long long)dbw << 48) | ((long long)dpsm << 56);
+    di->bitbltbufaddr = 0x50;
+    *(long *)&di->trxpos = ((long long)dsax << 32) | ((long long)dsay << 48);
+    di->trxposaddr = 0x51;
+    *(long *)&di->trxreg = (long long)rrw | ((long long)rrh << 32);
+    di->trxregaddr = 0x52;
+    *(long *)&di->trxdir = 0;
+    di->trxdiraddr = 0x53;
+    *(u128 *)&di->giftag1 = 0;
+    di->giftag1.NLOOP = size;
+    di->giftag1.EOP = 1;
+    di->giftag1.FLG = 2;
     __asm__ __volatile__("sync");
     return 6;
 }

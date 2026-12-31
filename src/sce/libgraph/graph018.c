@@ -1,6 +1,8 @@
 /* libgraph.a member graph018.o */
 #include <eekernel.h>
 #include <eeregs.h>
+#include <eestruct.h>
+#include <libgraph.h>
 
 typedef unsigned int u_long128 __attribute__((mode(TI)));
 
@@ -31,15 +33,13 @@ int sceGsExecStoreImage(void *pkt, void *img)
     int rest;
     int j;
     int extra = 0;
-    unsigned long trxreg;
 
     n8 = 0;
     n1 = 0;
     nh = 0;
-    trxreg = ((unsigned long *)pkt)[8];
-    w = (int)(trxreg & 0xFFF);
-    h = (int)((trxreg >> 32) & 0xFFF);
-    psm = (int)((((unsigned long *)pkt)[4] >> 24) & 0x3F);
+    w = ((sceGsStoreImage *)pkt)->trxreg.RRW;
+    h = ((sceGsStoreImage *)pkt)->trxreg.RRH;
+    psm = ((sceGsStoreImage *)pkt)->bitbltbuf.SPSM;
 
     switch (psm) {
     case 0x00:
@@ -121,8 +121,8 @@ int sceGsExecStoreImage(void *pkt, void *img)
 
     if (rem != 0) {
         /* volatile: an uncached store, the DMAC reads the packet next */
-        *(volatile unsigned long *)(((unsigned int)pkt + 0x40) | 0x20000000) =
-            (unsigned long)(int)(((unsigned long *)pkt)[8] & 0xFFF) | ((unsigned long)nh << 32);
+        *(volatile unsigned long *)((unsigned int)&((sceGsStoreImage *)pkt)->trxreg | 0x20000000) =
+            (unsigned long)((sceGsStoreImage *)pkt)->trxreg.RRW | ((unsigned long)nh << 32);
     }
 
     while (*D1_CHCR & 0x100) {
