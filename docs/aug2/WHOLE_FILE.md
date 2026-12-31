@@ -16,8 +16,8 @@ whole file against the base". The columns are explained in the tool's docstring.
 | `main` | equal |
 | `.relmain` | differs: 366160 bytes, want 366160; 45770 of 45770 equal in offset, type and address; 0 out of order |
 | `heap` | equal |
-| `.debug` | differs: 3083294 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 206 files with the base's types and variables, 21 in its order; functions: 1 differ in names or types, 0 in order, 0 in places |
-| `.line` | differs: 617634 bytes, want 616404; of 2653 tables 2618 equal, 8 up to one offset |
+| `.debug` | differs: 3083294 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 206 files with the base's types and variables, 20 in its order; functions: 1 differ in names or types, 0 in order, 0 in places |
+| `.line` | differs: 617634 bytes, want 616404; of 2653 tables 2620 equal, 7 up to one offset |
 | `.comment` | equal |
 | `.reginfo` | differs: 24 bytes, want 24; FPU mask 07ffffff, want ffffffff |
 
@@ -124,7 +124,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/MCIconData.c | 500 | +0 | 76 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 2 / 0 / 0 | 0 |
 | src/Main.c | 6075 | +0 | 1814 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 13 / 0 / 0 | 19 |
 | src/Map.c | 36710 | +0 | 11604 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 28 / 0 / 0 | 26 |
-| src/MathUtil.c | 4849 | +0 | 2056 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 12 / 0 / 0 | 0 |
+| src/MathUtil.c | 4849 | +0 | 2056 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 0 | 0 |
 | src/MdlLink.c | 1015 | +0 | 126 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 2 / 0 / 0 | 0 |
 | src/Memory.c | 4682 | +0 | 1356 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 0 | 0 |
 | src/MemoryCard.c | 23943 | +0 | 6730 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 20 / 0 / 0 | 7 |
@@ -209,7 +209,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/TmpMenu.c | 4538 | +0 | 740 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 1 |
 | src/Vmd.c | 19180 | +0 | 5544 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 8 / 0 / 0 | 4 |
 | src/Vram.c | 10669 | +0 | 1086 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 0 | 0 |
-| src/Vu1.c | 4102 | +0 | 504 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 1 / 1 / 1 | 0 |
+| src/Vu1.c | 4102 | +0 | 504 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 3 / 0 / 0 | 0 |
 | src/menu/KnMenuModel.c | 32715 | +0 | 8312 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 14 / 0 / 0 | 55 |
 | src/menu/KnMenuWind.c | 6362 | +0 | 940 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 0 |
 | src/menu/KuonMenu.c | 29553 | +0 | 3032 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 24 / 0 / 0 | 2 |
