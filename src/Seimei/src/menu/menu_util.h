@@ -8,6 +8,7 @@
 #define SEIMEI_MENU_UTIL_H
 
 #include "MenuItem.h"
+#include "Tex.h"
 
 enum _MENU__KEY_TYPE_EN {
     MENU__KEY_TYPE__DECIDE = 0,
@@ -27,6 +28,50 @@ enum _MENU__KEY_TYPE_EN {
     MENU__KEY_TYPE__DIALOG_OK = 14,
     MENU__KEY_TYPE__DIALOG_CANCEL = 15,
     MENU__KEY_TTPE__DUMMY = 16,
+};
+
+enum _MENU_RELOAD_MAP_TYPE_EN {
+    MENU_RELOAD_MAP_TYPE__SMAP = 0,
+    MENU_RELOAD_MAP_TYPE__LMAP = 1,
+    MENU_RELOAD_MAP_TYPE__FREE = 2,
+};
+
+struct _MENU_MAP_DATA_ST {
+    int s_or_l;          /* 0 */
+    int l_map_id;        /* 4 */
+    int s_map_id;        /* 8 */
+    int l_map_text_id;   /* 12 */
+    int s_map_text_id;   /* 16 */
+    int ld_real_pos_x;   /* 20 */
+    int ld_real_pos_y;   /* 24 */
+    int ld_tex_pos_x;    /* 28 */
+    int ld_tex_pos_y;    /* 32 */
+    int ru_real_pos_x;   /* 36 */
+    int ru_real_pos_y;   /* 40 */
+    int ru_tex_pos_x;    /* 44 */
+    int ru_tex_pos_y;    /* 48 */
+    int l_ld_real_pos_x; /* 52 */
+    int l_ld_real_pos_y; /* 56 */
+    int l_ld_tex_pos_x;  /* 60 */
+    int l_ld_tex_pos_y;  /* 64 */
+    int l_ru_real_pos_x; /* 68 */
+    int l_ru_real_pos_y; /* 72 */
+    int l_ru_tex_pos_x;  /* 76 */
+    int l_ru_tex_pos_y;  /* 80 */
+};
+
+struct _MM_TEX_INFO_ST {
+    int tex_id;                     /* 0 */
+    int udlr_tex_id[6];             /* 4 */
+    int ld_pos[2];                  /* 28 */
+    int ld_tex[2];                  /* 36 */
+    int ru_pos[2];                  /* 44 */
+    int ru_tex[2];                  /* 52 */
+    int name_msg_id;                /* 60 */
+    TEX_MNG *pTexMng;               /* 64 */
+    void *pTexList;                 /* 68 */
+    unsigned char aTexListName[64]; /* 72 */
+    unsigned char aTexFileName[32]; /* 136 */
 };
 
 struct _MENU_ITEM_FUNC_TABLE_ST {
@@ -54,5 +99,14 @@ void Menu_SetNoSndOff(int off);
 int Menu_GetNoSndOff(void);
 enum _MENU__KEY_TYPE_EN Menu_GetMenuBreakKeyType(void);
 int Menu_SND_Play2D(int iSndId, short sVol, short sPitch);
+int Menu_GetGetItemId(void);
+int Menu_GetNowDocId(void);
+enum _MENU_RELOAD_MAP_TYPE_EN Menu_GetMapTexSorL(void);
+int Menu_CheckVisitMap(int tex_id);
+void Menu_GetTexCenter(int tex_id, float *center);
+int Menu_GetTexId_now(void);
+struct _MM_TEX_INFO_ST *Menu_GetTexInfo(int tex_id);
+int Menu_GetNowMapTexId(int map_id);
+struct _MENU_MAP_DATA_ST *Menu_GetMapData(void);
 
 #endif /* SEIMEI_MENU_UTIL_H */
