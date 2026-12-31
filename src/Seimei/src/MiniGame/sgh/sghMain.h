@@ -13,10 +13,6 @@
 #include "Model.h"
 #include "Snd.h"
 
-/* Sound/VagStm.c, whose header does not declare them yet. */
-void PlayGeneralVagStm(int id);
-int CheckVagStmState(unsigned char track);
-
 int sghMainLoop(void);
 
 #endif /* SEIMEI_SGHMAIN_H */

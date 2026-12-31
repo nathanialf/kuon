@@ -1,5 +1,6 @@
 #include "sghMain.h"
 #include "Draw.h"
+#include "Sound/VagStm.h"
 #include "sce/eekernel.h"
 #include "sgh.h"
 #include "sghDraw.h"

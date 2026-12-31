@@ -27,10 +27,6 @@
 #include "sghMain.h"
 #include "sce/libvu0.h"
 
-/* Sound/VagStm.c, whose header does not declare them yet. */
-int CheckVagStmFade(unsigned char track);
-void PlayBgmVagStm(int sceneNo, int id);
-
 #define MDL_NUM 770
 #define MDL_TOP 48    /* the first model the minigame moves and draws */
 #define MDL_PIECE 161 /* the first of the thirty pieces */

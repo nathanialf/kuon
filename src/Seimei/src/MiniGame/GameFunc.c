@@ -132,6 +132,26 @@ static void (*g_MGTextFuncTbl[77])(void) = {
     0,                           /* 76 */
 };
 
+static char *MGGetDiceMsg(unsigned char num) /* derived name */
+{
+    switch (num) {
+    case 1:
+        return (char *)KnMsgMng_GetMsgStr(300377);
+    case 2:
+        return (char *)KnMsgMng_GetMsgStr(300378);
+    case 3:
+        return (char *)KnMsgMng_GetMsgStr(300379);
+    case 4:
+        return (char *)KnMsgMng_GetMsgStr(300380);
+    case 5:
+        return (char *)KnMsgMng_GetMsgStr(300381);
+    case 6:
+        return (char *)KnMsgMng_GetMsgStr(300382);
+    default:
+        return (char *)L"";
+    }
+}
+
 void MGTextControl(void)
 {
     if (g_MGTextFuncTbl[GameSt.sceneNo] == 0) {
@@ -163,26 +183,6 @@ static void MGMainMenuText(void)
     }
     MGFontPrintXYSclColShadow(330.0f, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
                               (FONT_COLOR){0, 0, 0, 127}, (char *)KnMsgMng_GetMsgStr(100551));
-}
-
-static char *MGGetDiceMsg(unsigned char num) /* derived name */
-{
-    switch (num) {
-    case 1:
-        return (char *)KnMsgMng_GetMsgStr(300377);
-    case 2:
-        return (char *)KnMsgMng_GetMsgStr(300378);
-    case 3:
-        return (char *)KnMsgMng_GetMsgStr(300379);
-    case 4:
-        return (char *)KnMsgMng_GetMsgStr(300380);
-    case 5:
-        return (char *)KnMsgMng_GetMsgStr(300381);
-    case 6:
-        return (char *)KnMsgMng_GetMsgStr(300382);
-    default:
-        return (char *)L"";
-    }
 }
 
 static void MGOrderPlayerText0(void)
