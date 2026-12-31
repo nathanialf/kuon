@@ -217,6 +217,17 @@ void GetFontColor(FONT_COLOR *col)
     col->b = FontColor;
 }
 
+/*
+ * The link stripped this function: nothing calls it and the image has no code of it. FontDrawBegin
+ * sets AutoPosX and AutoPosY and nothing left in the image reads them; the order of the file's
+ * variables in .debug has their reader before FontPrintInRect, and here 38 lines are free. Its other
+ * text is not known.
+ */
+void FontPrint(char *lpStr) /* derived name */
+{
+    FsFontDrawText(AutoPosX, AutoPosY, (unsigned short *)lpStr);
+}
+
 void FontPrintXY(float x, float y, char *lpFormat, ...)
 {
     va_list vlist;
