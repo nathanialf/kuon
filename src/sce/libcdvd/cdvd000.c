@@ -124,13 +124,11 @@ int PowerOffCB(void)
     return 1;
 }
 
-/* the file entry the call fills in, libcdvd's sceCdlFILE: the first sector,
-   the byte length, the name and the date.  This member copies it whole as
-   0x24 bytes and reads its words by offset; the copy's lwl/lwr pairs show the
-   record it copies is byte-aligned here, so its body is the bytes. */
-typedef struct sceCdlFILE {
-    unsigned char b[0x24];
-} sceCdlFILE;
+/* the file entry as the member copies it: the copy's lwl/lwr pairs show a
+   byte-aligned record, so its body is the bytes */
+typedef struct {
+    unsigned char b[36];
+} CdlFileBytes; /* derived name */
 
 int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)
 {
@@ -187,7 +185,7 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)
         SignalSema(_sceCd_ncmd_semid);
         return 0;
     }
-    *fp = *(sceCdlFILE *)((int)req | 0x20000000);
+    *(CdlFileBytes *)fp = *(CdlFileBytes *)((int)req | 0x20000000);
     if (SCE_CD_debug > 0) {
         scePrintf("search name %s\n", (char *)fp + 8);
     }

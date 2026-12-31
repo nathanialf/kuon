@@ -1,3 +1,5 @@
 # tools/dev_native_allow.txt: ruled exceptions to tools/check_dev_native.py.
 #   <path> <count> `<line text>` <reason>
-# None.
+# docs/DECISIONS.md D6, "Game code, VU0 blocks": an inline-assembly statement
+# in a game function whose coprocessor-2 instructions the base's .line table
+# gives one source line each. The reason names the function and those lines.

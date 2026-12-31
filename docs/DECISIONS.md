@@ -324,6 +324,33 @@ developer-native form and the code was not written in C.
   - `_sceSDC`, `SyncDCache`, `DIntr` and `sceGsSyncPath` are in marked
     objects, so they are C; ICO's file-scope assembly for the cache
     functions stays refused.
+- Game code, VU0 blocks (2026-12-30). Where the preview build's `.debug`
+  gives a function C parameters, locals and a compiler-made frame, and its
+  `.line` table gives each coprocessor-2 instruction of a run its own
+  source line, the developer wrote those instructions, one per line,
+  inside a C function: inline assembly is the developer-native form
+  there. First case: `Math_GetDist` (`MathUtil.c`, 0x13b920): ten VU0
+  instructions on lines 133 to 142, a local `float ret[4]`, `return
+  ret[0]` on line 146. A worker's opcode scan finds such instructions in
+  47 functions of 10 game files. Accepted form: one inline-assembly
+  statement holding exactly the instructions the line table shows, its C
+  operands as inputs or outputs, no clobber list. Each site is a row of
+  `tools/dev_native_allow.txt` naming the function and the line range that
+  attests it; `tools/check_dev_native.py` refuses any other. Open: the
+  spelling. A GCC-style statement with `"r"` operands is equal; a
+  Metrowerks `asm { }` block naming the parameter `v1` is not (the
+  assembler reads the register). Whole-file equality of `.line` will
+  decide between spellings that give the same bytes.
+- The same rule covers a leaf with no frame (2026-12-30): a frame is
+  not the test, the compiler's hand around the statement is. In
+  `fslib/lib/fslibvu0.c` the functions have C parameters in `.debug`, the
+  compiler scheduled each body's last store into the return's delay slot,
+  and `fsvu0_ScaleVector` (0x14aa20) has on ONE line the compiler's own
+  move of a float parameter to a general register for the statement's
+  operand. It also covers the 128-bit `lq`/`sq` pair of
+  `fsvu0_CopyVectorF` (0x14ab30, line 50), which C of this compiler does
+  not produce and which names its scratch register in the text, as the
+  bytes do.
 - Not accepted: `libkernl/cache.c` as ICO has it, with `_sceSDC`,
   `SyncDCache`, `_sceIDC` and `InvalidDCache` typed as file-scope assembly.
   `SyncDCache` and `InvalidDCache` have the shape of compiled C (a frame,
@@ -424,3 +451,41 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
 - `Sound/Sec.c` (nine functions, with its `.rodata`) is the first whole
   game file gated under the row: the proof for the build of D1
   (3.0b38), `-O4,p -str readonly` and `-inline auto,deferred` on this ELF.
+
+- Inline depth: `level=3` joined the row the same day, as the smallest
+  setting that fits, with the question open. A worker measured on
+  `fslib/lib/fslibsd.c`: `fssdInit` (0x1481a0) and
+  `fssdRequireIopToEeRpc` hold, attributed by the line table to ONE source
+  line each, the whole body of `fssdCallRpcVoid` including the wait loop
+  that function itself inlines (two levels). With the depth at its default
+  the inner level stays a call (39 instructions against the base's 64);
+  with `level=3`, 4, 5, 8 or with `bottomup` the function is equal;
+  `level=2` and `all` are not; `level=1` loses four matched functions.
+  The supervisor gated all 48 game files landed at that date under
+  `level=2`, `level=3`, `level=8` and `bottomup`: every one passes under
+  each, so nothing landed separates them. Open: which of `level=3` to 8
+  or `bottomup` the developer set; a function that separates them is
+  evidence for this decision and is reported, not worked around.
+
+- Inline depth settled the same day: `bottomup`, replacing `level=3`.
+  A worker measured `E003Thk.c` and `E011Thk.c`: `CheckE003StayState`
+  (0x201640) is 0x110 bytes in the base and calls `CheckE003RollState`;
+  under `auto,deferred` alone or with `level=3`, 5 or 8 the compiler
+  expands the callee (0x3a0 bytes); with `bottomup` it calls it, and all
+  fourteen functions of the two files are equal. `fslibsd.c`'s two-level
+  case fits `bottomup` as well. The supervisor gated every game file
+  landed at that date under `bottomup` (all pass). The row is
+  `-O4,p -str readonly -inline auto,deferred,bottomup -enum min`.
+
+- D2, link (2026-12-30, preview build). Two facts of the developer's link
+  that the generated command file now follows. (1) A variable the sources
+  define and the base's symbol table lacks was stripped by the developer's
+  link, so it is not forced active (`MRX0` of `MathUtil.c`, 64 bytes of
+  `.bss`, is in `.debug` at address 0 and in no table). (2) Every `.rodata`
+  object lies on 8 bytes where the compiler asks for 4: a worker counted
+  606 base symbols from 0x252800 to 0x257400, all 8-aligned, including the
+  36 of four bytes or less, and measured the compiler's alignment as 4
+  under every build that accepts the flags; `.data`, `.sdata` and `.sbss`
+  hold objects at 4 mod 8. The command file wraps each `.rodata` row in
+  `ALIGNALL(8)`. That the developer's file said `ALIGNALL` is an
+  inference; the bytes show only the alignment.

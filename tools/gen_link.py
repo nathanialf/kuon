@@ -91,6 +91,25 @@ def base_symbols(elf_path):
     return out
 
 
+def linker_symbols(elf_path):
+    """name -> value of the base's symbols that lie in no loaded byte: the
+    absolute ones and those at or past the segment's end. They are the
+    developer's linker script's own (`_stack_size`, `_heap_size`, `_stack`,
+    `__bss_size`, `_end`, ...), so the command file defines them."""
+    out = {}
+    with open(elf_path, "rb") as f:
+        e = ELFFile(f)
+        tab = e.get_section_by_name(".symtab")
+        seg = next(s for s in e.iter_segments() if s["p_type"] == "PT_LOAD" and s["p_filesz"])
+        lo, hi = seg["p_vaddr"], seg["p_vaddr"] + seg["p_memsz"]
+        for sym in (tab.iter_symbols() if tab else ()):
+            if not sym.name or sym["st_info"]["bind"] == "STB_LOCAL" or sym["st_shndx"] == "SHN_UNDEF":
+                continue
+            if sym["st_shndx"] == "SHN_ABS" or not lo <= sym["st_value"] < hi:
+                out[sym.name] = sym["st_value"]
+    return out
+
+
 def all_symbols(p):
     """config/symbol_addrs.<slug>.txt over the base's own table: nothing of
     that table is tracked (docs/LEGAL.md); it is read at build time."""
@@ -186,10 +205,15 @@ def main() -> int:
                 if not sym.name or sym["st_info"]["bind"] == "STB_LOCAL":
                     continue
                 (need if sym["st_shndx"] == "SHN_UNDEF" else have).add(sym.name)
-    wanted = {}
+    wanted, script = {}, {}
+    linker = linker_symbols(p["baseelf"])
     for name in sorted(need - have):
         m = ADDR_NAME.match(name)
-        if m:
+        if name in ("end", "_end", "_gp"):
+            continue  # the command file defines them below
+        if name in linker:
+            script[name] = linker[name]
+        elif m:
             wanted[name] = int(m.group(1), 16)
         elif name in named:
             wanted[name] = named[name]
@@ -219,14 +243,25 @@ def main() -> int:
     # While stubs exist the callers of a matched function may be stub bytes,
     # which refer to nothing, so every symbol the sources define is forced
     # active, and every stub too.
-    active = sorted(have)
+    # A symbol the base's own table lacks was stripped by the developer's
+    # link (an unused variable), so it is not forced (the preview build; a
+    # stripped base has no table and every symbol is forced).
+    with open(p["baseelf"], "rb") as f:
+        tab = ELFFile(f).get_section_by_name(".symtab")
+        kept = {sym.name for sym in tab.iter_symbols()} if tab else None
+    active = sorted(n for n in have if kept is None or n in kept)
     first = True
     placed = set()
     for _, kind, item in order:
         if kind == "row":
             lo, hi, section, src = item
             o = obj_path(build, src)
-            lcf.append(f"\t\t{o.name} ({section})")
+            # The base's .rodata objects all lie on 8 bytes where the
+            # compiler asks for 4 (docs/DECISIONS.md D2).
+            if section == ".rodata" and kept is not None:
+                lcf += ["\t\tALIGNALL(8);", f"\t\t{o.name} ({section})", "\t\tALIGNALL(1);"]
+            else:
+                lcf.append(f"\t\t{o.name} ({section})")
             if o not in link_objs:
                 link_objs.append(o)
             continue
@@ -249,7 +284,8 @@ def main() -> int:
     if missing:
         raise SystemExit("gen_link: these symbols lie inside a claimed range but its source "
                          "does not define them: " + ", ".join(missing))
-    lcf += ["\t\t. = ALIGN(0x80);", "\t}\t>\tmain", "", "\t_gp = 0x%x;" % gp, "",
+    lcf += ["\t\t. = ALIGN(0x80);", "\t}\t>\tmain", "", "\t_gp = 0x%x;" % gp,
+            *("\t%s = 0x%x;" % kv for kv in sorted(script.items())), "",
             "\t.heap\t:", "\t{", "\t\tend = .;", "\t\t_end = .;", "\t}\t>\theap", "}", ""]
     at = lcf.index("SECTIONS")
     lcf[at:at] = ["FORCE_ACTIVE", "{", ",\n".join("\t" + a for a in active), "}", ""]
