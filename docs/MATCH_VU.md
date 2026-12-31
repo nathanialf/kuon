@@ -1,7 +1,7 @@
 # The VU1 microprograms
 
 The `.vutext` section of `aug2` (0x21c680 to 0x2246d0, 32848 bytes) holds 20 programs for the PlayStation 2's vector
-unit VU1. They are assembler sources under `src/Seimei/vu1/`, assembled at build
+unit VU1. They are assembler sources under `Seimei/vu1/`, assembled at build
 time by `dvp-as` (`docs/BUILDING.md`). `docs/MATCH.md` is the method for C; this
 page says what differs here.
 
@@ -41,7 +41,7 @@ Vu1ProgMCClipAmbi:
 
 `DMAret *` is the DMA tag, `MPG` the VIF code that loads the program at an
 address of VU1's micro memory; dvp-as fills in both sizes. The first program's
-frame also sets the VIF's registers. `Vu1SendProg` in `src/Seimei/src/Vu1.c`
+frame also sets the VIF's registers. `Vu1SendProg` in `Seimei/src/Vu1.c`
 sends eight of the packets, and `GetMicroCodeMPG` there has each program's
 address in C. Programs with the same address take each other's place.
 
@@ -59,7 +59,7 @@ comment names one step of one vertex.
 
 ## VU1's data memory
 
-Addresses in quadwords. The C that sends the data is in `src/Seimei/src/Draw.c`
+Addresses in quadwords. The C that sends the data is in `Seimei/src/Draw.c`
 (`SetCameraPacket` and the functions around it), `Shadow.c` and `Vmd.c`; each
 address stands there in a `VIF_UNPACK`.
 
