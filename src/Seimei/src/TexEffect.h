@@ -10,6 +10,15 @@
 
 #include "Model.h"
 
+typedef struct {
+    float st[2];
+    float phase[2];
+    float SinPhase[2];
+    float SinAmplitude[2];
+    float SinWavelength[2];
+} TEX_SCROLL_MNG; /* derived name */
+
+TEX_SCROLL_MNG *GetTextureScroll(unsigned int Index);
 void SetBloodDripScroll(int Mode, int Index);
 unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName, float Scale);
 void InitTextureScroll(void);

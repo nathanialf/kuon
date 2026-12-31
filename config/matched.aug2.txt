@@ -586,3 +586,6 @@
 0013e920 0013fbb8 .text src/Seimei/src/Tex.c
 002532e0 00253318 .rodata src/Seimei/src/Tex.c
 006f5690 007816a0 .bss src/Seimei/src/Tex.c
+001a6dc0 001a8500 .text src/Seimei/src/TexEffect.c
+002550e8 00255164 .rodata src/Seimei/src/TexEffect.c
+00a3a270 00a3c890 .bss src/Seimei/src/TexEffect.c

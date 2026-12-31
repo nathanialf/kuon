@@ -38,18 +38,26 @@
 
 /* The first word of a GIF tag that ends its packet, and the second word of one that carries an image. */
 #define GIF_EOP(nloop) (0x8000 | (nloop)) /* derived name */
-#define GIF_IMAGE 0x08000000              /* derived name */
+/* The second word of a GIF tag of the register-list format. */
+#define GIF_REGLIST(nreg) (((nreg) << 28) | 0x04000000) /* derived name */
+#define GIF_IMAGE 0x08000000                            /* derived name */
 
 /* GS registers by address, and the value of ALPHA. */
-#define GS_TEX0_1 6     /* derived name */
-#define GS_TEX1_1 20    /* derived name */
-#define GS_TEST_1 71    /* derived name */
-#define GS_TEXFLUSH 63  /* derived name */
-#define GS_ALPHA_1 66   /* derived name */
-#define GS_BITBLTBUF 80 /* derived name */
-#define GS_TRXPOS 81    /* derived name */
-#define GS_TRXREG 82    /* derived name */
-#define GS_TRXDIR 83    /* derived name */
+#define GS_RGBAQ 1       /* derived name */
+#define GS_CLAMP_1 8     /* derived name */
+#define GS_XYOFFSET_1 24 /* derived name */
+#define GS_SCISSOR_1 64  /* derived name */
+#define GS_FRAME_1 76    /* derived name */
+#define GS_ZBUF_1 78     /* derived name */
+#define GS_TEX0_1 6      /* derived name */
+#define GS_TEX1_1 20     /* derived name */
+#define GS_TEST_1 71     /* derived name */
+#define GS_TEXFLUSH 63   /* derived name */
+#define GS_ALPHA_1 66    /* derived name */
+#define GS_BITBLTBUF 80  /* derived name */
+#define GS_TRXPOS 81     /* derived name */
+#define GS_TRXREG 82     /* derived name */
+#define GS_TRXDIR 83     /* derived name */
 #define GS_ALPHA(a, b, c, d, fix)                                                                  \
     ((unsigned long)((a) | ((b) << 2) | ((c) << 4) | ((d) << 6)) |                                 \
      ((unsigned long)(fix) << 32)) /* derived name */
