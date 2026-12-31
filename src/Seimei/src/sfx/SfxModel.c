@@ -71,7 +71,7 @@ int SfxMdl_Free(unsigned short hSfxMdl_)
     return SList_Delete(s_pObjList, hSfxMdl_);
 }
 
-int SfxMdl_SetMatrix(unsigned short hSfxMdl_, float (*mrx_)[4])
+int SfxMdl_SetMatrix(unsigned short hSfxMdl_, sceVu0FMATRIX mrx_)
 {
     struct _mdlmng *pMdlMng;
 
@@ -173,7 +173,7 @@ int SfxMdl_GetTexScroll_ByPtr(void *pMdlMgr_, float *pS_, float *pT_)
     return 1;
 }
 
-int SfxMdl_SetMatrix_LEGACY(unsigned short hSfxMdl_, float (*mrx_)[4])
+int SfxMdl_SetMatrix_LEGACY(unsigned short hSfxMdl_, sceVu0FMATRIX mrx_)
 {
     struct _mdlmng *pMdlMng;
     float pitch;

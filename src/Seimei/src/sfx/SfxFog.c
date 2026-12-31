@@ -35,7 +35,7 @@ struct FOGMNG_ST_ {
 
 static struct FOGMNG_ST_ s_mng;
 
-static void MakeMatrixFromQtnPos(float (*mrx)[4], float *qtn, float *pos) /* derived name */
+static void MakeMatrixFromQtnPos(sceVu0FMATRIX mrx, float *qtn, float *pos) /* derived name */
 {
     SfxCalc_MakeMatrixFromQtn(mrx, qtn);
     sceVu0CopyVector(mrx[3], pos);

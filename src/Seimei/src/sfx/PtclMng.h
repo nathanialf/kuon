@@ -12,8 +12,8 @@
 struct _mdlmng;
 
 struct PTCL_PB_ST_ {
-    float matrix[4][4];      /* 0 */
-    float (*p_matrix)[4][4]; /* 64 */
+    sceVu0FMATRIX matrix;    /* 0 */
+    sceVu0FMATRIX *p_matrix; /* 64 */
     unsigned short id;       /* 68 */
     unsigned char ptcl_num;  /* 70 */
     unsigned char dmy;       /* 71 */
@@ -25,7 +25,7 @@ struct PTCL_DESC_ST_ {
     sceVu0FVECTOR loc;       /* 64 */
     sceVu0FVECTOR ang;       /* 80 */
     sceVu0FVECTOR scale;     /* 96 */
-    float (*p_matrix)[4][4]; /* 112 */
+    sceVu0FMATRIX *p_matrix; /* 112 */
     int prev_ptcl;           /* 116 */
     short life_time;         /* 120 */
     unsigned short ptcl_num; /* 122 */
