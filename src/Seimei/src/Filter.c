@@ -396,6 +396,23 @@ void DrawBlurFilter(void)
     lpMdlPacketMem = lpCurDMA;
 }
 
+/* Turns the blur of one model on.  The link removed this function (docs/DECISIONS.md, "Rulings by
+   the heuristic", 3): the debug information lists ModelBlurMng as used between BlendFrameFilter
+   and CheckDarkFilter, and nothing left uses it.  Name and body are derived; what drew the blur is
+   not in the image. */
+void SetModelBlur(struct _mdlmng *lpMdlMng) /* derived name */
+{
+    MODEL_BLUR_MNG *lpBlurMng;
+
+    for (lpBlurMng = ModelBlurMng; lpBlurMng != &ModelBlurMng[4]; lpBlurMng++) {
+        if (!lpBlurMng->Use) {
+            lpBlurMng->Use = 1;
+            lpBlurMng->lpMdlMng = lpMdlMng;
+            break;
+        }
+    }
+}
+
 /* Darkens everything but the characters. Derived name. */
 static void SetDarkFilterOn(void)
 {

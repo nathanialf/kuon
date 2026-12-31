@@ -1,4 +1,5 @@
 #include "Memory.h"
+#include "Main.h"
 #include "sce/stddef.h"
 #include "sce/stdlib.h"
 #include "sce/string.h"
@@ -146,6 +147,19 @@ static struct _allocmng *SearchFreeMemory(unsigned int size, unsigned int align)
         }
     }
     return NULL;
+}
+
+/* What the heap has left.  The link removed this function (docs/DECISIONS.md, "Rulings by the
+   heuristic", 3): the debug information lists LastAddr, GameSt, UseMemSize and MaxHeapSize as used
+   between MemFree and FreeMemory, where nothing left reads them.  Name, the member of GameSt and
+   the sums are derived. */
+unsigned int GetFreeMemorySize(void) /* derived name */
+{
+    unsigned int size = MaxHeapSize - UseMemSize;
+
+    if (GameSt.DebugMode)
+        size = LastAddr - AllocMng[0].addr;
+    return size;
 }
 
 void SetFixMemoryEndIndex(void)

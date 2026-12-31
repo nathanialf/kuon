@@ -54,7 +54,7 @@ static void SifLoadModule(void);
 static void LoadModule(char *lpName);
 static void RebootIop(void);
 static void InitGameSt(int argc, char **argv);
-static void InitTimer(void);
+static void InitTimer0(void);
 
 int main(int argc, char **argv)
 {
@@ -105,7 +105,7 @@ int main(int argc, char **argv)
 
     SND_InitLoad();
 
-    InitTimer();
+    InitTimer0();
     InitPcrtc();
 
     InitMdlMng();
@@ -221,7 +221,7 @@ int main(int argc, char **argv)
 }
 
 /* Derived name: the image has no copy of this function. */
-static void InitTimer(void)
+static void InitTimer0(void)
 {
     *T0_MODE = 449;
     *T0_COMP = 60000;
@@ -355,4 +355,12 @@ void SetGoToEndingFade(void)
 {
     SetFadeMng(1, (int[4]){0, 0, 0, 0}, 30, NULL, SetGoToEndingFlag, 0, 0);
     SND_RemoveSound();
+}
+
+/* The button layout SetKeyConfig sets.  The link removed this function (docs/DECISIONS.md,
+   "Rulings by the heuristic", 3): the debug information lists GameSt as used behind
+   SetGoToEndingFade, where nothing is left.  Name and member are derived. */
+unsigned char GetKeyConfig(void) /* derived name */
+{
+    return GameSt.KeyConfType;
 }
