@@ -7,6 +7,7 @@
 #ifndef SEIMEI_SGHMAP_H
 #define SEIMEI_SGHMAP_H
 
+#include "SndVoice.h"
 #include "sce/libvu0.h"
 
 typedef struct {
@@ -22,9 +23,6 @@ typedef struct {
     SGHKNUMLIST knumlist;       /* 0 */
     sceVu0FVECTOR kposlist[25]; /* 64 */
 } SGHMAP;                       /* derived name */
-
-/* Of Sound/SndVoice.c, whose header is not in the tree yet. */
-int SND_Play2D(int iSndId, short sVol, short sPitch);
 
 SGHMAP *sghMap_GetMainTblMap(void);
 void sghMap_Update(unsigned char koma_, unsigned char spots_);

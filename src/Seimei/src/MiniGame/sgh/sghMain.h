@@ -8,13 +8,14 @@
 #define SEIMEI_SGHMAIN_H
 
 #include "sce/libvu0.h"
-#include "../../DrawMng.h"
-#include "../../Main.h"
-#include "../../Model.h"
+#include "DrawMng.h"
+#include "Main.h"
+#include "Model.h"
+#include "Snd.h"
 
-void PlayGeneralVagStm(int id);            /* Sound/VagStm.c */
-int CheckVagStmState(unsigned char track); /* Sound/VagStm.c */
-int SND_Update(void);                      /* Sound/Snd.c */
+/* Sound/VagStm.c, whose header does not declare them yet. */
+void PlayGeneralVagStm(int id);
+int CheckVagStmState(unsigned char track);
 
 int sghMainLoop(void);
 

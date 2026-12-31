@@ -89,7 +89,7 @@ void sghMsg_Execute(void)
 
     default:
         FsFontReplaceText(tmp, gsHdNowPlayerMsg[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID],
-                          gsHdPlayerName[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID]);
+                          (char *)gsHdPlayerName[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID]);
         __sghMsg_PrintHeader(tmp);
         break;
     }
@@ -239,10 +239,10 @@ static void __sghMsg_GameEnd(void)
     MGFontPrintXYSclColShadow(45.0f, 300.0f, 1.0f, 1.0f, clFont, clFontSdw,
                               (char *)gsScoreMsg[pMGProcsts->sgmodeID][0]);
 
-    FsFontReplaceText(tmp, gsScoreMsg[pMGProcsts->sgmodeID][1], pGmInfo->anWin_num[0]);
+    FsFontReplaceText(tmp, gsScoreMsg[pMGProcsts->sgmodeID][1], (char *)pGmInfo->anWin_num[0]);
     MGFontPrintXYSclColShadow(45.0f, 328.0f, 1.0f, 1.0f, clFont, clFontSdw, tmp);
 
-    FsFontReplaceText(tmp, gsScoreMsg[pMGProcsts->sgmodeID][2], pGmInfo->anWin_num[1]);
+    FsFontReplaceText(tmp, gsScoreMsg[pMGProcsts->sgmodeID][2], (char *)pGmInfo->anWin_num[1]);
     MGFontPrintXYSclColShadow(45.0f, 356.0f, 1.0f, 1.0f, clFont, clFontSdw, tmp);
 
     MGFontPrintXYSclColShadow(320.0f, 300.0f, 0.8f, 0.8f, clFont, clFontSdw,

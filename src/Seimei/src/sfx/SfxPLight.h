@@ -24,11 +24,4 @@ int SfxPLight_SetBlink(unsigned short hSfxPLight_, float freq_, float range_);
 int SfxPLight_SetWindParam(unsigned short hSfxPLight_, float recover_, float response_);
 int SfxPLight_Enable(unsigned short hSfxPLight_, int bEnable_);
 
-/* PointLight.c, declared here until its header lands. */
-int GetFreePointLightIndex(void);
-void SetPointLightOn(int PLightNo, float *Col, float Radius);
-int UpdatePointLightColor(int PLightNo, float *Col);
-int UpdatePointLightRadius(int PLightNo, float Radius);
-int EnablePointLightShadow(int PLightNo, int bEnable);
-
 #endif /* SEIMEI_SFXPLIGHT_H */

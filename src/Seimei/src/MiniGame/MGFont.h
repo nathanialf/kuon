@@ -9,10 +9,6 @@
 
 #include "Font.h"
 
-/* fslib/lib/FsFont.c */
-int FsFontSetScale(float x, float y);
-int FsFontReplaceText(void *dstStr, void *srcStr, ...);
-
 void MGFontDrawBegin(int curFont);
 void MGFontDrawEnd(void);
 void MGFontPrintXYSclColShadow(float x, float y, float scl_x, float scl_y, FONT_COLOR col,

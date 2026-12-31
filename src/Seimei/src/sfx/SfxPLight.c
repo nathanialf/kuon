@@ -1,7 +1,7 @@
 #include "SfxPLight.h"
-#include "../Main.h"
-#include "../MathUtil.h"
-#include "../PointLight.h"
+#include "Main.h"
+#include "MathUtil.h"
+#include "PointLight.h"
 #include "SfxCommon.h"
 #include "StaticList.h"
 #include "sce/libvu0.h"
@@ -51,8 +51,6 @@ struct PLIGHT_ST_ {
 
 /* Blast.c */
 void *GetFirstBlastDir(void);
-
-extern sceVu0FVECTOR V0;
 
 static char s_data_buff[SFXPLIGHT_NUM * sizeof(struct PLIGHT_ST_)];
 static void *s_pObjList;

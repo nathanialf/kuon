@@ -1,4 +1,5 @@
 #include "SfxFileIO.h"
+#include "Tex.h"
 #include "../File.h"
 #include "../MdlLink.h"
 #include "../Model.h"
