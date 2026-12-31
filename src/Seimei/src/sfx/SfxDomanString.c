@@ -68,15 +68,21 @@ static int s_phase;
 
 static void _SetPlateVert(struct VERT_ST_ *aVert_);
 
+
+
+
+
+
+
+
+
+
+
+
 void SfxDomanString_SetPos(float *pos_)
 {
-    sceVu0CopyVector(s_pos, pos_);
-}
-
-void SfxDomanString_SetAzim(float azim_)
-{
-    s_azim = azim_;
-}
+    sceVu0CopyVector(s_pos, pos_); }
+void SfxDomanString_SetAzim(float azim_) { s_azim = azim_; }
 
 static int IsPlayer(const struct _mdlmng *pChar) /* derived name */
 {
@@ -88,6 +94,11 @@ static float GetDistToChar(struct _mdlmng *pChar) /* derived name */
 {
     return Math_GetDist(s_pos, pChar->Pos);
 }
+
+
+
+
+
 
 void SfxDomanString_Start(float max_time_, unsigned short dmg_id_)
 {
@@ -102,6 +113,10 @@ void SfxDomanString_Start(float max_time_, unsigned short dmg_id_)
     s_apHitChar[2] = 0;
 }
 
+
+
+
+
 void SfxDomanString_Init(void)
 {
     s_max_time = 0.0f;
@@ -109,53 +124,69 @@ void SfxDomanString_Init(void)
     s_bAct = 0;
 }
 
+
+
+
+
+
 void SfxDomanString_Act(float dt_)
-{
-    int i;
-    struct _mdlmng *pChar;
-    int bHit;
-    DAMAGE_PARAM dmg_prm;
-    float dist; /* derived name */
-
+{ int i; struct _mdlmng *pChar; int bHit; DAMAGE_PARAM dmg_prm; float dist; /* derived name */
     if (!s_bAct) {
-        return;
-    }
-
+        return; }
     switch (s_phase) {
     case PHASE_EXPAND:
-        if (s_max_time <= s_curr_time) {
+
+        if (s_max_time <= s_curr_time)
+        {
             s_max_time = 1.0f;
             s_curr_time = 0.0f;
             s_phase++;
             return;
         }
 
-        for (pChar = &MdlMng[CHAR_TOP]; pChar != &MdlMng[CHAR_END]; pChar++) {
+
+
+
+        for (pChar = &MdlMng[CHAR_TOP]; pChar != &MdlMng[CHAR_END]; pChar++)
+        {
             bHit = 0;
 
-            if (pChar->TeamNo == 1 || !pChar->bUse) {
-                continue;
-            }
-            if (!(IsPlayer(pChar) ? CheckMyDamage(pChar, 0) : CheckEneDamage(pChar))) {
+
+            if (pChar->TeamNo == 1 || !pChar->bUse)
+            {
                 continue;
             }
 
-            for (i = 0; i < HIT_CHAR_NUM; i++) {
-                if (s_apHitChar[i] == pChar) {
+
+
+
+
+
+            if (!(IsPlayer(pChar) ? CheckMyDamage(pChar, 0) : CheckEneDamage(pChar)))
+            {
+                continue;
+            }
+            for (i = 0; i < HIT_CHAR_NUM; i++)
+            {
+                if (s_apHitChar[i] == pChar)
+                {
                     bHit = 1;
                     break;
                 }
             }
-            if (bHit) {
+            if (bHit)
+            {
                 continue;
             }
-
             dist = GetDistToChar(pChar);
-            if (CIRCLE_SIZE * (s_curr_time / s_max_time) < dist) {
+
+            if (CIRCLE_SIZE * (s_curr_time / s_max_time) < dist)
+            {
                 continue;
             }
+            if (s_dmg_id)
+            {
 
-            if (s_dmg_id) {
                 sceVu0CopyVector(dmg_prm.DmgPos, s_pos);
                 dmg_prm.lpTarget = pChar;
                 dmg_prm.lpMasterPrm = GetEneParam(s_dmg_id, 1);
@@ -165,53 +196,57 @@ void SfxDomanString_Act(float dt_)
                 dmg_prm.bFinish = 0;
                 dmg_prm.PowerScl = 1.0f;
 
-                if (IsPlayer(pChar)) {
-                    if (!CheckP030Counter(&dmg_prm, 0)) {
+                if (IsPlayer(pChar))
+                {
+
+
+                    if (!CheckP030Counter(&dmg_prm, 0))
+                    {
                         SetMyDamageProc(&dmg_prm);
                     }
-                } else {
+                }
+
+                else
+                {
                     SetEneDamageProc(&dmg_prm);
                 }
             }
 
+
             SFX_Create_OnAng(458, pChar->Pos, pChar->Ang);
-            for (i = 0; i < HIT_CHAR_NUM; i++) {
-                if (!s_apHitChar[i]) {
+            for (i = 0; i < HIT_CHAR_NUM; i++)
+            {
+                if (!s_apHitChar[i])
+                {
                     s_apHitChar[i] = pChar;
                     break;
                 }
             }
-        }
-        break;
 
+        }
+
+        break;
     case PHASE_FADE:
-        if (s_max_time <= s_curr_time) {
+        if (s_max_time <= s_curr_time)
+        {
             s_bAct = 0;
             return;
         }
         break;
     }
 
+
     s_curr_time += dt_;
 }
 
-void SfxDomanString_Draw(void)
-{
-    int i;
-    float aW[4];
-    sceVu0FMATRIX mPlate;
-    sceVu0FMATRIX mLocToScr;
-    sceVu0FVECTOR st;
-    sceVu0FMATRIX mPlate2PC;
-    sceVu0FMATRIX mInvPC;
-    sceVu0FMATRIX mPC;
-    sceVu0FMATRIX mScl;
-    float ratio;
-    u_long128 sb;
-    TEX_MNG *pTex;
-    char msg[32];
 
-    if (!s_bAct) {
+
+
+
+void SfxDomanString_Draw(void)
+{ int i; float aW[4]; sceVu0FMATRIX mPlate; sceVu0FMATRIX mLocToScr; sceVu0FVECTOR st; sceVu0FMATRIX mPlate2PC; sceVu0FMATRIX mInvPC; sceVu0FMATRIX mPC; sceVu0FMATRIX mScl; float ratio; u_long128 sb; TEX_MNG *pTex; char msg[32];
+    if (!s_bAct)
+    {
         return;
     }
 
@@ -219,20 +254,35 @@ void SfxDomanString_Draw(void)
         static float test;
         static float test1 = 0.5f;
         static float size = 0.15f;
-
         sceVu0CopyMatrix(mPlate, MRX1);
         sceVu0CopyVector(mPlate[3], (float *)CENTER);
 
+
+
         _SetPlateVert(s_stage_mdl);
+
+
 
         /* The plate on the screen. */
         SFX_MUL_MATRIX(mLocToScr, lpDrawMng->wsMat, mPlate);
 
-        for (i = 0; i < 4; i++) {
+
+        for (i = 0; i < 4; i++)
+        {
             sceVu0ApplyMatrix(s_stage_mdl[i].pos, mLocToScr, s_stage_mdl[i].pos);
             aW[i] = s_stage_mdl[i].pos[3];
             sceVu0ScaleVector(s_stage_mdl[i].pos, s_stage_mdl[i].pos, 1.0f / s_stage_mdl[i].pos[3]);
         }
+
+
+
+
+
+
+
+
+
+
 
         /* The circle's place on the plate gives the texture coordinates. */
         sceVu0RotMatrixY(mPC, MRX1, NORMALIZE_ANGLE(s_azim));
@@ -240,90 +290,118 @@ void SfxDomanString_Draw(void)
         SFX_SCALE_MATRIX(mScl, size);
         SFX_MUL_MATRIX(mPC, mPC, mScl);
         sceVu0InversMatrix(mInvPC, mPC);
+
+
         SFX_MUL_MATRIX(mPlate2PC, mInvPC, mPlate);
 
-        sceVu0ApplyMatrix(st, mPlate2PC,
-                          (sceVu0FVECTOR){-(PLATE_SIZE + test), 0.0f, PLATE_SIZE + test, 1.0f});
+        sceVu0ApplyMatrix(st, mPlate2PC, (sceVu0FVECTOR){-(PLATE_SIZE + test), 0.0f, PLATE_SIZE + test, 1.0f});
         s_stage_mdl[0].stq[0] = st[0] + test1;
         s_stage_mdl[0].stq[1] = st[2] + test1;
-        sceVu0ApplyMatrix(st, mPlate2PC,
-                          (sceVu0FVECTOR){PLATE_SIZE + test, 0.0f, PLATE_SIZE + test, 1.0f});
+        sceVu0ApplyMatrix(st, mPlate2PC, (sceVu0FVECTOR){PLATE_SIZE + test, 0.0f, PLATE_SIZE + test, 1.0f});
         s_stage_mdl[1].stq[0] = st[0] + test1;
         s_stage_mdl[1].stq[1] = st[2] + test1;
-        sceVu0ApplyMatrix(st, mPlate2PC,
-                          (sceVu0FVECTOR){-(PLATE_SIZE + test), 0.0f, -(PLATE_SIZE + test), 1.0f});
+        sceVu0ApplyMatrix(st, mPlate2PC, (sceVu0FVECTOR){-(PLATE_SIZE + test), 0.0f, -(PLATE_SIZE + test), 1.0f});
         s_stage_mdl[2].stq[0] = st[0] + test1;
         s_stage_mdl[2].stq[1] = st[2] + test1;
-        sceVu0ApplyMatrix(st, mPlate2PC,
-                          (sceVu0FVECTOR){PLATE_SIZE + test, 0.0f, -(PLATE_SIZE + test), 1.0f});
+        sceVu0ApplyMatrix(st, mPlate2PC, (sceVu0FVECTOR){PLATE_SIZE + test, 0.0f, -(PLATE_SIZE + test), 1.0f});
         s_stage_mdl[3].stq[0] = st[0] + test1;
         s_stage_mdl[3].stq[1] = st[2] + test1;
     }
 
-    for (i = 0; i < 4; i++) {
+
+    for (i = 0; i < 4; i++)
+    {
         s_stage_mdl[i].stq[0] /= aW[i];
         s_stage_mdl[i].stq[1] /= aW[i];
         s_stage_mdl[i].stq[2] = 1.0f / aW[i];
     }
 
-    for (i = 0; i < 4; i++) {
-        switch (s_phase) {
+
+
+    for (i = 0; i < 4; i++)
+    {
+        switch (s_phase)
+        {
         case PHASE_EXPAND:
             s_stage_mdl[i].rgba = 0x80808080;
+
             break;
 
         case PHASE_FADE:
-            if (s_max_time <= s_curr_time) {
-                s_stage_mdl[i].rgba = 0x80808000;
-            } else {
-                s_stage_mdl[i].rgba =
-                    0x80808000 + (unsigned int)(128.0f - 128.0f * (s_curr_time / s_max_time));
+            if (s_max_time <= s_curr_time) { s_stage_mdl[i].rgba = 0x80808000; }
+            else { s_stage_mdl[i].rgba = 0x80808000 + (unsigned int)(128.0f - 128.0f * (s_curr_time / s_max_time));
             }
             break;
         }
     }
 
+
+
+
+
+
+
+
     pTex = GetTexMngByName(0, TEX_FILE);
-    if (!pTex) {
+    if (!pTex)
+    {
+
         sprintf(msg, "%s not found", TEX_FILE);
         SFXDBG_SET_MSG(0, msg, 350);
         return;
     }
 
+
     switch (s_phase) {
     case PHASE_EXPAND:
         ratio = s_curr_time / s_max_time;
         break;
-
     case PHASE_FADE:
         ratio = 1.0f;
         break;
     }
 
+
     sb = SfxDraw_GetRenderStateBlock();
     SfxDraw_SetPrimitiveType(4);
+
     SfxDraw_SetBlendType(1);
     SfxDraw_SetTexWrapMode(1);
     SfxDraw_UseST(1);
+
+
 
     lpMdlPacketMem = MakeCircleTexture(lpMdlPacketMem, (unsigned char *)TEX_FILE, ratio);
     SfxDraw_SetTexture_NoLoad(pTex);
     SfxDraw_DrawIndexedPrimitive3(s_fvf, s_stage_mdl, s_aIdx, 4);
 
+
+
     SfxDraw_SetRenderStateBlock(sb);
+
+
 }
+
+
+
+
+
+
 
 static void _SetPlateVert(struct VERT_ST_ *aVert_)
 {
+
     SFX_SET_VECTOR(aVert_[0].pos, -PLATE_SIZE, 0.0f, PLATE_SIZE, 1.0f);
     SFX_SET_VECTOR(aVert_[1].pos, PLATE_SIZE, 0.0f, PLATE_SIZE, 1.0f);
     SFX_SET_VECTOR(aVert_[2].pos, -PLATE_SIZE, 0.0f, -PLATE_SIZE, 1.0f);
     SFX_SET_VECTOR(aVert_[3].pos, PLATE_SIZE, 0.0f, -PLATE_SIZE, 1.0f);
 
+
     aVert_[0].rgba = 0x80808080;
     aVert_[1].rgba = 0x80808080;
     aVert_[2].rgba = 0x80808080;
     aVert_[3].rgba = 0x80808080;
+
 
     SET_ST(aVert_[0], 0.0f, 0.0f);
     SET_ST(aVert_[1], 1.0f, 0.0f);

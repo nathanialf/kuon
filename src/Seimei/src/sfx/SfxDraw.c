@@ -141,55 +141,22 @@ static void MakeWSMatrix(sceVu0FMATRIX mrx, float *pos, float z_offset);
 static void WldToScr(float *scr, float *pos, float z_offset);
 
 void SfxDraw_SetBlendType(unsigned short type_)
-{
-    s_rndr_stt.b.blend_type = type_;
-}
-
-void SfxDraw_SetTexWrapMode(unsigned short mode_)
-{
-    s_rndr_stt.b.texwrap_mode = mode_;
-}
-
+{ s_rndr_stt.b.blend_type = type_; }
+void SfxDraw_SetTexWrapMode(unsigned short mode_) { s_rndr_stt.b.texwrap_mode = mode_; }
 void SfxDraw_SetColor(unsigned int rgba_)
-{
-    s_rndr_stt.b.rgba = rgba_;
-}
-
+{ s_rndr_stt.b.rgba = rgba_; }
 void SfxDraw_EnableZTest(int bEnable_)
-{
-    s_rndr_stt.b.bZTest = bEnable_;
-}
-
+{ s_rndr_stt.b.bZTest = bEnable_; }
 void SfxDraw_EnableFog(int bEnable_)
-{
-    s_rndr_stt.b.bFog = bEnable_;
-}
-
+{ s_rndr_stt.b.bFog = bEnable_; }
 void SfxDraw_SetRenderStateBlock(u_long128 state_)
-{
-    s_rndr_stt.sb = state_;
-}
-
-u_long128 SfxDraw_GetRenderStateBlock(void)
-{
-    return s_rndr_stt.sb;
-}
-
+{ s_rndr_stt.sb = state_; }
+u_long128 SfxDraw_GetRenderStateBlock(void) { return s_rndr_stt.sb; }
 void SfxDraw_UseTexture(int bUse_)
-{
-    s_rndr_stt.b.bUseTex = bUse_;
-}
-
-void SfxDraw_SetPrimitiveType(unsigned short type_)
-{
-    s_rndr_stt.b.prim_type = type_;
-}
-
+{ s_rndr_stt.b.bUseTex = bUse_; }
+void SfxDraw_SetPrimitiveType(unsigned short type_) { s_rndr_stt.b.prim_type = type_; }
 void SfxDraw_UseST(int bUse_)
-{
-    s_rndr_stt.b.bUseST = bUse_;
-}
-
+{ s_rndr_stt.b.bUseST = bUse_; }
 void SfxDraw_Initialize(void)
 {
     s_rndr_stt.sb = 0;
@@ -202,10 +169,73 @@ void SfxDraw_Initialize(void)
     s_rndr_stt.b.bUseST = 1;
     s_rndr_stt.b.bFog = 0;
     s_rndr_stt.b.texwrap_mode = 0;
-
     s_fb_width_pow = 7;
     s_fb_height_pow = 7;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void SfxDraw_DrawSprite_Scr(float *pos_, sceVu0FVECTOR *scale_, float rot_, sceVu0FVECTOR *pRGBA_,
                             sceVu0FVECTOR *aTexPos_)
@@ -213,21 +243,39 @@ void SfxDraw_DrawSprite_Scr(float *pos_, sceVu0FVECTOR *scale_, float rot_, sceV
     sceVu0IVECTOR col_int;
     SPRITE_PACKET sprite;
 
-    if (pRGBA_) {
+
+    if (pRGBA_)
+    {
         col_int[0] = COLOR_ONE * (*pRGBA_)[0];
         col_int[1] = COLOR_ONE * (*pRGBA_)[1];
         col_int[2] = COLOR_ONE * (*pRGBA_)[2];
         col_int[3] = COLOR_ONE * (*pRGBA_)[3];
-    } else {
+    }
+    else
+    {
         col_int[0] = col_int[1] = col_int[2] = col_int[3] = 127;
     }
 
+
+
     _SetSprite(&sprite, pos_, *scale_, rot_, *aTexPos_);
+
+
 
     lpMdlPacketMem = _MakePacket_SetBlend(lpMdlPacketMem, s_rndr_stt.b.blend_type);
 
+
     lpMdlPacketMem = _MakePacket_DrawSprite(&sprite, lpMdlPacketMem, col_int);
 }
+
+
+
+
+
+
+
+
+
 
 void SfxDraw_DrawSprite_Wld(float *pos_, sceVu0FVECTOR *scale_, float rot_, sceVu0FVECTOR *pRGBA_,
                             sceVu0FVECTOR *aTexPos_, float z_offset_)
@@ -235,20 +283,23 @@ void SfxDraw_DrawSprite_Wld(float *pos_, sceVu0FVECTOR *scale_, float rot_, sceV
     sceVu0FVECTOR pos_scr;
     sceVu0FVECTOR scl_scr;
 
-    if (!SfxCalc_CheckInsightCamera(pos_)) {
+
+    if (!SfxCalc_CheckInsightCamera(pos_))
+    {
         return;
     }
 
     WldToScr(pos_scr, pos_, z_offset_);
     sceVu0ScaleVector(pos_scr, pos_scr, 1.0f / pos_scr[3]);
 
+
     pos_scr[0] += HALF_SCREEN_W - 2048.0f;
     pos_scr[1] += HALF_SCREEN_H - 2048.0f;
 
-    {
-        sceVu0FVECTOR vScl = {(*scale_)[0], (*scale_)[1], Math_GetDist(pos_, *GetCameraPos()),
-                              1.0f};
 
+
+    {
+        sceVu0FVECTOR vScl = {(*scale_)[0], (*scale_)[1], Math_GetDist(pos_, *GetCameraPos()), 1.0f};
         sceVu0ApplyMatrix(vScl, lpDrawMng->vsMat, vScl);
         sceVu0ScaleVector(vScl, vScl, 1.0f / vScl[3]);
         scl_scr[0] = vScl[0] - 2048.0f;
@@ -257,16 +308,27 @@ void SfxDraw_DrawSprite_Wld(float *pos_, sceVu0FVECTOR *scale_, float rot_, sceV
 
     scl_scr[1] *= SCREEN_ASPECT;
 
+
+
+
     SfxDraw_DrawSprite_Scr(pos_scr, &scl_scr, rot_, pRGBA_, aTexPos_);
 }
+
+
+
+
+
+
+
+
 
 void SfxDraw_DrawSprite_Wld2(float *pos_, float *scale_, float rot_, float *tex_rect_,
                              float z_offset_)
 {
-    if (!SfxCalc_CheckInsightCamera(pos_)) {
-        return;
-    }
 
+    if (!SfxCalc_CheckInsightCamera(pos_))
+    {
+        return; }
     {
         sceVu0IVECTOR col_int;
         sceVu0FVECTOR aTexPos[4];
@@ -284,6 +346,8 @@ void SfxDraw_DrawSprite_Wld2(float *pos_, float *scale_, float rot_, float *tex_
             sceVu0FMATRIX mRoll;
             sceVu0FVECTOR vDir;
 
+
+
             sceVu0RotMatrixZ(mRoll, MRX1, IntoAngle_PI(rot_));
             SfxCalc_Ang2Vec(vDir, lpDrawMng->camAng[0], lpDrawMng->camAng[1]);
             sceVu0ScaleVector(vDir, vDir, -1.0f);
@@ -291,53 +355,80 @@ void SfxDraw_DrawSprite_Wld2(float *pos_, float *scale_, float rot_, float *tex_
             SFX_MUL_MATRIX(mRot, mRot, mRoll);
         }
 
+
+
         sceVu0CopyMatrix(mTrn, MRX1);
         sceVu0CopyVector(mTrn[3], pos_);
 
+
+
         SFX_MUL_MATRIX(mrx, mTrn, mRot);
-        if (0.0f == z_offset_) {
+        if (0.0f == z_offset_)
+        {
+
             SFX_MUL_MATRIX(mrx, lpDrawMng->wsMat, mrx);
-        } else {
+        }
+
+        else
+        {
             MakeWSMatrix(mWS, pos_, z_offset_);
             SFX_MUL_MATRIX(mrx, mWS, mrx);
         }
+
 
         sceVu0ApplyMatrix(aPos[0], mrx, aPos[0]);
         sceVu0ApplyMatrix(aPos[1], mrx, aPos[1]);
         sceVu0ApplyMatrix(aPos[2], mrx, aPos[2]);
         sceVu0ApplyMatrix(aPos[3], mrx, aPos[3]);
 
+
+
         sceVu0ScaleVector(aPos[0], aPos[0], 1.0f / aPos[0][3]);
         sceVu0ScaleVector(aPos[1], aPos[1], 1.0f / aPos[1][3]);
         sceVu0ScaleVector(aPos[2], aPos[2], 1.0f / aPos[2][3]);
         sceVu0ScaleVector(aPos[3], aPos[3], 1.0f / aPos[3][3]);
+
 
         sceVu0FTOI4Vector(aPosInt[0], aPos[0]);
         sceVu0FTOI4Vector(aPosInt[1], aPos[1]);
         sceVu0FTOI4Vector(aPosInt[2], aPos[2]);
         sceVu0FTOI4Vector(aPosInt[3], aPos[3]);
 
-        if (s_rndr_stt.b.bFog) {
+
+
+        if (s_rndr_stt.b.bFog)
+        {
             int fog = CalcFog(aPos[0][2]); /* derived name */
             aPosInt[0][3] = fog;
             aPosInt[1][3] = fog;
             aPosInt[2][3] = fog;
             aPosInt[3][3] = fog;
-        } else {
+        }
+        else
+        {
             aPosInt[0][3] = 0;
             aPosInt[1][3] = 0;
             aPosInt[2][3] = 0;
             aPosInt[3][3] = 0;
         }
 
+
+
         col_int[0] = ((int)s_rndr_stt.b.rgba >> 24) & 0xFF;
         col_int[1] = ((int)s_rndr_stt.b.rgba >> 16) & 0xFF;
         col_int[2] = ((int)s_rndr_stt.b.rgba >> 8) & 0xFF;
         col_int[3] = (int)s_rndr_stt.b.rgba & 0xFF;
 
-        if (s_pTex) {
-            if (s_rndr_stt.b.bUseST) {
-                if (tex_rect_) {
+
+
+        if (s_pTex)
+        {
+
+            if (s_rndr_stt.b.bUseST)
+            {
+
+                if (tex_rect_)
+                {
                     aTexPos[0][0] = tex_rect_[0];
                     aTexPos[0][1] = tex_rect_[1];
                     aTexPos[1][0] = tex_rect_[2];
@@ -346,7 +437,9 @@ void SfxDraw_DrawSprite_Wld2(float *pos_, float *scale_, float rot_, float *tex_
                     aTexPos[2][1] = tex_rect_[3];
                     aTexPos[3][0] = tex_rect_[2];
                     aTexPos[3][1] = tex_rect_[3];
-                } else {
+                }
+                else
+                {
                     aTexPos[0][0] = 0.0f;
                     aTexPos[0][1] = 0.0f;
                     aTexPos[1][0] = 1.0f;
@@ -357,8 +450,12 @@ void SfxDraw_DrawSprite_Wld2(float *pos_, float *scale_, float rot_, float *tex_
                     aTexPos[3][1] = 1.0f;
                 }
                 aTexPos[0][2] = aTexPos[1][2] = aTexPos[2][2] = aTexPos[3][2] = 1.0f;
-            } else {
-                if (tex_rect_) {
+            }
+
+            else
+            {
+                if (tex_rect_)
+                {
                     int left = (int)tex_rect_[0] << 4;
                     int right = (int)tex_rect_[2] << 4;
                     int top = (int)tex_rect_[1] << 4;
@@ -370,9 +467,10 @@ void SfxDraw_DrawSprite_Wld2(float *pos_, float *scale_, float rot_, float *tex_
                     aTexPos[2][0] = left;
                     aTexPos[2][1] = botttom;
                     aTexPos[3][0] = right;
-
                     aTexPos[3][1] = botttom;
-                } else {
+                }
+                else
+                {
                     int right = (unsigned short)(1 << s_pTex->lpTm2->tex0.TW) << 4;
                     int botttom = (unsigned short)(1 << s_pTex->lpTm2->tex0.TH) << 4;
                     aTexPos[0][0] = 0.0f;
@@ -387,11 +485,24 @@ void SfxDraw_DrawSprite_Wld2(float *pos_, float *scale_, float rot_, float *tex_
             }
         }
 
+
         lpMdlPacketMem = _MakePacket_SetBlend(lpMdlPacketMem, s_rndr_stt.b.blend_type);
+
 
         lpMdlPacketMem = _MakePacket_DrawSprite2(aPosInt, lpMdlPacketMem, aTexPos, col_int);
     }
 }
+
+
+
+
+
+
+
+
+
+
+
 
 void SfxDraw_DrawSprite_Wld2Pt(float *pos0_, float *pos1_, float scale_, sceVu0FVECTOR *pRGBA_,
                                float z_offset_)
@@ -399,42 +510,64 @@ void SfxDraw_DrawSprite_Wld2Pt(float *pos0_, float *pos1_, float scale_, sceVu0F
     unsigned short i;
     sceVu0FVECTOR src_pos[2];
     sceVu0FVECTOR pos_scr[2];
+
+
     sceVu0CopyVector(src_pos[0], pos0_);
     sceVu0CopyVector(src_pos[1], pos1_);
 
-    for (i = 0; i < 2; i++) {
-        if (!SfxCalc_CheckInsightCamera(src_pos[i])) {
+
+    for (i = 0; i < 2; i++)
+    {
+
+        if (!SfxCalc_CheckInsightCamera(src_pos[i]))
+        {
             return;
         }
 
         WldToScr(pos_scr[i], src_pos[i], z_offset_);
         sceVu0ScaleVector(pos_scr[i], pos_scr[i], 1.0f / pos_scr[i][3]);
 
+
         pos_scr[i][0] += HALF_SCREEN_W - 2048.0f;
         pos_scr[i][1] += HALF_SCREEN_H - 2048.0f;
+
     }
 
-    {
-        sceVu0FVECTOR vScl = {scale_, scale_, Math_GetDist(src_pos[0], *GetCameraPos()), 1.0f};
-        sceVu0IVECTOR col_int;
-        SPRITE_PACKET sprite;
-        float scl_scr[2]; /* derived name */
 
+    {
+        sceVu0FVECTOR vScl = {scale_, scale_, Math_GetDist(src_pos[0], *GetCameraPos()), 1.0f}; sceVu0IVECTOR col_int; SPRITE_PACKET sprite; float scl_scr[2]; /* derived name */
         sceVu0ApplyMatrix(vScl, lpDrawMng->vsMat, vScl);
         sceVu0ScaleVector(vScl, vScl, 1.0f / vScl[3]);
         scl_scr[0] = vScl[0] - 2048.0f;
         scl_scr[1] = vScl[1] - 2048.0f;
 
+
         scl_scr[1] *= SCREEN_ASPECT;
 
-        if (pRGBA_) {
+
+
+
+
+
+
+
+
+
+        if (pRGBA_)
+        {
             col_int[0] = COLOR_ONE * (*pRGBA_)[0];
             col_int[1] = COLOR_ONE * (*pRGBA_)[1];
             col_int[2] = COLOR_ONE * (*pRGBA_)[2];
             col_int[3] = COLOR_ONE * (*pRGBA_)[3];
-        } else {
+        }
+        else
+        {
             col_int[0] = col_int[1] = col_int[2] = col_int[3] = 127;
         }
+
+
+
+
 
         memset(&sprite, 0, sizeof(sprite));
 
@@ -444,28 +577,39 @@ void SfxDraw_DrawSprite_Wld2Pt(float *pos0_, float *pos1_, float scale_, sceVu0F
             sceVu0FMATRIX mRotZplus;
             sceVu0FMATRIX mRotZminus;
 
+
+
+
+
+
             sceVu0RotMatrixZ(mRotZplus, MRX1, 0.78539f);
             sceVu0RotMatrixZ(mRotZminus, MRX1, -0.78539f);
+
 
             sceVu0SubVector(dir, pos_scr[1], pos_scr[0]);
             dir[2] = dir[3] = 0.0f;
             sceVu0Normalize(dir, dir);
 
+
             sceVu0ApplyMatrix(pos[0], mRotZplus, dir);
             pos[0][0] = -pos[0][0] * scl_scr[0];
             pos[0][1] = -pos[0][1] * scl_scr[1];
+
 
             sceVu0ApplyMatrix(pos[1], mRotZminus, dir);
             pos[1][0] = -pos[1][0] * scl_scr[0];
             pos[1][1] = -pos[1][1] * scl_scr[1];
 
+
             sceVu0ApplyMatrix(pos[2], mRotZminus, dir);
             pos[2][0] = pos[2][0] * scl_scr[0];
             pos[2][1] = pos[2][1] * scl_scr[1];
 
+
             sceVu0ApplyMatrix(pos[3], mRotZplus, dir);
             pos[3][0] = pos[3][0] * scl_scr[0];
             pos[3][1] = pos[3][1] * scl_scr[1];
+
 
             sceVu0AddVector(pos[0], pos[0], pos_scr[0]);
             pos[0][2] = pos_scr[0][2];
@@ -479,6 +623,10 @@ void SfxDraw_DrawSprite_Wld2Pt(float *pos0_, float *pos1_, float scale_, sceVu0F
             sceVu0AddVector(pos[3], pos[3], pos_scr[1]);
             pos[3][2] = pos_scr[1][2];
             pos[3][3] = 1.0f;
+
+
+
+
 
             sprite.ver[0][0] = ((int)(pos[0][0] - HALF_SCREEN_W) + OFFSET_X) << 4;
             sprite.ver[0][1] = ((int)(pos[0][1] - HALF_SCREEN_H) + OFFSET_Y) << 4;
@@ -501,7 +649,15 @@ void SfxDraw_DrawSprite_Wld2Pt(float *pos0_, float *pos1_, float scale_, sceVu0F
             sprite.ver[3][3] = 255;
         }
 
-        if (s_pTex) {
+        if (s_pTex)
+        {
+
+
+
+
+
+
+
             sprite.st[0][0] = 0.0f;
             sprite.st[0][1] = 0.0f;
             sprite.st[0][2] = 1.0f;
@@ -518,9 +674,18 @@ void SfxDraw_DrawSprite_Wld2Pt(float *pos0_, float *pos1_, float scale_, sceVu0F
             sprite.st[3][1] = 1.0f;
             sprite.st[3][2] = 1.0f;
             sprite.st[3][3] = 0.0f;
+
+
+
+
+
         }
 
+
+
+
         lpMdlPacketMem = _MakePacket_SetBlend(lpMdlPacketMem, s_rndr_stt.b.blend_type);
+
 
         {
             u_long128 sb = SfxDraw_GetRenderStateBlock();
@@ -533,19 +698,24 @@ void SfxDraw_DrawSprite_Wld2Pt(float *pos0_, float *pos1_, float scale_, sceVu0F
 
 static float IntoAngle_PI(float rad) /* derived names: into -PI to PI */
 {
-    if (rad + SFX_PI >= 0.0f) {
+    if (rad + SFX_PI >= 0.0f)
+    {
         return rad - 2.0f * SFX_PI * (int)((rad + SFX_PI) / (2.0f * SFX_PI));
-    } else {
+    }
+    else
+    {
         return 2.0f * SFX_PI + (rad - 2.0f * SFX_PI * (int)((rad + SFX_PI) / (2.0f * SFX_PI)));
     }
 }
 
 static float Clamp(float x, float min, float max) /* derived names */
 {
-    if (x < min) {
+    if (x < min)
+    {
         return min;
     }
-    if (max < x) {
+    if (max < x)
+    {
         return max;
     }
     return x;
@@ -558,14 +728,158 @@ static int CalcFog(float z) /* derived names */
     return Clamp(f, 0.0f, 4080.0f);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void _SetSprite(SPRITE_PACKET *pSpr_, float *pos_2d_, float *scale_, float rot_,
                        float *tex_pos_)
 {
+
     memset(pSpr_, 0, sizeof(SPRITE_PACKET));
 
     {
         sceVu0FVECTOR aPos[4];
         sceVu0FMATRIX mrx;
+
+
+
 
         aPos[0][0] = -0.5f * scale_[0];
         aPos[0][1] = -0.5f * scale_[1];
@@ -587,11 +901,14 @@ static void _SetSprite(SPRITE_PACKET *pSpr_, float *pos_2d_, float *scale_, floa
         aPos[3][2] = 0.0f;
         aPos[3][3] = 1.0f;
 
+
+
         sceVu0RotMatrixZ(mrx, MRX1, IntoAngle_PI(rot_));
         sceVu0ApplyMatrix(aPos[0], mrx, aPos[0]);
         sceVu0ApplyMatrix(aPos[1], mrx, aPos[1]);
         sceVu0ApplyMatrix(aPos[2], mrx, aPos[2]);
         sceVu0ApplyMatrix(aPos[3], mrx, aPos[3]);
+
 
         aPos[0][0] += pos_2d_[0] - HALF_SCREEN_W;
         aPos[0][1] += pos_2d_[1] - HALF_SCREEN_H;
@@ -620,7 +937,9 @@ static void _SetSprite(SPRITE_PACKET *pSpr_, float *pos_2d_, float *scale_, floa
         pSpr_->ver[3][2] = (int)pos_2d_[2] << 4;
     }
 
-    if (s_rndr_stt.b.bFog) {
+
+    if (s_rndr_stt.b.bFog)
+    {
         int fog = CalcFog(pos_2d_[2]); /* derived name */
         pSpr_->ver[0][3] = fog;
         pSpr_->ver[1][3] = fog;
@@ -628,9 +947,16 @@ static void _SetSprite(SPRITE_PACKET *pSpr_, float *pos_2d_, float *scale_, floa
         pSpr_->ver[3][3] = fog;
     }
 
-    if (s_pTex) {
-        if (s_rndr_stt.b.bUseST) {
-            if (tex_pos_) {
+
+
+    if (s_pTex)
+    {
+
+        if (s_rndr_stt.b.bUseST)
+        {
+
+            if (tex_pos_)
+            {
                 pSpr_->st[0][0] = tex_pos_[0];
                 pSpr_->st[0][1] = tex_pos_[1];
                 pSpr_->st[1][0] = tex_pos_[2];
@@ -639,7 +965,9 @@ static void _SetSprite(SPRITE_PACKET *pSpr_, float *pos_2d_, float *scale_, floa
                 pSpr_->st[2][1] = tex_pos_[3];
                 pSpr_->st[3][0] = tex_pos_[2];
                 pSpr_->st[3][1] = tex_pos_[3];
-            } else {
+            }
+            else
+            {
                 pSpr_->st[0][0] = 0.0f;
                 pSpr_->st[0][1] = 0.0f;
                 pSpr_->st[1][0] = 1.0f;
@@ -650,8 +978,12 @@ static void _SetSprite(SPRITE_PACKET *pSpr_, float *pos_2d_, float *scale_, floa
                 pSpr_->st[3][1] = 1.0f;
             }
             pSpr_->st[0][2] = pSpr_->st[1][2] = pSpr_->st[2][2] = pSpr_->st[3][2] = 1.0f;
-        } else {
-            if (tex_pos_) {
+        }
+
+        else
+        {
+            if (tex_pos_)
+            {
                 int left = (int)tex_pos_[0] << 4;
                 int right = (int)tex_pos_[2] << 4;
                 int top = (int)tex_pos_[1] << 4;
@@ -663,9 +995,10 @@ static void _SetSprite(SPRITE_PACKET *pSpr_, float *pos_2d_, float *scale_, floa
                 pSpr_->uv[2][0] = left;
                 pSpr_->uv[2][1] = botttom;
                 pSpr_->uv[3][0] = right;
-
                 pSpr_->uv[3][1] = botttom;
-            } else {
+            }
+            else
+            {
                 int right = (unsigned short)(1 << s_pTex->lpTm2->tex0.TW) << 4;
                 int botttom = (unsigned short)(1 << s_pTex->lpTm2->tex0.TH) << 4;
                 pSpr_->uv[0][0] = 0;
@@ -681,8 +1014,15 @@ static void _SetSprite(SPRITE_PACKET *pSpr_, float *pos_2d_, float *scale_, floa
     }
 }
 
+
+
+
+
+
+
 static unsigned int *_MakePacket_SetBlend(unsigned int *lpCurDMA_, unsigned short type_)
 {
+
     *lpCurDMA_++ = DMA_CNT(2);
     *lpCurDMA_++ = 0;
 
@@ -715,17 +1055,79 @@ static unsigned int *_MakePacket_SetBlend(unsigned int *lpCurDMA_, unsigned shor
     return lpCurDMA_;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static unsigned int *_MakePacket_CopyFrameBuffer(unsigned int *lpCurDMA)
 {
+
     DRAWENV *lpEnv = lpDrawMng->dbBufID == 0 ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     unsigned int tex_width = 1 << s_fb_width_pow;
     unsigned int tex_height = 1 << s_fb_height_pow;
+
+
+
+
 
     *lpCurDMA++ = DMA_CNT(21);
     *lpCurDMA++ = 0;
 
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(21);
+
 
     *lpCurDMA++ = 0x800B;
     *lpCurDMA++ = GIF_PRIM(1, 6 | PRIM_TME | PRIM_ABE | PRIM_FST);
@@ -736,8 +1138,7 @@ static unsigned int *_MakePacket_CopyFrameBuffer(unsigned int *lpCurDMA)
     PUT64(lpCurDMA, GS_TEXFLUSH);
     PUT64(lpCurDMA, SET_FRAME(FB_COPY_TBP / 32, (unsigned short)(tex_width / 64), 1, 0xFF000000));
     PUT64(lpCurDMA, GS_FRAME_1);
-    PUT64(lpCurDMA,
-          SET_XYOFFSET((OFFSET_X - tex_width / 2) << 4, (OFFSET_Y - tex_height / 2) << 4));
+    PUT64(lpCurDMA, SET_XYOFFSET((OFFSET_X - tex_width / 2) << 4, (OFFSET_Y - tex_height / 2) << 4));
     PUT64(lpCurDMA, GS_XYOFFSET_1);
     PUT64(lpCurDMA, SET_SCISSOR(0, tex_width - 1, 0, tex_height - 1));
     PUT64(lpCurDMA, GS_SCISSOR_1);
@@ -745,8 +1146,7 @@ static unsigned int *_MakePacket_CopyFrameBuffer(unsigned int *lpCurDMA)
     PUT64(lpCurDMA, GS_ZBUF_1);
     PUT64(lpCurDMA, 0x60);
     PUT64(lpCurDMA, GS_TEX1_1);
-    PUT64(lpCurDMA,
-          SET_TEX0(lpEnv->frame1.FBP * 32, lpEnv->frame1.FBW, lpEnv->frame1.PSM, 9, 9, 0));
+    PUT64(lpCurDMA, SET_TEX0(lpEnv->frame1.FBP * 32, lpEnv->frame1.FBW, lpEnv->frame1.PSM, 9, 9, 0));
     PUT64(lpCurDMA, GS_TEX0_1);
     PUT64(lpCurDMA, 0);
     PUT64(lpCurDMA, GS_TEST_1);
@@ -762,12 +1162,13 @@ static unsigned int *_MakePacket_CopyFrameBuffer(unsigned int *lpCurDMA)
     *lpCurDMA++ = GS_UV | (GS_XYZF2 << 4);
     *lpCurDMA++ = 0;
 
+
     PUT64(lpCurDMA, SET_UV((unsigned short)s_fb_LURD[0] << 4, (unsigned short)s_fb_LURD[1] << 4));
     PUT64(lpCurDMA, SET_XYZ((2047 - tex_width / 2) << 4, (2047 - tex_height / 2) << 4, 0xFFFFFFFF));
 
     PUT64(lpCurDMA, SET_UV((unsigned short)s_fb_LURD[2] << 4, (unsigned short)s_fb_LURD[3] << 4));
-    PUT64(lpCurDMA,
-          SET_XYZ((OFFSET_X + tex_width / 2) << 4, (OFFSET_Y + tex_height / 2) << 4, 0xFFFFFFFF));
+    PUT64(lpCurDMA, SET_XYZ((OFFSET_X + tex_width / 2) << 4, (OFFSET_Y + tex_height / 2) << 4, 0xFFFFFFFF));
+
 
     *lpCurDMA++ = 0x8005;
     *lpCurDMA++ = 0x10000000;
@@ -785,12 +1186,33 @@ static unsigned int *_MakePacket_CopyFrameBuffer(unsigned int *lpCurDMA)
     PUT64(lpCurDMA, *(unsigned long *)&lpEnv->zbuf1);
     PUT64(lpCurDMA, GS_ZBUF_1);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     return lpCurDMA;
 }
 
 static unsigned long GetAlpha(unsigned int type) /* derived names */
 {
-    switch (type) {
+    switch (type)
+    {
     case BLEND_ALPHA:
         return GS_ALPHA(0, 1, 0, 1, 0);
     case BLEND_ADD:
@@ -804,13 +1226,22 @@ static unsigned long GetAlpha(unsigned int type) /* derived names */
     return GS_ALPHA(2, 2, 2, 0, 0);
 }
 
+
+
+
+
+
+
 static unsigned int *_MakePacket_DrawSprite(SPRITE_PACKET *pSprite_, unsigned int *pPacket_,
                                             int *col_)
 {
     int i;
     unsigned int Prim;
 
-    if (s_pTex->id == 0) {
+    if (s_pTex->id == 0)
+    {
+
+
         *pPacket_++ = DMA_CNT(9);
         *pPacket_++ = 0;
 
@@ -829,15 +1260,24 @@ static unsigned int *_MakePacket_DrawSprite(SPRITE_PACKET *pSprite_, unsigned in
         PUT64(pPacket_, SET_RGBAQ(col_[0], col_[1], col_[2], col_[3], 0x3F800000));
         PUT64(pPacket_, GS_RGBAQ);
 
+
+
         *pPacket_++ = 0x8004;
         *pPacket_++ = GIF_PRIM(1, 4 | PRIM_IIP | PRIM_ABE);
         *pPacket_++ = GS_XYZF2;
         *pPacket_++ = 0;
 
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++)
+        {
             PUT128(pPacket_, pSprite_->ver[i]);
         }
-    } else {
+    }
+
+
+
+
+    else
+    {
         *pPacket_++ = DMA_CNT(15);
         *pPacket_++ = 0;
 
@@ -864,15 +1304,22 @@ static unsigned int *_MakePacket_DrawSprite(SPRITE_PACKET *pSprite_, unsigned in
         PUT64(pPacket_, SET_RGBAQ(col_[0], col_[1], col_[2], col_[3], 0x3F800000));
         PUT64(pPacket_, GS_RGBAQ);
 
+
+
         Prim = 4 | PRIM_IIP | PRIM_ABE | (s_rndr_stt.b.bUseST ? 0 : PRIM_FST) |
                (s_rndr_stt.b.bUseTex ? PRIM_TME : 0) | (s_rndr_stt.b.bFog ? PRIM_FGE : 0);
+
+
 
         *pPacket_++ = 0x8004;
         *pPacket_++ = GIF_PRIM(2, Prim);
         *pPacket_++ = (s_rndr_stt.b.bUseST ? GS_ST : GS_UV) | (GS_XYZF2 << 4);
         *pPacket_++ = 0;
 
-        for (i = 0; i < 4; i++) {
+
+
+        for (i = 0; i < 4; i++)
+        {
             PUT128(pPacket_, pSprite_->uv[i]);
             PUT128(pPacket_, pSprite_->ver[i]);
         }
@@ -881,13 +1328,23 @@ static unsigned int *_MakePacket_DrawSprite(SPRITE_PACKET *pSprite_, unsigned in
     return pPacket_;
 }
 
+
+
+
+
+
+
+
 static unsigned int *_MakePacket_DrawSprite2(sceVu0IVECTOR *aPos_, unsigned int *pPacket_,
                                              sceVu0FVECTOR *aTex, int *col_)
 {
     int i;
     unsigned int Prim;
 
-    if (s_pTex->id == 0) {
+    if (s_pTex->id == 0)
+    {
+
+
         *pPacket_++ = DMA_CNT(9);
         *pPacket_++ = 0;
 
@@ -906,15 +1363,24 @@ static unsigned int *_MakePacket_DrawSprite2(sceVu0IVECTOR *aPos_, unsigned int 
         PUT64(pPacket_, SET_RGBAQ(col_[0], col_[1], col_[2], col_[3], 0x3F800000));
         PUT64(pPacket_, GS_RGBAQ);
 
+
+
         *pPacket_++ = 0x8004;
         *pPacket_++ = GIF_PRIM(1, 4 | PRIM_IIP | PRIM_ABE);
         *pPacket_++ = GS_XYZF2;
         *pPacket_++ = 0;
 
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++)
+        {
             PUT128(pPacket_, aPos_[i]);
         }
-    } else {
+    }
+
+
+
+
+    else
+    {
         *pPacket_++ = DMA_CNT(15);
         *pPacket_++ = 0;
 
@@ -941,15 +1407,22 @@ static unsigned int *_MakePacket_DrawSprite2(sceVu0IVECTOR *aPos_, unsigned int 
         PUT64(pPacket_, SET_RGBAQ(col_[0], col_[1], col_[2], col_[3], 0x3F800000));
         PUT64(pPacket_, GS_RGBAQ);
 
+
+
         Prim = 4 | PRIM_IIP | PRIM_ABE | (s_rndr_stt.b.bUseST ? 0 : PRIM_FST) |
                (s_rndr_stt.b.bUseTex ? PRIM_TME : 0) | (s_rndr_stt.b.bFog ? PRIM_FGE : 0);
+
+
 
         *pPacket_++ = 0x8004;
         *pPacket_++ = GIF_PRIM(2, Prim);
         *pPacket_++ = (s_rndr_stt.b.bUseST ? GS_ST : GS_UV) | (GS_XYZF2 << 4);
         *pPacket_++ = 0;
 
-        for (i = 0; i < 4; i++) {
+
+
+        for (i = 0; i < 4; i++)
+        {
             PUT128(pPacket_, aTex[i]);
             PUT128(pPacket_, aPos_[i]);
         }
@@ -974,7 +1447,8 @@ static unsigned int *MakePacket_Tex(unsigned int *lpCurDMA, const TEX_MNG *lpTex
     lpCurDMA = LoadImage(lpTm2->tex0.TBP0, lpTexMng->texTBW, lpTexMng->texPSM, 0, 0, lpTexMng->texW,
                          lpTexMng->texH, lpImage, texSize, lpCurDMA);
 
-    switch (lpTm2->tex0.PSM) {
+    switch (lpTm2->tex0.PSM)
+    {
     case 19:
     case 27:
         clutSize = GetClutSize(lpTm2->tex0.PSM, lpTm2->tex0.CPSM);
@@ -997,15 +1471,54 @@ void SfxDraw_SetTexture(TEX_MNG *pTex_)
 {
     s_rndr_stt.b.tex_mode = TEXMODE_NORMAL;
     s_pTex = pTex_;
-
     lpMdlPacketMem = MakePacket_Tex(lpMdlPacketMem, s_pTex);
 }
-
 void SfxDraw_SetTexture_NoLoad(TEX_MNG *pTex_)
 {
     s_rndr_stt.b.tex_mode = TEXMODE_NORMAL;
     s_pTex = pTex_;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void SfxDraw_SetTexture_FrameBuff(unsigned short width_pow_, unsigned short height_pow_,
                                   sceVu0FVECTOR *pLURD_)
@@ -1013,13 +1526,18 @@ void SfxDraw_SetTexture_FrameBuff(unsigned short width_pow_, unsigned short heig
     s_rndr_stt.b.tex_mode = TEXMODE_FRAMEBUFF;
     s_fb_width_pow = width_pow_;
     s_fb_height_pow = height_pow_;
-    if (pLURD_) {
+    if (pLURD_)
+    {
         sceVu0CopyVector(s_fb_LURD, *pLURD_);
-    } else {
+    }
+    else
+    {
         sceVu0CopyVector(s_fb_LURD, (sceVu0FVECTOR){0.0f, 0.0f, 512.0f, 448.0f});
     }
 
+
     lpMdlPacketMem = _MakePacket_CopyFrameBuffer(lpMdlPacketMem);
+
 }
 
 /* derived names: the camera's matrix with the depth drawn towards the eye by z_offset */
@@ -1038,21 +1556,133 @@ static void MakeWSMatrix(sceVu0FMATRIX mrx, float *pos, float z_offset)
 /* derived names: a point of the world on the screen */
 static void WldToScr(float *scr, float *pos, float z_offset)
 {
-    if (0.0f != z_offset) {
+    if (0.0f != z_offset)
+    {
         sceVu0FMATRIX mWS;
 
         MakeWSMatrix(mWS, pos, z_offset);
         sceVu0ApplyMatrix(scr, mWS, pos);
-    } else {
+    }
+    else
+    {
         sceVu0ApplyMatrix(scr, lpDrawMng->wsMat, pos);
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void SfxDraw_DrawIndexedPrimitive(sceVu0FVECTOR *aVert_, sceVu0FVECTOR *aTexPos_,
                                   unsigned short *aIdx_, unsigned short num_vert_)
 {
     unsigned int *lpPacket = lpMdlPacketMem;
     unsigned int nQWD = num_vert_ * 2 + 6;
+
 
     *lpPacket++ = DMA_CNT(nQWD);
     *lpPacket++ = 0;
@@ -1076,12 +1706,21 @@ void SfxDraw_DrawIndexedPrimitive(sceVu0FVECTOR *aVert_, sceVu0FVECTOR *aTexPos_
     *lpPacket++ = GS_RGBAQ;
     *lpPacket++ = 0;
 
+
     {
         sceVu0IVECTOR col = {(s_rndr_stt.b.rgba >> 24) & 0xFF, (s_rndr_stt.b.rgba >> 16) & 0xFF,
                              (s_rndr_stt.b.rgba >> 8) & 0xFF, s_rndr_stt.b.rgba & 0xFF};
 
+
         PUT128(lpPacket, col);
     }
+
+
+
+
+
+
+
 
     {
         unsigned int Prim =
@@ -1097,11 +1736,19 @@ void SfxDraw_DrawIndexedPrimitive(sceVu0FVECTOR *aVert_, sceVu0FVECTOR *aTexPos_
     {
         int i;
 
-        for (i = 0; i < num_vert_; i++) {
+
+        for (i = 0; i < num_vert_; i++)
+        {
             sceVu0IVECTOR ivec;
             unsigned short idx = aIdx_[i]; /* derived name */
 
+
+
             PUT128(lpPacket, aTexPos_[idx & IDX_MASK]);
+
+
+
+
 
             sceVu0FTOI0Vector(ivec, aVert_[idx & IDX_MASK]);
             ivec[0] += OFFSET_X - HALF_SCREEN_W;
@@ -1109,16 +1756,22 @@ void SfxDraw_DrawIndexedPrimitive(sceVu0FVECTOR *aVert_, sceVu0FVECTOR *aTexPos_
             ivec[0] <<= 4;
             ivec[1] <<= 4;
             PUT64(lpPacket, SET_XYZ(ivec[0], ivec[1], ivec[2]));
-            if (idx & IDX_INHIBIT) {
-                PUT64(lpPacket, GS_XYZF3);
-            } else {
-                PUT64(lpPacket, GS_XYZF2);
-            }
+            if (idx & IDX_INHIBIT) { PUT64(lpPacket, GS_XYZF3); }
+            else { PUT64(lpPacket, GS_XYZF2); }
+
         }
     }
 
     lpMdlPacketMem = lpPacket;
 }
+
+
+
+
+
+
+
+
 
 void SfxDraw_DrawIndexedPrimitive2(sceVu0FVECTOR *aVert_, unsigned int *aColor_,
                                    sceVu0FVECTOR *aTexPos_, unsigned short *aIdx_,
@@ -1127,7 +1780,25 @@ void SfxDraw_DrawIndexedPrimitive2(sceVu0FVECTOR *aVert_, unsigned int *aColor_,
     unsigned int *lpPacket;
     unsigned int nQWD = num_vert_ * 3 + 4;
 
+
+
     lpPacket = _MakePacket_SetBlend(lpMdlPacketMem, s_rndr_stt.b.blend_type);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     *lpPacket++ = DMA_CNT(nQWD);
     *lpPacket++ = 0;
@@ -1146,6 +1817,7 @@ void SfxDraw_DrawIndexedPrimitive2(sceVu0FVECTOR *aVert_, unsigned int *aColor_,
     PUT64(lpPacket, TEX0());
     PUT64(lpPacket, GS_TEX0_1);
 
+
     {
         unsigned int Prim =
             s_rndr_stt.b.prim_type | PRIM_IIP | PRIM_ABE | (s_rndr_stt.b.bUseST ? 0 : PRIM_FST) |
@@ -1157,12 +1829,13 @@ void SfxDraw_DrawIndexedPrimitive2(sceVu0FVECTOR *aVert_, unsigned int *aColor_,
         *lpPacket++ = 0;
     }
 
+
     {
         int i;
         int bInhibit_last0 = 0;
         int bInhibit_last1 = 0;
-
-        for (i = 0; i < num_vert_; i++) {
+        for (i = 0; i < num_vert_; i++)
+        {
             unsigned short idx = aIdx_[i]; /* derived name */
             int bInhibit = idx & IDX_INHIBIT;
             sceVu0IVECTOR ivec;
@@ -1177,16 +1850,23 @@ void SfxDraw_DrawIndexedPrimitive2(sceVu0FVECTOR *aVert_, unsigned int *aColor_,
                 col[1] = (aColor_[idx & IDX_MASK] >> 16) & 0xFF;
                 col[2] = (aColor_[idx & IDX_MASK] >> 8) & 0xFF;
                 col[3] = aColor_[idx & IDX_MASK] & 0xFF;
-
                 PUT64(lpPacket, (unsigned long)col[0] | ((unsigned long)col[1] << 32));
                 PUT64(lpPacket, (unsigned long)col[2] | ((unsigned long)col[3] << 32));
             }
+
+
+
 
             sceVu0FTOI0Vector(ivec, aVert_[idx & IDX_MASK]);
             ivec[0] += OFFSET_X - HALF_SCREEN_W;
             ivec[1] += OFFSET_Y - HALF_SCREEN_H;
 
-            if (SCR_FLAG_OUT(ivec)) {
+
+            if (SCR_FLAG_OUT(ivec))
+            {
+
+
+
                 bInhibit = 1;
             }
 
@@ -1195,11 +1875,10 @@ void SfxDraw_DrawIndexedPrimitive2(sceVu0FVECTOR *aVert_, unsigned int *aColor_,
             PUT64(lpPacket, SET_XYZ(ivec[0], ivec[1], ivec[2]));
 
             bDraw = !(bInhibit || bInhibit_last0 || bInhibit_last1);
-            if (bDraw) {
-                PUT64(lpPacket, GS_XYZF2);
-            } else {
-                PUT64(lpPacket, GS_XYZF3);
-            }
+            if (bDraw) { PUT64(lpPacket, GS_XYZF2); }
+            else { PUT64(lpPacket, GS_XYZF3); }
+
+
 
             bInhibit_last0 = bInhibit_last1;
             bInhibit_last1 = bInhibit;
@@ -1223,6 +1902,157 @@ void SfxDraw_SetVertex5(int i_, float *pos_, float *tex_) /* derived name */
     sceVu0CopyVector(aTexPos[i_], tex_);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SfxDraw_DrawIndexedPrimitive3(unsigned short fvf_, void *aVert_, unsigned short *aIdx_,
                                    unsigned short num_indices_)
 {
@@ -1231,33 +2061,38 @@ void SfxDraw_DrawIndexedPrimitive3(unsigned short fvf_, void *aVert_, unsigned s
     unsigned int nQWD;
     unsigned int size_1vert;
 
+
+
     size_1vert =
         (fvf_ & FVF_TEX ? 8 : 0) +
         ((fvf_ & FVF_COLOR ? 4 : 0) + ((fvf_ & FVF_POS ? 16 : 0) + (fvf_ & FVF_NORMAL ? 16 : 0)));
 
-    if (size_1vert % 16) {
-        size_1vert += 16 - size_1vert % 16;
-    }
+    if (size_1vert % 16) { size_1vert += 16 - size_1vert % 16; }
 
     {
         int m;
 
-        for (m = 0; fvf_ >> m; m++) {
-            if ((fvf_ >> m) & 1) {
-                num_flag++;
-            }
-        }
+
+        for (m = 0; fvf_ >> m; m++) { if ((fvf_ >> m) & 1) { num_flag++; } }
     }
+
+
+
 
     nQWD = num_indices_ * num_flag + 5;
 
+
+
     lpPacket = _MakePacket_SetBlend(lpMdlPacketMem, s_rndr_stt.b.blend_type);
+
+
 
     *lpPacket++ = DMA_CNT(nQWD);
     *lpPacket++ = 0;
 
     *lpPacket++ = 0;
     *lpPacket++ = 0x50000000 | nQWD;
+
 
     *lpPacket++ = 3;
     *lpPacket++ = 0x10000000;
@@ -1273,6 +2108,8 @@ void SfxDraw_DrawIndexedPrimitive3(unsigned short fvf_, void *aVert_, unsigned s
     PUT64(lpPacket, SET_CLAMP(s_rndr_stt.b.texwrap_mode, s_rndr_stt.b.texwrap_mode));
     PUT64(lpPacket, GS_CLAMP_1);
 
+
+
     {
         unsigned int Prim =
             s_rndr_stt.b.prim_type | PRIM_IIP | PRIM_ABE | (s_rndr_stt.b.bUseST ? 0 : PRIM_FST) |
@@ -1282,20 +2119,24 @@ void SfxDraw_DrawIndexedPrimitive3(unsigned short fvf_, void *aVert_, unsigned s
         *lpPacket++ = GIF_PRIM(3, Prim);
         *lpPacket++ = (fvf_ & FVF_TEX ? (s_rndr_stt.b.bUseST ? GS_ST : GS_UV) : 0) |
                       (fvf_ & FVF_COLOR ? GS_RGBAQ << 4 : 0) | (fvf_ & FVF_POS ? GS_AD << 8 : 0);
+
         *lpPacket++ = 0;
     }
+
 
     {
         int i;
         int bInhibit_last0 = 0;
         int bInhibit_last1 = 0;
+        for (i = 0; i < num_indices_; i++)
+        {
 
-        for (i = 0; i < num_indices_; i++) {
-            int bInhibit = aIdx_[i] & IDX_INHIBIT;
-            int bDraw; /* derived name */
+            int bInhibit = aIdx_[i] & IDX_INHIBIT; int bDraw; /* derived name */
             unsigned char *pVertHead = (unsigned char *)aVert_ + size_1vert * (aIdx_[i] & IDX_MASK);
 
-            if (fvf_ & FVF_TEX) {
+
+            if (fvf_ & FVF_TEX)
+            {
                 float s = ((float *)pVertHead)[0]; /* derived name */
                 float t = ((float *)pVertHead)[1];
                 float q = ((float *)pVertHead)[2];
@@ -1308,9 +2149,9 @@ void SfxDraw_DrawIndexedPrimitive3(unsigned short fvf_, void *aVert_, unsigned s
                 pVertHead += sizeof(float[3]);
             }
 
+
             if (fvf_ & FVF_COLOR) {
                 unsigned int col[4]; /* derived name */
-
                 col[0] = (*(unsigned int *)pVertHead >> 24) & 0xFF;
                 col[1] = (*(unsigned int *)pVertHead >> 16) & 0xFF;
                 col[2] = (*(unsigned int *)pVertHead >> 8) & 0xFF;
@@ -1321,14 +2162,20 @@ void SfxDraw_DrawIndexedPrimitive3(unsigned short fvf_, void *aVert_, unsigned s
                 pVertHead += sizeof(unsigned int);
             }
 
+
             pVertHead += (unsigned int)pVertHead % 16 ? 16 - (unsigned int)pVertHead % 16 : 0;
 
-            if (fvf_ & FVF_POS) {
-                sceVu0IVECTOR ivec;
 
+            if (fvf_ & FVF_POS)
+            {
+                sceVu0IVECTOR ivec;
                 sceVu0FTOI0Vector(ivec, (float *)pVertHead);
 
-                if (SCR_FLAG_OUT(ivec)) {
+
+                if (SCR_FLAG_OUT(ivec))
+                {
+
+
                     bInhibit = 1;
                 }
 
@@ -1337,13 +2184,12 @@ void SfxDraw_DrawIndexedPrimitive3(unsigned short fvf_, void *aVert_, unsigned s
                 PUT64(lpPacket, SET_XYZ(ivec[0], ivec[1], ivec[2]));
 
                 bDraw = !(bInhibit || bInhibit_last0 || bInhibit_last1);
-                if (bDraw) {
-                    PUT64(lpPacket, GS_XYZF2);
-                } else {
-                    PUT64(lpPacket, GS_XYZF3);
-                }
-            }
+                if (bDraw) { PUT64(lpPacket, GS_XYZF2); }
+                else { PUT64(lpPacket, GS_XYZF3); }
 
+
+
+            }
             bInhibit_last0 = bInhibit_last1;
             bInhibit_last1 = bInhibit;
         }
