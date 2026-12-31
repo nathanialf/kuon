@@ -30,6 +30,7 @@ src/sce/libkernl/sifcmd.c 1 `__asm__ __volatile__(".set noreorder\n"` sceSifWrit
 src/sce/libdev/vu1.c 1 `__asm__ __volatile__("cfc2 %0, $vi1\n"` sceVu0MemWriteQ's store to VU0 memory, SDK marked object
 src/sce/libdev/vu1.c 1 `__asm__ __volatile__("cfc2 %1, $vi1\n"` sceVu0MemReadQ's load from VU0 memory, SDK marked object
 src/sce/libgraph/graph002.c 1 `__asm__ __volatile__("cfc2 %0, $vi28\n\tori %0, %0, 0x200\n\tctc2 %0, $vi28\n\tsync.p"` sceGsResetPath's reset of VU1, SDK marked object
+src/sce/libgraph/graph003.c 1 `__asm__ __volatile__("li $3, 128\n\tsyscall");` _GetGsDxDyOffset, a system call's thunk, SDK marked object
 src/sce/libkernl/thread.c 2 `__asm__ __volatile__("li $3, -47\n\tsyscall\n\tmove %0, $2" : "=r"(tid));` the thread id iWakeupThread and iSuspendThread ask the kernel for, SDK marked object
 src/sce/libkernl/initsys.c 1 `__asm__ __volatile__("li $3, 90\n\tsyscall");` Copy, a system call's thunk, SDK marked object
 src/sce/libkernl/initsys.c 1 `__asm__ __volatile__("li $3, 131\n\tsyscall");` FindAddress, a system call's thunk, SDK marked object
@@ -58,6 +59,7 @@ src/sce/libmpeg/pack.c 1 `__asm__ __volatile__("move %0, $28" : "=r"(tbl[i].gp) 
 src/sce/libmpeg/mpeg.c 1 `__asm__ __volatile__("move %0, $28" : "=r"(p->cb[type].gp) : : "memory");` sceMpegAddCallback's store of gp, SDK marked object
 src/sce/libmpeg/mpeg.c 1 `__asm__ __volatile__("move %0, $28\n\tmove $28, %1"` _dispatchMpegCallback's switch to the callback's gp, SDK marked object
 src/sce/libmpeg/mpeg.c 1 `__asm__ __volatile__("move $28, %0" : : "r"(old) : "memory");` _dispatchMpegCallback's switch back, SDK marked object
+src/sce/libmpeg/mpc.c 18 `__asm__ __volatile__(".set noreorder\n"` the bodies of the 16 prediction copy routines _rix_* and _ri0_*, _copyAddRefImage and _copyRefImage: multimedia instructions, and the constant _maxval between the last body and the compiler's return, SDK marked object
 src/sce/libvu0/libvu0.c 10 `__asm__ __volatile__("lqc2 $vf4, 0x00(%1)\n"` the VU0 macro-mode statements of ApplyMatrix, OuterProduct, Normalize, the Add, Sub and MulVector, the FTOI and ITOF functions, SDK marked object
 src/sce/libvu0/libvu0.c 19 `__asm__ __volatile__(".set noreorder\n"` the VU0 macro-mode statements whose branches or register moves are ordered by hand, one a function; their labels are in the base's table, SDK marked object
 src/sce/libvu0/libvu0.c 1 `__asm__ __volatile__("lq $8, 0x00(%1)\n"` TransposeMatrix, the 128-bit integer unit, SDK marked object
