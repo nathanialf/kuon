@@ -32,10 +32,11 @@ Every function of the four ELFs comes from source, and the build takes nothing
 from your ELF but the content tables' values. The figures are in
 `docs/<slug>/PROGRESS.md` and on the dashboard page (`docs/index.html`).
 
-The rebuilt `aug2` file is not yet equal outside the loaded segment: its symbol
-names, debug information and line tables still differ
-(`docs/aug2/WHOLE_FILE.md`). Closing that, and the audit of every text the
-image does not attest, is the finishing work (`docs/FINISHING.md`).
+The rebuilt `aug2` file is not yet equal outside the loaded segment. Its line
+tables are; 1078 of its 7052 symbols have another number in a name the compiler
+made, and one source's debug information lists more types than the base's
+(`docs/aug2/WHOLE_FILE.md`). What is left is in `docs/FINISHING.md`. Which text no
+image attests is in `docs/AUDIT.md`, and which names in `docs/NAMES.md`.
 
 ## Build
 

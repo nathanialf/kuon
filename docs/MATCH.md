@@ -83,7 +83,8 @@ Names: every function, variable and source file carries the name the image
 gives (D7 as amended). `tools/quick_diff.py` reads the addresses from the
 base's symbol table; no address is tracked beside a name. What the image does not name (type tags it
 leaves out, macros, headers) gets a name derived from context, with
-`/* derived name */` on its definition line. The debug information does not
+`/* derived name */` on its definition line; `docs/NAMES.md` has the inventory
+and `tools/names_report.py` checks the marks. The debug information does not
 record typedef names, `const` or `volatile` (`tools/debug_dump.py`). `FUN_<8
 hex>` remains for the few kernel-side functions no image names (D6). The
 dumps themselves are never tracked (`docs/LEGAL.md`).
@@ -272,21 +273,17 @@ Each was open while files were held on it; the records are in
   no bytes: the sound author's check and debug message ("The sound files landed
   on the debug message"). What was fitted there and not attested is listed in
   `docs/FINISHING.md` F21.
+- **Layout.** Each statement stands on the developer's line, with blank lines
+  where his text is unknown (`docs/DECISIONS.md`, "Layout follows the base's
+  line rows"). `tools/format.sh` does it for the game's sources through
+  `tools/layout_lines.py` (`tools/README.md`, "Layout"); all 2653 line tables
+  equal the base's (`docs/aug2/WHOLE_FILE.md`).
 - **The `inline` keyword.** The base gives 28 symbols binding 13: 27
   functions of `sfx/SfxFormat.c` and the string of `RtaMemAlloc`
   (`readelf -s` on the base). Beside the keyword only a C++ `friend` gives it
   (`docs/INLINE_PROOF.md`), so the keyword is written on those 28 and on the
   effect files' matrix product ("Rulings by the heuristic", 1), and nowhere
   else.
-
-## Open questions
-
-- **Layout.** `tools/format.sh` breaks lines the developer kept whole
-  (`if (x) return;`, one statement in braces on one line). `lines` counts
-  these as `format`. By ruling the base's line rows win over the formatter, and
-  each statement goes to the developer's line with blank lines where his text
-  is unknown (`docs/DECISIONS.md`, "Layout follows the base's line rows"). The
-  tree is not laid out so yet (`docs/FINISHING.md` F7, F17).
 
 ## The compiler is fixed inside the loop
 

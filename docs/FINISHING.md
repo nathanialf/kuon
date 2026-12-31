@@ -119,8 +119,8 @@ read from the tree on 2026-12-31: done, partly or open.
   renamed (rule 4), hex to decimal (rule 5); every byte unchanged. Partly: the
   game's declarations, records and bindings follow the base's `.debug` and
   symbol table (commits 3ab7315, 129bfc2, ae934be). No sweep of `src/sce/` or
-  `src/fslib/` is recorded; placeholders left there are `unk0` and `unk4` in
-  `libsdr.c`, `unk1FC` and `unk220` in `fsmpg/mpg.c`.
+  `src/fslib/` is recorded. Two placeholders are left there: `unk1FC` and `unk220`
+  in `fsmpg/mpg.c`.
 - **F6 Stale declarations.** Declarations nothing in the link defines or names
   are removed; headers that held only them go. Open: a scan of 2026-12-31 found
   20 prototypes in `src/include/sce/` of functions that nothing under `src/`
@@ -129,18 +129,18 @@ read from the tree on 2026-12-31: done, partly or open.
 - **F7 File conventions.** Encodings (the game's strings may be Shift-JIS
   or EUC-JP; the bytes decide), line endings and the include order the
   developer's tree shows; `.clang-format` applied everywhere but where the
-  base's line rows disagree. Partly: no file under `Seimei/` or `src/` holds a byte above
-  0x7f. The formatter splits lines the developer kept on one (the `format`
-  verdict of `tools/build.sh lines`); by ruling the rows win
-  (`docs/DECISIONS.md`, "Layout follows the base's line rows"), and the tool
-  and the format check for that are not in the tree yet. `tools/format.sh
-  --check` names one file today, `sfx/SfxCommon.h`.
+  base's line rows disagree. Partly. The strings are Shift-JIS: bytes above 0x7f
+  stand in `Dss.c`, `MiniGame/GameFunc.c`, `MiniGame/MGMsg.h`,
+  `MiniGame/sgh/sghMsg.c` and `src/fslib/fsmfstrm/strm.c` (rule 16). The layout is
+  done: `tools/layout_lines.py` puts all 209 game sources on the base's lines,
+  2653 of 2653 line tables are equal, and `tools/format.sh --check` passes. No
+  image shows the include order or the line endings.
 - **F8 Docs for the finished build.** README, BUILDING, LEGAL, TARGETS,
   MATCH, DECISIONS and the docs index describe a tree built wholly from
   source; what stays unverified is stated (an ordering the bytes cannot
-  fix, a name the image does not attest). Plain, short, accurate. Partly: done
-  over the tree of 2026-12-31, and repeated after F17 and F21, which change
-  what the documents describe.
+  fix, a name the image does not attest). Plain, short, accurate. Done over the
+  tree of 2026-12-31, with the five targets, F13, F19 and F21's first pass in it;
+  repeated when `jpn` or F17 changes what the documents describe.
 - **F9 Warnings** (rule 10), under the gate. Done: a clean build prints the
   three of `docs/BUILDING.md`, "The warnings a clean build prints", each with
   its reason there.
@@ -281,25 +281,21 @@ read from the tree on 2026-12-31: done, partly or open.
   build that the bytes support and nothing else attests. Before the
   release each one is tested leave-one-out: the gate is run without it. A
   flag or option whose absence changes nothing is removed, with its
-  decision marked withdrawn. For the game's row this was done on 2026-12-31
-  over the files then landed (D8, the measured table) and is repeated over
-  the finished tree. One whose absence fails the gate keeps the
-  first differing address in its decision. D1's choice of build 3.0b38 is
-  confirmed the same way: the gate is run under each candidate build, and
-  the decision records which pass. Partly: every line of the command file, and
-  `-nostdlib` and `-main`, were taken out one at a time ("The command file is
-  tracked"). Not done: the game's row and the builds over the finished tree, and
-  `-G 0 -O2` for libdev and `kpatch`, which was never varied ("Records added
-  2026-12-31").
+  decision marked withdrawn. One whose absence fails the gate keeps the
+  first differing address in its record. D1's choice of build 3.0b38 is
+  confirmed the same way. Done over the finished tree by `tools/proof/audit.py`
+  (`docs/AUDIT.md` has every row, element and build; `docs/DECISIONS.md`, "Flags
+  that change nothing are gone"). The lines of the command file that change
+  nothing stay by ruling ("The audit's first pass", 6).
 - **F17 Whole-file equality** (`aug2`). The rebuilt file equals the base in
   its symbol table, `.debug`, `.line` and `.relmain` as well as in its loaded
   segment, and the gate becomes the whole file's (D7). Partly: the state,
   section by section and file by file, is `docs/aug2/WHOLE_FILE.md`
   (`tools/build.sh report`), the causes are in `docs/DECISIONS.md`, "The whole
   file against the base". The debug information is built, under the developer's
-  paths. Left are the developer's line numbers (F7), types and variables of
-  some files, `_sprtagdata`'s type and size, and the
-  numbers in the compiler's symbol names, which attested text alone does not
+  paths, and `.line`, `.comment` and `.reginfo` are equal. Left are the types of
+  `Rta.c`, the order of the type records in most files, and the numbers in the
+  compiler's symbol names (1078 symbols), which attested text alone does not
   close: by ruling the gate then covers every part that attested text makes
   equal, and the report names the rest ("Layout follows the base's line rows;
   counters stay a measure").

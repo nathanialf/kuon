@@ -140,8 +140,8 @@ before the build when a tool is missing, and name it.
    Both are tracked. It also writes the map `build/aug2/kuon.elf.xMAP`.
 6. `tools/check_elf.py --gate` compares the loaded segment with the base's:
    address, size in memory and every byte. On a mismatch it names the first
-   differing addresses and, from the map, the source that owns them. On the
-   other branches it compares the SHA-1 of the whole file.
+   differing addresses and, from the map, the source that owns them. For the
+   other targets it compares the SHA-1 of the whole file.
 
 What these steps read from your ELF (`baserom/aug2/baseelf.elf`), and nothing
 else:
@@ -183,7 +183,7 @@ Three, and each is expected:
 
 - `MC_Scissor.vsm:27` and `:33`, "operand out of range", from `dvp-as`
   (`docs/MATCH_VU.md`).
-- `src/sce/libc/stdio/vfprintf.c:443`, "cast from pointer to integer of
+- `src/sce/libc/stdio/vfprintf.c:431`, "cast from pointer to integer of
   different size", from ee-gcc 2.96: `%p` converts a 32-bit pointer to the
   64-bit `_uquad`. The bytes are those of the direct conversion, which extends
   the sign. A cast through `unsigned int` silences the warning and gives other

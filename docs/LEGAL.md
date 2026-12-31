@@ -195,8 +195,10 @@ disc, `SLPS-25329` (`jpn`), not yet built whole. For
 each, the build reads two files of the user's own image
 (`tools/extract_elf.py`): `SYSTEM.CNF`, to find the boot file, and the boot
 ELF it names (`SLUS_210.07` for `aug2` and `usa`, `SLES_534.11` for `pal`, `SLKA_251.71` for `kor`), which it hashes, writes under gitignored
-`baserom/<slug>/` and compares the rebuilt ELF against. The disc's other
-files are never read.
+`baserom/<slug>/` and compares the rebuilt ELF against. The build reads no other
+file of the disc. By hand, the symbol tables of the game's own IOP drivers,
+which three of the discs carry, were read for the names of a few functions
+(`docs/NAMES.md`); no table and no module is tracked.
 
 The preview build's ELF is not stripped. Its symbol table and debug sections
 are read from the user's copy at build time, and names in this tree come from

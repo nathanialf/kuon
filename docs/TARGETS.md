@@ -22,7 +22,8 @@ volume date is 2004-09-21.
 | `usa`, `pal`, `jpn`, `kor` | the whole file's SHA-1 |
 
 The rebuilt `aug2` file differs from the base outside the loaded segment, in
-its symbol table, `.debug`, `.line`, `.relmain` and `.reginfo`
+its symbol names, `.debug` and the symbol numbers of `.relmain`; `.line`,
+`.comment` and `.reginfo` are equal
 (`docs/aug2/WHOLE_FILE.md`; the causes are in `docs/DECISIONS.md`, "The whole
 file against the base"). The gate on the whole file is a finishing ticket
 (`docs/FINISHING.md` F17).
