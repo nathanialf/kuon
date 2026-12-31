@@ -98,3 +98,8 @@ src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("li $3, 89\n\tsyscall");` Exp
 src/sce/libkernl/tlbfunc.c 1 `register int i __asm__("$25");` InitTLB32MB keeps its index in $25 across its calls, which the compiler never does unasked, SDK marked object
 src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("mtc0 $0, $6\n\tsync.p");` InitTLB32MB, the TLB's instructions and registers, SDK marked object
 src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("mtc0 %0, $6\n\tsync.p" : : "r"(i));` InitTLB32MB, the TLB's instructions and registers, SDK marked object
+# docs/DECISIONS.md, "PtclMng.c: the hoisted address, by the exception bar": no
+# rule refuses an integer cast, so a row would be a stale entry. For the audit:
+# `(sceVu0FVECTOR *)(int)MRX1` in src/Seimei/src/sfx/PtclMng.c, once in each of
+# __SFX_ActDefault, __SFX_ActSprite, __SFX_ActConnectedSprite,
+# __SFX_ActAnimSprite, __SFX_ActAnimSprite2 (docs/PTCLMNG_PROOF.md).
