@@ -22,6 +22,27 @@ typedef struct {
     char FileName[32];
 } MAP_MDL_INFO; /* derived name */
 
+/* What a map object or place does when it is reached. */
+struct _EVT_DATA_ST {
+    int CtrlId;
+    int FollowId;
+    int FollowType;
+    int EventKind;
+    int EventData1;
+    int EventData2;
+    float EventDist;
+    float EventAng;
+    int EventSaveFlag;
+    int EventSaveCtrlFlag;
+    int NeckLevel;
+    unsigned int Flag1 : 1;
+    unsigned int Flag2_32 : 31;
+    int MapParts;
+    int EventSaveFlag2;
+    int EventSaveCtrlFlag2;
+    int EventData3;
+};
+
 unsigned char **GetMapFileBuf(void);
 void RemapMapFile(void *lpBuf);
 void ReadMapMdlFile(void *lpBuf);

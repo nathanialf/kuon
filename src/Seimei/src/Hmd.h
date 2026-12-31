@@ -5,4 +5,7 @@
  */
 #pragma once
 
+struct _mdlmng;
+
 float CheckHitMapLine(float (*lpPos)[4], float (*lpVec)[4]);
+unsigned int CheckHitMapGetMdlMng(struct _mdlmng *lpMdlMng, struct _mdlmng **HitMdlMng);
