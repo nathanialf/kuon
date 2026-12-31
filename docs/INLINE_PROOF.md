@@ -7,11 +7,16 @@ tables are the tool's output. Rerun it, and fail when a table differs, with
 .venv/bin/python -I tools/proof/inline_proof.py --held <dir> --check
 ```
 
-`<dir>` holds the sources that are not in the tree yet (`SfxFormat.c`, `Rta.c`,
-`DrawOT.c`, `SfxMng.c`, `SfxCommon.c`, `SfxDraw.c`, `SfxFlicker.c`,
-`SfxDomanString.c`, `PtclMng.c` and their headers); leave it out once they have
-landed. Without a source its rows are UNTESTED and the run fails. An item of an
-inventory that has no test fails the run too. The compiler is pinned by SHA-1.
+`<dir>` holds the sources that are not in the tree yet (`SfxCommon.c`,
+`SfxDomanString.c`, `PtclMng.c`); leave it out once they have landed. Without a
+source its rows are UNTESTED and the run fails. An item of an inventory that has
+no test fails the run too. The compiler is pinned by SHA-1.
+
+`docs/DECISIONS.md`, "Rulings by the heuristic", 1 (a ruling the maintainer left
+to the supervisor), grants the exception for the 29 definitions named here and
+for no other. They have landed (`SfxFormat.c`, `Rta.c`, `SfxCommon.h`), each with a row
+in `tools/dev_native_allow.txt`. Ticket F21 of `docs/FINISHING.md` reruns this
+driver on the finished tree; an exception that then fails is taken out.
 
 ## Answer
 
@@ -44,7 +49,7 @@ producer are the same.
 | `MakeWSMatrix`, `WldToScr` (`SfxDraw.c`) | plain `static`, they are under the limit |
 | `PlayNoAnim`'s matrix code (`Anim.c`) | landed without it |
 
-The smallest list that can be asked for is therefore 29 definitions: the 27 of
+The smallest list is therefore 29 definitions, and those were granted: the 27 of
 `SfxFormat.c`, `RtaMemAlloc`, and one in `SfxCommon.h`. Taking the keyword from
 any one of them breaks the symbol, order or bytes named under Minimality. In
 `SfxFormat.c` and for `RtaMemAlloc` it has to be `inline` without `static`.
@@ -111,7 +116,7 @@ Every symbol of the image with a binding that is not LOCAL, GLOBAL or WEAK, ever
 
 ## The compiler, read
 
-Every instruction of `mwccps2.exe` 3.0b38 that writes a constant with bit 0x20000, what each one is, the writers of the inliner's limit and mark, and a run of all landed sources through a copy of the compiler with a breakpoint on each writer.
+Every instruction of `mwccps2.exe` 3.0b38 that writes a constant with bit 0x20000, what each one is, the writers of the inliner's limit and mark, and a run of all landed sources through a copy of the compiler with a breakpoint on each writer. That run leaves out the files that now hold or include one of the 29 definitions.
 
 <!-- binary -->
 51 rows, 0 untested: 47 read, 2 one, 1 never reached, 1 start value and one pragma
@@ -153,7 +158,7 @@ Every instruction of `mwccps2.exe` 3.0b38 that writes a constant with bit 0x2000
 | the automatic limit (word 0x5b51ba) | all writers | 0x41fbb5 0x44102b | start value and one pragma |
 | the mark `take automatically` (0x800) | all writers | 0x46a54d | one |
 | the maker of @STRING@ names (0x4536e0) | all callers | 0x461495 | one |
-| a trap at every writer above | the 178 landed game sources, none with the keyword | 178 compile, 0 reach a trap | never reached |
+| a trap at every writer above | every landed game source without the keyword, headers included | all compile, 0 reach a trap | never reached |
 | a trap at every writer above | the small source, plain / with `inline` on h | compiles / reaches a trap | read |
 | a trap at 0x4314e5 alone | the small source with `inline` on h | reaches the trap | read |
 | a trap at 0x431525 alone | the small source with `inline` on h | compiles | read |
@@ -1014,16 +1019,16 @@ Every option the linker prints, on an object without the keyword.
 The candidate texts against the image: bytes of every function (relocations masked), bindings, order of the functions, `@STRING@` names. A row other than `as written` names only what that change breaks.
 
 <!-- files -->
-37 rows, 0 untested: 17 breaks, 15 equal, 4 OPEN, 1 listed below
+37 rows, 0 untested: 18 equal, 17 breaks, 1 OPEN, 1 listed below
 
 | Item | Test | Result | Verdict |
 | --- | --- | --- | --- |
 | SfxMng.c | as written | bytes, bindings and order equal | equal |
-| SfxCommon.c | as written | bytes: SfxCalc_QtnMakeFromMatrix | OPEN |
-| SfxDraw.c | as written | bytes: SfxDraw_DrawIndexedPrimitive2 | OPEN |
+| SfxCommon.c | as written | bytes, bindings and order equal | equal |
+| SfxDraw.c | as written | bytes, bindings and order equal | equal |
 | SfxFlicker.c | as written | bytes, bindings and order equal | equal |
 | SfxDomanString.c | as written | bytes: SfxDomanString_Draw | OPEN |
-| PtclMng.c | as written | bytes: __SFX_ActAnimSprite2, __SFX_ActAnimSprite, __SFX_ActConnectedSprite, __SFX_ActSprite and 1 more | OPEN |
+| PtclMng.c | as written | bytes, bindings and order equal | equal |
 | SfxFormat.c | as written | bytes, bindings and order equal | equal |
 | Rta.c | as written | bytes, bindings and order equal | equal |
 | DrawOT.c | as written | bytes, bindings and order equal | equal |
@@ -1035,11 +1040,11 @@ The candidate texts against the image: bytes of every function (relocations mask
 | Rta.c | no keyword, the limit raised for the file | bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; string: @STRING@RtaMemAlloc__FUi | breaks |
 | Rta.c | `static inline` | string: @STRING@RtaMemAlloc__FUi | breaks |
 | Rta.c | no keyword, each function a friend in a C++ class, #pragma cplusplus on and off round it | bytes, bindings and order equal | equal |
-| SFX_MUL_MATRIX, 6 files | no keyword | SfxMng.c: _SubFunc_Plume_Move, __SFXMNG_Ground_Act, __SFXMNG_Ground_Init, __SFXMNG_CallSfx_Act, __SFXMNG_CallEmitter_Act, __SFXMNG_Default2_Act, __SFXMNG_Default_Act; SfxCommon.c: SfxCalc_MakeMatrix_SPYRT, SfxCalc_MakeRotTransMatrix_I; SfxDraw.c: SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld; SfxFlicker.c: _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D; PtclMng.c: _Model2_SetMdlParamToMdlMng, __SFX_ActModel2, __SFX_InitModel2, __SFX_ActPlume, __SFX_InitPlume, _SubFunc_Plume_Move, __SFX_InitAnimSprite2, __SFX_InitAnimSprite, __SFX_InitConnectedSprite, __SFX_ActTracer, __SFX_InitTracer, __SFX_InitDistortion, __SFX_ActSprite2, __SFX_InitSprite, _SetMdlParamToMdlMng, __SFX_InitDefault | breaks |
+| SFX_MUL_MATRIX, 6 files | no keyword | SfxMng.c: _SubFunc_Plume_Move, __SFXMNG_Ground_Act, __SFXMNG_Ground_Init, __SFXMNG_CallSfx_Act, __SFXMNG_CallEmitter_Act, __SFXMNG_Default2_Act, __SFXMNG_Default_Act; SfxCommon.c: SfxCalc_MakeMatrix_SPYRT, SfxCalc_MakeRotTransMatrix_I; SfxDraw.c: SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld; SfxFlicker.c: _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D; PtclMng.c: _Model2_SetMdlParamToMdlMng, __SFX_ActModel2, __SFX_InitModel2, __SFX_ActPlume, __SFX_InitPlume, _SubFunc_Plume_Move, __SFX_ActAnimSprite2, __SFX_InitAnimSprite2, __SFX_ActAnimSprite, __SFX_InitAnimSprite, __SFX_InitConnectedSprite, __SFX_ActTracer, __SFX_InitTracer, __SFX_InitDistortion, __SFX_ActSprite2, __SFX_ActSprite, __SFX_InitSprite, _SetMdlParamToMdlMng, __SFX_InitDefault | breaks |
 | SFX_MUL_MATRIX, 6 files | `inline` alone | every function as with the keyword | equal |
 | SFX_MUL_MATRIX, 6 files | no keyword, #pragma push, inline_max_auto_size(32), pop round it | every function as with the keyword | equal |
 | SFX_MUL_MATRIX, 6 files | no keyword, a friend in a C++ class, #pragma cplusplus on and off round it | every function as with the keyword | equal |
-| SFX_MUL_MATRIX, 6 files | no keyword, the limit's pragma without pop | SfxMng.c: __SFXMNG_DmyPolyHoming_Init, __SFXMNG_Plume_Init, __SFXMNG_WhirlPool_Init, __SFXMNG_Ground_Init, __SFXMNG_WolfCard_Init, __SFXMNG_Karyu_Init, __SFXMNG_PLight_Init, __SFXMNG_SE_Init, __SFXMNG_Spirit_Init, __SFXMNG_HitObject_Init, __SFXMNG_CallSfx_Init, __SFXMNG_CallEmitter_Init, __SFXMNG_Default2_Init, __SFXMNG_Default_Init, SfxMng_EnableAction, SfxMng_EnableDraw; SfxDraw.c: SfxDraw_DrawIndexedPrimitive3, SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld, SfxDraw_DrawSprite_Scr; PtclMng.c: __SFX_InitModel2, __SFX_InitPlume, __SFX_InitFireFly, __SFX_InitAnimSprite2, __SFX_InitAnimSprite, __SFX_InitConnectedSprite, __SFX_InitTracer, __SFX_DrawDistortion, __SFX_InitDistortion, __SFX_InitSprite2, __SFX_InitSprite, __SFX_InitDefault, _SfxFreeIndex, PtclMng_SfxCreate | breaks |
+| SFX_MUL_MATRIX, 6 files | no keyword, the limit's pragma without pop | SfxMng.c: __SFXMNG_DmyPolyHoming_Init, __SFXMNG_Plume_Init, __SFXMNG_WhirlPool_Init, __SFXMNG_Ground_Init, __SFXMNG_WolfCard_Init, __SFXMNG_Karyu_Init, __SFXMNG_PLight_Init, __SFXMNG_SE_Init, __SFXMNG_Spirit_Init, __SFXMNG_HitObject_Init, __SFXMNG_CallSfx_Init, __SFXMNG_CallEmitter_Init, __SFXMNG_Default2_Init, __SFXMNG_Default_Init, SfxMng_EnableAction, SfxMng_EnableDraw; SfxDraw.c: SfxDraw_DrawIndexedPrimitive3, SfxDraw_DrawIndexedPrimitive2, SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld, SfxDraw_DrawSprite_Scr; PtclMng.c: __SFX_InitModel2, __SFX_InitPlume, __SFX_InitFireFly, __SFX_InitAnimSprite2, __SFX_InitAnimSprite, __SFX_InitConnectedSprite, __SFX_InitTracer, __SFX_DrawDistortion, __SFX_InitDistortion, __SFX_InitSprite2, __SFX_InitSprite, __SFX_InitDefault, _SfxFreeIndex, PtclMng_SfxCreate | breaks |
 | SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | macro: 343 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld | breaks |
 | SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | macro with a block and locals: 1 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld | breaks |
 | SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | macro with do while: 1 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld | breaks |
@@ -1051,10 +1056,10 @@ The candidate texts against the image: bytes of every function (relocations mask
 | SfxFlicker.c, `@<n>` | macro with do while | steps of the image/ours: 7/7 32/58 14/14 36/62 | breaks |
 | SfxFlicker.c, `@<n>` | macro with a block and locals | steps of the image/ours: 7/7 32/50 14/14 36/54 | breaks |
 | SfxFlicker.c, `@<n>` | macro | steps of the image/ours: 7/7 32/44 14/14 36/48 | breaks |
-| SfxCommon.h | the keyword: the 178 landed game objects | 178 equal | equal |
-| SfxCommon.h | the pragma: the 178 landed game objects | 178 equal | equal |
+| SfxCommon.h | the keyword: the objects of the other landed game sources | all equal | equal |
+| SfxCommon.h | the pragma: the objects of the other landed game sources | all equal | equal |
 | DrawOT.c | its own product | no keyword and no pragma in the file | equal |
-| every game source | search for the keyword in 191 texts | Rta.c, SfxCommon.h, SfxFormat.c | listed below |
+| every game source and header | search for the keyword | Rta.c, SfxCommon.h, SfxFormat.c | listed below |
 <!-- /files -->
 
 ## Minimality
@@ -1067,7 +1072,7 @@ The keyword removed from one function at a time.
 | Item | Test | Result | Verdict |
 | --- | --- | --- | --- |
 | Rta.c: RtaMemAlloc | keyword removed here alone | string: @STRING@RtaMemAlloc__FUi | needed |
-| SfxCommon.h: SFX_MUL_MATRIX | keyword removed here alone | SfxMng.c: bytes: _SubFunc_Plume_Move, __SFXMNG_Ground_Act, __SFXMNG_Ground_Init, __SFXMNG_CallSfx_Act and 3 more; SfxCommon.c: bytes: SfxCalc_MakeMatrix_SPYRT, SfxCalc_MakeRotTransMatrix_I; SfxDraw.c: bytes: SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld; SfxFlicker.c: bytes: _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D; PtclMng.c: bytes: _Model2_SetMdlParamToMdlMng, __SFX_ActModel2, __SFX_InitModel2, __SFX_ActPlume and 12 more | needed |
+| SfxCommon.h: SFX_MUL_MATRIX | keyword removed here alone | SfxMng.c: bytes: _SubFunc_Plume_Move, __SFXMNG_Ground_Act, __SFXMNG_Ground_Init, __SFXMNG_CallSfx_Act and 3 more; SfxCommon.c: bytes: SfxCalc_MakeMatrix_SPYRT, SfxCalc_MakeRotTransMatrix_I; SfxDraw.c: bytes: SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld; SfxFlicker.c: bytes: _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D; PtclMng.c: bytes: _Model2_SetMdlParamToMdlMng, __SFX_ActModel2, __SFX_InitModel2, __SFX_ActPlume and 15 more | needed |
 | SfxFormat.c: erp_linear | keyword removed here alone | binding: erp_linear | needed |
 | SfxFormat.c: erp_none | keyword removed here alone | binding: erp_none | needed |
 | SfxFormat.c: erp_ei | keyword removed here alone | binding: erp_ei | needed |

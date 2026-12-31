@@ -54,6 +54,7 @@ CC = ROOT / "tools/cc"
 PARTS = ("image", "binary", "pragmas", "keywords", "options", "structures", "builds", "linker", "files", "minimal")
 Row = collections.namedtuple("Row", "item test result verdict")
 HELD = None
+KEYWORD = re.compile(r"(?m)^[^/*#]*\b(?:__)?inline(?:__)?\b")
 
 
 def many(f, items, n=max(2, (os.cpu_count() or 4) - 1)):
@@ -337,11 +338,12 @@ def part_binary():
         p.write_bytes(b)
         return p
     allx = trapped(traps)
-    tree = [s for s in landed()]
-    held = Tree()
-    bad = [s for s in many(lambda s: s if not held.compile(s, exe=allx)[0].exists() else None, tree) if s]
-    rows.append(Row("a trap at every writer above", f"the {len(tree)} landed game sources, none with the keyword",
-                    f"{len(tree) - len(bad)} compile, {len(bad)} reach a trap", "never reached" if not bad else "REACHED"))
+    laid = Tree()
+    has = {s for s in landed() if laid.has_keyword(s)}
+    tree = [s for s in landed() if s not in has]
+    bad = [s for s in many(lambda s: s if not laid.compile(s, exe=allx)[0].exists() else None, tree) if s]
+    rows.append(Row("a trap at every writer above", "every landed game source without the keyword, headers included",
+                    f"{'all' if not bad else len(tree) - len(bad)} compile, {len(bad)} reach a trap", "never reached" if not bad else "REACHED"))
     plain, kw = source(), source(h="inline " + H + " " + HB)
     rows.append(Row("a trap at every writer above", "the small source, plain / with `inline` on h",
                     " / ".join("compiles" if small(x, exe=allx).ok else "reaches a trap" for x in (plain, kw)), "read"))
@@ -746,6 +748,15 @@ class Tree:
         p = ROOT / src
         return self.over.get(src) or (p.read_text(encoding="latin-1") if p.exists() else None)
 
+    def has_keyword(self, src, seen=None):
+        """Whether the text, or a header of the game that it includes, defines a function with the keyword."""
+        seen = set() if seen is None else seen
+        t = strip(self.text(src) or "")
+        seen.add(src)
+        return bool(KEYWORD.search(t)) or any(
+            self.has_keyword(h, seen) for m in re.finditer(r'(?m)^\s*#\s*include\s+"([^"]+)"', t)
+            if (h := os.path.normpath(os.path.join(os.path.dirname(src), m[1]))) not in seen)
+
     def compile(self, src, extra=(), exe=None):
         t = Path(tempfile.mkdtemp(dir=WORK / "tree"))
         (t / "build").symlink_to(ROOT / "build")
@@ -936,14 +947,15 @@ def part_files():
     for k, x in (("the keyword", definition), ("the pragma", limited(definition))):
         now = objects(put(x))
         n = sum(a is not None and a == b for a, b in zip(first, now))
-        rows.append(Row("SfxCommon.h", f"{k}: the {len(files)} landed game objects", f"{n} equal", "equal" if n == len(files) else "breaks"))
+        rows.append(Row("SfxCommon.h", f"{k}: the objects of the other landed game sources", "all equal" if n == len(files) else f"{n} of {len(files)} equal", "equal" if n == len(files) else "breaks"))
     # Case D.
     t = tree.text(where("DrawOT.c"))
     rows.append(Row("DrawOT.c", "its own product", "no keyword and no pragma in the file" if not re.search(r"\binline\b|inline_max", t) else "keyword",
                     "equal" if not known["DrawOT.c"] else "breaks"))
     held = {where(n) for n in GAME}
-    kw = [s for s in {*landed(), *(h for h in held if tree.text(h))} if re.search(r"(?m)^[^/*#]*\b__?inline|(?m:^[^/*#]*\binline\b)", strip(tree.text(s) or ""))]
-    rows.append(Row("every game source", f"search for the keyword in {len(set(landed()) | held)} texts", ", ".join(sorted(os.path.basename(k) for k in kw)), "listed below"))
+    headers = {str(h.relative_to(ROOT)) for h in (ROOT / "src/Seimei").rglob("*.h")}
+    kw = [s for s in {*landed(), *headers, *(h for h in held if tree.text(h))} if KEYWORD.search(strip(tree.text(s) or ""))]
+    rows.append(Row("every game source and header", "search for the keyword", ", ".join(sorted(os.path.basename(k) for k in kw)), "listed below"))
     return rows
 
 

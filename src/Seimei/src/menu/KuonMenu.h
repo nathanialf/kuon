@@ -72,6 +72,6 @@ int KnMenuMng_CallSave(void);
 float (*KnMenuMng_GetDrawPos(enum _KUON_MENU__TYPE_EN menu_id, int ctrl, int item))[4];
 int KnMenuMng_GetPlayMenu_All(void);
 int KnMenuMng_GetPlayMenu(enum _KUON_MENU__TYPE_EN menu_id);
-int KnMenuMng_MenuIdCtrlIdCheck(void);
+int KnMenuMng_MenuIdCtrlIdCheck(enum _KUON_MENU__TYPE_EN menu_id, int ctrl);
 
 #endif /* SEIMEI_KUONMENU_H */
