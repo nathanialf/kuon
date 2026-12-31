@@ -11,7 +11,25 @@
 #ifndef SCE_LIBPAD_LIBPAD_H
 #define SCE_LIBPAD_LIBPAD_H
 
+/* a quadword, as the pad library's work area is counted */
+typedef unsigned int u_long128 __attribute__((mode(TI)));
+
+/* what scePadGetState returns */
+#define scePadStateDiscon 0
+#define scePadStateFindCTP1 2
+#define scePadStateStable 6
+
+/* what scePadGetReqState returns */
+#define scePadReqStateComplete 0
+#define scePadReqStateFaild 1
+
+/* term of scePadInfoMode */
+#define InfoModeCurID 1
+#define InfoModeCurExID 2
+#define InfoModeIdTable 4
+
 int scePadEnterPressMode(int port, int slot);                    /* definition in sce/ */
+int scePadExitPressMode(int port, int slot);                     /* definition in sce/ */
 int scePadGetReqState(int port, int slot);                       /* definition in sce/ */
 int scePadGetState(int port, int slot);                          /* definition in sce/ */
 int scePadInfoAct(int port, int slot, int act, int term);        /* definition in sce/ */
