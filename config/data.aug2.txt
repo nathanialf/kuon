@@ -43,3 +43,4 @@ src/Seimei/src/Riddle.c R003_CurReferBoxId
 src/Seimei/src/Riddle.c PlayRiddle002.OffSet
 src/Seimei/src/Riddle.c InitRiddle003.BasePos
 src/Seimei/src/Riddle.c InitRiddle003.InitPos
+src/Seimei/src/Peep.c PeepCameraInfo
