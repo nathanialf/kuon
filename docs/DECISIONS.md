@@ -1450,3 +1450,17 @@ compiler's):
   helper with a place in the file's free lines and the counter's
   support.
 No compiler difference is indicated in any of the three.
+
+### The prebuilt libraries are whole; the allocator's tie-break (2026-12-31)
+
+`fsmpg` and `fsmmo` are landed whole (`audioDec.c`, `disp.c`,
+`MmoFsFontDraw.c` last). What settled their register differences was
+read in the compiler: virtual registers are numbered parameters first,
+then locals in declaration order, then temporaries, and that number
+breaks ties between equal spill costs. So declaration order is text
+the bytes attest. Accepted as developer text and listed for F21:
+`unsigned int *buf = packet;` in `clearGsMem` (a typed copy of a
+`void *` parameter, passed to `sceGifPkInit`, which takes that type;
+the parameter's `void *` is our derivation, the library has no
+`.debug`) and the cursor `uiAddr = uiTbp` in `_TransTexture` (the loop
+advances it).
