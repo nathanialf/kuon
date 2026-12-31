@@ -1,0 +1,163 @@
+#include "sce/libsdr.h"
+#include "sce/stddef.h"
+#include "sce/string.h"
+#include "../../fslib/lib/fslibsdsynth.h"
+#include "Snd.h"
+#include "SndReverb.h"
+
+typedef enum {
+    REVERB_CMD_NONE,
+    REVERB_CMD_TYPECHANGE,
+    REVERB_CMD_VOLCHANGE
+} REVERB_CMD; /* derived name */
+
+typedef struct {
+    unsigned char ucType;
+    unsigned char ucVolume;
+    unsigned char ucDelay;
+    unsigned char ucFeedback;
+    char cDmy[4];
+} REVERB_STATUS; /* derived name */
+
+typedef struct {
+    REVERB_STATUS Current;
+    REVERB_STATUS Next;
+    REVERB_CMD Cmd;
+} REVERB_MNG; /* derived name */
+
+REVERB_MNG s_Mng;
+
+static void _SetReverb(int iMode, signed short sDelay, signed short sFeedback,
+                       signed short sVolume);
+
+void SND_SetReverbOff(void)
+{
+    _SetReverb(SD_REV_MODE_OFF, 0, 0, 0);
+}
+
+void SND_SetReverbStudioC(int iVol)
+{
+    _SetReverb(SD_REV_MODE_STUDIO_C, 0, 0, iVol);
+}
+
+static void _SetReverb(int iMode, signed short sDelay, signed short sFeedback, signed short sVolume)
+{
+    SND_CLAMP(sDelay, 0, 127)
+    SND_CLAMP(sFeedback, 0, 127)
+    SND_CLAMP(sVolume, 0, 127)
+
+    s_Mng.Next.ucType = iMode;
+    s_Mng.Next.ucVolume = sVolume;
+    s_Mng.Next.ucDelay = sDelay;
+    s_Mng.Next.ucFeedback = sFeedback;
+}
+
+/* the reverb unit of one core, from the current state */
+static void _AddReverb(int iCore) /* derived name */
+{
+    g_pSndMng->rid[SND_REVERB_SECORE0 + iCore] = fssdsynthAddReverb(
+        s_Mng.Current.ucType, s_Mng.Current.ucVolume * 129, s_Mng.Current.ucVolume * 129,
+        s_Mng.Current.ucDelay, s_Mng.Current.ucFeedback, s_Mng.Current.ucVolume * 129,
+        s_Mng.Current.ucVolume * 129, iCore);
+}
+
+static void _ExecReverb(int iCore) /* derived name */
+{
+    int iHandle = g_pSndMng->rid[SND_REVERB_SECORE0 + iCore];
+
+    if (iHandle >= 0 && iHandle < FSSD_SYNTH_REVERB_MAX)
+        fssdsynthSetReverb(iHandle);
+}
+
+static void _RemoveReverb(int iCore) /* derived name */
+{
+    int iHandle = g_pSndMng->rid[SND_REVERB_SECORE0 + iCore];
+
+    if (iHandle >= 0 && iHandle < FSSD_SYNTH_REVERB_MAX) {
+        fssdsynthRemoveReverb(iHandle);
+        g_pSndMng->rid[SND_REVERB_SECORE0 + iCore] = -1;
+    }
+}
+
+static void _SetEffectVolume(int iVolume) /* derived name */
+{
+    int iParam;
+
+    SND_CLAMP(iVolume, 0, 127)
+    iParam = iVolume * 129;
+    SND_CLAMP(iParam, 0, 16383)
+
+    fssdsynthSetParam(SD_P_EVOLL | SD_CORE_1, iParam);
+    fssdsynthSetParam(SD_P_EVOLR | SD_CORE_1, iParam);
+}
+
+void SND_ReverbProc(void)
+{
+    REVERB_STATUS *pCur = &s_Mng.Current;
+    REVERB_STATUS *pNext = &s_Mng.Next;
+
+    if (g_pSndMng == NULL)
+        return;
+
+    if (pCur->ucType != pNext->ucType) {
+        if (pCur->ucVolume > 0) {
+            pCur->ucVolume--;
+            _SetEffectVolume(pCur->ucVolume);
+        } else {
+            memcpy(pCur, pNext, sizeof(REVERB_STATUS));
+            pCur->ucVolume = 0;
+            _RemoveReverb(1);
+            _AddReverb(1);
+            _ExecReverb(1);
+        }
+    } else {
+        char volcheck = 0;
+        char etccheck = 0;
+
+        if (pCur->ucVolume != pNext->ucVolume) {
+            if (pCur->ucVolume > pNext->ucVolume) {
+                pCur->ucVolume--;
+            } else {
+                pCur->ucVolume++;
+            }
+            volcheck = 1;
+        }
+
+        if (pCur->ucDelay != pNext->ucDelay) {
+            if (pCur->ucDelay > pNext->ucDelay)
+                pCur->ucDelay--;
+            else
+                pCur->ucDelay++;
+            etccheck++;
+        }
+        if (pCur->ucFeedback != pNext->ucFeedback) {
+            if (pCur->ucFeedback > pNext->ucFeedback)
+                pCur->ucFeedback--;
+            else
+                pCur->ucFeedback++;
+            etccheck++;
+        }
+
+        if (etccheck > 0) {
+            _AddReverb(1);
+        } else if (volcheck) {
+            _SetEffectVolume(pCur->ucVolume);
+        }
+    }
+}
+
+void SND_InitReverb(void)
+{
+    int i;
+
+    for (i = 0; i < SND_ARRAY_NUM(g_pSndMng->rid); i++) {
+        g_pSndMng->rid[i] = -1;
+    }
+
+    _SetReverb(SD_REV_MODE_OFF, 0, 0, 0);
+
+    _AddReverb(0);
+    _AddReverb(1);
+    _ExecReverb(0);
+    _ExecReverb(1);
+}
