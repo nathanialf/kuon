@@ -13,7 +13,7 @@ scan gets wrong is corrected when the function is matched, since the compiled
 function has its real extent.
 
     survey_elf.py            write config/functions.<slug>.txt (<addr> <size>)
-    survey_elf.py --md       also write docs/SURVEY.md
+    survey_elf.py --md       also write docs/SURVEY.md (aug2) or docs/<slug>/SURVEY.md
 """
 from __future__ import annotations
 
@@ -125,7 +125,10 @@ ends at {hi:#x}; the file's data ends at {vaddr + len(image):#x}; from there to
 {mem_end:#x} is zero-initialised (`.sbss` first: the gp-relative loads the
 matched functions make land just past the file's data).
 """
-        (kuon_version.ROOT / "docs" / "SURVEY.md").write_text(md)
+        # The first target's survey is the one the other documents cite.
+        at = p["docs"] if p["slug"] != kuon_version.VERSIONS[0] else kuon_version.ROOT / "docs"
+        at.mkdir(parents=True, exist_ok=True)
+        (at / "SURVEY.md").write_text(md)
     return 0
 
 

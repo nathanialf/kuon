@@ -80,6 +80,7 @@ from elftools.elf.elffile import ELFFile  # noqa: E402
 import debug_dump  # noqa: E402
 import gen_data_inc  # noqa: E402
 import kuon_version  # noqa: E402
+import version_text  # noqa: E402
 from compile_game import compile_sources  # noqa: E402
 from kuon_elf import base_image, obj_path, read_link_order  # noqa: E402
 from gen_ninja import read_flags  # noqa: E402
@@ -321,7 +322,7 @@ def check(p, dump, image, src, flags, landed):
     changed = alloc_changes(plain.alloc, ours.alloc)
     if changed:
         return "-g changes allocated sections: " + "; ".join(changed), [], {}
-    text = Text((ROOT / src).read_text(encoding="latin-1"))
+    text = Text(version_text.read(src, p["slug"]))
     single = Obj(compile_g(p, src, flags, text.exploded(), "tokens"))
     changed = alloc_changes(plain.alloc, single.alloc)
     if changed:

@@ -7,7 +7,7 @@
 #   gate-all      gate for every configured target, from a clean build/<slug>/
 #   progress      docs/<slug>/progress.json and PROGRESS.md (tools/progress.py)
 #   progress-all  progress for every configured target
-#   survey        config/functions.<slug>.txt and docs/SURVEY.md
+#   survey        config/functions.<slug>.txt and docs/SURVEY.md (docs/<slug>/SURVEY.md for another than aug2)
 #   debug         baserom/<slug>/debug/ from the base's debug sections (never tracked)
 #   lines [FILE]  build/<slug>/line_check.txt: our line tables against the base's (a report)
 #   layout FILE   put the statements of a game source on the base's lines (tools/layout_lines.py)
@@ -27,11 +27,14 @@ slug() { $PY tools/kuon_version.py; }
 versions() { $PY -c 'import sys; sys.path.insert(0, "tools"); import kuon_version; print(" ".join(kuon_version.configured_versions()))'; }
 
 need_base() {
-    local elf; elf="$($PY tools/kuon_version.py baseelf)"
-    if [[ ! -f "$elf" ]]; then
-        echo "build: $elf is missing; run ./build.sh (it extracts it from your disc image)" >&2
-        exit 1
-    fi
+    local v elf
+    for v in $($PY tools/kuon_version.py needs); do
+        elf="$(VERSION="$v" $PY tools/kuon_version.py baseelf)"
+        if [[ ! -f "$elf" ]]; then
+            echo "build: $elf is missing; run ./build.sh (it extracts it from your disc image)" >&2
+            exit 1
+        fi
+    done
 }
 # From the compiler words of config/flags.<slug>.txt and what tools/kuon_version.py
 # and tools/gen_ninja.py say each word runs: the one list, which setup.sh reads too.
