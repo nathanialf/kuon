@@ -14,8 +14,6 @@
 
 enum _MBCharType { MBType_SB, MBType_DB1, MBType_DB2, MBType_ERR };
 
-extern PADDATA *lpPadData[2]; /* Pad.c */
-
 static char msgmng_error_str[256];
 
 static int MsgMng_Alloc(struct _MSG_MNG_ST *pMsgMng);

@@ -60,8 +60,3 @@ void SetGoToTitleFade(void);
 void SetGoToEndingFlag(void);
 int CheckGoToEndingFlag(void);
 void SetGoToEndingFade(void);
-
-/* The other sources' entry points main calls, whose headers are not in the tree yet. */
-void LoadTitleTexture(void);    /* Title.c */
-void TitleLoop(int AfterClear); /* Title.c */
-void FreeTitleTexture(void);    /* Title.c */

@@ -31,7 +31,3 @@ int CheckNowFade(int Type);
 int CheckFadeType(void);
 void SetFadeSceneLoad(int SceneNo, int CamId);
 void SetFadeMovieLoad(int SceneNo, int CamId, int MovieId);
-
-/* The other sources' entry points this file calls, whose headers are not in the tree yet. */
-int GetDramaReadFlag(void);                               /* Drama.c */
-void ReadDramaData(int sceneID, int dramaID, int bSetUp); /* Drama.c */

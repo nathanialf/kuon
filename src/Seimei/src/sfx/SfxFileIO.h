@@ -7,24 +7,7 @@
 #ifndef SEIMEI_SFXFILEIO_H
 #define SEIMEI_SFXFILEIO_H
 
-/* Of Binder.c, declared here until this source can use their headers. */
-typedef struct {
-    unsigned short fileID;   /* 0 */
-    unsigned short groupID;  /* 2 */
-    unsigned int dataoffset; /* 4 */
-    unsigned int nameoffset; /* 8 */
-} BINDOFFSET;                /* derived name */
-
-typedef struct {
-    char appname[4];       /* 0 */
-    unsigned int version;  /* 4 */
-    unsigned int filesize; /* 8 */
-    unsigned int filenum;  /* 12 */
-} BINDHEAD;                /* derived name */
-
-unsigned int GetBindNum(BINDHEAD *lpBindHead);
-void RemapBinderFile(void *lpBuf);
-unsigned int GetBindOffsetByIndex(BINDHEAD *lpBindHead, unsigned short Index);
+#include "Binder.h"
 
 char *SfxFIO_GetSfxDataFile_Data(void);
 char *SfxFIO_GetPtclDataFile_Data(void);
