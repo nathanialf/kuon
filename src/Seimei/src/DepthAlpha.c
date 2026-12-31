@@ -1,4 +1,5 @@
 #include "DepthAlpha.h"
+#include "Draw.h"
 #include "DrawMng.h"
 #include "Memory.h"
 #include "Packet.h"
@@ -13,31 +14,6 @@
 #define DEPTH_H 448     /* derived name */
 #define DEPTH_BLOCK 8   /* derived name: the depth is sampled once a block of 8 x 8 pixels */
 #define DEPTH_BP 0x2A00 /* derived name: where the copy of the frame and its alpha are built */
-
-/* GS pixel formats. */
-#define PSMCT24 1 /* derived name */
-#define PSMT8H 27 /* derived name */
-#define PSMZ24 49 /* derived name */
-
-/* GS registers by address. */
-#define GS_RGBAQ 1      /* derived name */
-#define GS_FRAME_1 76   /* derived name */
-#define GS_BITBLTBUF 80 /* derived name */
-#define GS_TRXPOS 81    /* derived name */
-#define GS_TRXREG 82    /* derived name */
-#define GS_TRXDIR 83    /* derived name */
-
-/* Values of GS registers.  Derived names. */
-#define GS_SET_BITBLTBUF(sbp, sbw, spsm, dbp, dbw, dpsm)                                           \
-    ((unsigned long)(sbp) | ((unsigned long)(sbw) << 16) | ((unsigned long)(spsm) << 24) |         \
-     ((unsigned long)(dbp) << 32) | ((unsigned long)(dbw) << 48) | ((unsigned long)(dpsm) << 56))
-#define GS_SET_TRXREG(rrw, rrh) ((unsigned long)(rrw) | ((unsigned long)(rrh) << 32))
-#define GS_SET_FRAME(fbp, fbw, psm, fbmsk)                                                         \
-    ((unsigned long)((fbp) | ((fbw) << 16) | ((psm) << 24)) | ((unsigned long)(fbmsk) << 32))
-#define GS_SET_TEX0(tbp, tbw, psm, tw, th, tcc, tfx)                                               \
-    ((unsigned long)(tbp) | ((unsigned long)(tbw) << 14) | ((unsigned long)(psm) << 20) |          \
-     ((unsigned long)(tw) << 26) | ((unsigned long)(th) << 30) | ((unsigned long)(tcc) << 34) |    \
-     ((unsigned long)(tfx) << 35))
 
 static unsigned char AlphaData[DEPTH_W * DEPTH_H];
 static unsigned int DMABuf[4096];
