@@ -106,42 +106,42 @@ void InitVagStm(void)
 {
     unsigned int i;
 
+
     fssdivagInit();
+
     fssdivagSetPacket(4096);
+
     fssdivagSetSpuMemory(0x1e0000, 0x10000);
+
     fssdivagSetCoreVoice(40);
+
+
+
+
     fssdivagSetDmaChannel(1);
+
 
     fssdivagSetPlayStartCallBack(VagStmStartCallBack);
     fssdivagSetPlayEndCallBack(VagStmEndCallBack);
 
+
     fssdivagSetMasterVolume(VAGSTM_VOL_MAX, VAGSTM_VOL_MAX);
+
 
     BgmVol = VAGSTM_VOL_MAX;
     VoiceVol = VAGSTM_VOL_MAX;
 
+
     memset(VagStmMng, 0, sizeof(VagStmMng));
-    for (i = 0; i < VAGSTM_MAX; i++)
-    {
-        if (i == VAGSTM_TRACK_BGM || i == VAGSTM_TRACK_GENERAL)
+    for (i = 0; i < VAGSTM_MAX; i++) {
+        if (i == VAGSTM_TRACK_BGM || i == VAGSTM_TRACK_GENERAL) {
             VagStmMng[i].Channel = 2;
-        else
-            VagStmMng[i].Channel = 1;
+            continue;
+        }
+        VagStmMng[i].Channel = 1;
+
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
