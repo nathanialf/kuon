@@ -13,12 +13,12 @@ typedef struct {
 } FONT_COLOR; /* derived name */
 
 void FontInit(void);
-void FontDrawBegin(void);
+void FontDrawBegin(int bPacket); /* the parameter is unused: its name is derived */
 void FontDrawEnd(void);
 void SetFontColor(FONT_COLOR col);
 void SetFontColorRGBA(unsigned int rgba);
 void SetLastFontColor(void);
 void GetFontColor(FONT_COLOR *col);
-void FontPrintXY(float x, float y, char *lpFormat);
-void FontPrintInRect(float left, float top, float right, float bottom, char *lpFormat);
+void FontPrintXY(float x, float y, char *lpFormat, ...);
+void FontPrintInRect(float left, float top, float right, float bottom, char *lpFormat, ...);
 void TransFontTex(void);

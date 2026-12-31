@@ -6,3 +6,4 @@
 src/Seimei/fslib/lib/fslibvu0.c 1 `asm("lq $6, 0(%1)\n"` fsvu0_CopyVectorF, .line 50-51 (the last store is in the return's delay slot)
 src/Seimei/fslib/lib/fslibvu0.c 2 `asm("lqc2 $vf1, 0x00(%1)\n"` fsvu0_MulMatrix, .line 499-526; fsvu0_ApplyMatrix, .line 544-553 (the last store is in the return's delay slot)
 src/Seimei/fslib/lib/fslibvu0.c 5 `asm("lqc2 $vf16, 0x00(%1)\n"` fsvu0_AddVector, .line 666-669; fsvu0_SubVector, .line 706-709; fsvu0_ScaleVector, .line 747-750; fsvu0_OuterProduct, .line 789-793; fsvu0_Normalize, .line 840-850 (the last store is in the return's delay slot)
+src/Seimei/src/MathUtil.c 1 `    __asm__ __volatile__("` Math_GetDist, .line 133-142

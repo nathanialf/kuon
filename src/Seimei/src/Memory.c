@@ -13,7 +13,7 @@ struct _allocmng {
     unsigned int size;
     struct _allocmng *prev;
     struct _allocmng *next;
-    char *lpfuncname;
+    const char *lpfuncname;
 };
 
 /* The linker command file's symbols: the stack's size and the end of the program. */
@@ -30,8 +30,8 @@ static unsigned int GetHeapSize(void);
 static struct _allocmng *GetFreeAllocMng(void);
 static struct _allocmng *SetAllocMng(unsigned int addr, unsigned int size);
 static struct _allocmng *SearchFreeMemory(unsigned int size, unsigned int align);
-static void *AllocateMemory(unsigned int size, unsigned int align, char *lpFuncName,
-                            char *lpUseName);
+static void *AllocateMemory(unsigned int size, unsigned int align, const char *lpFuncName,
+                            const char *lpUseName);
 static unsigned int FreeMemory(void *lpMem);
 
 void MemInit(void)
@@ -68,7 +68,7 @@ static unsigned int GetHeapSize(void)
     return HeapSize;
 }
 
-void *MemAllocReal(unsigned int size, char *lpFuncName, char *lpUseName)
+void *MemAllocReal(unsigned int size, const char *lpFuncName, const char *lpUseName)
 {
     void *lpAddr;
 
@@ -81,7 +81,8 @@ void *MemAllocReal(unsigned int size, char *lpFuncName, char *lpUseName)
     return lpAddr;
 }
 
-void *MemAllocAlignReal(unsigned int size, unsigned int align, char *lpFuncName, char *lpUseName)
+void *MemAllocAlignReal(unsigned int size, unsigned int align, const char *lpFuncName,
+                        const char *lpUseName)
 {
     void *lpAddr;
 
@@ -158,8 +159,8 @@ void SetFixMemoryEndIndex(void)
     FixMemEndIndex = AllocMng[0].prev->no;
 }
 
-static void *AllocateMemory(unsigned int size, unsigned int align, char *lpFuncName,
-                            char *lpUseName)
+static void *AllocateMemory(unsigned int size, unsigned int align, const char *lpFuncName,
+                            const char *lpUseName)
 {
     struct _allocmng *lpBaseMng;
     struct _allocmng *lpAllocMng;

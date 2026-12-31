@@ -92,7 +92,7 @@ void MyAppear(int MyNo, struct _mdlmng *lpMy, float *Pos, float AngY);
 void MyReset(struct _mdlmng *lpMy);
 void MyFree(void);
 void MyPlay(struct _mdlmng *lpMy);
-void ClearMyStruggleStick(MY_CTRL *lpCtrl);
+void ClearMyStruggleStick(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 void CheckMyStruggleStick(MY_CTRL *lpCtrl);
 MY_EQUIP *GetMyEquip(struct _mdlmng *lpMy, int button);
 void InitMyEquip(void);
