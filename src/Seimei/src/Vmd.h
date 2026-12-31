@@ -17,9 +17,39 @@ typedef struct {
 } VMDBOUNDBOX; /* derived name */
 
 typedef struct {
+    unsigned int TBP0 : 14;
+    unsigned int TBW : 6;
+    unsigned int PSM : 6;
+    unsigned int TW : 4;
+    unsigned int TH_L : 2;
+    unsigned int TH_H : 2;
+    unsigned int TCC : 1;
+    unsigned int TFX : 2;
+    unsigned int CBP : 14;
+    unsigned int CPSM : 4;
+    unsigned int CSM : 1;
+    unsigned int CSA : 5;
+    unsigned int CLD : 3;
+} VMDTEX0; /* derived name */
+
+typedef struct {
+    unsigned int LCM : 1;
+    unsigned int pad01 : 1;
+    unsigned int MXL : 3;
+    unsigned int MMAG : 1;
+    unsigned int MMIN : 3;
+    unsigned int MTBA : 1;
+    unsigned int pad10 : 9;
+    unsigned int L : 2;
+    unsigned int pad21 : 11;
+    unsigned int K : 12;
+    unsigned int pad44 : 20;
+} VMDTEX1; /* derived name */
+
+typedef struct {
     char *lpTexFileName;
-    sceGsTex0 *lpTex0;
-    sceGsTex1 *lpTex1;
+    VMDTEX0 *lpTex0;
+    VMDTEX1 *lpTex1;
     int Pad0;
 } VMDTEXTURE; /* derived name */
 
@@ -47,6 +77,19 @@ typedef struct {
     unsigned char Pad0[2];
 } VMDALPHABLEND; /* derived name */
 
+/* The base gives these four reserves struct types without a member. */
+typedef struct {
+} VMDMATERIALRESERVE; /* derived name */
+
+typedef struct {
+} VMDPRIMHEADRESERVE; /* derived name */
+
+typedef struct {
+} VMDLIGHTOBJPARAM; /* derived name */
+
+typedef struct {
+} VMDHEADRESERVE; /* derived name */
+
 typedef struct {
     float DiffuseColor[3];
     float SpecularLevel;
@@ -60,7 +103,7 @@ typedef struct {
     unsigned char Pad0;
     VMDMATERIALPARAM *lpMaterialParam;
     VMDALPHABLEND AlphaBlend;
-    void *lpMaterialReserve;
+    VMDMATERIALRESERVE *lpMaterialReserve;
 } VMDMATERIAL; /* derived name */
 
 typedef struct {
@@ -128,7 +171,7 @@ struct _vmdprimhead {
     VMDLODVERTEX *lpLodVertex;
     struct _vmdprimhead *lpNextTree;
     VMDMATERIAL *lpMaterial;
-    void *lpPrimHeadReserve;
+    VMDPRIMHEADRESERVE *lpPrimHeadReserve;
     unsigned int Pad0[3];
 };
 
@@ -205,7 +248,7 @@ typedef struct {
     short ChildObjectId;
     short SiblingObjectId;
     char *lpObjectName;
-    void *lpLightObjParam;
+    VMDLIGHTOBJPARAM *lpLightObjParam;
 } VMDLIGHTOBJ; /* derived name */
 
 typedef struct {
@@ -266,7 +309,7 @@ typedef struct {
     int PrimNodeMax : 8;
     VMDHEADPARAM *lpHeadParam;
     VMDTEXTURE *lpTexture;
-    void *lpHeadReserve;
+    VMDHEADRESERVE *lpHeadReserve;
     VMDPMOBJ *lpPMObject;
     int Pad0[2];
 } VMDHEAD; /* derived name */

@@ -6,9 +6,9 @@
 
 /* What is done with one kind of chunk: its own offsets first, then the model's record. */
 typedef struct {
-    unsigned int AniChunkId;
-    unsigned int (*RemapFunc)();
-    unsigned int (*MakeFunc)();
+    unsigned int ChunkId;
+    unsigned int (*lpRemapFunc)(MDL_DATA *, void *);
+    unsigned int (*lpCreateFunc)(MDL_DATA *, void *);
 } REMAP_INFO; /* derived name */
 
 static unsigned int RemapAniNop(MDL_DATA *lpMdlData, void *lpChunk);
@@ -34,8 +34,8 @@ static void RemapAniChunk(MDL_DATA *lpMdlData, ANI_CHUNK_HEAD *lpChunkHead)
     REMAP_INFO *lpInfo = RemapInfo;
 
     for (i = 0; i < 5; i++, lpInfo++) {
-        if (lpChunkHead->AniChunkId == lpInfo->AniChunkId) {
-            lpInfo->RemapFunc(lpMdlData, lpChunkHead);
+        if (lpChunkHead->AniChunkId == lpInfo->ChunkId) {
+            lpInfo->lpRemapFunc(lpMdlData, lpChunkHead);
             break;
         }
     }
@@ -47,8 +47,8 @@ static void MakeAniChunk(MDL_DATA *lpMdlData, ANI_CHUNK_HEAD *lpChunkHead)
     REMAP_INFO *lpInfo = RemapInfo;
 
     for (i = 0; i < 5; i++, lpInfo++) {
-        if (lpChunkHead->AniChunkId == lpInfo->AniChunkId) {
-            lpInfo->MakeFunc(lpMdlData, lpChunkHead);
+        if (lpChunkHead->AniChunkId == lpInfo->ChunkId) {
+            lpInfo->lpCreateFunc(lpMdlData, lpChunkHead);
             break;
         }
     }
@@ -138,7 +138,7 @@ static unsigned int MakeJcon(MDL_DATA *lpMdlData, void *lpChunk)
             REMAP(lpJcnFileHead, lpJcnFileHead->lpJconHead[i]);
             REMAP(lpJcnFileHead, lpJcnFileHead->lpJconHead[i]->lpJconData);
             lpJconData = lpJcnFileHead->lpJconHead[i]->lpJconData;
-            for (j = 0; j < lpJcnFileHead->lpJconHead[i]->DataNum; j++, lpJconData++) {
+            for (j = 0; j < lpJcnFileHead->lpJconHead[i]->ObjectNum; j++, lpJconData++) {
                 REMAP(lpJcnFileHead, lpJconData->lpOwnData);
             }
         }

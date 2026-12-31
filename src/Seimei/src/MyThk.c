@@ -16,7 +16,7 @@
 #define PAD_PUSH 7200.0f
 #define MIN(a, b) (((a) > (b)) ? (b) : (a))
 
-static void MyThkNone(void);
+static void MyThkNone(struct _mdlmng *, MY_CTRL *);
 static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 static void MyThkPadMukade(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 static void MyThkPadTotter(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
@@ -131,7 +131,7 @@ void MyThkPlay(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
     lpCtrl->func.ThkFunc[lpCtrl->func.actID](lpMy, lpCtrl);
 }
 
-static void MyThkNone(void) {}
+static void MyThkNone(struct _mdlmng *, MY_CTRL *) {}
 
 static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 {

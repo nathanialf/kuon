@@ -38,13 +38,13 @@ static unsigned int *MakeShadowTexture(unsigned int *lpCurDMA, struct _mdlmng *l
 static void UpdateShadowMatrix(struct _mdlmng *lpMdlMng, void *lpAnimCtrlSt, float (*ParentMat)[4]);
 static unsigned int *DrawShadowModel(unsigned int *lpCurDMA, struct _mdlmng *lpMdlMng);
 static unsigned int *DrawShadowObject(unsigned int *lpCurDMA, VMDOBJ *lpSmdObj,
-                                      float (*lpMatDMA)[4][4]);
+                                      u_long128 *lpMatDMA);
 static unsigned int *ClearShadowTexture(unsigned int *lpCurDMA);
 static unsigned int *MakeBilinerTexture(unsigned int *lpCurDMA);
 static unsigned int *DrawDropShadowModel(unsigned int *lpCurDMA, struct _mdlmng *lpMapMdlMng,
                                          struct _mdlmng *lpMyMdlMng);
 static unsigned int *DrawDropShadowObject(unsigned int *lpCurDMA, VMDOBJ *lpVmdObj,
-                                          float (*lpMatDMA)[4][4]);
+                                          u_long128 *lpMatDMA);
 static unsigned int *SetShadowTexMatrixPacket(unsigned int *lpCurDMA, struct _mdlmng *lpMyMdlMng);
 static int CheckInnerShadow(VMDBOUNDBOX *lpBoundBox);
 static int CheckCylinderInnerSquare(short (*MinMaxVertex)[3], float *Pos, float *Vec);
@@ -458,7 +458,7 @@ static unsigned int *DrawShadowModel(unsigned int *lpCurDMA, struct _mdlmng *lpM
     unsigned int i;
     VMDHEAD *lpSmdHead = lpMdlMng->lpMdlData->lpSmdHead;
     VMDOBJ *lpSmdObj;
-    float (*lpMatDMA)[4][4];
+    u_long128 *lpMatDMA;
     sceVu0FVECTOR GeomScale = {0.0f};
 
     *lpCurDMA++ = DMA_CNT(4);
@@ -490,7 +490,7 @@ static unsigned int *DrawShadowModel(unsigned int *lpCurDMA, struct _mdlmng *lpM
     GeomScale[3] = 255.0f;
     *((u_long128 *)lpCurDMA)++ = *(u_long128 *)GeomScale;
 
-    lpMatDMA = (float (*)[4][4])(lpCurDMA + 4);
+    lpMatDMA = (u_long128 *)(lpCurDMA + 4);
 
     lpCurDMA = SetShadowMatrixPacket(lpCurDMA, lpSmdHead, lpMdlMng);
 
@@ -504,8 +504,7 @@ static unsigned int *DrawShadowModel(unsigned int *lpCurDMA, struct _mdlmng *lpM
     return lpCurDMA;
 }
 
-static unsigned int *DrawShadowObject(unsigned int *lpCurDMA, VMDOBJ *lpSmdObj,
-                                      float (*lpMatDMA)[4][4])
+static unsigned int *DrawShadowObject(unsigned int *lpCurDMA, VMDOBJ *lpSmdObj, u_long128 *lpMatDMA)
 {
     unsigned int j;
     int MatID;
@@ -536,7 +535,7 @@ static unsigned int *DrawShadowObject(unsigned int *lpCurDMA, VMDOBJ *lpSmdObj,
         MatID = lpSmdObj->lpMatrixId[j];
 
         *lpCurDMA++ = DMA_REF(4);
-        *lpCurDMA++ = (unsigned int)lpMatDMA[MatID];
+        *lpCurDMA++ = (unsigned int)(lpMatDMA + MatID * 4);
 
         *lpCurDMA++ = 0;
         *lpCurDMA++ = VIF_UNPACK(V4_32, 4, 32 + j * 4);
@@ -682,7 +681,7 @@ static unsigned int *DrawDropShadowModel(unsigned int *lpCurDMA, struct _mdlmng 
     unsigned int i;
     VMDHEAD *lpVmdHead = lpMapMdlMng->lpMdlData->lpVmdHead;
     VMDOBJ *lpVmdObj;
-    float (*lpMatDMA)[4][4];
+    u_long128 *lpMatDMA;
     sceVu0FVECTOR GeomScale = {0.0f};
     int VertexColor[4] = {128, 128, 128, 128};
     float InverseMat[4][4];
@@ -726,7 +725,7 @@ static unsigned int *DrawDropShadowModel(unsigned int *lpCurDMA, struct _mdlmng 
     GeomScale[3] = 255.0f;
     *((u_long128 *)lpCurDMA)++ = *(u_long128 *)GeomScale;
 
-    lpMatDMA = (float (*)[4][4])(lpCurDMA + 4);
+    lpMatDMA = (u_long128 *)(lpCurDMA + 4);
 
     lpCurDMA = SetMatrixPacket(lpCurDMA, lpVmdHead, lpMapMdlMng);
 
@@ -745,13 +744,13 @@ static unsigned int *DrawDropShadowModel(unsigned int *lpCurDMA, struct _mdlmng 
 }
 
 static unsigned int *DrawDropShadowObject(unsigned int *lpCurDMA, VMDOBJ *lpVmdObj,
-                                          float (*lpMatDMA)[4][4])
+                                          u_long128 *lpMatDMA)
 {
     unsigned int j;
     int MatID;
     float InverseMat[4][4];
 
-    sceVu0InversMatrix(InverseMat, lpMatDMA[lpVmdObj->lpMatrixId[0]]);
+    sceVu0InversMatrix(InverseMat, *(sceVu0FMATRIX *)(lpMatDMA + lpVmdObj->lpMatrixId[0] * 4));
     sceVu0ApplyMatrix(InnerShadow.Cylinder.P, InverseMat, InnerShadow.WorldPos);
     sceVu0ScaleVectorXYZ(InnerShadow.Cylinder.P, InnerShadow.Cylinder.P, InnerShadow.GeomScale);
     sceVu0ApplyMatrix(InnerShadow.Cylinder.N, InverseMat, gShadowDir);
@@ -776,7 +775,7 @@ static unsigned int *DrawDropShadowObject(unsigned int *lpCurDMA, VMDOBJ *lpVmdO
         MatID = lpVmdObj->lpMatrixId[j];
 
         *lpCurDMA++ = DMA_REF(4);
-        *lpCurDMA++ = (unsigned int)lpMatDMA[MatID];
+        *lpCurDMA++ = (unsigned int)(lpMatDMA + MatID * 4);
 
         *lpCurDMA++ = 0;
         *lpCurDMA++ = VIF_UNPACK(V4_32, 4, 32 + j * 4);
