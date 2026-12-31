@@ -144,7 +144,9 @@
     font-family:var(--f-mono); font-size:11px; color:var(--dim);
     text-transform:uppercase; letter-spacing:.1em;
   }
-  .seg { display:flex; }
+  /* The targets wrap onto further rows; the row gap leaves room for the 48px
+     targets below, the padding for the first button's -1px margin. */
+  .seg { display:flex; flex-wrap:wrap; row-gap:10px; padding-left:1px; }
   .seg-btn {
     flex:1 1 auto; position:relative; display:inline-flex; align-items:center;
     justify-content:center; gap:6px; min-height:40px; padding:0 10px;
@@ -155,7 +157,7 @@
     transition:background-color 150ms ease, color 150ms ease, border-color 150ms ease;
   }
   .seg-btn[hidden] { display:none; }
-  .seg-btn + .seg-btn { margin-left:-1px; }            /* collapse shared edge */
+  .seg-btn { margin-left:-1px; }            /* collapse shared edge */
   /* A 48px target on a 40px container: grow the hit area without growing the
      button. Offsets are 5px, not 4px, because an absolutely positioned child
      is laid out against the padding box, the 1px outline would otherwise eat
@@ -402,10 +404,18 @@
                 aria-label="USA retail (SLUS-21007)" title="USA retail, SLUS-21007 (branch usa)">
           <span>USA retail</span>
         </button>
-        <!-- Shown only when the deploy published its data (its branch exists). -->
+        <!-- These are shown only when the deploy published their data (the branch exists). -->
         <button type="button" class="seg-btn" role="radio" data-v="pal" aria-checked="false" tabindex="-1" hidden
                 aria-label="PAL retail (SLES-53411), not started" title="PAL retail, SLES-53411 (branch pal), not started">
           <span>PAL retail</span>
+        </button>
+        <button type="button" class="seg-btn" role="radio" data-v="jpn" aria-checked="false" tabindex="-1" hidden
+                aria-label="Japanese retail (SLPS-25329), not started" title="Japanese retail, SLPS-25329 (branch jpn), not started">
+          <span>Japanese retail</span>
+        </button>
+        <button type="button" class="seg-btn" role="radio" data-v="kor" aria-checked="false" tabindex="-1" hidden
+                aria-label="Korean retail (SLKA-25171), not started" title="Korean retail, SLKA-25171 (branch kor), not started">
+          <span>Korean retail</span>
         </button>
       </div>
     </div>
@@ -594,11 +604,13 @@ document.getElementById("expand").addEventListener("change", e=>{
 });
 
 // One branch per target: the preview build of 2004-08-02 (slug `aug2`, branch
-// `main`), the USA retail disc (`usa`, branch `usa`) and the European disc
-// (`pal`, branch `pal`, not started).
-const VLABEL = { aug2: "Preview build of 2004-08-02", usa: "USA retail (SLUS-21007)", pal: "PAL retail (SLES-53411)" };
-const VBRANCH = { aug2: "main", usa: "usa", pal: "pal" };
-const VGROUP = { aug2: "directory", usa: "directory", pal: "directory" };
+// `main`), and on branches of their own names the USA retail disc (`usa`), the
+// European (`pal`), the Japanese (`jpn`) and the Korean disc (`kor`), the last
+// three not started.
+const VLABEL = { aug2: "Preview build of 2004-08-02", usa: "USA retail (SLUS-21007)", pal: "PAL retail (SLES-53411)",
+                 jpn: "Japanese retail (SLPS-25329)", kor: "Korean retail (SLKA-25171)" };
+const VBRANCH = { aug2: "main", usa: "usa", pal: "pal", jpn: "jpn", kor: "kor" };
+const VGROUP = { aug2: "directory", usa: "directory", pal: "directory", jpn: "directory", kor: "directory" };
 const VDEFAULT = "aug2";
 
 function pickVersion(){

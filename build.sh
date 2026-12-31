@@ -6,12 +6,14 @@
 #      reads the boot ELF from your own disc image and checks its SHA-1. The
 #      image (a symlink is fine) is baserom/Kuon_Aug2.bin for aug2, the
 #      preview build of 2004-08-02, baserom/Kuon_USA.iso for usa, the USA retail
-#      disc, and baserom/Kuon_PAL.iso for pal, the European disc.
+#      disc, baserom/Kuon_PAL.iso for pal, the European disc,
+#      baserom/Kuon_JPN.iso for jpn, the Japanese disc, and
+#      baserom/Kuon_KOR.iso for kor, the Korean disc.
 #   3. tools/build.sh gate: build.ninja, compile, stubs, link, gate.
 #
 # VERSION=<slug> picks the target, by default the first configured one. A
 # target is configured when config/sha1sums.<slug>.txt exists: aug2 on main,
-# usa on branch usa, pal on branch pal (docs/DECISIONS.md D7).
+# each other on the branch of its own name (docs/DECISIONS.md D7).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"

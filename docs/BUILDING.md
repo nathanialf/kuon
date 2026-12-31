@@ -2,10 +2,10 @@
 
 This is branch `main`, target `aug2`: the preview build of 2004-08-02. The
 USA retail ELF (`usa`) is built from branch `usa`, with that branch's own
-copy of this file. The PAL ELF (`pal`) has a
-branch `pal` in the same way, with no source yet. Neither
-`config/sha1sums.usa.txt` nor `config/sha1sums.pal.txt` is on `main`, so
-neither is a configured target here (`tools/kuon_version.py`).
+copy of this file. The PAL, Japanese and
+Korean ELFs (`pal`, `jpn`, `kor`) have a branch each in the same way, with no
+source yet. No other target's `config/sha1sums.<slug>.txt` is on `main`, so
+none of them is a configured target here (`tools/kuon_version.py`).
 
 ## Requirements
 
@@ -63,7 +63,7 @@ the whole base ELF's, and identifies your input.
 6. `mwldps2.exe` links `build/aug2/kuon.elf`.
 7. `tools/check_elf.py --gate` compares the loaded segment with the base's:
    address, size in memory and every byte. On a mismatch it names the first
-   differing addresses and the source that owns them. On branch `usa` it
+   differing addresses and the source that owns them. On the other branches it
    compares the SHA-1 of the whole file.
 
 ninja does not rewrite `build.ninja`: after adding a file, or editing a row

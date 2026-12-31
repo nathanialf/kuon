@@ -5,6 +5,8 @@
 | `aug2` | `main` | preview build of 2004-08-02, `VER = 1.00` | `SLUS_210.07` | 5678284 | `7124b436f61ebbe5944e4b50b7d4c04475711c11` |
 | `usa` | `usa` | USA retail, SLUS-21007, `VER = 1.02` | `SLUS_210.07` | 1409200 | `daaee74780e8294dd27f06c8649a1d08a141734b` |
 | `pal` | `pal`, no source yet | PAL retail, SLES-53411, `VER = 1.01` | `SLES_534.11` | 1434928 | `bd495fc0bb5b905b2459ac2441622d19c33bad42` |
+| `jpn` | `jpn`, no source yet | Japanese retail, SLPS-25329, `VER = 1.10` | `SLPS_253.29` | 1394992 | `da035f4d0075fa441ebb2a202e1d7785f40b5769` |
+| `kor` | `kor`, no source yet | Korean retail, SLKA-25171, `VER = 1.01` | `SLKA_251.71` | 1404592 | `681ff3bb7e34d5c147d1d99aea4a01cf01a223e8` |
 
 `main` rebuilds the preview build by the maintainer's ruling of 2026-12-30
 (`docs/DECISIONS.md` D7). The `SYSTEM.CNF` of `aug2` and `usa` reads `BOOT2 =
@@ -16,7 +18,7 @@ volume date is 2004-09-21.
 | slug | what is compared |
 |---|---|
 | `aug2` | the loaded segment: address, size in memory, every byte (`"gate": "segment"` in `tools/kuon_version.py`, `tools/check_elf.py`) |
-| `usa`, `pal` | the whole file's SHA-1 |
+| `usa`, `pal`, `jpn`, `kor` | the whole file's SHA-1 |
 
 The whole `aug2` file cannot be the gate while stubs exist, because a stub
 carries no symbol, line or debug record (D7). Whole-file equality is a
@@ -66,10 +68,11 @@ way.
 
 ## Other targets
 
-`pal` is known and not started: its branch holds its configuration and no
-source. Every other known version is under "Known versions". The FromSoftware
+`pal`, `jpn` and `kor` are known and not started: the branch of each holds its
+configuration and no source. Every other known version is under "Known versions". The FromSoftware
 IRX modules on the disc (`FSSD.IRX`, `FSSDIVAG.IRX`, `FSSDSYTH.IRX`,
-`FSMFSTRM.IRX`) are candidates too. `usa` is to join `main` with its
+`FSMFSTRM.IRX`) are candidates too; `aug2`, `jpn` and `kor` carry them with
+their symbol tables ("Known versions"). `usa` is to join `main` with its
 differences inline in the shared files as `VERSION_<SLUG>` blocks, never a
 per-target copy (D7, `docs/FINISHING.md` F12), and so is any later target.
 
@@ -129,6 +132,83 @@ functions in `config/symbol_addrs.pal.txt` as sources call them (the ELF has
 none), and a way for `tools/gen_data_inc.py` to take types from another
 target's debug information, since it reads them from the target's own ELF.
 
+## The Japanese and Korean ELFs (`jpn`, `kor`)
+
+Read from the discs and the ELFs 2026-12-31 (`tools/extract_elf.py`,
+`tools/survey_elf.py`, `readelf`). Both are stripped like `usa` and `pal`:
+`.symtab` and `.strtab` are there and empty, no `.debug`, no `.line`, the same
+linker string in `.comment`.
+
+| | `jpn` | `kor` |
+|---|---|---|
+| loaded segment, in the file | 0x100000, 0x154700 bytes | 0x100000, 0x156c80 bytes |
+| end in memory | 0xa3e100 | 0xa41a80 |
+| code | 0x100000 to 0x219994 | 0x100000 to 0x21ba64 |
+| `_gp` | 0x25c2f0 | 0x25e8f0 |
+| functions (the same scan) | 3842 | 3842 |
+| SDK archives named in the image | the nine of `docs/SURVEY.md`, all 2800 | the same |
+
+Paired by the method of "The PAL ELF", with the older ELF first:
+
+| pair | functions | paired | equal | paired, different | only in the first | only in the second |
+|---|---|---:|---:|---:|---:|---:|
+| `jpn`, `kor` | 3842, 3842 | 3798 | 3657 | 141 | 44 | 44 |
+| `jpn`, `aug2` | 3842, 3853 | 3788 | 3572 | 216 | 54 | 65 |
+| `jpn`, `usa` | 3842, 3856 | 3792 | 3572 | 220 | 50 | 64 |
+| `jpn`, `pal` | 3842, 3863 | 3734 | 3435 | 299 | 108 | 129 |
+| `kor`, `aug2` | 3842, 3853 | 3836 | 3727 | 109 | 6 | 17 |
+| `kor`, `usa` | 3842, 3856 | 3841 | 3714 | 127 | 1 | 15 |
+| `kor`, `pal` | 3842, 3863 | 3786 | 3505 | 281 | 56 | 77 |
+
+**`jpn` is linked in another order.** The other four have one order. In `jpn`
+the functions up to 0x169be0 follow it (but for `pc.c`, below) and most of the game's files after that
+do not; paired strictly in address order only 2634 of its functions find
+`kor`'s. Its rows above are therefore paired after its functions were put in
+the other ELF's order by the equal functions that occur once in each, and what
+was left by equal text, then by likeness. Laid over `aug2`'s file names, `jpn`
+still has its functions in blocks of one source file: 193 of the 198 files seen
+are one block. Two functions of libkernl's `pc.c`, at 0x10d498 in the others,
+are at 0x1fe1b0 among the game's files.
+
+**The SDK is the same.** Below 0x12f000 `kor` has the opcodes of `aug2`, `usa`
+and `pal` at the same addresses; what differs is two stack addresses in the
+exception handlers, which differ between every two ELFs. `jpn` has
+the same code (compared to 0x12e000), 0x80 lower from 0x10d540 on because of
+`pc.c`.
+
+**In order of time** by the boot ELF's file time: `jpn` 2004-02-13, `kor`
+2004-04-16, `aug2` 2004-08-02, `usa` 2004-09-01, `pal` 2005-06-17. The equal
+functions follow it: each ELF is closest to a neighbour in time and, to either
+side, the number falls or stays level with the distance (`jpn` with `kor` 3657, `aug2` and `usa` 3572,
+`pal` 3435; `kor` with `aug2` 3727, `usa` 3714, `pal` 3505). The closest pair of
+all is `aug2` and `usa`, 3829. So `kor` stands between `jpn` and `aug2`, and
+the new link order came between February and April 2004. Of `aug2`'s functions
+that `kor` lacks, eight are the option menu's `MI_*_LangType` and one is
+`ChangeLanguageSound`, by `aug2`'s names.
+
+**The game's compiler is that of `aug2` and `usa`.** The measurement of "The PAL
+ELF" repeated for all five with the 172 game sources `main` had by then (1169
+functions of 12 instructions or more; 1165 to 1173 under 3.0.1):
+
+| build | equal to `jpn` | `kor` | `aug2` | `usa` | `pal` |
+|---|---:|---:|---:|---:|---:|
+| 3.0b38 | 970 | 1080 | 1168 | 1166 | 1002 |
+| 3.0b50 | 906 | 1016 | 1103 | 1101 | 1064 |
+| 3.0b52 | 905 | 1015 | 1102 | 1100 | 1065 |
+| 3.0.1 (b44 to b119, eight builds) | 70 to 93 | 70 to 93 | 70 to 93 | 70 to 93 | 69 to 93 |
+
+66 functions come out differently under 3.0b38 and 3.0b52. `jpn` and `kor` each
+have 65 of them as 3.0b38 writes them and none as 3.0b52 does; `pal` has none
+and 63. `DrawGameOver` equals neither in `jpn` and `kor`. 3.0b38 and 3.0b50
+differ in 65, of which `jpn` and `kor` have 64 and none. Unverified: that the
+flags are the same (none was varied), and that it is this build and not a
+neighbour the archive does not have.
+
+What is still needed before the first source lands on either: what `pal` needs,
+above. `kor` has `aug2`'s order and nearly its functions, so names and rows can
+start from the pairing with `aug2`; `jpn`'s addresses have to be found file by
+file, because of its order.
+
 ## Known versions
 
 Every release, preview and promotional disc found on 2026-12-31. "Read" facts
@@ -140,27 +220,46 @@ as its only source, or sources that disagree.
 
 | region | title, publisher | product code | release date | format | languages | state here |
 |---|---|---|---|---|---|---|
-| Japan | 九怨 -kuon-, FromSoftware [a] | SLPS-25329 [b] | 2004-04-01 [a, b] | DVD-5 [b] | Japanese [b] | not held |
-| Asia | Kuon, FromSoftware [c] | SCAJ-20078 [c] | 2004-04-01 [c], *unverified* | DVD-5 [c] | Japanese [c], *unverified* | not held |
-| Korea | 구원, YBM Sisa.com [d, e] | SLKA-25171 [d] | 2004-06-24 [d, e] | DVD-5 [d] | Korean text, Japanese voices [d] | not held |
+| Japan | 九怨 -kuon-, FromSoftware [a] | SLPS-25329 (read, b) | 2004-04-01 [a, b] | DVD-5 [b] | Japanese [b] | `jpn`, branch `jpn`: ready, not started |
+| Asia | Kuon, FromSoftware [c] | SCAJ-20078 [c] | 2004-04-01 [c], *unverified* | DVD-5 [c] | Japanese [c], *unverified* | not held under this code; Redump gives it and SLPS-25329 one entry with one image, `jpn`'s [o] |
+| Korea | 구원, YBM Sisa.com [d, e]; publisher field `YBMSISA.COM` (read) | SLKA-25171 (read, d) | 2004-06-24 [d, e] | DVD-5 [d] | Korean text, Japanese voices [d] | `kor`, branch `kor`: ready, not started |
 | preview | no title on the disc; publisher field `AGETEC` (read) | SLUS-21007 (read, from the boot file's name) | none; built 2004-08-02 (read, f) | DVD-R [f] | English text (read, the font's path in the ELF) | `aug2`, branch `main`: the main target |
 | USA | Kuon, Agetec [g] | SLUS-21007 (read, g) | 2004-12-07 [f, h] or 2004-12-16 [g], *unverified* | DVD-5 [g] | English text (read); English and Japanese voices [g] | `usa`, branch `usa` |
 | Europe | Kuon, Indie Games Productions and Nobilis [h, i] | SLES-53411 (read, i) | *unverified*, below | DVD-5 [i] | English, French, German text (read, i); English and Japanese voices [i] | `pal`, branch `pal`: ready, not started |
-| Europe, promotional disc | Kuon, Indie Games Productions [j] | none given [j] | 2004 as cataloged [j], *unverified* | PAL PlayStation 2 DVD [j] | English [j] | not held; whether it holds the game, a demo or video is not stated |
+| Europe, promotional disc | Kuon, Indie Games Productions [j, p] | SLES-53411, the retail code [p]; none given in [j] | 2004 as cataloged [j], *unverified*; the label has a 1997-2005 notice [p] | PAL PlayStation 2 DVD [j, p] | English [j] | not held; see below |
 
 What the held discs show, all read from them:
 
-| | `aug2` | `usa` | `pal` |
-|---|---|---|---|
-| boot ELF, `VER` | `SLUS_210.07`, 1.00 | `SLUS_210.07`, 1.02 | `SLES_534.11`, 1.01 |
-| `VMODE` | NTSC | NTSC | PAL |
-| boot ELF's file time | 2004-08-02 11:48:47 | 2004-09-01 15:26:28 | 2005-06-17 23:18:31 |
-| volume date | 2004-08-02 | 2004-09-21 | 2005-06-28 |
-| volume size in bytes | 2094759936 | 2111406080 | 2896003072 |
-| stripped | no | yes | yes |
+| | `jpn` | `kor` | `aug2` | `usa` | `pal` |
+|---|---|---|---|---|---|
+| boot ELF, `VER` | `SLPS_253.29`, 1.10 | `SLKA_251.71`, 1.01 | `SLUS_210.07`, 1.00 | `SLUS_210.07`, 1.02 | `SLES_534.11`, 1.01 |
+| `VMODE` | NTSC | NTSC | NTSC | NTSC | PAL |
+| boot ELF's file time | 2004-02-13 04:48:14 | 2004-04-16 18:26:05 | 2004-08-02 11:48:47 | 2004-09-01 15:26:28 | 2005-06-17 23:18:31 |
+| volume date | 2004-02-13 | 2004-04-26 | 2004-08-02 | 2004-09-21 | 2005-06-28 |
+| volume size in bytes | 1684045824 | 1684897792 | 2094759936 | 2111406080 | 2896003072 |
+| publisher field | `FROMSOFTWARE` | `YBMSISA.COM` | `AGETEC` | `AGETEC` | `INDIE GAMES` |
+| stripped | yes | yes | no | yes | yes |
+
+**The other files** (names, sizes, times and SHA-1 compared 2026-12-31). All
+five have the same 15 files under `IOP/` by name, `DUMMY2.OUT` (536870912
+bytes), `ALL.BND` and five Japanese movies; `aug2`, `usa` and `pal` add four
+English movies, `pal` eleven more. No disc has a map file, a source file or
+anything else left over, by its directory.
+
+- Eleven of the 15 `IOP/` files are equal on all five and Sony's. The four of
+  FromSoftware come in two versions. `jpn`, `kor` and `aug2` have the older one
+  (2004-01-20 to 2004-02-12), **not stripped**: `.symtab` has 300 entries in
+  `FSMFSTRM.IRX`, 65 in `FSSD.IRX`, 178 in `FSSDIVAG.IRX` and 180 in
+  `FSSDSYTH.IRX`. `usa` and `pal` have the one of 2004-08-16, stripped. No
+  module has debug sections.
+- `jpn` has its own, earlier files of four movies (`MID`, `ENDING00` to
+  `ENDING02`, 2004-01-28); the other four discs share the one of 2004-03-15 and
+  2004-03-16. `OPENING.PSS` is equal on all five.
+- So `jpn` holds nothing for the decompilation that `aug2` lacks, except its
+  own earlier ELF.
 
 Whether the discs not held have a stripped ELF, and what it is called, no
-source says. By the three held discs the boot file is named after the product
+source says. By the five held discs the boot file is named after the product
 code; that is an expectation, not a fact, for the others.
 
 - **European release date.** The sources disagree: 2004-04-28 [i], 2005-06-17
@@ -173,8 +272,20 @@ code; that is an expectation, not a fact, for the others.
   volume date 2004-08-02 and a boot ELF of that day, 30 days before the retail
   one. Of its other files only `ALL.BND` is of that day; the English movies are
   of 2004-07-24. So "alpha" is a label, and by date it is a late build.
-- **Final Japanese build.** 2004-02-13 by [f], *unverified*. The Japanese
-  movies on all three held discs are dated 2004-01-28 to 2004-03-16.
+- **The promotional disc.** Its label [p], a photograph, no image: "PROMO ONLY -
+  NOT FOR RESALE" in several languages, SLES-53411 with the number 1501224
+  beside it (the last seven digits of a retail barcode [q]), PAL, DVD-ROM, USK
+  16, "Library programs (c) 1997-2005 Sony Computer Entertainment Inc.", "Made
+  in Austria". The retail code and the 2005 notice point to a promotional
+  pressing of the full PAL game, not a demo. That is an inference, *unverified*;
+  whether its boot ELF is `pal`'s is unknown.
+- **Final Japanese build.** 2004-02-13 by [f], and by the disc: ELF 04:48:14,
+  `ALL.BND` 07:28:44, volume of that day. Its `VER` is 1.10; no catalog found
+  lists a 1.00.
+- **Redump** has one entry per retail disc [o, q, r, s], each "Original", and
+  no reprint, other version, preview or promotional disc of Kuon. The SHA-1 of
+  each held retail image is the one it gives (`kor`'s compared with the
+  libretro copy of its data [t]).
 - **No playable demo and no reprint found.** No source found lists a trial
   version (体験版), a magazine disc with a playable Kuon, or a budget edition.
   The search was not exhaustive, so this is *unverified*. In June 2004 YBM let
@@ -202,8 +313,14 @@ Sources, read 2026-12-31:
 - [l] https://library.gamehistory.org/repositories/2/archival_objects/17705
 - [m] https://library.gamehistory.org/repositories/2/archival_objects/17855
 - [n] https://library.gamehistory.org/repositories/2/archival_objects/17858
+- [o] http://redump.org/disc/24212/ (SCAJ-20078 and SLPS-25329, version 1.10)
+- [p] https://archive.org/details/kuon-eu-promo (one photograph)
+- [q] http://redump.org/disc/16517/ (SLES-53411, version 1.01)
+- [r] http://redump.org/disc/33621/ (SLUS-21007, version 1.02)
+- [s] http://redump.org/discs/quicksearch/guwon/ (SLKA-25171, version 1.01) and
+  http://redump.org/discs/quicksearch/kuon/ (the other three)
+- [t] https://github.com/libretro/libretro-database/blob/master/metadat/redump/Sony%20-%20PlayStation%202.dat
 
-Redump's database did not answer on that day, so no row is checked against it.
 These are catalog pages. This project gives no instructions for obtaining a
 disc (`docs/LEGAL.md`).
 

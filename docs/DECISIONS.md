@@ -14,7 +14,7 @@ it.
 
 | subject | stands | replaced or narrowed |
 |---|---|---|
-| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa` on its branch, gate on the whole file; `pal` known, not started, on its branch ("`pal` is known" under the records of 2026-12-31) | D2 "the gate is the whole file": `usa` only |
+| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa` on its branch, gate on the whole file; `pal`, `jpn` and `kor` known, not started, each on its branch ("`pal` is known" and "`jpn` and `kor` are known" under the records of 2026-12-31) | D2 "the gate is the whole file": `usa` only |
 | Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere; the table untracked except the names in the progress data | D4 "named by address": `usa` only. Its rule on other projects stands |
 | Game compiler and flags | D8, "Status of D1 and D8", "the measured table" and `-opt nointrinsics`: inferred, 3.0b38, the row of `config/flags.aug2.txt` | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup` |
 | Link | D2; under D8 "D2, link" (`.rodata` on 8, stripped symbols) and "D2 link fact, `.sbss`" (on 4) | |
@@ -933,6 +933,24 @@ from 3.0b50, so the choice between those two is weak. No flag was varied for
 The link of stubs alone, on branch `pal`, gives the disc's file. It does so
 with 3.0b38's linker as well, so it says nothing about which linker build the
 developer used.
+
+### `jpn` and `kor` are known, on their own branches, not started (2026-12-31)
+
+The maintainer added the Japanese and the Korean disc. They are set up as `pal`
+is: the configuration of each on the branch of its name, no source, stubs only,
+the gate on the whole file, and only the slug on `main`.
+
+Their compiler is D1's. The measurement made for `pal`, repeated with the 172
+game sources `main` then had (`docs/TARGETS.md`, "The Japanese and Korean
+ELFs"): of 66 functions that 3.0b38 and 3.0b52 write differently, `jpn` and
+`kor` each have 65 as 3.0b38 writes them and none as 3.0b52 does; the last one,
+`DrawGameOver`, equals neither. Of the 65 that separate 3.0b38 from 3.0b50, 64
+are 3.0b38's and none 3.0b50's. So their rows of `DISCS` name no compiler and
+take the default. No flag was varied for either: unverified.
+
+`jpn` links the game's files in another order than the other four ELFs
+(`docs/TARGETS.md`). Its rows of `config/matched.jpn.txt` cannot be written by
+shifting another target's.
 
 ### Constants in code are typed; only content tables are generated (maintainer, 2026-12-31)
 
