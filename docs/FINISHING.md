@@ -13,7 +13,7 @@ the whole file, names come from strings and byte equality only, and the
 placeholders `FUN_<addr>`, `D_<addr>`, `src/unknown/` and
 `src/include/unknown.h` still exist and have to go.
 
-## Phase 1 ended on 2026-12-31
+## Phase 1 ended on 2026-12-31 (`aug2`)
 
 Every function and variable of the loaded segment comes from a tracked source
 file, no stub is written, and the scaffolding of the stubs is gone
@@ -106,7 +106,8 @@ supervisor harvests, gates and commits.
 
 ## The tickets
 
-In this order, per region then for the whole:
+In this order, per region then for the whole. Each says its state on `aug2`,
+read from the tree on 2026-12-31: done, partly or open.
 
 - **F1 Idle stubs.** Done on `aug2` (2026-12-31): no stub is written, and the
   link reads nothing from the base. What is still read from the base at build
@@ -115,31 +116,51 @@ In this order, per region then for the whole:
 - **F2 to F5 Review sweeps**, one ticket per source root (`src/sce/<lib>`,
   each game directory): stale prototypes, matching-era comments,
   derived-name marks checked against the image's names, placeholders
-  renamed (rule 4), hex to decimal (rule 5); every byte unchanged.
-- **F6 Stale declarations.** Declarations nothing in the link defines or
-  names are removed; headers that held only them go.
+  renamed (rule 4), hex to decimal (rule 5); every byte unchanged. Partly: the
+  game's declarations, records and bindings follow the base's `.debug` and
+  symbol table (commits 3ab7315, 129bfc2, ae934be). No sweep of `src/sce/` or
+  `src/fslib/` is recorded; placeholders left there are `unk0` and `unk4` in
+  `libsdr.c`, `unk1FC` and `unk220` in `fsmpg/mpg.c`.
+- **F6 Stale declarations.** Declarations nothing in the link defines or names
+  are removed; headers that held only them go. Open: a scan of 2026-12-31 found
+  20 prototypes in `src/include/sce/` of functions that nothing under `src/`
+  defines or calls (`sceGsGetIMR`, `matherr`, `_kill_r`, `raise`, `qsort`,
+  `strstr` and others).
 - **F7 File conventions.** Encodings (the game's strings may be Shift-JIS
   or EUC-JP; the bytes decide), line endings and the include order the
-  developer's tree shows; `.clang-format` applied everywhere. Open: the
-  formatter splits lines the developer kept on one (the `format` verdict of
-  `tools/build.sh lines`), and whole-file equality (F17) needs that settled.
+  developer's tree shows; `.clang-format` applied everywhere but where the
+  base's line rows disagree. Partly: no file under `src/` holds a byte above
+  0x7f. The formatter splits lines the developer kept on one (the `format`
+  verdict of `tools/build.sh lines`); by ruling the rows win
+  (`docs/DECISIONS.md`, "Layout follows the base's line rows"), and the tool
+  and the format check for that are not in the tree yet. `tools/format.sh
+  --check` names one file today, `sfx/SfxCommon.h`.
 - **F8 Docs for the finished build.** README, BUILDING, LEGAL, TARGETS,
   MATCH, DECISIONS and the docs index describe a tree built wholly from
   source; what stays unverified is stated (an ordering the bytes cannot
-  fix, a name the image does not attest). Plain, short, accurate.
-- **F9 Warnings** (rule 10), under the gate.
+  fix, a name the image does not attest). Plain, short, accurate. Partly: done
+  over the tree of 2026-12-31, and repeated after F17 and F21, which change
+  what the documents describe.
+- **F9 Warnings** (rule 10), under the gate. Done: a clean build prints the
+  three of `docs/BUILDING.md`, "The warnings a clean build prints", each with
+  its reason there.
 - **F10 Fresh-clone build.** A clone with nothing but the disc image
   symlink runs `./build.sh` to a green gate, on a machine that has never
-  built the tree.
+  built the tree. Partly: a fresh clone was built on the maintainer's machine
+  with a `PATH` that held nothing but the listed requirements (commit bc68cb9);
+  another machine has not been tried.
 - **F11 Release.** Tag `<slug>-v1.0.0` on the target's branch (`usa-v1.0.0`
   on `usa`), a GitHub release that names the base ELF's SHA-1 and the
-  compiler and linker builds, the dashboard at 100 %.
+  compiler and linker builds, the dashboard at 100 %. Open: the dashboard's
+  figures are at 100 % (`docs/aug2/PROGRESS.md`), and no tag exists
+  (`git tag`).
 - **F12 Join.** Branch `usa` joins `main` (D7), and any later target (another
   region's disc, or the disc's FromSoftware IRX modules `FSSD.IRX`,
   `FSSDIVAG.IRX`, `FSSDSYTH.IRX`, `FSMFSTRM.IRX`) the same way, as ICO's did:
   its differences inline in the shared files as `VERSION_<SLUG>` blocks, never
   a per-target copy; its slug in `tools/kuon_version.py`; its progress on the
-  dashboard.
+  dashboard. Open: `usa` has 805 of 3856 functions on its branch
+  (`docs/usa/PROGRESS.md` there); no `VERSION_<SLUG>` block is in `src/`.
 - **F20 The repository's end shape is ICO's** (maintainer, 2026-12-31).
   When the prototype is whole, the other versions follow, one after the
   other, each carrying over as much as possible from those before it
@@ -151,7 +172,8 @@ In this order, per region then for the whole:
   "Targets and branches": branches are not merged into `main` nor `main`
   into them; they share the build layer). Names reach the stripped
   targets from the prototype's symbol table by pairing
-  (`docs/TARGETS.md`), as far as the evidence carries.
+  (`docs/TARGETS.md`), as far as the evidence carries. Open: the pairing tool is
+  there (`tools/relay_symbols.py`); `pal`, `jpn` and `kor` have no source.
 - **F21 Audit every exception as a crutch** (maintainer, 2026-12-31). At
   finishing, each thing that is not plain C written from the image is
   treated as a crutch until proven otherwise, and the proof is rerun, not
@@ -165,12 +187,72 @@ In this order, per region then for the whole:
   nothing else and that it is minimal (removing it from any one place
   breaks a named byte, row or symbol). One that fails the audit is
   removed and its files go back to open. The audit's tables are tracked.
-- **F13 Names.** The last pass over every `FUN_`, `D_` and derived name:
-  each either attested, or derived and marked, with the evidence in the
-  report. On `main` the first two are left only where no image has a name
-  (kernel-side functions, D6).
-- **F14 Retire the matching scaffolding.** Done on `aug2` (2026-12-31): the
-  stub writer, and the command file, which is tracked. Left:
+  Open: of the audit only the trimming of the functions the link removed is
+  done, and the three proof drivers of `docs/BUILDING.md` passed on 2026-12-31.
+  Derived text in the tree, which the audit takes one by one ("ties" and "fits"
+  are the workers' counts, not rerun):
+  - `sfx/PtclMng.c`: `(sceVu0FVECTOR *)(int)MRX1`, five uses
+    (`docs/PTCLMNG_PROOF.md`).
+  - `sghMode.c`, `__sghMode_OrderPlayerEnd`: the dead `switch` behind the last
+    `return` (`docs/SGHMODE_PROOF.md`).
+  - Emptied `switch`es: `KuonMenu.c`, `KnMenuMng_MenuIdCtrlIdCheck`; `Vmd.c`,
+    `MakePresetPrimListPacket` and `MakePresetMorphPrimListPacket`; `Script.c`,
+    `SCR_SetPhantomBlast`.
+  - `FsFontReplace.c`: the test for a long argument in the `'u'` case and in the
+    `'d'` cases, which leaves no code (80 variants tie).
+  - The sound files: `SND_CHECK` and `DEBUG_PRINT()` in `Snd.h`, their names,
+    bodies and places; the thirteen messages of `_TransBankData_EE2SPU`; the
+    `else` message in `SndVoice.c`; the alignment of `s_aFadeInfo`.
+  - Initialisers at the declaration that no byte of their own shows:
+    `sghKoma_UpdatePos` (one subset fits), `sghMarker_SetTgtPos`,
+    `__sghEneThk_GetGoalByAddSai`, `FontFindGlyph`.
+  - `fsmpg/disp.c`, `clearGsMem`: the local `buf`; `fsmmo/MmoFsFontDraw.c`,
+    `_TransTexture`: the cursor `uiAddr`.
+  - The `mwcc52` row of `config/flags.aug2.txt`: four functions of
+    `src/fslib/fsmmo/` that 3.0b38 does not give, and 3.0b50 against 3.0b52.
+  - The places of derived helpers: `sfx/SfxBugs.c` (weak: 3 of 162 layouts
+    tie), `DrawOT.c`, `Dss.c` and `Ene.c` (several gaps fit).
+  - Ten functions with ordinary linkage that the link strips here, that have no
+    symbol in the base and carry no removal comment: `Menu_SettingRestore`,
+    `Menu_SetDialogMsgStr`, `Menu_GetDialogResult`, `Menu_ResetDialog` and
+    `Menu_IsDialogUse` (`menu_util.c`); `MmoFsFontSetColor`,
+    `MmoFsFontSetScale`, `MmoFsFontGetLineHeight`, `MmoFsFontDrawTextInRect`
+    and `MmoFsFontReplaceText` (`MmoFsFont.c`). Each is called in its own file.
+  - The functions the link removed, held to `docs/DECISIONS.md`,
+    "Link-removed functions". The list is regenerated by
+
+    ```sh
+    grep -rnE 'link (removed|stripped) this function|linker dropped it' src
+    ```
+
+    40 functions in 35 files on 2026-12-31. The first is in `src/Seimei/`, the
+    others below `src/Seimei/src/`: `lib/libaio.c` `AioExit`; `Binder.c`
+    `GetAllBindPath`; `Camera.c` `CheckBoxOutOfSight`; `Cdvd.c`
+    `SetCdvdSearchPath`; `ClothSimulator.c` `CsMngGetBufType`; `Dizzy.c`
+    `UpdateDizzyWorm`; `Draw.c` `DrawBoundBox` and `GetDrawMdlMng`; `File.c`
+    `GetScePath`; `Filter.c` `SetModelBlur` and `MakeModelBlurTexture`;
+    `Font.c` `FontPrint` and `FontGetSize`; `FrontEnd/FrontEnd_Card.c`
+    `FECard_GetPad`; `ItemMng.c` `ItemMng_LoadFile_ItemList`; `KuonMsg.c`
+    `KnMsgMng_ReadMsgFile`; `Load.c` `LoadMenuLoop`; `Main.c` `GetKeyConfig`;
+    `Map.c` `DrawMapEvent` and `GetMapSeHdl`; `Memory.c` `ResetMemorySize`;
+    `MiniGame/GameFunc.c` `MGDiceThrowCPU1` and `MG2PMode2PDiceThrowPlayer2`;
+    `MiniGame/MGFont.c` `MGFontPrintXY`; `MiniGame/TMKSpriteInit.c`
+    `MGSGHMenuChoise`; `Miz.c` `PlayMorph`; `Model.c` `AddMdlPolyNum`; `Msg.c`
+    `MsgNode_Init`; `SandEffect.c` `UpdateSandEffect`; `Scene.c`
+    `ReadSceneMdl`; `Shadow.c` `DrawShadowSprite`; `ShadowVolume.c`
+    `DrawShadowVolume`; `Sound/SndReverb.c` `SND_QuitReverb`; `Sound/VagStm.c`
+    `TestVagStm`; `Sprite.c` `MakeSpritePacket`; `TexEffect.c`
+    `SetCircleTexture`; `Title.c` `EasyTitle`; `menu/menu_util.c`
+    `ClearTmpMsgDlgStr`; `sfx/SfxCommon.c` `SfxCalc_MakeMatrixFromDir_LEGACY`;
+    `sfx/SfxModel.c` `SfxMdl_GetTexScroll`.
+- **F13 Names.** The last pass over every `FUN_`, `D_` and derived name: each
+  either attested, or derived and marked, with the evidence in the report.
+  Partly: on `main` the first two are left only where no image has a name
+  (kernel-side code, D6: 16 `FUN_` and two `D_`, all in
+  `src/sce/libkernl/kpatch/osdsrc.c`). The pass over the derived names is not
+  done.
+- **F14 Retire the matching scaffolding.** Partly: the stub writer is gone and
+  the command file is tracked. Left:
   `build/<slug>/quick/` and `tools/quick_diff.py`, the
   candidate compiler builds under `tools/cc/` that D1 did not choose, the
   match-era notes. `docs/DECISIONS.md` stays as the record.
@@ -184,16 +266,24 @@ In this order, per region then for the whole:
   the finished tree. One whose absence fails the gate keeps the
   first differing address in its decision. D1's choice of build 3.0b38 is
   confirmed the same way: the gate is run under each candidate build, and
-  the decision records which pass.
+  the decision records which pass. Partly: every line of the command file, and
+  `-nostdlib` and `-main`, were taken out one at a time ("The command file is
+  tracked"). Not done: the game's row and the builds over the finished tree, and
+  `-G 0 -O2` for libdev and `kpatch`, which was never varied ("Records added
+  2026-12-31").
 - **F17 Whole-file equality** (`aug2`). The rebuilt file equals the base in
   its symbol table, `.debug`, `.line` and `.relmain` as well as in its loaded
-  segment, and the gate becomes the whole file's SHA-1 (D7). The state
-  and what is missing, section by section, is in `docs/DECISIONS.md`, "The
-  whole file against the base"; `tools/check_elf.py --report` measures it. It
-  needs, among others, the developer's absolute
-  line numbers, which the bytes of the segment do not fix and `lines` reports
-  as an offset. Open: whether they can be reached for every file.
-- **F18 Root-level `Seimei/`** (planned, not done). `src/Seimei/` moves to
+  segment, and the gate becomes the whole file's (D7). Partly: the state,
+  section by section and file by file, is `docs/aug2/WHOLE_FILE.md`
+  (`tools/build.sh report`), the causes are in `docs/DECISIONS.md`, "The whole
+  file against the base". The debug information is built, under the developer's
+  paths. Left are the developer's line numbers (F7), types and variables of
+  some files, `_sprtagdata`'s type and size, the FPU mask in `.reginfo`, and the
+  numbers in the compiler's symbol names, which attested text alone does not
+  close: by ruling the gate then covers every part that attested text makes
+  equal, and the report names the rest ("Layout follows the base's line rows;
+  counters stay a measure").
+- **F18 Root-level `Seimei/`** (open). `src/Seimei/` moves to
   `Seimei/` at the root of the repository, so that the tree below it is the
   developer's own. Until then every path is under `src/Seimei/`.
 - **F19 Stripped data** (maintainer, 2026-12-31: "stripped data gets named
@@ -203,23 +293,25 @@ In this order, per region then for the whole:
   `.debug` gives and no initialiser, under a comment saying its contents
   are not in the image, and the file lands. The ticket is the last pass
   over every such declaration: names, types and what can be said of the
-  contents. Known today: `Map.c` `PartsTypeStr`, `Mirror.c` six
-  `WaterInfo_*` arrays, `VagStm.c` `s_strVagFiles` and `s_CurFile`,
-  `Camera.c` `s_aVibrationActDat`, `SfxFlicker.c` `s_zoffset`,
-  `Draw.c` `RegsData` and `RegsNum`.
+  contents. Partly: they are declared, 70 variables in 29 files of the game by
+  the symbols of our objects that the base's table lacks. `grep -rn F19 src`
+  lists the 22 files whose comments say so. The last pass is not done.
 - **F15 Review.** A code review of `src/` on the newest opus-tier model at
   high effort, fixes applied under the gate, once, after every other
-  ticket.
+  ticket. Open.
 
 ## What a hold looks like
 
 A region that stops short (one function the compiler cannot be made to
-reproduce, classified under `docs/DECISIONS.md` and left as a stub) is
-documented as such in F8's terms and released as `<slug>-v1.0.0-rc` at most.
-It is not finished; the dashboard says so; ICO's rule for its held branches
-was no F1, no F11, no F12 until the last row matched, and it holds here.
+reproduce, classified under `docs/DECISIONS.md` and, on a matching branch, left
+as a stub) is documented as such in F8's terms and released as
+`<slug>-v1.0.0-rc` at most. It is not finished; the dashboard says so; ICO's
+rule for its held branches was no F1, no F11, no F12 until the last row
+matched, and it holds here.
 
-A file that is equal only with an `inline` keyword, a filler statement or
-another steer is a hold too, not a match (D6, 2026-12-31): the inliner
-residuals named in D8 and D6 (`Rta.c`, `Snd.c`, `SndSq.c`, `SndVoice.c`,
-`KuonMenu.c`) wait for their cause or a ruling.
+A file that is equal only with an `inline` keyword outside the ruled 29
+definitions, a filler statement or another steer is a hold too, not a match (D6,
+2026-12-31). On `aug2` no file is held: the inliner residuals named in D8 and D6
+(`Rta.c`, `Snd.c`, `SndSq.c`, `SndVoice.c`, `KuonMenu.c`) have landed, on the
+ruling for `inline` and on derived text that F21 audits. A file that fails that
+audit is held again.

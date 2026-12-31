@@ -158,7 +158,7 @@ object, and an object that comes out unchanged is not touched, so the link is
 skipped when nothing changed.
 
 The cost: an edit of one game source recompiles all of them, about 11 seconds
-for 223 files on the maintainer's machine, and a compile error stops the whole
+for 209 files on the maintainer's machine, and a compile error stops the whole
 group. The inner loop does not pay it: `quick_diff.py`, `line_check.py` and
 `counter_check.py` compile the one file behind the same `compiled_before`,
 which gives the same object. Without it four functions of the image come out
@@ -251,8 +251,10 @@ them (the docstring of `tools/counter_check.py`).
 `tools/build.sh report` compares the whole file with the base and writes
 `docs/aug2/WHOLE_FILE.md`: a line for each header and section, then a table per
 source file of what its debug information, line tables and symbol numbers
-differ in. Run it after a change of the game's sources and compare: every
-column but the byte counts goes to 0. `build/aug2/file_report.txt` has the detail: which
+differ in. Run it after a change of the game's sources and compare: no
+column may get worse. The numbers in the compiler's symbol names do not all
+reach 0 by attested text (`docs/DECISIONS.md`, "Layout follows the base's line
+rows"). `build/aug2/file_report.txt` has the detail: which
 types, variables and locals, which members share an array typedef in the base,
 which symbols. `tools/check_elf.py --report [ELF]` prints the first part for
 any ELF. What is still missing and why is in `docs/DECISIONS.md`, "The whole
@@ -260,22 +262,23 @@ file against the base".
 
 ## The proof drivers
 
-Two things in the game's source are allowed only because a study of the compiler
+Three things in the game's source stand only because a study of the compiler
 says what else could give the same bytes. Each study is a program that can be
 run again and a document that holds its tables:
 
 ```sh
 .venv/bin/python -I tools/proof/inline_proof.py --check    # docs/INLINE_PROOF.md: the `inline` keyword, 29 definitions
 .venv/bin/python -I tools/proof/ptclmng_proof.py --check   # docs/PTCLMNG_PROOF.md: the conversion in PtclMng.c, 5 uses
+.venv/bin/python -I tools/proof/sghmode_proof.py --check   # docs/SGHMODE_PROOF.md: the emptied `switch` in sghMode.c
 ```
 
 `--check` fails when a table of the document differs from what the run gives;
 `--write` fills the tables. The first takes about five minutes on the
-maintainer's machine. Both read the landed sources, the base ELF, `build/aug2/inc/`
-(so build first) and the compiler, which they pin by SHA-1. The first also runs
-every CodeWarrior build it finds in `tools/cc/`, a table row each (15 on the
-maintainer's machine), so with fewer there its check fails; the second needs
-3.0b52 beside the game's. Neither is part of the gate.
+maintainer's machine, the others seconds. All read the landed sources, the base
+ELF, `build/aug2/inc/` (so build first) and the compiler, which they pin by
+SHA-1. The first also runs every CodeWarrior build it finds in `tools/cc/`, a
+table row each (15 on the maintainer's machine), so with fewer there its check
+fails; the other two need 3.0b52 beside the game's. None is part of the gate.
 
 ## Hooks
 

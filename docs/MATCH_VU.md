@@ -89,8 +89,9 @@ From 304 on are the two buffers of `BASE 304` and `OFFSET 360`
 The gate compares the bytes. Names are not in the loaded segment, so they are
 compared apart: every symbol of `build/aug2/obj/src__Seimei__vu1__Vu1Prog.o` in
 `.vutext` against the base's `.symtab`, by name, offset and binding. Measured
-2026-12-31: 365 of 365, none left over on either side. No tool of the tree does
-this yet; `tools/quick_diff.py`, `lines` and `counters` are for C.
+2026-12-31: 365 of 365, none left over on either side. In the linked file
+`tools/build.sh report` compares every symbol, these included;
+`tools/quick_diff.py`, `lines` and `counters` are for C.
 
 The base has no `.DVP.overlay` section (`readelf -S`), and neither has our
 linked ELF: `mwldps2` drops the ones dvp-as writes. So the base does not show
