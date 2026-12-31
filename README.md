@@ -2,7 +2,18 @@
 
 A matching decompilation of Kuon (FromSoftware, 2004, PlayStation 2): C
 source that, compiled and linked with the developer's own tools, gives the
-boot ELF of the USA disc (SLUS-21007, `SLUS_210.07`) byte for byte.
+game's boot ELF.
+
+There are two targets, one branch each (`docs/DECISIONS.md` D7):
+
+| slug | branch | base ELF | what every commit proves |
+|---|---|---|---|
+| `aug2` | `main` | the preview build of 2004-08-02 | the loaded segment is equal: address, size, every byte |
+| `usa` | `usa` | the USA retail disc, SLUS-21007 | the whole file has the disc's SHA-1 |
+
+This branch is `aug2`. Its base ELF is not stripped: the ELF's own symbol
+table and debug sections name every function, its source file and its lines.
+The tree uses those names and the developer's own file layout.
 
 No game data is in this repository. You bring your own disc image; the
 build reads the ELF from it, and everything not yet written as source is
@@ -10,34 +21,44 @@ taken from that ELF at build time (`docs/LEGAL.md`).
 
 ## State
 
-Every commit links a complete ELF with Metrowerks' linker and its SHA-1
-equals the disc's (`daaee74780e8294dd27f06c8649a1d08a141734b`). How much of
-it comes from source is in `docs/aug2/PROGRESS.md` and on the dashboard
-(`docs/index.html`). The ELF is stripped, so functions are named by address
-until something in the image names them.
+How much of the ELF comes from source is in `docs/aug2/PROGRESS.md` and on
+the dashboard page (`docs/index.html`). The rest is written as stubs from
+your own ELF at build time (`tools/gen_link.py`), so every commit links a
+complete ELF.
 
 ## Build
 
 ```sh
 mkdir -p baserom
-ln -s "/path/to/your/Kuon (USA).iso" baserom/Kuon_USA.iso
+ln -s "/path/to/your/preview-build image" baserom/Kuon_Aug2.bin
 ./build.sh
 ```
 
-x86-64 Linux, `python3`, `curl`. `./build.sh` fetches wibo and Metrowerks
-CodeWarrior for PlayStation 2 from public archives, extracts the ELF,
-builds and runs the gate. Details: `docs/BUILDING.md`.
+x86-64 Linux, `python3`, `curl`. `./build.sh` fetches wibo, Metrowerks
+CodeWarrior for PlayStation 2 and ee-gcc from public archives, extracts the
+ELF, builds and runs the gate. For the retail ELF, check out branch `usa`
+and read its own `README.md`. Details: `docs/BUILDING.md`.
+
+## Layout
+
+- `src/Seimei/`: the game, in the developer's own directories
+  (`C:\cs4\Seimei\` in the debug information).
+- `src/fslib/`: FromSoftware's libraries that carry no debug information in
+  the base.
+- `src/sce/`: Sony's SDK libraries and the C runtime, written from the bytes.
+- `src/include/`: the headers of `src/sce/`.
 
 ## How it is done
 
 - The method for a function: `docs/MATCH.md`.
 - The end state and how the tree gets there: `docs/FINISHING.md`.
-- Which compiler and linker, and how that was measured: `docs/DECISIONS.md`,
-  `docs/TARGETS.md`.
+- Which compiler and linker, how that was measured, and every ruling:
+  `docs/DECISIONS.md`, `docs/TARGETS.md`.
 - The tools: `tools/README.md`.
 
-The code is written as the game's programmers would have written it.
-Nothing in a source file exists only to steer the compiler
+The aim is the developer's source and the developer's bytes. Equal bytes are
+necessary and not sufficient (`docs/DECISIONS.md`, ruling of 2026-12-31 on
+`inline`). Nothing in a source file exists only to steer the compiler
 (`tools/check_dev_native.py`).
 
 ## Related

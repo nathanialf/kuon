@@ -1,83 +1,117 @@
 # Building
 
+This is branch `main`, target `aug2`: the preview build of 2004-08-02. The
+USA retail ELF (`usa`) is built from branch `usa`, with that branch's own
+copy of this file. `config/sha1sums.usa.txt` is not on `main`, so `usa` is
+not a configured target here (`tools/kuon_version.py`).
+
 ## Requirements
 
 - x86-64 Linux that can run 32-bit binaries (wibo is one).
 - `python3` with `venv`, `curl`, `git`.
 - `mips-linux-gnu-objdump` (Debian/Ubuntu: `binutils-mips-linux-gnu`) for
   `tools/quick_diff.py`'s listings; the build itself does not use it.
-- Your own dump of the USA disc of Kuon (SLUS-21007) as an ISO.
+- Your own image of the preview build, as an ISO 9660 image with 2048-byte
+  sectors (what `tools/extract_elf.py` reads).
 
 ## Steps
 
 ```sh
 mkdir -p baserom
-ln -s "/path/to/your/Kuon (USA).iso" baserom/Kuon_USA.iso
+ln -s "/path/to/your/preview-build image" baserom/Kuon_Aug2.bin
 ./build.sh
 ```
 
-`./build.sh` runs `tools/setup.sh` when the toolchain is missing (a venv,
-wibo, and Metrowerks CodeWarrior for PlayStation 2 from decompme/compilers,
-into `tools/cc/`), `tools/extract_elf.py` when the boot ELF has not been
-extracted (it checks the ELF's SHA-1 against `config/sha1sums.aug2.txt`),
-then `tools/build.sh gate`. The last line is the gate's:
+`./build.sh` runs `tools/setup.sh` when the toolchain is missing (a venv;
+wibo from decompals/wibo; Metrowerks CodeWarrior for PlayStation 2 and
+ee-gcc 2.9-991111 and 2.96 from decompme/compilers, into `tools/cc/`),
+`tools/extract_elf.py` when the boot ELF has not been extracted (it checks
+the ELF's SHA-1 against `config/sha1sums.aug2.txt`), then `tools/build.sh
+gate`. The last line is the gate's:
 
 ```
-gate: OK [usa] build/aug2/kuon.elf SHA-1 daaee74780e8294dd27f06c8649a1d08a141734b (1409200 bytes)
+gate: OK [aug2] build/aug2/kuon.elf loaded segment SHA-1 294a1d49a96589c9caf68837b8d914b7a1ba2ce1 (1407104 bytes at 0x100000)
 ```
+
+That SHA-1 is the loaded segment's. The one in `config/sha1sums.aug2.txt` is
+the whole base ELF's, and identifies your input.
 
 ## What the build does
 
 1. `tools/gen_ninja.py` writes `build.ninja`: one compile per source named
-   in `config/matched.aug2.txt`, with the flags `config/flags.aug2.txt` gives
-   its path prefix.
+   in `config/matched.aug2.txt`, with the compiler and flags
+   `config/flags.aug2.txt` gives its path prefix. It refuses a `.c` or `.s`
+   under `src/` that no row names (the kernel patch sources of step 3 are
+   listed in the tool).
 2. `tools/gen_data_inc.py` writes, from your own base ELF, the initialisers
    no tracked source holds (`config/data.aug2.txt` names them) to
    `build/aug2/inc/`; the sources include them.
-3. `mwccps2.exe` compiles each source under wibo to
-   `build/aug2/obj/<path with / as __>.o`.
-4. `tools/gen_link.py` writes, from your own base ELF, one stub object per
+3. The kernel code that three libkernl members carry as arrays, and
+   `eenull.s`, are built from `src/sce/libkernl/kpatch/` and linked by
+   `tools/link_kpatch.py` into headers under `build/aug2/kpatch/`
+   (`docs/DECISIONS.md` D6).
+4. Each source is compiled to `build/aug2/obj/<path with / as __>.o`: the
+   game by `mwccps2.exe` under wibo, the SDK and the C runtime by ee-gcc,
+   `crt0.s` by CodeWarrior's assembler.
+5. `tools/gen_link.py` writes, from your own base ELF, one stub object per
    address range no row claims (`build/aug2/stubs/gap_<addr>.o`), with the
    symbols the compiled objects need, and the linker command file
-   `build/aug2/kuon.lcf` placing sources and stubs in address order.
-5. `mwldps2.exe` links `build/aug2/kuon.elf`.
-6. `tools/check_elf.py --gate` compares its SHA-1 with the base's and, on
-   a mismatch, names the first differing addresses and the source that
-   owns them.
+   `build/aug2/kuon.lcf` placing sources and stubs in address order. It
+   reads the addresses of names from the base's own symbol table.
+6. `mwldps2.exe` links `build/aug2/kuon.elf`.
+7. `tools/check_elf.py --gate` compares the loaded segment with the base's:
+   address, size in memory and every byte. On a mismatch it names the first
+   differing addresses and the source that owns them. On branch `usa` it
+   compares the SHA-1 of the whole file.
 
-ninja does not know every dependency of a stub; after editing
-`config/matched.aug2.txt` or adding a file run `tools/build.sh regen`, and
-after pulling run `tools/build.sh gate-all`, which starts from a clean
-build directory.
+ninja does not rewrite `build.ninja`: after adding a file, or editing a row
+of `config/matched.aug2.txt`, `config/data.aug2.txt` or
+`config/flags.aug2.txt`, run `tools/build.sh regen`. After pulling run
+`tools/build.sh gate-all`, which starts from a clean build directory. Every
+source is recompiled when any header under `src/` changes.
 
 ## Working on a function
 
 `docs/MATCH.md` is the method. The mechanics:
 
 ```sh
-$EDITOR src/unknown/FUN_00132270.c
-.venv/bin/python -I tools/quick_diff.py src/unknown/FUN_00132270.c
-# when it prints `ok`, add the rows it prints to config/matched.aug2.txt
+tools/build.sh debug                        # once: the base's debug information, as text, untracked
+$EDITOR src/Seimei/src/Pad.c
+.venv/bin/python -I tools/quick_diff.py src/Seimei/src/Pad.c
+# when every function prints `ok`, add the rows it prints to config/matched.aug2.txt,
+# and one row for each data section it lists
 tools/build.sh regen && .venv/bin/ninja
 ```
 
-Equal bytes do not show that the text is the developer's. The base's line
-table shows some of what is still different:
+`tools/build.sh debug` writes `baserom/aug2/debug/`: for each source file its
+functions with parameters, locals and lines, its variables and its types
+(`tools/debug_dump.py`).
+
+Equal bytes do not show that the text is the developer's. Two reports show
+some of what is still different. Neither is part of the gate:
 
 ```sh
-tools/build.sh lines src/Seimei/src/Pad.c   # one file, the detail on the terminal
-tools/build.sh lines                        # every landed game file: a summary, and build/aug2/line_check.txt
+tools/build.sh lines src/Seimei/src/Pad.c     # one file, the detail on the terminal
+tools/build.sh lines                          # every landed game file: a summary, and build/aug2/line_check.txt
+tools/build.sh counters src/Seimei/src/Pad.c  # the same for the numbers in local symbol names
+tools/build.sh counters                       # and build/aug2/counter_check.txt
 ```
 
-A `text` verdict means the function is written differently here, whatever the
-line breaks: another statement, a split or a merged one. `unclear` has to be
-looked at. `format` is only `tools/format.sh`'s line breaks, and `rows` only
-the number of lines between rows. It is a report, not part of the gate, and
-equal rows do not prove equal text (the docstring of `tools/line_check.py`).
+`lines` compares our line table with the base's `.line`. A `text` verdict
+means the function is written differently here, whatever the line breaks:
+another statement, a split or a merged one. `unclear` has to be looked at.
+`format` is only line breaks, and `rows` only the number of lines between
+rows. Equal rows do not prove equal text (the docstring of
+`tools/line_check.py`).
+
+`counters` compares the numbers the compiler gave its unnamed symbols
+(`@<n>`, `<name>$<n>`). Constructs that leave no byte and no line count in
+them (the docstring of `tools/counter_check.py`).
 
 ## Hooks
 
-`tools/install_hooks.sh` (run by `setup.sh`) installs a pre-commit hook
-(`check_no_rom.sh`, `check_dev_native.py`, `format.sh --check`, then
-`tools/build.sh gate-all` and `progress-all` when a staged path can affect
-the build) and a pre-push hook (the gate on the pushed tip).
+`tools/install_hooks.sh` (run by `setup.sh`) installs a pre-commit hook and a
+pre-push hook. Pre-commit runs `check_no_rom.sh`, `check_dev_native.py` and
+`format.sh --check` on staged C, then, when a staged path is under `src/`,
+`config/` or `tools/` or is `build.sh`, `tools/build.sh gate-all` and
+`progress-all`. Pre-push runs the gate on the pushed tip.
