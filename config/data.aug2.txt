@@ -20,3 +20,4 @@ src/Seimei/src/ItemMng.c _InitSequenceData.aP2_Weapon
 src/Seimei/src/ItemMng.c _InitSequenceData.aP2_Book
 src/Seimei/src/ItemMng.c ItemMng_CallBack_FinishLoadFile_ItemList.aItemList type=@anon9[124] image=@1368
 src/Seimei/src/MCIconData.c KuonIconData
+src/Seimei/src/Object.c BigMonkeyPath

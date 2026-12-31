@@ -686,3 +686,7 @@
 00a2f6b0 00a33060 .bss src/Seimei/src/ItemMng.c
 0019def0 0019df0c .text src/Seimei/src/MCIconData.c
 0022cb50 002467a8 .data src/Seimei/src/MCIconData.c
+0017df30 0018071c .text src/Seimei/src/Object.c
+0022b200 0022b260 .data src/Seimei/src/Object.c
+00253f70 00253f8c .rodata src/Seimei/src/Object.c
+00a00cb0 00a00fb8 .bss src/Seimei/src/Object.c
