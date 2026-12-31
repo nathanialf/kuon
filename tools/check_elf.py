@@ -9,7 +9,7 @@ segment     `aug2`: the loaded segment of build/<slug>/kuon.elf equals the
             base's in address, end in memory and every byte. The base also has
             a symbol table and debug sections, which stubs cannot produce
             (docs/DECISIONS.md D7).
-whole file  `usa`: build/<slug>/kuon.elf has the base's SHA-1.
+whole file  every other target: build/<slug>/kuon.elf has the base's SHA-1.
 
 On a mismatch the first differing bytes are reported by address (whole file:
 by file offset, and by address inside the loaded segment), with the claimed

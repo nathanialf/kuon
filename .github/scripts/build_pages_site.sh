@@ -8,7 +8,9 @@
 #   _site/aug2/PROGRESS.md
 #   _site/usa/progress.json   the retail target's data, read from branch `usa`
 #   _site/usa/PROGRESS.md     (docs/usa/ there) with `git show`
-#   _site/pal/...             the same for the European target, branch `pal`.
+#   _site/pal/..., jpn/..., kor/...
+#                             the same for the European, Japanese and Korean
+#                             targets, each on the branch of its own name.
 #                             A branch that is absent, or has no data, leaves
 #                             a warning and no file, and the page then does
 #                             not offer that target
@@ -25,7 +27,7 @@ set -euo pipefail
 SLUGS="aug2"
 DEFAULT_SLUG="aug2"
 DATA_FILES="progress.json PROGRESS.md"
-OTHER="usa:usa pal:pal"
+OTHER="usa:usa pal:pal jpn:jpn kor:kor"
 
 rm -rf _site
 mkdir -p _site

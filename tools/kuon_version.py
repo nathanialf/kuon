@@ -1,11 +1,12 @@
 """Target slug and per-target paths for the Kuon tools.
 
-Three targets are known: `aug2`, the preview build of 2004-08-02, `usa`, the
+Five targets are known: `aug2`, the preview build of 2004-08-02, `usa`, the
 USA retail disc SLUS-21007 (on both discs SYSTEM.CNF names the boot ELF
-`SLUS_210.07`), and `pal`, the European disc SLES-53411 (`SLES_534.11`). A
-target is configured when config/sha1sums.<slug>.txt exists: `aug2` on branch
-`main`, `usa` on branch `usa`, `pal` on branch `pal`, which holds no source yet
-(docs/DECISIONS.md D7, docs/TARGETS.md).
+`SLUS_210.07`), `pal`, the European disc SLES-53411 (`SLES_534.11`), `jpn`, the
+Japanese disc SLPS-25329 (`SLPS_253.29`), and `kor`, the Korean disc SLKA-25171
+(`SLKA_251.71`). A target is configured when config/sha1sums.<slug>.txt exists:
+`aug2` on branch `main`, each other on the branch of its own name. `pal`, `jpn`
+and `kor` hold no source yet (docs/DECISIONS.md D7, docs/TARGETS.md).
 `VERSION=<slug>` picks one, otherwise the first configured in VERSIONS order.
 Another target (another region, the disc's IRX modules) joins by adding its
 slug here and its config files, with its differences inline in the shared
@@ -17,7 +18,7 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSIONS = ("aug2", "usa", "pal")
+VERSIONS = ("aug2", "usa", "pal", "jpn", "kor")
 
 # image: the file (or symlink) the user puts under baserom/.
 DISCS = {
@@ -48,6 +49,20 @@ DISCS = {
         # (docs/TARGETS.md, "The PAL ELF").
         "compiler": "mwcps2-3.0b52-030722",
         "text": (0x100000, 0x22140C),
+    },
+    # The build of `aug2` and `usa` in both: 65 of the 66 functions that
+    # separate it from pal's (docs/TARGETS.md, "The Japanese and Korean ELFs").
+    "jpn": {
+        "region": "Japanese retail",
+        "product": "SLPS-25329",
+        "image": "Kuon_JPN.iso",
+        "text": (0x100000, 0x219994),
+    },
+    "kor": {
+        "region": "Korean retail",
+        "product": "SLKA-25171",
+        "image": "Kuon_KOR.iso",
+        "text": (0x100000, 0x21BA64),
     },
 }
 
