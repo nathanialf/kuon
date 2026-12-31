@@ -7,7 +7,9 @@
 #ifndef SEIMEI_RTA_UTIL_H
 #define SEIMEI_RTA_UTIL_H
 
+#include "sce/libvu0.h"
+
 float Rta_Acosf(float _arg);
-float (*GetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id, unsigned int buf_id))[4][4];
+sceVu0FMATRIX *GetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id, unsigned int buf_id);
 
 #endif /* SEIMEI_RTA_UTIL_H */

@@ -9,7 +9,7 @@
 
 /* One hit: where, to whom, and which attack of the attacker's parameters. */
 typedef struct {
-    float DmgPos[4];
+    sceVu0FVECTOR DmgPos;
     struct _mdlmng *lpTarget;
     void *lpMasterPrm;
     unsigned char TeamNo;

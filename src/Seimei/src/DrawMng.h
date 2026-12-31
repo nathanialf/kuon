@@ -8,6 +8,7 @@
 #define SEIMEI_DRAWMNG_H
 
 #include "sce/eestruct.h"
+#include "sce/libvu0.h"
 
 typedef struct {
     unsigned int EN1 : 1;
@@ -51,11 +52,19 @@ typedef struct {
 } tGS_DISPLAY2;
 
 typedef struct {
+    unsigned int R : 8;
+    unsigned int G : 8;
+    unsigned int B : 8;
+    unsigned int p0 : 8;
+    unsigned int p1;
+} tGS_BGCOLOR;
+
+typedef struct {
     tGS_PMODE pmode;
     tGS_SMODE2 smode2;
     tGS_DISPFB2 dispfb;
     tGS_DISPLAY2 display;
-    sceGsRgbaq bgcolor;
+    tGS_BGCOLOR bgcolor;
 } DRAWDISPENV; /* derived name */
 
 typedef struct {
@@ -104,16 +113,16 @@ typedef struct {
 
 typedef struct {
     DRAWDBUFF dbBuf;
-    float camPos[4];
-    float camAng[4];
-    float camPosB[4];
-    float camAngB[4];
-    float vsMat[4][4];
-    float wsMat[4][4];
-    float wvMat[4][4];
-    float lcMat[4][4];
-    float wcMat[4][4];
-    float csMat[4][4];
+    sceVu0FVECTOR camPos;
+    sceVu0FVECTOR camAng;
+    sceVu0FVECTOR camPosB;
+    sceVu0FVECTOR camAngB;
+    sceVu0FMATRIX vsMat;
+    sceVu0FMATRIX wsMat;
+    sceVu0FMATRIX wvMat;
+    sceVu0FMATRIX lcMat;
+    sceVu0FMATRIX wcMat;
+    sceVu0FMATRIX csMat;
     float scrDepth;
     unsigned int *sprBuf[2];
     int sprBufID;
@@ -135,8 +144,8 @@ typedef struct {
     unsigned char ProjectionType;
     unsigned char unused[15];
     float PlaneParam[4];
-    float FogParam[4];
-    float FogParam16[4];
+    sceVu0FVECTOR FogParam;
+    sceVu0FVECTOR FogParam16;
 } DRAWMNG; /* derived name */
 
 extern DRAWMNG *lpDrawMng;

@@ -1229,7 +1229,7 @@ static void SCR_CheckPlayVagStm(SCR_FIFO *ss)
 
 static void SCR_FadeInScreen(SCR_FIFO *ss)
 {
-    int Color[4] = {0, 0, 0, 0};
+    sceVu0IVECTOR Color = {0, 0, 0, 0};
 
     if (ss->arg[1].val == 1)
         *(FADE_COLOR *)Color = *(FADE_COLOR *)(int[4]){255, 255, 255, 0};
@@ -1239,7 +1239,7 @@ static void SCR_FadeInScreen(SCR_FIFO *ss)
 
 static void SCR_FadeOutScreen(SCR_FIFO *ss)
 {
-    int Color[4] = {0, 0, 0, 0};
+    sceVu0IVECTOR Color = {0, 0, 0, 0};
 
     if (ss->arg[1].val == 1)
         *(FADE_COLOR *)Color = *(FADE_COLOR *)(int[4]){255, 255, 255, 0};
@@ -1249,7 +1249,7 @@ static void SCR_FadeOutScreen(SCR_FIFO *ss)
 
 static void SCR_FadeOutInScreen(SCR_FIFO *ss)
 {
-    int Color[4] = {0, 0, 0, 0};
+    sceVu0IVECTOR Color = {0, 0, 0, 0};
 
     if (ss->arg[1].val == 3)
         *(FADE_COLOR *)Color = *(FADE_COLOR *)(int[4]){255, 255, 255, 0};
@@ -1260,7 +1260,7 @@ static void SCR_FadeOutInScreen(SCR_FIFO *ss)
 
 static void SCR_FadeOutSceneLoad(SCR_FIFO *ss)
 {
-    int Color[4] = {0, 0, 0, 0};
+    sceVu0IVECTOR Color = {0, 0, 0, 0};
 
     if (ss->arg[2].val == 1)
         *(FADE_COLOR *)Color = *(FADE_COLOR *)(int[4]){255, 255, 255, 0};

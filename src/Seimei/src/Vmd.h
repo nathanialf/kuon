@@ -212,9 +212,9 @@ typedef struct {
 } VMDOBJRESERVE; /* derived name */
 
 typedef struct {
-    float Position[4];
-    float Angle[4];
-    float Scale[4];
+    sceVu0FVECTOR Position;
+    sceVu0FVECTOR Angle;
+    sceVu0FVECTOR Scale;
     short ObjectId;
     short GeomObjectId;
     short ParentObjectId;

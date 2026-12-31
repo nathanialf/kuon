@@ -50,9 +50,9 @@ struct SFX_MDLLINK_ {
 static struct SFX_SETTINGS_ST_ s_setting;
 static char s_add_data_buff[1024];
 static union SfxControlStates_ s_states;
-static unsigned int s_draw_time;
-static unsigned int s_act_time;
-static void *s_pAddDataList;
+static void *s_pAddDataList = NULL;
+static unsigned int s_act_time = 0;
+static unsigned int s_draw_time = 0;
 
 void SFX_SetSettingData(struct SFX_SETTINGS_ST_ *pData_)
 {
@@ -302,7 +302,7 @@ int SFX_Create_OnDir_Dmg2(unsigned short sfx_idx_, float *vPos_, float *vDir_,
                           unsigned char dmg_id_, unsigned char atk_no_,
                           struct SFX_ADD_CREATE_DATA_ *pAddData_)
 {
-    float ang[4];
+    sceVu0FVECTOR ang;
 
     SfxCalc_Vec2Ang(vDir_, &ang[0], &ang[1]);
     ang[2] = 0.0f;
@@ -347,7 +347,7 @@ int SFX_Create_OnDir_Attach2(unsigned short sfx_idx_, float *vPos_, float *vDir_
                              unsigned char dmg_id_, unsigned char atk_no_,
                              struct SFX_ADD_CREATE_DATA_ *pAddData_)
 {
-    float ang[4];
+    sceVu0FVECTOR ang;
 
     SfxCalc_Vec2Ang(vDir_, &ang[0], &ang[1]);
     ang[2] = 0.0f;

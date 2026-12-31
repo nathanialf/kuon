@@ -35,13 +35,15 @@ enum {
     FSSDIVAG_STAT_END = 6
 };
 
-/* the names of the streams and the file that plays; the link removed both, their contents are not in the image */
-char *s_strVagFiles[1044];
-static int s_CurFile;
+static int UseVoiceTrack = 0;
+
+/* The names of the streams and the file that plays: the link removed both. That they had initialisers
+   is read from .debug, the values are not in the image (docs/FINISHING.md, F19). */
+char *s_strVagFiles[1044] = {0};
+static int s_CurFile = 0;
 
 static int BgmVol;
 static int VoiceVol;
-static int UseVoiceTrack = 0;
 
 static void VagStmStartCallBack(int track);
 static void VagStmEndCallBack(int track);
@@ -611,7 +613,7 @@ void SetVagStm3D(unsigned char track, float *Pos, float MaxDist, struct _mdlmng 
 
 static void UpdateVagStm3D(unsigned char track)
 {
-    float Pos[4];
+    sceVu0FVECTOR Pos;
     VAGSTMMNG *lpVagMng = &VagStmMng[track];
     float Rate;
     float AngDist;

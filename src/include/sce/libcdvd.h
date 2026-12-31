@@ -31,14 +31,24 @@ typedef struct {
 /* sceCdGetError's code for a tray opened while reading. */
 #define SCECdErTRMOPN 0x31
 
-struct sceCdCLOCK;
+/* the real-time clock as sceCdReadClock returns it, the fields in BCD */
+typedef struct {
+    unsigned char stat;
+    unsigned char second;
+    unsigned char minute;
+    unsigned char hour;
+    unsigned char pad;
+    unsigned char day;
+    unsigned char month;
+    unsigned char year;
+} sceCdCLOCK;
 
 int sceCdDiskReady(int mode); /* definition in sce/ */
 int sceCdInit(int mode);
 int sceCdMmode(int media); /* definition in sce/ */
 int sceCdRead(unsigned int lsn, unsigned int sectors, void *buf,
               CdRMode *mode);                                             /* definition in sce/ */
-int sceCdReadClock(struct sceCdCLOCK *clock);                             /* definition in sce/ */
+int sceCdReadClock(sceCdCLOCK *clock);                                    /* definition in sce/ */
 int sceCdSearchFile(sceCdlFILE *fp, const char *name);                    /* definition in sce/ */
 int sceCdStInit(int bufmax, int bankmax, void *buf);                      /* definition in sce/ */
 int sceCdStRead(int sectors, void *buf, int mode, int *err);              /* definition in sce/ */

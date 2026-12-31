@@ -68,8 +68,8 @@ static void _AllSeOff(void);
 static void MakeBankInfo(SE_KIND SeKind, void *pHd);
 static int _TransBankData_EE2SPU(SE_DATA *pSeData);
 
-static void _SetListener(float (*fvPosPtr)[4], float (*fvAngPtr)[4],
-                         float (*fmMatPtr)[4][4]) /* derived name */
+static void _SetListener(sceVu0FVECTOR *fvPosPtr, sceVu0FVECTOR *fvAngPtr,
+                         sceVu0FMATRIX *fmMatPtr) /* derived name */
 {
     g_pSndMng->Listener.fvListenerPosPtr = fvPosPtr;
     g_pSndMng->Listener.fvListenerAngPtr = fvAngPtr;
@@ -438,7 +438,7 @@ static void _AllSeOff(void) /* derived name */
     fssdsynthSeFlush();
 }
 
-float (*SND_GetListenerMatPtr(void))[4][4]
+sceVu0FMATRIX *SND_GetListenerMatPtr(void)
 {
     return g_pSndMng->Listener.fmListenerMatPtr;
 }

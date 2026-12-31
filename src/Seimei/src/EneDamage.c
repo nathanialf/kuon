@@ -121,7 +121,7 @@ void SetEneDamageProc(void *lpDamageParam)
     if (lpEneCtrl->func.actID == ENEACT_WARD) {
         if (lpEnePrm->no == 34) {
             float azim;
-            float dir[4];
+            sceVu0FVECTOR dir;
 
             sceVu0SubVector(dir, lpEne->Pos, lpDmgPrm->DmgPos);
             sceVu0Normalize(dir, dir);

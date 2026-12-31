@@ -3,6 +3,9 @@
 #include "Packet.h"
 #include "Vmd.h"
 
+/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+static unsigned int ShadowTextureBuffer[229376];
+
 static unsigned int *MakePresetPrimListPacket(unsigned int *, struct _vmdprimhead *);
 
 void SetSdlData(int Index, void *lpMdlLink)

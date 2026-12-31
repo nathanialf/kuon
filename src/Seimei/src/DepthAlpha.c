@@ -7,6 +7,7 @@
 #include "Vram.h"
 #include "sce/eekernel.h"
 #include "sce/eeregs.h"
+#include "sce/eestruct.h"
 #include "sce/libgraph.h"
 #include "sce/string.h"
 

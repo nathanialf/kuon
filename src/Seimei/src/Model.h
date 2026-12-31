@@ -9,8 +9,8 @@
 #include "sce/libvu0.h"
 
 typedef struct {
-    float Pos[4];
-    float Nrm[4];
+    sceVu0FVECTOR Pos;
+    sceVu0FVECTOR Nrm;
     short ObjectId;
     unsigned char Type;
     unsigned char Id;
@@ -90,21 +90,21 @@ typedef struct _mdlmng {
     unsigned char bUseWorldMat;
     unsigned char unused0[2];
     MDL_DATA *lpMdlData;
-    float (*lpObjMat)[4][4];
-    float (*lpShadowMat)[4][4];
-    float (*lpLocalMat)[4][4];
+    sceVu0FMATRIX *lpObjMat;
+    sceVu0FMATRIX *lpShadowMat;
+    sceVu0FMATRIX *lpLocalMat;
     void *lpMi3Head;
-    float Pos[4];
-    float Ang[4];
-    float Scl[4];
-    float Acc[4];
-    float Dcy[4];
-    float PosB[4];
-    float AngB[4];
-    float LightDir[4];
-    float LightCol[4];
-    float AmbientCol[4];
-    float WorldMat[4][4];
+    sceVu0FVECTOR Pos;
+    sceVu0FVECTOR Ang;
+    sceVu0FVECTOR Scl;
+    sceVu0FVECTOR Acc;
+    sceVu0FVECTOR Dcy;
+    sceVu0FVECTOR PosB;
+    sceVu0FVECTOR AngB;
+    sceVu0FVECTOR LightDir;
+    sceVu0FVECTOR LightCol;
+    sceVu0FVECTOR AmbientCol;
+    sceVu0FMATRIX WorldMat;
     void *lpAnimCtrl;
     short IndexAnim;
     short AnimState;
@@ -169,7 +169,7 @@ int GetClothDataId(struct _mdlmng *lpMdlMng);
 void SetModelEraseByMapDraw(struct _mdlmng *lpMdlMng);
 void SetModelTargetToPos(struct _mdlmng *lpMdlMng, float *Pos);
 void SetModelTargetToModel(struct _mdlmng *lpMdlMng, struct _mdlmng *lpTarget);
-void SetModelWorldMatrix(struct _mdlmng *lpMdlMng, float (*w_mat)[4]);
+void SetModelWorldMatrix(struct _mdlmng *lpMdlMng, sceVu0FMATRIX w_mat);
 void SetDummyPolyData(MDL_DATA *lpMdlData);
 DMY_POLY *GetDummyPolyData(MDL_DATA *lpMdlData, unsigned char type, unsigned char id);
 int GetMdlCtrlId(struct _mdlmng *lpMdlMng);

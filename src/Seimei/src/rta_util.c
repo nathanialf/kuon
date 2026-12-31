@@ -23,10 +23,10 @@ float Rta_Acosf(float _arg)
            ratio * s_acosf_table[(unsigned int)arg + 1];
 }
 
-float (*GetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id, unsigned int buf_id))[4][4]
+sceVu0FMATRIX *GetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id, unsigned int buf_id)
 {
     struct _mdlmng *pMdlMng = (struct _mdlmng *)mdl_handle;
-    float (*pMdlMat)[4][4];
+    sceVu0FMATRIX *pMdlMat;
 
     switch (buf_id) {
     case 0:

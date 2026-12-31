@@ -1,6 +1,7 @@
 /* libgraph.a(graph002): resets the path to the GS: VIF1, VU1 and the GIF */
 #include <eekernel.h>
 #include <eeregs.h>
+#include <eestruct.h>
 #include <libgraph.h>
 
 typedef int quad __attribute__((mode(TI)));

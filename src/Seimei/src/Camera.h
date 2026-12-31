@@ -28,8 +28,8 @@ typedef struct {
     unsigned short fov_key_num; /* 24 */
     unsigned short wall_num;    /* 26 */
     float fov;                  /* 28 */
-    float position[4];          /* 32 */
-    float angle[4];             /* 48 */
+    sceVu0FVECTOR position;     /* 32 */
+    sceVu0FVECTOR angle;        /* 48 */
     unsigned int posData;       /* 64 */
     unsigned int angData;       /* 68 */
     unsigned int fovData;       /* 72 */
@@ -72,7 +72,7 @@ typedef struct {
     unsigned short pos_key_num; /* 18 */
     unsigned int posData;       /* 20 */
     unsigned int unused1[2];    /* 24 */
-    float position[4];          /* 32 */
+    sceVu0FVECTOR position;     /* 32 */
 } CAM_DMY_PATH;                 /* derived name */
 
 /* A wall that switches the camera, or the scene, of the one who walks through it. */
@@ -89,26 +89,26 @@ typedef struct {
 } CAM_WALL;                  /* derived name */
 
 typedef struct {
-    unsigned short key;      /* 0 */
-    unsigned short nframe;   /* 2 */
-    unsigned short key_no;   /* 4 */
-    unsigned short unused1;  /* 6 */
-    unsigned int unused2[2]; /* 8 */
-    float local_pos[4];      /* 16 */
-    float pos_intan[4];      /* 32 */
-    float pos_outtan[4];     /* 48 */
-} CAM_POS_KEY;               /* derived name */
+    unsigned short key;       /* 0 */
+    unsigned short nframe;    /* 2 */
+    unsigned short key_no;    /* 4 */
+    unsigned short unused1;   /* 6 */
+    unsigned int unused2[2];  /* 8 */
+    sceVu0FVECTOR local_pos;  /* 16 */
+    sceVu0FVECTOR pos_intan;  /* 32 */
+    sceVu0FVECTOR pos_outtan; /* 48 */
+} CAM_POS_KEY;                /* derived name */
 
 typedef struct {
-    unsigned short key;      /* 0 */
-    unsigned short nframe;   /* 2 */
-    unsigned short key_no;   /* 4 */
-    unsigned short unused1;  /* 6 */
-    unsigned int unused2[2]; /* 8 */
-    float local_ang[4];      /* 16 */
-    float ang_intan[4];      /* 32 */
-    float ang_outtan[4];     /* 48 */
-} CAM_ANG_KEY;               /* derived name */
+    unsigned short key;       /* 0 */
+    unsigned short nframe;    /* 2 */
+    unsigned short key_no;    /* 4 */
+    unsigned short unused1;   /* 6 */
+    unsigned int unused2[2];  /* 8 */
+    sceVu0FVECTOR local_ang;  /* 16 */
+    sceVu0FVECTOR ang_intan;  /* 32 */
+    sceVu0FVECTOR ang_outtan; /* 48 */
+} CAM_ANG_KEY;                /* derived name */
 
 typedef struct {
     unsigned short key;     /* 0 */
@@ -136,8 +136,8 @@ typedef struct {
     float freq_vert;  /* 12 */
 } CAM_VIB;            /* derived name */
 
-float (*GetCameraPos(void))[4];
-float (*GetCameraAng(void))[4];
+sceVu0FVECTOR *GetCameraPos(void);
+sceVu0FVECTOR *GetCameraAng(void);
 void InitCamera(void);
 void RemapCamData(void *lpBuf);
 void SetCameraPos(float *pos);

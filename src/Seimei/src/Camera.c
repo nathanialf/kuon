@@ -50,6 +50,9 @@ typedef struct {
     int type;         /* 16 */
 } CAM_VIB_ACT;        /* derived name */
 
+/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+static float s_aVibrationActDat[2];
+
 /* The seconds of a frame. */
 #define FRAME_SEC 0.0166666f /* derived name */
 
@@ -71,12 +74,12 @@ static CAM_VIB_ACT s_vibration_act;
 static unsigned int CamCtrlMode = 0;
 static int CamId4FreeTarget = 0;
 
-float (*GetCameraPos(void))[4]
+sceVu0FVECTOR *GetCameraPos(void)
 {
     return &lpDrawMng->camPosB;
 }
 
-float (*GetCameraAng(void))[4]
+sceVu0FVECTOR *GetCameraAng(void)
 {
     return &lpDrawMng->camAngB;
 }
@@ -110,7 +113,7 @@ static int GetCamCharAng(CAM_INFO *lpCamInfo, int index, float *Ang)
 void InitCamera(void)
 {
     struct _mdlmng *lpMy = &MdlMng[160];
-    float CharPos[4], CharAng[4];
+    sceVu0FVECTOR CharPos, CharAng;
     CAM_INFO *lpCamInfo = &GameCamInfo;
     SAVE_DATA *lpSaveData;
 
@@ -118,8 +121,8 @@ void InitCamera(void)
 
     if (GameSt.GameMode == 4) {
         memset(lpCamInfo, 0, sizeof(CAM_INFO));
-        SetCameraPos((float[4]){0.0f, -0.5f, -5.0f, 1.0f});
-        SetCameraAng((float[4]){0.0f, 0.0f, 0.0f, 1.0f});
+        SetCameraPos((sceVu0FVECTOR){0.0f, -0.5f, -5.0f, 1.0f});
+        SetCameraAng((sceVu0FVECTOR){0.0f, 0.0f, 0.0f, 1.0f});
     } else {
         SetEraseMapData(lpCamInfo);
 
@@ -231,8 +234,8 @@ void SetCameraFov(float fov)
    name. */
 static void UpdateCameraPlane(void)
 {
-    float Vec[4] = {0.0f, 0.0f, -1.0f, 0.0f};
-    float Mat[4][4];
+    sceVu0FVECTOR Vec = {0.0f, 0.0f, -1.0f, 0.0f};
+    sceVu0FMATRIX Mat;
 
     sceVu0UnitMatrix(Mat);
     sceVu0RotMatrixZ(Mat, Mat, lpDrawMng->camAng[2]);
@@ -391,8 +394,8 @@ static int CheckHitCamWall(CAM_INFO *lpCamInfo, struct _mdlmng *lpTarget, int in
     struct __fshit_polygon_st PolyInfo;
     struct __fshit_line_st LineInfo;
     struct __fshit_hit_line_st HitInfo __attribute__((aligned(16)));
-    float moveDir[4];
-    float PosA[4], PosB[4];
+    sceVu0FVECTOR moveDir;
+    sceVu0FVECTOR PosA, PosB;
     CAM_PATH *lpCamPath;
     CAM_WALL *lpWall;
     unsigned int *lpPrim;
@@ -422,9 +425,9 @@ static int CheckHitCamWall(CAM_INFO *lpCamInfo, struct _mdlmng *lpTarget, int in
         for (j = 0; j < lpWall->prim_num; j++) {
             VerNum = *lpPrim;
             for (k = 2; k < VerNum; k++) {
-                sceVu0CopyVector(PolyInfo.P1, ((float (*)[4])lpWall->vertData)[lpPrim[k - 1]]);
-                sceVu0CopyVector(PolyInfo.P2, ((float (*)[4])lpWall->vertData)[lpPrim[k]]);
-                sceVu0CopyVector(PolyInfo.P3, ((float (*)[4])lpWall->vertData)[lpPrim[k + 1]]);
+                sceVu0CopyVector(PolyInfo.P1, ((sceVu0FVECTOR *)lpWall->vertData)[lpPrim[k - 1]]);
+                sceVu0CopyVector(PolyInfo.P2, ((sceVu0FVECTOR *)lpWall->vertData)[lpPrim[k]]);
+                sceVu0CopyVector(PolyInfo.P3, ((sceVu0FVECTOR *)lpWall->vertData)[lpPrim[k + 1]]);
                 sceVu0SubVector(PolyInfo.V12, PolyInfo.P2, PolyInfo.P1);
                 sceVu0SubVector(PolyInfo.V13, PolyInfo.P3, PolyInfo.P1);
                 if (fsHit_GetHitPolygonLine(&PolyInfo, &LineInfo, &HitInfo)) {
@@ -521,7 +524,7 @@ static void UpdateTargetCam(CAM_INFO *lpCamInfo, int index, struct _mdlmng *lpTa
 {
     CAM_PATH *lpCamPath = GetCamPathData(lpCamInfo, index);
     float xx, yy, zz;
-    float TargetPos[4];
+    sceVu0FVECTOR TargetPos;
 
     sceVu0CopyVector(TargetPos, lpTarget->Pos);
     TargetPos[1] -= 1.3f;
@@ -572,7 +575,7 @@ static void UpdateTargetCam(CAM_INFO *lpCamInfo, int index, struct _mdlmng *lpTa
    GetCamFrame.  Derived name. */
 static float GetLineRate(float *PosA, float *PosB, float *Pos)
 {
-    float VecAB[4], VecPA[4];
+    sceVu0FVECTOR VecAB, VecPA;
     float len2;
 
     sceVu0SubVector(VecAB, PosB, PosA);
@@ -692,7 +695,7 @@ CAM_INFO *GetGameCamInfo(void)
 /* A camera without an ambient colour of its own takes the map's. */
 void SetCamAmbient(CAM_PATH *lpCamPath)
 {
-    float (*lpAmbCol)[4] = (float (*)[4])lpCamPath->ambData;
+    sceVu0FVECTOR *lpAmbCol = (sceVu0FVECTOR *)lpCamPath->ambData;
 
     if ((*lpAmbCol)[0] == 0.0f && (*lpAmbCol)[1] == 0.0f && (*lpAmbCol)[2] == 0.0f) {
         GetMapAmbient(lpAmbCol);

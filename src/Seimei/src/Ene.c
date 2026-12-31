@@ -629,7 +629,7 @@ void EneSetTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl, struct _mdlmng *lpTarg
 /* Turns a walk that runs into a wall along the wall. */
 void EneCorrectWalkAngle(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
-    float Vec[4], Pos0[4], Pos1[4];
+    sceVu0FVECTOR Vec, Pos0, Pos1;
     HIT_RESULT HitResult;
     float Rate;
     float Length = 1.5f * lpEne->HitSize;

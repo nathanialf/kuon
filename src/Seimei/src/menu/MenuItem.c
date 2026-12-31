@@ -18,6 +18,9 @@
 #include "sce/stddef.h"
 #include "sce/string.h"
 
+/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+struct _MENU_ITEM_MNG_ST g_MenuItemMng;
+
 /* derived name: the next state is ordered when no other one is */
 #define ORDER_NEXT_STATE()                                                                         \
     if (pMenuItemMng->state == pMenuItemMng->state_order) {                                        \
@@ -588,7 +591,7 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
     struct _MENU_ITEM_DATA_ST *pItemD;
     int item_id;
     SPRITE SpTest;
-    int col[4];
+    sceVu0IVECTOR col;
     int offset_pos_x, offset_pos_y;
     float offset_size_x, offset_size_y;
     unsigned short tex_id;
@@ -920,7 +923,7 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
                 color_black.a = color.a;
                 FsFontSetAlignment(256);
                 if (pItemP->center_flg == 1) {
-                    float rect[4]; /* derived name */
+                    sceVu0FVECTOR rect; /* derived name */
 
                     FsFontSetAlignment(160);
                     SetFontColor(color_black);

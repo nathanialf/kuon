@@ -30,7 +30,7 @@ loop:
     r = sceSifBindRpc(&cd, 0x80000006, 0);
     if (r < 0)
         return -1;
-    val = cd.serve;
+    val = (int)cd.serve;
     if (val == 0)
         goto delay;
     _bind_check = 0;

@@ -8,6 +8,8 @@
 
 /* The way the blinking sprites' alpha is going, 1 or -1. */
 static int g_MenuAnimDir = 1;
+/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+static MG_SPRITE_DRAW g_stSpriteDraw;
 
 static void BlinkAlpha(int *col) /* derived name */
 {

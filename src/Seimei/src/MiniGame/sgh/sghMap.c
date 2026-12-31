@@ -1,7 +1,7 @@
 #include "sghMap.h"
 #include "sgh.h"
 
-static SGHMAP gMainTblMap;
+static SGHMAP gMainTblMap = {0};
 
 static void __sghMap_MainMapPosTblInit(void);
 static void __sghMap_MainMapInit(void); /* derived name */

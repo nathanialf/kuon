@@ -50,7 +50,7 @@ enum { PHASE_EXPAND, PHASE_FADE };
 struct VERT_ST_ {
     float stq[3];      /* 0 */
     unsigned int rgba; /* 12 */
-    float pos[4];      /* 16 */
+    sceVu0FVECTOR pos; /* 16 */
 };
 
 static struct VERT_ST_ s_stage_mdl[4];
@@ -243,19 +243,19 @@ void SfxDomanString_Draw(void)
         SFX_MUL_MATRIX(mPlate2PC, mInvPC, mPlate);
 
         sceVu0ApplyMatrix(st, mPlate2PC,
-                          (float[4]){-(PLATE_SIZE + test), 0.0f, PLATE_SIZE + test, 1.0f});
+                          (sceVu0FVECTOR){-(PLATE_SIZE + test), 0.0f, PLATE_SIZE + test, 1.0f});
         s_stage_mdl[0].stq[0] = st[0] + test1;
         s_stage_mdl[0].stq[1] = st[2] + test1;
         sceVu0ApplyMatrix(st, mPlate2PC,
-                          (float[4]){PLATE_SIZE + test, 0.0f, PLATE_SIZE + test, 1.0f});
+                          (sceVu0FVECTOR){PLATE_SIZE + test, 0.0f, PLATE_SIZE + test, 1.0f});
         s_stage_mdl[1].stq[0] = st[0] + test1;
         s_stage_mdl[1].stq[1] = st[2] + test1;
         sceVu0ApplyMatrix(st, mPlate2PC,
-                          (float[4]){-(PLATE_SIZE + test), 0.0f, -(PLATE_SIZE + test), 1.0f});
+                          (sceVu0FVECTOR){-(PLATE_SIZE + test), 0.0f, -(PLATE_SIZE + test), 1.0f});
         s_stage_mdl[2].stq[0] = st[0] + test1;
         s_stage_mdl[2].stq[1] = st[2] + test1;
         sceVu0ApplyMatrix(st, mPlate2PC,
-                          (float[4]){PLATE_SIZE + test, 0.0f, -(PLATE_SIZE + test), 1.0f});
+                          (sceVu0FVECTOR){PLATE_SIZE + test, 0.0f, -(PLATE_SIZE + test), 1.0f});
         s_stage_mdl[3].stq[0] = st[0] + test1;
         s_stage_mdl[3].stq[1] = st[2] + test1;
     }

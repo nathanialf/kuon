@@ -29,11 +29,12 @@ typedef struct {
     unsigned int FileSize;
     DIZZY_EFFECT DizzyEffect;
     OLD_TEX_SCROLL TexScroll[32];
-    float AmbientColor[32][4];
+    sceVu0FVECTOR AmbientColor[32];
 } OLD_DEBUG_PARAM; /* derived name */
 
-DEBUG_PARAM *lpDebugParam;
 static DEBUG_SYSTEM DebugSystem;
+DEBUG_SYSTEM *lpDebugSystem = &DebugSystem;
+DEBUG_PARAM *lpDebugParam;
 
 void ResetDebug(void)
 {
@@ -128,7 +129,7 @@ void LoadDebugParam(void)
     }
 
     if (lpDebugParam->FileVersion < 0x300) {
-        float (*lpAmbient)[4];
+        sceVu0FVECTOR *lpAmbient;
         for (lpAmbient = lpDebugParam->AmbientColor; lpAmbient < &lpDebugParam->AmbientColor[32];
              lpAmbient++) {
             (*lpAmbient)[0] = 0.5f;

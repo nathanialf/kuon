@@ -15,7 +15,7 @@ struct SETTING_ST_ {
         struct {
             unsigned char flicker : 1;
             unsigned char dmy : 7;
-        } bit;
+        };
     } fEnable; /* 12 */
 };
 
@@ -42,7 +42,7 @@ int SfxPostEffect_Initialize(void)
     s_setting.flicker.speed = 1.0f;
     s_setting.flicker.transparency = 0.5f;
 
-    s_setting.fEnable.bit.flicker = 0;
+    s_setting.fEnable.flicker = 0;
 
     return 1;
 }
@@ -56,7 +56,7 @@ int SfxPostEffect_Action(float sec_)
 
 int SfxPostEffect_Draw(void)
 {
-    if (!s_setting.fEnable.bit.flicker) {
+    if (!s_setting.fEnable.flicker) {
         return 1;
     }
     if (s_setting.flicker.amplitude == 0.0f) {

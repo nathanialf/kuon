@@ -1,4 +1,5 @@
 /* libgraph.a member graph007.o */
+#include <eestruct.h>
 #include <libgraph.h>
 
 typedef unsigned long long u_long128;

@@ -7,19 +7,20 @@
 #ifndef SEIMEI_RTA_H
 #define SEIMEI_RTA_H
 
+#include "sce/libvu0.h"
 #include "util.h"
 
 struct _RTA_DATA_ST {
     unsigned int rta_id;
     unsigned char reserve1[60];
-    float mat[4][4];
-    float vec[4];
-    float air_move_vec[4];
-    float tmp_fp_pos[4];
+    sceVu0FMATRIX mat;
+    sceVu0FVECTOR vec;
+    sceVu0FVECTOR air_move_vec;
+    sceVu0FVECTOR tmp_fp_pos;
     unsigned char reserve4[16];
-    float tmp_mat[4][4];
-    float pulled_by_parent_vec[4];
-    float pulled_by_child_vec[4];
+    sceVu0FMATRIX tmp_mat;
+    sceVu0FVECTOR pulled_by_parent_vec;
+    sceVu0FVECTOR pulled_by_child_vec;
     unsigned char reserve3[224];
 };
 
@@ -75,7 +76,7 @@ struct _RTA_TABLE_ST {
     unsigned int child_offset;
     unsigned int sibling_offset;
     unsigned char dmy[4];
-    float init_mat[4][4];
+    sceVu0FMATRIX init_mat;
     struct _RTA_PARAM_ST rta_param;
 };
 
@@ -121,7 +122,7 @@ int RtaMngMakeRtaData(unsigned int data_id, unsigned int rta_id);
 int RtaMngDeleteRtaData(unsigned int data_id);
 int RtaMngUpdate(void);
 int RtaMngRtaUpdate(unsigned int data_id, unsigned int mdl_handle);
-int RtaMngRtaSetMat(unsigned int data_id, unsigned int mdl_handle, float (*mat)[4],
+int RtaMngRtaSetMat(unsigned int data_id, unsigned int mdl_handle, sceVu0FMATRIX mat,
                     enum _RTA_MNG__SET_MAT_TYPE_EN set_mat_type);
 struct _RTA_TABLE_ST *RtaMng_GetRtaParamFromObjectId(unsigned int data_id, unsigned int mdl_handle,
                                                      unsigned int obj_id);

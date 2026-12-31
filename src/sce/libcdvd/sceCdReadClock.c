@@ -4,18 +4,6 @@
 #include <libcdvd_internal.h>
 #include <libcdvd.h>
 
-/* the real-time clock as sceCdReadClock returns it, the fields in BCD */
-typedef struct sceCdCLOCK {
-    unsigned char stat;
-    unsigned char second;
-    unsigned char minute;
-    unsigned char hour;
-    unsigned char pad;
-    unsigned char day;
-    unsigned char month;
-    unsigned char year;
-} sceCdCLOCK;
-
 int sceCdReadClock(sceCdCLOCK *clock)
 {
     int *p;

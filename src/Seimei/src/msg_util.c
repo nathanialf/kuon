@@ -98,7 +98,8 @@ static void CountUpIconFlick(void)
 void Msg_DrawPageIcon(int pos_x, int pos_y)
 {
     SPRITE pSprite;
-    int col[4] = {GameSt.Brightness + 128, GameSt.Brightness + 128, GameSt.Brightness + 128, 128};
+    sceVu0IVECTOR col = {GameSt.Brightness + 128, GameSt.Brightness + 128, GameSt.Brightness + 128,
+                         128};
     TEX_MNG *pTex;
     int texW, texH;
     int posx, posy;

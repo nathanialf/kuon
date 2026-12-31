@@ -71,9 +71,9 @@ typedef struct {
     unsigned short key_no;
     unsigned short unused1;
     unsigned int unused2[2];
-    float local_pos[4];
-    float pos_intan[4];
-    float pos_outtan[4];
+    sceVu0FVECTOR local_pos;
+    sceVu0FVECTOR pos_intan;
+    sceVu0FVECTOR pos_outtan;
 } CAM_POS_DATA; /* derived name */
 
 static int ControlPeepCamera(void);
@@ -302,7 +302,7 @@ static int ControlPeepCamera(void)
         if (PeepCamera.lpInfo->TargetObj[i] != PEEP_NONE) {
             struct _mdlmng *lpObject =
                 &MdlMng[GetMdlMngIndexByCtrlId(1, PeepCamera.lpInfo->TargetObj[i]) + MDLMNG_OBJ];
-            float Vec[4];
+            sceVu0FVECTOR Vec;
             float Ang[2]; /* derived name */
             float x;
             float y;

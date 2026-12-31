@@ -307,8 +307,8 @@ void CheckDoorOpen(void *lpEventData, int AnimID)
 static void SetDoorProc(struct _mdlmng *lpDoor, unsigned int AnimID, struct _mdlmng *lpChar)
 {
     ENEPARAM *lpDoorPrm = lpDoor->lpMdlData->lpPrm;
-    float Pos[4];
-    float Ang[4];
+    sceVu0FVECTOR Pos;
+    sceVu0FVECTOR Ang;
     float AngY;
     float Dist = 0.35f;
     unsigned short MyAnimID;
@@ -411,7 +411,7 @@ static int CheckDoorSeal(void *lpEventData)
     struct _EVT_DATA_ST *lpEvent = lpEventData;
     int SealObjIndex;
     struct _mdlmng *lpSeal;
-    float pos[4];
+    sceVu0FVECTOR pos;
 
     if (lpEvent->EventData1 == 0)
         return 0;
@@ -428,7 +428,7 @@ static int CheckDoorSeal(void *lpEventData)
         SetMdlFade(lpSeal, 2, 0.02f);
         lpSeal->State[0] = 1;
 
-        sceVu0AddVector(pos, lpSeal->Pos, (float[4]){0.0f, -1.3f, 0.0f, 0.0f});
+        sceVu0AddVector(pos, lpSeal->Pos, (sceVu0FVECTOR){0.0f, -1.3f, 0.0f, 0.0f});
         SFX_Create_OnAng(53, pos, lpSeal->Ang);
 
         if (lpEvent->EventSaveFlag)
@@ -460,7 +460,7 @@ static void ObjPrmProcFunc_SaveBoat(struct _mdlmng *lpObj)
 }
 
 /* The big monkey's way through its scene. */
-float BigMonkeyPath[5][4] = {
+sceVu0FVECTOR BigMonkeyPath[5] = {
 #include "Object/BigMonkeyPath.inc"
 };
 

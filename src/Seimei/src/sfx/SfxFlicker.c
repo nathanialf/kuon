@@ -41,7 +41,7 @@ struct FLICKER_OBJ_ST_ {
     unsigned short type; /* 28 */
 
     struct {
-        unsigned char unused : 8;
+        unsigned short unused : 8;
     } flag; /* 30 */
 
     unsigned char dmy[1]; /* 31 */
@@ -51,8 +51,8 @@ struct MODEL_VERTEX_ST_ {
     sceVu0FVECTOR pos; /* 0 */
 
     union {
-        float uv[4];
-        float st[4];
+        sceVu0FVECTOR uv;
+        sceVu0FVECTOR st;
     }; /* 16 */
 
     unsigned int color; /* 32 */
@@ -77,8 +77,9 @@ static char s_data_buff[1024];
 static struct MODEL_VERTEX_ST_ s_aCircleVertices[CIRCLE_VERTS];
 static unsigned short s_aCircleIndices[CIRCLE_INDICES];
 static void *s_pObjList = 0;
-/* The developer's link removed this one: its contents are not in the image (docs/FINISHING.md, F19). */
-static float s_zoffset;
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
+static float s_zoffset = 0.0f;
 
 int SfxFlicker_Initialize(void)
 {
@@ -185,8 +186,8 @@ int SfxFlicker_Delete(unsigned short hFlicker_)
 
 static int _DrawFanCircle_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
 {
-    float aPos[CIRCLE_VERTS][4];
-    float aST[CIRCLE_VERTS][4];
+    sceVu0FVECTOR aPos[CIRCLE_VERTS];
+    sceVu0FVECTOR aST[CIRCLE_VERTS];
     int i;
 
     for (i = 0; i < CIRCLE_VERTS; i++) {
@@ -212,7 +213,7 @@ static int _DrawFanCircle_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
 
     {
         u_long128 sb = SfxDraw_GetRenderStateBlock();
-        float rect[4];
+        sceVu0FVECTOR rect;
         float radius = pFlicker_->scale;
 
         rect[0] = pFlicker_->pos_x - radius;
@@ -230,18 +231,18 @@ static int _DrawFanCircle_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
 
 static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
 {
-    float aPos[CIRCLE_VERTS][4];
-    float aST[CIRCLE_VERTS][4];
+    sceVu0FVECTOR aPos[CIRCLE_VERTS];
+    sceVu0FVECTOR aST[CIRCLE_VERTS];
     unsigned int aColor[CIRCLE_VERTS];
-    float bound_rect[4] = {512.0f, 448.0f, 0.0f, 0.0f};
-    float mTrn[4][4];
+    sceVu0FVECTOR bound_rect = {512.0f, 448.0f, 0.0f, 0.0f};
+    sceVu0FMATRIX mTrn;
     int i;
 
     {
-        float mRot[4][4];
-        float mScl[4][4];
-        float vDir[4];
-        float vPos[4] = {pFlicker_->pos_x, pFlicker_->pos_y, pFlicker_->pos_z, 1.0f};
+        sceVu0FMATRIX mRot;
+        sceVu0FMATRIX mScl;
+        sceVu0FVECTOR vDir;
+        sceVu0FVECTOR vPos = {pFlicker_->pos_x, pFlicker_->pos_y, pFlicker_->pos_z, 1.0f};
 
         sceVu0SubVector(vDir, lpDrawMng->camPos, vPos);
         sceVu0Normalize(vDir, vDir);
@@ -293,7 +294,8 @@ static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
         y = s_aCircleVertices[i].pos[1];
         z = s_aCircleVertices[i].pos[2];
 
-        sceVu0ApplyMatrix(aPos[i], mTrn, (float[4]){x + s_aCircleVertices[i].pos[0], y, z, 1.0f});
+        sceVu0ApplyMatrix(aPos[i], mTrn,
+                          (sceVu0FVECTOR){x + s_aCircleVertices[i].pos[0], y, z, 1.0f});
         sceVu0ScaleVector(aPos[i], aPos[i], 1.0f / aPos[i][3]);
         aPos[i][0] = (int)(256.0f + (aPos[i][0] - 2048.0f));
         aPos[i][1] = (int)(224.0f + (aPos[i][1] - 2048.0f));
@@ -301,7 +303,7 @@ static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
 
     {
         u_long128 sb = SfxDraw_GetRenderStateBlock();
-        float rect[4];
+        sceVu0FVECTOR rect;
 
         sceVu0CopyVector(rect, bound_rect);
         SfxDraw_SetPrimitiveType(5);
@@ -318,16 +320,16 @@ static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
 
 static int _DrawFanCircle_3D_YAxis(struct FLICKER_OBJ_ST_ *pFlicker_)
 {
-    float aPos[CIRCLE_VERTS][4];
-    float aST[CIRCLE_VERTS][4];
+    sceVu0FVECTOR aPos[CIRCLE_VERTS];
+    sceVu0FVECTOR aST[CIRCLE_VERTS];
     unsigned int aColor[CIRCLE_VERTS];
-    float bound_rect[4] = {512.0f, 448.0f, 0.0f, 0.0f};
-    float mTrn[4][4];
+    sceVu0FVECTOR bound_rect = {512.0f, 448.0f, 0.0f, 0.0f};
+    sceVu0FMATRIX mTrn;
     int i;
 
     {
-        float mMdl[4][4];
-        float mScl[4][4];
+        sceVu0FMATRIX mMdl;
+        sceVu0FMATRIX mScl;
 
         sceVu0CopyVector(mMdl[0], VX);
         sceVu0CopyVector(mMdl[1], VZ);
@@ -384,7 +386,8 @@ static int _DrawFanCircle_3D_YAxis(struct FLICKER_OBJ_ST_ *pFlicker_)
         y = s_aCircleVertices[i].pos[1];
         z = s_aCircleVertices[i].pos[2];
 
-        sceVu0ApplyMatrix(aPos[i], mTrn, (float[4]){x + s_aCircleVertices[i].pos[0], y, z, 1.0f});
+        sceVu0ApplyMatrix(aPos[i], mTrn,
+                          (sceVu0FVECTOR){x + s_aCircleVertices[i].pos[0], y, z, 1.0f});
         sceVu0ScaleVector(aPos[i], aPos[i], 1.0f / aPos[i][3]);
         aPos[i][0] = (int)(256.0f + (aPos[i][0] - 2048.0f));
         aPos[i][1] = (int)(224.0f + (aPos[i][1] - 2048.0f));
@@ -392,7 +395,7 @@ static int _DrawFanCircle_3D_YAxis(struct FLICKER_OBJ_ST_ *pFlicker_)
 
     {
         u_long128 sb = SfxDraw_GetRenderStateBlock();
-        float rect[4];
+        sceVu0FVECTOR rect;
 
         sceVu0CopyVector(rect, bound_rect);
         SfxDraw_SetPrimitiveType(5);
@@ -411,9 +414,9 @@ static int _DrawRectMesh_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
 {
     int i;
     int j;
-    float aVert[MESH_VERTS][4];
+    sceVu0FVECTOR aVert[MESH_VERTS];
     unsigned short aIndex[MESH_INDICES];
-    float aST[MESH_VERTS][4];
+    sceVu0FVECTOR aST[MESH_VERTS];
     unsigned short count = 0;
 
     for (i = 0; i < MESH_VERTS; i++) {
@@ -445,7 +448,7 @@ static int _DrawRectMesh_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
 
     {
         u_long128 sb = SfxDraw_GetRenderStateBlock();
-        float rect[4];
+        sceVu0FVECTOR rect;
 
         rect[0] = pFlicker_->pos_x - 50.0f;
         rect[1] = pFlicker_->pos_y - 100.0f;
@@ -469,9 +472,9 @@ static int _DrawRectMesh_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
 {
     int i;
     int j;
-    float aVert[MESH_VERTS][4];
+    sceVu0FVECTOR aVert[MESH_VERTS];
     unsigned short aIndex[MESH_INDICES];
-    float aST[MESH_VERTS][4];
+    sceVu0FVECTOR aST[MESH_VERTS];
     unsigned short count = 0;
 
     for (i = 0; i < MESH_VERTS; i++) {
@@ -503,7 +506,7 @@ static int _DrawRectMesh_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
 
     {
         u_long128 sb = SfxDraw_GetRenderStateBlock();
-        float rect[4];
+        sceVu0FVECTOR rect;
 
         rect[0] = pFlicker_->pos_x - 50.0f;
         rect[1] = pFlicker_->pos_y - 100.0f;

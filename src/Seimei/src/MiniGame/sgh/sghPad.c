@@ -30,8 +30,8 @@ static void __sghPad_GameEnd(void);
 static void __sghPad_GamePause(void);
 static void __sghPad_Tutorial(void);
 
-static SGHPADCUR gsPadCur;
-static SGH_PAD_INFO gsPadInfo;
+static SGH_PAD_INFO gsPadInfo = {0};
+static SGHPADCUR gsPadCur = {0};
 
 /* By SGHINFO.modeID. */
 static void (*gSGH_PadFnc[28])(void) = {

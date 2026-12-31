@@ -244,8 +244,8 @@ void SND_VoiceProc(void)
 
 static void _Pan(SND_VOICE *pVoice)
 {
-    float (*fmListenerMatPtr)[4][4] = SND_GetListenerMatPtr();
-    float fvToListener[4];
+    sceVu0FMATRIX *fmListenerMatPtr = SND_GetListenerMatPtr();
+    sceVu0FVECTOR fvToListener;
     float fToListenerDist;
     float fVolume = 0.0f;
     float fFovCoef;
@@ -476,7 +476,7 @@ int SND_Play3DPoint(int iSndId, signed short sVol, signed short sPitch, float *P
     return _SeKick_Assemble(&Voice);
 }
 
-int SND_Play3D(int iSndId, signed short sVol, signed short sPitch, float (*pPos)[4], float fDist)
+int SND_Play3D(int iSndId, signed short sVol, signed short sPitch, sceVu0FVECTOR *pPos, float fDist)
 {
     SND_VOICE Voice;
 

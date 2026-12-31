@@ -38,7 +38,7 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                                 struct _RTA_DATA_ST *pRtaData_root);
 static int RtaMngSetMat(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST *pRtaTable,
                         struct _RTA_TABLE_ST *pRtaTable_parent, struct _RTA_DATA_ST *pRtaData_root,
-                        float (*mat)[4], enum _RTA_MNG__SET_MAT_TYPE_EN set_mat_type);
+                        sceVu0FMATRIX mat, enum _RTA_MNG__SET_MAT_TYPE_EN set_mat_type);
 
 inline void *RtaMemAlloc(unsigned int size)
 {
@@ -189,7 +189,7 @@ int RtaMngRtaUpdate(unsigned int data_id, unsigned int mdl_handle)
     return 1;
 }
 
-int RtaMngRtaSetMat(unsigned int data_id, unsigned int mdl_handle, float (*mat)[4],
+int RtaMngRtaSetMat(unsigned int data_id, unsigned int mdl_handle, sceVu0FMATRIX mat,
                     enum _RTA_MNG__SET_MAT_TYPE_EN set_mat_type)
 {
     struct _RTA_FILE_HEADER_ST *pRtaFileHeader;
@@ -220,7 +220,7 @@ int RtaMngRtaSetMat(unsigned int data_id, unsigned int mdl_handle, float (*mat)[
 
 /* Never emitted: the four are expanded in RtaMngUpdate_CalcRta, SetMdlObjWMat in RtaMngSetMat too. */
 static void SetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id, unsigned int buf_id,
-                          float (*mat)[4]) /* derived name */
+                          sceVu0FMATRIX mat) /* derived name */
 {
     struct _mdlmng *lpMdlMng = (struct _mdlmng *)mdl_handle;
 
@@ -245,7 +245,7 @@ static float InnerProduct(const float *v0, const float *v1) /* derived name */
     return v0[0] * v1[0] + v0[1] * v1[1] + v0[2] * v1[2];
 }
 
-static void GetFpPos(float *pos, float (*mat)[4], float len) /* derived name */
+static void GetFpPos(float *pos, sceVu0FMATRIX mat, float len) /* derived name */
 {
     pos[0] = mat[2][0];
     pos[1] = mat[2][1];
@@ -309,7 +309,7 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
     struct _RTA_DATA_ST *pRtaData;
     struct _RTA_TABLE_ST *pRtaTable_A;
     struct _RTA_TABLE_ST *pRtaTable_B;
-    float old_mat[4][4];
+    sceVu0FMATRIX old_mat;
     unsigned int check_hit;
 
     if (pRtaFileBuf == NULL) {
@@ -330,13 +330,13 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
         if (!pRtaTable->table_data_flag.no_use) {
             switch (pRtaTable->proc_id) {
             case 3: {
-                float old_mat[4][4];
-                float old_fp_mat[4][4];
-                float parent_mat[4][4];
-                float new_fp_mat[4][4];
-                float new_mat[4][4];
-                float tmp_vec[4];
-                float tmp_z_vec[4];
+                sceVu0FMATRIX old_mat;
+                sceVu0FMATRIX old_fp_mat;
+                sceVu0FMATRIX parent_mat;
+                sceVu0FMATRIX new_fp_mat;
+                sceVu0FMATRIX new_mat;
+                sceVu0FVECTOR tmp_vec;
+                sceVu0FVECTOR tmp_z_vec;
                 float tmp_dist;
                 float tmp_dot;
 
@@ -368,16 +368,16 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                 }
 
                 {
-                    float gravity[4] = {0.0f, pRtaTable->rta_param.gravity, 0.0f, 1.0f};
-                    float move_vec[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-                    float air_move_vec[4];
-                    float wind_vec[4];
-                    float new_pos[4];
-                    float new_vec[4];
-                    float rot_axis[4];
+                    sceVu0FVECTOR gravity = {0.0f, pRtaTable->rta_param.gravity, 0.0f, 1.0f};
+                    sceVu0FVECTOR move_vec = {0.0f, 0.0f, 0.0f, 1.0f};
+                    sceVu0FVECTOR air_move_vec;
+                    sceVu0FVECTOR wind_vec;
+                    sceVu0FVECTOR new_pos;
+                    sceVu0FVECTOR new_vec;
+                    sceVu0FVECTOR rot_axis;
                     float rad;
-                    float rot[4][4];
-                    float tmp_oya_to_new_fp_vec[4];
+                    sceVu0FMATRIX rot;
+                    sceVu0FVECTOR tmp_oya_to_new_fp_vec;
 
                     fsvu0_AddVector(move_vec, move_vec, pRtaData->vec);
                     fsvu0_AddVector(move_vec, move_vec, gravity);
@@ -488,11 +488,11 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
             case 4: {
                 struct _RTA_DATA_ST *pRtaData_A;
                 struct _RTA_DATA_ST *pRtaData_B;
-                float tmp_vec[4];
+                sceVu0FVECTOR tmp_vec;
                 float a_b_dist;
                 float tmp_f;
-                float tmp_vec_A[4];
-                float tmp_vec_B[4];
+                sceVu0FVECTOR tmp_vec_A;
+                sceVu0FVECTOR tmp_vec_B;
                 float rate;
                 float tmp_fb;
 
@@ -553,16 +553,16 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                 break;
             }
             case 5: {
-                float old_mat[4][4];
-                float old_fp_mat[4][4];
-                float parent_mat[4][4];
-                float new_fp_mat[4][4];
-                float new_mat[4][4];
-                float tmp_vec[4];
-                float tmp_z_vec[4];
+                sceVu0FMATRIX old_mat;
+                sceVu0FMATRIX old_fp_mat;
+                sceVu0FMATRIX parent_mat;
+                sceVu0FMATRIX new_fp_mat;
+                sceVu0FMATRIX new_mat;
+                sceVu0FVECTOR tmp_vec;
+                sceVu0FVECTOR tmp_z_vec;
                 float tmp_dist;
                 float tmp_dot;
-                float move_vec[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+                sceVu0FVECTOR move_vec = {0.0f, 0.0f, 0.0f, 1.0f};
 
                 sceVu0CopyMatrix(old_mat, pRtaData->mat);
                 COPY_VECTOR_W1(tmp_z_vec, old_mat[2]);
@@ -588,15 +588,15 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                 }
 
                 {
-                    float gravity[4] = {0.0f, pRtaTable->rta_param.gravity, 0.0f, 1.0f};
-                    float air_move_vec[4];
-                    float wind_vec[4];
-                    float new_pos[4];
-                    float new_vec[4];
-                    float rot_axis[4];
+                    sceVu0FVECTOR gravity = {0.0f, pRtaTable->rta_param.gravity, 0.0f, 1.0f};
+                    sceVu0FVECTOR air_move_vec;
+                    sceVu0FVECTOR wind_vec;
+                    sceVu0FVECTOR new_pos;
+                    sceVu0FVECTOR new_vec;
+                    sceVu0FVECTOR rot_axis;
                     float rad;
-                    float rot[4][4];
-                    float tmp_oya_to_new_fp_vec[4];
+                    sceVu0FMATRIX rot;
+                    sceVu0FVECTOR tmp_oya_to_new_fp_vec;
 
                     gravity[0] = 0.0f;
                     gravity[1] = pRtaTable->rta_param.gravity;
@@ -725,12 +725,12 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
 
 static int RtaMngSetMat(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST *pRtaTable,
                         struct _RTA_TABLE_ST *pRtaTable_parent, struct _RTA_DATA_ST *pRtaData_root,
-                        float (*mat)[4], enum _RTA_MNG__SET_MAT_TYPE_EN set_mat_type)
+                        sceVu0FMATRIX mat, enum _RTA_MNG__SET_MAT_TYPE_EN set_mat_type)
 {
     struct _RTA_TABLE_ST *pRtaTable_child;
     struct _RTA_TABLE_ST *pRtaTable_sibling;
     struct _RTA_DATA_ST *pRtaData;
-    float old_mat[4][4];
+    sceVu0FMATRIX old_mat;
 
     if (pRtaFileBuf == NULL)
         return 0;
@@ -748,7 +748,7 @@ static int RtaMngSetMat(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST *pRtaTa
     case RTA_MNG__SET_MAT_TYPE__NOW:
         break;
     case RTA_MNG__SET_MAT_TYPE__INIT: {
-        float tmpMat[4][4];
+        sceVu0FMATRIX tmpMat;
 
         sceVu0CopyMatrix(pRtaData->mat, pRtaTable->init_mat);
 
@@ -771,7 +771,7 @@ static int RtaMngSetMat(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST *pRtaTa
     }
 
     if (pRtaTable->follow_mdl_or_anm != 2) {
-        float tmpMat[4][4];
+        sceVu0FMATRIX tmpMat;
 
         switch (set_mat_type) {
         case RTA_MNG__SET_MAT_TYPE__NOW:
@@ -927,7 +927,7 @@ unsigned int RhrCheckHit(struct _RTA_MNG_ST *pRtaMng, unsigned int rhr_file_id, 
 {
     unsigned int check_hit;
     unsigned int i;
-    float old_pos[4];
+    sceVu0FVECTOR old_pos;
     struct _RHR_FILE_HEADER_ST *pRhrFileHeader;
     unsigned char *pRhrParam;
     unsigned int j;

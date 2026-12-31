@@ -44,18 +44,6 @@
 /* libdev.h, as far as this file uses it. */
 int sceDevVif0Reset(void);
 
-/* sceCdReadClock's answer, in BCD (libcdvd.h). */
-typedef struct sceCdCLOCK {
-    unsigned char stat;
-    unsigned char second;
-    unsigned char minute;
-    unsigned char hour;
-    unsigned char pad;
-    unsigned char day;
-    unsigned char month;
-    unsigned char year;
-} sceCdCLOCK;
-
 GAME_ST GameSt;
 static int gTime;
 static int GoToTitleFlag = 0;

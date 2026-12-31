@@ -86,6 +86,10 @@ static const unsigned short s_aAnimTime[ANIM_MAX] = {
 #include "FrontEnd_Card/s_aAnimTime.inc"
 };
 
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
+static float s_aScale[2] = {0.0f};
+
 static CARD_FUNCS_ST s_aCardFuncs[CARD_STATE_MAX] = {
     {_CardFuncs_Act_Stable, _CardFuncs_Draw_Stable},
     {_CardFuncs_Act_Blood, _CardFuncs_Draw_Blood},
@@ -140,8 +144,8 @@ int FECard_Initialize(void)
     }
 
     {
-        float pos[4] = {470.0f, 345.0f, 0.0f, 1.0f};
-        float offset[4] = {-40.0f, 10.0f, 0.0f, 0.0f};
+        sceVu0FVECTOR pos = {470.0f, 345.0f, 0.0f, 1.0f};
+        sceVu0FVECTOR offset = {-40.0f, 10.0f, 0.0f, 0.0f};
 
         for (i = 0; i < CARD_NUM; i++) {
             sceVu0CopyVector(s_aCardWnd[i].pos, pos);
@@ -261,11 +265,11 @@ static int _GetEquipCard(unsigned short btn_)
 /* a card's picture (derived name) */
 static TEX_MNG *_GetCardTex(int card_id_)
 {
-    char szFilename[16];
+    unsigned char szFilename[16];
 
     if (0 < card_id_) {
-        sprintf(szFilename, "me_i%05d.tm2", card_id_);
-        return GetTexMngByName(GetGameTexList(), szFilename);
+        sprintf((char *)szFilename, "me_i%05d.tm2", card_id_);
+        return GetTexMngByName(GetGameTexList(), (char *)szFilename);
     }
     return NULL;
 }
@@ -295,10 +299,10 @@ static void _Draw(CARD_WINDOW_ST *pWnd_)
         SfxDraw_EnableZTest(0);
         SfxDraw_UseST(0);
         {
-            float size[4] = {20.0f, 20.0f, 1.0f, 1.0f};
-            float offset[4] = {-15.0f, -44.8f, 0.0f, 0.0f};
+            sceVu0FVECTOR size = {20.0f, 20.0f, 1.0f, 1.0f};
+            sceVu0FVECTOR offset = {-15.0f, -44.8f, 0.0f, 0.0f};
             TEX_MNG *pTex = _GetButtonTex(pWnd_->btn); /* derived name */
-            float color[4] = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
+            sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
             unsigned int font_col;
             char tmp[256];
 
@@ -306,7 +310,7 @@ static void _Draw(CARD_WINDOW_ST *pWnd_)
                 sceVu0AddVector(offset, offset, pWnd_->pos);
                 SfxDraw_SetTexture(_GetButtonTex(pWnd_->btn));
                 color[0] = color[1] = color[2] = 1.0f + GameSt.Brightness / 128.0f;
-                SfxDraw_DrawSprite_Scr(offset, (float (*)[4])size, 0.0f, (float (*)[4])color, NULL);
+                SfxDraw_DrawSprite_Scr(offset, &size, 0.0f, &color, NULL);
             }
 
             font_col = (unsigned int)(127.0f * FADE_ALPHA) | 0x7f7f7f00;
@@ -406,12 +410,11 @@ static void _CardFuncs_Draw_Stable(CARD_WINDOW_ST *pWnd_)
         SfxDraw_UseST(0);
         SfxDraw_SetTexture(pWnd_->pBaseTex);
         {
-            float size[4] = {80.0f, 40.0f, 1.0f, 1.0f};
-            float color[4] = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
+            sceVu0FVECTOR size = {80.0f, 40.0f, 1.0f, 1.0f};
+            sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
 
             color[0] = color[1] = color[2] = 1.0f + GameSt.Brightness / 128.0f;
-            SfxDraw_DrawSprite_Scr(pWnd_->pos, (float (*)[4])size, PI / 2.0f, (float (*)[4])color,
-                                   NULL);
+            SfxDraw_DrawSprite_Scr(pWnd_->pos, &size, PI / 2.0f, &color, NULL);
         }
         SfxDraw_SetRenderStateBlock(sb);
     }
@@ -430,19 +433,18 @@ static void _CardFuncs_Draw_Blood(CARD_WINDOW_ST *pWnd_)
     {
         float aAnimSizeH[2] = {1.0f / s_aNumAnimH[0], 1.0f / s_aNumAnimH[1]};
         float aAnimSizeV[2] = {1.0f / s_aNumAnimV[0], 1.0f / s_aNumAnimV[1]};
-        float size[4] = {42.0f, 82.0f, 1.0f, 1.0f};
+        sceVu0FVECTOR size = {42.0f, 82.0f, 1.0f, 1.0f};
         int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_BLOOD] %
                       (_GetAnimNumH(ANIM_BLOOD) * _GetAnimNumV(ANIM_BLOOD));
-        float color[4] = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
-        float st[4];
+        sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
+        sceVu0FVECTOR st;
 
         st[0] = _GetAnimW(ANIM_BLOOD) * (anim_no % _GetAnimNumH(ANIM_BLOOD));
         st[1] = _GetAnimH(ANIM_BLOOD) * (anim_no / _GetAnimNumH(ANIM_BLOOD));
         st[2] = st[0] + _GetAnimW(ANIM_BLOOD);
         st[3] = st[1] + _GetAnimH(ANIM_BLOOD);
         color[0] = color[1] = color[2] = 1.0f + GameSt.Brightness / 128.0f;
-        SfxDraw_DrawSprite_Scr(pWnd_->pos, (float (*)[4])size, 0.0f, (float (*)[4])color,
-                               (float (*)[4])st);
+        SfxDraw_DrawSprite_Scr(pWnd_->pos, &size, 0.0f, &color, &st);
     }
     SfxDraw_SetRenderStateBlock(sb);
 }
@@ -456,8 +458,8 @@ static void _CardFuncs_Draw_Vanish(CARD_WINDOW_ST *pWnd_)
     SfxDraw_UseST(0);
     SfxDraw_SetTexture(pWnd_->pBaseTex);
     {
-        float size[4] = {80.0f, 40.0f, 1.0f, 1.0f};
-        float color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+        sceVu0FVECTOR size = {80.0f, 40.0f, 1.0f, 1.0f};
+        sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, 1.0f};
         float alpha;
 
         alpha = 1.0f - 2.0f * pWnd_->frame_phase / _GetAnimTime(ANIM_VANISH);
@@ -465,8 +467,7 @@ static void _CardFuncs_Draw_Vanish(CARD_WINDOW_ST *pWnd_)
             alpha = 0.0f;
         color[3] = alpha * FADE_ALPHA;
         color[0] = color[1] = color[2] = 1.0f + GameSt.Brightness / 128.0f;
-        SfxDraw_DrawSprite_Scr(pWnd_->pos, (float (*)[4])size, PI / 2.0f, (float (*)[4])color,
-                               NULL);
+        SfxDraw_DrawSprite_Scr(pWnd_->pos, &size, PI / 2.0f, &color, NULL);
     }
 
     SfxDraw_SetBlendType(2);
@@ -475,10 +476,10 @@ static void _CardFuncs_Draw_Vanish(CARD_WINDOW_ST *pWnd_)
     {
         float aAnimSizeH[2] = {1.0f / s_aNumAnimH[0], 1.0f / s_aNumAnimH[1]};
         float aAnimSizeV[2] = {1.0f / s_aNumAnimV[0], 1.0f / s_aNumAnimV[1]};
-        float size[4] = {42.0f, 82.0f, 1.0f, 1.0f};
+        sceVu0FVECTOR size = {42.0f, 82.0f, 1.0f, 1.0f};
         int anim_no = (_GetAnimNumH(ANIM_BLOOD) * _GetAnimNumV(ANIM_VANISH)) - 1;
-        float color[4] = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
-        float st[4];
+        sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
+        sceVu0FVECTOR st;
         float alpha;
 
         alpha = 1.0f - 2.0f * pWnd_->frame_phase / _GetAnimTime(ANIM_VANISH);
@@ -490,8 +491,7 @@ static void _CardFuncs_Draw_Vanish(CARD_WINDOW_ST *pWnd_)
         st[2] = st[0] + _GetAnimW(ANIM_BLOOD);
         st[3] = st[1] + _GetAnimH(ANIM_BLOOD);
         color[0] = color[1] = color[2] = 1.0f + GameSt.Brightness / 128.0f;
-        SfxDraw_DrawSprite_Scr(pWnd_->pos, (float (*)[4])size, 0.0f, (float (*)[4])color,
-                               (float (*)[4])st);
+        SfxDraw_DrawSprite_Scr(pWnd_->pos, &size, 0.0f, &color, &st);
     }
 
     SfxDraw_SetBlendType(0);
@@ -500,22 +500,21 @@ static void _CardFuncs_Draw_Vanish(CARD_WINDOW_ST *pWnd_)
     {
         float aAnimSizeH[2] = {1.0f / s_aNumAnimH[0], 1.0f / s_aNumAnimH[1]};
         float aAnimSizeV[2] = {1.0f / s_aNumAnimV[0], 1.0f / s_aNumAnimV[1]};
-        float size[4] = {80.0f, 160.0f, 1.0f, 1.0f};
+        sceVu0FVECTOR size = {80.0f, 160.0f, 1.0f, 1.0f};
         int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_VANISH] %
                       (_GetAnimNumH(ANIM_VANISH) * _GetAnimNumV(ANIM_VANISH));
-        float st[4] = {aAnimSizeH[1] * (anim_no % s_aNumAnimH[ANIM_VANISH]),
-                       aAnimSizeV[1] * (anim_no / s_aNumAnimH[ANIM_VANISH]),
-                       aAnimSizeH[1] + aAnimSizeH[1] * (anim_no % s_aNumAnimH[ANIM_VANISH]),
-                       aAnimSizeV[0] + aAnimSizeV[1] * (anim_no / s_aNumAnimH[ANIM_VANISH])};
-        float color[4] = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
+        sceVu0FVECTOR st = {aAnimSizeH[1] * (anim_no % s_aNumAnimH[ANIM_VANISH]),
+                            aAnimSizeV[1] * (anim_no / s_aNumAnimH[ANIM_VANISH]),
+                            aAnimSizeH[1] + aAnimSizeH[1] * (anim_no % s_aNumAnimH[ANIM_VANISH]),
+                            aAnimSizeV[0] + aAnimSizeV[1] * (anim_no / s_aNumAnimH[ANIM_VANISH])};
+        sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
 
         st[0] *= _GetTexW(s_apBurnTex[1]);
         st[2] *= _GetTexW(s_apBurnTex[1]);
         st[1] *= _GetTexH(s_apBurnTex[1]);
         st[3] *= _GetTexH(s_apBurnTex[1]);
         color[0] = color[1] = color[2] = 1.0f + GameSt.Brightness / 128.0f;
-        SfxDraw_DrawSprite_Scr(pWnd_->pos, (float (*)[4])size, 0.0f, (float (*)[4])color,
-                               (float (*)[4])st);
+        SfxDraw_DrawSprite_Scr(pWnd_->pos, &size, 0.0f, &color, &st);
     }
     SfxDraw_SetRenderStateBlock(sb);
 }
@@ -529,26 +528,26 @@ static void _CardFuncs_Draw_Reload(CARD_WINDOW_ST *pWnd_)
     SfxDraw_UseST(0);
     SfxDraw_SetTexture(pWnd_->pBaseTex);
     {
-        float size[4] = {40.0f, 80.0f, 1.0f, 1.0f};
+        sceVu0FVECTOR size = {40.0f, 80.0f, 1.0f, 1.0f};
         int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_RELOAD] %
                       (_GetAnimNumH(ANIM_RELOAD) * _GetAnimNumV(ANIM_RELOAD));
         unsigned short w = _GetTexW(s_pReloadTex); /* derived name */
         unsigned short h = _GetTexH(s_pReloadTex); /* derived name */
-        float st[4] = {w * (anim_no % s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimH[ANIM_RELOAD],
-                       h * (anim_no / s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimV[ANIM_RELOAD],
-                       w / s_aNumAnimH[ANIM_RELOAD] +
-                           w * (anim_no % s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimH[ANIM_RELOAD],
-                       h / s_aNumAnimV[ANIM_RELOAD] +
-                           h * (anim_no / s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimV[ANIM_RELOAD]};
+        sceVu0FVECTOR st = {w * (anim_no % s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimH[ANIM_RELOAD],
+                            h * (anim_no / s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimV[ANIM_RELOAD],
+                            w / s_aNumAnimH[ANIM_RELOAD] +
+                                w * (anim_no % s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimH[ANIM_RELOAD],
+                            h / s_aNumAnimV[ANIM_RELOAD] +
+                                h * (anim_no / s_aNumAnimH[ANIM_RELOAD]) /
+                                    s_aNumAnimV[ANIM_RELOAD]};
         u_long128 sb2 = SfxDraw_GetRenderStateBlock();
-        float color[4] = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
+        sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
 
         SfxDraw_SetBlendType(0);
         SfxDraw_UseST(0);
         SfxDraw_SetTexture(s_pReloadTex);
         color[0] = color[1] = color[2] = 1.0f + GameSt.Brightness / 128.0f;
-        SfxDraw_DrawSprite_Scr(pWnd_->pos, (float (*)[4])size, 0.0f, (float (*)[4])color,
-                               (float (*)[4])st);
+        SfxDraw_DrawSprite_Scr(pWnd_->pos, &size, 0.0f, &color, &st);
         SfxDraw_SetRenderStateBlock(sb2);
     }
     SfxDraw_SetRenderStateBlock(sb);
@@ -563,29 +562,29 @@ static void _CardFuncs_Draw_CrossFade(CARD_WINDOW_ST *pWnd_)
     SfxDraw_UseST(0);
     SfxDraw_SetTexture(pWnd_->pBaseTex);
     {
-        float size[4] = {80.0f, 40.0f, 1.0f, 1.0f};
-        float color[4] = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
+        sceVu0FVECTOR size = {80.0f, 40.0f, 1.0f, 1.0f};
+        sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
 
         color[0] = color[1] = color[2] = 1.0f + GameSt.Brightness / 128.0f;
-        SfxDraw_DrawSprite_Scr(pWnd_->pos, (float (*)[4])size, PI / 2.0f, (float (*)[4])color,
-                               NULL);
+        SfxDraw_DrawSprite_Scr(pWnd_->pos, &size, PI / 2.0f, &color, NULL);
     }
 
     SfxDraw_SetBlendType(0);
     SfxDraw_UseST(0);
     SfxDraw_SetTexture(s_pReloadTex);
     {
-        float size[4] = {40.0f, 80.0f, 1.0f, 1.0f};
+        sceVu0FVECTOR size = {40.0f, 80.0f, 1.0f, 1.0f};
         int anim_no = 15;
         unsigned short w = _GetTexW(s_pReloadTex); /* derived name */
         unsigned short h = _GetTexH(s_pReloadTex); /* derived name */
-        float st[4] = {w * (anim_no % s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimH[ANIM_RELOAD],
-                       h * (anim_no / s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimV[ANIM_RELOAD],
-                       w / s_aNumAnimH[ANIM_RELOAD] +
-                           w * (anim_no % s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimH[ANIM_RELOAD],
-                       h / s_aNumAnimV[ANIM_RELOAD] +
-                           h * (anim_no / s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimV[ANIM_RELOAD]};
-        float color[4] = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
+        sceVu0FVECTOR st = {w * (anim_no % s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimH[ANIM_RELOAD],
+                            h * (anim_no / s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimV[ANIM_RELOAD],
+                            w / s_aNumAnimH[ANIM_RELOAD] +
+                                w * (anim_no % s_aNumAnimH[ANIM_RELOAD]) / s_aNumAnimH[ANIM_RELOAD],
+                            h / s_aNumAnimV[ANIM_RELOAD] +
+                                h * (anim_no / s_aNumAnimH[ANIM_RELOAD]) /
+                                    s_aNumAnimV[ANIM_RELOAD]};
+        sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
         float alpha;
 
         alpha = s_aFade[FADE_GAME].alpha * (CARD_CROSSFADE_TIME - pWnd_->frame_phase) /
@@ -594,8 +593,7 @@ static void _CardFuncs_Draw_CrossFade(CARD_WINDOW_ST *pWnd_)
             alpha = 0.0f;
         color[3] *= alpha;
         color[0] = color[1] = color[2] = 1.0f + GameSt.Brightness / 128.0f;
-        SfxDraw_DrawSprite_Scr(pWnd_->pos, (float (*)[4])size, 0.0f, (float (*)[4])color,
-                               (float (*)[4])st);
+        SfxDraw_DrawSprite_Scr(pWnd_->pos, &size, 0.0f, &color, &st);
     }
     SfxDraw_SetRenderStateBlock(sb);
 }

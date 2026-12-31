@@ -5,6 +5,7 @@
  */
 #include "strFile.h"
 
+#include "sce/eestruct.h"
 #include "sce/libgraph.h"
 #include "sce/sifdev.h"
 #include "sce/sifrpc.h"

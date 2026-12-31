@@ -31,14 +31,14 @@
 #define MENU_PATH "menu" /* derived name */
 
 struct _KUON_MENU__STORE_DATA_ST {
-    float cam_pos[4];    /* 0 */
-    float cam_ang[4];    /* 16 */
-    float cam_fov;       /* 32 */
-    int game_mode_store; /* 36 */
-    int pad_analog_mode; /* 40 */
-    int dmy[1];          /* 44 */
-    float anb_col[4];    /* 48 */
-    float AmbRate;       /* 64 */
+    sceVu0FVECTOR cam_pos; /* 0 */
+    sceVu0FVECTOR cam_ang; /* 16 */
+    float cam_fov;         /* 32 */
+    int game_mode_store;   /* 36 */
+    int pad_analog_mode;   /* 40 */
+    int dmy[1];            /* 44 */
+    sceVu0FVECTOR anb_col; /* 48 */
+    float AmbRate;         /* 64 */
 } __attribute__((aligned(16)));
 
 struct _KUON_MENU_MNG_ST {
@@ -409,7 +409,7 @@ static void KnMenuMng_SetPadRepeat(void)
 /* derived name */
 static void KnMenuMng_Store(void)
 {
-    float col[4] = {0.1f, 0.1f, 0.1f, 1.0f};
+    sceVu0FVECTOR col = {0.1f, 0.1f, 0.1f, 1.0f};
 
     s_KnMenuMng.store_data.game_mode_store = GameSt.GameMode;
     fsvu0_CopyVectorF(s_KnMenuMng.store_data.cam_pos, *GetCameraPos());
@@ -572,7 +572,7 @@ int KnMenuMng_CallSave(void)
     return 0;
 }
 
-float (*KnMenuMng_GetDrawPos(enum _KUON_MENU__TYPE_EN menu_id, int ctrl, int item))[4]
+sceVu0FVECTOR *KnMenuMng_GetDrawPos(enum _KUON_MENU__TYPE_EN menu_id, int ctrl, int item)
 {
     KnMenuMng_MenuIdCtrlIdCheck(menu_id, ctrl);
     return MenuMng_GetDrawPos(s_KnMenuMng.pMenuMngList[menu_id], ctrl, item);

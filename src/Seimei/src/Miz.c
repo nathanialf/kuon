@@ -1,6 +1,9 @@
 #include "Miz.h"
 #include "Remap.h"
 
+/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+MORPH_MNG MorphMng[32];
+
 void RemapMiz(void *lpBuf)
 {
     int i;

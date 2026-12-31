@@ -30,7 +30,7 @@ int sceSifInitIopHeap(void)
         ret = sceSifBindRpc(&cd, 0x80000003, 0);
         if (ret < 0)
             return -1;
-        val = cd.serve;
+        val = (int)cd.serve;
         if (val != 0) {
             _bind = 0;
             break;

@@ -86,13 +86,13 @@ typedef struct {
 } RIDDLE_MNG; /* derived name */
 
 /* Where the buttons and the boxes stand on the shelf. */
-static float R003_BaseButtonPos[7][4] = {
+static sceVu0FVECTOR R003_BaseButtonPos[7] = {
     {-0.3f, 0.1f, 0.0f, 1.0f},    {-0.3f, 0.0f, 0.0f, 1.0f},    {-0.3f, -0.1f, 0.0f, 1.0f},
     {-0.15f, -0.25f, 0.0f, 1.0f}, {-0.05f, -0.25f, 0.0f, 1.0f}, {0.05f, -0.25f, 0.0f, 1.0f},
     {0.15f, -0.25f, 0.0f, 1.0f},
 };
 
-static float R003_BaseBlockPos[12][4] = {
+static sceVu0FVECTOR R003_BaseBlockPos[12] = {
     {-0.15f, -0.1f, 0.0f, 1.0f}, {-0.05f, -0.1f, 0.0f, 1.0f}, {0.05f, -0.1f, 0.0f, 1.0f},
     {0.15f, -0.1f, 0.0f, 1.0f},  {-0.15f, 0.0f, 0.0f, 1.0f},  {-0.05f, 0.0f, 0.0f, 1.0f},
     {0.05f, 0.0f, 0.0f, 1.0f},   {0.15f, 0.0f, 0.0f, 1.0f},   {-0.15f, 0.1f, 0.0f, 1.0f},
@@ -106,8 +106,8 @@ static int R003_CurReferBoxId[7][4] = {
 };
 
 static RIDDLE_MNG RiddleMng;
-static float R003_ButtonPos[7][4];
-static float R003_BlockPos[12][4];
+static sceVu0FVECTOR R003_ButtonPos[7];
+static sceVu0FVECTOR R003_BlockPos[12];
 
 static void StartRiddleModeFunc(void);
 static void EndRiddleModeFunc(void);
@@ -160,8 +160,8 @@ void SetRiddleData(void)
     GameSt.GameMode = 3;
 
     SetCamCtrlMode(1);
-    SetCameraPos((float[4]){0.0f, 0.0f, 0.0f, 1.0f});
-    SetCameraAng((float[4]){0.0f, 0.0f, 0.0f, 1.0f});
+    SetCameraPos((sceVu0FVECTOR){0.0f, 0.0f, 0.0f, 1.0f});
+    SetCameraAng((sceVu0FVECTOR){0.0f, 0.0f, 0.0f, 1.0f});
     lpDrawMng->fov = PI / 4.0f;
     DrawSetViewRange();
 
@@ -620,7 +620,7 @@ static void PlayRiddle002(void)
     struct _mdlmng *lpBaseMdl = &MdlMng[MDLMNG_RIDDLE];
     struct _mdlmng *lpWoodMdl;
     struct _animCtrl *lpWoodAnimCtrl;
-    float CurPos[4];
+    sceVu0FVECTOR CurPos;
     static float OffSet[3][2] = {{0.0f, -1.538f}, {-0.2f, -0.865f}, {0.2f, -0.865f}};
 
     if (!Riddle002CheckMsg()) {
@@ -816,7 +816,7 @@ static void InitRiddle003(void)
     GODSHELF *lpGodShelf = &RiddleMng.GodShelf;
     struct _mdlmng *lpMdlMng;
     MDL_DATA *lpMdlData;
-    float BasePos[4] = {0.0f, 0.0f, 1.15f, 1.0f};
+    sceVu0FVECTOR BasePos = {0.0f, 0.0f, 1.15f, 1.0f};
     int i;
 
     RemapBinderFile(RiddleMng.lpRiddleBuf);

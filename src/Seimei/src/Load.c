@@ -26,10 +26,12 @@
 #include "sce/stddef.h"
 #include "sce/stdio.h"
 
-static int LoadMenuIndex;
-static int LoadDefaultCamera[100];
 static unsigned char LoadingTm2Buffer[2][263200] __attribute__((aligned(16)));
 static char LoadingFileName[32];
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
+static int LoadMenuIndex = 0;
+
 static TM2_PICTURE *lpLoading1Tm2 = (TM2_PICTURE *)LoadingTm2Buffer[0];
 static TM2_PICTURE *lpLoading2Tm2 = (TM2_PICTURE *)LoadingTm2Buffer[1];
 
@@ -39,6 +41,10 @@ static int LoadSceneAndCamera[3][2] = {
     {90, 0},
     {87, 0},
 };
+
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
+static int LoadDefaultCamera[100] = {0};
 
 static void DrawLoading(void);
 static void DrawMapTitle(unsigned short MoveFontRange);
@@ -167,7 +173,7 @@ void LoadingLoop(void)
     unsigned int State = 1;
     unsigned short MoveFontRange = 200;
 
-    SetFadeMng(0, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+    SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
 
     do {
         KickMdlPacket();
@@ -179,14 +185,14 @@ void LoadingLoop(void)
             break;
         case 2:
             if (!FileCheckAsyncBusy()) {
-                SetFadeMng(1, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+                SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
 
                 State = 3;
             }
             break;
         case 3:
             if (CheckFadeEnd()) {
-                SetFadeMng(0, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
                 State = 0;
             }
             break;
@@ -222,7 +228,7 @@ static void DrawLoading(void)
     SPRITE SpriteData;
     TEX_MNG *lpTexMng;
     int w, h;
-    int col[4] = {128, 128, 128, 128};
+    sceVu0IVECTOR col = {128, 128, 128, 128};
     unsigned int *lpPacket = lpMdlPacketMem;
     static float Scroll = 0.0f;
 

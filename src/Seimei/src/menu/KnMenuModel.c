@@ -101,16 +101,16 @@ struct _MENU_MAP_ICON_DATA_ST {
     short icon_data_id_icon_offset_y;       /* 46 */
 };
 
-extern float g_UnitMat[4][4]; /* String.c */
+extern sceVu0FMATRIX g_UnitMat; /* String.c */
 
 static struct _KN_MENU_MODEL_MNG_ST s_KnMenuModelMng;
 static struct _KN_MENU_MODEL_MNG_ST *pKnMenuModelMng = &s_KnMenuModelMng;
 
-static float MenuModelDefPos[MENU_MODEL_NUM][4] = {0};
+static sceVu0FVECTOR MenuModelDefPos[MENU_MODEL_NUM] = {0};
 
 static int MenuModelPosState[MENU_MODEL_NUM] = {0, 3, 9, 8, 7, 6, 5, 4};
 
-static float MenuModelTargetPosOffset[10][4] = {
+static sceVu0FVECTOR MenuModelTargetPosOffset[10] = {
     {0.0f, 0.0f, 0.0f, 0.0f},    {0.0f, 6.0f, 3.0f, 0.0f},     {0.0f, 0.0f, 0.0f, 0.0f},
     {0.0f, -0.0f, -0.0f, 0.0f},  {0.0f, 0.0f, -512.0f, 0.0f},  {0.0f, 0.0f, -32.0f, 0.0f},
     {0.0f, 0.0f, -128.0f, 0.0f}, {0.0f, -10.0f, -16.0f, 0.0f}, {0.0f, 0.0f, -64.0f, 0.0f},
@@ -174,8 +174,8 @@ void KnMenuModelMng_ResetCtrlerAnim(void)
     }
 }
 
-float s_mm_cam_pos[4] = {0};
-float s_mm_cam_target_pos[4] = {0};
+sceVu0FVECTOR s_mm_cam_pos = {0};
+sceVu0FVECTOR s_mm_cam_target_pos = {0};
 
 int Menu_CheckMapMove(void)
 {
@@ -192,7 +192,7 @@ int Menu_GetMovementHelpId(void)
 /* derived name: move the point the map's camera goes to, and keep it on the map */
 static void AddMmCamTargetPos(float x, float y)
 {
-    float center[4];
+    sceVu0FVECTOR center;
 
     Menu_GetTexCenter(Menu_GetTexId_now(), center);
     s_mm_cam_target_pos[0] += x;
@@ -221,7 +221,7 @@ void Menu_SetMmCamPos(int pos_tex_id, int target_tex_id, int cursol_pos_on)
         Menu_GetTexCenter(target_tex_id, s_mm_cam_target_pos);
     }
     if (cursol_pos_on > 0) {
-        float my_pos[4];
+        sceVu0FVECTOR my_pos;
 
         fsvu0_CopyVectorF(my_pos, MdlMng[160].Pos);
         if (GameSt.sceneNo >= 51 && GameSt.sceneNo < 60) {
@@ -630,11 +630,11 @@ int KnMenuModelMng_Draw(void)
         static float angx;
         static float angy;
         static float angz;
-        float camPos[4] = {posx, posy, posz, 1.0f};
-        float camAng[4] = {angx, angy, angz, 1.0f};
+        sceVu0FVECTOR camPos = {posx, posy, posz, 1.0f};
+        sceVu0FVECTOR camAng = {angx, angy, angz, 1.0f};
         float store_fov = lpDrawMng->fov;
-        float pl_col[4] = {0.5f, 0.35f, 0.1f, 1.0f};
-        static float pl_pos[4] = {-1.0f, 0.3f, 14.25f, 1.0f};
+        sceVu0FVECTOR pl_col = {0.5f, 0.35f, 0.1f, 1.0f};
+        static sceVu0FVECTOR pl_pos = {-1.0f, 0.3f, 14.25f, 1.0f};
 
         if (GameSt.GameMode != 2) {
             return 1;
@@ -652,7 +652,7 @@ int KnMenuModelMng_Draw(void)
             float tmp_f;
             int ctrl;
             int item;
-            float (*pDrawPos)[4];
+            sceVu0FVECTOR *pDrawPos;
             int on_ok;
             enum _KUON_MENU__TYPE_EN menu;
 
@@ -775,9 +775,9 @@ int KnMenuModelMng_Draw(void)
 
                 {
                     TEX_MNG *pTexMng_BookBG = 0;
-                    float bg_pos[4] = {256.0f, 224.0f, 0.0f, 0.0f};
-                    float bg_size[4] = {512.0f, 448.0f, 1.0f, 1.0f};
-                    float bg_color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+                    sceVu0FVECTOR bg_pos = {256.0f, 224.0f, 0.0f, 0.0f};
+                    sceVu0FVECTOR bg_size = {512.0f, 448.0f, 1.0f, 1.0f};
+                    sceVu0FVECTOR bg_color = {1.0f, 1.0f, 1.0f, 1.0f};
                     int get_item_id = Menu_GetGetItemId();
                     int now_doc_id = Menu_GetNowDocId();
 
@@ -846,7 +846,7 @@ int KnMenuModelMng_Draw(void)
                         }
 
                         if (i > 0 && i < 8) {
-                            static float pl_pos_c[4];
+                            static sceVu0FVECTOR pl_pos_c;
 
                             fsvu0_CopyVectorF(pl_pos_c, pl_pos);
                             pl_pos_c[2] = 21.0f;
@@ -858,7 +858,7 @@ int KnMenuModelMng_Draw(void)
                         if (i == 14) {
                             unsigned int *lpPacket = lpMdlPacketMem;
                             SPRITE Sprite;
-                            int col[4] = {0, 0, 0, 64};
+                            sceVu0IVECTOR col = {0, 0, 0, 64};
                             static int depth = 630000;
 
                             SetSprite(&Sprite, -180, -97, 155, 192, col, 0, 0);
@@ -873,11 +873,11 @@ int KnMenuModelMng_Draw(void)
                         }
 
                         if (pMdlMng->lpMdlData) {
-                            float anb[4];
-                            float player_anb[4] = {0.4f, 0.4f, 0.4f, 1.0f};
+                            sceVu0FVECTOR anb;
+                            sceVu0FVECTOR player_anb = {0.4f, 0.4f, 0.4f, 1.0f};
                             GetAmbientColor(&anb);
                             if (i == 14) {
-                                float player_pl_col[4] = {2.0f, 1.8f, 1.5f, 1.0f};
+                                sceVu0FVECTOR player_pl_col = {2.0f, 1.8f, 1.5f, 1.0f};
                                 SetAmbientColor(player_anb);
                                 UpdatePointLightColor(0, player_pl_col);
                             }
@@ -940,10 +940,10 @@ static void KnMenuMedelDrawMap(void)
         SfxDraw_EnableZTest(0);
 
         {
-            float color[4] = {0.8f, 0.8f, 0.8f, 1.0f};
-            float color_pnt[4] = {0.8f, 0.8f, 0.8f, 1.0f};
-            float aPos[2][4] = {{256.0f, 256.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 1.0f, 1.0f}};
-            float tex_pos_offset[4];
+            sceVu0FVECTOR color = {0.8f, 0.8f, 0.8f, 1.0f};
+            sceVu0FVECTOR color_pnt = {0.8f, 0.8f, 0.8f, 1.0f};
+            sceVu0FVECTOR aPos[2] = {{256.0f, 256.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 1.0f, 1.0f}};
+            sceVu0FVECTOR tex_pos_offset;
             float flicker_speed;
             static float flicker_timer;
             static float flicker;
@@ -961,8 +961,8 @@ static void KnMenuMedelDrawMap(void)
 
             {
                 TEX_MNG *pTex = Menu_GetTexInfo(Menu_GetTexId_now())->pTexMng;
-                float size_[4] = {512.0f, 512.0f, 1.0f, 1.0f};
-                float pos[4];
+                sceVu0FVECTOR size_ = {512.0f, 512.0f, 1.0f, 1.0f};
+                sceVu0FVECTOR pos;
 
                 if (Menu_GetMapTexSorL() == MENU_RELOAD_MAP_TYPE__SMAP) {
                     size_[0] *= 2.0f;
@@ -1020,7 +1020,7 @@ static void KnMenuMedelDrawMap(void)
                         (struct _MENU_MAP_ICON_DATA_ST *)(pMenuMapIconInfo +
                                                           s_pMenuMapIconDataHeader->info_num);
                     int i;
-                    float color_icon[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+                    sceVu0FVECTOR color_icon = {1.0f, 1.0f, 1.0f, 1.0f};
                     int idic;
 
                     for (idic = 0; idic < 2; idic++) {
@@ -1043,10 +1043,10 @@ static void KnMenuMedelDrawMap(void)
                             if (pMenuMapIconData[i].mmid_flag.tex_to_world == 1 &&
                                 pMenuMapIconData[i].map_id == Menu_GetTexId_now()) {
                                 TEX_MNG *pIconTex;
-                                float size_[4] = {(float)(pTexInfo->size_x / 2),
-                                                  (float)(pTexInfo->size_y / 2), 1.0f, 1.0f};
-                                float pos[4];
-                                float tex_rect[4];
+                                sceVu0FVECTOR size_ = {(float)(pTexInfo->size_x / 2),
+                                                       (float)(pTexInfo->size_y / 2), 1.0f, 1.0f};
+                                sceVu0FVECTOR pos;
+                                sceVu0FVECTOR tex_rect;
                                 float rad;
 
                                 pIconTex =
@@ -1128,9 +1128,9 @@ static void KnMenuMedelDrawMap(void)
 
                 TEX_MNG *pTex = GetTexMngByName(0, "point00.tm2");
 
-                float size_[4] = {32.0f, 32.0f, 1.0f, 1.0f};
-                float pos[4];
-                float my_pos[4];
+                sceVu0FVECTOR size_ = {32.0f, 32.0f, 1.0f, 1.0f};
+                sceVu0FVECTOR pos;
+                sceVu0FVECTOR my_pos;
                 fsvu0_CopyVectorF(my_pos, lpMy->Pos);
                 Menu_GetTexCenter(Menu_GetTexId_now(), tex_pos_offset);
                 if (GameSt.sceneNo >= 51 && GameSt.sceneNo < 60) {

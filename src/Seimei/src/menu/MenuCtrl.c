@@ -12,6 +12,9 @@
 #include "sce/stdio.h"
 #include "sce/string.h"
 
+/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+struct _MENU_CTRL_MNG_ST g_MenuCtrlMng;
+
 /* derived name: a key pressed while the control takes keys */
 #define MENU_KEY_ON(key_type) (pMenuCtrlMng->key_enable && GetKeyState(key_type) == 1)
 

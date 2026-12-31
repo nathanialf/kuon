@@ -12,7 +12,7 @@
 #define SCE_LIBMC_LIBMC_H
 
 /* a file's date and time as the card stores it */
-typedef struct sceMcStDateTime {
+typedef struct {
     unsigned char Resv2;
     unsigned char Sec;
     unsigned char Min;
@@ -24,7 +24,7 @@ typedef struct sceMcStDateTime {
 
 /* the 64-byte directory entry sceMcGetDir has the IOP fill, one per entry
    asked for */
-typedef struct sceMcTblGetDir {
+typedef struct {
     sceMcStDateTime _Create;     /* 0x00 */
     sceMcStDateTime _Modify;     /* 0x08 */
     unsigned int FileSizeByte;   /* 0x10 */
@@ -42,7 +42,7 @@ int sceMcFlush(int arg);                                   /* definition in sce/
 int sceMcFormat(int port, int slot);                       /* definition in sce/ */
 
 int sceMcGetDir(int port, int slot, char *name, unsigned int flags, int nblk,
-                struct sceMcTblGetDir *table); /* definition in sce/ */
+                sceMcTblGetDir *table); /* definition in sce/ */
 
 int sceMcGetInfo(int port, int slot, int *type, int *free, int *format);
 int sceMcInit(void);

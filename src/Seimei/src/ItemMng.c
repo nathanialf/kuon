@@ -56,8 +56,10 @@ static unsigned short s_aSeq[3][ITEM_KIND_MAX][ITEM_IDX_MAX];
 static unsigned short s_aSeqSize[3][ITEM_KIND_MAX];
 static struct ITEMCOLLECT_ST_ s_aItemNum[ITEM_KIND_MAX][ITEM_IDX_MAX];
 
-/* The file also had two unused statics the developer's link dropped, s_szDmyComment[5] and
-   s_pBuff_ItemList; the image does not hold their values. */
+/* The link removed these two: that they had an initialiser is read from .debug, the values are not in the image
+   (docs/FINISHING.md, F19). */
+static unsigned char s_szDmyComment[5] = "";
+static void *s_pBuff_ItemList = NULL;
 
 static void _InitItemData(void);
 static void _InitSequenceData(void);

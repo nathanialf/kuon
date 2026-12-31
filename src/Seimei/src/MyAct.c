@@ -945,7 +945,7 @@ void SetMyDead(struct _mdlmng *lpMy, MY_CTRL *lpCtrl, unsigned short AnimIndex)
     }
 }
 
-void SetMyDoor(struct _mdlmng *lpMy, float (*Pos)[4], float AngY, unsigned short AnimIndex,
+void SetMyDoor(struct _mdlmng *lpMy, sceVu0FVECTOR *Pos, float AngY, unsigned short AnimIndex,
                unsigned char DoorType)
 {
     MY_CTRL *lpCtrl = lpMy->lpCtrlSt;
@@ -1162,7 +1162,7 @@ static void SetMySfxSpirit(struct _mdlmng *lpMy, MY_CTRL *lpCtrl, int SfxId,
                            unsigned char dmypoly_id, int SpiritId, int ObjId)
 {
     struct _mdlmng *lpEne;
-    float SfxPos[4], SfxAng[4], Dir[4];
+    sceVu0FVECTOR SfxPos, SfxAng, Dir;
     DMY_POLY *lpDmyPoly;
 
     lpDmyPoly = GetDummyPolyData(lpMy->lpMdlData, 0, dmypoly_id);
@@ -1176,7 +1176,7 @@ static void SetMySfxSpirit(struct _mdlmng *lpMy, MY_CTRL *lpCtrl, int SfxId,
     lpEne = SfxUtil_FindChar_Fan(1, SfxPos, Dir, 10.0f, DEG2RAD(60), 1);
 
     if (lpEne) {
-        float vAim[4];
+        sceVu0FVECTOR vAim;
 
         lpDmyPoly = GetDummyPolyData(lpEne->lpMdlData, 0, 5);
         if (lpDmyPoly) {

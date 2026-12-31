@@ -54,12 +54,12 @@ typedef struct { /* field names derived */
    bind answer carries the server's record and buffers */
 typedef struct { /* field names derived */
     SifRpcPktHeader rpch;
-    void *client;        /* 0x1C */
-    unsigned int cid;    /* 0x20 */
-    unsigned int server; /* 0x24 */
-    unsigned int buff;   /* 0x28 */
-    unsigned int cbuff;  /* 0x2C */
-} SifRpcRendPkt;         /* derived name */
+    void *client;            /* 0x1C */
+    unsigned int cid;        /* 0x20 */
+    sceSifServeData *server; /* 0x24 */
+    void *buff;              /* 0x28 */
+    void *cbuff;             /* 0x2C */
+} SifRpcRendPkt;             /* derived name */
 
 /* sifrpc.o's RPC state record.  Field names follow the public SDK naming of
    this record; the packet table is a void *, the two byte tables unsigned
@@ -201,27 +201,28 @@ static void _request_end(void *pkt, void *data)
     switch (rend->cid) {
     case 0x8000000A:
         c = rend->client;
-        if (c->endFunc != 0) {
-            gp = SetGp(c->gp);
-            c->endFunc(c->endParam);
+        if (c->func != 0) {
+            gp = SetGp((int)c->gp);
+            c->func(c->para);
             SetGp(gp);
         }
         break;
     case 0x80000009:
         c = rend->client;
-        c->serve = rend->server;
-        c->buff = rend->buff;
+        /* serve and buff, moved as words: the ROM orders the two copies as one integer alias set */
+        ((int *)c)[9] = ((int *)rend)[9];
+        ((int *)c)[5] = ((int *)rend)[10];
         break;
     /* nothing to finish for an RDATA reply, but the case is present */
     case 0x8000000C:
         break;
     }
     c = rend->client;
-    if (c->sema >= 0) {
-        iSignalSema(c->sema);
+    if (c->rpcd.tid >= 0) {
+        iSignalSema(c->rpcd.tid);
     }
-    _sceRpcFreePacket(c->pkt);
-    c->pkt = 0;
+    _sceRpcFreePacket(c->rpcd.paddr);
+    c->rpcd.paddr = 0;
 }
 
 /* the timer alarm that sends an answer again until the SIF takes it */
@@ -278,8 +279,8 @@ int sceSifGetOtherData(sceSifReceiveData *rd, void *src, void *dest, int size, i
         return -1;
     }
     pid = pkt->rpch.rpcId;
-    vrd->pkt = pkt;
-    vrd->pid = pid;
+    vrd->rpcd.paddr = pkt;
+    vrd->rpcd.pid = pid;
     pkt->src = src;
     pkt->dest = dest;
     pkt->size = size;
@@ -288,21 +289,21 @@ int sceSifGetOtherData(sceSifReceiveData *rd, void *src, void *dest, int size, i
     if ((mode & 1) == 0) {
         buf.maxCount = 1;
         buf.initCount = 0;
-        rd->sema = CreateSema(&buf);
-        if (rd->sema < 0) {
+        rd->rpcd.tid = CreateSema(&buf);
+        if (rd->rpcd.tid < 0) {
             _sceRpcFreePacket(pkt);
             return -3;
         }
         if (sceSifSendCmd(0x8000000C, pkt, 0x40, 0, 0, 0) == 0) {
             _sceRpcFreePacket(pkt);
-            DeleteSema(rd->sema);
+            DeleteSema(rd->rpcd.tid);
             return -2;
         }
-        WaitSema(rd->sema);
-        DeleteSema(rd->sema);
+        WaitSema(rd->rpcd.tid);
+        DeleteSema(rd->rpcd.tid);
         return 0;
     }
-    rd->sema = -1;
+    rd->rpcd.tid = -1;
     if (sceSifSendCmd(0x8000000C, pkt, 0x40, 0, 0, 0) == 0) {
         _sceRpcFreePacket(pkt);
         return -2;
@@ -372,29 +373,29 @@ int sceSifBindRpc(sceSifRpcClientData *cd, unsigned int sid, int mode)
         return -1;
     }
     pid = pkt->rpch.rpcId;
-    vcd->pkt = pkt;
-    vcd->pid = pid;
+    vcd->rpcd.paddr = pkt;
+    vcd->rpcd.pid = pid;
     pkt->sid = sid;
     pkt->rpch.pktAddr = pkt;
     pkt->client = cd;
     if ((mode & 1) == 0) {
         buf.maxCount = 1;
         buf.initCount = 0;
-        cd->sema = CreateSema(&buf);
-        if (cd->sema < 0) {
+        cd->rpcd.tid = CreateSema(&buf);
+        if (cd->rpcd.tid < 0) {
             _sceRpcFreePacket(pkt);
             return -3;
         }
         if (sceSifSendCmd(0x80000009, pkt, 0x40, 0, 0, 0) == 0) {
             _sceRpcFreePacket(pkt);
-            DeleteSema(cd->sema);
+            DeleteSema(cd->rpcd.tid);
             return -2;
         }
-        WaitSema(cd->sema);
-        DeleteSema(cd->sema);
+        WaitSema(cd->rpcd.tid);
+        DeleteSema(cd->rpcd.tid);
         return 0;
     }
-    cd->sema = -1;
+    cd->rpcd.tid = -1;
     if (sceSifSendCmd(0x80000009, pkt, 0x40, 0, 0, 0) == 0) {
         _sceRpcFreePacket(pkt);
         return -2;
@@ -467,7 +468,7 @@ int sceSifCallRpc(sceSifRpcClientData *cd, unsigned int rpc_number, unsigned int
     pkt[10] = (int)recvbuf;
     pkt[11] = rsize;
     pkt[5] = (int)pkt;
-    pkt[13] = cd->serve;
+    pkt[13] = ((int *)cd)[9]; /* serve */
     pkt[7] = (int)cd;
     if ((mode & 2) == 0) {
         if (sendbuf == recvbuf) {
@@ -487,8 +488,8 @@ int sceSifCallRpc(sceSifRpcClientData *cd, unsigned int rpc_number, unsigned int
         } else {
             pkt[12] = 1;
         }
-        cd->sema = -1;
-        if (sceSifSendCmd(0x8000000A, pkt, 0x40, sendbuf, (void *)cd->buff, ssize) != 0) {
+        cd->rpcd.tid = -1;
+        if (sceSifSendCmd(0x8000000A, pkt, 0x40, sendbuf, cd->buff, ssize) != 0) {
             return 0;
         }
         _sceRpcFreePacket(pkt);
@@ -496,28 +497,28 @@ int sceSifCallRpc(sceSifRpcClientData *cd, unsigned int rpc_number, unsigned int
     }
     buf.maxCount = 1;
     buf.initCount = 0;
-    cd->sema = CreateSema(&buf);
-    if (cd->sema < 0) {
+    cd->rpcd.tid = CreateSema(&buf);
+    if (cd->rpcd.tid < 0) {
         _sceRpcFreePacket(pkt);
         return -3;
     }
     pkt[12] = 1;
-    if (sceSifSendCmd(0x8000000A, pkt, 0x40, sendbuf, (void *)cd->buff, ssize) == 0) {
-        DeleteSema(cd->sema);
+    if (sceSifSendCmd(0x8000000A, pkt, 0x40, sendbuf, (void *)((int *)cd)[5], ssize) == 0) {
+        DeleteSema(cd->rpcd.tid);
         _sceRpcFreePacket(pkt);
         return -2;
     }
-    WaitSema(cd->sema);
-    DeleteSema(cd->sema);
+    WaitSema(cd->rpcd.tid);
+    DeleteSema(cd->rpcd.tid);
     return 0;
 }
 
 int sceSifCheckStatRpc(sceSifRpcClientData *cd)
 {
-    SifRpcPkt *p = cd->pkt;
+    SifRpcPkt *p = cd->rpcd.paddr;
     if (p == 0)
         goto ret0;
-    if (cd->pid != p->rpch.rpcId)
+    if (cd->rpcd.pid != p->rpch.rpcId)
         goto ret0;
     if (p->rpch.recId & 1)
         goto ret1;

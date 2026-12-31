@@ -111,7 +111,7 @@ static void _AddDrawOT(struct DRAW_OT_ST_tag *lpNewOT, unsigned char Priority)
 }
 
 /* Never emitted: the matrix to the screen with the depth moved by Offset at the place Pos. */
-static void MakeOffsetZMatrix(float (*ScrMat)[4], float *Pos, float Offset) /* derived name */
+static void MakeOffsetZMatrix(sceVu0FMATRIX ScrMat, float *Pos, float Offset) /* derived name */
 {
     sceVu0FVECTOR ViewPos;
     sceVu0FMATRIX LcMat;
@@ -143,7 +143,7 @@ void DrawByOT(void)
     struct DRAW_OT_ST_tag *lpCurOT;
     int Priority;
     int TransMapTex = 0;
-    float mOldWS[4][4];
+    sceVu0FMATRIX mOldWS;
 
     for (Priority = 0; Priority < DRAWOT_PRIORITY_NUM; Priority++) {
         switch (Priority) {
@@ -202,8 +202,8 @@ void DrawReverseByOT(void)
 {
     struct DRAW_OT_ST_tag *lpCurOT;
     int Priority;
-    float ReverseMat[4][4];
-    float mOldWS[4][4];
+    sceVu0FMATRIX ReverseMat;
+    sceVu0FMATRIX mOldWS;
 
     DrawSetViewRange16();
     DrawCalcView();

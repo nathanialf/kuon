@@ -15,6 +15,8 @@
 enum _MBCharType { MBType_SB, MBType_DB1, MBType_DB2, MBType_ERR };
 
 static char msgmng_error_str[256] = {0};
+/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+struct _MSG_MNG_ST g_MsgMng;
 
 static int MsgMng_Alloc(struct _MSG_MNG_ST *pMsgMng);
 static void MsgMng_Free(struct _MSG_MNG_ST *pMsgMng);
@@ -428,8 +430,8 @@ int MsgMng_Draw(struct _MSG_MNG_ST *pMsgMng)
 
         if (pMsgMng->select_num) {
             SPRITE SpTest;
-            int col[4] = {GameSt.Brightness + 128, GameSt.Brightness + 128, GameSt.Brightness + 128,
-                          128};
+            sceVu0IVECTOR col = {GameSt.Brightness + 128, GameSt.Brightness + 128,
+                                 GameSt.Brightness + 128, 128};
 
             SetSprite(&SpTest,
                       32.0f +

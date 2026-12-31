@@ -6,6 +6,8 @@
  */
 #pragma once
 
+#include "sce/libvu0.h"
+
 typedef struct {
     unsigned char *lpDramaData;
     float nowFrame;
@@ -31,8 +33,8 @@ typedef struct {
     unsigned short cut_num;
     unsigned short lit_num;
     unsigned int cutData;
-    float InitPos[4];
-    float InitAng[4];
+    sceVu0FVECTOR InitPos;
+    sceVu0FVECTOR InitAng;
     unsigned char cinema_off;
     unsigned char gameover;
     unsigned char nextScene;

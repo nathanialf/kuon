@@ -31,8 +31,8 @@ typedef struct {
     signed short bend;
     signed short p_bend;
     signed short sDmy3[1];
-    float Pos[4];
-    float (*pPos)[4];
+    sceVu0FVECTOR Pos;
+    sceVu0FVECTOR *pPos;
     float fDistMax;
     float fDistMin;
     int flm;
@@ -54,7 +54,8 @@ void SND_VoiceOffSeKind(SE_KIND SeKind);
 void SND_VoiceProc(void);
 int SND_Play2D(int iSndId, signed short sVol, signed short sPitch);
 int SND_Play3DPoint(int iSndId, signed short sVol, signed short sPitch, float *Pos, float fDist);
-int SND_Play3D(int iSndId, signed short sVol, signed short sPitch, float (*pPos)[4], float fDist);
+int SND_Play3D(int iSndId, signed short sVol, signed short sPitch, sceVu0FVECTOR *pPos,
+               float fDist);
 void SND_Stop(int iVoiceHandle);
 void SND_FadeStop(int iVoiceHandle);
 int SND_LoadRandSeFromFile(char *pFileName);

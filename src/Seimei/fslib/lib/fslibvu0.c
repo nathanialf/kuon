@@ -8,7 +8,7 @@ void fsvu0_CopyVectorF(float *v0, const float *v1)
         " : : "r"(v0), "r"(v1));
 }
 
-void fsvu0_MulMatrix(float (*m0)[4], float (*m1)[4], float (*m2)[4])
+void fsvu0_MulMatrix(sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FMATRIX m2)
 {
     asm("
         lqc2 $vf1, 0x00(%1)
@@ -42,7 +42,7 @@ void fsvu0_MulMatrix(float (*m0)[4], float (*m1)[4], float (*m2)[4])
         " : : "r"(m0), "r"(m1), "r"(m2));
 }
 
-void fsvu0_ApplyMatrix(float *v0, float (*m0)[4], const float *v1)
+void fsvu0_ApplyMatrix(float *v0, sceVu0FMATRIX m0, const float *v1)
 {
     asm("
         lqc2 $vf1, 0x00(%1)

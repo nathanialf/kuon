@@ -171,8 +171,9 @@ void MI_Check_Top(union _VARIABLE_UN *pVariable, int id)
 }
 
 static enum _MENU_SETTING_STICK_DATA_TYPE_EN stick_data = MSSDT_NONE;
-/* F19: the link stripped this variable; contents not in the image. */
-static int ctrler_data;
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
+static int ctrler_data = 0;
 
 void MI_Get_Stick(union _VARIABLE_UN *pVariable, int id)
 {
@@ -762,32 +763,36 @@ int GetEquipNum(enum _MENU_CNGTEX_TYPE_EN type)
     return 100;
 }
 
-/* F19: the link stripped this variable; contents not in the image. */
-static int s_menu_equip_type;
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
+static int s_menu_equip_type = 0;
 static int equip_offset = 0;
 static int item_offset = 0;
 static int book_offset = 0;
-/* F19: the link stripped these variables; contents not in the image. */
-static int equip_cursor_u;
-static int equip_cursor_d;
-static int item_cursor_u;
-static int item_cursor_d;
-static int book_cursor_u;
-static int book_cursor_d;
+/* The link removed these: that they had an initialiser is read from .debug, the values are not in the image
+   (docs/FINISHING.md, F19). */
+static int equip_cursor_u = 0;
+static int equip_cursor_d = 0;
+static int item_cursor_u = 0;
+static int item_cursor_d = 0;
+static int book_cursor_u = 0;
+static int book_cursor_d = 0;
 static int s_get_item_id = -1;
 static int s_now_doc_id = 0;
 enum _MENU_EQUIP_BUTTON_EN now_equip_button = MENU_EQUIP_BUTTON_SIKAKU;
-/* F19: the link stripped these variables; contents not in the image. */
-unsigned char aItemNameNothingMsg[64];
-unsigned char aItemNoteNothingMsg[64];
+/* The link removed these: that they had an initialiser is read from .debug, the values are not in the image
+   (docs/FINISHING.md, F19). */
+unsigned char aItemNameNothingMsg[64] = "";
+unsigned char aItemNoteNothingMsg[64] = "";
 static unsigned char aTmpItemName[128] = "";
 static unsigned char aTmpItemNote[128] = "";
 static unsigned char aTmpItemName_Left[128] = "";
 static unsigned char aTmpItemDoc[1024] = "";
 static int book_doc_page = 0;
-/* F19: the link stripped these variables; contents not in the image. */
-static int book_doc_id;
-static unsigned short bar_tex;
+/* The link removed these: that they had an initialiser is read from .debug, the values are not in the image
+   (docs/FINISHING.md, F19). */
+static int book_doc_id = 0;
+static unsigned short bar_tex = 0;
 static int s_now_get_item_num = 0;
 
 static union _VARIABLE_UN GetItemData(enum _MENU_CNGTEX_TYPE_EN type,
@@ -2982,10 +2987,12 @@ static int s_load_slot = 0;
 static int s_load_offset = 0;
 static int memoca_index_offset = 0;
 static enum _MENU_MEMOCA_STATE_EN s_memoca_state = MENU_MEMOCA_STATE_00;
-/* F19: the link stripped this variable; contents not in the image. */
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
 static int s_memoca_state_init_checking;
 static int use_memoca_slot = 0;
-/* F19: the link stripped these variables; contents not in the image. */
+/* The link removed these: that they had an initialiser is read from .debug, the values are not in the image
+   (docs/FINISHING.md, F19). */
 static int select_memoca_slot;
 static int check_slot_0;
 static int check_slot_1;
@@ -3732,7 +3739,8 @@ void MI_Check_Memoca(union _VARIABLE_UN *pVariable, int id)
     }
 }
 
-/* F19: the link stripped this variable; contents not in the image. */
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
 static unsigned char s_aTmpMemocaPlayStateStr[512];
 static unsigned char aTmpMemocaData[4][5][64] = {0};
 
@@ -4816,7 +4824,8 @@ static unsigned char aTmpHelpStr[128] = "";
 static unsigned char aTmpHelpStr2[128] = "";
 static unsigned char aTmpStr_Page[32];
 static unsigned char aTmpBtnGuide[30][128] = {0};
-/* F19: the link stripped this variable; contents not in the image. */
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
 static unsigned char aTmpBtnGuide2[256];
 
 void MI_Get_HelpStr(union _VARIABLE_UN *pVariable, int id) {}
@@ -5433,7 +5442,8 @@ static struct _MENU_MAP_DATA_ST s_MapData;
 static enum _MENU_RELOAD_MAP_TYPE_EN s_MapTex_SorL = MENU_RELOAD_MAP_TYPE__SMAP;
 static int s_menu_map_now_tex_id = 0;
 static unsigned char s_menu_map_name[256] = "";
-/* F19: the link stripped these variables; contents not in the image. */
+/* The link removed these: that they had an initialiser is read from .debug, the values are not in the image
+   (docs/FINISHING.md, F19). */
 static int s_menu_map_now_map_id;
 static int s_menu_map_old_tex_id;
 static void *pMenuMapTexList;
@@ -5495,10 +5505,10 @@ static float Menu_GetTexEdge(float *r, float *t, int a, int b)
 void Menu_GetTexCenter(int tex_id, float *center)
 {
     int index = Menu_GetTexIndex(tex_id); /* derived name */
-    float real_pos[4] = {s_tex_id_table[index].ld_pos[0], s_tex_id_table[index].ru_pos[1],
-                         s_tex_id_table[index].ru_pos[0], s_tex_id_table[index].ld_pos[1]};
-    float tex_pos[4] = {s_tex_id_table[index].ld_tex[0], s_tex_id_table[index].ru_tex[1],
-                        s_tex_id_table[index].ru_tex[0], s_tex_id_table[index].ld_tex[1]};
+    sceVu0FVECTOR real_pos = {s_tex_id_table[index].ld_pos[0], s_tex_id_table[index].ru_pos[1],
+                              s_tex_id_table[index].ru_pos[0], s_tex_id_table[index].ld_pos[1]};
+    sceVu0FVECTOR tex_pos = {s_tex_id_table[index].ld_tex[0], s_tex_id_table[index].ru_tex[1],
+                             s_tex_id_table[index].ru_tex[0], s_tex_id_table[index].ld_tex[1]};
 
     if (tex_pos[2] - tex_pos[0] != 0.0f) {
         if (tex_pos[1] - tex_pos[3] != 0.0f) {
@@ -5834,8 +5844,9 @@ void MI_Check_MapTex(union _VARIABLE_UN *pVariable, int id)
     }
 }
 
-/* F19: the link stripped this variable; contents not in the image. */
-static unsigned char s_aTmpMsgDlgStr[512];
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
+static unsigned char s_aTmpMsgDlgStr[512] = "";
 
 /*
  * The link stripped this function: nothing calls it and the image has no code of it. That one stood
@@ -6477,7 +6488,7 @@ void Menu_DialogDraw(void)
 
     if (s_nokoribi > 0 || s_DialogUseCounter > 0) {
         SPRITE Sp_black;
-        int col[4] = {0, 0, 0, 96};
+        sceVu0IVECTOR col = {0, 0, 0, 96};
 
         SetSprite(&Sp_black, -256, -224, 512, 448, col, 0, 0);
         MakeAndKickSpritePacket(&Sp_black);
@@ -6496,7 +6507,7 @@ void Menu_DialogDraw(void)
         {
             float tex_data[4] = {0.0f, 0.0f, 0.859375f, 0.8515625f};
             SPRITE Sprite;
-            int col[4] = {127, 127, 127, alpha};
+            sceVu0IVECTOR col = {127, 127, 127, alpha};
             TEX_MNG *pTexMng = GetTexMngByName(NULL, "fe_me_0019.tm2");
             int texW;
             int texH;
@@ -6522,7 +6533,7 @@ void Menu_DialogDraw(void)
 
         {
             FONT_COLOR color;
-            float rect[4]; /* derived name */
+            sceVu0FVECTOR rect; /* derived name */
 
             FsFontSetScale(0.8f, 1.0f);
             color.r = 0;

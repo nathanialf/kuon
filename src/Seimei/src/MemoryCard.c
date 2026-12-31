@@ -10,10 +10,14 @@
 #include "Sound/Snd.h"
 #include "Sound/SndSq.h"
 #include "Sound/VagStm.h"
+#include "fslib/lib/fslibmc.h"
 #include "sce/libmc.h"
 #include "sce/stddef.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
+
+/* The vector of icon.sys, which has the alignment of its float.  Derived name. */
+typedef float ICON_FVECTOR[4];
 
 /* The browser's icon.sys. */
 typedef struct {
@@ -23,9 +27,9 @@ typedef struct {
     unsigned int Reserv2;
     unsigned int TransRate;
     int BgColor[4][4];
-    float LightDir[3][4];
-    float LightColor[3][4];
-    float Ambient[4];
+    ICON_FVECTOR LightDir[3];
+    ICON_FVECTOR LightColor[3];
+    ICON_FVECTOR Ambient;
     unsigned char TitleName[68];
     unsigned char FnameView[64];
     unsigned char FnameCopy[64];

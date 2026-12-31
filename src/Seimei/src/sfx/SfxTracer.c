@@ -16,8 +16,8 @@
 enum { SFXTRACER_BELT, SFXTRACER_CROSS, SFXTRACER_SPRITE_LINE }; /* derived names */
 
 struct TRACER_LOG_ST_ {
-    float pos[4];         /* 0 */
-    float qtn[4];         /* 16 */
+    sceVu0FVECTOR pos;    /* 0 */
+    sceVu0FVECTOR qtn;    /* 16 */
     float life;           /* 32 */
     unsigned short next;  /* 36 */
     unsigned short prev;  /* 38 */
@@ -43,13 +43,13 @@ struct TRACER_OBJ_ST_ {
 struct VERT_ST_ {
     float stq[3];      /* 0 */
     unsigned int rgba; /* 12 */
-    float pos[4];      /* 16 */
+    sceVu0FVECTOR pos; /* 16 */
 };
 
 /* derived: the line table gives the pair one source line, vt is the caller's local */
 #define SFX_ADD_SCALED(pos, dir, scale)                                                            \
     {                                                                                              \
-        float vt[4];                                                                               \
+        sceVu0FVECTOR vt;                                                                          \
         sceVu0ScaleVector(vt, dir, scale);                                                         \
         sceVu0AddVector(pos, vt, pos);                                                             \
     }
@@ -163,7 +163,7 @@ static int _DrawSpriteLine(unsigned short hTracer_)
     rest = 0.0f;
     hElem = pObj->head;
     {
-        float rgba[4] = {255.0f, 255.0f, 255.0f, 128.0f};
+        sceVu0FVECTOR rgba = {255.0f, 255.0f, 255.0f, 128.0f};
 
         while (hElem != SFXTRACER_NONE) {
             struct TRACER_LOG_ST_ *pLogObj = SList_GetElemPtr(s_pLogList, hElem);
@@ -172,16 +172,16 @@ static int _DrawSpriteLine(unsigned short hTracer_)
             rgba[3] = pLogObj->life / pObj->log_life;
 
             if (hNextElem == SFXTRACER_NONE) {
-                float scale[4];
+                sceVu0FVECTOR scale;
 
                 scale[0] = scale[1] = pObj->size;
                 scale[2] = scale[3] = 0.0f;
                 SfxDraw_DrawSprite_Wld(pLogObj->pos, &scale, 0.0f, &rgba, 0, 0.0f);
             } else {
                 struct TRACER_LOG_ST_ *pNextLogObj = SList_GetElemPtr(s_pLogList, hNextElem);
-                float dir[4];
-                float step[4];
-                float pos[4];
+                sceVu0FVECTOR dir;
+                sceVu0FVECTOR step;
+                sceVu0FVECTOR pos;
                 float dist;
 
                 sceVu0SubVector(dir, pNextLogObj->pos, pLogObj->pos);
@@ -194,7 +194,7 @@ static int _DrawSpriteLine(unsigned short hTracer_)
                 dist -= rest;
 
                 do {
-                    float scale[4];
+                    sceVu0FVECTOR scale;
 
                     scale[0] = scale[1] = pObj->size;
                     scale[2] = scale[3] = 0.0f;
@@ -219,14 +219,14 @@ static int _DrawSpriteLine(unsigned short hTracer_)
 static int _DrawCross(unsigned short hTracer_)
 {
     struct TRACER_OBJ_ST_ *pObj = SList_GetElemPtr(s_pObjList, hTracer_);
-    float aPos[SFXTRACER_DRAW_MAX * 2][4];
-    float aST[SFXTRACER_DRAW_MAX * 2][4];
+    sceVu0FVECTOR aPos[SFXTRACER_DRAW_MAX * 2];
+    sceVu0FVECTOR aST[SFXTRACER_DRAW_MAX * 2];
     unsigned int aCol[SFXTRACER_DRAW_MAX * 2];
     unsigned short aIdx[SFXTRACER_DRAW_MAX * 2];
     float WIDTH = pObj->size;
     int i;
-    float vZ[4];
-    float vT[4];
+    sceVu0FVECTOR vZ;
+    sceVu0FVECTOR vT;
     unsigned short hElem;
 
     hElem = pObj->head;
@@ -234,7 +234,7 @@ static int _DrawCross(unsigned short hTracer_)
         struct TRACER_LOG_ST_ *pLogObj = SList_GetElemPtr(s_pLogList, hElem);
         struct TRACER_LOG_ST_ *pNextLogObj = SList_GetElemPtr(s_pLogList, pLogObj->next);
         struct TRACER_LOG_ST_ *pPrevLogObj = SList_GetElemPtr(s_pLogList, pLogObj->prev);
-        float vCross[4];
+        sceVu0FVECTOR vCross;
         int idx0 = i * 2; /* derived names */
         int idx1 = i * 2 + 1;
 
@@ -255,8 +255,10 @@ static int _DrawCross(unsigned short hTracer_)
         sceVu0SubVector(aPos[idx0], pLogObj->pos, vCross);
         sceVu0AddVector(aPos[idx1], pLogObj->pos, vCross);
 
-        memcpy(aST[idx0], (float[4]){1.0f / pObj->num_log * i, 0.0f, 1.0f, 0.0f}, sizeof(float[4]));
-        memcpy(aST[idx1], (float[4]){1.0f / pObj->num_log * i, 1.0f, 1.0f, 0.0f}, sizeof(float[4]));
+        memcpy(aST[idx0], (sceVu0FVECTOR){1.0f / pObj->num_log * i, 0.0f, 1.0f, 0.0f},
+               sizeof(float[4]));
+        memcpy(aST[idx1], (sceVu0FVECTOR){1.0f / pObj->num_log * i, 1.0f, 1.0f, 0.0f},
+               sizeof(float[4]));
 
         aCol[idx0] = aCol[idx1] =
             0x80808000 + ((unsigned int)(128.0f * (pLogObj->life / pObj->life)) & 0xFF);
@@ -314,8 +316,8 @@ static int _DrawBelt(unsigned short hTracer_)
 
         for (k = 0; k < HERMITE_DIV; k++) {
             int idx = i * HERMITE_DIV * 2 + k * 2;
-            float pos[4];
-            float qtn[4];
+            sceVu0FVECTOR pos;
+            sceVu0FVECTOR qtn;
 
             if (!pNextLogObj && 0 < k) {
                 break;
@@ -337,7 +339,7 @@ static int _DrawBelt(unsigned short hTracer_)
                 if (j == 0) {
                     sceVu0CopyVector(pVert[idx + j].pos, pos);
                 } else {
-                    float offset[4];
+                    sceVu0FVECTOR offset;
 
                     SfxCalc_VecTransformByQtn(offset, qtn, VY);
                     sceVu0ScaleVector(offset, offset, pObj->size);
@@ -348,11 +350,11 @@ static int _DrawBelt(unsigned short hTracer_)
                 sceVu0ScaleVector(pVert[idx + j].pos, pVert[idx + j].pos,
                                   1.0f / pVert[idx + j].pos[3]);
 
-                memcpy(pVert[idx + j].stq, (float[4]){1.0f / pObj->num_log * i, j, 1.0f, 0.0f},
+                memcpy(pVert[idx + j].stq, (sceVu0FVECTOR){1.0f / pObj->num_log * i, j, 1.0f, 0.0f},
                        sizeof(float[4]));
 
                 {
-                    float st[4];
+                    sceVu0FVECTOR st;
 
                     SfxUtil_CalcCutAnimST(pObj->divH, pObj->divV, pObj->cut * pObj->frame, &st);
 

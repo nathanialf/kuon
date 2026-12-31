@@ -59,8 +59,8 @@ typedef struct {
 } ANIM_PARAM;                  /* derived name */
 
 static float HokanLinear(float CurFrame, float FrameNum);
-static void GetAnimFrameData(struct _animCtrl *lpAnimCtrl, float (*lpPos)[4], float (*lpAng)[4],
-                             float (*lpScl)[4]);
+static void GetAnimFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpPos,
+                             sceVu0FVECTOR *lpAng, sceVu0FVECTOR *lpScl);
 static void MasterMoveCalc(struct _mdlmng *lpMdlMng);
 
 static MORPH_TARGET MorphTargetMng;
@@ -69,7 +69,7 @@ static MORPH_TARGET MorphTargetMng;
    name. */
 #define MAKE_MATRIX_AT(mat, pos, ang, scl)                                                         \
     {                                                                                              \
-        float (*_mat)[4] = (mat);                                                                  \
+        sceVu0FVECTOR *_mat = (mat);                                                               \
         MAKE_MATRIX(_mat, pos, ang, scl);                                                          \
     }
 
@@ -177,7 +177,7 @@ void InitAnimCtrl(struct _mdlmng *lpMdlMng)
     unsigned int *lpObjGroup = lpMdlMng->lpMdlData->lpObjGroupID;
     int i;
     struct _animCtrl *lpAnimCtrl;
-    float lm_mat[4][4];
+    sceVu0FMATRIX lm_mat;
 
     SetMorphTarget(lpMdlMng->lpMdlData->lpVmdHead);
     lpMi3Head->ObjectNum -= MorphTargetMng.Num;
@@ -198,7 +198,7 @@ void InitAnimCtrl(struct _mdlmng *lpMdlMng)
         lpAnimCtrl->Loop = 0;
         lpAnimCtrl->lpMi3Head = lpMi3Head;
         lpAnimCtrl->lpMi3Obj = lpMi3Obj;
-        lpAnimCtrl->lpVector = (float (*)[3])lpMicHead->VectorOffset;
+        lpAnimCtrl->lpVector = (ANIM_VECTOR *)lpMicHead->VectorOffset;
         SetAnimFrame(lpAnimCtrl, 0.0f);
         GetAnimFrameData(lpAnimCtrl, &lpAnimCtrl->Pos, &lpAnimCtrl->Ang, &lpAnimCtrl->Scl);
 
@@ -274,8 +274,8 @@ unsigned int AddAnimFrame(struct _animCtrl *lpAnimCtrl, float AddFrame)
     return 1;
 }
 
-static void GetAnimFrameData(struct _animCtrl *lpAnimCtrl, float (*lpPos)[4], float (*lpAng)[4],
-                             float (*lpScl)[4])
+static void GetAnimFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpPos,
+                             sceVu0FVECTOR *lpAng, sceVu0FVECTOR *lpScl)
 {
     MI3TOD *lpTod0 = lpAnimCtrl->lpTod;
     MI3TOD *lpTod1 = lpTod0 + 1;
@@ -295,13 +295,13 @@ static void GetAnimFrameData(struct _animCtrl *lpAnimCtrl, float (*lpPos)[4], fl
                lpAnimCtrl->lpVector[lpTod1->ScaleIndex], tt);
 }
 
-static void GetAnimPosFrameData(struct _animCtrl *lpAnimCtrl, float (*lpPos)[4], float AnimSpeed,
+static void GetAnimPosFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpPos, float AnimSpeed,
                                 float Rate)
 {
     MI3TOD *lpTod0 = lpAnimCtrl->lpTod;
     MI3TOD *lpTod1 = lpTod0 + 1;
     float tt = (lpAnimCtrl->NumFrame - lpTod0->KeyFrame) / lpTod0->FrameNum;
-    float WkVec[4];
+    sceVu0FVECTOR WkVec;
 
     if (lpAnimCtrl->HokanFrame < AnimSpeed) {
         AnimCurve(*lpPos, lpAnimCtrl->lpVector[lpTod0->PositionIndex],
@@ -317,13 +317,13 @@ static void GetAnimPosFrameData(struct _animCtrl *lpAnimCtrl, float (*lpPos)[4],
     }
 }
 
-static void GetAnimAngFrameData(struct _animCtrl *lpAnimCtrl, float (*lpAng)[4], float AnimSpeed,
+static void GetAnimAngFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpAng, float AnimSpeed,
                                 float Rate)
 {
     MI3TOD *lpTod0 = lpAnimCtrl->lpTod;
     MI3TOD *lpTod1 = lpTod0 + 1;
     float tt = (lpAnimCtrl->NumFrame - lpTod0->KeyFrame) / lpTod0->FrameNum;
-    float WkVec[4];
+    sceVu0FVECTOR WkVec;
 
     if (lpAnimCtrl->HokanFrame < AnimSpeed) {
         AnimCurve(*lpAng, lpAnimCtrl->lpVector[lpTod0->AngleIndex],
@@ -346,7 +346,7 @@ static void GetAnimAngFrameData(struct _animCtrl *lpAnimCtrl, float (*lpAng)[4],
     (*lpAng)[2] = NORM_ANGLE((*lpAng)[2]);
 }
 
-static void GetAnimSclFrameData(struct _animCtrl *lpAnimCtrl, float (*lpScl)[4], float AnimSpeed,
+static void GetAnimSclFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpScl, float AnimSpeed,
                                 float Rate)
 {
     MI3TOD *lpTod0 = lpAnimCtrl->lpTod;
@@ -372,7 +372,7 @@ static void GetAnimSclFrameData(struct _animCtrl *lpAnimCtrl, float (*lpScl)[4],
 }
 
 /* The master object moves by what the curve advances in the frame. */
-static void GetMasterAnimPosFrameData(struct _animCtrl *lpAnimCtrl, float (*lpPos)[4],
+static void GetMasterAnimPosFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpPos,
                                       float AnimSpeed, float Rate)
 {
     MI3TOD *lpTod0 = lpAnimCtrl->lpTod;
@@ -380,7 +380,7 @@ static void GetMasterAnimPosFrameData(struct _animCtrl *lpAnimCtrl, float (*lpPo
     float tt1 = (lpAnimCtrl->NumFrame - lpTod0->KeyFrame) / lpTod0->FrameNum; /* derived name */
     float tt2 = (AnimSpeed + (lpAnimCtrl->NumFrame - lpTod0->KeyFrame)) /
                 lpTod0->FrameNum; /* derived name */
-    float Pos1[4], Pos2[4];
+    sceVu0FVECTOR Pos1, Pos2;
 
     AnimCurve(Pos1, lpAnimCtrl->lpVector[lpTod0->PositionIndex],
               lpAnimCtrl->lpVector[lpTod1->PositionIndex],
@@ -402,7 +402,7 @@ static void GetMasterAnimPosFrameData(struct _animCtrl *lpAnimCtrl, float (*lpPo
     }
 }
 
-static void GetMasterAnimAngFrameData(struct _animCtrl *lpAnimCtrl, float (*lpAng)[4],
+static void GetMasterAnimAngFrameData(struct _animCtrl *lpAnimCtrl, sceVu0FVECTOR *lpAng,
                                       float AnimSpeed, float Rate)
 {
     MI3TOD *lpTod0 = lpAnimCtrl->lpTod;
@@ -410,7 +410,7 @@ static void GetMasterAnimAngFrameData(struct _animCtrl *lpAnimCtrl, float (*lpAn
     float tt1 = (lpAnimCtrl->NumFrame - lpTod0->KeyFrame) / lpTod0->FrameNum; /* derived name */
     float tt2 = (AnimSpeed + (lpAnimCtrl->NumFrame - lpTod0->KeyFrame)) /
                 lpTod0->FrameNum; /* derived name */
-    float Ang1[4], Ang2[4];
+    sceVu0FVECTOR Ang1, Ang2;
 
     AnimCurve(Ang1, lpAnimCtrl->lpVector[lpTod0->AngleIndex],
               lpAnimCtrl->lpVector[lpTod1->AngleIndex],
@@ -667,7 +667,7 @@ unsigned int ChangeAnimParam(struct _mdlmng *lpMdlMng, int AnimDataID, float Sta
         lpAnimCtrl->Loop = lpAnimParam->bLoop;
         lpAnimCtrl->lpMi3Head = lpMi3Head;
         lpAnimCtrl->lpMi3Obj = lpMi3Obj;
-        lpAnimCtrl->lpVector = (float (*)[3])lpMicHead->VectorOffset;
+        lpAnimCtrl->lpVector = (ANIM_VECTOR *)lpMicHead->VectorOffset;
 
         /* A negative start goes on from the frame of now. */
         if (Start < 0.0f)
@@ -708,13 +708,13 @@ unsigned int CheckAnimNumFrame(struct _animCtrl *lpAnimCtrl, float frame)
 void SetMasterInitial(struct _mdlmng *lpMdlMng)
 {
     struct _mi3_object_st *lpMi3Obj;
-    float (*lpVector)[3];
+    ANIM_VECTOR *lpVector;
 
     if (!lpMdlMng->lpMi3Head)
         return;
 
     lpMi3Obj = (struct _mi3_object_st *)((MI3HEAD *)lpMdlMng->lpMi3Head + 1);
-    lpVector = (float (*)[3])((MIC_HEAD *)lpMdlMng->lpMdlData->lpMicHead)->VectorOffset;
+    lpVector = (ANIM_VECTOR *)((MIC_HEAD *)lpMdlMng->lpMdlData->lpMicHead)->VectorOffset;
 
     memcpy(lpMdlMng->Pos, lpVector[lpMi3Obj->InitPositionIndex], sizeof(float[3]));
     memcpy(lpMdlMng->Ang, lpVector[lpMi3Obj->InitAngleIndex], sizeof(float[3]));
@@ -762,7 +762,7 @@ void SetAnimInitData(struct _mdlmng *lpMdlMng)
     MI3HEAD *lpMi3Head = lpMdlMng->lpMi3Head;
     struct _animCtrl *lpAnimCtrl = lpMdlMng->lpAnimCtrl;
     struct _mi3_object_st *lpMi3Obj;
-    float (*lpVector)[3];
+    ANIM_VECTOR *lpVector;
     int i;
 
     if (!lpAnimCtrl)
@@ -794,7 +794,7 @@ void SetAnimLastFrame(struct _mdlmng *lpMdlMng)
 
 void UpdateWorldMatrixInAnim(struct _mdlmng *lpMdlMng)
 {
-    float lw_mat[4][4];
+    sceVu0FMATRIX lw_mat;
 
     if (lpMdlMng->bPresetMatrix)
         return;

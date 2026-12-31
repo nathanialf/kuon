@@ -89,7 +89,7 @@ DSS_PLAY *SetDss(struct _mdlmng *lpMdlMng)
 static void DssPlayDmg(struct _mdlmng *lpMdlMng, DSS_DMG *lpDssDmg)
 {
     DMY_POLY *lpDmyPoly;
-    float (*lpPos)[4];
+    sceVu0FVECTOR *lpPos;
     unsigned short ObjectId;
 
     if (lpDssDmg->dmyID == DSS_DMY_NONE) {
@@ -296,8 +296,8 @@ void DssPlay4Init(struct _mdlmng *lpMdlMng)
 
 static void DssPlaySfx(struct _mdlmng *lpMdlMng, DSS_SFX *lpDssSfx)
 {
-    float (*lpPos)[4];
-    float (*lpDir)[4];
+    sceVu0FVECTOR *lpPos;
+    sceVu0FVECTOR *lpDir;
     unsigned short ObjectId;
     unsigned short sfxId;
     ENEPARAM *lpEnePrm = lpMdlMng->lpMdlData->lpPrm;
@@ -339,7 +339,7 @@ static void DssPlaySfx(struct _mdlmng *lpMdlMng, DSS_SFX *lpDssSfx)
 
         add_data.pCreater = lpMdlMng;
         if (lpDssSfx->noAttach) {
-            float pos[4], dir[4];
+            sceVu0FVECTOR pos, dir;
 
             sceVu0ApplyMatrix(pos, lpMdlMng->lpObjMat[ObjectId], *lpPos);
             sceVu0ApplyMatrix(dir, lpMdlMng->lpObjMat[ObjectId], *lpDir);

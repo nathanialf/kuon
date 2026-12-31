@@ -1,4 +1,5 @@
 /* libgraph.a member graph005.o */
+#include <eestruct.h>
 #include <libgraph.h>
 
 /* libgraph.h's sceGsGParam as this member reads it: the modes unsigned

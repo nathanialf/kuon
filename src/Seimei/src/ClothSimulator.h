@@ -14,7 +14,7 @@ int CsMngMakeRtaData(unsigned int mdl_handle);
 int CsMngFreeRtaData(unsigned int mdl_handle);
 int CsMngUpdate(void);
 int CsMngRtaUpdate(unsigned int mdl_handle);
-int CsMngRtaSetMat(unsigned int mdl_handle, float (*mat)[4],
+int CsMngRtaSetMat(unsigned int mdl_handle, sceVu0FMATRIX mat,
                    enum _RTA_MNG__SET_MAT_TYPE_EN set_mat_type);
 int CsMngStabilize(unsigned int mdl_handle, unsigned int repeat_num);
 int CsMngDraw(void);

@@ -131,7 +131,7 @@ typedef struct {
 
 /* A sound the map keeps. */
 typedef struct {
-    float Pos[4];
+    sceVu0FVECTOR Pos;
     unsigned char bUse;
     unsigned char unused0[3];
     int SeId;
@@ -171,9 +171,9 @@ enum {
 #define MDLDATA_ITEM 288 /* derived name */
 
 static unsigned char *lpMapFile = NULL;
-/* The developer's link removed this one: its contents are not in the image (docs/FINISHING.md,
-   F19). */
-static char PartsTypeStr[8][16];
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
+static char PartsTypeStr[8][16] = {""};
 
 static MAP_SE_ST MapSeSt[48];
 static MAP_SFX_ST MapSfxSt[64];
@@ -707,7 +707,7 @@ void CheckMapEventData(struct _mdlmng *lpMdlMng)
     MAP_PARTS_INFO *lpEventParts = GetMapPartsStart(PARTS_EVENT);
     struct _EVT_DATA_ST *lpEventData;
     MAP_PARTS_INFO *lpParts;
-    float EventPos[4], EventAng[4];
+    sceVu0FVECTOR EventPos, EventAng;
     float Ang, Dist;
     int EventMdlMngIndex;
     struct _mdlmng *lpEventMdlMng;
@@ -921,7 +921,8 @@ void CheckAutoEvent(struct _mdlmng *lpMdlMng)
     MAP_PARTS_INFO *lpEventParts = GetMapPartsStart(PARTS_EVENT);
     struct _EVT_DATA_ST *lpEventData;
     MAP_PARTS_INFO *lpParts;
-    float EventPos[4], EventAng[4], Ang, AngDistObj;
+    sceVu0FVECTOR EventPos, EventAng;
+    float Ang, AngDistObj;
     int EventMdlMngIndex;
     struct _mdlmng *lpEventMdlMng;
     MY_CTRL *lpMyCtrl = lpMdlMng->lpCtrlSt;
@@ -1408,7 +1409,7 @@ int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVE
     MAP_PARTS_INFO *lpParts;
     struct _EVT_DATA_ST *lpEventData;
     struct _EVT_DATA_ST *lpLookEvent = NULL;
-    float EventPos[4], LookPos[4];
+    sceVu0FVECTOR EventPos, LookPos;
     float EventDist, LookDist;
     float Ang;
     struct _mdlmng *lpLookEne = NULL;
@@ -1565,7 +1566,7 @@ int CheckItemUseEvent(unsigned short ItemId)
     MAP_PARTS_INFO *lpEventParts = GetMapPartsStart(PARTS_EVENT);
     MAP_PARTS_INFO *lpParts;
     struct _EVT_DATA_ST *lpEventData;
-    float EventPos[4], EventAng[4];
+    sceVu0FVECTOR EventPos, EventAng;
     struct _mdlmng *lpMdlMng = &MdlMng[MDLMNG_MY];
     float Ang, EventDist;
 
@@ -1628,7 +1629,8 @@ int CheckHeartBeatEvent(struct _mdlmng *lpMdlMng)
     MAP_PARTS_INFO *lpEventParts = GetMapPartsStart(PARTS_EVENT);
     MAP_PARTS_INFO *lpParts;
     struct _EVT_DATA_ST *lpEventData;
-    float EventPos[4], EventAng[4], Ang;
+    sceVu0FVECTOR EventPos, EventAng;
+    float Ang;
     int EventMdlMngIndex;
     struct _mdlmng *lpEventMdlMng;
 
@@ -1790,9 +1792,9 @@ static ENEPARAM *GetObjParam(int ObjIndex)
     return lpMdlMng->lpMdlData->lpPrm;
 }
 
-void GetMapAmbient(float (*lpAmbCol)[4])
+void GetMapAmbient(sceVu0FVECTOR *lpAmbCol)
 {
-    float AmbCol[4];
+    sceVu0FVECTOR AmbCol;
     MAP_INFO *lpMapInfo = (MAP_INFO *)(lpMapFile + sizeof(MAP_HEAD));
 
     AmbCol[0] = lpMapInfo->MapAmbR / 127.0f;

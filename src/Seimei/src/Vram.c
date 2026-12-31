@@ -2,6 +2,7 @@
 #include "DrawMng.h"
 #include "Model.h"
 #include "Packet.h"
+#include "sce/eestruct.h"
 #include "sce/libgraph.h"
 
 /* The pixel storage formats of the GS. */

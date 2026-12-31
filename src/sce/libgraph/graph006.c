@@ -1,4 +1,5 @@
 /* libgraph.a member graph006.o */
+#include <eestruct.h>
 #include <libgraph.h>
 
 typedef long long s_long128;

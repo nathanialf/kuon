@@ -1,6 +1,6 @@
 #include "sghTime.h"
 
-static int gWaitTime;
+static int gWaitTime = 0;
 
 void sghTime_SetWait(int time_)
 {

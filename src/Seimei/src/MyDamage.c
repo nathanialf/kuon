@@ -159,7 +159,7 @@ int CheckP030Counter(void *lpDamageParam, struct _mdlmng *lpMaster)
     ENECTRL *lpP030Ctrl;
     DAMAGE_PARAM P030DmgPrm;
     float Ang;
-    float DmgPos[4];
+    sceVu0FVECTOR DmgPos;
 
     if (!lpMyCtrl->lpP030)
         return 0;

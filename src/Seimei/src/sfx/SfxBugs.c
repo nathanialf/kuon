@@ -46,8 +46,8 @@ static void _InitMng(struct MNG_OBJ_ST_ *pMng_, struct SFXBUGS_CREATEPRM_ST_ *pP
 static char s_data_buff_mng[10240];
 static char s_data_buff_bug[20480];
 
-static void *s_pBugObjList;
-static void *s_pMngObjList;
+static void *s_pMngObjList = 0;
+static void *s_pBugObjList = 0;
 
 int SfxBugs_Initialize(void)
 {
