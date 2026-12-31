@@ -83,9 +83,7 @@ static void MakeDepthAlphaTexture(void)
         while (cntW--) {
             Pixel = lpZPixel[2];
             Pixel -= FOCUS_Z;
-            if (Pixel < 0) {
-                Pixel = -Pixel;
-            }
+            Pixel = (Pixel < 0) ? -Pixel : Pixel;
             if (Pixel > 63) {
                 Pixel = 63;
             }
@@ -110,13 +108,8 @@ static void MakeDepthAlphaTexture(void)
 
 static unsigned int *CopyFrameBuffer(unsigned int *lpCurDMA, int Mode)
 {
-    DRAWENV *lpDrawEnv;
-
-    if (lpDrawMng->dbBufID == 1) {
-        lpDrawEnv = &lpDrawMng->dbBuf.draw0;
-    } else {
-        lpDrawEnv = &lpDrawMng->dbBuf.draw1;
-    }
+    DRAWENV *lpDrawEnv =
+        (lpDrawMng->dbBufID == 1) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
     *lpCurDMA++ = DMA_CNT(7);
     *lpCurDMA++ = 0;
@@ -162,13 +155,8 @@ static unsigned int *DrawBlurTexture(unsigned int *lpCurDMA)
     int ShiftX[8] = {2, -2, 2, -2, 3, -3, 0, 0};
     int ShiftY[8] = {2, 2, -2, -2, 0, 0, 3, -3};
     int i;
-    DRAWENV *lpDrawEnv;
-
-    if (lpDrawMng->dbBufID == 1) {
-        lpDrawEnv = &lpDrawMng->dbBuf.draw0;
-    } else {
-        lpDrawEnv = &lpDrawMng->dbBuf.draw1;
-    }
+    DRAWENV *lpDrawEnv =
+        (lpDrawMng->dbBufID == 1) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
     *lpCurDMA++ = DMA_CNT(7);
     *lpCurDMA++ = 0;

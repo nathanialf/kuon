@@ -229,8 +229,7 @@ void UpdateDizzyFilter(void)
         }
 
         if (lpDizzyMng->Flag == 0) {
-            lpDizzyMng->Rate += lpDizzyMng->Add;
-            if (lpDizzyMng->Rate >= lpDizzyMng->Max) {
+            if ((lpDizzyMng->Rate += lpDizzyMng->Add) >= lpDizzyMng->Max) {
                 lpDizzyMng->Flag = 1;
                 if (lpDizzyMng->Mode != DIZZY_APPEAR) {
                     lpDizzyMng->Max = -(200.0f * RAND());
@@ -241,8 +240,7 @@ void UpdateDizzyFilter(void)
                 }
             }
         } else {
-            lpDizzyMng->Rate += lpDizzyMng->Add;
-            if (lpDizzyMng->Rate <= lpDizzyMng->Max) {
+            if ((lpDizzyMng->Rate += lpDizzyMng->Add) <= lpDizzyMng->Max) {
                 lpDizzyMng->Flag = 0;
                 if (lpDizzyMng->Mode != DIZZY_APPEAR) {
                     lpDizzyMng->Max = 200.0f * RAND();
@@ -269,24 +267,11 @@ void UpdateDizzyFilter(void)
 void DrawDizzyFilter(void)
 {
     unsigned int *lpPacket = lpMdlPacketMem;
-    DRAWENV *lpDraw;
+    DRAWENV *lpDraw = lpDrawMng->dbBufID ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     DIZZY_FILTER_MNG *lpDizzyMng;
-    unsigned int Mode;
+    unsigned int Mode = 0;
     float GapScl = 1.0f; /* derived name */
-    int Gap;
-    int X0;
-    int X1;
-    int Y0;
-    int Y1;
-    unsigned int Tex[2][2];
 
-    if (lpDrawMng->dbBufID) {
-        lpDraw = &lpDrawMng->dbBuf.draw0;
-    } else {
-        lpDraw = &lpDrawMng->dbBuf.draw1;
-    }
-
-    Mode = 0;
     if (!GameSt.Pause) {
         UpdateDizzyFilter();
     }
@@ -355,24 +340,33 @@ void DrawDizzyFilter(void)
         *lpPacket++ = 0x42;
         *lpPacket++ = 0;
 
-        Gap = (int)(lpDizzyMng->Rate * GapScl);
-        X0 = (lpDizzyMng->PosX + 1788 - lpDizzyMng->HalfSizeW) << 4;
-        X1 = (lpDizzyMng->PosX + 1796 + lpDizzyMng->HalfSizeW) << 4;
-        Y0 = (lpDizzyMng->PosY + 1820 - lpDizzyMng->HalfSizeH) << 4;
-        Y1 = (lpDizzyMng->PosY + 1828 + lpDizzyMng->HalfSizeH) << 4;
-        *(float *)&Tex[0][0] = (float)(lpDizzyMng->PosX - lpDizzyMng->HalfSizeW) / 512.0f;
-        *(float *)&Tex[0][1] = (float)(lpDizzyMng->PosX + lpDizzyMng->HalfSizeW) / 512.0f;
-        *(float *)&Tex[1][0] = (float)(lpDizzyMng->PosY - lpDizzyMng->HalfSizeH) / 512.0f;
-        *(float *)&Tex[1][1] = (float)(lpDizzyMng->PosY + lpDizzyMng->HalfSizeH) / 512.0f;
+        {
+            int Gap = (int)(lpDizzyMng->Rate * GapScl);
+            int Pos[2][2];
+            unsigned int Tex[2][2];
 
-        *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][0], Tex[1][0]);
-        *((unsigned long *)lpPacket)++ = GS_SET_XYZ(X0 - Gap, Y0 + Gap, 0xFFFFFFFF);
-        *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][1], Tex[1][0]);
-        *((unsigned long *)lpPacket)++ = GS_SET_XYZ(X1 - Gap, Y0 - Gap, 0xFFFFFFFF);
-        *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][0], Tex[1][1]);
-        *((unsigned long *)lpPacket)++ = GS_SET_XYZ(X0 + Gap, Y1 + Gap, 0xFFFFFFFF);
-        *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][1], Tex[1][1]);
-        *((unsigned long *)lpPacket)++ = GS_SET_XYZ(X1 + Gap, Y1 - Gap, 0xFFFFFFFF);
+            Pos[0][0] = (lpDizzyMng->PosX + 1788 - lpDizzyMng->HalfSizeW) << 4;
+            Pos[0][1] = (lpDizzyMng->PosX + 1796 + lpDizzyMng->HalfSizeW) << 4;
+            Pos[1][0] = (lpDizzyMng->PosY + 1820 - lpDizzyMng->HalfSizeH) << 4;
+            Pos[1][1] = (lpDizzyMng->PosY + 1828 + lpDizzyMng->HalfSizeH) << 4;
+            *(float *)&Tex[0][0] = (float)(lpDizzyMng->PosX - lpDizzyMng->HalfSizeW) / 512.0f;
+            *(float *)&Tex[0][1] = (float)(lpDizzyMng->PosX + lpDizzyMng->HalfSizeW) / 512.0f;
+            *(float *)&Tex[1][0] = (float)(lpDizzyMng->PosY - lpDizzyMng->HalfSizeH) / 512.0f;
+            *(float *)&Tex[1][1] = (float)(lpDizzyMng->PosY + lpDizzyMng->HalfSizeH) / 512.0f;
+
+            *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][0], Tex[1][0]);
+            *((unsigned long *)lpPacket)++ =
+                GS_SET_XYZ(Pos[0][0] - Gap, Pos[1][0] + Gap, 0xFFFFFFFF);
+            *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][1], Tex[1][0]);
+            *((unsigned long *)lpPacket)++ =
+                GS_SET_XYZ(Pos[0][1] - Gap, Pos[1][0] - Gap, 0xFFFFFFFF);
+            *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][0], Tex[1][1]);
+            *((unsigned long *)lpPacket)++ =
+                GS_SET_XYZ(Pos[0][0] + Gap, Pos[1][1] + Gap, 0xFFFFFFFF);
+            *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][1], Tex[1][1]);
+            *((unsigned long *)lpPacket)++ =
+                GS_SET_XYZ(Pos[0][1] + Gap, Pos[1][1] - Gap, 0xFFFFFFFF);
+        }
 
         *lpPacket++ = 0x8000 | 2;
         *lpPacket++ = 0x10000000;
@@ -390,15 +384,9 @@ void DrawDizzyFilter(void)
 /* The last frame with a circle for its alpha, for the circles around what appears. */
 static unsigned int *MakeCircleFrameTexture(unsigned int *lpPacket)
 {
+    DRAWENV *lpDraw = lpDrawMng->dbBufID ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     DIZZY_FILTER_MNG *lpDizzyMng;
     TEX_MNG *lpTexMng;
-    DRAWENV *lpDraw;
-
-    if (lpDrawMng->dbBufID) {
-        lpDraw = &lpDrawMng->dbBuf.draw0;
-    } else {
-        lpDraw = &lpDrawMng->dbBuf.draw1;
-    }
 
     lpTexMng = GetTexMngByName(NULL, "filter01.tm2");
     if (!lpTexMng) {
@@ -553,24 +541,9 @@ void SetGameOver(void)
 void DrawGameOver(void)
 {
     unsigned int *lpPacket = lpMdlPacketMem;
-    DIZZY_FILTER_MNG *lpDizzyMng;
-    DRAWENV *lpDraw;
+    DRAWENV *lpDraw = lpDrawMng->dbBufID ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
+    DIZZY_FILTER_MNG *lpDizzyMng = &GameOverFilterMng;
     unsigned short *lpMsg;
-    float w;
-    float h;
-    int Gap;
-    int X0;
-    int X1;
-    int Y0;
-    int Y1;
-    unsigned int Tex[2][2];
-
-    if (lpDrawMng->dbBufID) {
-        lpDraw = &lpDrawMng->dbBuf.draw0;
-    } else {
-        lpDraw = &lpDrawMng->dbBuf.draw1;
-    }
-    lpDizzyMng = &GameOverFilterMng;
 
     if (!GameOverFilterMng.Mode) {
         return;
@@ -578,8 +551,7 @@ void DrawGameOver(void)
 
     switch (lpDizzyMng->Flag) {
     case 0:
-        lpDizzyMng->Rate += lpDizzyMng->Add;
-        if (lpDizzyMng->Rate >= lpDizzyMng->Max) {
+        if ((lpDizzyMng->Rate += lpDizzyMng->Add) >= lpDizzyMng->Max) {
             lpDizzyMng->Flag = 1;
             lpDizzyMng->Max = 0.0f;
             lpDizzyMng->Add = -4.0f;
@@ -587,8 +559,7 @@ void DrawGameOver(void)
         }
         break;
     case 1:
-        lpDizzyMng->Rate += lpDizzyMng->Add;
-        if (lpDizzyMng->Rate <= lpDizzyMng->Max) {
+        if ((lpDizzyMng->Rate += lpDizzyMng->Add) <= lpDizzyMng->Max) {
             lpDizzyMng->Rate = 0.0f;
             lpDizzyMng->Flag = 2;
         }
@@ -607,6 +578,7 @@ void DrawGameOver(void)
         SetFontColor((FONT_COLOR){127, 127, 127, GameOverMng.FontAlpha});
         FsFontSetScale(1.5f, 1.5f);
         if (lpMsg = KnMsgMng_GetMsgStr(120040)) {
+            float w, h;
             FsFontGetSize(&w, &h, lpMsg, 0);
             FontPrintXY(0.5f * (512.0f - w), 200.0f, (char *)lpMsg);
         }
@@ -663,24 +635,29 @@ void DrawGameOver(void)
     *lpPacket++ = 0x42;
     *lpPacket++ = 0;
 
-    Gap = (int)(lpDizzyMng->Rate);
-    X0 = (lpDizzyMng->PosX + 1788 - lpDizzyMng->HalfSizeW) << 4;
-    X1 = (lpDizzyMng->PosX + 1796 + lpDizzyMng->HalfSizeW) << 4;
-    Y0 = (lpDizzyMng->PosY + 1820 - lpDizzyMng->HalfSizeH) << 4;
-    Y1 = (lpDizzyMng->PosY + 1828 + lpDizzyMng->HalfSizeH) << 4;
-    *(float *)&Tex[0][0] = (float)(lpDizzyMng->PosX - lpDizzyMng->HalfSizeW) / 512.0f;
-    *(float *)&Tex[0][1] = (float)(lpDizzyMng->PosX + lpDizzyMng->HalfSizeW) / 512.0f;
-    *(float *)&Tex[1][0] = (float)(lpDizzyMng->PosY - lpDizzyMng->HalfSizeH) / 512.0f;
-    *(float *)&Tex[1][1] = (float)(lpDizzyMng->PosY + lpDizzyMng->HalfSizeH) / 512.0f;
+    {
+        int Gap = (int)(lpDizzyMng->Rate);
+        int Pos[2][2];
+        unsigned int Tex[2][2];
 
-    *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][0], Tex[1][0]);
-    *((unsigned long *)lpPacket)++ = GS_SET_XYZ(X0 - Gap, Y0 + Gap, 0xFFFFFFFF);
-    *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][1], Tex[1][0]);
-    *((unsigned long *)lpPacket)++ = GS_SET_XYZ(X1 - Gap, Y0 - Gap, 0xFFFFFFFF);
-    *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][0], Tex[1][1]);
-    *((unsigned long *)lpPacket)++ = GS_SET_XYZ(X0 + Gap, Y1 + Gap, 0xFFFFFFFF);
-    *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][1], Tex[1][1]);
-    *((unsigned long *)lpPacket)++ = GS_SET_XYZ(X1 + Gap, Y1 - Gap, 0xFFFFFFFF);
+        Pos[0][0] = (lpDizzyMng->PosX + 1788 - lpDizzyMng->HalfSizeW) << 4;
+        Pos[0][1] = (lpDizzyMng->PosX + 1796 + lpDizzyMng->HalfSizeW) << 4;
+        Pos[1][0] = (lpDizzyMng->PosY + 1820 - lpDizzyMng->HalfSizeH) << 4;
+        Pos[1][1] = (lpDizzyMng->PosY + 1828 + lpDizzyMng->HalfSizeH) << 4;
+        *(float *)&Tex[0][0] = (float)(lpDizzyMng->PosX - lpDizzyMng->HalfSizeW) / 512.0f;
+        *(float *)&Tex[0][1] = (float)(lpDizzyMng->PosX + lpDizzyMng->HalfSizeW) / 512.0f;
+        *(float *)&Tex[1][0] = (float)(lpDizzyMng->PosY - lpDizzyMng->HalfSizeH) / 512.0f;
+        *(float *)&Tex[1][1] = (float)(lpDizzyMng->PosY + lpDizzyMng->HalfSizeH) / 512.0f;
+
+        *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][0], Tex[1][0]);
+        *((unsigned long *)lpPacket)++ = GS_SET_XYZ(Pos[0][0] - Gap, Pos[1][0] + Gap, 0xFFFFFFFF);
+        *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][1], Tex[1][0]);
+        *((unsigned long *)lpPacket)++ = GS_SET_XYZ(Pos[0][1] - Gap, Pos[1][0] - Gap, 0xFFFFFFFF);
+        *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][0], Tex[1][1]);
+        *((unsigned long *)lpPacket)++ = GS_SET_XYZ(Pos[0][0] + Gap, Pos[1][1] + Gap, 0xFFFFFFFF);
+        *((unsigned long *)lpPacket)++ = GS_SET_ST(Tex[0][1], Tex[1][1]);
+        *((unsigned long *)lpPacket)++ = GS_SET_XYZ(Pos[0][1] + Gap, Pos[1][1] - Gap, 0xFFFFFFFF);
+    }
 
     *lpPacket++ = 0x8000 | 2;
     *lpPacket++ = 0x10000000;
