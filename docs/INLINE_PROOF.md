@@ -35,9 +35,10 @@ pragma was found for the three cases below.
 
 A pragma in a project's header is ordinary for a CodeWarrior project of 2004. A
 C++ class wrapped round each of 28 functions of a C file is not; it is listed
-because the bar asks for everything. The image does not tell any of these from
+because the bar asks for everything. The symbols do not tell any of these from
 the keyword: the compiler sets one bit for all of them, and unit language and
-producer are the same.
+producer are the same. The debug information tells the pragma of case C from the
+keyword, on one condition ("The types in `.debug`"); the friend it does not.
 
 **Not needed, taken off the list by this study** (no keyword and no pragma):
 
@@ -53,6 +54,31 @@ The smallest list is therefore 29 definitions, and those were granted: the 27 of
 `SfxFormat.c`, `RtaMemAlloc`, and one in `SfxCommon.h`. Taking the keyword from
 any one of them breaks the symbol, order or bytes named under Minimality. In
 `SfxFormat.c` and for `RtaMemAlloc` it has to be `inline` without `static`.
+
+## The types in `.debug`, a second witness
+
+A plain function lists the record and array types of the parameters and locals it
+uses in its file's debug information, even when every call is expanded and even
+when nothing calls it. One with the keyword lists none, unless it is emitted. So
+a form that adds a type the image's list lacks is not the developer's. The driver
+compiles each form with `-g`, with every other static function of the same text
+under the keyword so that only the one in question can add a type, and compares
+with the image's list (column "Types in `.debug`" under "The game's sources" and
+"Minimality").
+
+- **C, the product: it agrees with the keyword.** Written plain, or plain between
+  the pragma's `push` and `pop`, it adds the row type of its matrix parameters.
+  In three of the 23 files that include `SfxCommon.h` the image has no such type:
+  `SfxFileIO.c`, `SfxPLight.c` and `SfxScriptIF.c`. In the other 20 the type is
+  there for other declarations. The condition: those three files include the
+  header that holds the product. None of them uses it. `SfxPLight.c` needs the
+  prototype of `SfxCalc_RandU32` for its bytes, the other two are equal without
+  the header; if the product stood in another header than the prototypes, this
+  says nothing.
+- **A and B: silent.** The 27 functions of `SfxFormat.c` are emitted, so their
+  types are listed under either spelling, and `RtaMemAlloc` has scalars only.
+  Their evidence stays the symbol binding.
+- No definition of the 29 is contradicted.
 
 ## Why, from the compiler's code
 
@@ -1021,45 +1047,45 @@ The candidate texts against the image: bytes of every function (relocations mask
 <!-- files -->
 37 rows, 0 untested: 19 equal, 17 breaks, 1 listed below
 
-| Item | Test | Result | Verdict |
-| --- | --- | --- | --- |
-| SfxMng.c | as written | bytes, bindings and order equal | equal |
-| SfxCommon.c | as written | bytes, bindings and order equal | equal |
-| SfxDraw.c | as written | bytes, bindings and order equal | equal |
-| SfxFlicker.c | as written | bytes, bindings and order equal | equal |
-| SfxDomanString.c | as written | bytes, bindings and order equal | equal |
-| PtclMng.c | as written | bytes, bindings and order equal | equal |
-| SfxFormat.c | as written | bytes, bindings and order equal | equal |
-| Rta.c | as written | bytes, bindings and order equal | equal |
-| DrawOT.c | as written | bytes, bindings and order equal | equal |
-| SfxFormat.c | no keyword | binding: erp_seo, erp_sei, erp_eo, erp_ei and 23 more; order: function order | breaks |
-| SfxFormat.c | no keyword, the limit raised for the file | binding: erp_seo, erp_sei, erp_eo, erp_ei and 23 more; order: function order | breaks |
-| SfxFormat.c | `static inline` | binding: erp_seo, erp_sei, erp_eo, erp_ei and 23 more | breaks |
-| SfxFormat.c | no keyword, each function a friend in a C++ class, #pragma cplusplus on and off round it | bytes, bindings and order equal | equal |
-| Rta.c | no keyword | string: @STRING@RtaMemAlloc__FUi | breaks |
-| Rta.c | no keyword, the limit raised for the file | bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; string: @STRING@RtaMemAlloc__FUi | breaks |
-| Rta.c | `static inline` | string: @STRING@RtaMemAlloc__FUi | breaks |
-| Rta.c | no keyword, each function a friend in a C++ class, #pragma cplusplus on and off round it | bytes, bindings and order equal | equal |
-| SFX_MUL_MATRIX, 6 files | no keyword | SfxMng.c: _SubFunc_Plume_Move, __SFXMNG_Ground_Act, __SFXMNG_Ground_Init, __SFXMNG_CallSfx_Act, __SFXMNG_CallEmitter_Act, __SFXMNG_Default2_Act, __SFXMNG_Default_Act; SfxCommon.c: SfxCalc_MakeMatrix_SPYRT, SfxCalc_MakeRotTransMatrix_I; SfxDraw.c: SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld; SfxFlicker.c: _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D; SfxDomanString.c: SfxDomanString_Draw; PtclMng.c: _Model2_SetMdlParamToMdlMng, __SFX_ActModel2, __SFX_InitModel2, __SFX_ActPlume, __SFX_InitPlume, _SubFunc_Plume_Move, __SFX_ActAnimSprite2, __SFX_InitAnimSprite2, __SFX_ActAnimSprite, __SFX_InitAnimSprite, __SFX_InitConnectedSprite, __SFX_ActTracer, __SFX_InitTracer, __SFX_InitDistortion, __SFX_ActSprite2, __SFX_ActSprite, __SFX_InitSprite, _SetMdlParamToMdlMng, __SFX_InitDefault | breaks |
-| SFX_MUL_MATRIX, 6 files | `inline` alone | every function as with the keyword | equal |
-| SFX_MUL_MATRIX, 6 files | no keyword, #pragma push, inline_max_auto_size(32), pop round it | every function as with the keyword | equal |
-| SFX_MUL_MATRIX, 6 files | no keyword, a friend in a C++ class, #pragma cplusplus on and off round it | every function as with the keyword | equal |
-| SFX_MUL_MATRIX, 6 files | no keyword, the limit's pragma without pop | SfxMng.c: __SFXMNG_DmyPolyHoming_Init, __SFXMNG_Plume_Init, __SFXMNG_WhirlPool_Init, __SFXMNG_Ground_Init, __SFXMNG_WolfCard_Init, __SFXMNG_Karyu_Init, __SFXMNG_PLight_Init, __SFXMNG_SE_Init, __SFXMNG_Spirit_Init, __SFXMNG_HitObject_Init, __SFXMNG_CallSfx_Init, __SFXMNG_CallEmitter_Init, __SFXMNG_Default2_Init, __SFXMNG_Default_Init, SfxMng_EnableAction, SfxMng_EnableDraw; SfxDraw.c: SfxDraw_DrawIndexedPrimitive3, SfxDraw_DrawIndexedPrimitive2, SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld, SfxDraw_DrawSprite_Scr; SfxDomanString.c: SfxDomanString_Draw; PtclMng.c: __SFX_InitModel2, __SFX_InitPlume, __SFX_InitFireFly, __SFX_InitAnimSprite2, __SFX_InitAnimSprite, __SFX_InitConnectedSprite, __SFX_InitTracer, __SFX_DrawDistortion, __SFX_InitDistortion, __SFX_InitSprite2, __SFX_InitSprite, __SFX_InitDefault, _SfxFreeIndex, PtclMng_SfxCreate | breaks |
-| SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | macro: 343 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld | breaks |
-| SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | macro with a block and locals: 1 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld | breaks |
-| SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | macro with do while: 1 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld | breaks |
-| SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | macro with ({ }): 1 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld | breaks |
-| SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | split into functions: 730 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld, _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D | breaks |
-| SfxFlicker.c, `@<n>` | the keyword | steps of the image/ours: 7/7 32/32 14/14 36/36 | equal |
-| SfxFlicker.c, `@<n>` | the pragma | steps of the image/ours: 7/7 32/32 14/14 36/36 | equal |
-| SfxFlicker.c, `@<n>` | macro with ({ }) | steps of the image/ours: 7/7 32/50 14/14 36/54 | breaks |
-| SfxFlicker.c, `@<n>` | macro with do while | steps of the image/ours: 7/7 32/58 14/14 36/62 | breaks |
-| SfxFlicker.c, `@<n>` | macro with a block and locals | steps of the image/ours: 7/7 32/50 14/14 36/54 | breaks |
-| SfxFlicker.c, `@<n>` | macro | steps of the image/ours: 7/7 32/44 14/14 36/48 | breaks |
-| SfxCommon.h | the keyword: the objects of the other landed game sources | all equal | equal |
-| SfxCommon.h | the pragma: the objects of the other landed game sources | all equal | equal |
-| DrawOT.c | its own product | no keyword and no pragma in the file | equal |
-| every game source and header | search for the keyword | Rta.c, SfxCommon.h, SfxFormat.c | listed below |
+| Item | Test | Result | Verdict | Types in `.debug` |
+| --- | --- | --- | --- | --- |
+| SfxMng.c | as written | bytes, bindings and order equal | equal |  |
+| SfxCommon.c | as written | bytes, bindings and order equal | equal |  |
+| SfxDraw.c | as written | bytes, bindings and order equal | equal |  |
+| SfxFlicker.c | as written | bytes, bindings and order equal | equal |  |
+| SfxDomanString.c | as written | bytes, bindings and order equal | equal |  |
+| PtclMng.c | as written | bytes, bindings and order equal | equal |  |
+| SfxFormat.c | as written | bytes, bindings and order equal | equal |  |
+| Rta.c | as written | bytes, bindings and order equal | equal |  |
+| DrawOT.c | as written | bytes, bindings and order equal | equal |  |
+| SfxFormat.c | no keyword | binding: erp_seo, erp_sei, erp_eo, erp_ei and 23 more; order: function order | breaks |  |
+| SfxFormat.c | no keyword, the limit raised for the file | binding: erp_seo, erp_sei, erp_eo, erp_ei and 23 more; order: function order | breaks |  |
+| SfxFormat.c | `static inline` | binding: erp_seo, erp_sei, erp_eo, erp_ei and 23 more | breaks |  |
+| SfxFormat.c | no keyword, each function a friend in a C++ class, #pragma cplusplus on and off round it | bytes, bindings and order equal | equal |  |
+| Rta.c | no keyword | string: @STRING@RtaMemAlloc__FUi | breaks |  |
+| Rta.c | no keyword, the limit raised for the file | bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; string: @STRING@RtaMemAlloc__FUi | breaks |  |
+| Rta.c | `static inline` | string: @STRING@RtaMemAlloc__FUi | breaks |  |
+| Rta.c | no keyword, each function a friend in a C++ class, #pragma cplusplus on and off round it | bytes, bindings and order equal | equal |  |
+| SFX_MUL_MATRIX, 6 files | no keyword | SfxMng.c: _SubFunc_Plume_Move, __SFXMNG_Ground_Act, __SFXMNG_Ground_Init, __SFXMNG_CallSfx_Act, __SFXMNG_CallEmitter_Act, __SFXMNG_Default2_Act, __SFXMNG_Default_Act; SfxCommon.c: SfxCalc_MakeMatrix_SPYRT, SfxCalc_MakeRotTransMatrix_I; SfxDraw.c: SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld; SfxFlicker.c: _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D; SfxDomanString.c: SfxDomanString_Draw; PtclMng.c: _Model2_SetMdlParamToMdlMng, __SFX_ActModel2, __SFX_InitModel2, __SFX_ActPlume, __SFX_InitPlume, _SubFunc_Plume_Move, __SFX_ActAnimSprite2, __SFX_InitAnimSprite2, __SFX_ActAnimSprite, __SFX_InitAnimSprite, __SFX_InitConnectedSprite, __SFX_ActTracer, __SFX_InitTracer, __SFX_InitDistortion, __SFX_ActSprite2, __SFX_ActSprite, __SFX_InitSprite, _SetMdlParamToMdlMng, __SFX_InitDefault | breaks | not this form: it adds a type the image lacks in SfxFileIO.c, SfxPLight.c, SfxScriptIF.c |
+| SFX_MUL_MATRIX, 6 files | `inline` alone | every function as with the keyword | equal | silent |
+| SFX_MUL_MATRIX, 6 files | no keyword, #pragma push, inline_max_auto_size(32), pop round it | every function as with the keyword | equal | not this form: it adds a type the image lacks in SfxFileIO.c, SfxPLight.c, SfxScriptIF.c |
+| SFX_MUL_MATRIX, 6 files | no keyword, a friend in a C++ class, #pragma cplusplus on and off round it | every function as with the keyword | equal | silent |
+| SFX_MUL_MATRIX, 6 files | no keyword, the limit's pragma without pop | SfxMng.c: __SFXMNG_DmyPolyHoming_Init, __SFXMNG_Plume_Init, __SFXMNG_WhirlPool_Init, __SFXMNG_Ground_Init, __SFXMNG_WolfCard_Init, __SFXMNG_Karyu_Init, __SFXMNG_PLight_Init, __SFXMNG_SE_Init, __SFXMNG_Spirit_Init, __SFXMNG_HitObject_Init, __SFXMNG_CallSfx_Init, __SFXMNG_CallEmitter_Init, __SFXMNG_Default2_Init, __SFXMNG_Default_Init, SfxMng_EnableAction, SfxMng_EnableDraw; SfxDraw.c: SfxDraw_DrawIndexedPrimitive3, SfxDraw_DrawIndexedPrimitive2, SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld, SfxDraw_DrawSprite_Scr; SfxDomanString.c: SfxDomanString_Draw; PtclMng.c: __SFX_InitModel2, __SFX_InitPlume, __SFX_InitFireFly, __SFX_InitAnimSprite2, __SFX_InitAnimSprite, __SFX_InitConnectedSprite, __SFX_InitTracer, __SFX_DrawDistortion, __SFX_InitDistortion, __SFX_InitSprite2, __SFX_InitSprite, __SFX_InitDefault, _SfxFreeIndex, PtclMng_SfxCreate | breaks | not this form: it adds a type the image lacks in SfxFileIO.c, SfxPLight.c, SfxScriptIF.c |
+| SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | macro: 343 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld | breaks |  |
+| SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | macro with a block and locals: 1 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld | breaks |  |
+| SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | macro with do while: 1 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld | breaks |  |
+| SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | macro with ({ }): 1 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld | breaks |  |
+| SFX_MUL_MATRIX, SfxDraw.c and SfxFlicker.c | split into functions: 730 forms | 0 equal; the nearest breaks SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld, _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D | breaks |  |
+| SfxFlicker.c, `@<n>` | the keyword | steps of the image/ours: 7/7 32/32 14/14 36/36 | equal |  |
+| SfxFlicker.c, `@<n>` | the pragma | steps of the image/ours: 7/7 32/32 14/14 36/36 | equal |  |
+| SfxFlicker.c, `@<n>` | macro with ({ }) | steps of the image/ours: 7/7 32/50 14/14 36/54 | breaks |  |
+| SfxFlicker.c, `@<n>` | macro with do while | steps of the image/ours: 7/7 32/58 14/14 36/62 | breaks |  |
+| SfxFlicker.c, `@<n>` | macro with a block and locals | steps of the image/ours: 7/7 32/50 14/14 36/54 | breaks |  |
+| SfxFlicker.c, `@<n>` | macro | steps of the image/ours: 7/7 32/44 14/14 36/48 | breaks |  |
+| SfxCommon.h | the keyword: the objects of the other landed game sources | all equal | equal |  |
+| SfxCommon.h | the pragma: the objects of the other landed game sources | all equal | equal |  |
+| DrawOT.c | its own product | no keyword and no pragma in the file | equal |  |
+| every game source and header | search for the keyword | Rta.c, SfxCommon.h, SfxFormat.c | listed below |  |
 <!-- /files -->
 
 ## Minimality
@@ -1069,35 +1095,35 @@ The keyword removed from one function at a time.
 <!-- minimal -->
 29 rows, 0 untested: 29 needed
 
-| Item | Test | Result | Verdict |
-| --- | --- | --- | --- |
-| Rta.c: RtaMemAlloc | keyword removed here alone | string: @STRING@RtaMemAlloc__FUi | needed |
-| SfxCommon.h: SFX_MUL_MATRIX | keyword removed here alone | SfxMng.c: bytes: _SubFunc_Plume_Move, __SFXMNG_Ground_Act, __SFXMNG_Ground_Init, __SFXMNG_CallSfx_Act and 3 more; SfxCommon.c: bytes: SfxCalc_MakeMatrix_SPYRT, SfxCalc_MakeRotTransMatrix_I; SfxDraw.c: bytes: SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld; SfxFlicker.c: bytes: _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D; SfxDomanString.c: bytes: SfxDomanString_Draw; PtclMng.c: bytes: _Model2_SetMdlParamToMdlMng, __SFX_ActModel2, __SFX_InitModel2, __SFX_ActPlume and 15 more | needed |
-| SfxFormat.c: erp_linear | keyword removed here alone | binding: erp_linear | needed |
-| SfxFormat.c: erp_none | keyword removed here alone | binding: erp_none | needed |
-| SfxFormat.c: erp_ei | keyword removed here alone | binding: erp_ei | needed |
-| SfxFormat.c: erp_eo | keyword removed here alone | binding: erp_eo | needed |
-| SfxFormat.c: erp_sei | keyword removed here alone | binding: erp_sei | needed |
-| SfxFormat.c: erp_seo | keyword removed here alone | binding: erp_seo | needed |
-| SfxFormat.c: __SFX_GetErpValue_char | keyword removed here alone | binding: __SFX_GetErpValue_char; order: function order | needed |
-| SfxFormat.c: __SFX_GetErpValue_u_char | keyword removed here alone | binding: __SFX_GetErpValue_u_char; order: function order | needed |
-| SfxFormat.c: __SFX_GetErpValue_short | keyword removed here alone | binding: __SFX_GetErpValue_short; order: function order | needed |
-| SfxFormat.c: __SFX_GetErpValue_u_short | keyword removed here alone | binding: __SFX_GetErpValue_u_short; order: function order | needed |
-| SfxFormat.c: __SFX_GetErpValue_int | keyword removed here alone | binding: __SFX_GetErpValue_int; order: function order | needed |
-| SfxFormat.c: __SFX_GetErpValue_u_int | keyword removed here alone | binding: __SFX_GetErpValue_u_int; order: function order | needed |
-| SfxFormat.c: __SFX_GetErpValue_float | keyword removed here alone | binding: __SFX_GetErpValue_float | needed |
-| SfxFormat.c: __SFX_ZeroValue_char | keyword removed here alone | binding: __SFX_ZeroValue_char; order: function order | needed |
-| SfxFormat.c: __SFX_ZeroValue_u_char | keyword removed here alone | binding: __SFX_ZeroValue_u_char; order: function order | needed |
-| SfxFormat.c: __SFX_ZeroValue_short | keyword removed here alone | binding: __SFX_ZeroValue_short; order: function order | needed |
-| SfxFormat.c: __SFX_ZeroValue_u_short | keyword removed here alone | binding: __SFX_ZeroValue_u_short; order: function order | needed |
-| SfxFormat.c: __SFX_ZeroValue_int | keyword removed here alone | binding: __SFX_ZeroValue_int; order: function order | needed |
-| SfxFormat.c: __SFX_ZeroValue_u_int | keyword removed here alone | binding: __SFX_ZeroValue_u_int; order: function order | needed |
-| SfxFormat.c: __SFX_ZeroValue_float | keyword removed here alone | binding: __SFX_ZeroValue_float; order: function order | needed |
-| SfxFormat.c: __SFX_GetValue_char | keyword removed here alone | binding: __SFX_GetValue_char; order: function order | needed |
-| SfxFormat.c: __SFX_GetValue_u_char | keyword removed here alone | binding: __SFX_GetValue_u_char; order: function order | needed |
-| SfxFormat.c: __SFX_GetValue_short | keyword removed here alone | binding: __SFX_GetValue_short; order: function order | needed |
-| SfxFormat.c: __SFX_GetValue_u_short | keyword removed here alone | binding: __SFX_GetValue_u_short; order: function order | needed |
-| SfxFormat.c: __SFX_GetValue_int | keyword removed here alone | binding: __SFX_GetValue_int; order: function order | needed |
-| SfxFormat.c: __SFX_GetValue_u_int | keyword removed here alone | binding: __SFX_GetValue_u_int; order: function order | needed |
-| SfxFormat.c: __SFX_GetValue_float | keyword removed here alone | binding: __SFX_GetValue_float | needed |
+| Item | Test | Result | Verdict | Types in `.debug` |
+| --- | --- | --- | --- | --- |
+| Rta.c: RtaMemAlloc | keyword removed here alone | string: @STRING@RtaMemAlloc__FUi | needed | silent |
+| SfxCommon.h: SFX_MUL_MATRIX | keyword removed here alone | SfxMng.c: bytes: _SubFunc_Plume_Move, __SFXMNG_Ground_Act, __SFXMNG_Ground_Init, __SFXMNG_CallSfx_Act and 3 more; SfxCommon.c: bytes: SfxCalc_MakeMatrix_SPYRT, SfxCalc_MakeRotTransMatrix_I; SfxDraw.c: bytes: SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld; SfxFlicker.c: bytes: _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D; SfxDomanString.c: bytes: SfxDomanString_Draw; PtclMng.c: bytes: _Model2_SetMdlParamToMdlMng, __SFX_ActModel2, __SFX_InitModel2, __SFX_ActPlume and 15 more | needed | not this form: it adds a type the image lacks in SfxFileIO.c, SfxPLight.c, SfxScriptIF.c |
+| SfxFormat.c: erp_linear | keyword removed here alone | binding: erp_linear | needed | silent |
+| SfxFormat.c: erp_none | keyword removed here alone | binding: erp_none | needed | silent |
+| SfxFormat.c: erp_ei | keyword removed here alone | binding: erp_ei | needed | silent |
+| SfxFormat.c: erp_eo | keyword removed here alone | binding: erp_eo | needed | silent |
+| SfxFormat.c: erp_sei | keyword removed here alone | binding: erp_sei | needed | silent |
+| SfxFormat.c: erp_seo | keyword removed here alone | binding: erp_seo | needed | silent |
+| SfxFormat.c: __SFX_GetErpValue_char | keyword removed here alone | binding: __SFX_GetErpValue_char; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetErpValue_u_char | keyword removed here alone | binding: __SFX_GetErpValue_u_char; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetErpValue_short | keyword removed here alone | binding: __SFX_GetErpValue_short; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetErpValue_u_short | keyword removed here alone | binding: __SFX_GetErpValue_u_short; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetErpValue_int | keyword removed here alone | binding: __SFX_GetErpValue_int; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetErpValue_u_int | keyword removed here alone | binding: __SFX_GetErpValue_u_int; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetErpValue_float | keyword removed here alone | binding: __SFX_GetErpValue_float | needed | silent |
+| SfxFormat.c: __SFX_ZeroValue_char | keyword removed here alone | binding: __SFX_ZeroValue_char; order: function order | needed | silent |
+| SfxFormat.c: __SFX_ZeroValue_u_char | keyword removed here alone | binding: __SFX_ZeroValue_u_char; order: function order | needed | silent |
+| SfxFormat.c: __SFX_ZeroValue_short | keyword removed here alone | binding: __SFX_ZeroValue_short; order: function order | needed | silent |
+| SfxFormat.c: __SFX_ZeroValue_u_short | keyword removed here alone | binding: __SFX_ZeroValue_u_short; order: function order | needed | silent |
+| SfxFormat.c: __SFX_ZeroValue_int | keyword removed here alone | binding: __SFX_ZeroValue_int; order: function order | needed | silent |
+| SfxFormat.c: __SFX_ZeroValue_u_int | keyword removed here alone | binding: __SFX_ZeroValue_u_int; order: function order | needed | silent |
+| SfxFormat.c: __SFX_ZeroValue_float | keyword removed here alone | binding: __SFX_ZeroValue_float; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetValue_char | keyword removed here alone | binding: __SFX_GetValue_char; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetValue_u_char | keyword removed here alone | binding: __SFX_GetValue_u_char; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetValue_short | keyword removed here alone | binding: __SFX_GetValue_short; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetValue_u_short | keyword removed here alone | binding: __SFX_GetValue_u_short; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetValue_int | keyword removed here alone | binding: __SFX_GetValue_int; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetValue_u_int | keyword removed here alone | binding: __SFX_GetValue_u_int; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetValue_float | keyword removed here alone | binding: __SFX_GetValue_float | needed | silent |
 <!-- /minimal -->
