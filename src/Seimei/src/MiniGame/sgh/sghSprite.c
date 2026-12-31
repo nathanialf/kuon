@@ -52,28 +52,29 @@ void sghSprite_Frontend(void)
 
     if (pGmInfo->ctrlID == 1) {
         sghDrawSprite(4, 0);
-    } else {
-        switch (pGmInfo->modeID) {
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-            sghDrawSprite(15, 0);
-            sghDrawSprite(16, 0);
-            break;
+        return;
+    }
 
-        case 24:
-            sghDrawSprite(aWinBgSprite[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID], 1);
-            sghDrawSprite(aWinFeSprite[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID], 1);
-            sghDrawSprite(aWinBlSprite[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID], 1);
-            break;
+    switch (pGmInfo->modeID) {
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        sghDrawSprite(15, 0);
+        sghDrawSprite(16, 0);
+        break;
 
-        case 25:
-            sghDrawSprite(aWinBgSprite[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID], 0);
-            sghDrawSprite(aWinFeSprite[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID], 0);
-            sghDrawSprite(aWinBlSprite[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID], 0);
-            break;
-        }
+    case 24:
+        sghDrawSprite(aWinBgSprite[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID], 1);
+        sghDrawSprite(aWinFeSprite[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID], 1);
+        sghDrawSprite(aWinBlSprite[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID], 1);
+        break;
+
+    case 25:
+        sghDrawSprite(aWinBgSprite[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID], 0);
+        sghDrawSprite(aWinFeSprite[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID], 0);
+        sghDrawSprite(aWinBlSprite[pMGProcsts->sgmodeID][pGmInfo->nowPlayerID], 0);
+        break;
     }
 }
 
