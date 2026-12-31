@@ -6,7 +6,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 
 | part | against the base |
 |---|---|
-| `ELF header` | e_shoff 5678132, want 5677844 |
+| `ELF header` | e_shoff 5709028, want 5677844 |
 | `program header 0` | equal |
 | `program header 1` | equal |
 | `(null)` | equal |
@@ -16,7 +16,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | `main` | equal |
 | `.relmain` | differs: 366160 bytes, want 366160; 45770 of 45770 equal in offset, type and address; 0 out of order |
 | `heap` | equal |
-| `.debug` | differs: 3050612 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 195 files with the base's types and variables, 19 in its order; functions: 3 differ in names or types, 0 in order, 8 in places |
+| `.debug` | differs: 3081509 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 203 files with the base's types and variables, 19 in its order; functions: 5 differ in names or types, 0 in order, 8 in places |
 | `.line` | differs: 644654 bytes, want 616404; of 2653 tables 4 equal, 750 up to one offset |
 | `.comment` | equal |
 | `.reginfo` | differs: 24 bytes, want 24; FPU mask 07ffffff, want ffffffff |
@@ -25,30 +25,18 @@ whole file against the base". The columns are explained in the tool's docstring.
 
 | source | .debug | ± | .line | ± | types | arrays | variables | names | order | places | sequence | lines | numbers |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| src/ShadowVolume.c | 27601 | -14021 | 854 | +0 | 27 / 0 | -14 | 6 / 0 | 0 | 0 | 0 | no | 0 / 0 / 3 | 0 |
-| src/Sprite.c | 13273 | -8228 | 3120 | +130 | 21 / 0 | -6 | 1 / 0 | 0 | 0 | 0 | no | 0 / 0 / 5 | 1 |
 | src/Rta.c | 15029 | +6140 | 4990 | +730 | 0 / 9 | +15 | 0 | 0 | 0 | 0 | no | 0 / 3 / 12 | 8 |
-| src/Scene.c | 13077 | -3671 | 1864 | -90 | 4 / 0 | -8 | 1 / 0 | 0 | 0 | 0 | no | 0 / 7 / 6 | 3 |
-| src/Sound/VagStm.c | 28633 | -2071 | 4718 | +160 | 4 / 0 | -5 | 5 / 0 | 0 | 0 | 0 | no | 0 / 4 / 17 | 8 |
-| src/FrontEnd/FrontEnd_Card.c | 21892 | -1692 | 6218 | +30 | 4 / 0 | -1 | 0 | 0 | 0 | 1 | no | 0 / 4 / 17 | 28 |
 | fslib/lib/fslibhit.c | 2201 | -1265 | 118 | +0 | 8 / 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 1 / 0 | 0 |
 | lib/libaio.c | 4331 | -667 | 1182 | +250 | 2 / 0 | -5 | 0 | 0 | 0 | 0 | no | 0 / 0 / 4 | 4 |
 | fslib/lib/fslibsdsynth.c | 19498 | -429 | 9110 | +90 | 1 / 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 12 / 28 | 4 |
-| src/Title.c | 30702 | -333 | 17560 | -30 | 0 | -9 | 0 | 0 | 0 | 0 | no | 0 / 0 / 15 | 41 |
-| src/MiniGame/TMKSpriteInit.c | 14191 | -288 | 8828 | -170 | 0 | -8 | 0 | 0 | 0 | 0 | no | 0 / 0 / 31 | 46 |
 | src/menu/menu_util.c | 103970 | -266 | 36494 | +6670 | 0 | -2 | 2 / 0 | 0 | 0 | 2 | no | 3 / 212 / 93 | 89 |
-| src/Sound/SndReverb.c | 4549 | -212 | 660 | -10 | 1 / 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 3 / 2 | 0 |
 | src/Anim.c | 33984 | +155 | 5158 | +110 | 0 | +0 | 0 | 2 | 0 | 0 | no | 0 / 3 / 28 | 2 |
 | fslib/lib/fslibsd.c | 7190 | +93 | 1414 | +40 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 4 / 9 | 1 |
 | src/menu/MenuItem.c | 18222 | -85 | 6514 | +930 | 0 | -1 | 1 / 0 | 1 | 0 | 0 | no | 0 / 1 / 7 | 11 |
-| src/SandEffect.c | 6337 | -81 | 56 | +0 | 0 | -1 | 1 / 0 | 0 | 0 | 0 | no | 0 / 2 / 0 | 0 |
-| src/MiniGame/MGFont.c | 1324 | -72 | 244 | +10 | 0 | -2 | 0 | 0 | 0 | 0 | no | 0 / 2 / 1 | 0 |
-| src/Shadow.c | 38176 | -72 | 9294 | +260 | 0 | -2 | 0 | 0 | 0 | 0 | no | 0 / 0 / 18 | 3 |
-| src/TexEffect.c | 26905 | -45 | 6476 | +150 | 0 | +0 | 1 / 0 | 0 | 0 | 0 | no | 0 / 5 / 12 | 8 |
+| src/FrontEnd/FrontEnd_Card.c | 21892 | +75 | 6218 | +30 | 0 | +0 | 0 | 2 | 0 | 1 | no | 0 / 4 / 17 | 28 |
 | fslib/lib/hit_info.c | 531 | -40 | 88 | +0 | 0 | -1 | 0 | 0 | 0 | 0 | no | 0 / 1 / 0 | 0 |
 | src/sfx/SfxDraw.c | 23812 | -40 | 12558 | +210 | 0 | -1 | 0 | 0 | 0 | 0 | no | 0 / 2 / 24 | 6 |
 | src/Hmd.c | 26798 | -36 | 5730 | +220 | 0 | -1 | 0 | 0 | 0 | 0 | no | 0 / 2 / 13 | 0 |
-| src/MiniGame/GameFunc.c | 18022 | -36 | 7102 | -60 | 0 | -1 | 0 | 0 | 0 | 0 | no | 0 / 1 / 43 | 109 |
 | src/menu/MenuCtrl.c | 22831 | -36 | 4800 | +780 | 0 | -1 | 0 | 0 | 0 | 0 | no | 0 / 2 / 8 | 5 |
 | src/menu/MenuTD.c | 11132 | -36 | 2862 | +230 | 0 | -1 | 0 | 0 | 0 | 0 | no | 0 / 0 / 9 | 7 |
 | src/sfx/Sfx.c | 25402 | -36 | 2562 | +70 | 0 | -1 | 0 | 0 | 0 | 0 | no | 0 / 13 / 16 | 2 |
@@ -148,12 +136,15 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/MemoryCard.c | 23943 | +0 | 6730 | +420 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 6 / 14 | 7 |
 | src/Mi2.c | 2152 | +0 | 138 | +10 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 1 | 0 |
 | src/Mic.c | 3911 | +0 | 198 | +20 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 1 | 0 |
+| src/MiniGame/GameFunc.c | 18022 | +0 | 7102 | -60 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 1 / 43 | 109 |
 | src/MiniGame/MGAnime.c | 17591 | +0 | 8076 | -80 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 7 / 15 | 2 |
+| src/MiniGame/MGFont.c | 1324 | +0 | 244 | +10 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 2 / 1 | 0 |
 | src/MiniGame/MGInit.c | 30804 | +0 | 7002 | -20 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 9 / 35 | 3 |
 | src/MiniGame/MGLoad.c | 6053 | +0 | 490 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 3 / 2 | 9 |
 | src/MiniGame/MGPad.c | 36115 | +0 | 19218 | -320 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 7 / 64 | 0 |
 | src/MiniGame/MGSprite.c | 5844 | +0 | 1414 | -40 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 3 | 0 |
 | src/MiniGame/MiniGame.c | 21142 | +0 | 1872 | +10 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 4 / 5 | 1 |
+| src/MiniGame/TMKSpriteInit.c | 14191 | +0 | 8828 | -170 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 31 | 46 |
 | src/MiniGame/sgh/sgh.c | 670 | +0 | 38 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 1 / 0 | 0 |
 | src/MiniGame/sgh/sghDice.c | 10633 | +0 | 2436 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 4 / 8 | 4 |
 | src/MiniGame/sgh/sghDraw.c | 7032 | +0 | 494 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 3 | 0 |
@@ -203,14 +194,23 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/Peep.c | 26990 | +0 | 5488 | +30 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 4 / 12 | 4 |
 | src/PointLight.c | 20296 | +0 | 1396 | +90 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 4 / 8 | 0 |
 | src/Riddle.c | 36372 | +0 | 9338 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 5 / 16 | 6 |
+| src/SandEffect.c | 6337 | +0 | 56 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 2 / 0 | 0 |
+| src/Scene.c | 13077 | +0 | 1864 | -90 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 7 / 6 | 3 |
 | src/Script.c | 57496 | +0 | 11848 | +550 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 33 / 88 | 7 |
+| src/Shadow.c | 38176 | +0 | 9294 | +260 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 18 | 3 |
+| src/ShadowVolume.c | 27601 | +0 | 854 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 3 | 0 |
 | src/Sound/Sec.c | 5476 | +0 | 1082 | +20 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 9 | 11 |
 | src/Sound/Snd.c | 16882 | +0 | 2500 | +50 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 4 / 11 | 2 |
+| src/Sound/SndReverb.c | 4549 | +0 | 660 | -10 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 3 / 2 | 0 |
 | src/Sound/SndSq.c | 7728 | +0 | 2316 | +10 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 1 / 11 | 1 |
 | src/Sound/SndVoice.c | 21009 | +0 | 4588 | +210 | 0 | +0 | 0 | 0 | 0 | 1 | no | 0 / 2 / 19 | 3 |
+| src/Sound/VagStm.c | 28633 | +0 | 4718 | +160 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 4 / 17 | 8 |
 | src/Spirit.c | 929 | +0 | 232 | +20 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 3 / 1 | 0 |
+| src/Sprite.c | 13273 | +0 | 3120 | +130 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 5 | 1 |
 | src/String.c | 1127 | +0 | 304 | +40 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 0 / 1 / 2 | 1 |
 | src/Tex.c | 14625 | +0 | 2784 | +80 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 3 / 15 | 4 |
+| src/TexEffect.c | 26905 | +0 | 6476 | +150 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 5 / 12 | 8 |
+| src/Title.c | 30702 | +0 | 17560 | -30 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 15 | 41 |
 | src/TmpMenu.c | 4538 | +0 | 740 | +150 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 5 | 1 |
 | src/Vmd.c | 19180 | +0 | 5544 | +50 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 8 | 4 |
 | src/Vram.c | 10669 | +0 | 1086 | +110 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 3 / 4 | 0 |
