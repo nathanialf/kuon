@@ -1328,3 +1328,17 @@ heuristic, not handed back. Each is subject to the finishing audit (F21).
    is what a developer leaves behind; an `if/else` with two equal arms is
    not. `SCR_SetPhantomBlast` gets the empty `switch (ss->arg[0].val)`,
    Vmd.c's two functions the `switch` on the node format, marked derived.
+
+### The sound author's compiled-out debug message (2026-12-31)
+
+VagStm.c landed with a debug message macro that expands to nothing
+(`DEBUG_PRINT()`, derived name, `((void)0)`): with it in the `else`
+blocks and free lines of five functions all seven symbol-counter
+intervals of the file equal the base's, and `PauseVagStm` has the 15
+units that make the base call it. The counter is the witness: it counts
+statements that leave no bytes. By the heuristic, the same author's
+other sound files (`Snd.c`, `SndSq.c`, `SndVoice.c`) carry the same
+macro where their free lines and counter gaps call for it; this is the
+attested form of the "debug statement" cause that was only plausible
+before. For the finishing audit: the macro's name and body are derived,
+and some placements tie.
