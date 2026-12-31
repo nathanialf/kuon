@@ -201,6 +201,8 @@ void sghSprite_Tutorial(void)
     {
 #ifdef VERSION_PAL
         sghDrawSprite(pPadInfo->tutorialID + 109, 0);
+#elif defined(VERSION_JPN)
+        sghDrawSprite(pPadInfo->tutorialID + 75, 0);
 #else
         sghDrawSprite(pPadInfo->tutorialID + 101, 0);
 #endif

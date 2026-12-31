@@ -797,7 +797,12 @@ void CheckMapEventData(struct _mdlmng *lpMdlMng)
     int EventMdlMngIndex;
     struct _mdlmng *lpEventMdlMng;
 
+#ifdef VERSION_JPN
+    PADDATA *lpPad = lpPadData[GameSt.padport]; /* derived name */
+
+#else
     if (!lpPadData[GameSt.padport]->edge.bit.Rright) return;
+#endif
     if (!CheckMyEventStart(lpMdlMng)) return;
     if (!CheckMyControlOff(lpMdlMng)) return;
     if (CheckNowFade(3)) return;
@@ -805,6 +810,9 @@ void CheckMapEventData(struct _mdlmng *lpMdlMng)
     if (CheckNowFade(10)) return;
     if (CheckNowFade(11))
         return;
+#ifdef VERSION_JPN
+    if (!lpPad->edge.bit.Rright) return;
+#endif
     for (i = 0; i < EventNum; i++, lpEventParts++) { float AngDistObj, AngDistMy; /* derived names */
         lpEventData = (struct _EVT_DATA_ST *)lpEventParts->MapObjData;
 

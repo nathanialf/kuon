@@ -603,7 +603,7 @@ void SND_SqLoadSqFromFile(char *pFileName)
     if (pFileName) {
 
 
-        FileRead(pFileName, -1, (unsigned char **)&s_pSqReadAddr, 0, 0, 24, 64);
+        FileRead(pFileName, -1, (unsigned char **)&s_pSqReadAddr, 0, 0, FILETYPE_SQ, 64);
     }
 
 

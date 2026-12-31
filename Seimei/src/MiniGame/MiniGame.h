@@ -9,6 +9,17 @@
 
 #include "sce/libvu0.h"
 
+#ifdef VERSION_JPN
+#define SPRITE_NUM 82 /* derived name */
+#define TEX_NUM 30    /* derived name */
+#elif defined(VERSION_PAL)
+#define SPRITE_NUM 116 /* derived name */
+#define TEX_NUM 33     /* derived name */
+#else
+#define SPRITE_NUM 108 /* derived name */
+#define TEX_NUM 33     /* derived name */
+#endif
+
 typedef struct {
     unsigned char ctrlID;   /* 0 */
     unsigned char sgmodeID; /* 1 */
@@ -34,12 +45,6 @@ typedef struct {
     int tex_h;               /* 92 */
     unsigned char alpha;     /* 96 */
 } MG_SPRITE_INFO;            /* derived name */
-
-#ifdef VERSION_PAL
-#define SPRITE_NUM 116
-#else
-#define SPRITE_NUM 108
-#endif
 
 typedef struct {
     MG_SPRITE_INFO a_sprite[SPRITE_NUM]; /* 0 */
@@ -69,6 +74,7 @@ int MiniGameLoop(void);
 void DrawBackSprite(MG_SPRITE_DRAW *lpSprite);
 void DrawSprite(MG_SPRITE_DRAW *lpSprite);
 
+#ifndef VERSION_JPN
 /* The messages MGInit.c looks up. */
 extern unsigned short **gsHdOrderSerMsg;
 extern unsigned short **gsHdPlayerName[2][2];
@@ -83,5 +89,6 @@ extern unsigned short **gsHelpKakunin;
 extern unsigned short **gsHelpDiceCast;
 extern unsigned short **gsHelpChoiKoma;
 extern unsigned short **gsHelpChoiDice;
+#endif
 
 #endif /* SEIMEI_MINIGAME_H */

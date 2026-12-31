@@ -16,7 +16,7 @@ Interactive Entertainment Inc., or any of their affiliates. *Kuon* and
 - Documentation written for this project.
 - Configuration that describes how the user's own disc image is checked
   and how the rebuilt ELF is compared. `<slug>` is `aug2`, `usa`, `pal` or
-  `kor` on `main`, and `jpn` on the branch of that name: the SHA-1 of the expected ELF
+  `kor` on `main`, and `jpn` there too, held: the SHA-1 of the expected ELF
   (`config/sha1sums.<slug>.txt`), the list of the ELF's functions as address
   and size (`config/functions.<slug>.txt`), the sources in link order and
   the linker command file (`config/link_order.<slug>.txt`,
@@ -190,7 +190,8 @@ so your contributions can be reviewed for provenance.
 `main` targets the preview build of 2004-08-02 (`aug2`),
 the USA retail disc, `SLUS-21007`, published by Agetec (`usa`), the European
 disc, `SLES-53411` (`pal`), and the Korean disc, `SLKA-25171`, published by YBM
-Sisa.com (`kor`); branch `jpn` the Japanese one, `SLPS-25329` (no source yet). For
+Sisa.com (`kor`); it also holds the text of the Japanese
+disc, `SLPS-25329` (`jpn`), not yet built whole. For
 each, the build reads two files of the user's own image
 (`tools/extract_elf.py`): `SYSTEM.CNF`, to find the boot file, and the boot
 ELF it names (`SLUS_210.07` for `aug2` and `usa`, `SLES_534.11` for `pal`, `SLKA_251.71` for `kor`), which it hashes, writes under gitignored

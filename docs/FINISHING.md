@@ -167,7 +167,10 @@ read from the tree on 2026-12-31: done, partly or open.
   from its own text (`tools/version_text.py`), so a block for one moves no
   line of another. The stub `usa` and `kor` had, the register masks of `.reginfo`, is gone
   (`docs/DECISIONS.md`, "libgcc's `_eh.o` lands from GCC's text"); a target that
-  joins lists `src/sce/libgcc/_eh.c` in its link order. `tools/quick_diff.py` does not work on a stripped ELF.
+  joins lists `src/sce/libgcc/_eh.c` in its link order. Open for `jpn`: `RhrCheckHit`
+  (`Rta.c`), 1 of 3842 functions, holds it out of the gate; when it is matched, the `held`
+  line of `tools/kuon_version.py` goes and `docs/jpn/PROGRESS.md` is written
+  (`docs/DECISIONS.md`, "`jpn` on `main`, held by one function"). `tools/quick_diff.py` does not work on a stripped ELF.
 - **F20 The repository's end shape is ICO's** (maintainer, 2026-12-31).
   When the prototype is whole, the other versions follow, one after the
   other, each carrying over as much as possible from those before it
@@ -180,8 +183,8 @@ read from the tree on 2026-12-31: done, partly or open.
   into them; they share the build layer). Names reach the stripped
   targets from the prototype's symbol table by pairing
   (`docs/TARGETS.md`), as far as the evidence carries. Open: the pairing tool is
-  there (`tools/relay_symbols.py`) and `usa`, `kor` and `pal` are done (F12); `jpn` has
-  no source.
+  there (`tools/relay_symbols.py`) and `usa`, `kor` and `pal` are done (F12); `jpn` is in
+  the tree and held by one function, `RhrCheckHit` (`Rta.c`).
 - **F21 Audit every exception as a crutch** (maintainer, 2026-12-31). At
   finishing, each thing that is not plain C written from the image is
   treated as a crutch until proven otherwise, and the proof is rerun, not

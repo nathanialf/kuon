@@ -3,10 +3,10 @@
 | tool | what it does |
 |---|---|
 | `setup.sh` | idempotent host setup: the venv from `requirements.txt`; wibo, the Metrowerks compiler, assembler and linker, ee-gcc 2.9-991111 and 2.96, the VU assembler `dvp-as` (built from a pinned commit) and the GCC source of libgcc's `_eh.o` into `tools/cc/`; the git hooks |
-| `kuon_version.py` | the target slug (`VERSION`, or the first configured: `aug2` on `main`), its paths, the disc table with each target's gate, the compiler build (`pal` has its own; `jpn` and `kor` have `aug2`'s) |
+| `kuon_version.py` | the target slug (`VERSION`, or the first configured: `aug2` on `main`), its paths, the disc table with each target's gate, what holds a target back (`held`), the compiler build (`pal` has its own; `jpn` and `kor` have `aug2`'s) |
 | `extract_elf.py` | reads the boot ELF from the user's disc image into `baserom/<slug>/` and checks or records its SHA-1 |
 | `survey_elf.py` | the function list `config/functions.<slug>.txt`, and `docs/SURVEY.md` with `--md` (`docs/<slug>/SURVEY.md` for another target than `aug2`). A base with a symbol table (`aug2`) gives the list itself; a stripped one (`usa`, `pal`, `kor`) is scanned for boundaries |
-| `version_text.py` | the text one target compiles: a shared source without the `VERSION_<SLUG>` lines of the others, in `build/<slug>/tree/`; checks the blocks (`--self-test`) |
+| `version_text.py` | the text one target compiles: a shared source without the `VERSION_<SLUG>` lines of the others, in `build/<slug>/tree/` (a `.vsm` in `build/<slug>/vu/`); checks the blocks (`--self-test`) |
 | `gen_ninja.py` | writes `build.ninja` from `config/link_order.<slug>.txt` and `config/flags.<slug>.txt`; fails on a source the link order does not list and on a `.vsm` no `.dsm` includes |
 | `compile_game.py` | compiles the game's sources in one `mwccps2` process, in link order and in the state the developer's process had, by the developer's paths; `quick_diff.py` and `line_check.py` compile single files through it |
 | `link_kpatch.py` | links the kernel patch code of `src/sce/libkernl/kpatch/` at its address and writes it as an array header under `build/<slug>/kpatch/` |
@@ -29,7 +29,7 @@
 | `proof/inline_proof.py` | the proof behind the 30 `inline` definitions: every option, pragma, keyword, structure and build of the compiler tried in their place, then the landed game sources with other texts; `--check` against `docs/INLINE_PROOF.md` |
 | `proof/ptclmng_proof.py` | the proof behind the integer conversion at five uses in `PtclMng.c`: the image, the compiler's makers of temporaries, the texts tried, the file with other texts; `--check` against `docs/PTCLMNG_PROOF.md` |
 | `proof/sghmode_proof.py` | the proof behind the emptied `switch` in `sghMode.c`: the image, the compiler's passes, the kinds of text tried, the landed switch with each part taken out; `--check` against `docs/SGHMODE_PROOF.md` |
-| `check_content.py` | refuses a bulk content table typed into the game's source; exceptions in `content_allow.txt`, one row per symbol with its reason (`--self-test`) |
+| `check_content.py` | refuses a bulk content table typed into the game's source; exceptions in `content_allow.txt`, one row per symbol with its reason; each target's own text is counted (`--self-test`) |
 | `install_hooks.sh` | installs the pre-commit and pre-push hooks |
 
 `debug_dump.py` (`tools/build.sh debug`) decodes the Metrowerks debug

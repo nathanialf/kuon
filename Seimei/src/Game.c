@@ -166,7 +166,7 @@ void InitGameDataAfterLoad(void)
 
 void LoadGameTexture(void)
 {
-    ReadTexList("tex/game.tex", &lpGameTexList, 7, 0);
+    ReadTexList("tex/game.tex", &lpGameTexList, FILETYPE_GAME_TEX, 0);
 }
 
 
@@ -220,7 +220,7 @@ void ResetGameData(void)
     SND_SqFadeStart(3, 2);
 
 
-#ifndef VERSION_KOR
+#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
     GameSt.LastLanguage = GameSt.VoiceLanguage;
 #endif
 

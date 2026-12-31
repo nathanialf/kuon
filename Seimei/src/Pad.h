@@ -23,9 +23,11 @@ typedef struct {
     unsigned short Rup : 1;
 #ifdef VERSION_KOR
     unsigned short Rright : 1;
+#elif defined(VERSION_JPN)
+    unsigned short Rright : 1; /* the pad's own order */
+#endif
     unsigned short Rdown : 1;
-#else
-    unsigned short Rdown : 1;
+#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
     unsigned short Rright : 1;
 #endif
     unsigned short Rleft : 1;

@@ -16,7 +16,9 @@ and src/include/ (Sony's library code): a definition whose braces hold
     (signs are not looked at; flags, unit vectors, identity matrices, plain
     grey, white and black pass), or
   - more than STRINGS string literals.
-Character constants, names and enumerators are not counted.
+Character constants, names and enumerators are not counted. In a source with
+version blocks each target's own text (tools/version_text.py) is counted by
+itself: a table typed for two targets is one table of each.
 
 The limits lie in the gap measured on 2026-12-31: the largest typed table of
 code constants but one has 31 such numbers and 5 strings, the smallest bulk
@@ -30,7 +32,8 @@ An exception is a row of tools/content_allow.txt,
     <path> <symbol> <count> <reason>
 with <symbol> as in config/data.<slug>.txt (`<function>.<local>` in a
 function) and <count> the numbers and strings counted, over all definitions of
-that name that are refused. Another count, or a row nothing needs, fails.
+that name that are refused; where targets have different counts, each of them,
+`76/53`. Another count, or a row nothing needs, fails.
 
     check_content.py              staged sources (pre-commit), else every tracked source
     check_content.py <file>...    these files
@@ -38,10 +41,15 @@ that name that are refused. Another count, or a row nothing needs, fails.
 """
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kuon_version  # noqa: E402
+import version_text  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ALLOW = REPO_ROOT / "tools" / "content_allow.txt"
@@ -106,29 +114,37 @@ def tables(text: str):
     return out
 
 
-def load_allow(path: Path = ALLOW) -> dict[tuple[str, str], tuple[int, str]]:
+def load_allow(path: Path = ALLOW) -> dict[tuple[str, str], tuple[list[int], str]]:
     out = {}
     for n, line in enumerate(path.read_text().splitlines() if path.exists() else [], 1):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
-        m = re.match(r"(\S+)\s+(\S+)\s+(\d+)\s+(\S.*)$", line)
+        m = re.match(r"(\S+)\s+(\S+)\s+(\d+(?:/\d+)*)\s+(\S.*)$", line)
         if not m or (m[1], m[2]) in out:
             raise SystemExit(f"check_content: {path.name}:{n}: want one `<path> <symbol> <count> <reason>` per symbol")
-        out[m[1], m[2]] = (int(m[3]), m[4])
+        out[m[1], m[2]] = ([int(n) for n in m[3].split("/")], m[4])
     return out
 
 
 def check_text(text: str, rel: str, allow) -> list[str]:
-    problems, found = [], {}
-    for line, symbol, count in tables(text):
-        found.setdefault(symbol, []).append((line, count))
-    for symbol, sites in found.items():
-        total, lines = sum(c for _, c in sites), ", ".join(str(n) for n, _ in sites)
+    problems, found = [], {}  # {symbol: {count: where}}
+    targets = kuon_version.tree_versions() if version_text.NAME.search(text) else [None]
+    for slug in targets:
+        sites = {}
+        for line, symbol, count in tables(version_text.target_text(text, slug) if slug else text):
+            sites.setdefault(symbol, []).append((line, count))
+        for symbol, at in sites.items():
+            where = f"{rel}:{', '.join(str(n) for n, _ in at)}" + (f" of the text of {slug}" if slug else "")
+            found.setdefault(symbol, {}).setdefault(sum(c for _, c in at), where)
+    for symbol, counts in found.items():
         allowed = allow.get((rel, symbol))
-        if allowed is None:
-            problems.append(f"{rel}:{lines}: {symbol}: {total} values typed")
-        elif allowed[0] != total:
-            problems.append(f"{rel}:{lines}: {symbol}: {total} values where tools/content_allow.txt allows {allowed[0]}")
+        for total, where in counts.items():
+            if allowed is None:
+                problems.append(f"{where}: {symbol}: {total} values typed")
+            elif total not in allowed[0]:
+                problems.append(f"{where}: {symbol}: {total} values where tools/content_allow.txt allows {'/'.join(map(str, allowed[0]))}")
+        problems += [f"{rel}: {symbol}: no target has the {n} values of its row of tools/content_allow.txt"
+                     for n in (allowed[0] if allowed else ()) if n not in counts]
     problems += [f"{rel}: {symbol}: a stale row of tools/content_allow.txt" for path, symbol in allow
                  if path == rel and symbol not in found]
     return problems
@@ -176,9 +192,12 @@ def self_test() -> int:
     for text in passes:
         expect(text, tables(text), [])
     text = "int t[3] = {2, 3, 4};"
-    for count, problems in ((3, 0), (2, 1)):
+    for count, problems in (([3], 0), ([2], 2), ([3, 4], 1)):
         expect(f"allowed {count}", len(check_text(text, "src/x.c", {("src/x.c", "t"): (count, "r")})), problems)
-    expect("stale row", len(check_text("int t;", "src/x.c", {("src/x.c", "t"): (3, "r")})), 1)
+    text = "int t[3] = {\n#ifdef VERSION_USA\n2, 3, 4, 5\n#else\n2, 3, 4\n#endif\n};"
+    for count, problems in (([3, 4], 0), ([3], 1), ([7], 3)):
+        expect(f"by target {count}", len(check_text(text, "src/x.c", {("src/x.c", "t"): (count, "r")})), problems)
+    expect("stale row", len(check_text("int t;", "src/x.c", {("src/x.c", "t"): ([3], "r")})), 1)
     expect("scope", [bool(SRC_RE.match(p)) for p in ("Seimei/a/b.c", "src/a/b.c", "src/a/b.h", "src/sce/c.c", "tools/d.c")],
            [True, True, True, False, False])
     NUMBERS, STRINGS = limits

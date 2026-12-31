@@ -21,7 +21,11 @@ static int MsgStrLen(const unsigned short *pStr)
 /* Copies a two-byte string.  Derived name: the image has no copy of this function. */
 static void MsgStrCpy(unsigned short *pDst, const unsigned short *pSrc)
 {
+#ifdef VERSION_JPN
+    strcpy((char *)pDst, (const char *)pSrc);
+#else
     memcpy(pDst, pSrc, MsgStrLen(pSrc) * sizeof(unsigned short) + sizeof(unsigned short));
+#endif
 }
 
 int Msg_GetDizzyOffFlag(void);

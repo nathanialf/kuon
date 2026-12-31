@@ -3,6 +3,9 @@
 #include "../Pad.h"
 #include "KuonMenu.h"
 #include "sce/stdlib.h"
+#ifdef VERSION_JPN
+#include "sce/math.h"
+#endif
 
 struct _KMW_DATA_ST {
     int draw_on; /* 0 */
@@ -231,6 +234,19 @@ int KnMenuWindMng_Delete(void)
 
 
 
+#ifdef VERSION_JPN
+static float GetDist_(const float *v1, const float *v2)
+{
+    float dx, dy, dz, dd;
+
+    dx = v2[0] - v1[0];
+    dy = v2[1] - v1[1];
+    dz = v2[2] - v1[2];
+    dd = sqrtf(dx * dx + dy * dy + dz * dz);
+    return dd;
+}
+
+#endif
 int KnMenuWindMng_GetWindVec(float *wind_vec, float *pos, int id)
 { sceVu0FVECTOR tmpvec;
     float tmpf;

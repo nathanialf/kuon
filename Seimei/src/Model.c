@@ -116,7 +116,7 @@ void ReadMdlBndFile(char *filename, int Index, void *lpFixBuf)
     MDL_DATA *lpMdlData = &MdlData[Index];
 
     if (lpFixBuf == NULL) {
-        ReadBinderFile(filename, &lpMdlData->lpBndFile, Index, 0);
+        ReadBinderFile(filename, &lpMdlData->lpBndFile, Index, FILETYPE_MDL_BND);
     }
     else {
         lpMdlData->lpBndFile = lpFixBuf;

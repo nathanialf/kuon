@@ -15,6 +15,7 @@ int printf(const char *fmt, ...);
 int sprintf(char *str, const char *fmt, ...);
 int sscanf(const char *str, const char *fmt, ...);
 int vfprintf(struct Fil *fp, const char *fmt0, va_list ap);
+int vsnprintf(char *str, unsigned int size, const char *fmt, va_list ap);
 int vsprintf(char *str, const char *fmt, va_list ap);
 int fflush(struct Fil *fp);
 int fiprintf(struct Fil *fp, const char *fmt, ...);

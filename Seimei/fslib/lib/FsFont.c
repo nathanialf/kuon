@@ -28,7 +28,11 @@
 #define TB_LEAD 0x20
 
 /* the circled numbers drawn from their own picture (derived names) */
+#ifdef VERSION_JPN
+#define OPT_GLYPH_TOP 0x8740
+#else
 #define OPT_GLYPH_TOP 0x2460
+#endif
 #define OPT_GLYPH_NUM 15
 
 struct _FS_CCM_GLYPH_ST OptFontGlyph[OPT_GLYPH_NUM] = {
@@ -275,7 +279,7 @@ int FsFontInit(struct _FS_FONT_ST *p)
         mask.a = 0;
         sState.colorMask = mask.color;
 
-#ifndef VERSION_KOR
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
         sState.maxChar = 100000.0f;
         sState.lastAlpha = 127;
 #endif
@@ -421,7 +425,7 @@ struct _FS_CCM_GLYPH_ST *FontFindGlyph(unsigned short code)
 
 
 
-#ifndef VERSION_KOR
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
 int FsFontSetMaxChar(float n)
 {
     sState.maxChar = n;
@@ -911,11 +915,10 @@ int FontGetLineSize(float *pWidth, float *pHeight, float *pLine, unsigned short 
 
 
         pGlyph = FontFindGlyph(code);
-#ifdef VERSION_KOR
         if (!pGlyph)
+#if defined(VERSION_JPN) || defined(VERSION_KOR)
             return FSFONT_ERR_NO_GLYPH;
 #else
-        if (!pGlyph)
             continue;
 #endif
 
@@ -1174,7 +1177,9 @@ int FsFontDrawText(float x, float y, unsigned short *str, ...)
 
 
 
+#ifndef VERSION_JPN
     memset(tmp, 0, 512);
+#endif
 
 
     va_start(args, str);
@@ -1272,7 +1277,7 @@ int FontDrawTextInRect(struct _FS_FONT_RECT_ST *pRect, unsigned short *str, floa
     int saveRet;
     float width;
 
-#ifndef VERSION_KOR
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
     float charCount = 0.0f;
 #endif
 
@@ -1295,7 +1300,7 @@ int FontDrawTextInRect(struct _FS_FONT_RECT_ST *pRect, unsigned short *str, floa
     {
 
 
-#ifndef VERSION_KOR
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
         if (charCount >= sState.maxChar)
             return FSFONT_OK;
 #endif
@@ -1340,7 +1345,7 @@ int FontDrawTextInRect(struct _FS_FONT_RECT_ST *pRect, unsigned short *str, floa
             break;
         }
 
-#ifdef VERSION_KOR
+#if defined(VERSION_JPN) || defined(VERSION_KOR)
         ret = FontDrawChar(code, lineWidthAry);
 #else
         ret = FontDrawChar(code, sState.maxChar - charCount < 1.0f);
@@ -1412,7 +1417,7 @@ int FsFontReplaceText(void *dstStr, void *srcStr, ...)
 
 
 
-#ifdef VERSION_KOR
+#if defined(VERSION_JPN) || defined(VERSION_KOR)
 int FontDrawChar(unsigned short code, float *lineWidthAry)
 #else
 int FontDrawChar(unsigned short code, unsigned int isLast)
@@ -1426,7 +1431,7 @@ int FontDrawChar(unsigned short code, unsigned int isLast)
     unsigned int color[4];
     unsigned char *pColorElement;
     int i;
-#ifndef VERSION_KOR
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
     union _COLOR_UN tmp;
 #endif
     int wk;
@@ -1525,7 +1530,7 @@ int FontDrawChar(unsigned short code, unsigned int isLast)
                 sState.flag.isBold;
 
 
-#ifndef VERSION_KOR
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
     tmp.color = 0;
     tmp.a = sState.lastAlpha;
     for (i = 0; i < 4; i++)

@@ -19,7 +19,11 @@ struct _MNG_STATE_ST {
 extern sceVu0FVECTOR g_ZeroVec;
 extern sceVu0FMATRIX g_UnitMat;
 
+#ifdef VERSION_JPN
+int ReadFile(unsigned char **pOutputData, char *pFileName);
+#else
 int ReadFile(unsigned char **pOutputData, char *pFileName, int file_type);
+#endif
 void *_MemAlloc(unsigned int size);
 int MngState_Init(struct _MNG_STATE_ST *pMngState);
 void MngState_ResetTime(struct _MNG_STATE_ST *pMngState);
@@ -27,4 +31,6 @@ void MngState_GetStartTime(struct _MNG_STATE_ST *pMngState);
 void MngState_GetEndTime(struct _MNG_STATE_ST *pMngState);
 int MngState_UpdateExeCheck(struct _MNG_STATE_ST *pMngState);
 int MngState_DrawExeCheck(struct _MNG_STATE_ST *pMngState);
+#ifndef VERSION_JPN
 float GetDist_(float *v1, float *v2);
+#endif

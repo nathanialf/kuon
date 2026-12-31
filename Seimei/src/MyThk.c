@@ -120,12 +120,18 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 
 
 
+#ifdef VERSION_JPN
+    if (CheckNowFade(10))
+        return;
+#endif
     if (CheckMyAttackState(lpMy, lpCtrl))
         return;
 
 
     moveRange = lpCtrl->key.L3H * lpCtrl->key.L3H + lpCtrl->key.L3V * lpCtrl->key.L3V;
+#ifndef VERSION_JPN
     if (CheckNowFade(10)) moveRange = 0.0f;
+#endif
 
 
     if (GameSt.KeyConfType == 0) {
@@ -484,7 +490,9 @@ static unsigned int CheckMyAttackState(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
     unsigned short AnimID;
     struct _mdlmng *lpFriend;
     if (CheckNowFade(6)) return 0;
+#ifndef VERSION_JPN
     if (CheckNowFade(10)) return 0;
+#endif
 
     switch (lpCtrl->func.actID) {
     case 0:

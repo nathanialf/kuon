@@ -19,6 +19,11 @@
 static struct _RTA_MNG_ST s_RtaMng;
 static int s_stabilize_on = 0;
 int g_RtaNoUpdate = 1;
+#ifdef VERSION_JPN
+static sceVu0FMATRIX *GetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id,
+                                    unsigned int buf_id);
+static float GetDist_(const float *v1, const float *v2);
+#endif
 static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST *pRtaTable, struct _RTA_TABLE_ST *pRtaTable_parent, struct _RTA_DATA_ST *pRtaData_root);
 static int RtaMngSetMat(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST *pRtaTable, struct _RTA_TABLE_ST *pRtaTable_parent, struct _RTA_DATA_ST *pRtaData_root, sceVu0FMATRIX mat, enum _RTA_MNG__SET_MAT_TYPE_EN set_mat_type);
 void RtaMngSetstabilizeOnOff(int on_off) {
@@ -66,11 +71,12 @@ struct _RTA_MNG_ST *RtaMngGetRtaMng(void)
     {
         MEM_FREE(s_RtaMng.pRtaBndBuf);
     }
-    if (FileRead("rta\\rta.bnd", -1, &s_RtaMng.pRtaBndBuf, 0, -1, 13, 0) <= 0)
+    if (FileRead("rta\\rta.bnd", -1, &s_RtaMng.pRtaBndBuf, 0, -1, FILETYPE_RTA, 0) <= 0)
     {
         s_RtaMng.pRtaBndBuf = NULL;
     }
 }
+#ifndef VERSION_JPN
 int RtaMngInitialize(void) {
     int i;
     s_RtaMng.mdl_handle = 0;
@@ -88,9 +94,13 @@ int RtaMngInitialize(void) {
 
     return 1;
 }
+#endif
 int RtaMngInit(void)
 {
     unsigned int i;
+#ifdef VERSION_JPN
+    static int init_flag = 0; /* derived name */
+#endif
 
 
 
@@ -99,6 +109,21 @@ int RtaMngInit(void)
     s_RtaMng.mdl_handle = 0;
     s_RtaMng.buf_id = 0;
     s_RtaMng.pRtaBndBuf = NULL;
+#ifdef VERSION_JPN
+    if (!init_flag)
+    {
+        init_flag = 1;
+        for (i = 0; i < 35; i++)
+        {
+            s_RtaMng.pRtaFileBuf[i] = NULL;
+            s_RtaMng.pRhrFileBuf[i] = NULL;
+        }
+        for (i = 0; i < 770; i++)
+        {
+            s_RtaMng.pRtaDataBuf[i] = NULL;
+        }
+    }
+#endif
 
 
     for (i = 0; i < 770; i++)
@@ -449,28 +474,28 @@ static void GetWindVec(float *wind_vec, float *pos, int id) /* derived name */
 /* The rotation about an axis, by rows. */
 #define MAKE_AXIS_ROT_MATRIX(mat, axis, rad) /* derived name */                                    \
     {                                                                                              \
+        const float *_axis = axis;                                                                 \
         float _sc[2];                                                                              \
                                                                                                    \
         _sc[1] = cosf(rad);                                                                        \
         _sc[0] = sinf(rad);                                                                        \
-        mat[0][0] = _sc[1] + (1.0f - _sc[1]) * (axis[0] * axis[0]);                                \
-        mat[0][1] = axis[2] * _sc[0] + (1.0f - _sc[1]) * (axis[0] * axis[1]);                      \
-        mat[0][2] = -axis[1] * _sc[0] + (1.0f - _sc[1]) * (axis[0] * axis[2]);                     \
+        mat[0][0] = _sc[1] + (1.0f - _sc[1]) * (_axis[0] * _axis[0]);                              \
+        mat[0][1] = _axis[2] * _sc[0] + (1.0f - _sc[1]) * (_axis[0] * _axis[1]);                   \
+        mat[0][2] = -_axis[1] * _sc[0] + (1.0f - _sc[1]) * (_axis[0] * _axis[2]);                  \
         mat[0][3] = 0.0f;                                                                          \
-        mat[1][0] = -axis[2] * _sc[0] + (1.0f - _sc[1]) * (axis[0] * axis[1]);                     \
-        mat[1][1] = _sc[1] + (1.0f - _sc[1]) * (axis[1] * axis[1]);                                \
-        mat[1][2] = axis[0] * _sc[0] + (1.0f - _sc[1]) * (axis[1] * axis[2]);                      \
+        mat[1][0] = -_axis[2] * _sc[0] + (1.0f - _sc[1]) * (_axis[0] * _axis[1]);                  \
+        mat[1][1] = _sc[1] + (1.0f - _sc[1]) * (_axis[1] * _axis[1]);                              \
+        mat[1][2] = _axis[0] * _sc[0] + (1.0f - _sc[1]) * (_axis[1] * _axis[2]);                   \
         mat[1][3] = 0.0f;                                                                          \
-        mat[2][0] = axis[1] * _sc[0] + (1.0f - _sc[1]) * (axis[0] * axis[2]);                      \
-        mat[2][1] = -axis[0] * _sc[0] + (1.0f - _sc[1]) * (axis[1] * axis[2]);                     \
-        mat[2][2] = _sc[1] + (1.0f - _sc[1]) * (axis[2] * axis[2]);                                \
+        mat[2][0] = _axis[1] * _sc[0] + (1.0f - _sc[1]) * (_axis[0] * _axis[2]);                   \
+        mat[2][1] = -_axis[0] * _sc[0] + (1.0f - _sc[1]) * (_axis[1] * _axis[2]);                  \
+        mat[2][2] = _sc[1] + (1.0f - _sc[1]) * (_axis[2] * _axis[2]);                              \
         mat[2][3] = 0.0f;                                                                          \
         mat[3][0] = 0.0f;                                                                          \
         mat[3][1] = 0.0f;                                                                          \
         mat[3][2] = 0.0f;                                                                          \
         mat[3][3] = 1.0f;                                                                          \
     }
-
 
 
 static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST *pRtaTable,
@@ -576,7 +601,7 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                     fsvu0_AddVector(move_vec, move_vec, tmp_vec);
 
                     sceVu0CopyVector(tmp_vec, pRtaData->mat[1]);
-                    tmp_dot = tmp_vec[0] * air_move_vec[0] + tmp_vec[1] * air_move_vec[1] + tmp_vec[2] * air_move_vec[2];
+                    tmp_dot = InnerProduct(tmp_vec, air_move_vec);
                     tmp_dot *= pRtaTable->rta_param.vertical_air_decay;
                     fsvu0_ScaleVector(tmp_vec, tmp_vec, tmp_dot);
 
@@ -891,7 +916,7 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                         fsvu0_AddVector(move_vec, move_vec, tmp_vec);
 
                         sceVu0CopyVector(tmp_vec, pRtaData->mat[1]);
-                        tmp_dot = tmp_vec[0] * air_move_vec[0] + tmp_vec[1] * air_move_vec[1] + tmp_vec[2] * air_move_vec[2];
+                        tmp_dot = InnerProduct(tmp_vec, air_move_vec);
                         tmp_dot *= pRtaTable->rta_param.vertical_air_decay;
                         fsvu0_ScaleVector(tmp_vec, tmp_vec, tmp_dot);
 
@@ -1194,6 +1219,39 @@ struct _RTA_TABLE_ST *RtaMng_GetRtaParamFromObjectId_R(unsigned char *pRtaFileBu
 
 }
 
+#ifdef VERSION_JPN
+static sceVu0FMATRIX *GetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id, unsigned int buf_id)
+{
+    struct _mdlmng *pMdlMng = (struct _mdlmng *)mdl_handle;
+    sceVu0FMATRIX *pMdlMat;
+
+    switch (buf_id)
+    {
+    case 0:
+        pMdlMat = pMdlMng->lpObjMat;
+        break;
+    case 1:
+        pMdlMat = pMdlMng->lpShadowMat;
+        break;
+    default:
+        pMdlMat = pMdlMng->lpObjMat;
+        break;
+    }
+    pMdlMat += object_id;
+    return pMdlMat;
+}
+
+static float GetDist_(const float *v1, const float *v2)
+{
+    float dx, dy, dz, dd;
+
+    dx = v2[0] - v1[0];
+    dy = v2[1] - v1[1];
+    dz = v2[2] - v1[2];
+    dd = sqrtf(dx * dx + dy * dy + dz * dz);
+    return dd;
+}
+#endif
 typedef struct {
     float m[4][4];
 } RHR_MATRIX; /* derived name */

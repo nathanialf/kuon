@@ -409,8 +409,8 @@ void MGInitTexInfo(MG_SPRITE_DRAW *lpSprite, MG_SPRITE_DRAW *lpTextureInfo)
     for (i = 0; i < SPRITE_NUM; i++)
     {
         lpSprite->a_sprite[i] = a_table[i];
-    }
 #ifdef VERSION_PAL
+    }
     if (GameSt.TextLanguage == TEXT_GERMAN)
     {
         MG_SPRITE_INFO a_tableG[12] = {
@@ -421,8 +421,8 @@ void MGInitTexInfo(MG_SPRITE_DRAW *lpSprite, MG_SPRITE_DRAW *lpTextureInfo)
         {
             lpSprite->a_sprite[i + 89] = a_tableG[i];
         }
-    }
 #endif
+    }
 }
 
 
@@ -603,6 +603,7 @@ static void MGInitGameStart(void)
     unsigned char PieceNum;
     unsigned char *MenuPos;
     MG_SPRITE_DRAW *lpSprite;
+#ifndef VERSION_JPN
     gsHdOrderSerMsg = (unsigned short **)KnMsgMng_GetMsgStr(300402);
 
     gsHdPlayerName[0][0] = (unsigned short **)KnMsgMng_GetMsgStr(300403);
@@ -653,6 +654,7 @@ static void MGInitGameStart(void)
     gsHelpChoiKoma = (unsigned short **)KnMsgMng_GetMsgStr(300431);
 
     gsHelpChoiDice = (unsigned short **)KnMsgMng_GetMsgStr(300432);
+#endif
 
 
 

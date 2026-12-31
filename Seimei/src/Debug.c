@@ -211,8 +211,8 @@ void LoadDebugParam(void)
 
     lpDebugParam = MemAlloc(sizeof(DEBUG_PARAM));
 
-    FileSize = FileRead("debug/DbgPrm.dpr", -1, (unsigned char **)&lpReadFile, 1, -1, 19, 0);
-
+    FileSize = FileRead("debug/DbgPrm.dpr", -1, (unsigned char **)&lpReadFile, 1, -1,
+                        FILETYPE_DEBUG_PARAM, 0);
 
     if (FileSize > 0) {
         if (FileSize > sizeof(DEBUG_PARAM)) {

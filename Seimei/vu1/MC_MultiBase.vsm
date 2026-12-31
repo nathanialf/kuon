@@ -64,10 +64,20 @@ MC_MB_CalcMatrix:
 ; A list: kick the registers of its material, then draw it once for each object.
 MC_MB_NextPrimList:
 	nop                                 xtop    vi07
+#ifdef VERSION_JPN
+	nop                                 ilw.x   vi09, 8(vi07)  ; bit 0: the list has a GIF packet to send first
+	nop                                 iaddi   vi08, vi00, 1
+#endif
 	nop                                 iaddiu  vi01, vi07, 0
 	nop                                 lq.xyz  vf07, 6(vi07)  ; specular
+#ifdef VERSION_JPN
+	nop                                 iand    vi09, vi09, vi08
+#endif
 	nop                                 lq.xyz  vf08, 7(vi07)  ; specular colour
 	nop                                 ilw.y   vi07, 28(vi00) ; matrices of an object
+#ifdef VERSION_JPN
+	nop                                 ibeq    vi09, vi00, MC_MB_M_NextObject
+#endif
 	nop                                 ilw.z   vi08, 28(vi00) ; matrices of all the objects
 	nop                                 xgkick  vi01
 

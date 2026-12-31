@@ -1114,7 +1114,7 @@ int SND_LoadRandSeFromFile(char *pFileName)
 
 
 
-        FileRead(pFileName, -1, (unsigned char **)&pDmy, 0, 0, 33, 0);
+        FileRead(pFileName, -1, (unsigned char **)&pDmy, 0, 0, FILETYPE_RAND_SE, 0);
 
 
         return 0; }

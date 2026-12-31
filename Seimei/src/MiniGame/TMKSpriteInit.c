@@ -54,11 +54,15 @@ static void MGSetSpriteZPos(unsigned int id)
         unsigned char before_sw[SPRITE_NUM] = {
             0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 #ifdef VERSION_PAL
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
             1};
+#elif defined(VERSION_JPN)
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,
+            0};
 #else
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0};
 #endif
 
@@ -198,11 +202,15 @@ static void MGSetSpriteZPos(unsigned int id)
         unsigned char before_sw[SPRITE_NUM] = {
             0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 #ifdef VERSION_PAL
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
             1};
+#elif defined(VERSION_JPN)
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,
+            0};
 #else
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0};
 #endif
 
@@ -351,10 +359,18 @@ void MGInitTopMenu(void)
 
 
     unsigned char draw_sw[SPRITE_NUM] = {
+#ifdef VERSION_JPN
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,
+#else
         1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#endif
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -526,10 +542,18 @@ void MGInitSGHGameMemu(void)
 
 
     unsigned char draw_sw[SPRITE_NUM] = {
+#ifdef VERSION_JPN
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,
+#else
         0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#endif
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -686,10 +710,18 @@ void MGInitTMKGameMenu(void)
 
 
     unsigned char draw_sw[SPRITE_NUM] = {
+#ifdef VERSION_JPN
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,
+#else
         0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#endif
         0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -848,7 +880,11 @@ void MGInitOrderPlay(void)
         0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -1002,7 +1038,11 @@ void MGInitMainPlay(void)
         0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -1156,7 +1196,11 @@ void MGInitComplsion(void)
         0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -1309,7 +1353,11 @@ void MGInitTutorialTextView(void)
         0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -1461,7 +1509,11 @@ void MGInitTutorialView(void)
         0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -1611,11 +1663,15 @@ void MGInitSGHMenuFromTopMenuFade(void)
     unsigned char draw_sw[SPRITE_NUM] = {
         3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
         7, 7, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 0, 0, 0, 0, 2, 2, 0, 0, 2, 2, 0, 0,
-        2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
 #ifdef VERSION_PAL
+        2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
         7, 7, 2, 2, 2, 0, 0, 0, 2, 2, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0};
+#elif defined(VERSION_JPN)
+        2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
 #else
+        2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
         7, 7, 2, 2, 2, 0, 0, 0, 2, 2, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0};
 #endif
 
@@ -1806,11 +1862,15 @@ void MGInitTMKMenuFromTopMenuFade(void)
     unsigned char draw_sw[SPRITE_NUM] = {
         3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
         7, 7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 0, 0, 0, 0, 2, 2, 0, 0, 2, 2, 0, 0,
-        2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
 #ifdef VERSION_PAL
+        2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
         7, 7, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0};
+#elif defined(VERSION_JPN)
+        2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
 #else
+        2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
         7, 7, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0};
 #endif
 
@@ -2003,11 +2063,15 @@ void MGInitTopMenuFromGameMenuFade(void)
     unsigned char draw_sw[SPRITE_NUM] = {
         2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 2, 0, 2,
         2, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
-        7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 2, 2, 0, 2, 0, 2,
 #ifdef VERSION_PAL
+        7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 2, 2, 0, 2, 0, 2,
         2, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0};
+#elif defined(VERSION_JPN)
+        7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0,
+        0};
 #else
+        7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 2, 2, 0, 2, 0, 2,
         2, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0};
 #endif
 
@@ -2205,6 +2269,8 @@ void MGInitTopMenuMainFade(void)
 #ifdef VERSION_PAL
         0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0};
+#elif defined(VERSION_JPN)
+        0};
 #else
         0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0};
 #endif
@@ -2398,7 +2464,11 @@ void MGInitMovePieceFade(void)
         0, 0, 1, 3, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -2561,6 +2631,8 @@ void MGInitTopMenuTutorialFade(void)
 #ifdef VERSION_PAL
         0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0};
+#elif defined(VERSION_JPN)
+        0};
 #else
         0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0};
 #endif
@@ -2757,6 +2829,8 @@ void MGInitReturnTopMenuMainFade(void)
 #ifdef VERSION_PAL
         0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0};
+#elif defined(VERSION_JPN)
+        0};
 #else
         0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0};
 #endif
@@ -2951,7 +3025,11 @@ void MGInitResultWinTexAniFade(void)
         0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -3112,7 +3190,11 @@ void MGInitResultLoseTexAniFade(void)
         0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -3272,7 +3354,11 @@ void MGInitResultWinTexAniFade2(void)
         0, 0, 1, 0, 0, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -3433,7 +3519,11 @@ void MGInitResultLoseTexAniFade2(void)
         0, 0, 1, 0, 0, 2, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -3594,7 +3684,11 @@ void MGInit2PModeResultWinTexAniFade(void)
         0, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -3755,7 +3849,11 @@ void MGInit2PModeResultLoseTexAniFade(void)
         0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -3915,7 +4013,11 @@ void MGInit2PModeResultWinTexAniFade2(void)
         0, 0, 1, 0, 0, 2, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -4076,7 +4178,11 @@ void MGInit2PModeResultLoseTexAniFade2(void)
         0, 0, 1, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -4236,8 +4342,13 @@ void MGInitGoTitleFade(void)
     unsigned char draw_sw[SPRITE_NUM] = {
         3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
         7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#ifdef VERSION_JPN
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+#else
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
         7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#endif
 
 
 
@@ -4419,7 +4530,11 @@ void MGTopMenuChoise(unsigned int id)
     case 0:
     {
 
+#ifdef VERSION_JPN
+        unsigned int SpriteDrawShadowList[1] = {22};
+#else
         unsigned int SpriteDrawShadowList[2] = {22, 76};
+#endif
 
 
 
@@ -4428,7 +4543,11 @@ void MGTopMenuChoise(unsigned int id)
 
 
 
+#ifdef VERSION_JPN
+        unsigned int SpriteDrawList[2] = {24, 26};
+#else
         unsigned int SpriteDrawList[4] = {24, 26, 78, 80};
+#endif
 
 
 
@@ -4439,7 +4558,11 @@ void MGTopMenuChoise(unsigned int id)
 
 
 
+#ifdef VERSION_JPN
+        unsigned int SpriteUnDrawList[1] = {28};
+#else
         unsigned int SpriteUnDrawList[2] = {28, 82};
+#endif
 
 
 
@@ -4448,7 +4571,11 @@ void MGTopMenuChoise(unsigned int id)
 
 
 
+#ifdef VERSION_JPN
+        for (i = 0; i < 1; i++)
+#else
         for (i = 0; i < 2; i++)
+#endif
         {
 #ifndef VERSION_PAL
             lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
@@ -4460,7 +4587,11 @@ void MGTopMenuChoise(unsigned int id)
         }
 
 
+#ifdef VERSION_JPN
+        for (i = 0; i < 2; i++)
+#else
         for (i = 0; i < 4; i++)
+#endif
         {
             lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
             lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
@@ -4471,7 +4602,11 @@ void MGTopMenuChoise(unsigned int id)
         }
 
 
+#ifdef VERSION_JPN
+        for (i = 0; i < 1; i++)
+#else
         for (i = 0; i < 2; i++)
+#endif
         {
             lpSprite->a_sprite[SpriteUnDrawList[i]].draw_sw = 0;
         }
@@ -4480,7 +4615,11 @@ void MGTopMenuChoise(unsigned int id)
     case 1:
     {
 
+#ifdef VERSION_JPN
+        unsigned int SpriteDrawShadowList[1] = {21};
+#else
         unsigned int SpriteDrawShadowList[2] = {21, 75};
+#endif
 
 
 
@@ -4489,7 +4628,11 @@ void MGTopMenuChoise(unsigned int id)
 
 
 
+#ifdef VERSION_JPN
+        unsigned int SpriteDrawList[2] = {23, 25};
+#else
         unsigned int SpriteDrawList[4] = {23, 25, 77, 79};
+#endif
 
 
 
@@ -4500,7 +4643,11 @@ void MGTopMenuChoise(unsigned int id)
 
 
 
+#ifdef VERSION_JPN
+        unsigned int SpriteUnDrawList[1] = {27};
+#else
         unsigned int SpriteUnDrawList[2] = {27, 81};
+#endif
 
 
 
@@ -4509,7 +4656,11 @@ void MGTopMenuChoise(unsigned int id)
 
 
 
+#ifdef VERSION_JPN
+        for (i = 0; i < 1; i++)
+#else
         for (i = 0; i < 2; i++)
+#endif
         {
 #ifndef VERSION_PAL
             lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
@@ -4521,7 +4672,11 @@ void MGTopMenuChoise(unsigned int id)
         }
 
 
+#ifdef VERSION_JPN
+        for (i = 0; i < 2; i++)
+#else
         for (i = 0; i < 4; i++)
+#endif
         {
             lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
             lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
@@ -4532,7 +4687,11 @@ void MGTopMenuChoise(unsigned int id)
         }
 
 
+#ifdef VERSION_JPN
+        for (i = 0; i < 1; i++)
+#else
         for (i = 0; i < 2; i++)
+#endif
         {
             lpSprite->a_sprite[SpriteUnDrawList[i]].draw_sw = 0;
         }
@@ -4714,6 +4873,8 @@ void MGTMKMenuChoise(unsigned int id)
 
 #ifdef VERSION_PAL
         unsigned int SpriteDrawShadowList[4] = {34, 35, 90, 101};
+#elif defined(VERSION_JPN)
+        unsigned int SpriteDrawShadowList[2] = {34, 35};
 #else
         unsigned int SpriteDrawShadowList[3] = {34, 35, 90};
 #endif
@@ -4728,6 +4889,8 @@ void MGTMKMenuChoise(unsigned int id)
 
 #ifdef VERSION_PAL
         unsigned int SpriteDrawList[8] = {40, 41, 46, 47, 93, 96, 103, 105};
+#elif defined(VERSION_JPN)
+        unsigned int SpriteDrawList[4] = {40, 41, 46, 47};
 #else
         unsigned int SpriteDrawList[6] = {40, 41, 46, 47, 93, 96};
 #endif
@@ -4745,6 +4908,8 @@ void MGTMKMenuChoise(unsigned int id)
 
 #ifdef VERSION_PAL
         unsigned int SpriteUnDrawList[7] = {52, 53, 99, 107, 101, 103, 105};
+#elif defined(VERSION_JPN)
+        unsigned int SpriteUnDrawList[2] = {52, 53};
 #else
         unsigned int SpriteUnDrawList[3] = {52, 53, 99};
 #endif
@@ -4760,15 +4925,18 @@ void MGTMKMenuChoise(unsigned int id)
 #ifdef VERSION_PAL
         Num = 4;
         if (GameSt.TextLanguage != TEXT_GERMAN)
-        {
-            Num -= 1;
-        }
-        for (i = 0; i < Num; i++)
+#elif defined(VERSION_JPN)
+        for (i = 0; i < 2; i++)
 #else
         for (i = 0; i < 3; i++)
 #endif
         {
-#ifndef VERSION_PAL
+#ifdef VERSION_PAL
+            Num -= 1;
+        }
+        for (i = 0; i < Num; i++)
+        {
+#else
             lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
             lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
             lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
@@ -4785,6 +4953,8 @@ void MGTMKMenuChoise(unsigned int id)
             Num -= 2;
         }
         for (i = 0; i < Num; i++)
+#elif defined(VERSION_JPN)
+        for (i = 0; i < 4; i++)
 #else
         for (i = 0; i < 6; i++)
 #endif
@@ -4805,6 +4975,8 @@ void MGTMKMenuChoise(unsigned int id)
             Num -= 3;
         }
         for (i = 0; i < Num; i++)
+#elif defined(VERSION_JPN)
+        for (i = 0; i < 2; i++)
 #else
         for (i = 0; i < 3; i++)
 #endif
@@ -4816,7 +4988,11 @@ void MGTMKMenuChoise(unsigned int id)
     case 2:
     {
 
+#ifdef VERSION_JPN
+        unsigned int SpriteDrawShadowList[2] = {32, 33};
+#else
         unsigned int SpriteDrawShadowList[3] = {32, 33, 89};
+#endif
 
 
 
@@ -4826,7 +5002,11 @@ void MGTMKMenuChoise(unsigned int id)
 
 
 
+#ifdef VERSION_JPN
+        unsigned int SpriteDrawList[4] = {38, 39, 44, 45};
+#else
         unsigned int SpriteDrawList[6] = {38, 39, 44, 45, 92, 95};
+#endif
 
 
 
@@ -4839,7 +5019,11 @@ void MGTMKMenuChoise(unsigned int id)
 
 
 
+#ifdef VERSION_JPN
+        unsigned int SpriteUnDrawList[2] = {50, 51};
+#else
         unsigned int SpriteUnDrawList[3] = {50, 51, 98};
+#endif
 
 
 
@@ -4849,7 +5033,11 @@ void MGTMKMenuChoise(unsigned int id)
 
 
 
+#ifdef VERSION_JPN
+        for (i = 0; i < 2; i++)
+#else
         for (i = 0; i < 3; i++)
+#endif
         {
 #ifndef VERSION_PAL
             lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
@@ -4861,7 +5049,11 @@ void MGTMKMenuChoise(unsigned int id)
         }
 
 
+#ifdef VERSION_JPN
+        for (i = 0; i < 4; i++)
+#else
         for (i = 0; i < 6; i++)
+#endif
         {
             lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
             lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
@@ -4872,7 +5064,11 @@ void MGTMKMenuChoise(unsigned int id)
         }
 
 
+#ifdef VERSION_JPN
+        for (i = 0; i < 2; i++)
+#else
         for (i = 0; i < 3; i++)
+#endif
         {
             lpSprite->a_sprite[SpriteUnDrawList[i]].draw_sw = 0;
         }
@@ -4883,6 +5079,8 @@ void MGTMKMenuChoise(unsigned int id)
 
 #ifdef VERSION_PAL
         unsigned int SpriteDrawShadowList[4] = {36, 37, 91, 102};
+#elif defined(VERSION_JPN)
+        unsigned int SpriteDrawShadowList[2] = {36, 37};
 #else
         unsigned int SpriteDrawShadowList[3] = {36, 37, 91};
 #endif
@@ -4897,6 +5095,8 @@ void MGTMKMenuChoise(unsigned int id)
 
 #ifdef VERSION_PAL
         unsigned int SpriteDrawList[8] = {42, 43, 48, 49, 94, 97, 104, 106};
+#elif defined(VERSION_JPN)
+        unsigned int SpriteDrawList[4] = {42, 43, 48, 49};
 #else
         unsigned int SpriteDrawList[6] = {42, 43, 48, 49, 94, 97};
 #endif
@@ -4914,6 +5114,8 @@ void MGTMKMenuChoise(unsigned int id)
 
 #ifdef VERSION_PAL
         unsigned int SpriteUnDrawList[7] = {54, 55, 100, 108, 102, 104, 106};
+#elif defined(VERSION_JPN)
+        unsigned int SpriteUnDrawList[2] = {54, 55};
 #else
         unsigned int SpriteUnDrawList[3] = {54, 55, 100};
 #endif
@@ -4929,15 +5131,18 @@ void MGTMKMenuChoise(unsigned int id)
 #ifdef VERSION_PAL
         Num = 4;
         if (GameSt.TextLanguage != TEXT_GERMAN)
-        {
-            Num -= 1;
-        }
-        for (i = 0; i < Num; i++)
+#elif defined(VERSION_JPN)
+        for (i = 0; i < 2; i++)
 #else
         for (i = 0; i < 3; i++)
 #endif
         {
-#ifndef VERSION_PAL
+#ifdef VERSION_PAL
+            Num -= 1;
+        }
+        for (i = 0; i < Num; i++)
+        {
+#else
             lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
             lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
             lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
@@ -4954,6 +5159,8 @@ void MGTMKMenuChoise(unsigned int id)
             Num -= 2;
         }
         for (i = 0; i < Num; i++)
+#elif defined(VERSION_JPN)
+        for (i = 0; i < 4; i++)
 #else
         for (i = 0; i < 6; i++)
 #endif
@@ -4974,6 +5181,8 @@ void MGTMKMenuChoise(unsigned int id)
             Num -= 3;
         }
         for (i = 0; i < Num; i++)
+#elif defined(VERSION_JPN)
+        for (i = 0; i < 2; i++)
 #else
         for (i = 0; i < 3; i++)
 #endif
@@ -5000,7 +5209,11 @@ static void MGInitSpriteForTopMenu(void)
     unsigned int i;
 
 
+#ifdef VERSION_JPN
+    unsigned int SpriteDrawList[4] = {21, 22, 27, 28};
+#else
     unsigned int SpriteDrawList[8] = {21, 22, 27, 28, 75, 76, 81, 82};
+#endif
 
 
 
@@ -5015,7 +5228,11 @@ static void MGInitSpriteForTopMenu(void)
 
 
 
+#ifdef VERSION_JPN
+    unsigned int SpriteUnDrawList[4] = {23, 24, 25, 26};
+#else
     unsigned int SpriteUnDrawList[8] = {23, 24, 25, 26, 77, 78, 79, 80};
+#endif
 
 
 
@@ -5030,7 +5247,11 @@ static void MGInitSpriteForTopMenu(void)
 
 
 
+#ifdef VERSION_JPN
+    for (i = 0; i < 4; i++)
+#else
     for (i = 0; i < 8; i++)
+#endif
     {
         lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x;
         lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y;
@@ -5041,7 +5262,11 @@ static void MGInitSpriteForTopMenu(void)
     }
 
 
+#ifdef VERSION_JPN
+    for (i = 0; i < 4; i++)
+#else
     for (i = 0; i < 8; i++)
+#endif
     {
 #ifdef VERSION_PAL
         lpSprite->a_sprite[SpriteUnDrawList[i]].pos_x = lpSprite->a_sprite[SpriteUnDrawList[i]].bk_pos_x;
@@ -5150,6 +5375,8 @@ static void MGInitSpriteForTMKMenu(void)
 #ifdef VERSION_PAL
     unsigned int SpriteDrawList[22] = {32, 33, 34, 35, 36, 37, 50, 51, 52, 53, 54,
                                        55, 89, 90, 91, 98, 99, 100, 101, 102, 107, 108};
+#elif defined(VERSION_JPN)
+    unsigned int SpriteDrawList[12] = {32, 33, 34, 35, 36, 37, 50, 51, 52, 53, 54, 55};
 #else
     unsigned int SpriteDrawList[18] = {32, 33, 34, 35, 36, 37, 50, 51, 52,
                                        53, 54, 55, 89, 90, 91, 98, 99, 100};
@@ -5181,6 +5408,8 @@ static void MGInitSpriteForTMKMenu(void)
     unsigned int SpriteUnDrawList[26] = {38, 39, 40, 41, 42, 43, 44, 45, 46,
                                          47, 48, 49, 92, 93, 94, 95, 96, 97,
                                          103, 104, 105, 106, 101, 102, 107, 108};
+#elif defined(VERSION_JPN)
+    unsigned int SpriteUnDrawList[12] = {38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49};
 #else
     unsigned int SpriteUnDrawList[18] = {38, 39, 40, 41, 42, 43, 44, 45, 46,
                                          47, 48, 49, 92, 93, 94, 95, 96, 97};
@@ -5215,6 +5444,8 @@ static void MGInitSpriteForTMKMenu(void)
         Num -= 4;
     }
     for (i = 0; i < Num; i++)
+#elif defined(VERSION_JPN)
+    for (i = 0; i < 12; i++)
 #else
     for (i = 0; i < 18; i++)
 #endif
@@ -5231,15 +5462,17 @@ static void MGInitSpriteForTMKMenu(void)
 #ifdef VERSION_PAL
     Num = 26;
     if (GameSt.TextLanguage == TEXT_GERMAN)
-    {
-        Num -= 4;
-    }
-    for (i = 0; i < Num; i++)
+#elif defined(VERSION_JPN)
+    for (i = 0; i < 12; i++)
 #else
     for (i = 0; i < 18; i++)
 #endif
     {
 #ifdef VERSION_PAL
+        Num -= 4;
+    }
+    for (i = 0; i < Num; i++)
+    {
         lpSprite->a_sprite[SpriteUnDrawList[i]].pos_x = lpSprite->a_sprite[SpriteUnDrawList[i]].bk_pos_x;
         lpSprite->a_sprite[SpriteUnDrawList[i]].pos_y = lpSprite->a_sprite[SpriteUnDrawList[i]].bk_pos_y;
         lpSprite->a_sprite[SpriteUnDrawList[i]].width = lpSprite->a_sprite[SpriteUnDrawList[i]].bk_width;
@@ -5274,6 +5507,8 @@ void MGInitReturnSGHMenuFade(void)
 #ifdef VERSION_PAL
         0, 0, 2, 2, 2, 0, 0, 0, 2, 2, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0};
+#elif defined(VERSION_JPN)
+        0};
 #else
         0, 0, 2, 2, 2, 0, 0, 0, 2, 2, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0};
 #endif

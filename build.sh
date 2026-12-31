@@ -14,8 +14,9 @@
 #   3. tools/build.sh gate: build.ninja, compile, link, gate.
 #
 # VERSION=<slug> picks the target, by default the first configured one. A
-# target is configured when config/sha1sums.<slug>.txt exists: aug2, usa,
-# pal and kor on main. The last three are stripped and take the types of their content
+# target is configured when config/sha1sums.<slug>.txt exists and nothing
+# holds it in tools/kuon_version.py: aug2, usa, pal and kor on main, jpn is held.
+# usa, pal and kor are stripped and take the types of their content
 # tables from aug2's ELF, so each needs aug2's disc too (docs/TARGETS.md).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"

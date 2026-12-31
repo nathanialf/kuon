@@ -105,7 +105,7 @@ static int MsgFileMng_Alloc(struct _MSG_FILE_MNG_ST *pMsgFileMng)
     {
         char aFilename[256] = "msg\\fe_in_0000.tm2";
         TEX_MNG *pTexMng;
-        FileRead(aFilename, -1, &pMsgFileMng->pTexBuf, 1, -1, 20, 0);
+        FileRead(aFilename, -1, &pMsgFileMng->pTexBuf, 1, -1, FILETYPE_MSG_TEX, 0);
         if (pMsgFileMng->pTexBuf)
         {
             SetTm2Data(NULL, (TM2_PICTURE *)pMsgFileMng->pTexBuf, aFilename);
@@ -291,7 +291,11 @@ int MsgFileMng_ReadMsgFile(struct _MSG_FILE_MNG_ST *pMsgFileMng, unsigned int bu
 
     if (pMsgFileMng->pMsgFileBuf[buffer_id])
         MEM_FREE(pMsgFileMng->pMsgFileBuf[buffer_id])
-    if (!ReadFile(&pMsgFileMng->pMsgFileBuf[buffer_id], pFileName, 14)) return 0;
+#ifdef VERSION_JPN
+    if (!ReadFile(&pMsgFileMng->pMsgFileBuf[buffer_id], pFileName)) return 0;
+#else
+    if (!ReadFile(&pMsgFileMng->pMsgFileBuf[buffer_id], pFileName, FILETYPE_MSG)) return 0;
+#endif
     return 1;
 
 

@@ -17,7 +17,8 @@ file but the target's own text: the file without the lines of its version
 blocks that are another target's, and without the blocks' directives. Nothing
 else is changed, and a file without a block is read where it stands.
 `target_tree` puts that view of the game's sources under build/<slug>/tree/
-(tools/compile_game.py compiles from it).
+(tools/compile_game.py compiles from it); a VU1 program text (.vsm) with blocks
+goes to build/<slug>/vu/ by a rule of tools/gen_ninja.py.
 
     version_text.py                the check gen_ninja.py runs: every block has one
                                    of the forms above, names configured targets
@@ -164,7 +165,7 @@ def put(at, scratch, write):
 
 def problems(game):
     """What is wrong with the version blocks of the tree."""
-    out, known = [], set(kuon_version.configured_versions())
+    out, known = [], set(kuon_version.tree_versions())
     files = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard",
                             *("*" + e for e in (".c", ".h", ".s", ".inc", ".dsm", ".vsm"))],
                            cwd=ROOT, capture_output=True, text=True).stdout.split()
@@ -172,8 +173,8 @@ def problems(game):
         text = (ROOT / f).read_text(encoding="latin-1") if (ROOT / f).exists() else ""
         if not NAME.search(text):
             continue
-        if not f.startswith(game) or not f.endswith((".c", ".h")):
-            out.append(f"{f}: version blocks work only in the C sources and headers under {game}")
+        if not f.startswith(game) or not f.endswith((".c", ".h", ".vsm")):
+            out.append(f"{f}: version blocks work only in the C sources, headers and VU1 program texts under {game}")
             continue
         named = set()
         try:

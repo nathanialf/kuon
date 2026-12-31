@@ -10,6 +10,8 @@
 #include "sce/libvu0.h"
 
 float Rta_Acosf(float _arg);
+#ifndef VERSION_JPN
 sceVu0FMATRIX *GetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id, unsigned int buf_id);
+#endif
 
 #endif /* SEIMEI_RTA_UTIL_H */

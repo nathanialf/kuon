@@ -394,13 +394,13 @@ void GetAnalogPad(PADDATA *lpPadData, unsigned short *stick)
     if (lpPadData->l3v < 15) { *stick |= 0x10; }
     if (lpPadData->l3v > 240) { *stick |= 0x40; }
     if (lpPadData->r3h < 15) { *stick |= 0x8000; }
-#ifdef VERSION_KOR
+#if defined(VERSION_JPN) || defined(VERSION_KOR)
     if (lpPadData->r3h > 240) { *stick |= 0x2000; }
 #else
     if (lpPadData->r3h > 240) { *stick |= 0x4000; }
 #endif
     if (lpPadData->r3v < 15) { *stick |= 0x1000; }
-#ifdef VERSION_KOR
+#if defined(VERSION_JPN) || defined(VERSION_KOR)
     if (lpPadData->r3v > 240) { *stick |= 0x4000; }
 #else
     if (lpPadData->r3v > 240) { *stick |= 0x2000; }
@@ -436,12 +436,11 @@ static void PadPause(void) /* derived name */
             GameSt.Pause = !GameSt.Pause;
         else if (!GameSt.Pause && fspad_PadGetState(GameSt.padport, 0) == scePadStateDiscon)
             GameSt.Pause = 1;
-    }
 #else
     if (CheckPauseEnable() && lpPad->edge.bit.start) {
         GameSt.Pause = !GameSt.Pause;
-    }
 #endif
+    }
 }
 
 
@@ -598,11 +597,13 @@ int CheckResetPad(void)
     }
 
 
+#ifndef VERSION_JPN
     if (CheckNowFade(6)) {
         PushTimer = 0;
         return 0;
     }
 
+#endif
     if (lpPad->button.bit.L1 && lpPad->button.bit.R1) {
         if (lpPad->button.bit.L2 && lpPad->button.bit.R2) {
             if (lpPad->button.bit.start && lpPad->button.bit.select) {

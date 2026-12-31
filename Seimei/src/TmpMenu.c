@@ -56,6 +56,9 @@ struct _TMP_MENU_MNG_ST g_TmpMenuMng;
 
 int TmpMenuMng_Init(struct _TMP_MENU_MNG_ST *pTmpMenuMng)
 {
+#ifdef VERSION_JPN
+    static int init_flag = 0; /* derived name */
+#endif
 
     if (pTmpMenuMng == NULL) { return 0; }
 
@@ -67,6 +70,13 @@ int TmpMenuMng_Init(struct _TMP_MENU_MNG_ST *pTmpMenuMng)
     MngState_Init(&pTmpMenuMng->mng_state);
     pTmpMenuMng->DrawState = 0;
     pTmpMenuMng->draw_up_rate = 0.0f;
+#ifdef VERSION_JPN
+    if (!init_flag)
+    {
+        init_flag = 1;
+        pTmpMenuMng->pTmpMenuFileBuf = NULL;
+    }
+#endif
 
 
     if (pTmpMenuMng == NULL) {

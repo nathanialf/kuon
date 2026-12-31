@@ -116,6 +116,26 @@ void MGFontPrintXYSclColShadow(float x, float y, float scl_x, float scl_y, FONT_
     va_list vlist;
     char tmp[512];
 
+#ifdef VERSION_JPN
+    va_start(vlist, lpFormat);
+    if (lpFormat != 0)
+    {
+        vsnprintf(tmp, 512, lpFormat, vlist);
+        tmp[511] = 0;
+    }
+    else tmp[0] = 0;
+
+    SetFontColor(col_shadow);
+    FsFontSetScale(scl_x, scl_y);
+    FontPrintXY(x + 2.0f, y + 2.0f, tmp);
+    SetLastFontColor();
+
+    SetFontColor(col);
+    FsFontSetScale(scl_x, scl_y);
+    FontPrintXY(x, y, tmp);
+    SetLastFontColor();
+}
+#else
     if (lpFormat != 0)
     {
         va_start(vlist, lpFormat);
@@ -141,3 +161,4 @@ void MGFontPrintXYSclColShadow(float x, float y, float scl_x, float scl_y, FONT_
         FontPrintXY(x, y, tmp);
         SetLastFontColor();
     } }
+#endif

@@ -340,7 +340,7 @@ def variants(text):
 
 def part_file():
     base = ip.Base.get().file(SRC)
-    texts = variants((ip.ROOT / SRC).read_text(encoding="latin-1"))
+    texts = variants(ip.Tree().text(SRC))
 
     def one(kv):
         out = []

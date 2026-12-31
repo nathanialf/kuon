@@ -17,6 +17,8 @@
 #include "sce/string.h"
 #ifdef VERSION_PAL
 #define SAVE_NAME "BESLES-53411-KUON" /* derived name */
+#elif defined(VERSION_JPN)
+#define SAVE_NAME "BISLPS-25329-KUON" /* derived name */
 #elif defined(VERSION_KOR)
 #define SAVE_NAME "BKSLKA-25171-KUON" /* derived name */
 #else
@@ -363,7 +365,11 @@ static int MCProcCheck(void)
 
 
 
+#ifdef VERSION_JPN
+        if (MCLoadListNum == 0) {
+#else
         if (MCLoadListNum == 0 && lpMCMng->Message[lpMCMng->Port] != 2) {
+#endif
             if (GetNeedCluster(0) > fsmc_GetFreeMemory(lpMCMng->Port, lpMCMng->Slot)) {
                 lpMCMng->Message[lpMCMng->Port] = 31;
                 return -1;
@@ -1056,7 +1062,7 @@ static void CopyLoadData(int Index)
     SND_SetVol(SND_VOLKIND_SE, SaveSys.SEVolume);
     g_pSndMng->SndMode = SaveSys.SndMode;
 
-#ifndef VERSION_KOR
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
     GameSt.VoiceLanguage = SaveSys.VoiceLanguage;
 #endif
 
@@ -1101,7 +1107,7 @@ static void MakeSaveData(int Index)
     SaveSys.SEVolume = SND_GetVol(SND_VOLKIND_SE);
     SaveSys.SndMode = g_pSndMng->SndMode;
 
-#ifndef VERSION_KOR
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
     SaveSys.VoiceLanguage = GameSt.VoiceLanguage;
 #endif
 
@@ -1176,11 +1182,19 @@ static void SetSaveClear(void)
 
 void InitSavePointID(void)
 {
+#ifdef VERSION_JPN
+    char *lpMsg;
+#else
     unsigned short *lpMsg;
+#endif
     int i;
     int SceneNo;
     for (i = 0; i < 20; i++) {
+#ifdef VERSION_JPN
+        if ((lpMsg = (char *)KnMsgMng_GetMsgStr(i + 110100)) != NULL) {
+#else
         if ((lpMsg = KnMsgMng_GetMsgStr(i + 110100)) != NULL) {
+#endif
             SceneNo = 0;
             while (*lpMsg != 0)
             {

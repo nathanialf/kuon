@@ -133,8 +133,12 @@ static int KnMsgMng_Alloc(void)
     pos[1] = 394.24f;
     pos[2] = 0.0f;
     pos[3] = 1.0f;
+#ifdef VERSION_JPN
+    MsgFileMng_Init(&s_KnMsgMng.msg_file, 15);
+#else
     MsgFileMng_Init(&s_KnMsgMng.msg_file, 19);
     MsgMng_Initialize(&s_KnMsgMng.msg_mng_test);
+#endif
     MsgMng_Init(&s_KnMsgMng.msg_mng_test, &s_KnMsgMng.msg_file, 10, 100, pos);
 #ifdef VERSION_PAL
     switch (GameSt.TextLanguage) {
@@ -199,6 +203,21 @@ static int KnMsgMng_Alloc(void)
         MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 18, "msg/english/item_msg5.fmg");
         break;
     }
+#elif defined(VERSION_JPN)
+    if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 1, "msg\\system_msg.fmg")) return 0;
+    if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 2, "msg\\item_msg.fmg")) return 0;
+    if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 3, "msg\\stationed_msg.fmg")) return 0;
+    if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 4, "msg\\testmsg.fmg")) return 0;
+    MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 5, "msg\\map000_msg.fmg");
+    MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 6, "msg\\map010_msg.fmg");
+    MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 7, "msg\\map020_msg.fmg");
+    MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 8, "msg\\map030_msg.fmg");
+    MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 9, "msg\\map040_msg.fmg");
+    MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 10, "msg\\map050_msg.fmg");
+    MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 11, "msg\\map060_msg.fmg");
+    MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 12, "msg\\map070_msg.fmg");
+    MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 13, "msg\\map080_msg.fmg");
+    MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 14, "msg\\map090_msg.fmg");
 #elif defined(VERSION_KOR)
     if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 1, "msg/hangle/system_msg.fmg")) return 0;
     if (!MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, 2, "msg/hangle/item_msg.fmg")) return 0;

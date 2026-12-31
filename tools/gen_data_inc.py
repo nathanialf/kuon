@@ -48,8 +48,9 @@ at=     the address in the target's own ELF, where nothing names the object
         bytes (`type=unsigned_char[<count>]`); the file it includes then holds
         `.byte` lines. For a C source of a stripped target: an object whose
         contents are this version's own; type= is wanted, a pointer in it is
-        refused, and from= then spells the function by its place in the target
-        and the array by its offset from the stack pointer:
+        refused unless it is a `char *`, written as its string; and
+        from= then spells the function by its place in the target and the
+        array by its offset from the stack pointer:
         from=<first address>-<end address>/<offset>:<load>/<store>:<stride>.
 
 count=  the length of the array in this target, where it is not the describing
@@ -401,8 +402,15 @@ class Writer:
 
     def pointer(self, addr, t, path):
         word = struct.unpack("<I", self.bytes(addr, 4))[0]
-        if self.is_direct(addr):
-            raise Refused(f"{path}: a pointer in an object at= names")
+        if self.is_direct(addr):  # nothing names what it points to, but a string is its own name
+            if word and self.strip(t[1]) == ("fund", CHAR):
+                at = word - self.base
+                if not 0 < at < len(self.image):
+                    raise Refused(f"{path}: {word:#x} is not in the target's loaded bytes")
+                return quote(self.image[at:self.image.index(b"\0", at)])
+            if word:
+                raise Refused(f"{path}: a pointer in an object at= names")
+            return "0"
         i = bisect.bisect_left(self.reloc_at, addr)
         if i == len(self.relocs) or self.reloc_at[i] != addr:
             if word:

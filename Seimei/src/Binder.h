@@ -6,6 +6,8 @@
 #ifndef SEIMEI_BINDER_H
 #define SEIMEI_BINDER_H
 
+#include "FileType.h"
+
 typedef struct {
     unsigned short fileID;   /* 0 */
     unsigned short groupID;  /* 2 */

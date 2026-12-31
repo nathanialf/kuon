@@ -102,6 +102,9 @@ void FontInit(int Type)
 #ifdef VERSION_PAL
     strcpy(ccmstr, "font/Europe/Font.ccm");
     strcpy(tm2str, "font/Europe/Font%.2d.tm2");
+#elif defined(VERSION_JPN)
+    strcpy(ccmstr, "font/Font.ccm");
+    strcpy(tm2str, "font/Font%.2d.tm2");
 #elif defined(VERSION_KOR)
     strcpy(ccmstr, "font/Hangle/Font.ccm");
     strcpy(tm2str, "font/Hangle/Font%.2d.tm2");
@@ -116,12 +119,12 @@ void FontInit(int Type)
 
 
 
-    FileRead(ccmstr, -1, &lpFontCcm[CurrentFont], 1, -1, 3, 0);
+    FileRead(ccmstr, -1, &lpFontCcm[CurrentFont], 1, -1, FILETYPE_FONT_CCM, 0);
 
     for (i = 0; i < 2; i++) {
         memset(fontstr, 0, sizeof(fontstr));
         sprintf(fontstr, tm2str, i);
-        FileRead(fontstr, -1, &lpFontTm2[CurrentFont][i], 1, -1, 4, 0);
+        FileRead(fontstr, -1, &lpFontTm2[CurrentFont][i], 1, -1, FILETYPE_FONT_TM2, 0);
 
 
         lpTm2 = (TM2_PICTURE *)lpFontTm2[CurrentFont][i];
@@ -217,6 +220,8 @@ static unsigned int *MakeFontTexPacket(unsigned int *lpCurDMA)
     if (CurrentFont == 0) {
 #ifdef VERSION_PAL
         strcpy(tm2str, "font/Europe/Font%.2d.tm2");
+#elif defined(VERSION_JPN)
+        strcpy(tm2str, "font/Font%.2d.tm2");
 #elif defined(VERSION_KOR)
         strcpy(tm2str, "font/Hangle/Font%.2d.tm2");
 #else
@@ -475,7 +480,7 @@ void FontPrint(void) /* derived name */
 void FontPrintXY(float x, float y, char *lpFormat, ...)
 {
     va_list vlist;
-#ifdef VERSION_KOR
+#if defined(VERSION_JPN) || defined(VERSION_KOR)
     char tmp[512];
 #else
     char tmp[768];
@@ -486,18 +491,22 @@ void FontPrintXY(float x, float y, char *lpFormat, ...)
         va_start(vlist, lpFormat);
         if (lpFormat != NULL)
         {
-            FsFontReplaceText(tmp, lpFormat, vlist);
-#ifdef VERSION_KOR
+#ifdef VERSION_JPN
+            vsnprintf(tmp, 512, lpFormat, vlist);
             tmp[511] = 0;
-#else
-            tmp[767] = 0;
-#endif
+#elif defined(VERSION_KOR)
+            FsFontReplaceText(tmp, lpFormat, vlist);
+            tmp[511] = 0;
 
 
 
-#ifdef VERSION_KOR
             tmp[510] = 0;
 #else
+            FsFontReplaceText(tmp, lpFormat, vlist);
+            tmp[767] = 0;
+
+
+
             tmp[766] = 0;
 #endif
         }

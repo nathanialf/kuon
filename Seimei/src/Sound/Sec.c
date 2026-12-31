@@ -44,7 +44,7 @@ int SND_SecLoadPlayer(int id)
 
 
 
-#ifdef VERSION_KOR
+#if defined(VERSION_KOR) || defined(VERSION_JPN)
     sprintf((char *)aFileName, "sound\\char\\c%03d.sec", id);
 #else
     if (GameSt.VoiceLanguage == 0)
@@ -74,7 +74,7 @@ int SND_SecLoadMap(int id)
 
 
 
-#ifdef VERSION_KOR
+#if defined(VERSION_KOR) || defined(VERSION_JPN)
     sprintf((char *)aFileName, "sound\\map\\s%04d.sec", id);
 #else
     if (GameSt.VoiceLanguage == 0)
@@ -90,7 +90,7 @@ int SND_SecLoadMap(int id)
 
 
 
-#ifdef VERSION_KOR
+#if defined(VERSION_KOR) || defined(VERSION_JPN)
     sprintf((char *)aFileName, "sound\\ene\\s%04d_e.sec", id);
 #else
     if (GameSt.VoiceLanguage == 0)
@@ -127,7 +127,7 @@ int SND_SecLoadSpirit(int button, int id)
 
 
 
-#ifdef VERSION_KOR
+#if defined(VERSION_KOR) || defined(VERSION_JPN)
     sprintf((char *)aFileName, "sound\\per\\p%03d.sec", id);
 #else
     if (GameSt.VoiceLanguage == 0)
@@ -220,7 +220,7 @@ int SND_SecRemoveSpirit(int button)
 
 
 
-#ifndef VERSION_KOR
+#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
 void ChangeLanguageSound(void)
 {
 

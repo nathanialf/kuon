@@ -51,6 +51,7 @@ import debug_dump as dd  # noqa: E402
 import file_report  # noqa: E402
 import kuon_version  # noqa: E402
 import line_check  # noqa: E402
+import version_text  # noqa: E402
 from kuon_elf import read_link_order  # noqa: E402
 from gen_ninja import read_flags  # noqa: E402
 
@@ -765,7 +766,8 @@ class Tree:
 
     def text(self, src):
         p = ROOT / src
-        return self.over.get(src) or (p.read_text(encoding="latin-1") if p.exists() else None)
+        # The image is aug2's: a source with version blocks is read as aug2's own text of it.
+        return self.over.get(src) or (version_text.target_text(p.read_text(encoding="latin-1"), "aug2") if p.exists() else None)
 
     def has_keyword(self, src, seen=None):
         """Whether the text, or a header of the game that it includes, defines a function with the keyword."""
@@ -777,6 +779,9 @@ class Tree:
             if (h := os.path.normpath(os.path.join(os.path.dirname(src), m[1]))) not in seen)
 
     def compile(self, src, extra=(), exe=None):
+        over = self.over  # shared by the threads: never changed here
+        if src not in over and version_text.NAME.search((ROOT / src).read_text(encoding="latin-1")):
+            over = {**over, src: self.text(src)}
         t = Path(tempfile.mkdtemp(dir=WORK / "tree"))
         (t / "build").symlink_to(ROOT / "build")
 
@@ -784,11 +789,11 @@ class Tree:
             (t / rel).mkdir()
             for x in (ROOT / rel).iterdir():
                 r = f"{rel}/{x.name}"
-                if any(c.startswith(r + "/") for c in self.over):
+                if any(c.startswith(r + "/") for c in over):
                     view(r)
-                elif r not in self.over:
+                elif r not in over:
                     (t / r).symlink_to(x)
-            for c, text in self.over.items():
+            for c, text in over.items():
                 if os.path.dirname(c) == rel:
                     (t / c).write_text(text, encoding="latin-1")
         view("Seimei")

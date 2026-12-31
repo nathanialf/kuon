@@ -37,10 +37,18 @@ sceVu0FMATRIX g_UnitMat = {
 
 
 /* Reads a whole file into a buffer allocated for it. */
+#ifdef VERSION_JPN
+int ReadFile(unsigned char **pOutputData, char *pFileName)
+#else
 int ReadFile(unsigned char **pOutputData, char *pFileName, int file_type)
+#endif
 {
 
+#ifdef VERSION_JPN
+    int ret = FileRead(pFileName, -1, pOutputData, 1, -1, FILETYPE_RTA, 0);
+#else
     int ret = FileRead(pFileName, -1, pOutputData, 1, -1, file_type, 0);
+#endif
 
     if (ret <= 0)
     {
@@ -170,6 +178,7 @@ int MngState_DrawExeCheck(struct _MNG_STATE_ST *pMngState)
 
 }
 
+#ifndef VERSION_JPN
 float GetDist_(float *v1, float *v2)
 {
     float dx, dy, dz, dd;
@@ -185,3 +194,4 @@ float GetDist_(float *v1, float *v2)
 
     return dd;
 }
+#endif

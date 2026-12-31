@@ -459,7 +459,11 @@ static void _Draw(CARD_WINDOW_ST *pWnd_)
             sceVu0FVECTOR size = {20.0f, 20.0f, 1.0f, 1.0f};
             sceVu0FVECTOR offset = {-15.0f, -44.8f, 0.0f, 0.0f};
             TEX_MNG *pTex = _GetButtonTex(pWnd_->btn); /* derived name */
+#ifdef VERSION_JPN
+            sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA}; unsigned int font_col; char tmp[16];
+#else
             sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA}; unsigned int font_col; char tmp[256];
+#endif
             if (pTex)
             {
                 sceVu0AddVector(offset, offset, pWnd_->pos);
@@ -489,7 +493,11 @@ static void _Draw(CARD_WINDOW_ST *pWnd_)
 
 
 
+#ifdef VERSION_JPN
+            sprintf(tmp, "%2d", pWnd_->num);
+#else
             FsFontReplaceText(tmp, KnMsgMng_GetMsgStr(CARD_MSG_NUM), (char *)pWnd_->num);
+#endif
             _DrawFont(pWnd_->pos[0] - 20.0f, 45.0f + pWnd_->pos[1], font_col, tmp);
         }
 
@@ -973,12 +981,18 @@ static void _DrawFont(float x_, float y_, unsigned int color_, char *szFormat, .
     if (szFormat)
     {
 
+#ifdef VERSION_JPN
+        vsnprintf(tmp, 512, szFormat, vlist);
+#else
         FsFontReplaceText(tmp, szFormat, vlist);
+#endif
         tmp[511] = 0;
 
 
 
+#ifndef VERSION_JPN
         tmp[510] = 0;
+#endif
     }
     else
     {
