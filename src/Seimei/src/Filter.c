@@ -335,29 +335,24 @@ void DrawBlurFilter(void)
     DRAWENV *lpDrawEnv;
     unsigned char Rate; /* derived name */
 
-    if (lpDrawMng->BlurRate == 0) {
+    if (lpDrawMng->BlurRate == 0)
         lpDrawMng->BlurRate = 32;
-    }
     Rate = lpDrawMng->BlurRate;
 
     switch (lpDrawMng->BlurMode) {
     case 1:
-        if (lpDrawMng->BlurRate < 112) {
+        if (lpDrawMng->BlurRate < 112)
             lpDrawMng->BlurRate++;
-        }
         break;
     case 2:
-        if (lpDrawMng->BlurRate < 96) {
+        if (lpDrawMng->BlurRate < 96)
             lpDrawMng->BlurRate++;
-        }
-        if (lpDrawMng->BlurRate > 96) {
+        if (lpDrawMng->BlurRate > 96)
             lpDrawMng->BlurRate--;
-        }
         break;
     default:
-        if (lpDrawMng->BlurRate > 32) {
+        if (lpDrawMng->BlurRate > 32)
             lpDrawMng->BlurRate--;
-        }
         break;
     }
 
@@ -426,11 +421,10 @@ void DrawDarkFilter(void)
     float Color[4];
 
     if (MdlMng[160].IndexAnim == 47) {
-        if (DarkFilterMng.State == 1) {
+        if (DarkFilterMng.State == 1)
             SetDarkFilterOn();
-        } else if (DarkFilterMng.State == 0) {
+        else if (DarkFilterMng.State == 0)
             DarkFilterMng.State = 1;
-        }
     } else {
         if (DarkFilterMng.State == 2) {
             DarkFilterMng.State = 3;
@@ -446,26 +440,23 @@ void DrawDarkFilter(void)
         Color[2] += (1.0f - Color[2]) * DarkFilterMng.Alpha / 100.0f;
 
         for (lpMdlMng = &MdlMng[144]; lpMdlMng < &MdlMng[219]; lpMdlMng++) {
-            if (lpMdlMng->bUse && lpMdlMng->Priority == 5) {
+            if (lpMdlMng->bUse && lpMdlMng->Priority == 5)
                 sceVu0CopyVector(lpMdlMng->AmbientCol, Color);
-            }
         }
         for (lpMdlMng = &MdlMng[48]; lpMdlMng < &MdlMng[144]; lpMdlMng++) {
-            if (lpMdlMng->bUse && lpMdlMng->Priority == 5) {
+            if (lpMdlMng->bUse && lpMdlMng->Priority == 5)
                 sceVu0CopyVector(lpMdlMng->AmbientCol, Color);
-            }
         }
 
         if (DarkFilterMng.State == 2) {
-            if (DarkFilterMng.Alpha > 98) {
+            if (DarkFilterMng.Alpha > 98)
                 DarkFilterMng.Alpha = 100;
-            } else {
+            else
                 DarkFilterMng.Alpha += 2;
-            }
         } else if (DarkFilterMng.State == 3) {
-            if (DarkFilterMng.Alpha > 2) {
+            if (DarkFilterMng.Alpha > 2)
                 DarkFilterMng.Alpha -= 2;
-            } else {
+            else {
                 SetDarkFilterOff();
                 return;
             }
@@ -1068,12 +1059,11 @@ void DrawBrightnessFilter(void)
         *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
         *((unsigned long *)lpCurDMA)++ = 0;
         *((unsigned long *)lpCurDMA)++ = GS_TEX1_1;
-        if (GameSt.Brightness > 0) {
+        if (GameSt.Brightness > 0)
             *((unsigned long *)lpCurDMA)++ = GS_ALPHA(0, 2, 2, 1, GameSt.Brightness);
-        } else {
+        else
             *((unsigned long *)lpCurDMA)++ = GS_ALPHA(
                 2, 0, 2, 1, (GameSt.Brightness < 0) ? -GameSt.Brightness : GameSt.Brightness);
-        }
         *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
         *((unsigned long *)lpCurDMA)++ = GS_SET_RGBAQ(128, 128, 128, 128, 0x3F800000);
         *((unsigned long *)lpCurDMA)++ = GS_RGBAQ;
@@ -1434,42 +1424,40 @@ void DrawTVEffect(void)
             MakeAndKickSpritePacket(&SpriteData);
         }
 
-        if (TVFlash.Counter) {
+        if (TVFlash.Counter)
             TVFlash.Counter--;
-        } else {
+        else {
             TVFlash.Counter = rand() % 5;
             TVFlash.ShiftX = rand() % 10;
             TVFlash.ShiftY = rand() % 10;
         }
 
-        if (TVFlash.Alpha > 2) {
+        if (TVFlash.Alpha > 2)
             TVFlash.Alpha -= 2;
-        } else {
+        else
             TVFlash.Use = 0;
-        }
     }
 
     if (TVNoise.Use) {
         switch (TVNoise.Mode) {
         case 0:
-            if (TVNoise.Alpha < 100) {
+            if (TVNoise.Alpha < 100)
                 TVNoise.Alpha += 10;
-            } else {
+            else {
                 TVNoise.Mode++;
                 TVNoise.Counter = rand() % 30;
             }
             break;
         case 1:
-            if (TVNoise.Counter) {
+            if (TVNoise.Counter)
                 TVNoise.Counter--;
-            } else {
+            else
                 TVNoise.Mode++;
-            }
             break;
         case 2:
-            if (TVNoise.Alpha > 10) {
+            if (TVNoise.Alpha > 10)
                 TVNoise.Alpha -= 10;
-            } else {
+            else {
                 TVNoise.Use = 0;
                 SND_Stop(TVNoise.VoiceHdl);
             }
@@ -1485,11 +1473,11 @@ void DrawTVEffect(void)
     if (TVSwitch.Use) {
         switch (TVSwitch.Mode) {
         case 0:
-            if (TVSwitch.Height > 40) {
+            if (TVSwitch.Height > 40)
                 TVSwitch.Height -= 40;
-            } else if (TVSwitch.Width > 40) {
+            else if (TVSwitch.Width > 40)
                 TVSwitch.Width -= 40;
-            } else {
+            else {
                 TVSwitch.Counter = rand() % 60;
                 TVSwitch.Mode++;
             }
@@ -1497,9 +1485,9 @@ void DrawTVEffect(void)
         case 1:
             TVSwitch.Height = 0;
             TVSwitch.Width = 0;
-            if (TVSwitch.Counter) {
+            if (TVSwitch.Counter)
                 TVSwitch.Counter--;
-            } else {
+            else {
                 TVSwitch.Width = 412;
                 TVSwitch.Height = 348;
                 TVSwitch.Alpha = 0;
@@ -1507,40 +1495,36 @@ void DrawTVEffect(void)
             }
             break;
         case 2:
-            if (TVSwitch.Width < 508) {
+            if (TVSwitch.Width < 508)
                 TVSwitch.Width += 4;
-            } else {
+            else
                 TVSwitch.Width = 512;
-            }
-            if (TVSwitch.Height < 444) {
+            if (TVSwitch.Height < 444)
                 TVSwitch.Height += 4;
-            } else {
+            else
                 TVSwitch.Height = 448;
-            }
-            if (TVSwitch.Alpha < 124) {
+            if (TVSwitch.Alpha < 124)
                 TVSwitch.Alpha += 4;
-            } else {
+            else {
                 TVSwitch.Mode++;
                 TVSwitch.Counter = 8;
             }
             break;
         case 3:
-            if (TVSwitch.Counter) {
+            if (TVSwitch.Counter)
                 TVSwitch.Counter--;
-            } else {
+            else
                 TVSwitch.Use = 0;
-            }
             break;
         }
 
         if (TVSwitch.Use) {
             CopyFrameBuffer();
             ClearFrameBuffer();
-            if (TVSwitch.Mode != 3) {
+            if (TVSwitch.Mode != 3)
                 ScaleFrameBuffer(TVSwitch.Width, TVSwitch.Height, 0, TVSwitch.Alpha);
-            } else {
+            else
                 ScaleFrameBuffer(TVSwitch.Width, TVSwitch.Height, -10, TVSwitch.Alpha);
-            }
             if (TVSwitch.Mode >= 2) {
                 ScaleFrameBuffer(TVSwitch.Width, TVSwitch.Height / 2, 100, TVSwitch.Alpha / 2);
                 ScaleFrameBuffer(TVSwitch.Width, TVSwitch.Height / 4, -50, TVSwitch.Alpha / 4);

@@ -31,7 +31,7 @@ PATH_MNG *GetMovePath(unsigned char Type, int CtrlId)
 {
     PATH_MNG *lpPathMng;
 
-    for (lpPathMng = PathMng; lpPathMng != &PathMng[16]; lpPathMng++) {
+    for (lpPathMng = PathMng; lpPathMng != &PathMng[16]; lpPathMng++)
         if (lpPathMng->bUse) {
             if (lpPathMng->Type == Type && lpPathMng->CtrlId == CtrlId) {
                 lpPathMng->lpNowPath = lpPathMng->PathData;
@@ -39,7 +39,6 @@ PATH_MNG *GetMovePath(unsigned char Type, int CtrlId)
                 return lpPathMng;
             }
         }
-    }
     return NULL;
 }
 
@@ -89,11 +88,10 @@ int UpdateMovePath(struct _mdlmng *lpMdlMng)
         struct _pathdata *lpNowPath = lpPathMng->lpNowPath;
 
         if (lpNowPath->lpChild) {
-            if (lpNowPath->lpChild == lpPathMng->lpPrePath && lpNowPath->lpParent) {
+            if (lpNowPath->lpChild == lpPathMng->lpPrePath && lpNowPath->lpParent)
                 lpNextPath = lpNowPath->lpParent;
-            } else {
+            else
                 lpNextPath = lpNowPath->lpChild;
-            }
         } else {
             if (lpPathMng->EndAnimId != 0xFFFF) {
                 ChangeAnimParam(lpMdlMng, lpPathMng->EndAnimId, 0.0f);
@@ -133,11 +131,10 @@ int UpdateMovePathTotter(struct _mdlmng *lpMdlMng)
         struct _pathdata *lpNowPath = lpPathMng->lpNowPath;
 
         if (lpNowPath->lpChild) {
-            if (lpNowPath->lpChild == lpPathMng->lpPrePath && lpNowPath->lpParent) {
+            if (lpNowPath->lpChild == lpPathMng->lpPrePath && lpNowPath->lpParent)
                 lpNextPath = lpNowPath->lpParent;
-            } else {
+            else
                 lpNextPath = lpNowPath->lpChild;
-            }
         } else {
             if (lpPathMng->EndAnimId != 0xFFFF) {
                 ChangeAnimParam(lpMdlMng, lpPathMng->EndAnimId, 0.0f);

@@ -141,9 +141,8 @@ int RtaMngMakeRtaData(unsigned int data_id, unsigned int rta_id)
 
 int RtaMngDeleteRtaData(unsigned int data_id)
 {
-    if (data_id >= 770) {
+    if (data_id >= 770)
         return 0;
-    }
     MEM_FREE(s_RtaMng.pRtaDataBuf[data_id]);
     return 1;
 }
@@ -316,9 +315,8 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
     if (pRtaFileBuf == NULL) {
         return 0;
     }
-    if (pRtaTable == NULL) {
+    if (pRtaTable == NULL)
         return 0;
-    }
     if (pRtaData_root == NULL) {
         return 0;
     }
@@ -418,12 +416,11 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                     tmp_dot = InnerProduct(tmp_z_vec, tmp_oya_to_new_fp_vec);
                     fsvu0_OuterProduct(rot_axis, tmp_z_vec, tmp_oya_to_new_fp_vec);
                     fsvu0_Normalize(rot_axis, rot_axis);
-                    if (tmp_dot > -1.0f && tmp_dot < 1.0f) {
+                    if (tmp_dot > -1.0f && tmp_dot < 1.0f)
                         rad = pRtaTable->table_data_flag.wind_type ? Rta_Acosf(tmp_dot)
                                                                    : acosf(tmp_dot);
-                    } else {
+                    else
                         rad = 0.0f;
-                    }
 
                     if (rad > pRtaTable->rta_param.max_rot) {
                         rad = pRtaTable->rta_param.max_rot;
@@ -433,11 +430,10 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                     }
 
                     tmp_dist = GetDist_(g_ZeroVec, rot_axis);
-                    if (tmp_dist < 0.99f) {
+                    if (tmp_dist < 0.99f)
                         sceVu0CopyMatrix(rot, g_UnitMat);
-                    } else {
+                    else
                         MAKE_AXIS_ROT_MATRIX(rot, rot_axis, rad);
-                    }
 
                     sceVu0CopyVector(tmp_vec, parent_mat[3]);
                     fsvu0_MulMatrix(new_mat, rot, parent_mat);
@@ -523,9 +519,8 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                 tmp_f = (1.0f - rate) * (a_b_dist - pRtaTable->rta_param.obj_len);
                 tmp_fb = rate * (a_b_dist - pRtaTable->rta_param.obj_len);
                 if (a_b_dist < pRtaTable->rta_param.max_length) {
-                    if (a_b_dist > pRtaTable->rta_param.min_length) {
+                    if (a_b_dist > pRtaTable->rta_param.min_length)
                         rate = pRtaTable->rta_param.spring_k;
-                    }
                 }
                 tmp_f *= rate;
                 fsvu0_ScaleVector(tmp_vec_A, tmp_vec, tmp_f);
@@ -550,10 +545,9 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
 
                 if (!pRtaTable->table_data_flag.no_use) {
                     if (pRtaTable->follow_mdl_or_anm != 2) {
-                        if (!s_stabilize_on) {
+                        if (!s_stabilize_on)
                             SetMdlObjWMat(s_RtaMng.mdl_handle, pRtaTable->mdl_obj_id,
                                           s_RtaMng.buf_id, pRtaData->mat);
-                        }
                     }
                 }
                 break;
@@ -653,12 +647,11 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                     tmp_dot = InnerProduct(tmp_z_vec, tmp_oya_to_new_fp_vec);
                     fsvu0_OuterProduct(rot_axis, tmp_z_vec, tmp_oya_to_new_fp_vec);
                     fsvu0_Normalize(rot_axis, rot_axis);
-                    if (tmp_dot > -1.0f && tmp_dot < 1.0f) {
+                    if (tmp_dot > -1.0f && tmp_dot < 1.0f)
                         rad = pRtaTable->table_data_flag.wind_type ? Rta_Acosf(tmp_dot)
                                                                    : acosf(tmp_dot);
-                    } else {
+                    else
                         rad = 0.0f;
-                    }
 
                     if (rad > pRtaTable->rta_param.max_rot) {
                         rad = pRtaTable->rta_param.max_rot;
@@ -668,11 +661,10 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                     }
 
                     tmp_dist = GetDist_(g_ZeroVec, rot_axis);
-                    if (tmp_dist < 0.99f) {
+                    if (tmp_dist < 0.99f)
                         sceVu0CopyMatrix(rot, g_UnitMat);
-                    } else {
+                    else
                         MAKE_AXIS_ROT_MATRIX(rot, rot_axis, rad);
-                    }
 
                     sceVu0CopyVector(tmp_vec, parent_mat[3]);
                     fsvu0_MulMatrix(new_mat, rot, parent_mat);
@@ -740,12 +732,10 @@ static int RtaMngSetMat(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST *pRtaTa
     struct _RTA_DATA_ST *pRtaData;
     float old_mat[4][4];
 
-    if (pRtaFileBuf == NULL) {
+    if (pRtaFileBuf == NULL)
         return 0;
-    }
-    if (pRtaTable == NULL) {
+    if (pRtaTable == NULL)
         return 0;
-    }
     if (pRtaData_root == NULL) {
         return 0;
     }
@@ -834,9 +824,8 @@ struct _RTA_TABLE_ST *RtaMng_GetRtaParamFromObjectId_R(unsigned char *pRtaFileBu
     struct _RTA_TABLE_ST *pRtaTable_sibling;
     struct _RTA_TABLE_ST *pRtaTable_tmp;
 
-    if (pRtaFileBuf == NULL) {
+    if (pRtaFileBuf == NULL)
         return NULL;
-    }
     if (pRtaTable == NULL) {
         return NULL;
     }
@@ -954,21 +943,19 @@ unsigned int RhrCheckHit(struct _RTA_MNG_ST *pRtaMng, unsigned int rhr_file_id, 
     fsvu0_CopyVectorF(new_pos, old_pos);
 
     for (i = 0; i < 12; i++) {
-        if (check_type_flag & (1 << i)) {
+        if (check_type_flag & (1 << i))
             if (pRhrFileHeader->param_offset[i].num != 0) {
                 pRhrParam =
                     (unsigned char *)pRhrFileHeader + pRhrFileHeader->param_offset[i].offset;
                 for (j = 0; j < pRhrFileHeader->param_offset[i].num; j++) {
                     hit = RhrCheckHitParam(new_pos, old_pos, (struct _RHR_PARAM_ST *)pRhrParam,
                                            mdl_handle, s_RtaMng.buf_id, rebound_k);
-                    if (hit == 1) {
+                    if (hit == 1)
                         check_hit = 1;
-                    }
                     fsvu0_CopyVectorF(old_pos, new_pos);
                     pRhrParam += pRhrFileHeader->param_size;
                 }
             }
-        }
     }
 
     return check_hit;

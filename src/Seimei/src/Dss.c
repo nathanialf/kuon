@@ -128,22 +128,18 @@ void DssPlay(struct _mdlmng *lpMdlMng)
     }
 
     for (lpDssPlay = DssPlaySt; lpDssPlay != &DssPlaySt[DSS_PLAY_MAX]; lpDssPlay++) {
-        if (lpDssPlay->lpMdl == lpMdlMng) {
+        if (lpDssPlay->lpMdl == lpMdlMng)
             break;
-        }
     }
-    if (lpDssPlay == &DssPlaySt[DSS_PLAY_MAX]) {
+    if (lpDssPlay == &DssPlaySt[DSS_PLAY_MAX])
         return;
-    }
 
     lpAnimCtrl = lpMdlMng->lpAnimCtrl;
     if (lpMdlMng->IndexAnim == lpDssPlay->nowAnimID) {
-        if (lpAnimCtrl->NumFrame == lpAnimCtrl->PrevFrame) {
+        if (lpAnimCtrl->NumFrame == lpAnimCtrl->PrevFrame)
             return;
-        }
-    } else {
+    } else
         lpDssPlay->nowAnimID = lpMdlMng->IndexAnim;
-    }
 
     /* The script runs one step behind the animation. */
     AnimStep = lpAnimCtrl->NumFrame - lpAnimCtrl->PrevFrame;
@@ -153,13 +149,11 @@ void DssPlay(struct _mdlmng *lpMdlMng)
     dssHead = lpMdlMng->lpMdlData->lpDss;
     dssAnim = (DSS_ANIM *)(dssHead + 1);
     for (i = 0; i < dssHead->anim_tablen; i++, dssAnim++) {
-        if (dssAnim->animID == lpDssPlay->nowAnimID) {
+        if (dssAnim->animID == lpDssPlay->nowAnimID)
             break;
-        }
     }
-    if (i == dssHead->anim_tablen) {
+    if (i == dssHead->anim_tablen)
         return;
-    }
 
     dssData = (DSS_DATA *)((unsigned char *)dssHead + dssAnim->data_offset);
     for (i = 0; i < dssAnim->data_num; i++) {
@@ -192,9 +186,8 @@ void DssPlay(struct _mdlmng *lpMdlMng)
                 case 303:
                 case 304:
                 case 305:
-                    if (lpCtrl && lpCtrl->stepTimer == 0) {
+                    if (lpCtrl && lpCtrl->stepTimer == 0)
                         skip = 1;
-                    }
                     break;
                 }
             } else if (lpMdlMng->lpMdlData->MdlType == 1) {
@@ -257,26 +250,22 @@ void DssPlay4Init(struct _mdlmng *lpMdlMng)
     DSS_FLG *dssFlg;
 
     for (lpDssPlay = DssPlaySt; lpDssPlay != &DssPlaySt[DSS_PLAY_MAX]; lpDssPlay++) {
-        if (lpDssPlay->lpMdl == lpMdlMng) {
+        if (lpDssPlay->lpMdl == lpMdlMng)
             break;
-        }
     }
-    if (lpDssPlay == &DssPlaySt[DSS_PLAY_MAX]) {
+    if (lpDssPlay == &DssPlaySt[DSS_PLAY_MAX])
         return;
-    }
 
     lpDssPlay->nowAnimID = 999;
 
     dssHead = lpMdlMng->lpMdlData->lpDss;
     dssAnim = (DSS_ANIM *)(dssHead + 1);
     for (i = 0; i < dssHead->anim_tablen; i++, dssAnim++) {
-        if (dssAnim->animID == lpDssPlay->nowAnimID) {
+        if (dssAnim->animID == lpDssPlay->nowAnimID)
             break;
-        }
     }
-    if (i == dssHead->anim_tablen) {
+    if (i == dssHead->anim_tablen)
         return;
-    }
 
     dssData = (DSS_DATA *)((unsigned char *)dssHead + dssAnim->data_offset);
     for (i = 0; i < dssAnim->data_num; i++) {
@@ -313,9 +302,8 @@ static void DssPlaySfx(struct _mdlmng *lpMdlMng, DSS_SFX *lpDssSfx)
     unsigned short sfxId;
     ENEPARAM *lpEnePrm = lpMdlMng->lpMdlData->lpPrm;
 
-    if (GameSt.GameMode == 2) {
+    if (GameSt.GameMode == 2)
         return;
-    }
 
     if (lpDssSfx->dmyID == DSS_DMY_NONE) {
         lpPos = &VW;
@@ -373,37 +361,34 @@ static void DssPlaySnd(struct _mdlmng *lpMdlMng, DSS_SND *lpDssSnd)
     int rndvol;
     int rndpitch;
 
-    if (lpDssSnd->random && rand() % 100 > lpDssSnd->random) {
+    if (lpDssSnd->random && rand() % 100 > lpDssSnd->random)
         return;
-    }
 
     if (lpDssSnd->range == 0)
         range = 25.0f;
     else
         range = lpDssSnd->range;
 
-    if (lpDssSnd->random_vol == 0) {
+    if (lpDssSnd->random_vol == 0)
         vol = lpDssSnd->vol;
-    } else {
+    else {
         rndvol = rand() % lpDssSnd->random_vol * 2 - lpDssSnd->random_vol;
         vol = rndvol + lpDssSnd->vol;
-        if (vol < 0) {
+        if (vol < 0)
             vol = 0;
-        } else if (vol > 127) {
+        else if (vol > 127)
             vol = 127;
-        }
     }
 
-    if (lpDssSnd->random_pitch == 0) {
+    if (lpDssSnd->random_pitch == 0)
         pitch = lpDssSnd->pitch;
-    } else {
+    else {
         rndpitch = rand() % lpDssSnd->random_pitch * 2 - lpDssSnd->random_pitch;
         pitch = rndpitch + lpDssSnd->pitch;
-        if (pitch < -2400) {
+        if (pitch < -2400)
             pitch = -2400;
-        } else if (pitch > 2400) {
+        else if (pitch > 2400)
             pitch = 2400;
-        }
     }
 
     ChangeFootStepSnd(lpMdlMng, &sndIndex);
@@ -457,9 +442,8 @@ static void DssPlayFlg(struct _mdlmng *lpMdlMng, DSS_FLG *lpDssFlg)
         Alpha = lpMdlMng->Alpha;
         if (Alpha != 1.0f) {
             Alpha += lpDssFlg->value[0] / 100.0f;
-            if (Alpha > 1.0f) {
+            if (Alpha > 1.0f)
                 Alpha = 1.0f;
-            }
             lpMdlMng->Alpha = Alpha;
         }
         break;
@@ -499,27 +483,26 @@ static void ChangeFootStepSnd(struct _mdlmng *lpMdlMng, unsigned short *sndIndex
     }
     difIndex = *sndIndex - 1010;
 
-    if (lpMdlMng->HitFlag & 0x1000) {
+    if (lpMdlMng->HitFlag & 0x1000)
         baseIndex = 1035;
-    } else if (lpMdlMng->HitFlag & 0x2) {
+    else if (lpMdlMng->HitFlag & 0x2)
         baseIndex = 1110;
-    } else if (lpMdlMng->HitFlag & 0x4) {
+    else if (lpMdlMng->HitFlag & 0x4)
         baseIndex = 1115;
-    } else if (lpMdlMng->HitFlag & 0x8) {
+    else if (lpMdlMng->HitFlag & 0x8)
         baseIndex = 1000;
-    } else if (lpMdlMng->HitFlag & 0x10) {
+    else if (lpMdlMng->HitFlag & 0x10)
         baseIndex = 1105;
-    } else if (lpMdlMng->HitFlag & 0x20) {
+    else if (lpMdlMng->HitFlag & 0x20)
         baseIndex = 1120;
-    } else if (lpMdlMng->HitFlag & 0x40) {
+    else if (lpMdlMng->HitFlag & 0x40)
         baseIndex = 1015;
-    } else if (lpMdlMng->HitFlag & 0x80) {
+    else if (lpMdlMng->HitFlag & 0x80)
         baseIndex = 1000;
-    } else if (lpMdlMng->HitFlag & 0x100) {
+    else if (lpMdlMng->HitFlag & 0x100)
         baseIndex = 1005;
-    } else {
+    else
         baseIndex = 1010;
-    }
     *sndIndex = difIndex + baseIndex;
 }
 

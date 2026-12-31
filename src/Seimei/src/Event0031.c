@@ -77,9 +77,8 @@ static void ActiS0031Event000(EVENT_MNG_ST *lpEvent, unsigned int Id)
             } else {
                 KnMsgMng_SendMsgEx(430071, 1, 0);
             }
-        } else {
+        } else
             KnMsgMng_SendMsgEx(430048, 1, 0);
-        }
     }
 }
 
@@ -133,9 +132,8 @@ static void PlayS0031Event001(EVENT_MNG_ST *lpEvent)
 {
     switch (lpEvent->State[0]) {
     case 1:
-        if (KnMsgMng_CheckMsgNone()) {
+        if (KnMsgMng_CheckMsgNone())
             lpEvent->State[0] = 0;
-        }
         break;
     }
 

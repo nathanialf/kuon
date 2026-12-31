@@ -11,9 +11,8 @@ void P019ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
 static void P019ThkStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
-    if (CheckP019AttackState(lpEne, lpCtrl)) {
+    if (CheckP019AttackState(lpEne, lpCtrl))
         return;
-    }
 }
 
 static unsigned int CheckP019AttackState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)

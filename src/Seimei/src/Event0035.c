@@ -110,7 +110,7 @@ static void ActiS0035Event000(EVENT_MNG_ST *lpEvent, unsigned int Id)
 {
     switch (Id) {
     case 1:
-        if (lpEvent->lpMdl[0]->bUse && !lpEvent->lpMdl[0]->bErase) {
+        if (lpEvent->lpMdl[0]->bUse && !lpEvent->lpMdl[0]->bErase)
             if (!CheckEventFlag(1356)) {
                 SetEventFlag(1356);
                 KnMsgMng_SendMsg(430075);
@@ -118,10 +118,9 @@ static void ActiS0035Event000(EVENT_MNG_ST *lpEvent, unsigned int Id)
                 KnMsgMng_SendMsg(430083);
                 KnMsgMng_SendMsg(430084);
             }
-        }
         break;
     case 2:
-        if (lpEvent->lpMdl[1]->bUse && !lpEvent->lpMdl[1]->bErase) {
+        if (lpEvent->lpMdl[1]->bUse && !lpEvent->lpMdl[1]->bErase)
             if (!CheckEventFlag(1357)) {
                 SetEventFlag(1357);
                 KnMsgMng_SendMsg(430085);
@@ -129,7 +128,6 @@ static void ActiS0035Event000(EVENT_MNG_ST *lpEvent, unsigned int Id)
                 KnMsgMng_SendMsg(430086);
                 KnMsgMng_SendMsg(430087);
             }
-        }
         break;
     }
 }
@@ -176,9 +174,8 @@ static void ActiS0035Event001(EVENT_MNG_ST *lpEvent, unsigned int Id)
 
                 SetMyControlOff();
                 SetEventFlag(1370);
-            } else {
+            } else
                 KnMsgMng_SendMsg(430090);
-            }
         }
         break;
     }
@@ -189,9 +186,8 @@ static void InitS0035Event005(EVENT_MNG_ST *lpEvent)
     if (!GameSt.PlayerId) {
         lpEvent->lpMdl[0] = &MdlMng[GetMdlMngIndexByCtrlId(1, 2) + MDLMNG_OBJ];
 
-        if (!CheckEventFlag(1039)) {
+        if (!CheckEventFlag(1039))
             lpEvent->State[1] = 1;
-        }
     }
 }
 

@@ -17,31 +17,28 @@ int GetFreePointLightIndex(void)
 {
     int i;
 
-    for (i = 2; i < 16; i++) {
+    for (i = 2; i < 16; i++)
         if (!PointLightMng[i].bUse) {
             return i;
         }
-    }
     return -1;
 }
 
 void SetPointLightOn(int PLightNo, float *Col, float Radius)
 {
-    if (PLightNo <= 16) {
+    if (PLightNo <= 16)
         if (!PointLightMng[PLightNo].bUse) {
             PointLightMng[PLightNo].bUse = 1;
             sceVu0CopyVector(PointLightMng[PLightNo].Col, Col);
             PointLightMng[PLightNo].Radius = Radius;
         }
-    }
 }
 
 void SetPointLightOff(int PLightNo)
 {
     if (PLightNo <= 16) {
-        if (PointLightMng[PLightNo].bUse) {
+        if (PointLightMng[PLightNo].bUse)
             memset(&PointLightMng[PLightNo], 0, sizeof(POINTLIGHTMNG));
-        }
     }
 }
 
@@ -82,7 +79,7 @@ unsigned int CheckPointLightValid(struct _mdlmng *lpMdlMng, void *lpObject, int 
     }
 
     for (i = 0; i < 16; i++) {
-        if (PointLightMng[i].bUse) {
+        if (PointLightMng[i].bUse)
             if (Mode != 1 || !PointLightMng[i].ShadowOff) {
                 sceVu0ApplyMatrix(PLightPos, InvObjMat, PointLightMng[i].Pos);
                 sceVu0ScaleVectorXYZ(PLightPos, PLightPos, GeomScale);
@@ -113,7 +110,6 @@ unsigned int CheckPointLightValid(struct _mdlmng *lpMdlMng, void *lpObject, int 
                     }
                 }
             }
-        }
     }
     return PLightNum;
 }
@@ -161,9 +157,7 @@ int UpdatePointLightColor(int PLightNo, float *Col)
 
 void UpdateObjectPointLight(struct _mdlmng *lpMdlMng)
 {
-    if (lpMdlMng->PLightIndex >= 2) {
-        if (PointLightMng[lpMdlMng->PLightIndex].bUse) {
+    if (lpMdlMng->PLightIndex >= 2)
+        if (PointLightMng[lpMdlMng->PLightIndex].bUse)
             UpdatePointLightPos(lpMdlMng->PLightIndex, lpMdlMng->Pos);
-        }
-    }
 }

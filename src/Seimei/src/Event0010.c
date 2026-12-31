@@ -178,11 +178,10 @@ static void ActiS0010Event001(EVENT_MNG_ST *lpEvent, unsigned int Id)
                 KnMsgMng_SendMsg(410066);
             }
         } else {
-            if (GameSt.PlayerId == 0) {
+            if (GameSt.PlayerId == 0)
                 KnMsgMng_SendMsg(410066);
-            } else if (GameSt.PlayerId == 2 || CheckEventFlag(1350)) {
+            else if (GameSt.PlayerId == 2 || CheckEventFlag(1350))
                 KnMsgMng_SendMsg(410067);
-            }
         }
         break;
     }

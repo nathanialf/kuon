@@ -227,8 +227,8 @@ static unsigned int FreeMemory(void *lpMem)
     unsigned int FreeSize;
 
     for (lpAllocMng = AllocMng; lpAllocMng != &AllocMng[2048]; lpAllocMng++) {
-        if (lpAllocMng->bUse) {
-            if (!lpAllocMng->bFree) {
+        if (lpAllocMng->bUse)
+            if (!lpAllocMng->bFree)
                 if (lpAllocMng->addr == FreeAddr) {
                     FreeSize = lpAllocMng->size;
 
@@ -280,8 +280,6 @@ static unsigned int FreeMemory(void *lpMem)
                     }
                     return FreeSize;
                 }
-            }
-        }
     }
     return 0;
 }

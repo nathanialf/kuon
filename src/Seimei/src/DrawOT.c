@@ -63,11 +63,10 @@ static int _SetDrawOT(unsigned char type_, void *pData_, float *world_pos_, unsi
         lpNewOT->lpSprite = pData_;
     }
 
-    if (priority_ == DRAWOT_PRIORITY_FIRST) {
+    if (priority_ == DRAWOT_PRIORITY_FIRST)
         priority_ = 1;
-    } else if (0 < priority_) {
+    else if (0 < priority_)
         priority_++;
-    }
 
     lpNewOT->Dist2 = Math_GetDist2(world_pos_, lpDrawMng->camPos);
     _AddDrawOT(lpNewOT, priority_);
@@ -94,15 +93,13 @@ static void _AddDrawOT(struct DRAW_OT_ST_tag *lpNewOT, unsigned char Priority)
         struct DRAW_OT_ST_tag *lpPreOT = NULL;
 
         while (lpCurOT) {
-            if (lpNewOT->Dist2 > lpCurOT->Dist2) {
+            if (lpNewOT->Dist2 > lpCurOT->Dist2)
                 break;
-            }
             lpPreOT = lpCurOT;
             lpCurOT = lpCurOT->lpNextOT;
         }
-        if (lpCurOT) {
+        if (lpCurOT)
             lpNewOT->lpNextOT = lpCurOT;
-        }
         if (lpPreOT) {
             lpPreOT->lpNextOT = lpNewOT;
         } else {
@@ -151,18 +148,16 @@ void DrawByOT(void)
     for (Priority = 0; Priority < DRAWOT_PRIORITY_NUM; Priority++) {
         switch (Priority) {
         case 3:
-            if (CheckDarkFilter() == 0) {
+            if (CheckDarkFilter() == 0)
                 DrawMirror();
-            }
             break;
         case 4:
             DrawShadow();
             break;
         case 6:
             DrawDarkFilter();
-            if (CheckDarkFilter() != 0) {
+            if (CheckDarkFilter() != 0)
                 DrawMirror();
-            }
             break;
         }
 
@@ -230,9 +225,8 @@ void DrawReverseByOT(void)
         }
 
         if (Priority == 0) {
-            if (!CheckMirrorModel(lpCurOT)) {
+            if (!CheckMirrorModel(lpCurOT))
                 continue;
-            }
             lpMdlPacketMem = TransMapTexPacket(lpCurOT->lpMdlMng, lpMdlPacketMem, 0);
         }
 

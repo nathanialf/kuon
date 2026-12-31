@@ -37,11 +37,9 @@ TEX_MNG *GetTexMngByID(unsigned short id)
     TEX_MNG *lpTexMng;
 
     for (lpTexMng = TexMngSt; lpTexMng != &TexMngSt[512]; lpTexMng++) {
-        if (lpTexMng->bUse) {
-            if (lpTexMng->id == id) {
+        if (lpTexMng->bUse)
+            if (lpTexMng->id == id)
                 return lpTexMng;
-            }
-        }
     }
     return NULL;
 }
@@ -50,15 +48,12 @@ TEX_MNG *GetTexMngByName(void *lpTexList, char *texname)
 {
     TEX_MNG *lpTexMng;
 
-    for (lpTexMng = TexMngSt; lpTexMng != &TexMngSt[512]; lpTexMng++) {
+    for (lpTexMng = TexMngSt; lpTexMng != &TexMngSt[512]; lpTexMng++)
         if (lpTexMng->bUse) {
-            if (lpTexList == NULL || lpTexMng->lpTexList == lpTexList) {
-                if (strcmp(texname, (char *)lpTexMng->texName) == 0) {
+            if (lpTexList == NULL || lpTexMng->lpTexList == lpTexList)
+                if (strcmp(texname, (char *)lpTexMng->texName) == 0)
                     return lpTexMng;
-                }
-            }
         }
-    }
     return NULL;
 }
 
@@ -66,15 +61,12 @@ TEX_MNG *GetTexMngByBaseName(void *lpTexList, char *texname)
 {
     TEX_MNG *lpTexMng;
 
-    for (lpTexMng = TexMngSt; lpTexMng != &TexMngSt[512]; lpTexMng++) {
+    for (lpTexMng = TexMngSt; lpTexMng != &TexMngSt[512]; lpTexMng++)
         if (lpTexMng->bUse) {
-            if (lpTexList == NULL || lpTexMng->lpTexList == lpTexList) {
-                if (strcmp(texname, (char *)lpTexMng->texNameBase) == 0) {
+            if (lpTexList == NULL || lpTexMng->lpTexList == lpTexList)
+                if (strcmp(texname, (char *)lpTexMng->texNameBase) == 0)
                     return lpTexMng;
-                }
-            }
         }
-    }
     return NULL;
 }
 
@@ -116,9 +108,8 @@ void SetTm2Data(void *lpTexList, TM2_PICTURE *lpTm2, char *filename)
     strcpy((char *)lpTexMng->texNameBase, filename);
     SetTm2TransMode(lpTexMng, lpTm2, SetTm2Ext((char *)lpTexMng->texName));
 
-    if (strcmp(filename, "s0080_016.tm2") == 0) {
+    if (strcmp(filename, "s0080_016.tm2") == 0)
         SetCrackWall(lpTexList);
-    }
 
     strcpy(filename, (char *)lpTexMng->texName);
 }
@@ -166,9 +157,8 @@ void SetTexList(void *lpTexList, unsigned int ResetFlag)
     while (lpMdlLink != NULL) {
         SetTm2Data(lpTexList, lpMdlLink->lpFile, lpMdlLink->lpFileName);
         lpMdlLink = lpMdlLink->lpNextNode;
-        if (ResetFlag == 2) {
+        if (ResetFlag == 2)
             ResetVramAddr();
-        }
     }
     if (ResetFlag == 1) {
         ResetVramAddr();

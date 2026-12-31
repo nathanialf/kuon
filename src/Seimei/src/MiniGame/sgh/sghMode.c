@@ -87,9 +87,8 @@ void sghMode_Execute(void)
         return;
     }
 
-    if (gSGH_ModeFnc[pGmInfo->modeID]) {
+    if (gSGH_ModeFnc[pGmInfo->modeID])
         gSGH_ModeFnc[pGmInfo->modeID]();
-    }
 }
 
 static void __sghMode_Init(void)
@@ -286,9 +285,8 @@ static void __sghMode_UserChoiceKomaInit(void)
 
         ok_num = 0;
         tmplist = sghEneThk_GetActIsPossible(&pPadCurInfo->klist, aSpots.spots[0]);
-        if (tmplist.pos[0] != POS_NONE) {
+        if (tmplist.pos[0] != POS_NONE)
             ok_num++;
-        }
         tmplist = sghEneThk_GetActIsPossible(&pPadCurInfo->klist, aSpots.spots[1]);
         if (tmplist.pos[0] != POS_NONE) {
             ok_num++;

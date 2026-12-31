@@ -284,7 +284,7 @@ void CheckDoorOpen(void *lpEventData, int AnimID)
     struct _mdlmng *lpDoor = &MdlMng[DoorObjIndex + 48];
     struct _mdlmng *lpMy = &MdlMng[160];
 
-    if (KnMsgMng_CheckMsgNone()) {
+    if (KnMsgMng_CheckMsgNone())
         if (lpDoor->IndexAnim != AnimID) {
             if (CheckDoorSeal(lpEvent))
                 return;
@@ -302,7 +302,6 @@ void CheckDoorOpen(void *lpEventData, int AnimID)
                 }
             }
         }
-    }
 }
 
 static void SetDoorProc(struct _mdlmng *lpDoor, unsigned int AnimID, struct _mdlmng *lpChar)
@@ -490,17 +489,19 @@ static void ObjPrmProcFunc_BigMonkey(struct _mdlmng *lpObj)
             lpObj->State[2] = 0;
             lpObj->State[3] = 1;
             ChangeAnimParam(lpObj, 1, 0.0f);
-        } else if (lpObj->State[2] % 120 == 0) {
-            int rnd = rand() % 100;
+        } else {
+            if (lpObj->State[2] % 120 == 0) {
+                int rnd = rand() % 100;
 
-            if (rnd < 10) {
-                lpObj->State[4] = lpObj->State[1];
-                lpObj->State[1] = 4;
-                ChangeAnimParam(lpObj, 4, 0.0f);
-            } else if (rnd < 20) {
-                lpObj->State[4] = lpObj->State[1];
-                lpObj->State[1] = 5;
-                ChangeAnimParam(lpObj, 2, 0.0f);
+                if (rnd < 10) {
+                    lpObj->State[4] = lpObj->State[1];
+                    lpObj->State[1] = 4;
+                    ChangeAnimParam(lpObj, 4, 0.0f);
+                } else if (rnd < 20) {
+                    lpObj->State[4] = lpObj->State[1];
+                    lpObj->State[1] = 5;
+                    ChangeAnimParam(lpObj, 2, 0.0f);
+                }
             }
         }
         break;
@@ -523,17 +524,19 @@ static void ObjPrmProcFunc_BigMonkey(struct _mdlmng *lpObj)
             lpObj->State[2] = 0;
             lpObj->State[3] = 3;
             ChangeAnimParam(lpObj, 1, 0.0f);
-        } else if (lpObj->State[2] % 120 == 0) {
-            int rnd = rand() % 100;
+        } else {
+            if (lpObj->State[2] % 120 == 0) {
+                int rnd = rand() % 100;
 
-            if (rnd < 10) {
-                lpObj->State[4] = lpObj->State[1];
-                lpObj->State[1] = 4;
-                ChangeAnimParam(lpObj, 4, 0.0f);
-            } else if (rnd < 20) {
-                lpObj->State[4] = lpObj->State[1];
-                lpObj->State[1] = 5;
-                ChangeAnimParam(lpObj, 2, 0.0f);
+                if (rnd < 10) {
+                    lpObj->State[4] = lpObj->State[1];
+                    lpObj->State[1] = 4;
+                    ChangeAnimParam(lpObj, 4, 0.0f);
+                } else if (rnd < 20) {
+                    lpObj->State[4] = lpObj->State[1];
+                    lpObj->State[1] = 5;
+                    ChangeAnimParam(lpObj, 2, 0.0f);
+                }
             }
         }
         break;
@@ -576,9 +579,8 @@ static void ObjPrmInitFunc_CaveFace(struct _mdlmng *lpObj)
     lpObj->bPresetMatrix = 0;
     lpObj->State[4] = rand() % 4;
     lpObj->State[5] = rand() % 4;
-    if (lpObj->State[4] == lpObj->State[5]) {
+    if (lpObj->State[4] == lpObj->State[5])
         lpObj->State[5] = (lpObj->State[5] + 1) % 4;
-    }
 }
 
 static void ObjPrmProcFunc_CaveFace(struct _mdlmng *lpObj)
@@ -617,19 +619,16 @@ static void ObjPrmProcFunc_CaveFace(struct _mdlmng *lpObj)
     lpObj->lpMdlData->aMorphRate[1] = 0.0f;
     lpObj->lpMdlData->aMorphRate[2] = 0.0f;
     Rate = lpObj->State[3] / 60.0f;
-    if (lpObj->State[4]) {
+    if (lpObj->State[4])
         lpObj->lpMdlData->aMorphRate[lpObj->State[4]] = 1.0f - Rate;
-    }
-    if (lpObj->State[5]) {
+    if (lpObj->State[5])
         lpObj->lpMdlData->aMorphRate[lpObj->State[5]] = Rate;
-    }
     if (++lpObj->State[3] >= 60) {
         lpObj->State[3] = 0;
         lpObj->State[4] = lpObj->State[5];
         lpObj->State[5] = rand() % 4;
-        if (lpObj->State[4] == lpObj->State[5]) {
+        if (lpObj->State[4] == lpObj->State[5])
             lpObj->State[5] = (lpObj->State[5] + 1) % 4;
-        }
     }
 }
 

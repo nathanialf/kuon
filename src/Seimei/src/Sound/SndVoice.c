@@ -94,9 +94,8 @@ void SND_VoiceOffAll(void)
     SND_VOICE *pVoice = s_aVoice;
 
     for (i = 0; i < SND_VOICE_MAX; i++, pVoice++) {
-        if (pVoice->on > 0) {
+        if (pVoice->on > 0)
             _StreamOff(pVoice->vid);
-        }
     }
 
     memset(s_aVoice, 0, sizeof(s_aVoice));
@@ -124,11 +123,9 @@ void SND_VoiceOffSeKind(SE_KIND SeKind)
     SND_VOICE *pVoice = s_aVoice;
 
     for (i = 0; i < SND_VOICE_MAX; i++, pVoice++) {
-        if (pVoice->on > 0) {
-            if (pVoice->SeKind == SeKind) {
+        if (pVoice->on > 0)
+            if (pVoice->SeKind == SeKind)
                 SND_Stop(i);
-            }
-        }
     }
 }
 
@@ -140,13 +137,12 @@ static void _Proc2D(SND_VOICE *pVoice)
     case SND_TYPE_LOOP:
         break;
     default:
-        if (pVoice->flm > 10) {
+        if (pVoice->flm > 10)
             if (fssdsynthGetSeState(pVoice->vid) == 0) {
                 _StreamOff(pVoice->vid);
                 pVoice->on = -1;
                 return;
             }
-        }
         break;
     }
 }
@@ -159,13 +155,12 @@ static void _Proc3D(SND_VOICE *pVoice)
     case SND_TYPE_LOOP:
         break;
     default:
-        if (pVoice->flm > 10) {
+        if (pVoice->flm > 10)
             if (fssdsynthGetSeState(pVoice->vid) == 0) {
                 _StreamOff(pVoice->vid);
                 pVoice->on = -1;
                 return;
             }
-        }
         break;
     }
 
@@ -294,11 +289,10 @@ static void _Pan(SND_VOICE *pVoice)
             if (fToListenerDist >= fMax) {
                 fCoef = fMin / fMax;
             } else {
-                if (fToListenerDist != 0.0f) {
+                if (fToListenerDist != 0.0f)
                     fCoef = fMin / fToListenerDist;
-                } else {
+                else
                     fCoef = 1.0f;
-                }
             }
 
             fVolume = fVoiceVol * powf(fCoef, 1.0f);
@@ -523,9 +517,8 @@ void SND_FadeStop(int iVoiceHandle)
 
     pFade = &s_aFadeInfo[iVoiceHandle];
 
-    if (s_aVoice[iVoiceHandle].on > 0) {
+    if (s_aVoice[iVoiceHandle].on > 0)
         pFade->type = SND_FADE_STOP;
-    }
 }
 
 /* adds a voice to the pack that goes to the driver (derived name) */
@@ -593,9 +586,8 @@ static int _GetBankInfo(int *pBankNo, int *pBankInId, int iSndId)
         SND_CHECK(0 <= _GetSeGroupNo(iSndId) && _GetSeGroupNo(iSndId) < s_iSeGroupNum, -1);
 
         for (iSeNum = 0; iSeNum < SND_RAND_SE_GROUP_NUM; iSeNum++) {
-            if (s_aSeGroup[_GetSeGroupNo(iSndId)].ausSe[iSeNum] == SND_NO_SE) {
+            if (s_aSeGroup[_GetSeGroupNo(iSndId)].ausSe[iSeNum] == SND_NO_SE)
                 break;
-            }
         }
         SND_CHECK(iSeNum > 0, -1);
 
@@ -618,9 +610,8 @@ static int _GetBankInfo(int *pBankNo, int *pBankInId, int iSndId)
                 break;
             }
         }
-        if (iBreak) {
+        if (iBreak)
             break;
-        }
     }
 
     SND_CHECK(0 <= SeKind && SeKind < SE_KIND_MAX, -1);
@@ -691,9 +682,8 @@ int SND_LoadRandSeFromFileInMemory(void *pRandSe)
 
     cnt = 0;
     for (i = 0; i < SND_RAND_SE_MAX; i++, pSeGrp++) {
-        if (pSeGrp->ausSe[0] == SND_NO_SE) {
+        if (pSeGrp->ausSe[0] == SND_NO_SE)
             break;
-        }
         cnt++;
     }
 

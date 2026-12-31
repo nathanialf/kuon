@@ -112,9 +112,8 @@ void RemapVmdTree(struct _vmdtree *lpTree, unsigned int TopAddr)
         REMAP(TopAddr, lpTree->lpSibling);
         REMAP(TopAddr, lpTree->lpTreeReserve);
 
-        if (lpTree->lpChild) {
+        if (lpTree->lpChild)
             RemapVmdTree(lpTree->lpChild, TopAddr);
-        }
         if (lpTree->lpSibling) {
             RemapVmdTree(lpTree->lpSibling, TopAddr);
         }
@@ -153,15 +152,14 @@ void SetVmdData(MDL_DATA *lpMdlData)
     for (i = 0; i < lpVmdHead->ObjectNum; i++, lpVmdObj++) {
         lpVmdObj->lpObjReserve->lpObjSort = NULL;
 
-        if (!strcmp(lpVmdObj->lpObjectName, "lip")) {
+        if (!strcmp(lpVmdObj->lpObjectName, "lip"))
             lpVmdObj->lpObjParam->MorphID = 10;
-        } else if (!strcmp(lpVmdObj->lpObjectName, "lip-t0")) {
+        else if (!strcmp(lpVmdObj->lpObjectName, "lip-t0"))
             lpVmdObj->lpObjParam->MorphID = 11;
-        } else if (!strcmp(lpVmdObj->lpObjectName, "lip-t1")) {
+        else if (!strcmp(lpVmdObj->lpObjectName, "lip-t1"))
             lpVmdObj->lpObjParam->MorphID = 12;
-        } else if (!strcmp(lpVmdObj->lpObjectName, "lip-t2")) {
+        else if (!strcmp(lpVmdObj->lpObjectName, "lip-t2"))
             lpVmdObj->lpObjParam->MorphID = 13;
-        }
     }
 
     lpLastVmdObj = lpVmdHead->lpObject;
@@ -200,11 +198,10 @@ void SetVmdData(MDL_DATA *lpMdlData)
         if (lpVmdObj->lpObjParam->Scissor) {
             lpVmdObj->lpObjReserve->MicroCodeAddr = GetMicroCodeMPG(Vu1ProgMCScissor);
         } else if (lpVmdHead->lpHeadParam->PointLight) {
-            if (lpVmdHead->lpHeadParam->PointLight == 1) {
+            if (lpVmdHead->lpHeadParam->PointLight == 1)
                 lpVmdObj->lpObjReserve->MicroCodeAddr = GetMicroCodeMPG(Vu1ProgMCClipAmbi);
-            } else {
+            else
                 lpVmdObj->lpObjReserve->MicroCodeAddr = GetMicroCodeMPG(Vu1ProgMCClipJointAmbi);
-            }
         } else if (!lpVmdHead->lpHeadParam->ParallelLight) {
             lpVmdObj->lpObjReserve->MicroCodeAddr = GetMicroCodeMPG(Vu1ProgMCClipAmbi);
         } else {
@@ -215,9 +212,8 @@ void SetVmdData(MDL_DATA *lpMdlData)
         case 3:
         case 4:
             lpCurDMA = MakePresetShadowObjPacket(lpCurDMA, lpVmdObj);
-            if (lpVmdObj->lpObjReserve->lpShadowPacket) {
+            if (lpVmdObj->lpObjReserve->lpShadowPacket)
                 lpMdlData->DropShadow = 1;
-            }
             break;
         }
 
@@ -230,9 +226,8 @@ void SetVmdData(MDL_DATA *lpMdlData)
             for (m = 0; m < lpVmdHead->ObjectNum; m++, lpMorphObj++) {
                 if (lpMorphObj->lpObjParam->MorphID != 0) {
                     ID = lpMorphObj->lpObjParam->MorphID - lpVmdObj->lpObjParam->MorphID;
-                    if (ID > 0 && ID < 4) {
+                    if (ID > 0 && ID < 4)
                         apMorphTargetObj[ID - 1] = lpMorphObj;
-                    }
                 }
             }
             lpCurDMA = MakePresetMorphObjPacket(lpCurDMA, lpMdlData, lpVmdObj, apMorphTargetObj);
@@ -277,17 +272,15 @@ static unsigned int *MakePresetObjPacket(unsigned int *lpCurDMA, MDL_DATA *lpMdl
 
         if (lpPrimHead->lpMaterial && lpPrimHead->lpMaterial->DummyPolyId == 255) {
             if (lpPrimHead->lpMaterial) {
-                if (lpPrimHead->lpMaterial->lpReflectionTexture && !lpVmdObj->lpObjParam->Scissor) {
+                if (lpPrimHead->lpMaterial->lpReflectionTexture && !lpVmdObj->lpObjParam->Scissor)
                     lpPrimHead->KickMaterial = 1;
-                }
                 lpCurDMA = MakePresetMaterialPacket(lpCurDMA, lpPrimHead->lpMaterial, lpPrimHead,
                                                     lpMdlData->lpTexList);
 
                 if (lpPrimHead->KickMaterial && lpVmdObj->lpObjParam) {
                     if (lpVmdObj->lpObjParam->TexScroll != 0 &&
-                        lpVmdObj->lpObjParam->TexScroll < 200) {
+                        lpVmdObj->lpObjParam->TexScroll < 200)
                         lpVmdObj->lpObjParam->TexScroll += 200;
-                    }
                 }
 
                 if (lpVmdObj->lpObjParam->Specular) {
@@ -338,9 +331,8 @@ static unsigned int *MakePresetPrimListPacket(unsigned int *lpCurDMA, VMDHEAD *l
     }
     switch (MdlType) {
     case 3:
-        if (lpMaterial && lpMaterial->AlphaBlend.Abe) {
+        if (lpMaterial && lpMaterial->AlphaBlend.Abe)
             PrimReg |= 64;
-        }
         break;
     default:
         PrimReg |= 64;
@@ -536,11 +528,10 @@ static unsigned int *MakePresetMorphObjPacket(unsigned int *lpCurDMA, MDL_DATA *
     lpVmdObj->lpObjReserve->lpMorphPacket = lpCurDMA;
 
     for (i = 0; i < 3; i++) {
-        if (apMorphTargetObj[i]) {
+        if (apMorphTargetObj[i])
             apMorphTargetPrim[i] = apMorphTargetObj[i]->lpPrimHead;
-        } else {
+        else
             apMorphTargetPrim[i] = NULL;
-        }
     }
 
     while (lpPrimHead) {
@@ -548,17 +539,15 @@ static unsigned int *MakePresetMorphObjPacket(unsigned int *lpCurDMA, MDL_DATA *
 
         if (lpPrimHead->lpMaterial && lpPrimHead->lpMaterial->DummyPolyId == 255) {
             if (lpPrimHead->lpMaterial) {
-                if (lpPrimHead->lpMaterial->lpReflectionTexture && !lpVmdObj->lpObjParam->Scissor) {
+                if (lpPrimHead->lpMaterial->lpReflectionTexture && !lpVmdObj->lpObjParam->Scissor)
                     lpPrimHead->KickMaterial = 1;
-                }
                 lpCurDMA = MakePresetMaterialPacket(lpCurDMA, lpPrimHead->lpMaterial, lpPrimHead,
                                                     lpMdlData->lpTexList);
 
                 if (lpPrimHead->KickMaterial && lpVmdObj->lpObjParam) {
                     if (lpVmdObj->lpObjParam->TexScroll != 0 &&
-                        lpVmdObj->lpObjParam->TexScroll < 200) {
+                        lpVmdObj->lpObjParam->TexScroll < 200)
                         lpVmdObj->lpObjParam->TexScroll += 200;
-                    }
                 }
 
                 if (lpVmdObj->lpObjParam->Specular) {
@@ -571,9 +560,8 @@ static unsigned int *MakePresetMorphObjPacket(unsigned int *lpCurDMA, MDL_DATA *
         }
         lpPrimHead = lpPrimHead->lpNext;
         for (i = 0; i < 3; i++) {
-            if (apMorphTargetPrim[i]) {
+            if (apMorphTargetPrim[i])
                 apMorphTargetPrim[i] = apMorphTargetPrim[i]->lpNext;
-            }
         }
     }
 

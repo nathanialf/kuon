@@ -57,21 +57,18 @@ static void E016ActWalk(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             if (rand() % 5) {
                 lpCtrl->bDash = 1;
             }
-            if (lpEne->Target.distXZ < 1.0f) {
+            if (lpEne->Target.distXZ < 1.0f)
                 lpCtrl->bDash = 1;
-            }
         } else {
             angY = NORMALIZE_ANGLE(lpEne->Target.angY);
-            if (rand() % 10) {
+            if (rand() % 10)
                 lpCtrl->bDash = 1;
-            }
             gomy = 1;
         }
 
         if (lpEne->Target.distXZ < 0.1f) {
-            if (!gomy) {
+            if (!gomy)
                 lpCtrl->func.SetActFunc[ENEACT_DEAD](lpEne, lpCtrl, 40);
-            }
         }
     } else {
         angY = Math_GetPosToAngle(lpEne->Pos, lpMy->Pos) - PI;

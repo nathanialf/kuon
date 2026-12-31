@@ -302,11 +302,10 @@ void FreeAllMdlMng(void)
 {
     struct _mdlmng *lpMdlMng;
 
-    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
+    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++)
         if (lpMdlMng->bUse) {
             FreeMdlMng(lpMdlMng);
         }
-    }
 }
 
 /* The packet memory is two halves, one being built while the other is sent.  Derived name. */
@@ -554,11 +553,9 @@ DMY_POLY *GetDummyPolyData(MDL_DATA *lpMdlData, unsigned char type, unsigned cha
     int i;
 
     for (i = 0; i < lpMdlData->DmyPolyNum; i++) {
-        if (type == 255 || lpMdlData->DmyPoly[i].Type == type) {
-            if (lpMdlData->DmyPoly[i].Id == id) {
+        if (type == 255 || lpMdlData->DmyPoly[i].Type == type)
+            if (lpMdlData->DmyPoly[i].Id == id)
                 return &lpMdlData->DmyPoly[i];
-            }
-        }
     }
 
     return NULL;

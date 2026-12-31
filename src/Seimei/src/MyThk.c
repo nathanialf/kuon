@@ -228,9 +228,8 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
     switch (lpCtrl->func.actID) {
     case 0:
         if (lpCtrl->moveRange[0] > PAD_PUSH && !CheckMyTurnAnim(lpMy)) {
-            if (lpAnimCtrl->NumFrame >= 0.0f) {
+            if (lpAnimCtrl->NumFrame >= 0.0f)
                 lpCtrl->func.actID = 1;
-            }
         } else {
             lpCtrl->moveAngle[5] = lpCtrl->moveAngle[4] = lpCtrl->moveAngle[3] =
                 lpCtrl->moveAngle[2] = lpCtrl->moveAngle[1] = lpCtrl->moveAngle[0] = lpMy->Ang[1];
@@ -242,9 +241,8 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
         break;
     case 1:
         if (lpCtrl->moveRange[0] <= PAD_PUSH) {
-            if (lpAnimCtrl->NumFrame >= 0.0f) {
+            if (lpAnimCtrl->NumFrame >= 0.0f)
                 lpCtrl->func.actID = 0;
-            }
         } else {
             if (CheckMyChangeWeapon(lpMy, lpCtrl)) {
                 lpCtrl->func.actID = 7;
@@ -315,12 +313,10 @@ static void MyThkPadMukade(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
                 ChangeAnimParam(lpMy, 134, 0.0f);
             else if (lpCtrl->key.L3H < -100)
                 ChangeAnimParam(lpMy, 131, 0.0f);
-        } else {
-            if (lpCtrl->key.lpPad->button.bit.Rup || lpCtrl->key.lpPad->button.bit.Rleft) {
-                ChangeAnimParam(lpMy, 137, 0.0f);
-                lpCtrl->func.actID = 3;
-                lpMy->AttackNo = 3;
-            }
+        } else if (lpCtrl->key.lpPad->button.bit.Rup || lpCtrl->key.lpPad->button.bit.Rleft) {
+            ChangeAnimParam(lpMy, 137, 0.0f);
+            lpCtrl->func.actID = 3;
+            lpMy->AttackNo = 3;
         }
         break;
     case 131:
@@ -388,9 +384,8 @@ static void MyThkPadTotter(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
             float PadAng =
                 Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V) - -lpDrawMng->camAng[1];
             moveAngle = NORMALIZE_ANGLE(PadAng);
-        } else {
+        } else
             moveAngle = lpCtrl->moveAngle[0];
-        }
     } else if (GameSt.KeyConfType == 1) {
         float PadAng = Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V);
         if (ABS(PadAng) > DEG2RAD(150))

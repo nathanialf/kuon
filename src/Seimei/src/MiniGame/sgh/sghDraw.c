@@ -60,9 +60,8 @@ static void __sghDraw_Koma(void)
             PlayMi3(lpMdlMng);
             sghKoma_AnimeExecute(lpMdlMng);
         }
-        if (!CheckDrawModel(lpMdlMng)) {
+        if (!CheckDrawModel(lpMdlMng))
             continue;
-        }
         DrawModel(lpMdlMng);
         MGDrawShadow(lpMdlMng);
     }
@@ -83,9 +82,8 @@ static void __sghDraw_Dice(void)
             PlayMi3(lpMdlMng);
             sghDice_AnimeExecute(lpMdlMng);
         }
-        if (!CheckDrawModel(lpMdlMng)) {
+        if (!CheckDrawModel(lpMdlMng))
             continue;
-        }
         DrawModel(lpMdlMng);
         MGDrawShadow(lpMdlMng);
     }

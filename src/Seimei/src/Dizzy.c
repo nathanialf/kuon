@@ -138,9 +138,8 @@ void SetDizzy(int Mode)
 void SetLightDizzy(int Mode)
 {
     if (Mode) {
-        if (!DizzyFilterMng[1].Mode) {
+        if (!DizzyFilterMng[1].Mode)
             SetDizzyFilter(DIZZY_LIGHT, 256, 224, 512, 448);
-        }
     } else {
         DizzyFilterMng[1].Counter = 1;
     }
@@ -159,13 +158,11 @@ DIZZY_FILTER_MNG *SetDizzyFilter(unsigned char Mode, short PosX, short PosY, sho
     case DIZZY_APPEAR:
         for (lpDizzyMng = &DizzyFilterMng[2]; lpDizzyMng < &DizzyFilterMng[DIZZY_FILTER_NUM];
              lpDizzyMng++) {
-            if (!lpDizzyMng->Mode) {
+            if (!lpDizzyMng->Mode)
                 break;
-            }
         }
-        if (lpDizzyMng >= &DizzyFilterMng[DIZZY_FILTER_NUM]) {
+        if (lpDizzyMng >= &DizzyFilterMng[DIZZY_FILTER_NUM])
             return NULL;
-        }
         break;
     case DIZZY_GAMEOVER:
         lpDizzyMng = &GameOverFilterMng;
@@ -179,11 +176,10 @@ DIZZY_FILTER_MNG *SetDizzyFilter(unsigned char Mode, short PosX, short PosY, sho
 
     lpDizzyMng->Mode = Mode;
     lpDizzyMng->Flag = 0;
-    if (Mode != DIZZY_GAMEOVER) {
+    if (Mode != DIZZY_GAMEOVER)
         lpDizzyMng->Alpha = 0;
-    } else {
+    else
         lpDizzyMng->Alpha = 112;
-    }
     lpDizzyMng->Counter = 0;
     lpDizzyMng->Rate = 0.0f;
     switch (Mode) {
@@ -252,9 +248,8 @@ void UpdateDizzyFilter(void)
         }
 
         if (lpDizzyMng->Counter == 0) {
-            if (++lpDizzyMng->Alpha >= (lpDizzyMng->Mode != DIZZY_LIGHT ? 96 : 64)) {
+            if (++lpDizzyMng->Alpha >= (lpDizzyMng->Mode != DIZZY_LIGHT ? 96 : 64))
                 lpDizzyMng->Counter = 240;
-            }
         } else if (lpDizzyMng->Counter == 1) {
             if (--lpDizzyMng->Alpha == 0) {
                 lpDizzyMng->Mode = 0;
@@ -424,9 +419,8 @@ static unsigned int *MakeCircleFrameTexture(unsigned int *lpPacket)
 
     for (lpDizzyMng = &DizzyFilterMng[1]; lpDizzyMng < &DizzyFilterMng[DIZZY_FILTER_NUM];
          lpDizzyMng++) {
-        if (lpDizzyMng->Mode != DIZZY_APPEAR) {
+        if (lpDizzyMng->Mode != DIZZY_APPEAR)
             continue;
-        }
 
         *lpPacket++ = DMA_CNT(6);
         *lpPacket++ = 0;
@@ -578,9 +572,8 @@ void DrawGameOver(void)
         }
         SetFontColor((FONT_COLOR){127, 127, 127, 127});
         FontDrawEnd();
-        if (GameOverMng.FontAlpha < 127) {
+        if (GameOverMng.FontAlpha < 127)
             GameOverMng.FontAlpha++;
-        }
         break;
     }
 

@@ -215,18 +215,16 @@ void UpdatePeepCamera(void)
             SetFadeMng(0, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
             if (PeepCamera.Mask) {
                 GameSt.PeepMask = 1;
-                if (CheckEventFlag(120)) {
+                if (CheckEventFlag(120))
                     PeepCamera.Status++;
-                } else {
+                else
                     PeepCamera.Status = PEEP_MANUAL_FADE;
-                }
             } else {
                 PeepCamera.Status++;
             }
 
-            if (PeepCamera.lpInfo->InitEventFunc != NULL) {
+            if (PeepCamera.lpInfo->InitEventFunc != NULL)
                 PeepCamera.lpInfo->InitEventFunc();
-            }
         }
         break;
     case PEEP_FADEIN:
@@ -264,9 +262,8 @@ void UpdatePeepCamera(void)
             SetMyDizzy(1);
             GameSt.PeepMask = 0;
 
-            if (PeepCamera.lpInfo->QuitEventFunc != NULL) {
+            if (PeepCamera.lpInfo->QuitEventFunc != NULL)
                 PeepCamera.lpInfo->QuitEventFunc();
-            }
         }
         break;
     case PEEP_MANUAL_FADE:
@@ -292,9 +289,8 @@ static int ControlPeepCamera(void)
     float NearAng[2]; /* derived name */
     float Stick[2];   /* derived name */
 
-    if (PeepCamera.CamLock) {
+    if (PeepCamera.CamLock)
         return 0;
-    }
 
     if (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown) {
         if (!PeepCamera.CancelOff) {
@@ -312,7 +308,7 @@ static int ControlPeepCamera(void)
             float y;
             float l;
 
-            if (lpObject->bUse) {
+            if (lpObject->bUse)
                 if (!lpObject->bErase) {
                     sceVu0SubVector(Vec, lpObject->Pos, lpDrawMng->camPos);
                     Vec[1] -= 0.5f * lpObject->HitHigh;
@@ -322,9 +318,8 @@ static int ControlPeepCamera(void)
                     x = tanf(Ang[0] - lpDrawMng->camAng[0]);
                     y = tanf(Ang[1] - lpDrawMng->camAng[1]);
                     l = x * x + y * y;
-                    if (l < TAN_4) {
+                    if (l < TAN_4)
                         PeepCamera.Look = PeepCamera.lpInfo->TargetObj[i];
-                    }
                     if (l < TAN_8) {
                         PeepCamera.Visible = PeepCamera.lpInfo->TargetObj[i];
 
@@ -335,23 +330,20 @@ static int ControlPeepCamera(void)
                         }
                     }
                 }
-            }
         }
     }
 
     /* The view narrows while a thing is looked at. */
     if (PeepCamera.Look == PEEP_NONE) {
-        if (lpDrawMng->fov >= PeepCamera.lpCamPath->fov - DEG2RAD(1.0f)) {
+        if (lpDrawMng->fov >= PeepCamera.lpCamPath->fov - DEG2RAD(1.0f))
             lpDrawMng->fov = PeepCamera.lpCamPath->fov;
-        } else {
+        else
             lpDrawMng->fov += DEG2RAD(1.0f);
-        }
     } else {
-        if (lpDrawMng->fov <= DEG2RAD(26.0f)) {
+        if (lpDrawMng->fov <= DEG2RAD(26.0f))
             lpDrawMng->fov = DEG2RAD(25.0f);
-        } else {
+        else
             lpDrawMng->fov -= DEG2RAD(1.0f);
-        }
     }
     DrawSetViewRange();
 
@@ -413,11 +405,10 @@ static int CtrlOlderSister(void)
 
     switch (lpSister->State[1]) {
     case 1:
-        if (PeepCamera.Look == 35) {
+        if (PeepCamera.Look == 35)
             lpSister->State[2]++;
-        } else {
+        else
             lpSister->State[2] = 0;
-        }
         if (lpSister->State[2] > 60) {
             ChangeAnimParam(lpSister, 1, 0.0f);
             lpSister->State[1] = 2;
@@ -429,11 +420,10 @@ static int CtrlOlderSister(void)
         break;
     case 2:
         if (CheckAnimEndFrame(lpSister->lpAnimCtrl)) {
-            if (PeepCamera.Visible != 35) {
+            if (PeepCamera.Visible != 35)
                 lpSister->bErase = 1;
-            } else {
+            else
                 return 1;
-            }
         }
         break;
     case 3:
@@ -570,9 +560,8 @@ void DrawPeepHole(void)
     }
 
     lpTexMng = GetTexMngByName(NULL, "nozoki.tm2");
-    if (lpTexMng == NULL) {
+    if (lpTexMng == NULL)
         return;
-    }
     lpPacket = MakeTexPacket(lpPacket, lpTexMng);
 
     *lpPacket++ = DMA_CNT(10);

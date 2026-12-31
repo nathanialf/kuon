@@ -65,11 +65,10 @@ unsigned int GetBindOffsetByIndex(BINDHEAD *lpBindHead, unsigned short Index)
     }
 
     lpOffset = (BINDOFFSET *)(lpBindHead + 1);
-    for (i = 0; i < lpBindHead->filenum; i++, lpOffset++) {
+    for (i = 0; i < lpBindHead->filenum; i++, lpOffset++)
         if (lpOffset->fileID == Index) {
             return lpOffset->dataoffset;
         }
-    }
     return 0;
 }
 
@@ -83,11 +82,10 @@ unsigned int GetBindOffsetByName(BINDHEAD *lpBindHead, char *fname)
     }
 
     lpOffset = (BINDOFFSET *)(lpBindHead + 1);
-    for (i = 0; i < lpBindHead->filenum; i++, lpOffset++) {
+    for (i = 0; i < lpBindHead->filenum; i++, lpOffset++)
         if (strcmp((char *)lpOffset->nameoffset, fname) == 0) {
             return lpOffset->dataoffset;
         }
-    }
     return 0;
 }
 
@@ -160,6 +158,16 @@ void GetAllBindInfo(char *fname, unsigned int *lsn, unsigned int *size)
             return;
         }
     }
+}
+
+/*
+ * Never called: the linker dropped it. The base's own numbers for its strings show it: the "All.bnd"
+ * that SetAllBindInfo uses has the number of a string first met after the code of GetAllBindInfo,
+ * so a function that used it stood here. What else it did is not known. Derived name.
+ */
+void GetAllBindPath(char *path)
+{
+    MakeCdvdReadPath(path, (char *)GetRootPath(), "All.bnd");
 }
 
 /* Never emitted: expanded in SetAllBindInfo and GetAllBindInfo.  Derived name. */

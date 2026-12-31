@@ -23,9 +23,8 @@ static unsigned int CheckP027StayState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     struct _animCtrl *lpAnimCtrl = lpEne->lpAnimCtrl;
 
     if (lpEne->Target.lpMdl) {
-        if (CheckEneRollState(lpEne, lpCtrl)) {
+        if (CheckEneRollState(lpEne, lpCtrl))
             return 1;
-        }
         if (lpEne->Target.lpMdl->TeamNo != lpEne->TeamNo) {
             switch (lpEne->IndexAnim) {
             case 14:

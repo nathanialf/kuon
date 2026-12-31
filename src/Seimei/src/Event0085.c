@@ -24,9 +24,8 @@ static void InitS0085Event000(EVENT_MNG_ST *lpEvent)
 
         lpEvent->lpMdl[0] = &MdlMng[GetMdlMngIndexByCtrlId(1, 1) + MDLMNG_OBJ];
         ChangeAnimParam(lpEvent->lpMdl[0], 30, 0.0f);
-    } else {
+    } else
         lpEvent->State[0] = 3;
-    }
 }
 
 static void PlayS0085Event000(EVENT_MNG_ST *lpEvent)

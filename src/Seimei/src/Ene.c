@@ -177,13 +177,11 @@ void EneAppear(int EneId, int EneDataIndex, struct _mdlmng *lpEne, float *Pos, f
     }
 
     if (TeamNo == 1) {
-        if (!SetMdlMng(lpEne, &MdlData[EneDataIndex + 4])) {
+        if (!SetMdlMng(lpEne, &MdlData[EneDataIndex + 4]))
             return;
-        }
     } else {
-        if (!SetMdlMng(lpEne, &MdlData[EneDataIndex + 20])) {
+        if (!SetMdlMng(lpEne, &MdlData[EneDataIndex + 20]))
             return;
-        }
     }
 
     sceVu0CopyVector(lpEne->Pos, Pos);
@@ -193,11 +191,10 @@ void EneAppear(int EneId, int EneDataIndex, struct _mdlmng *lpEne, float *Pos, f
     sceVu0CopyVector(lpEne->AngB, lpEne->Ang);
     sceVu0CopyVector(lpEne->Scl, Scl);
 
-    if (lpCtrlSt) {
+    if (lpCtrlSt)
         lpCtrl = lpCtrlSt;
-    } else {
+    else
         lpCtrl = &EneCtrlSt[lpEne - &MdlMng[161]];
-    }
     memset(lpCtrl, 0, sizeof(ENECTRL));
     lpEne->lpCtrlSt = lpCtrl;
 
@@ -245,9 +242,8 @@ void EneAppear(int EneId, int EneDataIndex, struct _mdlmng *lpEne, float *Pos, f
         lpEne->Flags |= 0x20;
     }
 
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < 8; i++)
         lpCtrl->SfxHdl[i] = -1;
-    }
     for (i = 0; i < 8; i++) {
         lpCtrl->SeHdl[i] = 81;
     }
@@ -259,9 +255,8 @@ void EneAppear(int EneId, int EneDataIndex, struct _mdlmng *lpEne, float *Pos, f
         if (EneInitFunc[EneId][0]) {
             EneInitFunc[EneId][0](lpEne, lpCtrl);
         }
-        if (EneInitFunc[EneId][1]) {
+        if (EneInitFunc[EneId][1])
             EneInitFunc[EneId][1](lpEne, lpCtrl);
-        }
     } else {
         if (EneInitFunc[EneId + 50][0]) {
             EneInitFunc[EneId + 50][0](lpEne, lpCtrl);
@@ -379,29 +374,24 @@ void EnePlayAll(void)
 {
     struct _mdlmng *lpEne;
 
-    if (GameSt.Pause) {
+    if (GameSt.Pause)
         return;
-    }
-    if (GameSt.EnePause) {
+    if (GameSt.EnePause)
         return;
-    }
-    if (Menu_TD_IsPlay()) {
+    if (Menu_TD_IsPlay())
         return;
-    }
     if (!KnMsgMng_CheckMsgNone()) {
         return;
     }
 
     for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++) {
-        if (lpEne->bUse) {
+        if (lpEne->bUse)
             EnePlay(lpEne);
-        }
     }
 
     for (lpEne = &MdlMng[211]; lpEne != &MdlMng[219]; lpEne++) {
-        if (lpEne->bUse) {
+        if (lpEne->bUse)
             EnePlay(lpEne);
-        }
     }
 }
 
@@ -453,9 +443,8 @@ void EnePlay(struct _mdlmng *lpEne)
 {
     ENECTRL *lpCtrl = lpEne->lpCtrlSt;
 
-    if (!lpEne->bUse) {
+    if (!lpEne->bUse)
         return;
-    }
     if (CheckEneStop(lpEne)) {
         return;
     }
@@ -485,9 +474,8 @@ void EnePlay(struct _mdlmng *lpEne)
     }
     SetEneDrawByMap(lpEne, lpCtrl);
 
-    if (lpCtrl->func.FrameLastFunc) {
+    if (lpCtrl->func.FrameLastFunc)
         lpCtrl->func.FrameLastFunc(lpEne, lpCtrl);
-    }
 }
 
 /* Aims at the nearest one of the other team in sight. */
@@ -512,9 +500,8 @@ static struct _mdlmng *EneSearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
     lpEne->Target.lpMdl = NULL;
 
-    if (GameSt.EneSearchOff) {
+    if (GameSt.EneSearchOff)
         return NULL;
-    }
     if (lpCtrl->DisableSearch) {
         return NULL;
     }
@@ -523,23 +510,18 @@ static struct _mdlmng *EneSearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     }
 
     for (lpTarget = &MdlMng[160]; lpTarget != &MdlMng[219]; lpTarget++) {
-        if (lpEnePrm->searchType == 2) {
+        if (lpEnePrm->searchType == 2)
             break;
-        }
-        if (!lpTarget->bUse) {
+        if (!lpTarget->bUse)
             continue;
-        }
-        if (lpTarget->TeamNo == lpEne->TeamNo) {
+        if (lpTarget->TeamNo == lpEne->TeamNo)
             continue;
-        }
         if (FinishAttack) {
-            if (!CheckEneFlick(lpTarget) && lpTarget->Hp <= 0) {
+            if (!CheckEneFlick(lpTarget) && lpTarget->Hp <= 0)
                 continue;
-            }
         } else {
-            if (lpTarget->Hp <= 0) {
+            if (lpTarget->Hp <= 0)
                 continue;
-            }
         }
         if (lpTarget->NoSearched) {
             continue;
@@ -563,50 +545,42 @@ static struct _mdlmng *EneSearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             dist = 0.0f;
         }
 
-        if (!(dist <= searchMax)) {
+        if (!(dist <= searchMax))
             continue;
-        }
 
         if (lpTargetPrm->decoy) {
-            if (CheckHitObstructMdl(lpEne, lpTarget, HitHigh) < 1.0f) {
+            if (CheckHitObstructMdl(lpEne, lpTarget, HitHigh) < 1.0f)
                 continue;
-            }
             if (!DecoySearchMode) {
                 DecoySearchMode = 1;
                 distMax = 100000.0f;
             }
-            if (!(dist <= distMax)) {
+            if (!(dist <= distMax))
                 continue;
-            }
         } else {
             if (DecoySearchMode) {
                 continue;
             }
-            if (!(dist <= distMax)) {
+            if (!(dist <= distMax))
                 continue;
-            }
             if (lpEne->TeamNo == 1) {
                 if (lpTarget->lpMdlData->MdlType == 0 && CheckMyDash(lpTarget)) {
                     /* The player is heard running. */
                 } else {
                     if (!(dist <= searchMin)) {
-                        if (!(ABS(Math_GetAngleDist(lpEne->Ang[1], angY)) <= DEG2RAD(searchAng))) {
+                        if (!(ABS(Math_GetAngleDist(lpEne->Ang[1], angY)) <= DEG2RAD(searchAng)))
                             continue;
-                        }
                     }
                 }
             } else {
                 if (!(dist <= searchMin)) {
-                    if (!(ABS(Math_GetAngleDist(lpEne->Ang[1], angY)) <= DEG2RAD(searchAng))) {
+                    if (!(ABS(Math_GetAngleDist(lpEne->Ang[1], angY)) <= DEG2RAD(searchAng)))
                         continue;
-                    }
                 }
             }
-            if (!lpEne->MapHitOff && !lpEnePrm->throughSearch) {
-                if (CheckHitObstructMdl(lpEne, lpTarget, HitHigh) < 1.0f) {
+            if (!lpEne->MapHitOff && !lpEnePrm->throughSearch)
+                if (CheckHitObstructMdl(lpEne, lpTarget, HitHigh) < 1.0f)
                     continue;
-                }
-            }
         }
 
         lpEne->Target.lpMdl = lpTarget;
@@ -614,10 +588,9 @@ static struct _mdlmng *EneSearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         lpEne->Target.distXZ = dist;
         distMax = dist;
 
-        if (lpTarget->lpMdlData->MdlType == 0) {
+        if (lpTarget->lpMdlData->MdlType == 0)
             if (lpEnePrm->searchType == 1)
                 break;
-        }
     }
 
     if (lpEne->Target.lpMdl && lpEne->lpPathMng) {
@@ -712,9 +685,8 @@ void EneAppearProc(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             lpEne->Scl[0] = lpCtrl->SclLimit;
             lpEne->Scl[1] = lpCtrl->SclLimit;
             lpEne->Scl[2] = lpCtrl->SclLimit;
-            if (!lpCtrl->bHitOff) {
+            if (!lpCtrl->bHitOff)
                 lpEne->HitOff = 0;
-            }
         }
     }
 }
@@ -760,11 +732,10 @@ static void SetEneDrawByMap(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
     switch (lpEne->lpHitMap[0]->lpMdlData->MdlType) {
     case 3:
-        if (CheckDrawMapByCamParam(lpEne->lpHitMap[0] - MdlMng)) {
+        if (CheckDrawMapByCamParam(lpEne->lpHitMap[0] - MdlMng))
             lpEne->bEraseByMapDraw = 0;
-        } else {
+        else
             lpEne->bEraseByMapDraw = 1;
-        }
         break;
     case 4:
         lpEne->bEraseByMapDraw = lpEne->lpHitMap[0]->bEraseByMapDraw;
@@ -779,12 +750,10 @@ int CheckEneStop(struct _mdlmng *lpEne)
 {
     ENECTRL *lpCtrl = lpEne->lpCtrlSt;
 
-    if (GameSt.EnePause) {
+    if (GameSt.EnePause)
         return 1;
-    }
-    if (lpCtrl->func.actID != ENEACT_DEAD && lpEne->sceneNo != GameSt.sceneNo) {
+    if (lpCtrl->func.actID != ENEACT_DEAD && lpEne->sceneNo != GameSt.sceneNo)
         return 1;
-    }
     return 0;
 }
 
@@ -795,9 +764,8 @@ int CheckEneDead(struct _mdlmng *lpEne)
     if (!lpEne->bUse) {
         return 1;
     }
-    if (lpCtrl->bDead) {
+    if (lpCtrl->bDead)
         return 1;
-    }
     return 0;
 }
 
@@ -808,9 +776,8 @@ int CheckEneRebirth(struct _mdlmng *lpEne)
     if (!lpEne->bUse) {
         return 0;
     }
-    if (lpCtrl->func.actID == ENEACT_REBIRTH) {
+    if (lpCtrl->func.actID == ENEACT_REBIRTH)
         return 1;
-    }
     return 0;
 }
 
@@ -871,15 +838,12 @@ void SetEneSave(struct _mdlmng *lpEne)
     lpCtrl = lpEne->lpCtrlSt;
     lpAnimCtrl = lpEne->lpAnimCtrl;
 
-    if (lpCtrl->NoSave) {
+    if (lpCtrl->NoSave)
         return;
-    }
-    if (lpCtrl->func.actID == ENEACT_FREE) {
+    if (lpCtrl->func.actID == ENEACT_FREE)
         return;
-    }
-    if (lpCtrl->bFree) {
+    if (lpCtrl->bFree)
         return;
-    }
 
     lpEneSave->bUse = 1;
     lpEneSave->SceneNo = GameSt.sceneNo;
@@ -925,9 +889,8 @@ static void ApplyEneSave(struct _mdlmng *lpEne, ENESAVE *lpEneSave)
     lpEne->HitOff = lpEneSave->HitOff;
     lpEne->GravOff = lpEneSave->GravOff;
     lpEne->MapHitOff = lpEneSave->MapHitOff;
-    if (lpEne->Hp == 0 && lpCtrl->func.actID != ENEACT_REBIRTH) {
+    if (lpEne->Hp == 0 && lpCtrl->func.actID != ENEACT_REBIRTH)
         lpCtrl->bDead = 1;
-    }
     lpCtrl->Rebirth = lpEneSave->Rebirth;
     lpCtrl->RebirthTimer = lpEneSave->RebirthTimer;
     lpCtrl->bWeak = lpEneSave->Weak;
@@ -1004,20 +967,16 @@ static void EneSetItemId(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     int i;
     ENEPARAM *lpEnePrm = lpEne->lpMdlData->lpPrm;
 
-    if (lpCtrl->ItemId) {
+    if (lpCtrl->ItemId)
         return;
-    }
-    if (lpEne->TeamNo != 1) {
+    if (lpEne->TeamNo != 1)
         return;
-    }
 
     for (i = 0; i < 2; i++) {
-        if (!lpEnePrm->item_id[i]) {
+        if (!lpEnePrm->item_id[i])
             continue;
-        }
-        if (rand() % 100 > lpEnePrm->item_rate[i]) {
+        if (rand() % 100 > lpEnePrm->item_rate[i])
             continue;
-        }
         lpCtrl->ItemId = lpEnePrm->item_id[i];
         return;
     }
@@ -1066,20 +1025,18 @@ void EneEraseAllFriend(void)
 {
     struct _mdlmng *lpEne;
 
-    for (lpEne = &MdlMng[211]; lpEne != &MdlMng[219]; lpEne++) {
+    for (lpEne = &MdlMng[211]; lpEne != &MdlMng[219]; lpEne++)
         if (lpEne->bUse && lpEne->Hp > 0) {
             EneEraseFriend(lpEne);
         }
-    }
 }
 
 void EneEraseFriend(struct _mdlmng *lpEne)
 {
     ENECTRL *lpEneCtrl;
 
-    if (!lpEne->bUse || lpEne->Hp <= 0) {
+    if (!lpEne->bUse || lpEne->Hp <= 0)
         return;
-    }
     lpEneCtrl = lpEne->lpCtrlSt;
     lpEne->remnant_HP = lpEne->Hp;
     lpEne->Hp = 0;
@@ -1090,11 +1047,10 @@ void EneClearAllPauseDamage(void)
 {
     struct _mdlmng *lpEne;
 
-    for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++) {
+    for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++)
         if (lpEne->bUse) {
             ((ENECTRL *)lpEne->lpCtrlSt)->PauseTime = 0;
         }
-    }
 }
 
 void EneClearAllPullIn(void)
@@ -1102,11 +1058,9 @@ void EneClearAllPullIn(void)
     struct _mdlmng *lpEne;
 
     for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++) {
-        if (lpEne->bUse) {
-            if (lpEne->IndexAnim == 34) {
+        if (lpEne->bUse)
+            if (lpEne->IndexAnim == 34)
                 EneDeadProc(lpEne, lpEne->lpCtrlSt);
-            }
-        }
     }
 }
 
@@ -1118,9 +1072,8 @@ void EneDramaStartFunc(void)
     for (lpEne = &MdlMng[161]; lpEne != &MdlMng[219]; lpEne++) {
         if (lpEne->bUse) {
             lpEneCtrl = lpEne->lpCtrlSt;
-            if (lpEneCtrl->func.DramaStartFunc) {
+            if (lpEneCtrl->func.DramaStartFunc)
                 lpEneCtrl->func.DramaStartFunc(lpEne, lpEneCtrl);
-            }
         }
     }
 }
@@ -1133,9 +1086,8 @@ void EneDramaEndFunc(void)
     for (lpEne = &MdlMng[161]; lpEne != &MdlMng[219]; lpEne++) {
         if (lpEne->bUse) {
             lpEneCtrl = lpEne->lpCtrlSt;
-            if (lpEneCtrl->func.DramaEndFunc) {
+            if (lpEneCtrl->func.DramaEndFunc)
                 lpEneCtrl->func.DramaEndFunc(lpEne, lpEneCtrl);
-            }
         }
     }
 }

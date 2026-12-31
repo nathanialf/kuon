@@ -157,9 +157,8 @@ void InitCamera(void)
         SetCamEnv(lpCamInfo, lpCamInfo->nowIndex);
         UpdateCamera();
 
-        if (!lpCamInfo->lpCamData) {
+        if (!lpCamInfo->lpCamData)
             GameSt.ControlMode = 1;
-        }
     }
 
     memset(&s_vibration, 0, sizeof(CAM_VIB));
@@ -173,9 +172,8 @@ void RemapCamData(void *lpBuf)
     CAM_DMY_PATH *lpDmyPath;
     CAM_WALL *lpWallData;
 
-    if (!lpCamHead) {
+    if (!lpCamHead)
         return;
-    }
 
     REMAP_OFFSET(lpBuf, lpCamHead->camPath);
     REMAP_OFFSET(lpBuf, lpCamHead->dmyPath);
@@ -304,9 +302,8 @@ unsigned int CheckBackOfCamera(float *Pos)
 {
     if (lpDrawMng->PlaneParam[0] * Pos[0] + lpDrawMng->PlaneParam[1] * Pos[1] +
             lpDrawMng->PlaneParam[2] * Pos[2] + lpDrawMng->PlaneParam[3] >
-        0.0f) {
+        0.0f)
         return 1;
-    }
     return 0;
 }
 
@@ -329,14 +326,12 @@ unsigned int CheckDrawMapByCamParam(int MapNo)
 
     switch (CamCtrlMode) {
     case CAM_CTRL_FREE:
-        if (lpCamInfo->eraseMap[CamId4FreeTarget][MapNo]) {
+        if (lpCamInfo->eraseMap[CamId4FreeTarget][MapNo])
             return 0;
-        }
         break;
     default:
-        if (lpCamInfo->eraseMap[lpCamInfo->nowIndex][MapNo]) {
+        if (lpCamInfo->eraseMap[lpCamInfo->nowIndex][MapNo])
             return 0;
-        }
         break;
     }
     return 1;
@@ -348,9 +343,8 @@ void SetEraseMapData(CAM_INFO *lpCamInfo)
     CAM_PATH *lpCamPath;
     int i, j;
 
-    if (!lpCamInfo->lpCamData) {
+    if (!lpCamInfo->lpCamData)
         return;
-    }
 
     lpCamHead = (CAM_HEAD *)lpCamInfo->lpCamData;
     lpCamPath = (CAM_PATH *)lpCamHead->camPath;
@@ -508,9 +502,8 @@ void UpdateCamAnim(CAM_INFO *lpCamInfo, struct _mdlmng *lpTarget)
         fov = ConvFov(lpFovData0->fov_angle +
                       (lpCamInfo->frame - lpFovData0->key) / lpFovData0->nframe *
                           ((lpFovData0 + 1)->fov_angle - lpFovData0->fov_angle));
-        if (lpDrawMng->fov != fov) {
+        if (lpDrawMng->fov != fov)
             SetCameraFov(fov);
-        }
     } else {
         fov = ConvFov(lpCamPath->fov);
         if (lpDrawMng->fov != fov) {
@@ -552,11 +545,10 @@ static void UpdateTargetCam(CAM_INFO *lpCamInfo, int index, struct _mdlmng *lpTa
                 ABS(Math_GetAngleDist(lpDrawMng->camAng[0], angXLimitMin)); /* derived name */
             float disMax =
                 ABS(Math_GetAngleDist(lpDrawMng->camAng[0], angXLimitMax)); /* derived name */
-            if (disMin < disMax) {
+            if (disMin < disMax)
                 lpDrawMng->camAng[0] = angXLimitMin;
-            } else {
+            else
                 lpDrawMng->camAng[0] = angXLimitMax;
-            }
         }
     }
     if (lpCamPath->limitAngY) {
@@ -568,11 +560,10 @@ static void UpdateTargetCam(CAM_INFO *lpCamInfo, int index, struct _mdlmng *lpTa
                 ABS(Math_GetAngleDist(lpDrawMng->camAng[1], angYLimitMin)); /* derived name */
             float disMax =
                 ABS(Math_GetAngleDist(lpDrawMng->camAng[1], angYLimitMax)); /* derived name */
-            if (disMin < disMax) {
+            if (disMin < disMax)
                 lpDrawMng->camAng[1] = angYLimitMin;
-            } else {
+            else
                 lpDrawMng->camAng[1] = angYLimitMax;
-            }
         }
     }
 }
@@ -603,9 +594,8 @@ static float GetCamFrame(CAM_INFO *lpCamInfo, struct _mdlmng *lpTarget, int CamI
     while (1) {
         tt = GetLineRate(lpPosData0->local_pos, lpPosData1->local_pos, lpTarget->Pos);
 
-        if ((0.0f <= tt) & (tt <= 1.0f)) {
+        if ((0.0f <= tt) & (tt <= 1.0f))
             break;
-        }
         if (lpPosData0->key_no == 0 && tt <= 0.0f) {
             tt = 0.0f;
             break;
@@ -637,9 +627,8 @@ unsigned int CheckCamDirLock(char L3V, char L3H)
 {
     CAM_INFO *lpCamInfo = &GameCamInfo;
 
-    if (lpCamInfo->LockDirFlag < 2) {
+    if (lpCamInfo->LockDirFlag < 2)
         return 0;
-    }
     if (lpCamInfo->LockDirFlag == 2) {
         if (lpCamInfo->LockL3V - 20 > L3V || lpCamInfo->LockL3V + 20 < L3V ||
             lpCamInfo->LockL3H - 20 > L3H || lpCamInfo->LockL3H + 20 < L3H) {
@@ -660,9 +649,8 @@ void FreeGameCamData(int bDataFree)
 {
     CAM_INFO *lpCamInfo = &GameCamInfo;
 
-    if (bDataFree) {
+    if (bDataFree)
         MemFree(lpCamInfo->lpCamData);
-    }
     memset(lpCamInfo, 0, sizeof(CAM_INFO));
 }
 

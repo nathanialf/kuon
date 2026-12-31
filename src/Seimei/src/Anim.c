@@ -557,9 +557,8 @@ void MasterMove(struct _mdlmng *lpMdlMng)
     if (!lpMdlMng->bUse || !lpMdlMng->lpMi3Head)
         return;
 
-    if (lpMdlMng->AnimState != 2) {
+    if (lpMdlMng->AnimState != 2)
         MasterMoveCalc(lpMdlMng);
-    }
 }
 
 static void MasterMoveCalc(struct _mdlmng *lpMdlMng)

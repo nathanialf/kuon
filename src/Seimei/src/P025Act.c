@@ -22,11 +22,10 @@ static void SetP025Stay(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short A
     unsigned short animID = AnimIndex;
 
     lpCtrl->func.actID = ENEACT_STAY;
-    if (lpCtrl->bWeak) {
+    if (lpCtrl->bWeak)
         animID = 91;
-    } else if (animID == 14 && !CheckAnimParam(lpEne, animID)) {
+    else if (animID == 14 && !CheckAnimParam(lpEne, animID))
         animID = 0;
-    }
     ChangeAnimParam(lpEne, animID, 0.0f);
     lpCtrl->stayTimer = 0;
 }
@@ -36,11 +35,10 @@ static void SetP025Walk(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short A
     unsigned short animID = AnimIndex;
 
     lpCtrl->func.actID = ENEACT_WALK;
-    if (lpCtrl->bWeak) {
+    if (lpCtrl->bWeak)
         animID = 91;
-    } else if (animID == 5 && !CheckAnimParam(lpEne, animID)) {
+    else if (animID == 5 && !CheckAnimParam(lpEne, animID))
         animID = 10;
-    }
     ChangeAnimParam(lpEne, animID, 0.0f);
     lpCtrl->walkTimer = 0;
 }
@@ -49,9 +47,8 @@ static void SetP025Dead(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short A
 {
     unsigned short animID = AnimIndex;
 
-    if (lpCtrl->bWeak) {
+    if (lpCtrl->bWeak)
         animID = 92;
-    }
     lpCtrl->func.actID = ENEACT_DEAD;
     ChangeAnimParam(lpEne, animID, 0.0f);
 }
@@ -98,21 +95,23 @@ static int GetP025DamageAnim(void *lpDamageParam)
             } else {
                 animID = 32;
             }
-        } else if (lpDmgPrm->lpTarget->Hp > 0) {
-            if (ABS(Ang) < DEG2RAD(45)) {
-                animID = 22;
-            } else if (ABS(Ang) > DEG2RAD(135)) {
-                animID = 23;
-            } else if (Ang < 0.0f) {
-                animID = 21;
-            } else if (Ang > 0.0f) {
-                animID = 20;
-            }
         } else {
-            if (ABS(Ang) < DEG2RAD(90)) {
-                animID = 40;
+            if (lpDmgPrm->lpTarget->Hp > 0) {
+                if (ABS(Ang) < DEG2RAD(45)) {
+                    animID = 22;
+                } else if (ABS(Ang) > DEG2RAD(135)) {
+                    animID = 23;
+                } else if (Ang < 0.0f) {
+                    animID = 21;
+                } else if (Ang > 0.0f) {
+                    animID = 20;
+                }
             } else {
-                animID = 41;
+                if (ABS(Ang) < DEG2RAD(90)) {
+                    animID = 40;
+                } else {
+                    animID = 41;
+                }
             }
         }
     } else {
@@ -123,8 +122,7 @@ static int GetP025DamageAnim(void *lpDamageParam)
         }
     }
 
-    if (CheckAnimParam(lpDmgPrm->lpTarget, (unsigned short)animID)) {
+    if (CheckAnimParam(lpDmgPrm->lpTarget, (unsigned short)animID))
         return animID;
-    }
     return lpDmgPrm->lpTarget->Hp > 0 ? 22 : 40;
 }

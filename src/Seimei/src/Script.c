@@ -513,14 +513,13 @@ static void SCR_CheckEnterRectangle(SCR_FIFO *ss)
     }
 
     for (lpMdlMng = lpStart; lpMdlMng < lpEnd; lpMdlMng++) {
-        if (lpMdlMng->bUse) {
+        if (lpMdlMng->bUse)
             if (lpMdlMng->Pos[0] >= MinX && lpMdlMng->Pos[0] <= MaxX && lpMdlMng->Pos[2] >= MinZ &&
                 lpMdlMng->Pos[2] <= MaxZ) {
                 fsScr_SetPointerData(&ss->arg[5], lpMdlMng - lpStart);
                 ss->kind = 0;
                 return;
             }
-        }
     }
     fsScr_SetPointerData(&ss->arg[5], -1);
     ss->kind = 0;

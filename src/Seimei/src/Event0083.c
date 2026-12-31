@@ -39,9 +39,8 @@ static void PlayS0083Event000(EVENT_MNG_ST *lpEvent)
                 z = lpMy->Pos[2] - (-223.5f);
 
                 Scale *= 0.9f;
-                if (Scale > 0.5f) {
+                if (Scale > 0.5f)
                     Scale = 0.5f;
-                }
                 if ((x * x) / 25.0f + (z * z) / 9.0f < Scale * Scale) {
                     if (!lpMyCtrl->ClingedDisable && !lpMyCtrl->bControlOff) {
                         SetMyPullIn(lpMy);

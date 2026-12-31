@@ -406,11 +406,10 @@ static void DrawVmdModel(struct _mdlmng *lpMdlMng)
     *lpCurDMA++ = 0;
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_UNPACK(V4_32, 1, 0);
-    if (!(lpDrawMng->DrawFlag & 2)) {
+    if (!(lpDrawMng->DrawFlag & 2))
         sceVu0CopyVector(*((sceVu0FVECTOR *)lpCurDMA)++, lpDrawMng->FogParam);
-    } else {
+    else
         sceVu0CopyVector(*((sceVu0FVECTOR *)lpCurDMA)++, lpDrawMng->FogParam16);
-    }
 
     *lpCurDMA++ = DMA_CNT(2);
     *lpCurDMA++ = 0;
@@ -534,17 +533,13 @@ static void DrawVmdModel(struct _mdlmng *lpMdlMng)
 
     lpVmdObj = lpVmdHead->lpObject;
     while (lpVmdObj) {
-        if (lpVmdObj->GeomObjectId != -1) {
-            if (!(lpDrawMng->DrawFlag & 1) || lpVmdObj->lpObjParam->Mirror) {
-                if (CheckDrawMyWrist(lpMdlMng, lpVmdObj->ObjectId)) {
-                    if (lpVmdObj->lpObjParam->MorphID) {
+        if (lpVmdObj->GeomObjectId != -1)
+            if (!(lpDrawMng->DrawFlag & 1) || lpVmdObj->lpObjParam->Mirror)
+                if (CheckDrawMyWrist(lpMdlMng, lpVmdObj->ObjectId))
+                    if (lpVmdObj->lpObjParam->MorphID)
                         lpCurDMA = DrawVmdMorphObject(lpCurDMA, lpVmdObj, lpMdlMng, lpMatDMA);
-                    } else {
+                    else
                         lpCurDMA = DrawVmdObject(lpCurDMA, lpVmdObj, lpMdlMng, lpMatDMA);
-                    }
-                }
-            }
-        }
         lpVmdObj = (VMDOBJ *)lpVmdObj->lpObjReserve->lpObjSort;
     }
 
@@ -684,11 +679,10 @@ static unsigned int *DrawVmdObject(unsigned int *lpCurDMA, VMDOBJ *lpVmdObj,
     *lpCurDMA++ = 0;
     if (lpDrawMng->ProjectionType == 0) {
         if (bCalcPLightMdl && !lpVmdObj->lpObjParam->Scissor) {
-            if (lpVmdHead->lpHeadParam->PointLight == 1) {
+            if (lpVmdHead->lpHeadParam->PointLight == 1)
                 *lpCurDMA++ = VIF_MSCALF(GetMicroCodeMPG(Vu1ProgMCClipAmbiPLight));
-            } else {
+            else
                 *lpCurDMA++ = VIF_MSCALF(GetMicroCodeMPG(Vu1ProgMCClipJointAmbiPLight));
-            }
         } else {
             *lpCurDMA++ = VIF_MSCALF(lpVmdObj->lpObjReserve->MicroCodeAddr);
         }

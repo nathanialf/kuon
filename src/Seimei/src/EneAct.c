@@ -105,9 +105,8 @@ static void EneActStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         }
         break;
     case 3:
-        if (CheckAnimEndFrame(lpAnimCtrl)) {
+        if (CheckAnimEndFrame(lpAnimCtrl))
             lpCtrl->func.SetActFunc[ENEACT_STAY](lpEne, lpCtrl, 0);
-        }
         break;
     }
 }
@@ -172,9 +171,8 @@ static void EneActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             int biterate = lpEnePrm->bite_rate;
             int pushrate;
 
-            if (!biterate) {
+            if (!biterate)
                 biterate = 50;
-            }
             pushrate = biterate + 20;
             if (pushrate > 100) {
                 pushrate = 100;
@@ -273,9 +271,8 @@ static void EneActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             int biterate = lpEnePrm->bite_rate;
             int pushrate;
 
-            if (!biterate) {
+            if (!biterate)
                 biterate = 50;
-            }
             pushrate = biterate + 20;
             if (pushrate > 100) {
                 pushrate = 100;
@@ -393,9 +390,8 @@ static void EneActDamage(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             lpEne->AnimState = 2;
             lpCtrl->PauseTime--;
         }
-    } else {
+    } else
         lpEne->AnimState = 0;
-    }
 
     if (CheckAnimEndFrame(lpAnimCtrl)) {
         switch (lpEne->IndexAnim) {
@@ -432,9 +428,8 @@ void EneActDead(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             lpEne->AnimState = 2;
             lpCtrl->PauseTime--;
         }
-    } else {
+    } else
         lpEne->AnimState = 0;
-    }
 
     switch (lpEne->IndexAnim) {
     case 30:
@@ -451,11 +446,10 @@ void EneActDead(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         if (lpAnimCtrl) {
             if (lpEne->TeamNo == 0 || lpCtrl->bFree) {
                 if (lpAnimCtrl->EndFrame - 50.0f <= lpAnimCtrl->NumFrame) {
-                    if (lpEne->Alpha >= 0.04f) {
+                    if (lpEne->Alpha >= 0.04f)
                         lpEne->Alpha -= 0.02f;
-                    } else {
+                    else
                         lpEne->Alpha = 0.0f;
-                    }
                 }
             }
             if (CheckAnimEndFrame(lpAnimCtrl)) {
@@ -481,9 +475,8 @@ static void EneActRebirth(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             lpEne->AnimState = 2;
             lpCtrl->PauseTime--;
         }
-    } else {
+    } else
         lpEne->AnimState = 0;
-    }
 
     switch (lpEne->IndexAnim) {
     case 31:
@@ -544,12 +537,10 @@ static void SetEneStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short An
     unsigned short animID = AnimIndex;
 
     lpCtrl->func.actID = ENEACT_STAY;
-    if (AnimIndex == 14 && !CheckAnimParam(lpEne, AnimIndex)) {
+    if (AnimIndex == 14 && !CheckAnimParam(lpEne, AnimIndex))
         animID = 0;
-    }
-    if (AnimIndex == 1 && !CheckAnimParam(lpEne, AnimIndex)) {
+    if (AnimIndex == 1 && !CheckAnimParam(lpEne, AnimIndex))
         animID = 2;
-    }
     ChangeAnimParam(lpEne, animID, 0.0f);
     lpCtrl->stayTimer = 0;
 }
@@ -703,8 +694,7 @@ int CheckEneClingOut(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short Targ
     if (lpCtrl->lpCling->IndexAnim == TargetAnimId) {
         return 1;
     }
-    if (((MY_CTRL *)lpCtrl->lpCling->lpCtrlSt)->func.actID == 8) {
+    if (((MY_CTRL *)lpCtrl->lpCling->lpCtrlSt)->func.actID == 8)
         return 1;
-    }
     return 0;
 }

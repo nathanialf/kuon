@@ -29,9 +29,8 @@ static void P027ActStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         }
         break;
     case 3:
-        if (CheckAnimEndFrame(lpAnimCtrl)) {
+        if (CheckAnimEndFrame(lpAnimCtrl))
             lpCtrl->func.SetActFunc[ENEACT_STAY](lpEne, lpCtrl, 0);
-        }
         break;
     }
 }

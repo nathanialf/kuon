@@ -91,22 +91,20 @@ void UpdateBlast(void)
         if (lpBlast->bUse) {
             lpBlast->Frame -= 1.0f;
 
-            if (lpBlast->Frame < 30.0f) {
+            if (lpBlast->Frame < 30.0f)
                 lpBlast->Power -= 0.008f;
-            } else if (lpBlast->Frame < 60.0f) {
+            else if (lpBlast->Frame < 60.0f)
                 lpBlast->Power += 0.005f;
-            } else {
+            else
                 lpBlast->Power += 0.0005f;
-            }
 
             NowFrame = lpBlast->MaxFrame - lpBlast->Frame;
-            if (NowFrame < 20.0f) {
+            if (NowFrame < 20.0f)
                 GameSt.NegaPosi = 128;
-            } else if (NowFrame < 50.0f) {
+            else if (NowFrame < 50.0f)
                 GameSt.NegaPosi = 128 - (int)(NowFrame - 20.0f) * 4;
-            } else {
+            else
                 GameSt.NegaPosi = 0;
-            }
 
             sceVu0Normalize(lpBlast->Dir, lpBlast->Dir);
             sceVu0ScaleVector(lpBlast->Dir, lpBlast->Dir, lpBlast->Power);
@@ -134,11 +132,10 @@ BLAST_MNG *GetFirstBlastDir(void)
 {
     BLAST_MNG *lpBlast;
 
-    for (lpBlast = BlastMng; lpBlast != &BlastMng[8]; lpBlast++) {
+    for (lpBlast = BlastMng; lpBlast != &BlastMng[8]; lpBlast++)
         if (lpBlast->bUse) {
             return lpBlast;
         }
-    }
     return NULL;
 }
 

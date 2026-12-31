@@ -61,9 +61,8 @@ void SetAniData(int Index, void *lpMdlLink)
     ANI_CHUNK_HEAD *lpChunkHead;
     MDL_DATA *lpMdlData = &MdlData[Index];
 
-    if (!lpMdlLink) {
+    if (!lpMdlLink)
         return;
-    }
 
     lpMdlData->lpAniHead = ((struct _mdllink *)lpMdlLink)->lpFile;
     lpAniHead = lpMdlData->lpAniHead;

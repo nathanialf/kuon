@@ -91,16 +91,14 @@ static void PlayS0006Event000(EVENT_MNG_ST *lpEvent)
                 ChangeAnimParam(lpEne, 0, 0.0f);
                 lpEvent->State[2]++;
 
-                if (lpEvent->State[2] == 2 || lpEvent->State[2] == 1) {
+                if (lpEvent->State[2] == 2 || lpEvent->State[2] == 1)
                     lpEvent->State[3] = 1;
-                }
             }
             break;
         case 1:
             if ((lpEvent->State[2] == 2 || lpEvent->State[2] == 1) && lpEvent->State[3] > 0) {
-                if (++lpEvent->State[3] <= 180) {
+                if (++lpEvent->State[3] <= 180)
                     break;
-                }
                 lpEvent->State[3] = 0;
             }
 
@@ -211,11 +209,10 @@ static void PlayS0006Event001(EVENT_MNG_ST *lpEvent)
             zz = aWanderPos[lpEvent->State[2] + 1][2] - aWanderPos[lpEvent->State[2]][2];
             Angle = NORMALIZE_ANGLE(Math_VectorToAngle(-xx, -zz));
 
-            if (lpEvent->State[2] % 2 == 0) {
+            if (lpEvent->State[2] % 2 == 0)
                 lpEne->Ang[1] += RotSpeed;
-            } else {
+            else
                 lpEne->Ang[1] -= RotSpeed;
-            }
 
             if (ABS(Math_GetAngleDist(lpEne->Ang[1], Angle)) < RotSpeed) {
                 lpEvent->State[1] = 0;
