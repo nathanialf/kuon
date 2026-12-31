@@ -244,6 +244,7 @@ static void LoadDramaFogSphere(void) /* derived name */
 static void LoadInhibitReflect(unsigned char *abDrawMillor) /* derived name */
 {
     char *token;
+    int id;
 
     memset(abDrawMillor, 1, 1024);
 
@@ -252,7 +253,8 @@ static void LoadInhibitReflect(unsigned char *abDrawMillor) /* derived name */
         if (strcmp(token, "\r") == 0) {
             break;
         }
-        abDrawMillor[atoi(token)] = 0;
+        id = atoi(token);
+        abDrawMillor[id] = 0;
         token = strtok(0, ",=\n");
     }
 }
