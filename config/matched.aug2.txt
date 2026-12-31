@@ -561,3 +561,7 @@
 00a332f0 00a33330 .bss src/fslib/fsmpg/fsmpg.c
 0016b930 0016ba78 .text src/Seimei/src/rta_util.c
 00229000 0022af44 .data src/Seimei/src/rta_util.c
+002573e0 002573ec .rodata src/Seimei/src/MiniGame/sgh/sghMsg.c
+00250210 00250290 .data src/Seimei/src/MiniGame/sgh/sghMsg.c
+00257830 00257858 .sdata src/Seimei/src/MiniGame/sgh/sghMsg.c
+0020dc30 0020e9b4 .text src/Seimei/src/MiniGame/sgh/sghMsg.c

@@ -8,26 +8,7 @@
 #define SEIMEI_KUONMENU_H
 
 #include "sce/libvu0.h"
-
-/* Of util.c, whose header is not in the tree yet. */
-struct _MNG_STATE_ST {
-    int state;                    /* 0 */
-    unsigned int flag;            /* 4 */
-    unsigned int calc_total_time; /* 8 */
-    unsigned int total_time;      /* 12 */
-    unsigned int get_time;        /* 16 */
-    unsigned int dmy[3];          /* 20 */
-};
-
-int ReadFile(unsigned char **pOutputData, char *pFileName, int file_type);
-void *_MemAlloc(unsigned int size);
-int MngState_Init(struct _MNG_STATE_ST *pMngState);
-void MngState_ResetTime(struct _MNG_STATE_ST *pMngState);
-void MngState_GetStartTime(struct _MNG_STATE_ST *pMngState);
-void MngState_GetEndTime(struct _MNG_STATE_ST *pMngState);
-int MngState_UpdateExeCheck(struct _MNG_STATE_ST *pMngState);
-int MngState_DrawExeCheck(struct _MNG_STATE_ST *pMngState);
-float GetDist_(float *v1, float *v2);
+#include "util.h"
 
 enum _KUON_MENU__TYPE_EN {
     KUON_MENU__TEST_MENU = 0,
