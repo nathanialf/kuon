@@ -21,3 +21,14 @@ src/Seimei/src/ItemMng.c _InitSequenceData.aP2_Book
 src/Seimei/src/ItemMng.c ItemMng_CallBack_FinishLoadFile_ItemList.aItemList type=@anon9[124] image=@1368
 src/Seimei/src/MCIconData.c KuonIconData
 src/Seimei/src/Object.c BigMonkeyPath
+src/Seimei/src/Event0002.c PlayS0002Event001.Range
+src/Seimei/src/Event0008.c PlayS0008Event001.WaterDropSEPos
+src/Seimei/src/Event0010.c PlayS0010Event000.Range
+src/Seimei/src/Event0010.c PlayS0010Event000.FallPos
+src/Seimei/src/Event0010.c PlayS0010Event002.ComeInPos
+src/Seimei/src/Event0010.c PlayS0010Event002.Range
+src/Seimei/src/Event0010.c PlayS0010Event003.AwayPos
+src/Seimei/src/Event0033.c PlayS0033Event000.Center
+src/Seimei/src/Event0041.c PlayS0041Event000.Range
+src/Seimei/src/Event0041.c PlayS0041Event000.FallPos
+src/Seimei/src/EtcEvent.c EtcEventMng_EneExtGeneEvent_Start_Corpse.pos2
