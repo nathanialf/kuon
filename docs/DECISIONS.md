@@ -1718,3 +1718,17 @@ base's `.debug` names 209 sources under `C:\cs4\Seimei`, ours the same
    spelling the developer used, and a type the base has and ours lacks
    names a declaration the file is missing. Declarations follow the
    base's `.debug` in both.
+
+### Link-removed functions: only what a witness fixes (2026-12-31)
+
+Ruling 3 is restated after the finishing passes began writing removed
+functions with bodies modelled on siblings (for example a 72-line
+`DrawMapEvent` in `Map.c`). A function the link removed is written
+with exactly what witnesses fix: its place (variable order, free
+lines), the file variables only it used, the local arrays and types
+the base's `.debug` shows without an owner, and a name (attested or
+derived). Statements beyond those are not the developer's text and are
+not written to bring a counter interval closer: a short interval is
+recorded, not filled. Bodies already landed that go beyond their
+witnesses are trimmed to this in the audit (F21); the comment on each
+says what attests it.
