@@ -591,3 +591,20 @@ reversed. So the `src/` row of `config/flags.aug2.txt` carries
   base encodes as `or` and the 2.9 assembler as `daddu`; the 2.96
   assembler with `-mgp32` gives `or`. Which assembler and mode built the
   2.8.0 start-up module is not settled; it stays a stub.
+
+- The `inline` keyword in game code is withdrawn (maintainer, 2026-12-31),
+  and the paragraph above that accepted it for `Rta.c` no longer stands.
+  The image records no compiler options, so a keyword deduced from how the
+  compiler behaves under an inferred row is not the developer's text.
+  Every `inline` was removed from the game sources (all on `main` are
+  byte-equal without it); `tools/check_dev_native.py` refuses the keyword
+  outside `src/sce/` and `src/include/`. A file that is equal only with
+  it (`Rta.c`: two helpers larger than the automatic limit that the base
+  expands) is held with the other inliner residuals until the cause is
+  found. The aim is the developer's source AND the developer's bytes; a
+  source that merely compiles to the bytes is not accepted.
+- D7 amended (maintainer, 2026-12-31): the symbol table and the debug
+  dumps stay untracked, and they inform the code: every function, variable
+  and source file carries the name the image gives, in the sources and on
+  the dashboard, unmatched functions included
+  (`publish_unmatched_names` in `tools/kuon_version.py`).

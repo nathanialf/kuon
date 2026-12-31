@@ -55,7 +55,7 @@ static void UpdatePadVibPlan(void);
 static int CheckPauseEnable(void);
 
 /* The four below are derived: the line table gives their expansions one source line each. */
-static inline void ClearPadLargeVib(int port) /* derived name */
+static void ClearPadLargeVib(int port) /* derived name */
 {
     PADVIB *lpPadVib = &PadVib[port];
 
@@ -65,7 +65,7 @@ static inline void ClearPadLargeVib(int port) /* derived name */
     lpPadVib->LargeFrame = 0.0f;
 }
 
-static inline void ClearPadSmallVib(int port) /* derived name */
+static void ClearPadSmallVib(int port) /* derived name */
 {
     PADVIB *lpPadVib = &PadVib[port];
 
@@ -73,14 +73,14 @@ static inline void ClearPadSmallVib(int port) /* derived name */
     lpPadVib->SmallFrame = 0.0f;
 }
 
-static inline void ClearPadVibPlan(int no) /* derived name */
+static void ClearPadVibPlan(int no) /* derived name */
 {
     if (no < 8) {
         memset(&PadVibPlan[no], 0, sizeof(PADVIBPLAN));
     }
 }
 
-static inline PADVIBPLAN *GetFreePadVibPlan(void) /* derived name */
+static PADVIBPLAN *GetFreePadVibPlan(void) /* derived name */
 {
     int i;
     PADVIBPLAN *lpPadVibPlan = PadVibPlan;
@@ -282,7 +282,7 @@ void PadUpdate(void)
 }
 
 /* Derived: the line table gives its expansion one source line. */
-static inline void PadPause(void) /* derived name */
+static void PadPause(void) /* derived name */
 {
     PADDATA *lpPad = lpPadData[GameSt.padport];
     unsigned short stick;

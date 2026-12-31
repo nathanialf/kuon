@@ -14,7 +14,7 @@ The function table is a scan of the stripped ELF (`tools/survey_elf.py`), so the
 
 | directory | functions | bytes |
 |---|---:|---:|
-| Seimei | 614 / 614 | 139168 / 139168 |
+| Seimei | 614 / 2653 | 139168 / 893180 |
 | fslib | 131 / 131 | 19232 / 19232 |
 | sce | 912 / 912 | 182116 / 182116 |
-| unassigned | 0 / 2196 | 0 / 804028 |
+| unassigned | 0 / 157 | 0 / 50016 |

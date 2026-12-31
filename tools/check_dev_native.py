@@ -50,7 +50,7 @@ Refused, in the staged (or every tracked) source under src/:
      the tokens above is refused where it is defined)
 
 Allowed and not flagged: alignment (`alignas`, `__attribute__((aligned))`),
-`inline`, `static`, `const`, `#pragma once`, `#pragma pack` and
+`static`, `const`, `#pragma once`, `#pragma pack` and
 `#pragma options align` (layout facts, not codegen steers).
 
 Exceptions live in tools/dev_native_allow.txt as
@@ -94,6 +94,11 @@ RULES = [
     ("hidden forceinline", re.compile(r"(?<![A-Za-z0-9_])__forceinline(?![A-Za-z0-9_])")),
 ]
 # Instructions no C statement produces. Grows only by ruling.
+# Game code only (not SCE's or GCC's own sources under src/sce/): the image
+# records no compiler options, so an `inline` keyword there is a guess about
+# the developer's text that steers the inliner (maintainer, 2026-12-31).
+GAME_INLINE_RE = re.compile(r"(?<![A-Za-z0-9_])(__inline__|__inline|inline)\s+(?!assembly|asm)[A-Za-z_]")
+
 MACHINE_ONLY = ("sync", "sync.l", "sync.p", "ei", "di")
 MACHINE_ONLY_RE = re.compile(r"(?<![A-Za-z0-9_])(__asm__|__asm|asm)\s*(volatile\s*|__volatile__\s*)?\(\s*\"\s*("
                              + "|".join(re.escape(m) for m in MACHINE_ONLY) + r")\s*\"\s*\)\s*;")
@@ -173,6 +178,8 @@ def check_file(path: Path, rel: str, allow) -> list[str]:
         for name, rx in RULES:
             if rx.search(code):
                 hits.append(name)
+        if not rel.startswith(("src/sce/", "src/include/")) and GAME_INLINE_RE.search(code):
+            hits.append("inline keyword in game code")
         if VOLATILE_RE.search(HW_REGISTER_RE.sub("", code)) and not (had_comment or prev_had_comment):
             hits.append("volatile without a reason in a comment on this line or the line above")
         if hits:
@@ -236,11 +243,12 @@ def self_test() -> int:
         '#pragma dont_inline on',
         '#pragma push',
         '__declspec(section ".text") void k(void);',
+        'inline int add(int a, int b) { return a + b; }',
+        'static inline int one(void) { return 1; }',
     ]
     good = [
         'struct alignas(16) V { float x[4]; };',
         'typedef float V4 __attribute__((aligned(16)));',
-        'inline int add(int a, int b) { return a + b; }',
         '/* the IOP writes this handle */ volatile int handle;',
         '// written by the audio thread\nvolatile int ready;',
         '#pragma once',

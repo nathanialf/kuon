@@ -5,7 +5,7 @@
 int toupper(int c);
 
 /* The offset of a character in a string, -1 when it is not there. */
-static inline int SearchChar(char *lpStr, char c) /* derived name */
+static int SearchChar(char *lpStr, char c) /* derived name */
 {
     char *lpPos = lpStr;
 

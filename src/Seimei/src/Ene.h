@@ -201,8 +201,8 @@ int SFX_Create_OnDir_Dmg(unsigned short sfx_idx_, float *vPos_, float *vDir_, un
 void SfxCalc_MakeMatrixFromPYR(float (*mrx_)[4], float pitch_, float yaw_, float roll_);
 
 /* A matrix from pitch, yaw and roll, and a position. */
-static inline void MakeMatrixFromAngPos(float (*mrx_)[4], const float *ang_,
-                                        float *pos_) /* derived name */
+static void MakeMatrixFromAngPos(float (*mrx_)[4], const float *ang_,
+                                 float *pos_) /* derived name */
 {
     SfxCalc_MakeMatrixFromPYR(mrx_, ang_[0], ang_[1], ang_[2]);
     sceVu0CopyVector(mrx_[3], pos_);

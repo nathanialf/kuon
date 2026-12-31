@@ -239,8 +239,8 @@ void SetVmdData(MDL_DATA *lpMdlData)
 }
 
 /* The specular colour and power of a material. */
-static inline unsigned int *MakePresetSpecularPacket(unsigned int *lpCurDMA,
-                                                     VMDMATERIAL *lpMaterial) /* derived name */
+static unsigned int *MakePresetSpecularPacket(unsigned int *lpCurDMA,
+                                              VMDMATERIAL *lpMaterial) /* derived name */
 {
     sceVu0FVECTOR SpecParam;
     sceVu0FVECTOR SpecColor;
@@ -570,8 +570,8 @@ static unsigned int *MakePresetMorphObjPacket(unsigned int *lpCurDMA, MDL_DATA *
 }
 
 /* Turns the vertices of a morph target into differences from the base's, once. */
-static inline void SetMorphVertex(VMDVERTEX *lpTarget, VMDVERTEX *lpBase,
-                                  unsigned char VertexNum) /* derived name */
+static void SetMorphVertex(VMDVERTEX *lpTarget, VMDVERTEX *lpBase,
+                           unsigned char VertexNum) /* derived name */
 {
     while (VertexNum--) {
         if (!lpTarget->Morph) {

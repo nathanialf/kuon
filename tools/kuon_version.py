@@ -25,7 +25,7 @@ DISCS = {
         "product": "SLUS-21007",
         "image": "Kuon_Aug2.bin",
         "text": (0x100000, 0x21C634),
-        "gate": "segment",
+        "gate": "segment", "publish_unmatched_names": True,
     },
     "usa": {
         "region": "USA retail",

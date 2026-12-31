@@ -23,7 +23,7 @@ static VRAMMNG VramMngSt;
 VRAMMNG *lpVramMng = &VramMngSt;
 
 /* The bytes of a frame buffer. */
-static inline int GetFrameSize(int w, int h, int psm) /* derived name */
+static int GetFrameSize(int w, int h, int psm) /* derived name */
 {
     switch (psm) {
     case PSMCT32:
@@ -38,7 +38,7 @@ static inline int GetFrameSize(int w, int h, int psm) /* derived name */
 }
 
 /* The bytes of a depth buffer. */
-static inline int GetZBufSize(int w, int h, int zpsm) /* derived name */
+static int GetZBufSize(int w, int h, int zpsm) /* derived name */
 {
     switch (zpsm) {
     case PSMZ32:
@@ -123,7 +123,7 @@ int GetTexSize(int w, int h, int psm)
 }
 
 /* The bytes of a CLUT entry. */
-static inline int GetClutByte(int cpsm) /* derived name */
+static int GetClutByte(int cpsm) /* derived name */
 {
     switch (cpsm) {
     case PSMCT32:

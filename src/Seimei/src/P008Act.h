@@ -12,7 +12,7 @@
 #include "Param.h"
 
 /* The player's model. */
-static inline struct _mdlmng *GetPcMdl(void) /* derived name */
+static struct _mdlmng *GetPcMdl(void) /* derived name */
 {
     return &MdlMng[160];
 }
