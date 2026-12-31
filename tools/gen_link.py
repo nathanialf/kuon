@@ -79,10 +79,9 @@ def read_symbols(path):
     return out
 
 
-def base_symbols(elf_path):
-    """name -> address from the base ELF's own symbol table, when it has one
-    (the preview build's does; the retail ELF is stripped). A global name
-    wins; a static's name is used only when one address carries it."""
+def base_symbol_sets(elf_path):
+    """(globals, statics) of the base ELF's own symbol table: name -> address,
+    and name -> every address a static of that name has."""
     glob, loc = {}, {}
     with open(elf_path, "rb") as f:
         tab = ELFFile(f).get_section_by_name(".symtab")
@@ -95,6 +94,14 @@ def base_symbols(elf_path):
                 loc.setdefault(sym.name, set()).add(sym["st_value"])
             else:
                 glob[sym.name] = sym["st_value"]
+    return glob, loc
+
+
+def base_symbols(elf_path):
+    """name -> address from the base ELF's own symbol table, when it has one
+    (the preview build's does; the retail ELF is stripped). A global name
+    wins; a static's name is used only when one address carries it."""
+    glob, loc = base_symbol_sets(elf_path)
     out = {n: next(iter(a)) for n, a in loc.items() if len(a) == 1}
     out.update(glob)
     return out
