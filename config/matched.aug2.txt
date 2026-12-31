@@ -727,3 +727,6 @@
 001a1490 001a232c .text src/Seimei/src/Mirror.c
 00257a9c 00257aa0 .sbss src/Seimei/src/Mirror.c
 00a37090 00a37ef0 .bss src/Seimei/src/Mirror.c
+0024f290 0025001c .data src/Seimei/src/MiniGame/TMKSpriteInit.c
+00257810 00257830 .sdata src/Seimei/src/MiniGame/TMKSpriteInit.c
+00201900 002043e8 .text src/Seimei/src/MiniGame/TMKSpriteInit.c
