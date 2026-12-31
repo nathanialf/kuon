@@ -25,65 +25,6 @@ enum { TEXMODE_NORMAL, TEXMODE_FRAMEBUFF }; /* derived names */
 
 enum { FVF_COLOR = 1, FVF_TEX = 2, FVF_NORMAL = 4, FVF_POS = 8 }; /* derived names */
 
-/* derived names: GS registers by address */
-#define GS_PRIM 0
-#define GS_RGBAQ 1
-#define GS_ST 2
-#define GS_UV 3
-#define GS_XYZF2 4
-#define GS_CLAMP_1 8
-#define GS_XYZF3 12
-#define GS_AD 14
-#define GS_XYOFFSET_1 24
-#define GS_TEXA 59
-#define GS_SCISSOR_1 64
-#define GS_FRAME_1 76
-#define GS_ZBUF_1 78
-
-/* derived names: the values of GS registers */
-#define SET_TEX0(tbp, tbw, psm, tw, th, tcc)                                                       \
-    ((unsigned long)(tbp) | ((unsigned long)(tbw) << 14) | ((unsigned long)(psm) << 20) |          \
-     ((unsigned long)(tw) << 26) | ((unsigned long)(th) << 30) | ((unsigned long)(tcc) << 34))
-#define SET_TEST(ate, atst, aref, afail, date, datm, zte, ztst)                                    \
-    ((unsigned long)(ate) | ((unsigned long)(atst) << 1) | ((unsigned long)(aref) << 4) |          \
-     ((unsigned long)(afail) << 12) | ((unsigned long)(date) << 14) |                              \
-     ((unsigned long)(datm) << 15) | ((unsigned long)(zte) << 16) | ((unsigned long)(ztst) << 17))
-#define SET_RGBAQ(r, g, b, a, q)                                                                   \
-    ((unsigned long)(r) | ((unsigned long)(g) << 8) | ((unsigned long)(b) << 16) |                 \
-     ((unsigned long)(a) << 24) | ((unsigned long)(q) << 32))
-#define SET_FRAME(fbp, fbw, psm, fbmsk)                                                            \
-    ((unsigned long)(fbp) | ((unsigned long)(fbw) << 16) | ((unsigned long)(psm) << 24) |          \
-     ((unsigned long)(fbmsk) << 32))
-#define SET_XYOFFSET(ofx, ofy) ((unsigned long)(ofx) | ((unsigned long)(ofy) << 32))
-#define SET_SCISSOR(x0, x1, y0, y1)                                                                \
-    ((unsigned long)(x0) | ((unsigned long)(x1) << 16) | ((unsigned long)(y0) << 32) |             \
-     ((unsigned long)(y1) << 48))
-#define SET_ZBUF(zbp, psm, zmsk)                                                                   \
-    ((unsigned long)(zbp) | ((unsigned long)(psm) << 24) | ((unsigned long)(zmsk) << 32))
-#define SET_TEXA(ta0, aem, ta1)                                                                    \
-    ((unsigned long)(ta0) | ((unsigned long)(aem) << 15) | ((unsigned long)(ta1) << 32))
-#define SET_UV(u, v) ((unsigned long)(u) | ((unsigned long)(v) << 16))
-#define SET_XYZ(x, y, z)                                                                           \
-    ((unsigned long)(x) | ((unsigned long)(y) << 16) | ((unsigned long)(z) << 32))
-#define SET_CLAMP(wms, wmt) ((unsigned long)(wms) | ((unsigned long)(wmt) << 2))
-#define PRIM_IIP 0x8
-#define PRIM_TME 0x10
-#define PRIM_FGE 0x20
-#define PRIM_ABE 0x40
-#define PRIM_FST 0x100
-
-/* derived names: what the packets put in them */
-#define Z_TEST() SET_TEST(1, 0, 0, 3, 0, 0, 1, s_rndr_stt.b.bZTest ? 2 : 1)
-#define TEX0()                                                                                     \
-    (s_rndr_stt.b.tex_mode == TEXMODE_FRAMEBUFF                                                    \
-         ? SET_TEX0(FB_COPY_TBP, (unsigned short)((1U << s_fb_width_pow) / 64), 1, s_fb_width_pow, \
-                    s_fb_height_pow, 0)                                                            \
-         : *(unsigned long *)&s_pTex->lpTm2->tex0)
-
-/* derived name: one register or value of an A+D packet */
-#define PUT64(p, value) *((unsigned long *)(p))++ = (value)
-#define PUT128(p, value) *((u_long128 *)(p))++ = *(u_long128 *)(value)
-
 typedef struct {
     sceVu0IVECTOR ver[4]; /* 0 */
 
@@ -140,6 +81,26 @@ static int CalcFog(float z);
 static void MakeWSMatrix(sceVu0FMATRIX mrx, float *pos, float z_offset);
 static void WldToScr(float *scr, float *pos, float z_offset);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SfxDraw_SetBlendType(unsigned short type_)
 { s_rndr_stt.b.blend_type = type_; }
 void SfxDraw_SetTexWrapMode(unsigned short mode_) { s_rndr_stt.b.texwrap_mode = mode_; }
@@ -149,6 +110,7 @@ void SfxDraw_EnableZTest(int bEnable_)
 { s_rndr_stt.b.bZTest = bEnable_; }
 void SfxDraw_EnableFog(int bEnable_)
 { s_rndr_stt.b.bFog = bEnable_; }
+
 void SfxDraw_SetRenderStateBlock(u_long128 state_)
 { s_rndr_stt.sb = state_; }
 u_long128 SfxDraw_GetRenderStateBlock(void) { return s_rndr_stt.sb; }
@@ -157,6 +119,13 @@ void SfxDraw_UseTexture(int bUse_)
 void SfxDraw_SetPrimitiveType(unsigned short type_) { s_rndr_stt.b.prim_type = type_; }
 void SfxDraw_UseST(int bUse_)
 { s_rndr_stt.b.bUseST = bUse_; }
+
+
+
+
+
+
+
 void SfxDraw_Initialize(void)
 {
     s_rndr_stt.sb = 0;
@@ -169,9 +138,40 @@ void SfxDraw_Initialize(void)
     s_rndr_stt.b.bUseST = 1;
     s_rndr_stt.b.bFog = 0;
     s_rndr_stt.b.texwrap_mode = 0;
+
     s_fb_width_pow = 7;
     s_fb_height_pow = 7;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -809,64 +809,64 @@ static int CalcFog(float z) /* derived names */
 
 
 
+/* derived names: GS registers by address */
+#define GS_PRIM 0
+#define GS_RGBAQ 1
+#define GS_ST 2
+#define GS_UV 3
+#define GS_XYZF2 4
+#define GS_CLAMP_1 8
+#define GS_XYZF3 12
+#define GS_AD 14
+#define GS_XYOFFSET_1 24
+#define GS_TEXA 59
+#define GS_SCISSOR_1 64
+#define GS_FRAME_1 76
+#define GS_ZBUF_1 78
 
+/* derived names: the values of GS registers */
+#define SET_TEX0(tbp, tbw, psm, tw, th, tcc)                                                       \
+    ((unsigned long)(tbp) | ((unsigned long)(tbw) << 14) | ((unsigned long)(psm) << 20) |          \
+     ((unsigned long)(tw) << 26) | ((unsigned long)(th) << 30) | ((unsigned long)(tcc) << 34))
+#define SET_TEST(ate, atst, aref, afail, date, datm, zte, ztst)                                    \
+    ((unsigned long)(ate) | ((unsigned long)(atst) << 1) | ((unsigned long)(aref) << 4) |          \
+     ((unsigned long)(afail) << 12) | ((unsigned long)(date) << 14) |                              \
+     ((unsigned long)(datm) << 15) | ((unsigned long)(zte) << 16) | ((unsigned long)(ztst) << 17))
+#define SET_RGBAQ(r, g, b, a, q)                                                                   \
+    ((unsigned long)(r) | ((unsigned long)(g) << 8) | ((unsigned long)(b) << 16) |                 \
+     ((unsigned long)(a) << 24) | ((unsigned long)(q) << 32))
+#define SET_FRAME(fbp, fbw, psm, fbmsk)                                                            \
+    ((unsigned long)(fbp) | ((unsigned long)(fbw) << 16) | ((unsigned long)(psm) << 24) |          \
+     ((unsigned long)(fbmsk) << 32))
+#define SET_XYOFFSET(ofx, ofy) ((unsigned long)(ofx) | ((unsigned long)(ofy) << 32))
+#define SET_SCISSOR(x0, x1, y0, y1)                                                                \
+    ((unsigned long)(x0) | ((unsigned long)(x1) << 16) | ((unsigned long)(y0) << 32) |             \
+     ((unsigned long)(y1) << 48))
+#define SET_ZBUF(zbp, psm, zmsk)                                                                   \
+    ((unsigned long)(zbp) | ((unsigned long)(psm) << 24) | ((unsigned long)(zmsk) << 32))
+#define SET_TEXA(ta0, aem, ta1)                                                                    \
+    ((unsigned long)(ta0) | ((unsigned long)(aem) << 15) | ((unsigned long)(ta1) << 32))
+#define SET_UV(u, v) ((unsigned long)(u) | ((unsigned long)(v) << 16))
+#define SET_XYZ(x, y, z)                                                                           \
+    ((unsigned long)(x) | ((unsigned long)(y) << 16) | ((unsigned long)(z) << 32))
+#define SET_CLAMP(wms, wmt) ((unsigned long)(wms) | ((unsigned long)(wmt) << 2))
+#define PRIM_IIP 0x8
+#define PRIM_TME 0x10
+#define PRIM_FGE 0x20
+#define PRIM_ABE 0x40
+#define PRIM_FST 0x100
 
+/* derived names: what the packets put in them */
+#define Z_TEST() SET_TEST(1, 0, 0, 3, 0, 0, 1, s_rndr_stt.b.bZTest ? 2 : 1)
+#define TEX0()                                                                                     \
+    (s_rndr_stt.b.tex_mode == TEXMODE_FRAMEBUFF                                                    \
+         ? SET_TEX0(FB_COPY_TBP, (unsigned short)((1U << s_fb_width_pow) / 64), 1, s_fb_width_pow, \
+                    s_fb_height_pow, 0)                                                            \
+         : *(unsigned long *)&s_pTex->lpTm2->tex0)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* derived name: one register or value of an A+D packet */
+#define PUT64(p, value) *((unsigned long *)(p))++ = (value)
+#define PUT128(p, value) *((u_long128 *)(p))++ = *(u_long128 *)(value)
 
 static void _SetSprite(SPRITE_PACKET *pSpr_, float *pos_2d_, float *scale_, float rot_,
                        float *tex_pos_)

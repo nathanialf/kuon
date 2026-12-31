@@ -183,6 +183,16 @@ int SFX_DataRemap(char *pData, struct SfxObjHeaderSt **pObjHeaderTable, int num_
 }
 
 /* derived name */
+#define DEFINE_ZERO_VALUE(name, type)                                                              \
+    inline void __SFX_ZeroValue_##name(void *param, int num)                                       \
+    {                                                                                              \
+        int iii = num;                                                                             \
+        while (iii--) {                                                                            \
+            *((type *)param)++ = 0;                                                                \
+        }                                                                                          \
+    }
+
+/* derived name */
 #define DEFINE_GET_ERP_VALUE(name, type)                                                           \
     inline void __SFX_GetErpValue_##name(void *param, void *param0, void *param1, int num,         \
                                          int erp_type, float key_value)                            \
@@ -211,16 +221,6 @@ int SFX_DataRemap(char *pData, struct SfxObjHeaderSt **pObjHeaderTable, int num_
 
 
 
-
-
-
-
-
-
-
-
-
-
 DEFINE_GET_ERP_VALUE(char, char)
 DEFINE_GET_ERP_VALUE(u_char, unsigned char)
 DEFINE_GET_ERP_VALUE(short, short)
@@ -228,16 +228,6 @@ DEFINE_GET_ERP_VALUE(u_short, unsigned short)
 DEFINE_GET_ERP_VALUE(int, int)
 DEFINE_GET_ERP_VALUE(u_int, unsigned int)
 DEFINE_GET_ERP_VALUE(float, float)
-
-/* derived name */
-#define DEFINE_ZERO_VALUE(name, type)                                                              \
-    inline void __SFX_ZeroValue_##name(void *param, int num)                                       \
-    {                                                                                              \
-        int iii = num;                                                                             \
-        while (iii--) {                                                                            \
-            *((type *)param)++ = 0;                                                                \
-        }                                                                                          \
-    }
 
 DEFINE_ZERO_VALUE(char, char)
 DEFINE_ZERO_VALUE(u_char, unsigned char)
@@ -257,6 +247,16 @@ static void (*zero_value_tab[7])(void *, int) = {
     __SFX_ZeroValue_char, __SFX_ZeroValue_u_char, __SFX_ZeroValue_short, __SFX_ZeroValue_u_short,
     __SFX_ZeroValue_int,  __SFX_ZeroValue_u_int,  __SFX_ZeroValue_float,
 };
+
+
+
+
+
+
+
+
+
+
 
 static void (*get_value_tab[7])(void *, void *, int, unsigned char);
 /* derived name */

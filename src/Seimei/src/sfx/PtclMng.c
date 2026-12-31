@@ -175,237 +175,6 @@ struct PTCL_FUNCTABLE_ST_ {
     void (*ptcl_end)(struct PTCL_EMTR_ST_ *);                                              /* 16 */
 };
 
-struct SFX_FPARAM_DEF_ST_ {
-    unsigned short model_id;    /* 0 */
-    short life;                 /* 2 */
-    unsigned short life_margin; /* 4 */
-    unsigned short type;        /* 6 */
-    float area[3];              /* 8 */
-    float vel[2];               /* 20 */
-    float ang[3][2];            /* 28 */
-    unsigned char dmy;          /* 52 */
-    unsigned char h_div;        /* 53 */
-    unsigned char v_div;        /* 54 */
-    unsigned char anim_type;    /* 55 */
-    float cut_or_s;             /* 56 */
-    float t;                    /* 60 */
-    unsigned char rot_ahead;    /* 64 */
-    unsigned char f_scale_sync; /* 65 */
-    unsigned short loop;        /* 66 */
-    float z_offset;             /* 68 */
-};
-
-struct SFX_EXTDAT_DEF_ST_ {
-    unsigned int frame_count; /* 0 */
-    unsigned short model_id;  /* 4 */
-};
-
-struct SFX_FPARAM_SPR_ST_ {
-    unsigned short model_id;    /* 0 */
-    short life;                 /* 2 */
-    unsigned short life_margin; /* 4 */
-    unsigned short type;        /* 6 */
-    float area[3];              /* 8 */
-    float ang[3][2];            /* 20 */
-    float vel[3][2];            /* 44 */
-    float add_z;                /* 68 */
-    unsigned char alpha;        /* 72 */
-    unsigned char bFog;         /* 73 */
-    unsigned short loop;        /* 74 */
-    unsigned char f_scale_sync; /* 76 */
-    unsigned char dmy;          /* 77 */
-};
-
-struct SFX_FPARAM_SPR2_ST_ {
-    unsigned short model_id;    /* 0 */
-    short life;                 /* 2 */
-    unsigned short life_margin; /* 4 */
-    unsigned short type;        /* 6 */
-    float area[3];              /* 8 */
-    float rot[2];               /* 20 */
-    float vel[2];               /* 28 */
-    float vel_py[2][2];         /* 36 */
-    float add_z;                /* 52 */
-    unsigned char bFog;         /* 56 */
-    unsigned char alpha;        /* 57 */
-    unsigned char f_scale_sync; /* 58 */
-    unsigned char draw_stage;   /* 59 */
-    unsigned short loop;        /* 60 */
-    unsigned char bZTest;       /* 62 */
-    unsigned char bDistAlpha;   /* 63 */
-};
-
-struct SFX_FPARAM_DST_ST_ {
-    short life;                 /* 0 */
-    unsigned short life_margin; /* 2 */
-    unsigned short dmy;         /* 4 */
-    unsigned short gen_type;    /* 6 */
-    float area[3];              /* 8 */
-    float vel[3][2];            /* 20 */
-    float cycle;                /* 44 */
-    float cycle_rand;           /* 48 */
-    float add_z;                /* 52 */
-};
-
-struct SFX_EXTDAT_DST_ST_ {
-    unsigned short hFlicker; /* 0 */
-};
-
-struct SFX_FPARAM_TRACER_ST_ {
-    short life;              /* 0 */
-    unsigned short type;     /* 2 */
-    unsigned short model_id; /* 4 */
-    unsigned short dmy;      /* 6 */
-    float size;              /* 8 */
-    float length;            /* 12 */
-    float alpha;             /* 16 */
-    unsigned short divH;     /* 20 */
-    unsigned short divV;     /* 22 */
-    float cut;               /* 24 */
-};
-
-struct SFX_EXTDAT_TRACER_ST_ {
-    unsigned short hTracer; /* 0 */
-};
-
-struct SFX_FPARAM_CONSPR_ST_ {
-    unsigned short model_id;    /* 0 */
-    short life;                 /* 2 */
-    unsigned short life_margin; /* 4 */
-    unsigned short type;        /* 6 */
-    float area[3];              /* 8 */
-    float vel[3][2];            /* 20 */
-    float add_z;                /* 44 */
-    unsigned char alpha;        /* 48 */
-    unsigned char dmy0;         /* 49 */
-};
-
-struct PTCL_EXTDAT_CONSPR_ST_ {
-    sceVu0FVECTOR last_pos; /* 0 */
-};
-
-struct SFX_FPARAM_ANIMSPR_ST_ {
-    unsigned short model_id;    /* 0 */
-    short life;                 /* 2 */
-    unsigned short life_margin; /* 4 */
-    unsigned short type;        /* 6 */
-    float area[3];              /* 8 */
-    float ang[3][2];            /* 20 */
-    float vel[3][2];            /* 44 */
-    float add_z;                /* 68 */
-    unsigned char alpha;        /* 72 */
-    unsigned char h_div;        /* 73 */
-    unsigned char v_div;        /* 74 */
-    unsigned char bFog;         /* 75 */
-    unsigned short loop;        /* 76 */
-    unsigned char f_scale_sync; /* 78 */
-    unsigned char bRdmStartCut; /* 79 */
-    unsigned int dmy2;          /* 80 */
-};
-
-struct PTCL_EXTDAT_ANIMSPR_ST_ {
-    unsigned char cut_offset; /* 0 */
-    unsigned char dmy;        /* 1 */
-};
-
-struct SFX_FPARAM_ANIMSPR2_ST_ {
-    unsigned short model_id;    /* 0 */
-    short life;                 /* 2 */
-    unsigned short life_margin; /* 4 */
-    unsigned short type;        /* 6 */
-    float area[3];              /* 8 */
-    float rot[2];               /* 20 */
-    float vel[2];               /* 28 */
-    float vel_py[2][2];         /* 36 */
-    float add_z;                /* 52 */
-    unsigned char bFog;         /* 56 */
-    unsigned char alpha;        /* 57 */
-    unsigned char h_div;        /* 58 */
-    unsigned char v_div;        /* 59 */
-    unsigned char f_scale_sync; /* 60 */
-    unsigned char anim_type;    /* 61 */
-    unsigned short loop;        /* 62 */
-    unsigned char bRdmStartCut; /* 64 */
-    unsigned char draw_stage;   /* 65 */
-    unsigned char bZTest;       /* 66 */
-    unsigned char dmy1;         /* 67 */
-};
-
-struct PTCL_EXTDAT_ANIMSPR2_ST_ {
-    unsigned char cut_offset; /* 0 */
-    unsigned char dmy;        /* 1 */
-};
-
-struct SFX_FPARAM_FIREFLY_ST_ {
-    unsigned short model_id;    /* 0 */
-    short life;                 /* 2 */
-    unsigned short life_margin; /* 4 */
-    unsigned short type;        /* 6 */
-    float area[3];              /* 8 */
-    float size;                 /* 20 */
-    float move_radius;          /* 24 */
-    float speed_limit;          /* 28 */
-};
-
-struct EMTR_EXTDAT_FIREFLY_ST_ {
-    TEX_MNG *pTex; /* 0 */
-};
-
-struct PTCL_EXTDAT_FIREFLY_ST_ {
-    sceVu0FVECTOR arrival_pos; /* 0 */
-    float next_movcount;       /* 16 */
-    float blink_coeff;         /* 20 */
-    float scale;               /* 24 */
-};
-
-struct SFX_FPARAM_PLUME_ST_ {
-    unsigned short model_id;    /* 0 */
-    short life;                 /* 2 */
-    unsigned short life_margin; /* 4 */
-    unsigned short type;        /* 6 */
-    float area[3];              /* 8 */
-    unsigned short dmy0;        /* 20 */
-    unsigned char dmy1;         /* 22 */
-    unsigned char bDirRand;     /* 23 */
-    float ini_spd[2];           /* 24 */
-    float pressure[2];          /* 32 */
-    float valance[2];           /* 40 */
-    float pitchspd[2];          /* 48 */
-};
-
-struct PTCL_EXTDAT_PLUME_ST_ {
-    float press_coeff;     /* 0 */
-    float valance;         /* 4 */
-    float pitch_coeff;     /* 8 */
-    unsigned short hModel; /* 12 */
-};
-
-struct SFX_FPARAM_MODEL2_ST_ {
-    unsigned short model_id;    /* 0 */
-    short life;                 /* 2 */
-    unsigned short life_margin; /* 4 */
-    unsigned short type;        /* 6 */
-    float area[3];              /* 8 */
-    float vel[2];               /* 20 */
-    float vel_py[2][2];         /* 28 */
-    float pyr[3][2];            /* 44 */
-    unsigned char draw_stage;   /* 68 */
-    unsigned char h_div;        /* 69 */
-    unsigned char v_div;        /* 70 */
-    unsigned char anim_type;    /* 71 */
-    float cut_or_s;             /* 72 */
-    float t;                    /* 76 */
-    unsigned char rot_ahead;    /* 80 */
-    unsigned char f_scale_sync; /* 81 */
-    unsigned short loop;        /* 82 */
-    float z_offset;             /* 84 */
-};
-
-struct SFX_EXTDAT_MODEL2_ST_ {
-    unsigned int frame_count; /* 0 */
-    unsigned short model_id;  /* 4 */
-};
-
 static struct PTCL_DATA_ST_ *_AllocPtcl(int num);
 static int _SfxFreeIndex(int index);
 static void _DeleteRelation(struct PTCL_EMTR_ST_ *p_sfx);
@@ -560,7 +329,6 @@ static int IsAngleOver(float rad)
 {
     return rad < -ANGLE_PI || ANGLE_PI < rad;
 }
-
 /* derived name */
 static float IntoAngle(float rad)
 {
@@ -568,31 +336,58 @@ static float IntoAngle(float rad)
         return SfxCalc_IntoAngle_0_2PI(rad) - 2.0f * ANGLE_PI;
     return rad;
 }
-
 void PtclMng_EnableMillorMode(int bEnable_)
 { s_mng.flags.bMillorMode = bEnable_; }
+
+
+
+
+
+
+
+
+
+
+
 void PtclMng_InitDebug(void *p_param_buf, int emtr_max, int ptcl_max, int allocate, int num_file_)
 { struct PTCL_DATA_ST_ *prev_handle; struct PTCL_DATA_ST_ *handle; int ii;
     s_mngp = &s_mng;
     if (allocate) memset(s_mngp, 0, sizeof(PTCL_MNG));
+
     s_mngp->frame_cnt = 1;
     s_mngp->sfx_max = emtr_max;
+
+
+
     if (allocate) s_mngp->p_emtr_state = MemAllocAlign(emtr_max * sizeof(PTCL_EMTR_STATE), 16);
     memset(s_mngp->p_emtr_state, 0, emtr_max * sizeof(PTCL_EMTR_STATE));
+
+
     if (allocate) s_mngp->p_emtr_buff = MemAllocAlign(emtr_max * sizeof(struct PTCL_EMTR_ST_), 16);
     memset(s_mngp->p_emtr_buff, 0, emtr_max * sizeof(struct PTCL_EMTR_ST_));
+
+
     if (allocate) s_mngp->ptcl_data.buff_top = MemAllocAlign(ptcl_max * sizeof(struct PTCL_DATA_ST_), 16);
     memset(s_mngp->ptcl_data.buff_top, 0, ptcl_max * sizeof(struct PTCL_DATA_ST_));
+
     s_mngp->ptcl_data.num = 0;
     s_mngp->ptcl_data.num_max = ptcl_max;
     s_mngp->ptcl_data.p_free = s_mngp->ptcl_data.buff_top;
+
+
     prev_handle = s_mngp->ptcl_data.p_free;
+
+
+
     for (ii = 1, handle = prev_handle + 1; ii < s_mngp->ptcl_data.num_max; ii++)
     {
         prev_handle->p_sibling = handle;
         prev_handle = handle;
         handle++; }
     prev_handle->p_sibling = NULL;
+
+
+
     if (allocate)
     {
         s_mngp->p_param_table = MemAllocAlign(0x10000, 16);
@@ -600,24 +395,47 @@ void PtclMng_InitDebug(void *p_param_buf, int emtr_max, int ptcl_max, int alloca
     }
     s_mngp->p_param_buf = p_param_buf;
     s_mngp->param_max = SFX_DataRemap(s_mngp->p_param_buf, s_mngp->p_param_table, num_file_);
+
+
     if (allocate) s_mngp->p_emtr_link = MemAllocAlign(4096, 16);
     memset(s_mngp->p_emtr_link, 0, 4096);
     {
         int i;
         char szTexFilename[32];
+
         for (i = 0; i < TEX_NUM; i++)
         {
+
             sprintf(szTexFilename, "sfxt%03d.tm2", i);
+
+
+
             s_aTexMng[i] = GetTexMngByName(SfxFIO_GetTextureFile_Data(), szTexFilename);
+
         }
     }
 }
+
+
+
+
+
+
+
+
 int PtclMng_SfxCreate(struct PTCL_DESC_ST_ *dsc)
 {
     int handle = -1;
     struct PTCL_EMTR_ST_ *p_sfx;
     int index; /* derived name */
     if (s_mngp->param_max < dsc->prog_no) return -1;
+
+
+
+
+
+
+
     /* The emitters of one program hold 256 particles at most: the oldest ones go. */
     if (PTCL_NUM_MAX < CountPtcl(s_mngp->p_emtr_link[dsc->prog_no]) + dsc->ptcl_num)
     {
@@ -625,51 +443,82 @@ int PtclMng_SfxCreate(struct PTCL_DESC_ST_ *dsc)
         struct PTCL_EMTR_ST_ *p_emtr;
         struct PTCL_DATA_ST_ *p_ptcl;
         struct PTCL_DATA_ST_ *p_ptcl_top = NULL;
+
         SFXDBG_SET_MSG(0, "thin out ptcl", 447);
+
         p_emtr = SeekPtclEmitter(s_mngp->p_emtr_link[dsc->prog_no]);
         p_ptcl = p_emtr->p_ptcl_top;
         num = CountPtcl(s_mngp->p_emtr_link[dsc->prog_no]) + dsc->ptcl_num - PTCL_NUM_MAX;
+
         while (num)
         {
             struct PTCL_DATA_ST_ *p_ptcl_del;
+
+
             if (!p_ptcl)
             {
                 p_emtr->p_ptcl_top = NULL;
                 p_emtr->ptcl_num = 0;
                 p_emtr = p_emtr->p_relation_next;
                 p_ptcl = p_emtr->p_ptcl_top;
+
                 continue;
             }
+
             p_ptcl_del = p_ptcl;
             p_ptcl = p_ptcl->p_sibling;
             FreePtcl(p_ptcl_del);
             p_emtr->ptcl_num--;
+
             p_ptcl_top = p_ptcl;
             num--;
         }
         p_emtr->p_ptcl_top = p_ptcl_top;
     }
+
+
     index = AllocEmitter();
     if (index < 0) return -1;
+
+
     handle = (index & 0xFFF) | (s_mngp->p_emtr_state[index].b.cframe << 12);
+
+
+
     p_sfx = &s_mngp->p_emtr_buff[index];
     memset(p_sfx, 0, sizeof(struct PTCL_EMTR_ST_));
     p_sfx->prog_no = dsc->prog_no;
+
+
+
+
     p_sfx->bit_flag.draw_stage = 1;
     p_sfx->bit_flag.disable_draw = dsc->flag.disable_draw_scr;
     p_sfx->bit_flag.disable_draw_by_map = dsc->flag.disable_draw_map;
     p_sfx->bit_flag.disable_act = dsc->flag.disable_act_scr;
     p_sfx->bit_flag.disable_act_by_map = dsc->flag.disable_act_map;
     p_sfx->sfx_sttdata_idx = dsc->sfx_sttdata_idx;
+
+
+
+
     if (p_sfx->prog_no <= s_mngp->param_max && s_mngp->p_param_table[p_sfx->prog_no])
     {
+
+
         if (FUNC_TABLE(p_sfx->prog_no).init)
         {
+
             FUNC_TABLE(p_sfx->prog_no).init(p_sfx, dsc, s_mngp->p_param_table[p_sfx->prog_no]);
+
+
             if (dsc->prev_ptcl != -1)
             {
                 int prev_index = dsc->prev_ptcl & 0xFFF;
+
+
                 struct PTCL_EMTR_ST_ *p_sfx_prev = &s_mngp->p_emtr_buff[prev_index];
+
                 if (((dsc->prev_ptcl >> 12) & 0xFFFFF) == s_mngp->p_emtr_state[prev_index].b.cframe)
                 {
                     while (p_sfx_prev->p_next)
@@ -680,33 +529,61 @@ int PtclMng_SfxCreate(struct PTCL_DESC_ST_ *dsc)
                     p_sfx->p_prev = p_sfx_prev;
                 }
             }
+
             AddRelation(p_sfx);
+
             return handle;
         }
     }
+
+
     if (handle != -1)
     {
         PtclMng_SfxFreeAll(handle);
     }
+
     return -1;
 }
+
+
+
+
+
+
+
+
 int PtclMng_SfxFreeAll(int hPtcl_)
 { int index;
     struct PTCL_EMTR_ST_ *p_sfx;
     struct PTCL_EMTR_ST_ *p_sfx_next;
     int *p_sfx_del;
     if (hPtcl_ == -1) return -1;
+
+
+
+
     index = hPtcl_ & 0xFFF;
+
+
+
+
     p_sfx = &s_mngp->p_emtr_buff[index];
     if (((hPtcl_ >> 12) & 0xFFFFF) != s_mngp->p_emtr_state[index].b.cframe) return 0;
+
+
     p_sfx_next = p_sfx->p_next;
     while (p_sfx_next)
     {
+
+
         p_sfx_del = (int *)p_sfx_next;
         p_sfx_next = p_sfx_next->p_next;
         if (_SfxFreeIndex(GetIndex((struct PTCL_EMTR_ST_ *)p_sfx_del)))
             break; }
+
+
     return _SfxFreeIndex(GetIndex(p_sfx));
+
 }
 /* derived name */
 static void FreePtcl(struct PTCL_DATA_ST_ *p_ptcl)
@@ -721,48 +598,111 @@ static void FreePtcl(struct PTCL_DATA_ST_ *p_ptcl)
     s_mngp->ptcl_data.p_free = p_ptcl;
     s_mngp->ptcl_data.num--;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static int _SfxFreeIndex(int index)
 { unsigned char i; struct PTCL_EMTR_ST_ *p_sfx;
     PTCL_EMTR_STATE *p_ss;
     struct PTCL_DATA_ST_ *p_ptcl;
     struct PTCL_DATA_ST_ *p_ptcl_del;
     if (index < 0 || s_mngp->sfx_max < index) return -1;
+
+
+
+
+
     p_sfx = &s_mngp->p_emtr_buff[index];
     p_ss = &s_mngp->p_emtr_state[index];
     p_ptcl = p_sfx->p_ptcl_top;
+
+
     for (i = 0; i < p_sfx->ptcl_num && p_ptcl; i++)
     {
         p_ptcl_del = p_ptcl;
         p_ptcl = p_ptcl->p_sibling;
         FreePtcl(p_ptcl_del);
     }
+
+
     if (p_sfx->p_prev) p_sfx->p_prev->p_next = p_sfx->p_next;
     if (p_sfx->p_next) p_sfx->p_next->p_prev = p_sfx->p_prev;
+
+
     memset(p_sfx, 0, sizeof(struct PTCL_EMTR_ST_));
     p_ss->val = 0;
+
+
     _DeleteRelation(p_sfx);
+
     return 0;
+
 }
+
+
+
+
+
+
+
+
 int PtclMng_UpdateHandle(int sfxh)
 {
     int index = sfxh & 0xFFF;
     int cframe = (sfxh >> 12) & 0xFFFFF;
     struct PTCL_EMTR_ST_ *p_sfx;
+
+
+
+
+
     if (sfxh == -1) return -1;
+
+
     p_sfx = &s_mngp->p_emtr_buff[index];
+
     if (cframe != s_mngp->p_emtr_state[index].b.cframe) return -1;
+
     while (p_sfx->lifecnt == 0)
     {
         p_sfx = p_sfx->p_next;
         if (!p_sfx) return -1;
     }
+
+
     sfxh = GetHandle(p_sfx);
     if (sfxh == -1) return -1;
+
     return sfxh;
 }
+
+
+
+
+
+
+
 void PtclMng_DrawSinglePtcl(void *pPtcl_)
 {
     struct PTCL_DATA_ST_ *pPtcl = (struct PTCL_DATA_ST_ *)pPtcl_;
+
     if (FUNC_TABLE(pPtcl->pEmitter->prog_no).ptcl_draw)
     {
         FUNC_TABLE(pPtcl->pEmitter->prog_no).ptcl_draw((struct PTCL_EMTR_ST_ *)pPtcl);
@@ -793,27 +733,52 @@ static void AddRelation(struct PTCL_EMTR_ST_ *p_sfx)
         p_sfx->p_relation_next = NULL;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
 static void _DeleteRelation(struct PTCL_EMTR_ST_ *p_sfx)
 {
     struct PTCL_EMTR_ST_ *p_prev;
     struct PTCL_EMTR_ST_ *p_next; /* derived name */
+
+
+
     if (!s_mngp->p_emtr_link[p_sfx->prog_no])
         return;
+
+
     if (s_mngp->p_emtr_link[p_sfx->prog_no] == p_sfx)
     {
         s_mngp->p_emtr_link[p_sfx->prog_no] = NULL;
         return;
     }
+
     p_prev = s_mngp->p_emtr_link[p_sfx->prog_no];
+
+
     while (p_prev->p_relation_next != p_sfx)
     {
         p_prev = p_prev->p_relation_next;
         if (!p_prev)
+
+
+
             break;
     }
     p_next = NextRelation(p_sfx);
+
     if (p_prev) p_prev->p_relation_next = p_next;
     if (p_next) p_next->p_relation_prev = p_sfx->p_relation_prev;
+
 }
 /* derived name */
 static int GetHandle(struct PTCL_EMTR_ST_ *p_sfx)
@@ -842,9 +807,44 @@ static struct PTCL_EMTR_ST_ *NextRelation(struct PTCL_EMTR_ST_ *p_sfx)
 {
     return p_sfx->p_relation_next;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 struct PTCL_PB_ST_ *PtclMng_SfxSeekFirst(void)
 {
     int index; /* derived name */
+
+
+
+
     index = SeekEmitter(0);
 
 
@@ -1236,6 +1236,31 @@ static struct PTCL_DATA_ST_ *_AllocPtcl(int num)
     return p_head;
 }
 
+struct SFX_FPARAM_DEF_ST_ {
+    unsigned short model_id;    /* 0 */
+    short life;                 /* 2 */
+    unsigned short life_margin; /* 4 */
+    unsigned short type;        /* 6 */
+    float area[3];              /* 8 */
+    float vel[2];               /* 20 */
+    float ang[3][2];            /* 28 */
+    unsigned char dmy;          /* 52 */
+    unsigned char h_div;        /* 53 */
+    unsigned char v_div;        /* 54 */
+    unsigned char anim_type;    /* 55 */
+    float cut_or_s;             /* 56 */
+    float t;                    /* 60 */
+    unsigned char rot_ahead;    /* 64 */
+    unsigned char f_scale_sync; /* 65 */
+    unsigned short loop;        /* 66 */
+    float z_offset;             /* 68 */
+};
+
+struct SFX_EXTDAT_DEF_ST_ {
+    unsigned int frame_count; /* 0 */
+    unsigned short model_id;  /* 4 */
+};
+
 /* derived name: reads a particle's size from the sequences of its emitter */
 static void UpdateScale_Def(struct PTCL_DATA_ST_ *p_ptcl)
 {
@@ -1293,31 +1318,6 @@ static float CutToUV(unsigned short cut, unsigned short div)
 {
     return cut * (1.0f / div);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2057,21 +2057,21 @@ int PtclMng_EnableAction(int hEmtr_, int bEnable_, unsigned short ctrl_)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+struct SFX_FPARAM_SPR_ST_ {
+    unsigned short model_id;    /* 0 */
+    short life;                 /* 2 */
+    unsigned short life_margin; /* 4 */
+    unsigned short type;        /* 6 */
+    float area[3];              /* 8 */
+    float ang[3][2];            /* 20 */
+    float vel[3][2];            /* 44 */
+    float add_z;                /* 68 */
+    unsigned char alpha;        /* 72 */
+    unsigned char bFog;         /* 73 */
+    unsigned short loop;        /* 74 */
+    unsigned char f_scale_sync; /* 76 */
+    unsigned char dmy;          /* 77 */
+};
 
 static void __SFX_InitSprite(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ *dsc,
                              struct SfxObjHeaderSt *p_param)
@@ -2469,24 +2469,24 @@ static void __SFX_DrawPtclSprite(struct PTCL_DATA_ST_ *pPtcl_)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+struct SFX_FPARAM_SPR2_ST_ {
+    unsigned short model_id;    /* 0 */
+    short life;                 /* 2 */
+    unsigned short life_margin; /* 4 */
+    unsigned short type;        /* 6 */
+    float area[3];              /* 8 */
+    float rot[2];               /* 20 */
+    float vel[2];               /* 28 */
+    float vel_py[2][2];         /* 36 */
+    float add_z;                /* 52 */
+    unsigned char bFog;         /* 56 */
+    unsigned char alpha;        /* 57 */
+    unsigned char f_scale_sync; /* 58 */
+    unsigned char draw_stage;   /* 59 */
+    unsigned short loop;        /* 60 */
+    unsigned char bZTest;       /* 62 */
+    unsigned char bDistAlpha;   /* 63 */
+};
 
 static void __SFX_InitSprite2(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ *dsc,
                               struct SfxObjHeaderSt *p_param)
@@ -2998,21 +2998,21 @@ static void __SFX_DrawPtclSprite2(struct PTCL_DATA_ST_ *pPtcl_)
 
 
 
+struct SFX_FPARAM_DST_ST_ {
+    short life;                 /* 0 */
+    unsigned short life_margin; /* 2 */
+    unsigned short dmy;         /* 4 */
+    unsigned short gen_type;    /* 6 */
+    float area[3];              /* 8 */
+    float vel[3][2];            /* 20 */
+    float cycle;                /* 44 */
+    float cycle_rand;           /* 48 */
+    float add_z;                /* 52 */
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+struct SFX_EXTDAT_DST_ST_ {
+    unsigned short hFlicker; /* 0 */
+};
 
 static void __SFX_InitDistortion(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ *dsc,
                                  struct SfxObjHeaderSt *p_param)
@@ -3308,22 +3308,22 @@ static void __SFX_DrawPtclDistortion(struct PTCL_DATA_ST_ *pPtcl_)
 
 
 
+struct SFX_FPARAM_TRACER_ST_ {
+    short life;              /* 0 */
+    unsigned short type;     /* 2 */
+    unsigned short model_id; /* 4 */
+    unsigned short dmy;      /* 6 */
+    float size;              /* 8 */
+    float length;            /* 12 */
+    float alpha;             /* 16 */
+    unsigned short divH;     /* 20 */
+    unsigned short divV;     /* 22 */
+    float cut;               /* 24 */
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+struct SFX_EXTDAT_TRACER_ST_ {
+    unsigned short hTracer; /* 0 */
+};
 
 static void __SFX_InitTracer(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ *dsc,
                              struct SfxObjHeaderSt *p_param)
@@ -3551,21 +3551,21 @@ static void __SFX_EndPtclTracer(struct PTCL_DATA_ST_ *pPtcl_)
 
 
 
+struct SFX_FPARAM_CONSPR_ST_ {
+    unsigned short model_id;    /* 0 */
+    short life;                 /* 2 */
+    unsigned short life_margin; /* 4 */
+    unsigned short type;        /* 6 */
+    float area[3];              /* 8 */
+    float vel[3][2];            /* 20 */
+    float add_z;                /* 44 */
+    unsigned char alpha;        /* 48 */
+    unsigned char dmy0;         /* 49 */
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+struct PTCL_EXTDAT_CONSPR_ST_ {
+    sceVu0FVECTOR last_pos; /* 0 */
+};
 
 static void __SFX_InitConnectedSprite(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ *dsc,
                                       struct SfxObjHeaderSt *p_param)
@@ -3943,29 +3943,29 @@ static void __SFX_EndPtclConnectedSprite(struct PTCL_DATA_ST_ *pPtcl_) {}
 
 
 
+struct SFX_FPARAM_ANIMSPR_ST_ {
+    unsigned short model_id;    /* 0 */
+    short life;                 /* 2 */
+    unsigned short life_margin; /* 4 */
+    unsigned short type;        /* 6 */
+    float area[3];              /* 8 */
+    float ang[3][2];            /* 20 */
+    float vel[3][2];            /* 44 */
+    float add_z;                /* 68 */
+    unsigned char alpha;        /* 72 */
+    unsigned char h_div;        /* 73 */
+    unsigned char v_div;        /* 74 */
+    unsigned char bFog;         /* 75 */
+    unsigned short loop;        /* 76 */
+    unsigned char f_scale_sync; /* 78 */
+    unsigned char bRdmStartCut; /* 79 */
+    unsigned int dmy2;          /* 80 */
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+struct PTCL_EXTDAT_ANIMSPR_ST_ {
+    unsigned char cut_offset; /* 0 */
+    unsigned char dmy;        /* 1 */
+};
 
 static void __SFX_InitAnimSprite(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ *dsc,
                                  struct SfxObjHeaderSt *p_param)
@@ -4425,33 +4425,33 @@ static void __SFX_DrawPtclAnimSprite(struct PTCL_DATA_ST_ *pPtcl_)
 
 
 
+struct SFX_FPARAM_ANIMSPR2_ST_ {
+    unsigned short model_id;    /* 0 */
+    short life;                 /* 2 */
+    unsigned short life_margin; /* 4 */
+    unsigned short type;        /* 6 */
+    float area[3];              /* 8 */
+    float rot[2];               /* 20 */
+    float vel[2];               /* 28 */
+    float vel_py[2][2];         /* 36 */
+    float add_z;                /* 52 */
+    unsigned char bFog;         /* 56 */
+    unsigned char alpha;        /* 57 */
+    unsigned char h_div;        /* 58 */
+    unsigned char v_div;        /* 59 */
+    unsigned char f_scale_sync; /* 60 */
+    unsigned char anim_type;    /* 61 */
+    unsigned short loop;        /* 62 */
+    unsigned char bRdmStartCut; /* 64 */
+    unsigned char draw_stage;   /* 65 */
+    unsigned char bZTest;       /* 66 */
+    unsigned char dmy1;         /* 67 */
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+struct PTCL_EXTDAT_ANIMSPR2_ST_ {
+    unsigned char cut_offset; /* 0 */
+    unsigned char dmy;        /* 1 */
+};
 
 static void __SFX_InitAnimSprite2(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ *dsc,
                                   struct SfxObjHeaderSt *p_param)
@@ -4925,6 +4925,28 @@ static void __SFX_DrawPtclAnimSprite2(struct PTCL_DATA_ST_ *pPtcl_)
     SfxDraw_SetRenderStateBlock(sb);
 }
 
+struct SFX_FPARAM_FIREFLY_ST_ {
+    unsigned short model_id;    /* 0 */
+    short life;                 /* 2 */
+    unsigned short life_margin; /* 4 */
+    unsigned short type;        /* 6 */
+    float area[3];              /* 8 */
+    float size;                 /* 20 */
+    float move_radius;          /* 24 */
+    float speed_limit;          /* 28 */
+};
+
+struct EMTR_EXTDAT_FIREFLY_ST_ {
+    TEX_MNG *pTex; /* 0 */
+};
+
+struct PTCL_EXTDAT_FIREFLY_ST_ {
+    sceVu0FVECTOR arrival_pos; /* 0 */
+    float next_movcount;       /* 16 */
+    float blink_coeff;         /* 20 */
+    float scale;               /* 24 */
+};
+
 /* derived name: picks the next place a firefly makes for */
 static void SetArrival(struct PTCL_DATA_ST_ *p_ptcl)
 {
@@ -4937,28 +4959,6 @@ static void SetArrival(struct PTCL_DATA_ST_ *p_ptcl)
     sceVu0AddVector(pPtclExDat->arrival_pos, pPtclExDat->arrival_pos, p_ptcl->pEmitter->matrix[3]);
     pPtclExDat->next_movcount = 5.0f * Rand01();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -5247,27 +5247,27 @@ static void __SFX_DrawPtclFireFly(struct PTCL_DATA_ST_ *pPtcl_)
 
 
 
+struct SFX_FPARAM_PLUME_ST_ {
+    unsigned short model_id;    /* 0 */
+    short life;                 /* 2 */
+    unsigned short life_margin; /* 4 */
+    unsigned short type;        /* 6 */
+    float area[3];              /* 8 */
+    unsigned short dmy0;        /* 20 */
+    unsigned char dmy1;         /* 22 */
+    unsigned char bDirRand;     /* 23 */
+    float ini_spd[2];           /* 24 */
+    float pressure[2];          /* 32 */
+    float valance[2];           /* 40 */
+    float pitchspd[2];          /* 48 */
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+struct PTCL_EXTDAT_PLUME_ST_ {
+    float press_coeff;     /* 0 */
+    float valance;         /* 4 */
+    float pitch_coeff;     /* 8 */
+    unsigned short hModel; /* 12 */
+};
 
 static void _SubFunc_Plume_Move(struct PTCL_DATA_ST_ *p_ptcl, float dt_)
 {
@@ -5670,6 +5670,32 @@ static void __SFX_EndPtclPlume(struct PTCL_DATA_ST_ *pPtcl_)
 
 }
 
+struct SFX_FPARAM_MODEL2_ST_ {
+    unsigned short model_id;    /* 0 */
+    short life;                 /* 2 */
+    unsigned short life_margin; /* 4 */
+    unsigned short type;        /* 6 */
+    float area[3];              /* 8 */
+    float vel[2];               /* 20 */
+    float vel_py[2][2];         /* 28 */
+    float pyr[3][2];            /* 44 */
+    unsigned char draw_stage;   /* 68 */
+    unsigned char h_div;        /* 69 */
+    unsigned char v_div;        /* 70 */
+    unsigned char anim_type;    /* 71 */
+    float cut_or_s;             /* 72 */
+    float t;                    /* 76 */
+    unsigned char rot_ahead;    /* 80 */
+    unsigned char f_scale_sync; /* 81 */
+    unsigned short loop;        /* 82 */
+    float z_offset;             /* 84 */
+};
+
+struct SFX_EXTDAT_MODEL2_ST_ {
+    unsigned int frame_count; /* 0 */
+    unsigned short model_id;  /* 4 */
+};
+
 /* derived name: as UpdateScale_Def */
 static void UpdateScale_Model2(struct PTCL_DATA_ST_ *p_ptcl)
 {
@@ -5706,32 +5732,6 @@ static void UpdateColor_Model2(struct PTCL_DATA_ST_ *p_ptcl)
     SFX_GetSeqParam(&col[3], SEQ_U_CHAR, 1, SEQ_KEY(p_sfx, 7), p_ptcl->cnt);
     p_ptcl->rgba[3] = col[3] / 128.0f;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

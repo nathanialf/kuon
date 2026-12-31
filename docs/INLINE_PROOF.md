@@ -1105,13 +1105,6 @@ The keyword removed from one function at a time.
 | SfxFormat.c: erp_eo | keyword removed here alone | binding: erp_eo | needed | silent |
 | SfxFormat.c: erp_sei | keyword removed here alone | binding: erp_sei | needed | silent |
 | SfxFormat.c: erp_seo | keyword removed here alone | binding: erp_seo | needed | silent |
-| SfxFormat.c: __SFX_GetErpValue_char | keyword removed here alone | binding: __SFX_GetErpValue_char; order: function order | needed | silent |
-| SfxFormat.c: __SFX_GetErpValue_u_char | keyword removed here alone | binding: __SFX_GetErpValue_u_char; order: function order | needed | silent |
-| SfxFormat.c: __SFX_GetErpValue_short | keyword removed here alone | binding: __SFX_GetErpValue_short; order: function order | needed | silent |
-| SfxFormat.c: __SFX_GetErpValue_u_short | keyword removed here alone | binding: __SFX_GetErpValue_u_short; order: function order | needed | silent |
-| SfxFormat.c: __SFX_GetErpValue_int | keyword removed here alone | binding: __SFX_GetErpValue_int; order: function order | needed | silent |
-| SfxFormat.c: __SFX_GetErpValue_u_int | keyword removed here alone | binding: __SFX_GetErpValue_u_int; order: function order | needed | silent |
-| SfxFormat.c: __SFX_GetErpValue_float | keyword removed here alone | binding: __SFX_GetErpValue_float | needed | silent |
 | SfxFormat.c: __SFX_ZeroValue_char | keyword removed here alone | binding: __SFX_ZeroValue_char; order: function order | needed | silent |
 | SfxFormat.c: __SFX_ZeroValue_u_char | keyword removed here alone | binding: __SFX_ZeroValue_u_char; order: function order | needed | silent |
 | SfxFormat.c: __SFX_ZeroValue_short | keyword removed here alone | binding: __SFX_ZeroValue_short; order: function order | needed | silent |
@@ -1119,6 +1112,13 @@ The keyword removed from one function at a time.
 | SfxFormat.c: __SFX_ZeroValue_int | keyword removed here alone | binding: __SFX_ZeroValue_int; order: function order | needed | silent |
 | SfxFormat.c: __SFX_ZeroValue_u_int | keyword removed here alone | binding: __SFX_ZeroValue_u_int; order: function order | needed | silent |
 | SfxFormat.c: __SFX_ZeroValue_float | keyword removed here alone | binding: __SFX_ZeroValue_float; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetErpValue_char | keyword removed here alone | binding: __SFX_GetErpValue_char; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetErpValue_u_char | keyword removed here alone | binding: __SFX_GetErpValue_u_char; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetErpValue_short | keyword removed here alone | binding: __SFX_GetErpValue_short; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetErpValue_u_short | keyword removed here alone | binding: __SFX_GetErpValue_u_short; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetErpValue_int | keyword removed here alone | binding: __SFX_GetErpValue_int; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetErpValue_u_int | keyword removed here alone | binding: __SFX_GetErpValue_u_int; order: function order | needed | silent |
+| SfxFormat.c: __SFX_GetErpValue_float | keyword removed here alone | binding: __SFX_GetErpValue_float | needed | silent |
 | SfxFormat.c: __SFX_GetValue_char | keyword removed here alone | binding: __SFX_GetValue_char; order: function order | needed | silent |
 | SfxFormat.c: __SFX_GetValue_u_char | keyword removed here alone | binding: __SFX_GetValue_u_char; order: function order | needed | silent |
 | SfxFormat.c: __SFX_GetValue_short | keyword removed here alone | binding: __SFX_GetValue_short; order: function order | needed | silent |
