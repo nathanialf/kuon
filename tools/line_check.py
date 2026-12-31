@@ -404,21 +404,17 @@ def detail(src, problem, results, facts):
     return out
 
 
-def main() -> int:
-    if any(a.startswith("-") for a in sys.argv[1:]):
-        print(__doc__)
-        return 2
-    p = kuon_version.paths()
+def compare(p, named):
+    """(sources, {source: what check() gives}, landed mwcc sources) of the named
+    files, or of every landed game file, whose detail goes to line_check.txt."""
     flags = read_flags(p["flags"])
     landed = {r[3] for r in read_matched(p["matched"])}
-    named = [os.path.relpath(os.path.abspath(a), ROOT) for a in sys.argv[1:]]
     row = {s: next((f for pre, f in flags if s.startswith(pre)), ("none", "")) for s in landed | set(named)}
     game = [s for s in sorted(landed) if row[s][0] == "mwcc"]
     sources = named or [s for s in game if s.startswith("src/Seimei/")]
     for s in named:
         if row[s][0] != "mwcc" or not (ROOT / s).exists():
-            print(f"line_check: {s} is not a game source")
-            return 2
+            raise SystemExit(f"line_check: {s} is not a game source")
         if s not in landed:
             gen_data_inc.generate(s)
     dump = debug_dump.Dump(p["baseelf"])
@@ -426,8 +422,8 @@ def main() -> int:
     if objects:
         r = subprocess.run([str(ROOT / ".venv/bin/ninja"), *objects], cwd=ROOT, capture_output=True, text=True)
         if r.returncode:
-            print("line_check: the landed objects do not build (tools/build.sh regen first?)\n" + (r.stdout + r.stderr)[-800:])
-            return 1
+            raise SystemExit("line_check: the landed objects do not build (tools/build.sh regen first?)\n"
+                             + (r.stdout + r.stderr)[-800:])
 
     def one(s):
         try:
@@ -437,12 +433,24 @@ def main() -> int:
 
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         done = dict(zip(sources, pool.map(one, sources)))
-    text = [line for s in sources for line in detail(s, *done[s]) + [""]]
-    if named:
-        print("\n".join(text))
-    out = p["build"] / "line_check.txt"
     if not named:
-        out.write_text("\n".join(text), encoding="latin-1", errors="replace")
+        (p["build"] / "line_check.txt").write_text(text_of(sources, done), encoding="latin-1", errors="replace")
+    return sources, done, game
+
+
+def text_of(sources, done):
+    return "\n".join(line for s in sources for line in detail(s, *done[s]) + [""])
+
+
+def main() -> int:
+    if any(a.startswith("-") for a in sys.argv[1:]):
+        print(__doc__)
+        return 2
+    p = kuon_version.paths()
+    named = [os.path.relpath(os.path.abspath(a), ROOT) for a in sys.argv[1:]]
+    sources, done, game = compare(p, named)
+    if named:
+        print(text_of(sources, done))
 
     count = collections.Counter(r.verdict for _, results, _ in done.values() for r in results)
     checked = sum(count[v] for v in VERDICTS)
@@ -468,7 +476,7 @@ def main() -> int:
         print("most functions with other rows (text, unclear, format):")
         for s in sorted(ok, key=lambda s: score(s), reverse=True)[:10]:
             print("  {}: {} {} {}  of {}".format(s, *score(s), len(done[s][1])))
-        print(f"detail: {out.relative_to(ROOT)} (untracked); not checked, no debug information in the base: "
+        print(f"detail: {(p['build'] / 'line_check.txt').relative_to(ROOT)} (untracked); not checked, no debug information in the base: "
               f"{len(game) - len(sources)} mwcc source(s) outside src/Seimei/")
     return 1 if len(ok) != len(sources) else 0
 

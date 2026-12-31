@@ -70,6 +70,21 @@ of `config/matched.aug2.txt`, `config/data.aug2.txt` or
 `tools/build.sh gate-all`, which starts from a clean build directory. Every
 source is recompiled when any header under `src/` changes.
 
+### A table whose rows hold a run-time expression
+
+An automatic array can have a member that is an expression in every row
+(`lpInfo->a_part[7].id`), with the number in it differing per row. The row of
+`config/data.aug2.txt` then names the member, the expression with `{k}` for
+the number, and the function, instruction pair and stride the numbers are
+decoded from at build time; the numbers themselves are never tracked:
+
+```
+<source> <function>.<local> expr=id:lpInfo->a_part[{k}].id from=<function>:lhu/sh:112
+```
+
+`tools/gen_data_inc.py`'s docstring says what it refuses;
+`tools/test_gen_data_inc.py` is its self-test, on made-up input.
+
 ## Working on a function
 
 `docs/MATCH.md` is the method. The mechanics:
@@ -95,6 +110,7 @@ tools/build.sh lines src/Seimei/src/Pad.c     # one file, the detail on the term
 tools/build.sh lines                          # every landed game file: a summary, and build/aug2/line_check.txt
 tools/build.sh counters src/Seimei/src/Pad.c  # the same for the numbers in local symbol names
 tools/build.sh counters                       # and build/aug2/counter_check.txt
+tools/build.sh fidelity                       # both over every landed game file: one table per directory
 ```
 
 `lines` compares our line table with the base's `.line`. A `text` verdict

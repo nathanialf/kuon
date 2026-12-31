@@ -1,11 +1,13 @@
 """Target slug and per-target paths for the Kuon tools.
 
-One target is configured: `usa`, the USA retail disc SLUS-21007, whose
-SYSTEM.CNF names the boot ELF `SLUS_210.07`. A target is configured when
-config/sha1sums.<slug>.txt exists; `VERSION=<slug>` picks one, otherwise the
-first configured in VERSIONS order. A second target (another region, the
-disc's IRX modules) joins by adding its slug here and its config files, with
-its differences inline in the shared sources as VERSION_<SLUG> blocks.
+Two targets are known: `aug2`, the preview build of 2004-08-02, and `usa`, the
+USA retail disc SLUS-21007. On both discs SYSTEM.CNF names the boot ELF
+`SLUS_210.07`. A target is configured when config/sha1sums.<slug>.txt exists:
+`aug2` on branch `main`, `usa` on branch `usa` (docs/DECISIONS.md D7).
+`VERSION=<slug>` picks one, otherwise the first configured in VERSIONS order.
+Another target (another region, the disc's IRX modules) joins by adding its
+slug here and its config files, with its differences inline in the shared
+sources as VERSION_<SLUG> blocks.
 """
 from __future__ import annotations
 

@@ -4,8 +4,9 @@
 Counts what tracked source produces: a function of
 config/functions.<slug>.txt is matched when a `.text` row of
 config/matched.<slug>.txt covers it. Refuses to write anything unless
-build/<slug>/kuon.elf exists and has the base's SHA-1, so the figures are
-only ever those of a tree that passes the gate. The JSON is what
+build/<slug>/kuon.elf exists and passes the target's gate (`aug2`: the loaded
+segment equals the base's; `usa`: the whole file has the base's SHA-1), so the
+figures are only ever those of a tree that passes it. The JSON is what
 docs/index.html (the GitHub Pages dashboard) reads.
 """
 from __future__ import annotations
@@ -31,10 +32,12 @@ def main() -> int:
     p = kuon_version.paths()
     slug = p["slug"]
     want = p["sha1sums"].read_text().split()[0]
-    if kuon_version.DISCS[slug].get("gate") == "segment":
+    segment = kuon_version.DISCS[slug].get("gate") == "segment"
+    whole = p["elf"].exists() and hashlib.sha1(p["elf"].read_bytes()).hexdigest() == want
+    if segment:
         ok = p["elf"].exists() and base_image(p["elf"])[:3] == base_image(p["baseelf"])[:3]
     else:
-        ok = p["elf"].exists() and hashlib.sha1(p["elf"].read_bytes()).hexdigest() == want
+        ok = whole
     if not ok:
         print(f"progress: build/{slug}/kuon.elf does not pass the gate; nothing written", file=sys.stderr)
         return 1
@@ -55,6 +58,7 @@ def main() -> int:
         for sym in (tab.iter_symbols() if tab else ()):
             if sym["st_info"]["type"] == "STT_FUNC" and sym.name:
                 names.setdefault(sym["st_value"], sym.name)
+    own_table = bool(names)  # the list's source in survey_elf.py; a stripped base can keep an empty .symtab
     tu_map = p["baseelf"].parent / "debug" / "tu_map.txt"
     if tu_map.exists():
         cur = None
@@ -117,23 +121,33 @@ def main() -> int:
             "sections": sections,
             "extracted": {k: v[1] - v[0] for k, v in sections.items() if k != "bss"},
             "nobits_sections": ["bss"],
-            "elf_sha1_identical": True,
+            "gate": "segment" if segment else "file",
+            "elf_sha1_identical": whole,
         },
         "programmers": programmers,
     }
     p["docs"].mkdir(parents=True, exist_ok=True)
     (p["docs"] / "progress.json").write_text(json.dumps(data, separators=(",", ":")) + "\n")
     disc = kuon_version.DISCS[slug]
+    if segment:
+        gate = (f"the loaded segment of `build/{slug}/kuon.elf` equals the base's: {len(image)} bytes at "
+                f"{vaddr:#x}, SHA-1 `{hashlib.sha1(image).hexdigest()}`")
+    else:
+        gate = f"`build/{slug}/kuon.elf` SHA-1 `{want}`"
+    if own_table:
+        listed = ("The function list is the base ELF's own symbol table (`tools/survey_elf.py`), so the totals "
+                  "are that table's.")
+    else:
+        listed = ("The function table is a scan of the stripped ELF (`tools/survey_elf.py`), so the "
+                  "totals are that scan's.")
     md = [f"# Progress: {disc['region']} ({disc['product']})", "",
-          "Written by `tools/progress.py` on a tree that passes the gate "
-          f"(`build/{slug}/kuon.elf` SHA-1 `{want}`).", "",
+          f"Written by `tools/progress.py` on a tree that passes the gate ({gate}).", "",
           "| | matched | total | |", "|---|---:|---:|---:|",
           f"| functions | {mf} | {len(funcs)} | {100 * mf / len(funcs):.2f} % |",
           f"| code bytes in functions | {mb} | {tb} | {100 * mb / tb:.2f} % |"]
     for k, (m, t) in sections.items():
         md.append(f"| {k} range from source | {m} | {t} | {100 * m / t:.2f} % |")
-    md += ["", "The function table is a scan of the stripped ELF (`tools/survey_elf.py`), so the "
-           "totals are that scan's. Everything not from source is written from the user's own ELF "
+    md += ["", listed + " Everything not from source is written from the user's own ELF "
            "at build time.", "", "| directory | functions | bytes |", "|---|---:|---:|"]
     for pr in programmers:
         md.append(f"| {pr['name']} | {pr['matched_funcs']} / {pr['total_funcs']} | "

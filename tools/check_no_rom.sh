@@ -12,7 +12,8 @@
 #   1. File extensions associated with PS2 disc dumps and extracted assets.
 #   2. PS2 boot-ELF naming patterns (SLUS-/SLES-/SLPS-/SLPM-/SCUS-/...), the
 #      disc's SYSTEM.CNF, which docs/LEGAL.md keeps out of the tree, and the
-#      name the tools give the user's disc image (Kuon_USA.*) whatever its
+#      names the tools give the user's disc images (Kuon_Aug2.*, Kuon_USA.*)
+#      and the ELF read from them (baserom/<slug>/baseelf.elf), whatever the
 #      extension.
 #   3. Any tracked file > 256 KiB (C sources under src/: 8 MiB), except the
 #      named text files below.
@@ -70,11 +71,18 @@ for f in "${files[@]}"; do
 done
 # The extension rule above already refuses .iso, .bin and .cue; this one
 # also refuses a renamed copy or a cooked cache under another extension.
-disc_image_re='(^|/)KUON_(USA|JPN|PAL|KOR)\.[^/]*$'
+disc_image_re='(^|/)KUON_(AUG2|USA|JPN|PAL|KOR)\.[^/]*$'
 for f in "${files[@]}"; do
     [[ -z "$f" ]] && continue
     if [[ "${f^^}" =~ $disc_image_re ]]; then
         note "disc image name: $f"
+    fi
+done
+base_elf_re='(^|/)BASEELF[^/]*$'
+for f in "${files[@]}"; do
+    [[ -z "$f" ]] && continue
+    if [[ "${f^^}" =~ $base_elf_re ]]; then
+        note "base ELF name: $f"
     fi
 done
 

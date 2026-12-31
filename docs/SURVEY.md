@@ -9,7 +9,7 @@ number here is that tool's output; nothing is copied from the disc.
 | loaded segment | 0x100000 to 0x257880 in the file, to 0xa63380 in memory |
 | `_gp` (`.reginfo`) | 0x25f4f0 |
 | code | 0x100000 to 0x21c634 |
-| functions (scan) | 3853 |
+| functions (symbol table) | 3853 |
 | code bytes in functions | 1144544 |
 | distinct `jal` targets | 2450 |
 | functions of 16 instructions or fewer | 1301 |

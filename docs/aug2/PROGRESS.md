@@ -1,6 +1,6 @@
 # Progress: preview build of 2004-08-02 (SLUS-21007)
 
-Written by `tools/progress.py` on a tree that passes the gate (`build/aug2/kuon.elf` SHA-1 `7124b436f61ebbe5944e4b50b7d4c04475711c11`).
+Written by `tools/progress.py` on a tree that passes the gate (the loaded segment of `build/aug2/kuon.elf` equals the base's: 1407104 bytes at 0x100000, SHA-1 `294a1d49a96589c9caf68837b8d914b7a1ba2ce1`).
 
 | | matched | total | |
 |---|---:|---:|---:|
@@ -10,7 +10,7 @@ Written by `tools/progress.py` on a tree that passes the gate (`build/aug2/kuon.
 | data range from source | 162240 | 242252 | 66.97 % |
 | bss range from source | 6500072 | 8436480 | 77.05 % |
 
-The function table is a scan of the stripped ELF (`tools/survey_elf.py`), so the totals are that scan's. Everything not from source is written from the user's own ELF at build time.
+The function list is the base ELF's own symbol table (`tools/survey_elf.py`), so the totals are that table's. Everything not from source is written from the user's own ELF at build time.
 
 | directory | functions | bytes |
 |---|---:|---:|

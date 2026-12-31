@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
 """check_elf.py --gate: the rebuilt ELF against the base.
 
-The gate is whole-file: build/<slug>/kuon.elf has the SHA-1 recorded in
-config/sha1sums.<slug>.txt, which is the SHA-1 of the boot ELF on the user's
-disc (tools/extract_elf.py checks that). On a mismatch the first differing
-bytes are reported by file offset and, inside the loaded segment, by address,
-with the claimed range (config/matched.<slug>.txt) that holds them.
+config/sha1sums.<slug>.txt is the SHA-1 of the boot ELF on the user's disc.
+The base has to have it, or nothing is compared. What is compared is the
+target's `gate` in tools/kuon_version.py:
+
+segment     `aug2`: the loaded segment of build/<slug>/kuon.elf equals the
+            base's in address, end in memory and every byte. The base also has
+            a symbol table and debug sections, which stubs cannot produce
+            (docs/DECISIONS.md D7).
+whole file  `usa`: build/<slug>/kuon.elf has the base's SHA-1.
+
+On a mismatch the first differing bytes are reported by address (whole file:
+by file offset, and by address inside the loaded segment), with the claimed
+range (config/matched.<slug>.txt) that holds them.
 """
 from __future__ import annotations
 

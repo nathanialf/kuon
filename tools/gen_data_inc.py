@@ -13,6 +13,7 @@ One row of config/data.<slug>.txt per definition, and nothing else, asks for
 build/<slug>/inc/<source's base name>/<symbol>.inc:
 
     <source> <symbol> [type=<type>] [image=@<n>] [hex=<path>,...] [text=<path>,...]
+                      [expr=<path>:<expression> from=<function>:<load>/<store>:<stride>[+<offset>]]
 
 symbol  a variable of the file; `<function>.<local>` for an automatic array or
         record a function initialises, or for its static local.
@@ -31,6 +32,16 @@ image=  only for an automatic local: the compiler's label (`@1368`) of the
 hex=    members written in hex (masks, packets): a dotted path from the
         element, array levels left out; `*` is every integer.
 text=   unsigned or signed char arrays written as strings, the same way.
+expr=   only for an automatic array: the member at <path> is not a constant in
+        any row but a run-time expression, `{k}` in it a number of its own per
+        row (`expr=id:lpInfo->a_part[{k}].id`, no spaces). The numbers are
+        content and are read at build time, never written in the row:
+from=   where they are. In <function> each row's member is stored on the stack
+        by one <store> (sb, sh, sw, sd) of a register one <load> (lb, lbu, lh,
+        lhu, lw, ld) filled, all loads from one unchanged base register, and
+        k = (the load's offset - <offset>) / <stride>. The tool stops unless
+        every row has exactly one such pair with a whole k, and the copied
+        constant holds 0 in the member.
 
 A pointer is written as the symbol its relocation names, or as the literal
 when that is a string constant; a float as the shortest decimal that reads
@@ -60,7 +71,10 @@ import debug_dump as dd  # noqa: E402
 import kuon_version  # noqa: E402
 from gen_link import all_symbols, base_image  # noqa: E402
 
-OPTIONS = ("type", "image", "hex", "text")
+OPTIONS = ("type", "image", "hex", "text", "expr", "from")
+LOADS = {"lb": 0x20, "lh": 0x21, "lw": 0x23, "lbu": 0x24, "lhu": 0x25, "ld": 0x37}
+STORES = {"sb": (0x28, 1), "sh": (0x29, 2), "sw": (0x2B, 4), "sd": (0x3F, 8)}  # opcode, bytes
+SP = 29
 SOURCE_ROOT = ("C:\\cs4\\Seimei\\", "src/Seimei/")  # the image's path of a game source, the tree's
 CHARS, FLOAT, DOUBLE = (0x01, 0x02, 0x03), 0x0E, 0x0F
 UNSIGNED = (0x03, 0x06, 0x09, 0x0C)
@@ -108,6 +122,52 @@ def quote(raw):
                          for b in raw) + '"'
 
 
+def copies(words, load, store):
+    """[(load's base register, its version, load's offset, store's offset)]
+    of each register an instruction `load` fills and `store` puts on the stack
+    unchanged, in the order of the code. The version of a register counts the
+    writes to it, so two loads have the same base only where both agree."""
+    held, version, out, called, slot = {}, [0] * 32, [], False, False
+    for w in words:
+        if slot:  # after a call and its delay slot every register may have changed
+            held, version = {}, [v + 1 for v in version]
+        called, slot = False, called
+        op, rs, rt, rd = w >> 26, w >> 21 & 31, w >> 16 & 31, w >> 11 & 31
+        off = (w & 0xFFFF ^ 0x8000) - 0x8000
+        if op == STORES[store][0]:
+            if rs == SP and rt in held:
+                out.append((*held[rt], off))
+            continue
+        called = op == 3 or op == 0 and w & 63 == 9 or op == 1 and rt & 0x1C == 0x10
+        # rd of SPECIAL and MMI; rt of the immediates, the integer loads and the coprocessor moves
+        written = rd if op in (0, 0x1C) else rt if 8 <= op <= 0x12 or 0x18 <= op <= 0x1B \
+            or op in (0x1E, 0x37) or 0x20 <= op <= 0x27 else 0
+        held.pop(written, None)
+        if op == LOADS[load]:
+            held[rt] = (rs, version[rs], off)
+        version[written] += written != 0
+    return out
+
+
+def row_numbers(words, load, store, stride, offset, slots):
+    """k of each row, whose member is at slots[row] from the stack pointer."""
+    found, bases = {}, set()
+    for reg, version, source, slot in copies(words, load, store):
+        if slot in slots:
+            if slot in found:
+                raise Refused(f"from=: row {slots.index(slot)} has two {load}/{store} pairs")
+            k, rest = divmod(source - offset, stride)
+            if rest or k < 0:
+                raise Refused(f"from=: row {slots.index(slot)} loads offset {source}, not {offset} + k * {stride}")
+            found[slot] = k
+            bases.add((reg, version))
+    if len(found) != len(slots):
+        raise Refused(f"from=: {len(found)} of {len(slots)} rows have a {load}/{store} pair")
+    if len(bases) != 1:
+        raise Refused("from=: the loads do not share one base register")
+    return [found[s] for s in slots]
+
+
 class Writer:
     def __init__(self, p):
         self.slug = p["slug"]
@@ -122,6 +182,7 @@ class Writer:
         self.relocs = sorted((off, info >> 8) for off, info in struct.iter_unpack("<II", rel))
         self.reloc_at = [r[0] for r in self.relocs]
         self.hex = self.text = frozenset()
+        self.run_time = {}  # (member path, address in the image) -> the expression written there
 
     # ---- what a row names ----------------------------------------------
     def units(self, source):
@@ -287,6 +348,10 @@ class Writer:
     def value(self, addr, t, path=""):
         """The initialiser of the object of type t at addr."""
         t = self.strip(t)
+        if (path, addr) in self.run_time:
+            if any(self.bytes(addr, self.dump.size(t))):
+                raise Refused(f"{path}: expr= names it, but the copied constant is not 0 there")
+            return self.run_time.pop((path, addr))
         if t[0] == "ptr":
             return self.pointer(addr, t, path)
         if t[0] == "array":
@@ -348,12 +413,54 @@ class Writer:
                           + (" (a union is initialised by its first)" if d.tag == dd.UNION else ""))
         return out
 
+    # ---- a member that is a run-time expression --------------------------
+    def member_at(self, t, path):
+        """(offset, size) of a member of a record type."""
+        at = 0
+        for name in path.split("."):
+            t = self.strip(t)
+            record = t[0] == "ref" and self.dump.at[t[1]]
+            m = next((m for m in record.kids if m.name() == name), None) if record else None
+            if m is None or dd.A_BIT_SIZE in m.at:
+                raise Refused(f"expr=: {path} is not a plain member of the element")
+            at, t = at + self.dump.where(m)[0], self.dump.typeof(m)
+        return at, self.dump.size(t)
+
+    def expressions(self, source, symbol, opts, addr, t):
+        """The run_time map of a row with expr= and from=."""
+        path, _, template = opts["expr"].partition(":")
+        m = re.fullmatch(r"(\w+):(\w+)/(\w+):([1-9]\d*)(?:\+(\d+))?", opts["from"])
+        if template.count("{k}") != 1:
+            raise Refused("expr=: want <member>:<expression with one {k}>")
+        if not m or m[2] not in LOADS or m[3] not in STORES:
+            raise Refused("from=: want <function>:<load>/<store>:<stride>[+<offset>]")
+        function, load, store, stride, offset = m[1], m[2], m[3], int(m[4]), int(m[5] or 0)
+        f = next((d for u in self.units(source) for d in u.kids
+                  if d.tag in (dd.SUB, dd.GLOBAL_SUB) and d.name() == function), None)
+        name = symbol.rpartition(".")[2]
+        local = next((d for d in self.locals(f) if d.name() == name), None) if f else None
+        frame, place = self.dump.where(local) if local else (None, "")
+        if frame is None or not place.endswith("(sp)"):
+            raise Refused(f"from=: the debug information places no {name} on the stack of {function}")
+        at, size = self.member_at(t[2], path)
+        if size != STORES[store][1]:
+            raise Refused(f"from=: {store} does not store the {size} bytes of {path}")
+        lo, hi, step = f.at[dd.A_LOW], f.at[dd.A_HIGH], self.dump.size(t[2])
+        words = struct.unpack(f"<{(hi - lo) // 4}I", self.bytes(lo, hi - lo))
+        numbers = row_numbers(words, load, store, stride, offset, [frame + n * step + at for n in range(t[1])])
+        return {(path, addr + n * step + at): template.replace("{k}", str(k)) for n, k in enumerate(numbers)}
+
     # ---- the file --------------------------------------------------------
     def text_of(self, source, symbol, opts):
         """The address, and the lines between the braces of the definition."""
         addr, t = self.resolve(source, symbol, opts)
         self.hex, self.text = (frozenset(opts.get(o, "").split(",")) - {""} for o in ("hex", "text"))
         t = self.strip(t)
+        self.run_time = {}
+        if "expr" in opts or "from" in opts:
+            if not {"expr", "from"} <= set(opts) or "." not in symbol or t[0] != "array" or t[1] is None:
+                raise Refused("expr= and from= go together, on an automatic array with a count")
+            self.run_time = self.expressions(source, symbol, opts, addr, t)
         if t[0] == "array":
             if t[1] is None:
                 raise Refused("an array without a count: give type=")
@@ -363,6 +470,8 @@ class Writer:
             items, single = self.members(addr, self.dump.at[t[1]], ""), False
         else:
             raise Refused("a single value belongs in the source")
+        if self.run_time:
+            raise Refused(f"expr=: {len(self.run_time)} row(s) did not reach the member")
         lines, line = [MARK], ""
         for item in items:
             if line and (not single or len(line) + len(item) > 96):

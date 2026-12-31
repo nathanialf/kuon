@@ -1,5 +1,5 @@
 # config/functions.aug2.txt: <address> <size>, hex. Written by tools/survey_elf.py
-# from the base ELF's code (a scan; see the tool). Names live in the sources.
+# from the base ELF's symbol table. Names live in the sources.
 00100230 190
 001003c0 c
 001003d0 68

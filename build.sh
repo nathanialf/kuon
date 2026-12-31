@@ -3,11 +3,15 @@
 #
 #   1. tools/setup.sh when the venv or the compiler is missing.
 #   2. tools/extract_elf.py when baserom/<slug>/baseelf.elf is missing: it
-#      reads the boot ELF from baserom/Kuon_USA.iso (your own dump of the USA
-#      disc, SLUS-21007; a symlink is fine) and checks its SHA-1.
+#      reads the boot ELF from your own disc image and checks its SHA-1. The
+#      image (a symlink is fine) is baserom/Kuon_Aug2.bin for aug2, the
+#      preview build of 2004-08-02, and baserom/Kuon_USA.iso for usa, the USA
+#      retail disc.
 #   3. tools/build.sh gate: build.ninja, compile, stubs, link, gate.
 #
-# VERSION=<slug> picks the target (usa is the only one configured).
+# VERSION=<slug> picks the target, by default the first configured one. A
+# target is configured when config/sha1sums.<slug>.txt exists: aug2 on main,
+# usa on branch usa (docs/DECISIONS.md D7).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
