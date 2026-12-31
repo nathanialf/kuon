@@ -2,6 +2,7 @@
 #include "Game.h"
 #include "Hmd.h"
 #include "ItemMng.h"
+#include "KuonMenu.h"
 #include "Main.h"
 #include "Map.h"
 #include "MathUtil.h"
@@ -88,8 +89,10 @@ void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size)
                 MyAppear(0, &MdlMng[160], VW, 0.0f);
             }
 
-            if (GameSt.PlayerId != 2 && index == 270) {
-                InitMyWeapon();
+            if (GameSt.PlayerId != 2) {
+                if (index == 270) {
+                    InitMyWeapon();
+                }
             }
         }
         break;

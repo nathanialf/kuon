@@ -105,9 +105,8 @@ static int GetMyDamageAnim(void *lpDamageParam)
     float Ang;
 
     Ang =
-        Math_VectorToAngle(lpMy->Pos[0] - lpDmgPrm->DmgPos[0], lpMy->Pos[2] - lpDmgPrm->DmgPos[2]) -
-        lpMy->Ang[1];
-    Ang = NORMALIZE_ANGLE(Ang);
+        Math_VectorToAngle(lpMy->Pos[0] - lpDmgPrm->DmgPos[0], lpMy->Pos[2] - lpDmgPrm->DmgPos[2]);
+    Ang = NORMALIZE_ANGLE(Ang - lpMy->Ang[1]);
 
     switch (lpMy->IndexAnim) {
     case 70:
@@ -131,17 +130,22 @@ static int GetMyDamageAnim(void *lpDamageParam)
         if (lpMy->Hp > 0) {
             if (ABS(Ang) < RADIAN(45.0f))
                 return 15;
-            if (ABS(Ang) > RADIAN(135.0f))
+            if (ABS(Ang) > RADIAN(135.0f)) {
                 return 16;
-
-            if (Ang < 0.0f)
-                return 21;
-            if (Ang > 0.0f)
-                return 20;
+            } else {
+                if (Ang < 0.0f) {
+                    return 21;
+                } else {
+                    if (Ang > 0.0f)
+                        return 20;
+                }
+            }
         } else {
-            if (ABS(Ang) < RADIAN(90.0f))
+            if (ABS(Ang) < RADIAN(90.0f)) {
                 return 30;
-            return 31;
+            } else {
+                return 31;
+            }
         }
     }
 

@@ -93,7 +93,7 @@ void MyReset(struct _mdlmng *lpMy);
 void MyFree(void);
 void MyPlay(struct _mdlmng *lpMy);
 void ClearMyStruggleStick(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
-void CheckMyStruggleStick(MY_CTRL *lpCtrl);
+void CheckMyStruggleStick(struct _mdlmng *lpMy, MY_CTRL *lpCtrl); /* lpMy is unused */
 MY_EQUIP *GetMyEquip(struct _mdlmng *lpMy, int button);
 void InitMyEquip(void);
 unsigned int SetMyEquip(struct _mdlmng *lpMy, int button, int type, int id, int bFreeMdlData);
@@ -118,7 +118,7 @@ void SetMyLumpOff(void);
 void UpdateMyLump(void);
 void InitMyWeapon(void);
 void SetMyWeaponId(struct _mdlmng *lpMy, unsigned char WepId);
-int CheckMyWeapon(MY_CTRL *lpCtrl);
+int CheckMyWeapon(struct _mdlmng *lpMy, MY_CTRL *lpCtrl); /* lpMy is unused */
 unsigned char GetMyWeaponId(struct _mdlmng *lpMy);
 void ChangeMyWeapon(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 int CheckDrawMyWrist(struct _mdlmng *lpMy, int ObjectId);

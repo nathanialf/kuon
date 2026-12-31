@@ -9,10 +9,12 @@
 #include "Filter.h"
 #include "Font.h"
 #include "Hmd.h"
+#include "KuonMenu.h"
 #include "KuonMsg.h"
 #include "Load.h"
 #include "Main.h"
 #include "Map.h"
+#include "MenuTD.h"
 #include "Mirror.h"
 #include "Model.h"
 #include "MovePath.h"
@@ -240,10 +242,12 @@ int GameLoop(void)
             KnMsgMng_Update();
             KnMenuMng_Update(1);
             for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
-                if (lpMdlMng->bUse && CheckDramaDrawModel(lpMdlMng)) {
-                    if (!CheckDramaGameOver())
-                        PlayMi3(lpMdlMng);
-                    SetDrawOTModel(lpMdlMng, lpMdlMng->Pos, lpMdlMng->Priority);
+                if (lpMdlMng->bUse) {
+                    if (CheckDramaDrawModel(lpMdlMng)) {
+                        if (!CheckDramaGameOver())
+                            PlayMi3(lpMdlMng);
+                        SetDrawOTModel(lpMdlMng, lpMdlMng->Pos, lpMdlMng->Priority);
+                    }
                 }
             }
 
@@ -266,9 +270,11 @@ int GameLoop(void)
             Menu_TD_Update();
             PlayRiddle();
             for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
-                if (lpMdlMng->bUse && CheckRiddleDrawModel(lpMdlMng)) {
-                    PlayMi3(lpMdlMng);
-                    SetDrawOTModel(lpMdlMng, lpMdlMng->Pos, lpMdlMng->Priority);
+                if (lpMdlMng->bUse) {
+                    if (CheckRiddleDrawModel(lpMdlMng)) {
+                        PlayMi3(lpMdlMng);
+                        SetDrawOTModel(lpMdlMng, lpMdlMng->Pos, lpMdlMng->Priority);
+                    }
                 }
             }
             break;

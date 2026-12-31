@@ -5,10 +5,12 @@
 #include "Font.h"
 #include "Game.h"
 #include "ItemMng.h"
+#include "KuonMenu.h"
 #include "KuonMsg.h"
 #include "Load.h"
 #include "Memory.h"
 #include "MemoryCard.h"
+#include "MenuTD.h"
 #include "MiniGame/MiniGame.h"
 #include "Model.h"
 #include "Movie.h"
@@ -167,7 +169,7 @@ int main(int argc, char **argv)
         TitleLoop(LoopRet == 3);
         FreeTitleTexture();
 
-        do {
+        while (1) {
             if (GameSt.GameMode == 4) {
                 InitGameData();
                 LoadMiniGameData(argc, argv);
@@ -211,14 +213,16 @@ int main(int argc, char **argv)
                 if (LoopRet)
                     break;
 
-                MovieId = GetLoadMovieId();
-                if (MovieId) {
+                if ((MovieId = GetLoadMovieId())) {
                     SetKuonMovie(MovieId - 1);
                     ClearLoadMovieId();
                 }
             }
             FreePrevGameLoop();
-        } while (LoopRet != 1 && LoopRet != 3);
+
+            if (LoopRet == 1 || LoopRet == 3)
+                break;
+        }
 
         if (LoopRet == 3) {
             SetKuonMovie(GameSt.PlayerId + 1);

@@ -32,10 +32,12 @@ PATH_MNG *GetMovePath(unsigned char Type, int CtrlId)
     PATH_MNG *lpPathMng;
 
     for (lpPathMng = PathMng; lpPathMng != &PathMng[16]; lpPathMng++) {
-        if (lpPathMng->bUse && lpPathMng->Type == Type && lpPathMng->CtrlId == CtrlId) {
-            lpPathMng->lpNowPath = lpPathMng->PathData;
-            lpPathMng->lpPrePath = NULL;
-            return lpPathMng;
+        if (lpPathMng->bUse) {
+            if (lpPathMng->Type == Type && lpPathMng->CtrlId == CtrlId) {
+                lpPathMng->lpNowPath = lpPathMng->PathData;
+                lpPathMng->lpPrePath = NULL;
+                return lpPathMng;
+            }
         }
     }
     return NULL;
@@ -92,12 +94,13 @@ int UpdateMovePath(struct _mdlmng *lpMdlMng)
             } else {
                 lpNextPath = lpNowPath->lpChild;
             }
-        } else if (lpPathMng->EndAnimId != 0xFFFF) {
-            ChangeAnimParam(lpMdlMng, lpPathMng->EndAnimId, 0.0f);
-            lpMdlMng->lpPathMng = NULL;
-            lpMdlMng->CtrlMode = lpMdlMng->CtrlModeB;
-            return 1;
         } else {
+            if (lpPathMng->EndAnimId != 0xFFFF) {
+                ChangeAnimParam(lpMdlMng, lpPathMng->EndAnimId, 0.0f);
+                lpMdlMng->lpPathMng = NULL;
+                lpMdlMng->CtrlMode = lpMdlMng->CtrlModeB;
+                return 1;
+            }
             lpNextPath = lpNowPath->lpParent;
         }
         lpPathMng->lpPrePath = lpNowPath;
@@ -135,11 +138,12 @@ int UpdateMovePathTotter(struct _mdlmng *lpMdlMng)
             } else {
                 lpNextPath = lpNowPath->lpChild;
             }
-        } else if (lpPathMng->EndAnimId != 0xFFFF) {
-            ChangeAnimParam(lpMdlMng, lpPathMng->EndAnimId, 0.0f);
-            lpMdlMng->lpPathMng = NULL;
-            return 1;
         } else {
+            if (lpPathMng->EndAnimId != 0xFFFF) {
+                ChangeAnimParam(lpMdlMng, lpPathMng->EndAnimId, 0.0f);
+                lpMdlMng->lpPathMng = NULL;
+                return 1;
+            }
             lpNextPath = lpNowPath->lpParent;
         }
         lpPathMng->lpPrePath = lpNowPath;

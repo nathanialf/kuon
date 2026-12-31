@@ -6,3 +6,17 @@
 src/Seimei/src/rta_util.c s_acosf_table
 src/Seimei/src/MiniGame/MGLoad.c szTexFileName
 src/Seimei/src/Ene.c EneAuraSfx
+src/Seimei/src/ItemMng.c _InitSequenceData.aP0_Tool
+src/Seimei/src/ItemMng.c _InitSequenceData.aP0_Card
+src/Seimei/src/ItemMng.c _InitSequenceData.aP0_Weapon
+src/Seimei/src/ItemMng.c _InitSequenceData.aP0_Book
+src/Seimei/src/ItemMng.c _InitSequenceData.aP1_Tool
+src/Seimei/src/ItemMng.c _InitSequenceData.aP1_Card
+src/Seimei/src/ItemMng.c _InitSequenceData.aP1_Weapon
+src/Seimei/src/ItemMng.c _InitSequenceData.aP1_Book
+src/Seimei/src/ItemMng.c _InitSequenceData.aP2_Tool
+src/Seimei/src/ItemMng.c _InitSequenceData.aP2_Card
+src/Seimei/src/ItemMng.c _InitSequenceData.aP2_Weapon
+src/Seimei/src/ItemMng.c _InitSequenceData.aP2_Book
+src/Seimei/src/ItemMng.c ItemMng_CallBack_FinishLoadFile_ItemList.aItemList type=@anon9[124] image=@1368
+src/Seimei/src/MCIconData.c KuonIconData

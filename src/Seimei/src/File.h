@@ -5,6 +5,8 @@
  */
 #pragma once
 
+#include "KuonMenu.h"
+
 void InitFileSystem(void);
 void ReadRootPath(char *lpArg); /* the parameter is unused: its name is derived */
 unsigned char *GetRootPath(void);
@@ -42,17 +44,5 @@ int SND_LoadRandSeFromFileInMemory(void *pRandSe); /* SndVoice.c */
 void SND_SqPrepare(void);                          /* SndSq.c */
 void SfxFIO_CallBack_FinishLoadSfxBindFile(void);  /* SfxFileIO.c */
 
-enum _KUON_MENU__TYPE_EN {
-    KUON_MENU__MAKE_NONE = 100,
-    KUON_MENU__MAKE_TITLE = 101,
-    KUON_MENU__MAKE_GAME = 102,
-};
-
-enum _KUON_MENU__RELOAD_FLAG_EN {
-    KUON_MENU_RELOAD_FLAG_GAME = 0x4000,
-    KUON_MENU_RELOAD_FLAG_TITLE = 0x8000,
-};
-
-int KnMenuMng_ReMakeMenu(enum _KUON_MENU__TYPE_EN menu_id);       /* KuonMenu.c */
 enum _KUON_MENU__RELOAD_FLAG_EN Menu_GetLastReloadType(void);     /* menu_util.c */
 int Menu_FileReadCallBack(enum _KUON_MENU__RELOAD_FLAG_EN _type); /* menu_util.c */
