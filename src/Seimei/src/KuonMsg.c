@@ -1,7 +1,7 @@
 #include "KuonMsg.h"
 #include "Main.h"
 #include "sce/stddef.h"
-#include "sce/stdio.h"
+#include "sce/string.h"
 
 static struct _KUON_MSG_MNG_ST s_KnMsgMng;
 
@@ -105,15 +105,14 @@ int KnMsgMng_Draw(void)
     return 1;
 }
 
-/* Reads one message file.  The link removed this function (docs/DECISIONS.md, "Rulings by the
-   heuristic", 3): the debug information has an array char[256] that no function left owns.  Name,
-   place and purpose are derived; the path and the call are KnMsgMng_Alloc's. */
-int KnMsgMng_ReadMsgFile(int file_id, char *file_name) /* derived name */
+/* The link removed this function.  The debug information has an array char[256] without an owner, the
+   type of KnMsgMng_Alloc's path.  Names, place and the form of the statement are derived; the rest of
+   its text is not known. */
+void KnMsgMng_ReadMsgFile(void) /* derived name */
 {
-    char path[256];
+    char path[256]; /* derived name */
 
-    sprintf(path, "msg/english/%s", file_name);
-    return MsgFileMng_ReadMsgFile(&s_KnMsgMng.msg_file, file_id, path);
+    memset(path, 0, sizeof(path));
 }
 
 int KnMsgMng_SendMsg(int id)
