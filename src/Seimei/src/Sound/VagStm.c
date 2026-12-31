@@ -715,9 +715,10 @@ static void UpdateVolumePack(void)
  * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
  * information lists lpPadData, GameSt and Snd.c's four counters, the last of them first, as used
  * ahead of the variables of UpdateVagStm3D, so behind UpdateVolumePack, where 167 lines are free,
- * and nothing left here uses them. The arrays are types it has that no variable has. s_strVagFiles
- * and s_CurFile have no other user. Each of these has the one use that lists it; the form of the
- * uses and the name are derived, and what the function did is not known.
+ * and nothing left here uses them. The arrays are types it has that no variable has. Each of these
+ * has the one use that lists it; the form of the uses and the name are derived, and what the
+ * function did is not known. s_strVagFiles and s_CurFile, which are listed for their initialisers
+ * alone, may have been its too.
  */
 PADDATA *TestVagStm(void) /* derived name */
 {

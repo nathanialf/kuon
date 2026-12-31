@@ -2320,9 +2320,9 @@ static int CheckStart(void) /* derived name */
  * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
  * information lists GameSt as used before lpPadData, which only a last function that uses GameSt
  * gives, and has char[2][4], char[3][8], char[4][8], char *[2], unsigned char[256] and unsigned
- * short[256], types no variable has. EasyTitleIndex has no other user. Each of these has the one
- * use that lists it; the form of the uses and the name are derived, and what the function did is
- * not known.
+ * short[256], types no variable has. Each of these has the one use that lists it; the form of the
+ * uses and the name are derived, and what the function did is not known. EasyTitleIndex, which is
+ * listed for its initialiser alone, may have been its too.
  */
 GAME_ST *EasyTitle(void) /* derived name */
 {
