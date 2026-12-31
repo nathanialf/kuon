@@ -37,7 +37,7 @@ int sceCdInit(int mode);
 int sceCdMmode(int media);                                                /* definition in sce/ */
 int sceCdRead(int lsn, int sectors, void *buf, CdRMode *mode);            /* definition in sce/ */
 int sceCdReadClock(struct sceCdCLOCK *clock);                             /* definition in sce/ */
-int sceCdSearchFile(sceCdlFILE *fp, char *name);                          /* definition in sce/ */
+int sceCdSearchFile(sceCdlFILE *fp, const char *name);                    /* definition in sce/ */
 int sceCdStInit(int bufmax, int bankmax, void *buf);                      /* definition in sce/ */
 int sceCdStRead(int sectors, void *buf, int mode, int *err);              /* definition in sce/ */
 int sceCdStStart(int lsn, CdRMode *mode);                                 /* definition in sce/ */

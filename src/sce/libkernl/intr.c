@@ -2,8 +2,18 @@
 #include <eekernel.h>
 #include <libkernl_internal.h>
 
-/* COP0 Status ($12), bit 16 = interrupts enabled */
+/* COP0 Status ($12): bit 0 = IE, the interrupt enable, bit 16 = EIE, which
+   DIntr and EIntr switch */
+#define STATUS_IE 1
 #define STATUS_EIE 0x10000
+
+int QueryIntrContext(void)
+{
+    int st;
+
+    __asm__ __volatile__("mfc0 %0, $12" : "=r"(st));
+    return (st & STATUS_IE) == 0;
+}
 
 int DisableIntc(int cause)
 {

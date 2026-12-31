@@ -1,23 +1,7 @@
 /* libkernl.a(thread.o) */
 #include <eekernel.h>
 #include <libkernl_internal.h>
-
-typedef struct { /* field names derived */
-    unsigned char code;
-    unsigned char id;
-} KernEvent; /* derived name */
-
-typedef struct { /* field names derived */
-    int ridx;
-    int widx;
-    KernEvent ent[512];
-} KernEventRing; /* derived name */
-
-/* the semaphore that wakes the kernel event thread and the ring of events
-   the interrupt-side calls post to it */
-static int topSema;
-
-static KernEventRing topArg;
+#include <thread_internal.h>
 
 static void topThread(void *arg)
 {
@@ -45,8 +29,7 @@ static void topThread(void *arg)
     }
 }
 
-/* the kernel event thread's id, zero until InitThread creates it */
-static int topId = 0;
+int topId = 0;
 
 /* The link's small-data base, which no header declares */
 extern char _gp[];

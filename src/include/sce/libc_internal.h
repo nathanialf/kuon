@@ -99,7 +99,7 @@ void __malloc_lock(Reent *ptr);                         /* definition in sce/ */
 void __malloc_unlock(Reent *ptr);                       /* definition in sce/ */
 int _malloc_trim_r(Reent *reent_ptr, unsigned int pad); /* definition in sce/ */
 
-/* libkernl's semaphore the malloc lock waits on (0x225410); its archive
+/* libkernl's semaphore the malloc lock waits on; its archive
    defines it */
 extern int __sce_sema_id;
 

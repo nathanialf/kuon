@@ -1,7 +1,7 @@
 /* libpkt.a: sceGifPkInit */
 #include <libpkt.h>
 
-void sceGifPkInit(sceGifPacket *pkt, unsigned int *buf) /* derived name */
+void sceGifPkInit(sceGifPacket *pkt, unsigned int *buf)
 {
     pkt->base = buf;
     pkt->cur = buf;

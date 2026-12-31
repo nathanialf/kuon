@@ -1,7 +1,7 @@
 /* libpkt.a: sceGifPkReserve */
 #include <libpkt.h>
 
-unsigned int *sceGifPkReserve(sceGifPacket *pkt, int count) /* derived name */
+unsigned int *sceGifPkReserve(sceGifPacket *pkt, int count)
 {
     unsigned int *p = pkt->cur;
 

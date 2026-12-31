@@ -1,8 +1,7 @@
 /*
  * sce/libkernl/libkernl_timer.h  (derived name: the file name is ours)
  *
- * libkernl's software timers and alarms on the EE's timer 2 (the members
- * from 0x1172a0 to 0x118958).  A counter is a stopwatch that can carry an
+ * libkernl's software timers and alarms on the EE's timer 2.  A counter is a stopwatch that can carry an
  * alarm; an alarm is a counter with a record of its own.  Times are 64-bit
  * counts of the 147.456 MHz bus clock.  An entry point that DIntr guards has
  * an unguarded twin for interrupt handlers and for its own use.
@@ -109,7 +108,6 @@ float TimerBusClock2Freq(unsigned long clocks);
 unsigned long TimerFreq2BusClock(float hz);
 
 int _InitAlarm(void);
-long AlarmHandler(int id, unsigned long target, unsigned long now, void *arg);
 int SetTimerAlarm(unsigned long clocks, TimerHandler handler, void *arg);
 int iSetTimerAlarm(unsigned long clocks, TimerHandler handler, void *arg);
 int ReleaseTimerAlarm(int id);

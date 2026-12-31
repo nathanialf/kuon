@@ -2,8 +2,8 @@
 #include <eekernel.h>
 #include <libkernl_internal.h>
 
-/* the TLB miss handler, which the thunk at 0x116640 calls, and the handler
-   of each other cause, which the thunk at 0x116880 calls */
+/* the TLB miss handler, which _kTLBException calls, and the handler
+   of each other cause, which _kDebugException calls */
 void *_kTLBRefillHandler = 0;
 void *_kDebugHandler[16] = {0};
 

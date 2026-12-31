@@ -9,6 +9,8 @@
 #ifndef SCE_LIBKERNL_SIFCMD_H
 #define SCE_LIBKERNL_SIFCMD_H
 
+struct sceSifDmaData;
+
 /* the SIF command packet the EE sends to the IOP kernel to ask for a reset.
    psize is the byte count of the whole packet and dsize the DMA payload
    length; the packet is 16-byte aligned. */
