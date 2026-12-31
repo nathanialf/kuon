@@ -7,6 +7,8 @@
 #ifndef SCE_LIBDEV_LIBDEV_INTERNAL_H
 #define SCE_LIBDEV_LIBDEV_INTERNAL_H
 
+#include "libdev.h"
+
 typedef unsigned int u_long128 __attribute__((mode(TI)));
 
 /* a quadword of VU0 memory, by the width it is read at */
@@ -41,15 +43,6 @@ typedef struct {           /* field names derived */
     unsigned short vi[16]; /* 0x21C */
 } Vu1State;                /* derived name */
 
-void sceDevVu1Reset(void);
-int sceDevVu1Pause(void);
-int sceDevVu1Continue(void);
-void sceDevVu1PutDBit(int on);
-void sceDevVu1PutTBit(int on);
-int sceDevVu1GetDBit(void);
-int sceDevVu1GetTBit(void);
-void sceDevVu1Exec(unsigned short addr);
-unsigned short sceDevVu1GetTpc(void);
 int sceDevVu1GetCnd(Vu1State *st);
 int sceDevVu1PutCnd(Vu1State *st);
 

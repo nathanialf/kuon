@@ -8,19 +8,22 @@
 static char __ps2_libinfo__[16] = "PsIIlibdma  2800";
 
 /* The ten channel register blocks, VIF0 to toSPR. */
-DmaChan *dch[10] = {
-    (DmaChan *)D0_CHCR, (DmaChan *)D1_CHCR, (DmaChan *)D2_CHCR, (DmaChan *)D3_CHCR,
-    (DmaChan *)D4_CHCR, (DmaChan *)D5_CHCR, (DmaChan *)D6_CHCR, (DmaChan *)D7_CHCR,
-    (DmaChan *)D8_CHCR, (DmaChan *)D9_CHCR,
+sceDmaChan *dch[10] = {
+    (sceDmaChan *)D0_CHCR, (sceDmaChan *)D1_CHCR, (sceDmaChan *)D2_CHCR, (sceDmaChan *)D3_CHCR,
+    (sceDmaChan *)D4_CHCR, (sceDmaChan *)D5_CHCR, (sceDmaChan *)D6_CHCR, (sceDmaChan *)D7_CHCR,
+    (sceDmaChan *)D8_CHCR, (sceDmaChan *)D9_CHCR,
 };
 
 static DmaEnv sceDmaCurrentEnv;
 
-static void WaitDma(DmaChan *ch)
+/* A channel's D_CHCR as a word. Volatile: the DMAC clears the start bit. */
+#define CHCR(ch) (*(volatile int *)&(ch)->chcr) /* derived name */
+
+static void WaitDma(sceDmaChan *ch)
 {
     int n = 0x1000000;
 
-    while (ch->chcr & 0x100) {
+    while (CHCR(ch) & 0x100) {
         if (--n < 0) {
             scePrintf("libdma: sync timeout\n");
             sceDmaPause(ch);
@@ -28,7 +31,7 @@ static void WaitDma(DmaChan *ch)
     }
 }
 
-static void WatchDma(DmaChan *ch, unsigned int addr, int timeout)
+static void WatchDma(sceDmaChan *ch, unsigned int addr, int timeout)
 {
     int n = 0x1000000;
 
@@ -73,7 +76,7 @@ static const unsigned char stdtbl[10] = {0, 1, 2, 0, 0, 0, 3};
 
 static const unsigned char mfdtbl[10] = {0, 2, 3};
 
-DmaChan *sceDmaGetChan(unsigned int id)
+sceDmaChan *sceDmaGetChan(unsigned int id)
 {
     if (id < 10) {
         return dch[id];
@@ -90,8 +93,8 @@ int sceDmaReset(int mode)
     old = *D_CTRL & 1;
     for (i = 0; i < 10; i++) {
         if (isclr[i] != 0) {
-            DmaChan *ch = dch[i];
-            ch->chcr = 0;
+            sceDmaChan *ch = dch[i];
+            CHCR(ch) = 0;
             ch->tadr = 0;
             ch->madr = 0;
             ch->as1 = 0;
@@ -165,84 +168,85 @@ int sceDmaPutStallAddr(unsigned int addr)
     return old;
 }
 
-void sceDmaSend(DmaChan *ch, unsigned int addr)
+void sceDmaSend(sceDmaChan *ch, void *tag)
 {
-    addr = CheckAddress(addr);
+    unsigned int addr = CheckAddress((unsigned int)tag);
+
     WaitDma(ch);
     if ((unsigned int)ch->tadr != 0xFFFFFFFF) {
-        ch->tadr = addr;
+        ch->tadr = (sceDmaTag *)addr;
     }
     ch->qwc = 0;
-    ch->chcr = (ch->chcr & ~0xC) | 0x105;
+    CHCR(ch) = (CHCR(ch) & ~0xC) | 0x105;
 }
 
-void sceDmaSendN(DmaChan *ch, unsigned int addr, int size)
+void sceDmaSendN(sceDmaChan *ch, unsigned int addr, int size)
 {
     addr = CheckAddress(addr);
     WaitDma(ch);
     if ((unsigned int)ch->madr != 0xFFFFFFFF) {
-        ch->madr = addr;
+        ch->madr = (void *)addr;
     }
     ch->qwc = size;
-    ch->chcr = (ch->chcr & ~0xC) | 0x101;
+    CHCR(ch) = (CHCR(ch) & ~0xC) | 0x101;
 }
 
-void sceDmaSendI(DmaChan *ch, unsigned int addr, int size)
+void sceDmaSendI(sceDmaChan *ch, unsigned int addr, int size)
 {
     addr = CheckAddress(addr);
     WaitDma(ch);
     if ((unsigned int)ch->madr != 0xFFFFFFFF) {
-        ch->madr = addr;
+        ch->madr = (void *)addr;
     }
     ch->qwc = size;
-    ch->chcr = (ch->chcr & ~0xC) | 0x109;
+    CHCR(ch) = (CHCR(ch) & ~0xC) | 0x109;
 }
 
-void sceDmaRecv(DmaChan *ch)
+void sceDmaRecv(sceDmaChan *ch)
 {
     WaitDma(ch);
     ch->qwc = 0;
-    ch->chcr = (((ch->chcr & ~0xC) | 4) & ~1) | 0x100;
+    CHCR(ch) = (((CHCR(ch) & ~0xC) | 4) & ~1) | 0x100;
 }
 
-void sceDmaRecvN(DmaChan *ch, unsigned int addr, int size)
+void sceDmaRecvN(sceDmaChan *ch, unsigned int addr, int size)
 {
     int chcr;
 
     addr = CheckAddress(addr);
     WaitDma(ch);
     if ((unsigned int)ch->madr != 0xFFFFFFFF) {
-        ch->madr = addr;
+        ch->madr = (void *)addr;
     }
     ch->qwc = size;
-    chcr = ch->chcr;
+    chcr = CHCR(ch);
     chcr &= ~0xC;
     chcr &= ~1;
     chcr |= 0x100;
-    ch->chcr = chcr;
+    CHCR(ch) = chcr;
 }
 
-void sceDmaRecvI(DmaChan *ch, unsigned int addr, int size)
+void sceDmaRecvI(sceDmaChan *ch, unsigned int addr, int size)
 {
     addr = CheckAddress(addr);
     WaitDma(ch);
     if ((unsigned int)ch->madr != 0xFFFFFFFF) {
-        ch->madr = addr;
+        ch->madr = (void *)addr;
     }
     ch->qwc = size;
-    ch->chcr = (((ch->chcr & ~0xC) | 8) & ~1) | 0x100;
+    CHCR(ch) = (((CHCR(ch) & ~0xC) | 8) & ~1) | 0x100;
 }
 
-int sceDmaSync(DmaChan *ch, int mode, int timeout)
+int sceDmaSync(sceDmaChan *ch, int mode, int timeout)
 {
     if (mode == 1) {
-        return ((unsigned int)ch->chcr >> 8) & 1;
+        return ((unsigned int)CHCR(ch) >> 8) & 1;
     }
     WaitDma(ch);
     return 0;
 }
 
-int sceDmaWatch(DmaChan *ch, unsigned int addr, int mode, int timeout)
+int sceDmaWatch(sceDmaChan *ch, unsigned int addr, int mode, int timeout)
 {
     if (mode == 1) {
         return (unsigned int)ch->madr < addr;
@@ -253,7 +257,7 @@ int sceDmaWatch(DmaChan *ch, unsigned int addr, int mode, int timeout)
 
 /* Clears a channel's start bit with the whole DMAC held (D_ENABLEW bit 16),
    and returns the CHCR it had, which sceDmaRestart takes back. */
-int sceDmaPause(DmaChan *ch)
+int sceDmaPause(sceDmaChan *ch)
 {
     int inter;
     unsigned int enable;
@@ -265,8 +269,8 @@ int sceDmaPause(DmaChan *ch)
         *D_ENABLEW = enable | 0x10000;
     }
     *D_CTRL;
-    chcr = ch->chcr;
-    ch->chcr = chcr & 0xFFFFFEFF;
+    chcr = CHCR(ch);
+    CHCR(ch) = chcr & 0xFFFFFEFF;
     *D_ENABLEW = enable;
     if (inter) {
         EIntr();
@@ -274,10 +278,10 @@ int sceDmaPause(DmaChan *ch)
     return chcr;
 }
 
-int sceDmaRestart(DmaChan *ch, int chcr)
+int sceDmaRestart(sceDmaChan *ch, int chcr)
 {
-    int old = ch->chcr;
+    int old = CHCR(ch);
 
-    ch->chcr = chcr;
+    CHCR(ch) = chcr;
     return ((unsigned int)old >> 8) & 1;
 }

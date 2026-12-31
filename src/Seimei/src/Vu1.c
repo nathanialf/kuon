@@ -1,51 +1,25 @@
 #include "Vu1.h"
 #include "sce/eeregs.h"
+#include "sce/libdev.h"
+#include "sce/libdma.h"
 
-/* libdma.h and libdev.h, as far as this file uses them. */
-typedef struct _sceDmaTag {
-    unsigned short qwc;
-    unsigned char mark;
-    unsigned char id;
-    struct _sceDmaTag *next;
-    unsigned int p[2];
-} sceDmaTag;
 
-typedef struct {
-    unsigned int DIR : 1;
-    unsigned int p0 : 1;
-    unsigned int MOD : 2;
-    unsigned int ASP : 2;
-    unsigned int TTE : 1;
-    unsigned int TIE : 1;
-    unsigned int STR : 1;
-    unsigned int p1 : 7;
-    unsigned int TAG : 16;
-} tD_CHCR;
 
-typedef struct {
-    tD_CHCR chcr;
-    unsigned int p0[3];
-    void *madr;
-    unsigned int p1[3];
-    unsigned int qwc;
-    unsigned int p2[3];
-    sceDmaTag *tadr;
-    unsigned int p3[3];
-    void *as0;
-    unsigned int p4[3];
-    void *as1;
-    unsigned int p5[3];
-    unsigned int p6[4];
-    unsigned int p7[4];
-    void *sadr;
-    unsigned int p8[3];
-} sceDmaChan;
 
-sceDmaChan *sceDmaGetChan(int id);
-void sceDmaSend(sceDmaChan *d, void *tag);
-void sceDevVif1Reset(void);
-void sceDevVu1Reset(void);
-void sceDevVu1PutTBit(int val);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void Vu1Init(void)
 {
@@ -53,21 +27,47 @@ void Vu1Init(void)
     sceDevVu1Reset();
     sceDevVu1PutTBit(1);
 }
+
+
+
+
+
+
 void Vu1SendProg(void)
 {
     sceDmaChan *chVif1;
+
     chVif1 = sceDmaGetChan(1);
     chVif1->chcr.TTE = 1;
+
+
     sceDmaSend(chVif1, Vu1ProgMCMatrix);
+
     sceDmaSend(chVif1, Vu1ProgMCClipAmbi);
     sceDmaSend(chVif1, Vu1ProgMCClipAmbiPLight);
     sceDmaSend(chVif1, Vu1ProgMCJointLight);
     sceDmaSend(chVif1, Vu1ProgMCClipJointLight);
+
+
+
+
+
+
+
     sceDmaSend(chVif1, Vu1ProgMCShadowMake);
     sceDmaSend(chVif1, Vu1ProgMCShadowDraw);
+
+
     sceDmaSend(chVif1, Vu1ProgMCClipJointAmbi);
+
+
     while (*D1_CHCR & 0x100) {}
+
 }
+
+
+
+
 
 
 

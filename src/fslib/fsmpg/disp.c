@@ -70,7 +70,7 @@ void clearGsMem(void *packet, int r, int g, int b, int width, int height)
     GifTagWords giftag = {GIFTAG_AD_EOP};
     sceGifPacket pkt;
     unsigned int *buf = packet;
-    DmaChan *gif;
+    sceDmaChan *gif;
 
     gif = sceDmaGetChan(2);
 
@@ -99,7 +99,7 @@ void clearGsMem(void *packet, int r, int g, int b, int width, int height)
     sceGifPkTerminate(&pkt);
     FlushCache(0);
     sceGsSyncPath(0, 0);
-    sceDmaSend(gif, (unsigned int)pkt.base);
+    sceDmaSend(gif, pkt.base);
     sceGsSyncPath(0, 0);
 }
 
@@ -169,7 +169,7 @@ void setImageTag(char *tag, char *image, int field, int width, int height, unsig
 
 int vblankHandler(int cause)
 {
-    DmaChan *gif;
+    sceDmaChan *gif;
     int *tag;
 
     gif = sceDmaGetChan(2);
@@ -187,9 +187,8 @@ int vblankHandler(int cause)
             if (!g_mpg_oddeven && *tag == 2) {
                 sceGsSwapDBuff(mpg_GetDBuff(), g_mpg_vblankCount >> 1);
                 sceGsSyncPath(0, 0);
-                sceDmaSend(gif,
-                           (unsigned int)(tag + !((g_mpg_vblankCount >> 1) & 1) * MPG_PACKET_WORDS +
-                                          MPG_TAG_HEAD / 4));
+                sceDmaSend(gif, tag + !((g_mpg_vblankCount >> 1) & 1) * MPG_PACKET_WORDS +
+                                    MPG_TAG_HEAD / 4);
                 *tag = 0;
                 isFrameEnd = 1;
                 mpg_CallRegisteredVSyncIntrFunc(g_mpg_vblankCount >> 1);

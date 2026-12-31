@@ -24,41 +24,63 @@ typedef struct {         /* field names derived */
     int rbsize;          /* 0x10 ring buffer size, to D_RBSR */
 } DmaEnv;
 
-/* A channel's register block: the 144 bytes, the offsets and the field names
-   the game's debug information gives for it (Vu1.c). */
-typedef struct DmaChan {
-    volatile int chcr; /* 0x00, volatile: the DMAC clears the start bit */
+/* A tag of a source chain, a quadword. The records down to sceDmaChan have the members the
+   game's debug information gives for them (Vu1.c). */
+typedef struct _sceDmaTag {
+    unsigned short qwc;
+    unsigned char mark;
+    unsigned char id;
+    struct _sceDmaTag *next;
+    unsigned int p[2];
+} sceDmaTag;
+
+/* D_CHCR: STR is the start bit, which the DMAC clears at the end of the transfer. */
+typedef struct {
+    unsigned int DIR : 1;
+    unsigned int p0 : 1;
+    unsigned int MOD : 2;
+    unsigned int ASP : 2;
+    unsigned int TTE : 1;
+    unsigned int TIE : 1;
+    unsigned int STR : 1;
+    unsigned int p1 : 7;
+    unsigned int TAG : 16;
+} tD_CHCR;
+
+/* A channel's register block. */
+typedef struct {
+    tD_CHCR chcr; /* 0x00 */
     unsigned int p0[3];
-    int madr; /* 0x10 */
+    void *madr; /* 0x10 */
     unsigned int p1[3];
-    int qwc; /* 0x20 */
+    unsigned int qwc; /* 0x20 */
     unsigned int p2[3];
-    int tadr; /* 0x30 */
+    sceDmaTag *tadr; /* 0x30 */
     unsigned int p3[3];
-    int as0; /* 0x40 */
+    void *as0; /* 0x40 */
     unsigned int p4[3];
-    int as1; /* 0x50 */
+    void *as1; /* 0x50 */
     unsigned int p5[3];
     unsigned int p6[4];
     unsigned int p7[4];
-    int sadr; /* 0x80 */
+    void *sadr; /* 0x80 */
     unsigned int p8[3];
-} DmaChan;
+} sceDmaChan;
 
-DmaChan *sceDmaGetChan(unsigned int id);
+sceDmaChan *sceDmaGetChan(unsigned int id);
 int sceDmaReset(int mode);
 int sceDmaPutEnv(DmaEnv *env);
 DmaEnv *sceDmaGetEnv(DmaEnv *env);
 int sceDmaPutStallAddr(unsigned int addr);
-void sceDmaSend(DmaChan *ch, unsigned int addr);
-void sceDmaSendN(DmaChan *ch, unsigned int addr, int size);
-void sceDmaSendI(DmaChan *ch, unsigned int addr, int size);
-void sceDmaRecv(DmaChan *ch);
-void sceDmaRecvN(DmaChan *ch, unsigned int addr, int size);
-void sceDmaRecvI(DmaChan *ch, unsigned int addr, int size);
-int sceDmaSync(DmaChan *ch, int mode, int timeout);
-int sceDmaWatch(DmaChan *ch, unsigned int addr, int mode, int timeout);
-int sceDmaPause(DmaChan *ch);
-int sceDmaRestart(DmaChan *ch, int chcr);
+void sceDmaSend(sceDmaChan *ch, void *tag);
+void sceDmaSendN(sceDmaChan *ch, unsigned int addr, int size);
+void sceDmaSendI(sceDmaChan *ch, unsigned int addr, int size);
+void sceDmaRecv(sceDmaChan *ch);
+void sceDmaRecvN(sceDmaChan *ch, unsigned int addr, int size);
+void sceDmaRecvI(sceDmaChan *ch, unsigned int addr, int size);
+int sceDmaSync(sceDmaChan *ch, int mode, int timeout);
+int sceDmaWatch(sceDmaChan *ch, unsigned int addr, int mode, int timeout);
+int sceDmaPause(sceDmaChan *ch);
+int sceDmaRestart(sceDmaChan *ch, int chcr);
 
 #endif /* SCE_LIBDMA_LIBDMA_H */

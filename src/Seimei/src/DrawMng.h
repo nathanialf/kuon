@@ -49,7 +49,6 @@ typedef struct {
 } DRAWMNG; /* derived name */
 
 /* SfxDraw.c's name for the record. */
-typedef sceGsDrawEnv DRAWENV; /* derived name */
 
 extern DRAWMNG *lpDrawMng;
 
