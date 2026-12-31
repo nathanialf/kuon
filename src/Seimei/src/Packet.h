@@ -22,6 +22,8 @@
 
 /* VIF codes, and the formats and flags of UNPACK. */
 #define VIF_STCYCL(wl, cl) (0x01000000 | ((wl) << 8) | (cl)) /* derived name */
+#define VIF_OFFSET(offset) (0x02000000 | (offset))           /* derived name */
+#define VIF_BASE(base) (0x03000000 | (base))                 /* derived name */
 #define VIF_MSCNT 0x17000000                                 /* derived name */
 #define VIF_MSCALF(addr) (0x15000000 | (addr))               /* derived name */
 #define VIF_DIRECT(qwc) (0x50000000 | (qwc))                 /* derived name */
@@ -57,6 +59,7 @@
 #define GS_TEX0_1 6      /* derived name */
 #define GS_TEX1_1 20     /* derived name */
 #define GS_TEST_1 71     /* derived name */
+#define GS_FOGCOL 61     /* derived name */
 #define GS_TEXFLUSH 63   /* derived name */
 #define GS_ALPHA_1 66    /* derived name */
 #define GS_BITBLTBUF 80  /* derived name */
