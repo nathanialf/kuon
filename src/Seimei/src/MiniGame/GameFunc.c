@@ -372,6 +372,23 @@ static void MGDiceThrowCPU(void)
     MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
 }
 
+/*
+ * Derived. The link removed this function: nothing refers to it. .debug has one char[256] more than
+ * there are variables of that type, the compiler's numbers miss 19 between MGDiceThrowCPU and
+ * MGViewResult, and lines 984 to 1034 are free: the place where MG2PMode2PDiceThrowPlayer2 stood
+ * in the game for two. The body is the siblings'.
+ */
+static void MGDiceThrowCPU1(void) /* derived name */
+{
+    unsigned char *pDie = GetDiceNum();
+    FONT_COLOR FontCol = {255, 255, 255, 128};
+    FONT_COLOR ShadowCol = {0, 0, 0, 128};
+    char tmp[256];
+
+    FsFontReplaceText(tmp, gsHdNowPlayerMsg[0][1], (char *)gsHdPlayerName[0][1]);
+    MGFontPrintXYSclColShadow(48.0f, 20.0f, 0.8f, 0.8f, FontCol, ShadowCol, tmp);
+}
+
 static void MGViewResult(void)
 {
     FONT_COLOR FontCol = {255, 255, 255, 128};

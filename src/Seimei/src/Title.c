@@ -2315,3 +2315,54 @@ static int CheckStart(void) /* derived name */
 {
     return (lpPadData[GameSt.padport]->edge.set & 0x0008) ? 1 : 0;
 }
+
+/*
+ * Derived. The link removed this function: nothing refers to it. .debug names GameSt before
+ * lpPadData, which only a last function that ends on GameSt gives, and has types no variable has:
+ * char[2][4], char[3][8], char[4][8], char *[2], unsigned char[256] and unsigned short[256].
+ * EasyTitleIndex has no other user either. So: a plain title of lists of words to choose from. The
+ * words are not in the image; which settings they are for is a guess from the values GameSt's
+ * members take.
+ */
+void EasyTitle(void) /* derived name */
+{
+    char OnOffStr[2][4] = {0};
+    char LevelStr[3][8] = {0};
+    char PlayerStr[4][8] = {0};
+    char *LanguageStr[2] = {0};
+    unsigned char Text[256];
+    unsigned short Msg[256];
+    float w;
+    float h;
+    PADDATA *lpPad = lpPadData[GameSt.padport];
+
+    if (lpPad->repeat.bit.Lup) {
+        EasyTitleIndex--;
+    }
+    if (lpPad->repeat.bit.Ldown) {
+        EasyTitleIndex++;
+    }
+    if (lpPad->edge.bit.Rright) {
+        switch (EasyTitleIndex) {
+        case 0:
+            GameSt.PlayerId = (GameSt.PlayerId + 1) % 4;
+            break;
+        case 1:
+            GameSt.GameLevel = (GameSt.GameLevel + 1) % 3;
+            break;
+        case 2:
+            GameSt.PenanceMode = !GameSt.PenanceMode;
+            break;
+        case 3:
+            GameSt.VoiceLanguage = !GameSt.VoiceLanguage;
+            break;
+        }
+    }
+
+    sprintf((char *)Text, "%s\n%s\n%s\n%s\n", PlayerStr[GameSt.PlayerId],
+            LevelStr[GameSt.GameLevel], OnOffStr[GameSt.PenanceMode],
+            LanguageStr[GameSt.VoiceLanguage]);
+    FsFontReplaceText(Msg, Text);
+    FsFontGetSize(&w, &h, Msg, 0);
+    FontPrintXY(0.5f * (512.0f - w), 0.5f * (448.0f - h), (char *)Msg);
+}

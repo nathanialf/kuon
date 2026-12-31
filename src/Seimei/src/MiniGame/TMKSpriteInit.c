@@ -5,6 +5,7 @@
 #define SPRITE_NUM 108
 
 static void MGInitSpriteForTopMenu(void);
+static void MGInitSpriteForSGHMenu(void);
 static void MGInitSpriteForTMKMenu(void);
 
 static void MGSetSpriteZPos(unsigned int id)
@@ -736,6 +737,94 @@ void MGTopMenuChoise(unsigned int id)
     }
 }
 
+/*
+ * Derived, with MGInitSpriteForSGHMenu. The link removed both: nothing refers to this one. .debug
+ * has four unsigned int[3], two [6] and two [14] more than there are variables of those types: the
+ * lists of a menu of two choices beside the ones of MGTopMenuChoise and MGTMKMenuChoise. Written
+ * like MGTopMenuChoise the two make both intervals of the compiler's numbers equal (76 and 36), and
+ * lines 4418 to 4573 and 4841 to 4922 are free. The numbers of the sprites are not in the image.
+ */
+void MGSGHMenuChoise(unsigned int id) /* derived name */
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    unsigned int i;
+
+    MGInitSpriteForSGHMenu();
+
+    switch (id) {
+    case 0: {
+        unsigned int SpriteDrawShadowList[3] = {0};
+        unsigned int SpriteDrawList[6] = {0};
+        unsigned int SpriteUnDrawList[3] = {0};
+
+        for (i = 0; i < 3; i++) {
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_x =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_y =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].width =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].height =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_height + 8;
+            lpSprite->a_sprite[SpriteDrawShadowList[i]].col[3] = 128;
+        }
+
+        for (i = 0; i < 6; i++) {
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_x =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_y =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].width =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].height =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_height + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].col[3] = 128;
+            lpSprite->a_sprite[SpriteDrawList[i]].draw_sw = 4;
+        }
+
+        for (i = 0; i < 3; i++) {
+            lpSprite->a_sprite[SpriteUnDrawList[i]].draw_sw = 0;
+        }
+        break;
+    }
+    case 1: {
+        unsigned int SpriteDrawShadowList[3] = {0};
+        unsigned int SpriteDrawList[6] = {0};
+        unsigned int SpriteUnDrawList[3] = {0};
+
+        for (i = 0; i < 3; i++) {
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_x =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_y =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].width =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].height =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_height + 8;
+            lpSprite->a_sprite[SpriteDrawShadowList[i]].col[3] = 128;
+        }
+
+        for (i = 0; i < 6; i++) {
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_x =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_y =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].width =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].height =
+                lpSprite->a_sprite[SpriteDrawList[i]].bk_height + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].col[3] = 128;
+            lpSprite->a_sprite[SpriteDrawList[i]].draw_sw = 4;
+        }
+
+        for (i = 0; i < 3; i++) {
+            lpSprite->a_sprite[SpriteUnDrawList[i]].draw_sw = 0;
+        }
+        break;
+    }
+    }
+}
+
 void MGTMKMenuChoise(unsigned int id)
 {
     MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
@@ -874,6 +963,40 @@ static void MGInitSpriteForTopMenu(void)
     }
 
     for (i = 0; i < 8; i++) {
+        lpSprite->a_sprite[SpriteUnDrawList[i]].pos_x =
+            lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x;
+        lpSprite->a_sprite[SpriteUnDrawList[i]].pos_y =
+            lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y;
+        lpSprite->a_sprite[SpriteUnDrawList[i]].width =
+            lpSprite->a_sprite[SpriteDrawList[i]].bk_width;
+        lpSprite->a_sprite[SpriteUnDrawList[i]].height =
+            lpSprite->a_sprite[SpriteDrawList[i]].bk_height;
+        lpSprite->a_sprite[SpriteUnDrawList[i]].draw_sw = 0;
+    }
+}
+
+static void MGInitSpriteForSGHMenu(void) /* derived name */
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    unsigned int i;
+
+    unsigned int SpriteDrawList[14] = {0};
+    unsigned int SpriteUnDrawList[14] = {0};
+
+    for (i = 0; i < 14; i++) {
+        lpSprite->a_sprite[SpriteDrawList[i]].pos_x =
+            lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x;
+        lpSprite->a_sprite[SpriteDrawList[i]].pos_y =
+            lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y;
+        lpSprite->a_sprite[SpriteDrawList[i]].width =
+            lpSprite->a_sprite[SpriteDrawList[i]].bk_width;
+        lpSprite->a_sprite[SpriteDrawList[i]].height =
+            lpSprite->a_sprite[SpriteDrawList[i]].bk_height;
+        lpSprite->a_sprite[SpriteDrawList[i]].draw_sw = 1;
+        lpSprite->a_sprite[SpriteDrawList[i]].col[3] = 64;
+    }
+
+    for (i = 0; i < 14; i++) {
         lpSprite->a_sprite[SpriteUnDrawList[i]].pos_x =
             lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x;
         lpSprite->a_sprite[SpriteUnDrawList[i]].pos_y =
