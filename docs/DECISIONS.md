@@ -1488,3 +1488,17 @@ inside the getter, the mechanism is the evidence that the developer's
 helper had one, and the body is listed for F21 as derived. (3) The
 integer cast stays refused. Counter intervals still short are audit
 items, not a bar.
+
+### PtclMng.c: ruling (1) of the record above is withdrawn (2026-12-31)
+
+The emptied `switch` cannot be `ActDefault`'s: its selector
+(`p_fix_param->anim_type`) does not exist in three of the four
+functions' parameter records and is already switched on in the fourth
+(worker P47, from `.debug`). Any selector and any label count give the
+same bytes, and `ActSprite2`, which needs no switch, has the same free
+lines. So the free lines do not attest a switch, the selector would be
+invented, and the getter's local rests on the mechanism alone: the
+cast-free text is a diagnostic, not the developer's text. The file
+stays held. What the diagnostic does establish: the base's temporary is
+set on the `for` line, is numbered after the loop body's locals, and is
+not a listed local.
