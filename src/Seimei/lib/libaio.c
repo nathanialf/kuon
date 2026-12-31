@@ -199,3 +199,14 @@ int AioInit(int priority)
     StartThread(tid, &aio);
     return 0;
 }
+
+/*
+ * Derived. The link removed this function: nothing refers to it. .debug names esid and ssid before
+ * the variables of AioInit, which only a last function that uses these two, ssid first, gives. That
+ * it deletes the semaphores is a guess.
+ */
+void AioExit(void) /* derived name */
+{
+    DeleteSema(ssid);
+    DeleteSema(esid);
+}
