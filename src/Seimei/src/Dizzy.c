@@ -17,6 +17,7 @@
 #include "Tex.h"
 #include "menu/MenuTD.h"
 #include "sce/libvu0.h"
+#include "sce/math.h"
 #include "sce/stdlib.h"
 
 #define DIZZY_FILTER_NUM 4 /* derived name */
@@ -499,6 +500,75 @@ void InitDizzyWorm(void)
                                             lpDebugParam->DizzyEffect.ColorAMax);
         DizzyWormBase[i].Cnt = rand() % 4;
     }
+}
+
+/*
+ * The link stripped this function and the next: nothing calls them and the image has no code of them.
+ * InitDebug sets a length, a speed, a range step and a size step for the worms, and InitDizzyWorm
+ * their bases; nothing left in the image reads any of them, and 127 lines are free here. The order of
+ * the variables in the debug information says that the last user of the worms had lpDebugParam and
+ * DizzyWorm, and one before it DizzyFilterMng and DizzyWormBase as well. How they moved and were drawn
+ * is inference.
+ */
+void UpdateDizzyWorm(void) /* derived name */
+{
+    DIZZY_WORM *lpBase;
+    int i, j;
+
+    for (i = 0; i < lpDebugParam->DizzyEffect.Num; i++) {
+        for (j = lpDebugParam->DizzyEffect.Length - 1; j > 0; j--) {
+            DizzyWorm[i][j] = DizzyWorm[i][j - 1];
+        }
+
+        lpBase = &DizzyWormBase[i];
+        if (lpBase->Mode)
+            lpBase->Ang += lpDebugParam->DizzyEffect.Speed;
+        else
+            lpBase->Ang -= lpDebugParam->DizzyEffect.Speed;
+        lpBase->Range += lpDebugParam->DizzyEffect.RangeDiff;
+        lpBase->Size += lpDebugParam->DizzyEffect.SizeDiff;
+        lpBase->PosX = (float)DizzyFilterMng[0].PosX + lpBase->Range * cosf(lpBase->Ang);
+        lpBase->PosY = (float)DizzyFilterMng[0].PosY + lpBase->Range * sinf(lpBase->Ang);
+
+        DizzyWorm[i][0] = *lpBase;
+        DizzyWorm[i][0].Use = 1;
+    }
+}
+
+/* The link stripped this function: see UpdateDizzyWorm. */
+unsigned int *DrawDizzyWorm(unsigned int *lpPacket) /* derived name */
+{
+    DIZZY_WORM *lpWorm;
+    int i, j;
+
+    for (i = 0; i < lpDebugParam->DizzyEffect.Num; i++) {
+        for (j = 0; j < lpDebugParam->DizzyEffect.Length; j++) {
+            lpWorm = &DizzyWorm[i][j];
+            if (!lpWorm->Use)
+                continue;
+
+            *lpPacket++ = DMA_CNT(3);
+            *lpPacket++ = 0;
+            *lpPacket++ = 0;
+            *lpPacket++ = VIF_DIRECTHL(3);
+
+            *lpPacket++ = GIF_EOP(1);
+            *lpPacket++ = GIF_PRIM(4, 0x46) | GIF_REGLIST(0);
+            *lpPacket++ = 0xF441;
+            *lpPacket++ = 0;
+
+            *((unsigned long *)lpPacket)++ =
+                GS_SET_RGBAQ(lpWorm->R, lpWorm->G, lpWorm->B, lpWorm->A, 0x3F800000);
+            *((unsigned long *)lpPacket)++ =
+                GS_SET_XYZ((int)(lpWorm->PosX + 1792.0f - lpWorm->Size) << 4,
+                           (int)(lpWorm->PosY + 1824.0f - lpWorm->Size) << 4, 0xFFFFFFFF);
+            *((unsigned long *)lpPacket)++ =
+                GS_SET_XYZ((int)(lpWorm->PosX + 1792.0f + lpWorm->Size) << 4,
+                           (int)(lpWorm->PosY + 1824.0f + lpWorm->Size) << 4, 0xFFFFFFFF);
+            *((unsigned long *)lpPacket)++ = 0;
+        }
+    }
+    return lpPacket;
 }
 
 void SetGameOver(void)

@@ -105,6 +105,18 @@ int CsMngDraw(void)
     return 1;
 }
 
+/*
+ * The link stripped this function: nothing calls it and the image has no code of it. The debug
+ * information of the file has struct _RTA_MNG_ST, which no function left in it declares anything of,
+ * and 67 lines are free here. That it read the buffer CsMngSetBufType sets is inference.
+ */
+unsigned int CsMngGetBufType(void) /* derived name */
+{
+    struct _RTA_MNG_ST *pRtaMng = RtaMngGetRtaMng();
+
+    return pRtaMng->buf_id;
+}
+
 int CsMngCheckClothJoint(unsigned int mdl_handle, unsigned int obj_id)
 {
     struct _RTA_TABLE_ST *pRtaTable;
