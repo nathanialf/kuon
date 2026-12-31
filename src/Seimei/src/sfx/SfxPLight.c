@@ -171,8 +171,8 @@ static void _ApplyBlink(struct PLIGHT_ST_ *pPLight_, float dt_, float *pColor_) 
 /* A light that moves fast is blown down, and one near a blast is blown out. */
 static void _ApplyWind(struct PLIGHT_ST_ *pPLight_, float dt_, sceVu0FVECTOR *pColor_)
 {
-    static float max_len = 3.5f;
     float move; /* derived name */
+    static float max_len = 3.5f;
 
     pPLight_->wind.val_target += pPLight_->wind.recover * dt_;
     if (1.0f < pPLight_->wind.val_target) {

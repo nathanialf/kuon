@@ -502,10 +502,10 @@ static unsigned int *CalculateProc(SCR_WORK *Sp, unsigned int *now)
     SCR_VALUE rv;
     SCR_VALUE wkv;
     float resF;
-    int gg; /* derived name */
+    SCR_VALUE dst; /* derived name */
 
     now++;
-    gg = now[0];
+    dst.kind = now[0];
     dd = now[1];
     GetValueData(Sp, now, &rv);
     now += 2;
@@ -594,8 +594,8 @@ static unsigned int *CalculateProc(SCR_WORK *Sp, unsigned int *now)
 
     rv.val = zzz == 0 ? result : *(int *)&resF;
 
-    nn = SCR_GET_SUB(gg);
-    switch (SCR_GET_KIND(gg)) {
+    nn = SCR_GET_SUB(dst.kind);
+    switch (SCR_GET_KIND(dst.kind)) {
     case SCR_KIND_GAME:
         SetGameValue(&rv, nn, dd);
         break;
