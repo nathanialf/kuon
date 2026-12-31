@@ -722,201 +722,6 @@ int PtclMng_SfxCreate(struct PTCL_DESC_ST_ *dsc)
     return -1;
 }
 
-/* derived name */
-static void MakeMatrixScale(sceVu0FMATRIX mrx, float *scale)
-{
-    sceVu0UnitMatrix(mrx);
-    mrx[0][0] = scale[0];
-    mrx[1][1] = scale[1];
-    mrx[2][2] = scale[2];
-}
-
-/* derived name: where a cut of an animated texture starts */
-static float CutToUV(unsigned short cut, unsigned short div)
-{
-    return cut * (1.0f / div);
-}
-
-/* derived name: a rotation from the angles of a vector */
-static void MakeMatrixPYR(sceVu0FMATRIX mrx, float *ang)
-{
-    SfxCalc_MakeMatrixFromPYR(mrx, ang[0], ang[1], ang[2]);
-}
-
-/* derived name: the same, with a position */
-static void MakeMatrixPYRT(sceVu0FMATRIX mrx, float *ang, float *loc)
-{
-    SfxCalc_MakeMatrixFromPYR(mrx, ang[0], ang[1], ang[2]);
-    sceVu0CopyVector(mrx[3], loc);
-}
-
-/* derived name: how many particles the emitters of a program hold */
-static int CountPtcl(struct PTCL_EMTR_ST_ *p_top)
-{
-    int num = 0;
-    struct PTCL_EMTR_ST_ *p_emtr;
-
-    if (p_top) {
-        for (p_emtr = p_top; p_emtr; p_emtr = p_emtr->p_relation_next) {
-            num += p_emtr->ptcl_num;
-        }
-    }
-
-    return num;
-}
-
-/* derived name */
-static struct PTCL_EMTR_ST_ *NextRelation(struct PTCL_EMTR_ST_ *p_sfx)
-{
-    return p_sfx->p_relation_next;
-}
-
-/* derived name: the first emitter of a program that holds particles */
-static struct PTCL_EMTR_ST_ *SeekPtclEmitter(struct PTCL_EMTR_ST_ *p_emtr)
-{
-    while (p_emtr->ptcl_num == 0) {
-        if (!p_emtr)
-            break;
-        p_emtr = p_emtr->p_relation_next;
-    }
-
-    return p_emtr;
-}
-
-/* derived name */
-static void FreePtcl(struct PTCL_DATA_ST_ *p_ptcl)
-{
-    int type = s_mngp->p_param_table[p_ptcl->pEmitter->prog_no]->ProgramId;
-
-    if (s_FuncTable[type].ptcl_end) {
-        s_FuncTable[type].ptcl_end((struct PTCL_EMTR_ST_ *)p_ptcl);
-    }
-    memset(p_ptcl, 0, sizeof(struct PTCL_DATA_ST_));
-    p_ptcl->p_sibling = s_mngp->ptcl_data.p_free;
-    s_mngp->ptcl_data.p_free = p_ptcl;
-    s_mngp->ptcl_data.num--;
-}
-
-/* derived name */
-static int FindFreeEmitter(void)
-{
-    int i;
-    PTCL_EMTR_STATE *p_state = s_mngp->p_emtr_state;
-
-    for (i = 0; i < s_mngp->sfx_max; i++, p_state++) {
-        if (p_state->val == 0)
-            return i;
-    }
-
-    return -1;
-}
-
-/* derived name */
-static int AllocEmitter(void)
-{
-    int index = FindFreeEmitter();
-
-    if (index < 0)
-        return -1;
-    s_mngp->p_emtr_state[index].b.cframe = s_mngp->frame_cnt & 0xFFFFF;
-    s_mngp->p_emtr_state[index].val = 1;
-
-    return index;
-}
-
-/* derived name */
-static int GetIndex(struct PTCL_EMTR_ST_ *p_sfx)
-{
-    if (!p_sfx)
-        return -1;
-    return ((unsigned int)p_sfx - (unsigned int)s_mngp->p_emtr_buff) / sizeof(struct PTCL_EMTR_ST_);
-}
-
-/* derived name */
-static int MakeHandle(int index, int cframe)
-{
-    return (cframe << 12) | (index & 0xFFF);
-}
-
-/* derived name */
-static int GetHandle(struct PTCL_EMTR_ST_ *p_sfx)
-{
-    int index;
-
-    if (!p_sfx)
-        return -1;
-    index =
-        ((unsigned int)p_sfx - (unsigned int)s_mngp->p_emtr_buff) / sizeof(struct PTCL_EMTR_ST_);
-    return MakeHandle(index, s_mngp->p_emtr_state[index].b.cframe);
-}
-
-/* derived name: puts an emitter at the end of its program's list */
-static void AddRelation(struct PTCL_EMTR_ST_ *p_sfx)
-{
-    struct PTCL_EMTR_ST_ *p_last;
-    struct PTCL_EMTR_ST_ *p_next;
-
-    if (!s_mngp->p_emtr_link[p_sfx->prog_no]) {
-        s_mngp->p_emtr_link[p_sfx->prog_no] = p_sfx;
-        p_sfx->p_relation_prev = NULL;
-        p_sfx->p_relation_next = NULL;
-    } else {
-        p_last = s_mngp->p_emtr_link[p_sfx->prog_no];
-        p_next = p_last->p_relation_next;
-        while (p_next) {
-            p_last = p_next;
-            p_next = p_next->p_relation_next;
-        }
-        p_last->p_relation_next = p_sfx;
-        p_sfx->p_relation_prev = p_last;
-        p_sfx->p_relation_next = NULL;
-    }
-}
-
-/* derived name: the next emitter in use, from a place in the buffer */
-static int SeekEmitter(int index)
-{
-    int i;
-    int num = s_mngp->sfx_max;
-
-    for (i = index; i < num; i++) {
-        if (s_mngp->p_emtr_state[i].val != 0)
-            break;
-    }
-    return i == num ? -1 : i;
-}
-
-/* derived names, to PtclMng_EnableMillorMode: the programs that are drawn in the fog */
-static int IsProg96To100(unsigned short prog_no)
-{
-    int bIn = 0;
-
-    if (96 <= prog_no && prog_no <= 100)
-        bIn = 1;
-
-    return bIn;
-}
-
-static int IsProgInFog(unsigned short prog_no)
-{
-    int bIn = 1;
-
-    if (IsProg96To100(prog_no) == 0 && (84 <= prog_no && prog_no < 90) == 0)
-        bIn = 0;
-
-    return bIn;
-}
-
-static int IsHiddenInFog(unsigned short prog_no)
-{
-    int bHidden = 1;
-
-    if (IsProgInFog(prog_no) == 0 && prog_no != 133)
-        bHidden = 0;
-
-    return bHidden;
-}
-
 int PtclMng_SfxFreeAll(int hPtcl_)
 {
     int index;
@@ -941,6 +746,20 @@ int PtclMng_SfxFreeAll(int hPtcl_)
     }
 
     return _SfxFreeIndex(GetIndex(p_sfx));
+}
+
+/* derived name */
+static void FreePtcl(struct PTCL_DATA_ST_ *p_ptcl)
+{
+    int type = s_mngp->p_param_table[p_ptcl->pEmitter->prog_no]->ProgramId;
+
+    if (s_FuncTable[type].ptcl_end) {
+        s_FuncTable[type].ptcl_end((struct PTCL_EMTR_ST_ *)p_ptcl);
+    }
+    memset(p_ptcl, 0, sizeof(struct PTCL_DATA_ST_));
+    p_ptcl->p_sibling = s_mngp->ptcl_data.p_free;
+    s_mngp->ptcl_data.p_free = p_ptcl;
+    s_mngp->ptcl_data.num--;
 }
 
 static int _SfxFreeIndex(int index)
@@ -1012,6 +831,29 @@ void PtclMng_DrawSinglePtcl(void *pPtcl_)
     }
 }
 
+/* derived name: puts an emitter at the end of its program's list */
+static void AddRelation(struct PTCL_EMTR_ST_ *p_sfx)
+{
+    struct PTCL_EMTR_ST_ *p_last;
+    struct PTCL_EMTR_ST_ *p_next;
+
+    if (!s_mngp->p_emtr_link[p_sfx->prog_no]) {
+        s_mngp->p_emtr_link[p_sfx->prog_no] = p_sfx;
+        p_sfx->p_relation_prev = NULL;
+        p_sfx->p_relation_next = NULL;
+    } else {
+        p_last = s_mngp->p_emtr_link[p_sfx->prog_no];
+        p_next = p_last->p_relation_next;
+        while (p_next) {
+            p_last = p_next;
+            p_next = p_next->p_relation_next;
+        }
+        p_last->p_relation_next = p_sfx;
+        p_sfx->p_relation_prev = p_last;
+        p_sfx->p_relation_next = NULL;
+    }
+}
+
 static void _DeleteRelation(struct PTCL_EMTR_ST_ *p_sfx)
 {
     struct PTCL_EMTR_ST_ *p_prev;
@@ -1037,6 +879,37 @@ static void _DeleteRelation(struct PTCL_EMTR_ST_ *p_sfx)
         p_prev->p_relation_next = p_next;
     if (p_next)
         p_next->p_relation_prev = p_sfx->p_relation_prev;
+}
+
+/* derived name */
+static int GetHandle(struct PTCL_EMTR_ST_ *p_sfx)
+{
+    int index;
+
+    if (!p_sfx)
+        return -1;
+    index =
+        ((unsigned int)p_sfx - (unsigned int)s_mngp->p_emtr_buff) / sizeof(struct PTCL_EMTR_ST_);
+    return MakeHandle(index, s_mngp->p_emtr_state[index].b.cframe);
+}
+
+/* derived name: the next emitter in use, from a place in the buffer */
+static int SeekEmitter(int index)
+{
+    int i;
+    int num = s_mngp->sfx_max;
+
+    for (i = index; i < num; i++) {
+        if (s_mngp->p_emtr_state[i].val != 0)
+            break;
+    }
+    return i == num ? -1 : i;
+}
+
+/* derived name */
+static struct PTCL_EMTR_ST_ *NextRelation(struct PTCL_EMTR_ST_ *p_sfx)
+{
+    return p_sfx->p_relation_next;
 }
 
 struct PTCL_PB_ST_ *PtclMng_SfxSeekFirst(void)
@@ -1135,6 +1008,74 @@ void PtclMng_Draw(void *pData_)
     }
 }
 
+/* derived name */
+static int GetIndex(struct PTCL_EMTR_ST_ *p_sfx)
+{
+    if (!p_sfx)
+        return -1;
+    return ((unsigned int)p_sfx - (unsigned int)s_mngp->p_emtr_buff) / sizeof(struct PTCL_EMTR_ST_);
+}
+
+/* derived name */
+static int MakeHandle(int index, int cframe)
+{
+    return (cframe << 12) | (index & 0xFFF);
+}
+
+/* derived name: how many particles the emitters of a program hold */
+static int CountPtcl(struct PTCL_EMTR_ST_ *p_top)
+{
+    int num = 0;
+    struct PTCL_EMTR_ST_ *p_emtr;
+
+    if (p_top) {
+        for (p_emtr = p_top; p_emtr; p_emtr = p_emtr->p_relation_next) {
+            num += p_emtr->ptcl_num;
+        }
+    }
+
+    return num;
+}
+
+/* derived name: the first emitter of a program that holds particles */
+static struct PTCL_EMTR_ST_ *SeekPtclEmitter(struct PTCL_EMTR_ST_ *p_emtr)
+{
+    while (p_emtr->ptcl_num == 0) {
+        if (!p_emtr)
+            break;
+        p_emtr = p_emtr->p_relation_next;
+    }
+
+    return p_emtr;
+}
+
+/* derived name */
+static int FindFreeEmitter(void)
+{
+    int i;
+    PTCL_EMTR_STATE *p_state = s_mngp->p_emtr_state;
+
+    for (i = 0; i < s_mngp->sfx_max; i++, p_state++) {
+        if (p_state->val == 0)
+            return i;
+    }
+
+    return -1;
+}
+
+/* derived name */
+static int AllocEmitter(void)
+{
+    int index = FindFreeEmitter();
+
+    if (index < 0)
+        return -1;
+    s_mngp->p_emtr_state[index].b.cframe = s_mngp->frame_cnt & 0xFFFFF;
+    s_mngp->p_emtr_state[index].val = 1;
+
+    return index;
+}
+
 static struct PTCL_DATA_ST_ *_AllocPtcl(int num)
 {
     struct PTCL_DATA_ST_ *p_data;
@@ -1208,6 +1149,21 @@ static void UpdateColor_Def(struct PTCL_DATA_ST_ *p_ptcl)
 static int IsDrawable(struct PTCL_EMTR_ST_ *p_sfx)
 {
     return !(p_sfx->bit_flag.disable_draw || p_sfx->bit_flag.disable_draw_by_map);
+}
+
+/* derived name */
+static void MakeMatrixScale(sceVu0FMATRIX mrx, float *scale)
+{
+    sceVu0UnitMatrix(mrx);
+    mrx[0][0] = scale[0];
+    mrx[1][1] = scale[1];
+    mrx[2][2] = scale[2];
+}
+
+/* derived name: where a cut of an animated texture starts */
+static float CutToUV(unsigned short cut, unsigned short div)
+{
+    return cut * (1.0f / div);
 }
 
 static void __SFX_InitDefault(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ *dsc,
@@ -1501,6 +1457,37 @@ static void _SetMdlParamToMdlMng(struct PTCL_DATA_ST_ *pPtcl_)
     SfxMdl_SetColor(p_ext_data->model_id, pPtcl_->rgba[0], pPtcl_->rgba[1], pPtcl_->rgba[2]);
     SfxMdl_SetAlpha(p_ext_data->model_id, pPtcl_->rgba[3]);
     SfxMdl_SetTexScroll(p_ext_data->model_id, pPtcl_->add_uv[0], pPtcl_->add_uv[1]);
+}
+
+/* derived names, to PtclMng_EnableMillorMode: the programs that are drawn in the fog */
+static int IsProg96To100(unsigned short prog_no)
+{
+    int bIn = 0;
+
+    if (96 <= prog_no && prog_no <= 100)
+        bIn = 1;
+
+    return bIn;
+}
+
+static int IsProgInFog(unsigned short prog_no)
+{
+    int bIn = 1;
+
+    if (IsProg96To100(prog_no) == 0 && (84 <= prog_no && prog_no < 90) == 0)
+        bIn = 0;
+
+    return bIn;
+}
+
+static int IsHiddenInFog(unsigned short prog_no)
+{
+    int bHidden = 1;
+
+    if (IsProgInFog(prog_no) == 0 && prog_no != 133)
+        bHidden = 0;
+
+    return bHidden;
 }
 
 static void __SFX_EndPtclDefault(struct PTCL_DATA_ST_ *pPtcl_)
@@ -3970,6 +3957,19 @@ static void __SFX_ActModel2(struct PTCL_EMTR_ST_ *p_sfx, float dt_)
     }
     p_sfx->p_ptcl_top = p_ptcl_top;
     p_sfx->ptcl_num = ptcl_num;
+}
+
+/* derived name: a rotation from the angles of a vector */
+static void MakeMatrixPYR(sceVu0FMATRIX mrx, float *ang)
+{
+    SfxCalc_MakeMatrixFromPYR(mrx, ang[0], ang[1], ang[2]);
+}
+
+/* derived name: the same, with a position */
+static void MakeMatrixPYRT(sceVu0FMATRIX mrx, float *ang, float *loc)
+{
+    SfxCalc_MakeMatrixFromPYR(mrx, ang[0], ang[1], ang[2]);
+    sceVu0CopyVector(mrx[3], loc);
 }
 
 static void _Model2_SetMdlParamToMdlMng(struct PTCL_DATA_ST_ *pPtcl_)

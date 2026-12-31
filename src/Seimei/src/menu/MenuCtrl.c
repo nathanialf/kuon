@@ -63,6 +63,13 @@ struct _MENU_CTRL_MNG_ST g_MenuCtrlMng;
 
 unsigned char *sMenuTexListBuf[8];
 
+/* derived names */
+static void SetItemStateOrder(struct _MENU_ITEM_MNG_ST *pMenuItemMng,
+                              enum _MENU_ITEM_STATE_EN state_order)
+{
+    pMenuItemMng->state_order = state_order;
+}
+
 int MenuCtrlMng_Initialize(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng)
 {
     pMenuCtrlMng->pMenuCtrlFileBuf = 0;
@@ -71,13 +78,6 @@ int MenuCtrlMng_Initialize(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng)
     pMenuCtrlMng->pMenuTexlistBuf = 0;
 
     return 1;
-}
-
-/* derived names */
-static void SetItemStateOrder(struct _MENU_ITEM_MNG_ST *pMenuItemMng,
-                              enum _MENU_ITEM_STATE_EN state_order)
-{
-    pMenuItemMng->state_order = state_order;
 }
 
 static int MenuCtrlMng_Alloc(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng, unsigned char *pPath);
@@ -948,6 +948,21 @@ int MenuCtrlMng_Delete(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng)
     pMenuCtrlMng->mng_state.state = 0;
 
     return 1;
+}
+
+/*
+ * The link removed what stood here: nothing calls it and the image has no code of it; 58 lines are
+ * free. .debug keeps an array of 192 unsigned ints that nothing left has, the type of MenuItem.c's
+ * DMABuf, and lists sMenuTexListBuf before what MenuCtrlMng_Draw uses, so a user of it stood behind
+ * that function. That one function had both, and what it did with them, is not known.
+ */
+unsigned char *MenuCtrlMng_GetTexList(int priority, unsigned int **lpPacket) /* derived name */
+{
+    static unsigned int DMABuf[192];
+
+    *lpPacket = DMABuf;
+
+    return sMenuTexListBuf[priority];
 }
 
 void MenuCtrlMng_SetForceChangeCursorId(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng, int id)

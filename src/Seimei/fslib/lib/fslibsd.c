@@ -114,6 +114,27 @@ static int CallRpc(int iModule, int iIsBlock, int iSend, int iRecv, int iCmd) /*
     return *piRpcBuff;
 }
 
+static int MakeIopToEeRpcThread(void) /* derived name */
+{
+    struct ThreadParam tpThread;
+    int iThreadId;
+
+    tpThread.entry = IopToEeRpcThread;
+    tpThread.initPriority = 48;
+    tpThread.stack = s_ucRpcStack;
+    tpThread.stackSize = FSSD_RPC_STACK_SIZE;
+    tpThread.gpReg = &_gp;
+
+    iThreadId = CreateThread(&tpThread);
+    if (iThreadId >= 0) {
+        s_iIopToEeRpcThreadId = iThreadId;
+        StartThread(iThreadId, NULL);
+        return 1;
+    }
+
+    return 0;
+}
+
 int fssdInit(void)
 {
     if (s_iIsInit == 1) {
@@ -219,27 +240,6 @@ unsigned int *fssdGetCalledRpcResult(void)
 void fssdRegister(int iSdModuleId, void *(*psrcFunc)(unsigned int, void *, int, int *))
 {
     s_psrcFunc[iSdModuleId] = psrcFunc;
-}
-
-static int MakeIopToEeRpcThread(void) /* derived name */
-{
-    struct ThreadParam tpThread;
-    int iThreadId;
-
-    tpThread.entry = IopToEeRpcThread;
-    tpThread.initPriority = 48;
-    tpThread.stack = s_ucRpcStack;
-    tpThread.stackSize = FSSD_RPC_STACK_SIZE;
-    tpThread.gpReg = &_gp;
-
-    iThreadId = CreateThread(&tpThread);
-    if (iThreadId >= 0) {
-        s_iIopToEeRpcThreadId = iThreadId;
-        StartThread(iThreadId, NULL);
-        return 1;
-    }
-
-    return 0;
 }
 
 int fssdRequireIopToEeRpc(void)

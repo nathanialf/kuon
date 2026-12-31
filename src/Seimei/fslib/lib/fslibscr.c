@@ -86,25 +86,61 @@ static void SetGameValue(SCR_VALUE *rv, int nn, int dd);
 static void SetStaticValue(SCR_VALUE *rv, int nn, int dd);
 static void SetAutoPTRValue(SCR_VALUE *rv, int nn, int dd);
 static void SetAutoValue(SCR_VALUE *rv, SCR_WORK *Sp, int nn, int dd);
+static void InitGameValue(void);
+static void InitScriptFunc(void);
 
-static void InitGameValue(void) /* derived name */
+/* runs the functions of a script; how many are left (derived name) */
+static int ExecFifo(SCR_WORK *Sp)
 {
     int i;
+    int cnt = 0;
 
-    for (i = SCR_GVALUE_MAX - 1; i >= 0; i--)
-        SCR_GValue[i] = NULL;
+    for (i = 0; i < SCR_FIFO_MAX; i++) {
+        if (Sp->fifo[i].kind == 0)
+            continue;
+
+        if (Sp->fifo[i].kind & SCR_FIFO_HOLD) {
+            cnt++;
+            continue;
+        }
+
+        if (ScriptFunc[Sp->fifo[i].kind])
+            ScriptFunc[Sp->fifo[i].kind](&Sp->fifo[i]);
+        cnt++;
+    }
+
+    return cnt;
 }
 
-static void InitScriptFunc(void) /* derived name */
+/* the word after an operation (derived name) */
+static unsigned int *NextScript(unsigned int *now)
 {
-    int i;
+    unsigned int op = SCR_GET_OP(*now);
+    unsigned int num = SCR_GET_NUM(*now);
 
-    for (i = SCR_FUNC_MAX - 1; i >= 0; i--)
-        ScriptFunc[i] = NULL;
+    now++;
+    switch (op) {
+    case SCR_OP_START:
+    case SCR_OP_END:
+    case SCR_OP_BLOCK:
+    case SCR_OP_BLOCK_END:
+    case SCR_OP_JUMP:
+        break;
+    case SCR_OP_IF:
+        now += (num >> 8) * 5 + 1;
+        break;
+    case SCR_OP_CALC:
+        now += num;
+        break;
+    case SCR_OP_DATA:
+        now += num + 1;
+        break;
+    default:
+        now += num * 2;
+        break;
+    }
 
-    ScriptFunc[0] = SCR_NoUse;
-    ScriptFunc[1] = SCR_Wait;
-    ScriptFunc[2] = SCR_CallScript;
+    return now;
 }
 
 int fsScr_ScriptInit(unsigned char *pBuf, int size)
@@ -128,29 +164,6 @@ int fsScr_ScriptInit(unsigned char *pBuf, int size)
     InitScriptFunc();
 
     return 1;
-}
-
-/* runs the functions of a script; how many are left (derived name) */
-static int ExecFifo(SCR_WORK *Sp)
-{
-    int i;
-    int cnt = 0;
-
-    for (i = 0; i < SCR_FIFO_MAX; i++) {
-        if (Sp->fifo[i].kind == 0)
-            continue;
-
-        if (Sp->fifo[i].kind & SCR_FIFO_HOLD) {
-            cnt++;
-            continue;
-        }
-
-        if (ScriptFunc[Sp->fifo[i].kind])
-            ScriptFunc[Sp->fifo[i].kind](&Sp->fifo[i]);
-        cnt++;
-    }
-
-    return cnt;
 }
 
 void fsScr_ScriptProc(void)
@@ -185,37 +198,6 @@ static SCR_WORK *GetFreeScript(unsigned int num)
     }
 
     return Sp;
-}
-
-/* the word after an operation (derived name) */
-static unsigned int *NextScript(unsigned int *now)
-{
-    unsigned int op = SCR_GET_OP(*now);
-    unsigned int num = SCR_GET_NUM(*now);
-
-    now++;
-    switch (op) {
-    case SCR_OP_START:
-    case SCR_OP_END:
-    case SCR_OP_BLOCK:
-    case SCR_OP_BLOCK_END:
-    case SCR_OP_JUMP:
-        break;
-    case SCR_OP_IF:
-        now += (num >> 8) * 5 + 1;
-        break;
-    case SCR_OP_CALC:
-        now += num;
-        break;
-    case SCR_OP_DATA:
-        now += num + 1;
-        break;
-    default:
-        now += num * 2;
-        break;
-    }
-
-    return now;
 }
 
 /* whether the script fsScr_ScriptStart numbered no still runs (derived name) */
@@ -298,6 +280,26 @@ void fsScr_SetPointerDataF(SCR_VALUE *Rp, float data)
         SetStaticValue(&Ri, nn, dd);
         break;
     }
+}
+
+static void InitGameValue(void) /* derived name */
+{
+    int i;
+
+    for (i = SCR_GVALUE_MAX - 1; i >= 0; i--)
+        SCR_GValue[i] = NULL;
+}
+
+static void InitScriptFunc(void) /* derived name */
+{
+    int i;
+
+    for (i = SCR_FUNC_MAX - 1; i >= 0; i--)
+        ScriptFunc[i] = NULL;
+
+    ScriptFunc[0] = SCR_NoUse;
+    ScriptFunc[1] = SCR_Wait;
+    ScriptFunc[2] = SCR_CallScript;
 }
 
 void fsScr_SetGameVal(int id, void *addr)

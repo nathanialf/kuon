@@ -70,6 +70,30 @@ static int s_end_cur = 0;
 static int s_list_top = MSG_BUF_NONE;
 static int s_list_tail = MSG_BUF_NONE;
 
+/*
+ * The link removed this function: nothing calls it and the image has no code of it. .debug keeps an
+ * array of four floats that no function left owns. The place is one of 63 free lines; the name and
+ * the use of the array are derived.
+ */
+void Menu_TD_SetPos(float *pos) /* derived name */
+{
+    float tmp[4];
+
+    sceVu0CopyVector(tmp, pos);
+}
+
+static int IsTutorialOn(void) /* derived name */
+{
+    if (GameSt.PlayerId == 2) {
+        return 0;
+    }
+    if (GameSt.TutorialOff) {
+        return 0;
+    }
+
+    return 1;
+}
+
 int Menu_TD_Init(void)
 {
     int i;
@@ -109,6 +133,14 @@ static int GetFreeNode(void) /* derived name */
     }
 
     return MSG_BUF_NONE;
+}
+
+static void CopyMsg(void *dst, const unsigned short *src) /* derived name */
+{
+    int i;
+
+    for (i = 0; src[i]; i++) {}
+    memcpy(dst, src, i * 2 + 2);
 }
 
 static int Menu_TD_AddList(int msg_id, int event_flag, int check_flag)
@@ -194,26 +226,6 @@ static int Menu_TD_SetGetNextNode(void)
     return 1;
 }
 
-static int IsTutorialOn(void) /* derived name */
-{
-    if (GameSt.PlayerId == 2) {
-        return 0;
-    }
-    if (GameSt.TutorialOff) {
-        return 0;
-    }
-
-    return 1;
-}
-
-static void CopyMsg(void *dst, const unsigned short *src) /* derived name */
-{
-    int i;
-
-    for (i = 0; src[i]; i++) {}
-    memcpy(dst, src, i * 2 + 2);
-}
-
 static int Menu_TD_Call(int msg_id)
 {
     char *pMsg;
@@ -244,6 +256,11 @@ static int Menu_TD_Call(int msg_id)
     return 1;
 }
 
+static int IsPlayable(void) /* derived name */
+{
+    return !GameSt.Pause;
+}
+
 int Menu_TD_CallOrder(int msg_id, int flag, int check)
 {
     if (CheckEventFlag(flag)) {
@@ -263,11 +280,6 @@ int Menu_TD_IsPlay(void)
     }
 
     return 1;
-}
-
-static int IsPlayable(void) /* derived name */
-{
-    return !GameSt.Pause;
 }
 
 int Menu_TD_Update(void)

@@ -1209,6 +1209,20 @@ void SfxDraw_DrawIndexedPrimitive2(sceVu0FVECTOR *aVert_, unsigned int *aColor_,
     lpMdlPacketMem = lpPacket;
 }
 
+/*
+ * The link removed this function: nothing calls it and the image has no code of it. .debug keeps two
+ * arrays of five vectors that no function left owns. The place is one of 168 free lines (175 and 140
+ * are free elsewhere); the name and the uses of the arrays are derived.
+ */
+void SfxDraw_SetVertex5(int i_, float *pos_, float *tex_) /* derived name */
+{
+    sceVu0FVECTOR aPos[5];
+    sceVu0FVECTOR aTexPos[5];
+
+    sceVu0CopyVector(aPos[i_], pos_);
+    sceVu0CopyVector(aTexPos[i_], tex_);
+}
+
 void SfxDraw_DrawIndexedPrimitive3(unsigned short fvf_, void *aVert_, unsigned short *aIdx_,
                                    unsigned short num_indices_)
 {

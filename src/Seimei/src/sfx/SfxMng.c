@@ -1176,6 +1176,24 @@ static char *__SFXMNG_DataAlloc(int size)
     return NULL;
 }
 
+/* derived name */
+static void UpdateScale(struct SFX_DATA_ST_ *p_sfx)
+{
+    struct SFX_FPARAM_DEF_ST_ *p_fix_param = (struct SFX_FPARAM_DEF_ST_ *)p_sfx->p_fix_param;
+    float scl[3][2];
+
+    SFX_GetSeqParam(scl[0], SEQ_FLOAT, 2, SEQ_KEY(p_sfx, 4), p_sfx->cnt);
+    if (p_fix_param->bScaleSync) {
+        p_sfx->pb.scale[0] = p_sfx->pb.scale[1] = p_sfx->pb.scale[2] = scl[0][0];
+    } else {
+        SFX_GetSeqParam(scl[1], SEQ_FLOAT, 2, SEQ_KEY(p_sfx, 5), p_sfx->cnt);
+        SFX_GetSeqParam(scl[2], SEQ_FLOAT, 2, SEQ_KEY(p_sfx, 6), p_sfx->cnt);
+        p_sfx->pb.scale[0] = scl[0][0];
+        p_sfx->pb.scale[1] = scl[1][0];
+        p_sfx->pb.scale[2] = scl[2][0];
+    }
+}
+
 static int __SFXMNG_Default_Init(struct SFX_DATA_ST_ *p_sfx)
 {
     struct SFX_FPARAM_DEF_ST_ *p_fix_param = (struct SFX_FPARAM_DEF_ST_ *)p_sfx->p_fix_param;
@@ -1211,24 +1229,6 @@ static int __SFXMNG_Default_Init(struct SFX_DATA_ST_ *p_sfx)
     }
 
     return 1;
-}
-
-/* derived name */
-static void UpdateScale(struct SFX_DATA_ST_ *p_sfx)
-{
-    struct SFX_FPARAM_DEF_ST_ *p_fix_param = (struct SFX_FPARAM_DEF_ST_ *)p_sfx->p_fix_param;
-    float scl[3][2];
-
-    SFX_GetSeqParam(scl[0], SEQ_FLOAT, 2, SEQ_KEY(p_sfx, 4), p_sfx->cnt);
-    if (p_fix_param->bScaleSync) {
-        p_sfx->pb.scale[0] = p_sfx->pb.scale[1] = p_sfx->pb.scale[2] = scl[0][0];
-    } else {
-        SFX_GetSeqParam(scl[1], SEQ_FLOAT, 2, SEQ_KEY(p_sfx, 5), p_sfx->cnt);
-        SFX_GetSeqParam(scl[2], SEQ_FLOAT, 2, SEQ_KEY(p_sfx, 6), p_sfx->cnt);
-        p_sfx->pb.scale[0] = scl[0][0];
-        p_sfx->pb.scale[1] = scl[1][0];
-        p_sfx->pb.scale[2] = scl[2][0];
-    }
 }
 
 static int __SFXMNG_Default_Act(struct SFX_DATA_ST_ *p_sfx)
@@ -1914,6 +1914,14 @@ static int __SFXMNG_Spirit_End(struct SFX_DATA_ST_ *p_sfx)
     return 1;
 }
 
+/* derived name */
+static int IsPlay(struct SFX_FPARAM_SE_ST_ *p_fix_param, struct SFX_DATA_ST_ *p_sfx)
+{
+    if (!p_fix_param->control)
+        return 1;
+    return IsActive(p_sfx);
+}
+
 static int __SFXMNG_SE_Init(struct SFX_DATA_ST_ *p_sfx)
 {
     struct SFX_DATA_SE_ST_ *p_sfx_data;
@@ -1928,14 +1936,6 @@ static int __SFXMNG_SE_Init(struct SFX_DATA_ST_ *p_sfx)
     p_sfx_data->last_cnt = -1;
 
     return 1;
-}
-
-/* derived name */
-static int IsPlay(struct SFX_FPARAM_SE_ST_ *p_fix_param, struct SFX_DATA_ST_ *p_sfx)
-{
-    if (!p_fix_param->control)
-        return 1;
-    return IsActive(p_sfx);
 }
 
 static int __SFXMNG_SE_Act(struct SFX_DATA_ST_ *p_sfx)
