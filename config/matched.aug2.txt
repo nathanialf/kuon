@@ -329,3 +329,7 @@
 00255598 00255718 .rodata src/Seimei/src/sfx/SfxFileIO.c
 00257b38 00257b50 .sbss src/Seimei/src/sfx/SfxFileIO.c
 001c3b50 001c421c .text src/Seimei/src/sfx/SfxFileIO.c
+00257390 002573dc .rodata src/Seimei/src/MiniGame/sgh/sghDice.c
+002500c0 002500fc .data src/Seimei/src/MiniGame/sgh/sghDice.c
+00a5a120 00a5a1e0 .bss src/Seimei/src/MiniGame/sgh/sghDice.c
+00207e20 002087d8 .text src/Seimei/src/MiniGame/sgh/sghDice.c

@@ -13,6 +13,15 @@ typedef struct {
     unsigned char spots[2]; /* 0 */
 } SGHDICE;                  /* derived name */
 
+void sghDice_Init(void);
+void sghDice_SetDiceSpots(unsigned char id_, unsigned char spots_);
+SGHDICE sghDice_GetDiceSpotsList(void);
+unsigned char sghDice_IsUsed(void);
+unsigned char sghDice_EraseSpots(unsigned char spots_);
+unsigned char sghDice_UseSpots(unsigned char spots_);
+void sghDice_SetAnimeInit(unsigned char modeID_);
 void sghDice_AnimeExecute(struct _mdlmng *lpMdlMng);
+void sghDice_CastStart(unsigned char modeID_);
+void sghDice_SetMdlSpots(unsigned char komaID_, unsigned char spots_);
 
 #endif /* SEIMEI_SGHDICE_H */
