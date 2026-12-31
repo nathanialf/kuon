@@ -11,6 +11,7 @@
 #include "Pad.h"
 #include "Param.h"
 #include "SndVoice.h"
+#include "sfx/Sfx.h"
 #include "sce/libvu0.h"
 #include "sce/stdio.h"
 #include "sce/stdlib.h"

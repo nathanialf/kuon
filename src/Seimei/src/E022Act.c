@@ -5,6 +5,7 @@
 #include "MathUtil.h"
 #include "Model.h"
 #include "Param.h"
+#include "sfx/Sfx.h"
 #include "sce/libvu0.h"
 
 #include "sce/stdlib.h"

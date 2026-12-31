@@ -6,6 +6,8 @@
 #include "Main.h"
 #include "MathUtil.h"
 #include "Param.h"
+#include "sfx/Sfx.h"
+#include "sfx/SfxCommon.h"
 #include "sce/libvu0.h"
 #include "sce/stdlib.h"
 #include "sce/string.h"

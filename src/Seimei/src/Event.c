@@ -4,6 +4,7 @@
 #include "Main.h"
 #include "Map.h"
 #include "Model.h"
+#include "menu/MenuTD.h"
 #include "sce/string.h"
 
 void SetEventFunc(void)

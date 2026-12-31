@@ -5,14 +5,14 @@
 #include "My.h"
 #include "MyAct.h"
 #include "Packet.h"
+#include "sfx/Sfx.h"
+#include "menu/MenuTD.h"
 #include "sce/libvu0.h"
 #include "sce/stddef.h"
 #include "sce/string.h"
 
 /* Defined in other sources. */
-int SFX_Create_OnDir(unsigned short sfx_id_, float *vPos_, float *vDir_); /* sfx/Sfx.c */
-int SND_Play2D(int iSndId, short sVol, short sPitch);                     /* Sound/SndVoice.c */
-int Menu_TD_CallOrder(int msg_id, int flag, int check);                   /* menu/MenuTD.c */
+int SND_Play2D(int iSndId, short sVol, short sPitch); /* Sound/SndVoice.c */
 
 /* The value of TEX0 without a CLUT.  Derived name. */
 #define GS_TEX0(tbp, tbw, psm, tw, th, tcc, tfx)                                                   \

@@ -12,6 +12,7 @@
 #include "Sound/SndVoice.h"
 #include "Sound/VagStm.h"
 #include "Tex.h"
+#include "menu/MenuTD.h"
 #include "sce/libvu0.h"
 #include "sce/stdlib.h"
 

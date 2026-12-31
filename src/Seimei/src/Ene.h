@@ -7,9 +7,11 @@
 #ifndef SEIMEI_ENE_H
 #define SEIMEI_ENE_H
 
+#include "MathUtil.h"
 #include "Model.h"
 #include "Pad.h"
 #include "My.h"
+#include "sfx/SfxCommon.h"
 
 #ifndef NULL
 #define NULL 0
@@ -184,25 +186,11 @@ void SetChainDamage(struct _mdlmng *lpEne);
          ? (ang) - (2.0f * PI) * (float)(int)(((ang) + PI) / (2.0f * PI))                          \
          : (2.0f * PI) + ((ang) - (2.0f * PI) * (float)(int)(((ang) + PI) / (2.0f * PI))))
 
-/* Defined outside the enemy files: under sfx/, in Camera.c, Map.c, My.c, MyAct.c, MyDamage.c. */
-extern sceVu0FVECTOR V1;
+/* Defined outside the enemy files: in Camera.c, Map.c, My.c, MyAct.c, MyDamage.c. */
 int GetMdlDataIndexFromMapMdlInfo(int Type, int MdlId);
 unsigned int GetCamCtrlMode(void);
 void SetMyDamage(struct _mdlmng *lpMy, MY_CTRL *lpCtrl, unsigned short AnimIndex);
 int CheckMyDamage(struct _mdlmng *lpMy, struct _mdlmng *lpEne);
-
-/* Defined under sfx/, declared here until its headers declare them. */
-extern float V0[4];
-extern float VW[4];
-int SFX_BurnModel(struct _mdlmng *pMdl_);
-int SFX_Delete(int hSfx_, int);
-int SFX_Create_OnAng_Attach(unsigned short sfx_idx_, float *vPos_, float *vAng_,
-                            struct _mdlmng *pMdlMng_, unsigned short parts_id_,
-                            unsigned char dmg_id_, unsigned char atk_no_);
-int SFX_Create_OnDir_Dmg(unsigned short sfx_idx_, float *vPos_, float *vDir_, unsigned char dmg_id_,
-                         unsigned char atk_no_);
-void SfxCalc_Vec2Ang(float *vDir_, float *pElev_, float *pAzim_);
-void SfxCalc_MakeMatrixFromPYR(float (*mrx_)[4], float pitch_, float yaw_, float roll_);
 
 /* A matrix from pitch, yaw and roll, and a position. */
 static void MakeMatrixFromAngPos(float (*mrx_)[4], const float *ang_,

@@ -3,6 +3,7 @@
 #include "Main.h"
 #include "Map.h"
 #include "Model.h"
+#include "sfx/Sfx.h"
 
 static void InitS0040Event000(EVENT_MNG_ST *lpEvent);
 static void PlayS0040Event000(EVENT_MNG_ST *lpEvent);

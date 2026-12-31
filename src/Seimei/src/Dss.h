@@ -89,19 +89,4 @@ DSS_PLAY *SetDss(struct _mdlmng *lpMdlMng);
 void DssPlay(struct _mdlmng *lpMdlMng);
 void DssPlay4Init(struct _mdlmng *lpMdlMng);
 
-/* Of sfx/Sfx.c, declared here because Sfx.h gives SFX_Delete without its second, unused,
-   parameter, which Ene.h declares. */
-struct SFX_ADD_CREATE_DATA_ {
-    struct _mdlmng *pCreater; /* 0 */
-};
-
-int SFX_IsBloodPool(unsigned short sfx_idx_);
-int SFX_Create_OnDir_Dmg2(unsigned short sfx_idx_, float *vPos_, float *vDir_,
-                          unsigned char dmg_id_, unsigned char atk_no_,
-                          struct SFX_ADD_CREATE_DATA_ *pAddData_);
-int SFX_Create_OnDir_Attach2(unsigned short sfx_idx_, float *vPos_, float *vDir_,
-                             struct _mdlmng *pMdlMng_, unsigned short parts_id_,
-                             unsigned char dmg_id_, unsigned char atk_no_,
-                             struct SFX_ADD_CREATE_DATA_ *pAddData_);
-
 #endif /* SEIMEI_DSS_H */

@@ -27,6 +27,7 @@
 #include "sce/string.h"
 #include "sfx/SfxFog.h"
 #include "sfx/SfxPostEffect.h"
+#include "sfx/Sfx.h"
 
 #define FILETYPE_DRAMA 21 /* derived name */
 
@@ -52,11 +53,6 @@ int FileRead(char *filename, int size, unsigned char **lpBuf, unsigned char bSyn
 void RemapBinderFile(void *lpBuf);              /* Binder.c: Binder.h and Param.h disagree */
 extern PADDATA *lpPadData[2];                   /* Pad.c */
 extern float VZ[4];                             /* sfx/SfxCalc.c */
-int SFX_EnableDraw(int hSfx_, int bEnable_, unsigned short ctrl_); /* sfx/Sfx.c */
-int SFX_EnableAction(int hSfx_, int bEnable_, unsigned short ctrl_);
-int SFX_Create_OnDir_Attach(unsigned short sfx_idx_, float *vPos_, float *vDir_,
-                            struct _mdlmng *pMdlMng_, unsigned short parts_id_,
-                            unsigned char dmg_id_, unsigned char atk_no_);
 void SetVagStm3D(unsigned char track, float *Pos, float MaxDist,
                  struct _mdlmng *lpMdlMng); /* Sound/VagStm.c */
 int PlayVoiceVagStm(int id);

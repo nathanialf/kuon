@@ -44,8 +44,7 @@ void SetGameOver(void);
 void DrawGameOver(void);
 
 /* Defined in other sources, declared here until their headers declare them. */
-int Menu_TD_CallOrder(int msg_id, int flag, int check); /* menu/MenuTD.c */
-void PlayBgmVagStm(int sceneNo, int id);                /* Sound/VagStm.c */
+void PlayBgmVagStm(int sceneNo, int id); /* Sound/VagStm.c */
 int CheckVagStmState(unsigned char track);
 void StopVagStm(unsigned char track);
 int FsFontGetSize(float *pWidth, float *pHeight, unsigned short *str,
