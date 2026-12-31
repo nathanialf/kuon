@@ -81,7 +81,11 @@ void DrawInit(void)
 
 
     sceGsResetPath();
+#ifdef VERSION_PAL
+    sceGsResetGraph(0, 1, 3, 0);
+#else
     sceGsResetGraph(0, 1, 2, 0);
+#endif
 
 
     InitVramMng(SCREEN_W, SCREEN_H, PSMCT24, PSMZ24);

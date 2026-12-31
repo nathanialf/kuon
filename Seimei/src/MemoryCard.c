@@ -15,7 +15,13 @@
 #include "sce/stddef.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
-
+#ifdef VERSION_PAL
+#define SAVE_NAME "BESLES-53411-KUON" /* derived name */
+#elif defined(VERSION_KOR)
+#define SAVE_NAME "BKSLKA-25171-KUON" /* derived name */
+#else
+#define SAVE_NAME "BASLUS-21007-KUON" /* derived name */
+#endif
 /* The vector of icon.sys, which has the alignment of its float.  Derived name. */
 typedef float ICON_FVECTOR[4];
 
@@ -330,11 +336,7 @@ static int MCProcCheck(void)
         lpMCMng->State = 4;
 
     case 4:
-#ifdef VERSION_KOR
-        Ret = fsmc_GetDir(lpMCMng->Port, lpMCMng->Slot, "/BKSLKA-25171-KUON", 0, 8, MCLoadList);
-#else
-        Ret = fsmc_GetDir(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON", 0, 8, MCLoadList);
-#endif
+        Ret = fsmc_GetDir(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME, 0, 8, MCLoadList);
         if (Ret != 0)
         {
             if (Ret < 0) return -1;
@@ -465,11 +467,7 @@ static int MCProcLoadList(void)
         lpMCMng->State = 4;
 
     case 4:
-#ifdef VERSION_KOR
-        Ret = fsmc_GetDir(lpMCMng->Port, lpMCMng->Slot, "/BKSLKA-25171-KUON", 0, 8, MCLoadList);
-#else
-        Ret = fsmc_GetDir(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON", 0, 8, MCLoadList);
-#endif
+        Ret = fsmc_GetDir(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME, 0, 8, MCLoadList);
         if (Ret != 0)
         {
             if (Ret < 0) return -1;
@@ -500,12 +498,8 @@ static int MCProcLoadList(void)
 
 
     case 6:
-#ifdef VERSION_KOR
-        Ret = fsmc_DataRead(lpMCMng->Port, lpMCMng->Slot, "/BKSLKA-25171-KUON/BKSLKA-25171-KUON",
-#else
-        Ret = fsmc_DataRead(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/BASLUS-21007-KUON",
-#endif
-                            &SaveSys, sizeof(SaveSys));
+        Ret = fsmc_DataRead(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/" SAVE_NAME, &SaveSys,
+                            sizeof(SaveSys));
 
 
         if (Ret != 0)
@@ -564,11 +558,7 @@ static int MCProcLoadData(void)
         lpMCMng->State = 8;
 
     case 8:
-#ifdef VERSION_KOR
-        sprintf((char *)FileName, "/BKSLKA-25171-KUON/BKSLKA-25171-KUON%02d", lpMCMng->Data);
-#else
-        sprintf((char *)FileName, "/BASLUS-21007-KUON/BASLUS-21007-KUON%02d", lpMCMng->Data);
-#endif
+        sprintf((char *)FileName, "/" SAVE_NAME "/" SAVE_NAME "%02d", lpMCMng->Data);
         Ret = fsmc_DataRead(lpMCMng->Port, lpMCMng->Slot, (char *)FileName, &SaveData, sizeof(SaveData));
         if (Ret != 0)
         {
@@ -640,11 +630,7 @@ static int MCProcSaveData(void)
         lpMCMng->State = 10;
 
     case 10:
-#ifdef VERSION_KOR
-        Ret = fsmc_MkDir(lpMCMng->Port, lpMCMng->Slot, "/BKSLKA-25171-KUON");
-#else
-        Ret = fsmc_MkDir(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON");
-#endif
+        Ret = fsmc_MkDir(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME);
         if (Ret != 0)
         {
             if (Ret < 0) return -1;
@@ -669,11 +655,7 @@ static int MCProcSaveData(void)
         lpMCMng->State = 14;
 
     case 14:
-#ifdef VERSION_KOR
-        sprintf((char *)FileName, "/BKSLKA-25171-KUON/BKSLKA-25171-KUON%02d", lpMCMng->Data);
-#else
-        sprintf((char *)FileName, "/BASLUS-21007-KUON/BASLUS-21007-KUON%02d", lpMCMng->Data);
-#endif
+        sprintf((char *)FileName, "/" SAVE_NAME "/" SAVE_NAME "%02d", lpMCMng->Data);
         Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, (char *)FileName, &SaveData, sizeof(SaveData));
         if (Ret != 0)
         {
@@ -696,12 +678,8 @@ static int MCProcSaveData(void)
 
 
     case 12:
-#ifdef VERSION_KOR
-        Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, "/BKSLKA-25171-KUON/BKSLKA-25171-KUON",
-#else
-        Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/BASLUS-21007-KUON",
-#endif
-                             &SaveSys, sizeof(SaveSys));
+        Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/" SAVE_NAME, &SaveSys,
+                             sizeof(SaveSys));
 
 
         if (Ret != 0)
@@ -727,11 +705,7 @@ static int MCProcSaveData(void)
         lpMCMng->State = 16;
 
     case 16:
-#ifdef VERSION_KOR
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BKSLKA-25171-KUON/view.ico", lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
-#else
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/view.ico", lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
-#endif
+        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/view.ico", lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
         if (Ret != 0)
         {
             if (Ret < 0) return -1;
@@ -752,11 +726,7 @@ static int MCProcSaveData(void)
         lpMCMng->State = 18;
 
     case 18:
-#ifdef VERSION_KOR
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BKSLKA-25171-KUON/icon.sys", lpMCMng->lpIconSys, sizeof(ICON_SYS));
-#else
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/icon.sys", lpMCMng->lpIconSys, sizeof(ICON_SYS));
-#endif
+        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/icon.sys", lpMCMng->lpIconSys, sizeof(ICON_SYS));
         if (Ret != 0)
         {
             if (Ret < 0) return -1;
@@ -818,11 +788,7 @@ static int MCProcSaveHeader(void)
         lpMCMng->State = 10;
 
     case 10:
-#ifdef VERSION_KOR
-        Ret = fsmc_MkDir(lpMCMng->Port, lpMCMng->Slot, "/BKSLKA-25171-KUON");
-#else
-        Ret = fsmc_MkDir(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON");
-#endif
+        Ret = fsmc_MkDir(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME);
         if (Ret != 0)
         {
             if (Ret < 0) return -1;
@@ -848,12 +814,8 @@ static int MCProcSaveHeader(void)
 
 
     case 12:
-#ifdef VERSION_KOR
-        Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, "/BKSLKA-25171-KUON/BKSLKA-25171-KUON",
-#else
-        Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/BASLUS-21007-KUON",
-#endif
-                             &SaveSys, sizeof(SaveSys));
+        Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/" SAVE_NAME, &SaveSys,
+                             sizeof(SaveSys));
 
 
         if (Ret != 0)
@@ -879,11 +841,7 @@ static int MCProcSaveHeader(void)
         lpMCMng->State = 16;
 
     case 16:
-#ifdef VERSION_KOR
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BKSLKA-25171-KUON/view.ico", lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
-#else
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/view.ico", lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
-#endif
+        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/view.ico", lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
         if (Ret != 0)
         {
             if (Ret < 0) return -1;
@@ -904,11 +862,7 @@ static int MCProcSaveHeader(void)
         lpMCMng->State = 18;
 
     case 18:
-#ifdef VERSION_KOR
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BKSLKA-25171-KUON/icon.sys", lpMCMng->lpIconSys, sizeof(ICON_SYS));
-#else
-        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/BASLUS-21007-KUON/icon.sys", lpMCMng->lpIconSys, sizeof(ICON_SYS));
-#endif
+        Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/icon.sys", lpMCMng->lpIconSys, sizeof(ICON_SYS));
         if (Ret != 0)
         {
             if (Ret < 0) return -1;

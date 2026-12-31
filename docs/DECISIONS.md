@@ -14,7 +14,7 @@ it.
 
 | subject | stands | replaced or narrowed |
 |---|---|---|
-| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa` beside it on `main` ("`usa` on `main`", 2026-12-31), gate on the whole file; `pal`, `jpn` and `kor` known, not started, each on its branch ("`pal` is known" and "`jpn` and `kor` are known" under the records of 2026-12-31) | D2 "the gate is the whole file": `usa` only |
+| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa`, `kor` and `pal` beside it on `main` ("`usa` on `main`", "`kor` on `main`", "`pal` on `main`", 2026-12-31), gate on the whole file; `jpn` known, not started, on its branch ("`jpn` and `kor` are known" under the records of 2026-12-31) | D2 "the gate is the whole file": `usa` only |
 | Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere; the table untracked except the names in the progress data | D4 "named by address": `usa` only. Its rule on other projects stands |
 | Game compiler and flags | D8, "Status of D1 and D8", "the measured table"; "Each element of the game row" and "`bottomup` and the link alignments" (2026-12-31): inferred, 3.0b38, the row of `config/flags.aug2.txt`; `-g` and `cats off` by "The whole file against the base" and "Rulings on the whole file" | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup`, its `-O4,p -opt nointrinsics` by `-Op -opt level=4` |
 | Compiler process | "The developer's compiler process" (2026-12-31): one process in link order, which had compiled `sghKoma.c` before | "The compiler process carries state from file to file": its open study is this record |
@@ -785,8 +785,8 @@ byte for byte (`cmp`). Withdrawn in the records above and in D3a and D3b:
 - `-fno-builtin` for `libc` and `libgcc`. `libm` needs it.
 - `-gnu` for `crt0`, and `-no-abicalls -mabi=64` for the VU1 programs.
 
-`usa` and `kor` pass their gates, whole files, without them too, and
-`config/flags.usa.txt` and `config/flags.kor.txt` lost them the same day.
+`usa`, `kor` and `pal` pass their gates, whole files, without them too, and
+their flags files lost them the same day.
 
 This says what the bytes ask for and not what SCE's makefiles held: an archive
 built with `-G 0` that has no small variable looks the same. The audit also
@@ -1950,6 +1950,66 @@ sources, by the way "`usa` on `main`" set. What is its own:
   (`Font.c`) are in no image; their `char[768]` is `aug2`'s debug information's.
   Whether they had 512 in `kor`, as the two that are left, nothing shows.
 
+### `pal` on `main`, from the shared sources (2026-12-31)
+
+`VERSION=pal tools/build.sh gate` gives the European file's SHA-1 from `main`'s
+sources, by the way "`usa` on `main`" set. What is its own:
+
+- **The game's compiler is 3.0b52**, with `aug2`'s row without `-g`. Measured on
+  the whole link, one setting changed at a time; "functions" are those of 3861
+  paired by name that no longer equal the base's with address and constant fields
+  masked:
+
+  | changed | gate | functions |
+  |---|---|---:|
+  | nothing | OK | 0 |
+  | without `-Op` | fails | 1790 |
+  | without `-opt level=4` | fails | 2108 of 3067 |
+  | without `-str readonly` | fails | 60 |
+  | without `-inline auto,deferred,bottomup` | fails | 605 |
+  | without `auto` | fails | 587 |
+  | without `deferred` | fails | 251 |
+  | without `bottomup` | fails | 74 of 3852 |
+  | without `-enum min` | fails | 166 |
+  | without `-pragma "cats off"` | OK | 0 |
+  | `-g` added to the game | OK | 0 |
+  | compiler and linker 3.0b38 | fails | 136 |
+  | compiler and linker 3.0b50 | fails | 2 |
+  | the linker alone 3.0b38 | OK | 0 |
+  | `src/fslib/fsmmo/` with 3.0b38 | fails | 12 |
+
+  So `cats off` and `-g` have their evidence in `aug2` alone, here too, and
+  nothing tells the linker's build. The two functions that tell 3.0b52 from
+  3.0b50 are `MyActCrouch` and `FontReplaceUnicode`. Two of the 12 of the last
+  row are those of `tlbtrap.s`, by an address the linker places.
+- **The compiler's process** is `aug2`'s, as "The developer's compiler process"
+  derived: `compiled_before` `sghKoma.c`. One new process leaves four functions
+  unlike, `usa`'s way (`sghKoma.c` again at the end) three.
+- **The linker** has `usa`'s `-keeplocal off`; with `-g`, or with neither, the
+  file has 2021060 or 2021044 bytes for 1434928.
+- **The second build corrected shared text.** Several texts of one meaning give
+  `aug2` its bytes under 3.0b38, and only one of them gives `pal` its own under
+  3.0b52. That one stands now for every target: loops that run up, where the
+  text ran down or was a chain of stores (3.0b38 turns the loop round, 3.0b52
+  does not); `*p++ =` for a packet's words, where the text had indices; a
+  pointer's step in the head of its loop. 13 files changed (commit "Shared text
+  corrected by a second compiler build"). `aug2`'s line rows and debug
+  information are as they were (`docs/aug2/WHOLE_FILE.md`).
+- **`ChangeAnimParam` and `GetAnimParam` (`Anim.c`) have blocks and equal
+  meaning.** `pal`'s text gives `aug2` its bytes as well, but with it `aug2`'s
+  `.debug` lists names the base's has not. So the two texts were different.
+- **Blocks that name two targets.** Where `usa` differs from `aug2`, `pal` has
+  `usa`'s text, and the block names both.
+- **The save's name is a macro**, `SAVE_NAME` (name derived), in place of the
+  directory typed at 13 places. With three discs the literals would be three
+  arms at each.
+- **Three tables are found by address.** `MGInitTexInfo.a_table`, its German
+  sister and `TexPosInfo` have values of their own and nothing in the ELF names
+  them: `at=` in `config/data.pal.txt`, for a stripped target's C source only.
+- **Two rows of `tools/content_allow.txt`** are the movie file names of
+  `Movie.c`, 24 and 30 strings: the program's own table by display, voice and
+  language, with no content in it.
+
 ### `Seimei/` stands at the root (2026-12-31)
 
 `src/Seimei/` is now `Seimei/` (F18). The base's `.debug` names 209 source
@@ -2085,8 +2145,8 @@ would be fitting.
   mask is the same.
 - The stubs of `usa` and `kor`, their `config/stubs.<slug>.txt` and
   `tools/gen_stubs.py` are gone. Both whole files are built from source, and
-  `aug2`'s `.reginfo` is equal (`docs/aug2/WHOLE_FILE.md`). `jpn` and `pal` need
-  the one line in their link order.
+  `aug2`'s `.reginfo` is equal (`docs/aug2/WHOLE_FILE.md`). `jpn` needs
+  the one line in its link order; `pal` has it.
 - A build without the fetched files stops and names them; there is no stand-in.
 - What is not proven stays on the audit list (`docs/FINISHING.md`, F21).
 
@@ -2096,7 +2156,7 @@ This supersedes "Rulings on the whole file", 2, and "One stub" in "`usa` on
 ### The audit's first pass: what was removed (2026-12-31)
 
 Rulings on the first run of `tools/proof/audit.py` (F21, `docs/AUDIT.md`), each
-measured again on `aug2`, `usa` and `kor`: every gate passes.
+measured again on `aug2`, `usa`, `kor` and `pal`: every gate passes.
 `docs/aug2/WHOLE_FILE.md` did not change: it counts the symbols whose number
 differs, 1078, and not by how much. `tools/build.sh counters`
 does show it: intervals that were equal in `VagStm.c`, `SndVoice.c` and
@@ -2137,8 +2197,9 @@ does show it: intervals that were equal in `VagStm.c`, `SndVoice.c` and
 4. Other ties are left as they are and listed: the initialisers, the places of
    helpers, `static`, assembly in one statement or several, the clobber lists and
    `.set noreorder` of the SDK's statements.
-5. Flags. The removals of "Flags that change nothing are gone" hold for `usa`
-   and `kor`. `bottomup` in the `src/` row had no effect on any target; the row
+5. Flags. The removals of "Flags that change nothing are gone" hold for `usa`,
+   `kor` and `pal`. `bottomup` in the `src/` row had no effect on `aug2`, `usa`
+   and `kor` (not tested alone on `pal`); the row
    now names `mwcc52` and is the one row of FromSoftware's libraries built apart
    from the game. The `fsmmo` row, equal to it word for word, is gone, and
    `fsmmo` needs `bottomup`, so the row holds nothing without effect. Every

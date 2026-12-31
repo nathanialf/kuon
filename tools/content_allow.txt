@@ -5,3 +5,5 @@ Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenuFromGameMenuFade.draw_sw 76 the
 Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenuMainFade.draw_sw 66 the display switch of each of the 108 sprites at the start of the fade
 Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenuTutorialFade.draw_sw 67 the display switch of each of the 108 sprites at the start of the fade
 Seimei/src/menu/menu_util.c g_MapFuncTable 28 the program's own table: each menu item's name with its ten callbacks
+Seimei/src/Movie.c MovieFilePath 24 the program's own table: the films' file names by display rate and voice, in pal
+Seimei/src/Movie.c MovieMessagePath 30 the program's own table: the films' subtitle files by display rate and language, in pal

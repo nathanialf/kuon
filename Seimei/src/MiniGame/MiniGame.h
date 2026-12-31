@@ -35,9 +35,15 @@ typedef struct {
     unsigned char alpha;     /* 96 */
 } MG_SPRITE_INFO;            /* derived name */
 
+#ifdef VERSION_PAL
+#define SPRITE_NUM 116
+#else
+#define SPRITE_NUM 108
+#endif
+
 typedef struct {
-    MG_SPRITE_INFO a_sprite[108]; /* 0 */
-} MG_SPRITE_DRAW;                 /* derived name */
+    MG_SPRITE_INFO a_sprite[SPRITE_NUM]; /* 0 */
+} MG_SPRITE_DRAW;                        /* derived name */
 
 typedef struct {
     float x;   /* 0 */

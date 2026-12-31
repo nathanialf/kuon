@@ -1,4 +1,7 @@
 #include "MGLoad.h"
+#ifdef VERSION_PAL
+#include "Main.h"
+#endif
 #include "Memory.h"
 #include "MiniGame.h"
 #include "Model.h"
@@ -72,7 +75,21 @@ static void *lpMiniTexList;
 
 void MGLoadTexture(void)
 {
+#ifdef VERSION_PAL
+    switch (GameSt.TextLanguage) {
+    case TEXT_FRENCH:
+        ReadTexList("mini/mini2_F.tex", &lpMiniTexList, 6, 0);
+        break;
+    case TEXT_GERMAN:
+        ReadTexList("mini/mini2_G.tex", &lpMiniTexList, 6, 0);
+        break;
+    default:
+        ReadTexList("mini/mini2.tex", &lpMiniTexList, 6, 0);
+        break;
+    }
+#else
     ReadTexList("mini/mini2.tex", &lpMiniTexList, 6, 0);
+#endif
 }
 
 

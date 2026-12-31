@@ -457,7 +457,7 @@ void DrawDizzyFilter(void)
     sceGsDrawEnv *lpDraw = lpDrawMng->dbBufID ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     DIZZY_FILTER_MNG *lpDizzyMng;
     unsigned int Mode = 0;
-    float GapScl = 1.0f; /* derived name */
+    int i;
 
 
 
@@ -597,8 +597,8 @@ void DrawDizzyFilter(void)
         *lpPacket++ = 0x42;
         *lpPacket++ = 0;
 
-        {
-            int Gap = (int)(lpDizzyMng->Rate * GapScl);
+        for (i = 0; i < 1; i++) {
+            int Gap = (int)(lpDizzyMng->Rate * (i + 1));
             int Pos[2][2];
             unsigned int Tex[2][2];
 
@@ -988,7 +988,7 @@ void InitDizzyWorm(void)
     int i;
     int j;
     for (i = 0; i < lpDebugParam->DizzyEffect.Num; i++) {
-        for (j = DIZZY_WORM_NUM - 1; j >= 0; j--) {
+        for (j = 0; j < DIZZY_WORM_NUM; j++) {
             DizzyWorm[i][j].Use = 0;
         }
 

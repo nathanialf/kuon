@@ -1751,11 +1751,11 @@ void FontInitTable(void)
 
 
     memset(sState.tb, TB_NOT_HEX, sizeof(sState.tb));
-    for (i = '9'; i >= '0'; i--)
+    for (i = '0'; i <= '9'; i++)
         sState.tb[i] = i - '0';
-    for (i = 'f'; i >= 'a'; i--)
+    for (i = 'a'; i <= 'f'; i++)
         sState.tb[i] = i - 'a' + 10;
-    for (i = 'F'; i >= 'A'; i--)
+    for (i = 'A'; i <= 'F'; i++)
         sState.tb[i] = i - 'A' + 10;
 
 

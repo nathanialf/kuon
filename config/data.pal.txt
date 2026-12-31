@@ -1,0 +1,68 @@
+# config/data.pal.txt: the initialisers written from the user's own ELF at build time.
+#   <source> <symbol> [type=<type>] [image=@<n>] [hex=<member>,...] [text=<member>,...] [expr=<member>:<expression with {k}> from=<function>:<load>/<store>:<stride>]
+# Content tables only; constants in code are typed (docs/LEGAL.md). One row per `#include "<source's base name>/<symbol>.inc"` of a tracked
+# source: names and types only, never a value (docs/LEGAL.md). The columns
+# are described in tools/gen_data_inc.py. This ELF is stripped: types and
+# names come from aug2's ELF, the values from this one (`described_by`).
+Seimei/src/rta_util.c s_acosf_table
+Seimei/src/MiniGame/MGLoad.c szTexFileName
+Seimei/src/Ene.c EneAuraSfx
+Seimei/src/ItemMng.c _InitSequenceData.aP0_Tool
+Seimei/src/ItemMng.c _InitSequenceData.aP0_Card
+Seimei/src/ItemMng.c _InitSequenceData.aP0_Weapon
+Seimei/src/ItemMng.c _InitSequenceData.aP0_Book
+Seimei/src/ItemMng.c _InitSequenceData.aP1_Tool
+Seimei/src/ItemMng.c _InitSequenceData.aP1_Card
+Seimei/src/ItemMng.c _InitSequenceData.aP1_Weapon
+Seimei/src/ItemMng.c _InitSequenceData.aP1_Book
+Seimei/src/ItemMng.c _InitSequenceData.aP2_Tool
+Seimei/src/ItemMng.c _InitSequenceData.aP2_Card
+Seimei/src/ItemMng.c _InitSequenceData.aP2_Weapon
+Seimei/src/ItemMng.c _InitSequenceData.aP2_Book
+Seimei/src/ItemMng.c ItemMng_CallBack_FinishLoadFile_ItemList.aItemList type=@anon9[124] image=@1368
+Seimei/src/MCIconData.c KuonIconData
+Seimei/src/Object.c BigMonkeyPath
+Seimei/src/MiniGame/sgh/sghMap.c sghMap_MainInit.map0 type=@anon0 image=@724
+Seimei/src/MiniGame/sgh/sghMap.c sghMap_MainInit.map1 type=@anon0 image=@726
+Seimei/src/MemoryCard.c IconSys
+Seimei/src/FrontEnd/FrontEnd_Card.c s_aNumAnimH
+Seimei/src/FrontEnd/FrontEnd_Card.c s_aNumAnimV
+Seimei/src/FrontEnd/FrontEnd_Card.c s_aAnimTime
+Seimei/src/Mirror.c WaterInfo_6_8
+Seimei/src/Mirror.c WaterInfo_8_2
+Seimei/src/Mirror.c WaterInfo_10_5
+Seimei/src/Mirror.c WaterInfo_10_10
+Seimei/src/Mirror.c WaterInfo_35_0
+Seimei/src/Mirror.c WaterInfo_35_3
+Seimei/src/Mirror.c WaterInfo_35_6
+Seimei/src/Mirror.c WaterInfo_35_7
+Seimei/src/Mirror.c WaterInfo_40_3
+Seimei/src/Mirror.c WaterInfo_51_11
+Seimei/src/Mirror.c WaterInfo_51_21
+Seimei/src/Mirror.c WaterInfo_72_8
+Seimei/src/Mirror.c WaterInfo_72_9
+Seimei/src/Mirror.c WaterInfo_74_4
+Seimei/src/Mirror.c WaterInfo_74_5
+Seimei/src/Mirror.c WaterInfo_74_7
+Seimei/src/Mirror.c WaterInfo_77_3
+Seimei/src/Mirror.c WaterInfo_78_1
+Seimei/src/Mirror.c WaterInfo_78_2
+Seimei/src/Mirror.c WaterInfo_81_1
+Seimei/src/Mirror.c WaterInfo_81_2
+Seimei/src/Mirror.c WaterInfo_82_0
+Seimei/src/Mirror.c WaterInfo_82_1
+Seimei/src/Mirror.c WaterInfo_84_72
+Seimei/src/Mirror.c WaterInfo_86_5
+Seimei/src/Mirror.c WaterInfo_86_8
+Seimei/src/Mirror.c WaterInfo_87_4
+Seimei/src/Mirror.c WaterInfo_87_8
+Seimei/src/Mirror.c WaterCameraInfo
+Seimei/src/MiniGame/MGInit.c MGInitTexInfo.a_table at=0x24ef50 type=@anon29[116] expr=id:lpTextureInfo->a_sprite[{k}].id from=0x1fdca0-0x1fe458/1344:lhu/sh:112
+Seimei/src/MiniGame/MGInit.c MGInitTexInfo.a_tableG at=0x252210 type=@anon29[12] expr=id:lpTextureInfo->a_sprite[{k}].id from=0x1fdca0-0x1fe458/0:lhu/sh:112
+Seimei/src/Title.c TexPosInfo at=0x230640 type=@anon5[119]
+Seimei/src/Title.c TitleMessageInfo
+Seimei/fslib/lib/fslibsdsynth.c s_SinTable
+Seimei/fslib/lib/FsFont.c OptFontGlyph
+Seimei/src/menu/menu_util.c s_MenuFileList
+Seimei/src/menu/menu_util.c s_tex_id_table text=aTexListName,aTexFileName
+src/sce/ck01/ck01_irx.s ck01_irx type=unsigned_char[857] at=0x255f30

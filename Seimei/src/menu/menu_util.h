@@ -355,7 +355,7 @@ int MenuReadFile(unsigned char **pOutputData, char *pFileName);
 int MenuReLoadFile(enum _KUON_MENU__RELOAD_FLAG_EN _type);
 void Menu_DialogUpdate(void);
 void Menu_DialogDraw(void);
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
 /* derived name of the last parameter: the keys for yes and no change places */
 void Menu_SetDialogMsg(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr, int arg,
                        enum _MENU_DIALOG_CALL_TYPE_EN type, int key_swap);

@@ -1,5 +1,8 @@
 #include "Vram.h"
 #include "DrawMng.h"
+#ifdef VERSION_PAL
+#include "Main.h"
+#endif
 #include "Model.h"
 #include "Packet.h"
 #include "sce/eestruct.h"
@@ -48,6 +51,12 @@ void InitVramMng(int w, int h, int psm, int zpsm)
 
     lpDrawMng->dbBuf.disp[0].dispfb.FBP = 0;
     lpDrawMng->dbBuf.disp[1].dispfb.FBP = BufferSize;
+#ifdef VERSION_PAL
+    if (GameSt.Pal50Hz) {
+        lpDrawMng->dbBuf.disp[0].display.DY = 104;
+        lpDrawMng->dbBuf.disp[1].display.DY = 104;
+    }
+#endif
     sceGsSwapDBuff((void *)&lpDrawMng->dbBuf, lpDrawMng->dbBufID);
 
 
