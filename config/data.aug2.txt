@@ -61,3 +61,5 @@ src/Seimei/src/Title.c TexPosInfo
 src/Seimei/src/Title.c TitleMessageInfo
 src/Seimei/fslib/lib/fslibsdsynth.c s_SinTable
 src/Seimei/fslib/lib/FsFont.c OptFontGlyph
+src/Seimei/src/menu/menu_util.c s_MenuFileList
+src/Seimei/src/menu/menu_util.c s_tex_id_table text=aTexListName,aTexFileName
