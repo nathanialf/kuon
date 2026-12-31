@@ -739,3 +739,6 @@
 00257ca4 00257ca8 .sbss src/Seimei/src/MiniGame/MGAnime.c
 00a4aed0 00a4b970 .bss src/Seimei/src/MiniGame/MGAnime.c
 001f5540 001f7bec .text src/Seimei/src/MiniGame/MGAnime.c
+0024f110 0024f244 .data src/Seimei/src/MiniGame/MGPad.c
+00257cb8 00257ccc .sbss src/Seimei/src/MiniGame/MGPad.c
+001f9c50 001fe848 .text src/Seimei/src/MiniGame/MGPad.c
