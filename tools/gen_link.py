@@ -109,7 +109,7 @@ def linker_symbols(elf_path):
             # inside the segment needs the name: `_stack_size` is 0x100000,
             # the segment's first address.
             if (sym["st_shndx"] == "SHN_ABS" or not lo <= sym["st_value"] < hi
-                    or sym.name in ("_stack_size", "_stack", "_heap_size")):
+                    or sym.name in ("_stack_size", "_stack", "_heap_size", "_fbss")):
                 out[sym.name] = sym["st_value"]
     return out
 
