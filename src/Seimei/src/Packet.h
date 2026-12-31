@@ -16,10 +16,12 @@
 #define DMA_CNT(qwc) (0x10000000 | (qwc)) /* derived name */
 #define DMA_REF(qwc) (0x30000000 | (qwc)) /* derived name */
 #define DMA_RET(qwc) (0x60000000 | (qwc)) /* derived name */
+#define DMA_END(qwc) (0x70000000 | (qwc)) /* derived name */
 
 /* VIF codes, and the formats and flags of UNPACK. */
 #define VIF_STCYCL(wl, cl) (0x01000000 | ((wl) << 8) | (cl)) /* derived name */
 #define VIF_MSCNT 0x17000000                                 /* derived name */
+#define VIF_DIRECTHL(qwc) (0x51000000 | (qwc))               /* derived name */
 #define VIF_UNPACK(format, num, addr)                                                              \
     (((0x60 | (format)) << 24) | ((num) << 16) | (addr)) /* derived name */
 #define V2_16 5                                          /* derived name */
@@ -30,9 +32,13 @@
 #define VIF_TOP 0x8000                                   /* derived name */
 #define VIF_USN 0x4000                                   /* derived name */
 
+/* The second word of a GIF tag of the packed format that sets PRIM. */
+#define GIF_PRIM(nreg, prim) (((nreg) << 28) | ((prim) << 15) | 0x4000) /* derived name */
+
 /* GS registers by address, and the value of ALPHA. */
 #define GS_TEX0_1 6    /* derived name */
 #define GS_TEX1_1 20   /* derived name */
+#define GS_TEST_1 71   /* derived name */
 #define GS_TEXFLUSH 63 /* derived name */
 #define GS_ALPHA_1 66  /* derived name */
 #define GS_ALPHA(a, b, c, d, fix)                                                                  \

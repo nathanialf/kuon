@@ -411,8 +411,8 @@ static unsigned int *MakePresetMaterialPacket(unsigned int *lpCurDMA, VMDMATERIA
 {
     TEX_MNG *lpTexMng;
     TM2_PICTURE *lpTm2;
-    GSTEX0 dummytex0;
-    GSTEX1 dummytex1;
+    sceGsTex0 dummytex0;
+    sceGsTex1 dummytex1;
 
     if (!lpMaterial->AlphaBlend.Abe) {
         lpMaterial->AlphaBlend.Alpha.A = 0;
