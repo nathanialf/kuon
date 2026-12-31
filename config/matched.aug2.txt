@@ -583,3 +583,6 @@
 00228fc0 00229000 .data src/Seimei/src/Rta.c
 0025798c 00257990 .sbss src/Seimei/src/Rta.c
 009b43c0 009b5114 .bss src/Seimei/src/Rta.c
+0013e920 0013fbb8 .text src/Seimei/src/Tex.c
+002532e0 00253318 .rodata src/Seimei/src/Tex.c
+006f5690 007816a0 .bss src/Seimei/src/Tex.c

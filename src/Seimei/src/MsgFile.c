@@ -46,7 +46,7 @@ static int MsgFileMng_Alloc(struct _MSG_FILE_MNG_ST *pMsgFileMng)
 
         FileRead(aFilename, -1, &pMsgFileMng->pTexBuf, 1, -1, 20, 0);
         if (pMsgFileMng->pTexBuf) {
-            SetTm2Data(NULL, pMsgFileMng->pTexBuf, aFilename);
+            SetTm2Data(NULL, (TM2_PICTURE *)pMsgFileMng->pTexBuf, aFilename);
             pTexMng = GetTexMngByBaseName(NULL, aFilename);
             if (pTexMng)
                 pMsgFileMng->tex_id = pTexMng->id;
