@@ -29,9 +29,8 @@ from that ELF (`docs/LEGAL.md`) and compares the result with it.
 ## State
 
 Every function of the three ELFs comes from source, and the build takes nothing
-from your ELF but the content tables' values and, for `usa` and `kor`, one
-register mask of the file's `.reginfo` (`config/stubs.<slug>.txt`). The figures
-are in `docs/<slug>/PROGRESS.md` and on the dashboard page (`docs/index.html`).
+from your ELF but the content tables' values. The figures are in
+`docs/<slug>/PROGRESS.md` and on the dashboard page (`docs/index.html`).
 
 The rebuilt `aug2` file is not yet equal outside the loaded segment: its symbol
 names, debug information and line tables still differ
