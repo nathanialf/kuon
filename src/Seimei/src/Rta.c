@@ -1,4 +1,5 @@
 #include "Rta.h"
+#include "rta_util.h"
 #include "File.h"
 #include "Main.h"
 #include "Memory.h"
@@ -12,8 +13,6 @@
 extern float g_ZeroVec[4];
 extern float g_UnitMat[4][4];
 unsigned int GetBindOffsetByName(void *lpBindHead, char *fname);
-float (*GetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id, unsigned int buf_id))[4][4];
-float Rta_Acosf(float _arg);
 int KnMenuWindMng_GetWindVec(float *wind_vec, float *pos, int id);
 /* The inputs are const: read through them, a row of a matrix is not the plain array's row. */
 void fsvu0_AddVector(float *v0, const float *v1, const float *v2);

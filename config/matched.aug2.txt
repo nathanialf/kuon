@@ -593,3 +593,7 @@
 0022c2a0 0022c380 .data src/Seimei/src/Peep.c
 00254d18 00254d34 .rodata src/Seimei/src/Peep.c
 00a330b0 00a330c0 .bss src/Seimei/src/Peep.c
+001a2330 001a4efc .text src/Seimei/src/Riddle.c
+00248200 002483fc .data src/Seimei/src/Riddle.c
+002550d0 002550e4 .rodata src/Seimei/src/Riddle.c
+00a37ef0 00a38068 .bss src/Seimei/src/Riddle.c
