@@ -1732,3 +1732,13 @@ not written to bring a counter interval closer: a short interval is
 recorded, not filled. Bodies already landed that go beyond their
 witnesses are trimmed to this in the audit (F21); the comment on each
 says what attests it.
+
+Amendment, same day (worker P62's measurement): mwccps2 lists neither
+an unused local nor its type in `.debug`. So an array or record type
+the base lists without an owner proves that the removed function USED
+a local of that type, and a file variable's place in the unit's list
+proves a use at that place. The minimum is therefore one use per
+attested item, in the simplest statement that makes our `.debug` list
+it as the base does; the form of that statement is derived and the
+comment says so. A bare declaration reproduces no witness and is an
+orphan local: not kept.
