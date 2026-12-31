@@ -4,9 +4,10 @@ Five targets are known: `aug2`, the preview build of 2004-08-02, `usa`, the
 USA retail disc SLUS-21007 (on both discs SYSTEM.CNF names the boot ELF
 `SLUS_210.07`), `pal`, the European disc SLES-53411 (`SLES_534.11`), `jpn`, the
 Japanese disc SLPS-25329 (`SLPS_253.29`), and `kor`, the Korean disc SLKA-25171
-(`SLKA_251.71`). A target is configured when config/sha1sums.<slug>.txt exists:
-`aug2` and `usa` on branch `main`, from the same sources (VERSION_<SLUG> blocks,
-tools/version_text.py). `pal`, `jpn` and `kor` have a branch and no source yet (docs/DECISIONS.md D7, docs/TARGETS.md).
+(`SLKA_251.71`). A target is configured when config/sha1sums.<slug>.txt exists
+and no `held` below names what it waits for: `aug2`, `usa` and `kor` on branch
+`main`, from the same sources (VERSION_<SLUG> blocks, tools/version_text.py).
+`jpn` is held; `pal` has a branch and no source yet (docs/DECISIONS.md D7, docs/TARGETS.md).
 `VERSION=<slug>` picks one, otherwise the first configured in VERSIONS order.
 Another target (another region, the disc's IRX modules) joins by adding its
 slug here and its config files, with its differences inline in the shared
@@ -74,6 +75,17 @@ DISCS = {
         "product": "SLPS-25329",
         "image": "Kuon_JPN.iso",
         "text": (0x100000, 0x219994),
+        "described_by": "aug2",  # stripped, as `usa`
+        # Not a configured target while this line stands (docs/DECISIONS.md,
+        # "`jpn` on `main`, held by one function"). Its text is in the tree;
+        # `VERSION=jpn tools/build.sh gate` builds it and fails.
+        "held": "RhrCheckHit (Seimei/src/Rta.c) differs",
+        # A new compiler process, as `usa`. Its link order is another than the
+        # rest's, the order it was compiled in is not: SetScreenPointLight of
+        # Title.c shows that no helper call of SfxFileIO.c came before it, which
+        # this ELF links in front of Title.c (tools/compile_game.py).
+        "compiled_in_order_of": "aug2",
+        "ldflags": "-keeplocal off",
     },
     "kor": {
         "region": "Korean retail",
@@ -87,8 +99,14 @@ DISCS = {
     },
 }
 
-def configured_versions() -> list[str]:
+def tree_versions() -> list[str]:
+    """The targets whose text and configuration are in the tree, the held ones too."""
     return [v for v in VERSIONS if (ROOT / "config" / f"sha1sums.{v}.txt").exists()]
+
+
+def configured_versions() -> list[str]:
+    """The targets `gate-all` builds."""
+    return [v for v in tree_versions() if "held" not in DISCS[v]]
 
 
 def version() -> str:

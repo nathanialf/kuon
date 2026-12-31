@@ -1479,6 +1479,9 @@ static void __SFX_InitDefault(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ 
 static void __SFX_ActDefault(struct PTCL_EMTR_ST_ *p_sfx, float dt_)
 {
     struct SFX_FPARAM_DEF_ST_ *p_fix_param = (struct SFX_FPARAM_DEF_ST_ *)p_sfx->p_fix_param;
+#ifdef VERSION_JPN
+    struct SFX_EXTDAT_DEF_ST_ *p_ext_data = (struct SFX_EXTDAT_DEF_ST_ *)p_sfx->extra_data;
+#endif
     unsigned char ii;
 
 
@@ -1495,8 +1498,10 @@ static void __SFX_ActDefault(struct PTCL_EMTR_ST_ *p_sfx, float dt_)
     for (ii = 0; ii < p_sfx->ptcl_num && p_ptcl; ii++)
     {
         int life_cnt = p_ptcl->cnt;
+#ifndef VERSION_JPN
         struct SFX_EXTDAT_DEF_ST_ *p_ext_data = (struct SFX_EXTDAT_DEF_ST_ *)p_ptcl->extra_data;
 
+#endif
 
         if (p_ptcl->lifecnt == 0)
         {
@@ -1549,7 +1554,11 @@ static void __SFX_ActDefault(struct PTCL_EMTR_ST_ *p_sfx, float dt_)
 
             break;
         default:
+#ifdef VERSION_JPN
+            SFXDBG_SET_MSG(0, "Invalid angle control type", 1551);
+#else
             SFXDBG_SET_MSG(0, "Invalid angle control type", 1552);
+#endif
             break;
         }
 
@@ -3413,7 +3422,11 @@ static void __SFX_InitTracer(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ *
             if (hTracer == 0xFFFF)
             {
                 SFXDBG_SET_MSG(0, "\x83g\x83\x8c\x81[\x83T\x83I\x83u\x83W\x83\x46\x83N\x83g\x82\xcc\x8d\xec\x90\xac\x82\xc9\x8e\xb8\x94s\x82\xb5\x82\xdc\x82\xb5\x82\xbd",
+#ifdef VERSION_JPN
+                               3415);
+#else
                                3416);
+#endif
             }
         }
 
@@ -5506,7 +5519,11 @@ static void __SFX_InitPlume(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ *d
 
 
         pPtclExDat->hModel = SfxMdl_Alloc(p_fix_param->model_id, SFX_ConfirmReflect(p_sfx->sfx_sttdata_idx, 0));
+#ifdef VERSION_JPN
+        if (pPtclExDat->hModel == MODEL_NONE) SFXDBG_SET_MSG(0, "3D\xD3\xC3\xDE\xD9\x8A\x84\x82\xE8\x93\x96\x82\xC4\x8E\xB8\x94s", 5508);
+#else
         if (pPtclExDat->hModel == MODEL_NONE) SFXDBG_SET_MSG(0, "3D\xD3\xC3\xDE\xD9\x8A\x84\x82\xE8\x93\x96\x82\xC4\x8E\xB8\x94s", 5509);
+#endif
 
 
 
@@ -5919,7 +5936,11 @@ static void __SFX_InitModel2(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ *
                 (struct SFX_EXTDAT_MODEL2_ST_ *)p_ptcl->extra_data;
 
             p_ext_data->model_id = SfxMdl_Alloc(p_fix_param->model_id, SFX_ConfirmReflect(p_sfx->sfx_sttdata_idx, 0));
+#ifdef VERSION_JPN
+            if (p_ext_data->model_id == MODEL_NONE) SFXDBG_SET_MSG(0, "3D\xD3\xC3\xDE\xD9\x8A\x84\x82\xE8\x93\x96\x82\xC4\x8E\xB8\x94s", 5921);
+#else
             if (p_ext_data->model_id == MODEL_NONE) SFXDBG_SET_MSG(0, "3D\xD3\xC3\xDE\xD9\x8A\x84\x82\xE8\x93\x96\x82\xC4\x8E\xB8\x94s", 5922);
+#endif
 
             SfxMdl_SetZOffset(p_ext_data->model_id, p_fix_param->z_offset);
         }
@@ -5947,6 +5968,9 @@ static void __SFX_InitModel2(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ *
 static void __SFX_ActModel2(struct PTCL_EMTR_ST_ *p_sfx, float dt_)
 {
     struct SFX_FPARAM_MODEL2_ST_ *p_fix_param = (struct SFX_FPARAM_MODEL2_ST_ *)p_sfx->p_fix_param;
+#ifdef VERSION_JPN
+    struct SFX_EXTDAT_MODEL2_ST_ *p_ext_data = (struct SFX_EXTDAT_MODEL2_ST_ *)p_sfx->extra_data;
+#endif
     unsigned char ii;
 
 
@@ -5963,8 +5987,10 @@ static void __SFX_ActModel2(struct PTCL_EMTR_ST_ *p_sfx, float dt_)
     for (ii = 0; ii < p_sfx->ptcl_num && p_ptcl; ii++)
     {
         int life_cnt = p_ptcl->cnt;
+#ifndef VERSION_JPN
         struct SFX_EXTDAT_MODEL2_ST_ *p_ext_data =
             (struct SFX_EXTDAT_MODEL2_ST_ *)p_ptcl->extra_data;
+#endif
 
         if (p_ptcl->lifecnt == 0)
         {
@@ -6040,7 +6066,11 @@ static void __SFX_ActModel2(struct PTCL_EMTR_ST_ *p_sfx, float dt_)
 
                 break;
 
+#ifdef VERSION_JPN
+            default: SFXDBG_SET_MSG(0, "Invalid angle control type", 6041);
+#else
             default: SFXDBG_SET_MSG(0, "Invalid angle control type", 6043);
+#endif
                 break;
             }
         }

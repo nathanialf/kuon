@@ -521,7 +521,7 @@ int SND_LoadSecFromFile(SE_KIND SeKind, char *pFileName)
 
 
     pDmy[SeKind] = (void *)-1;
-    FileRead(pFileName, -1, (unsigned char **)&pDmy[SeKind], 0, SeKind, 22, 64);
+    FileRead(pFileName, -1, (unsigned char **)&pDmy[SeKind], 0, SeKind, FILETYPE_SEC, 64);
 
 
     return 0;

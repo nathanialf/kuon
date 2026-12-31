@@ -45,6 +45,46 @@
 #define TITLE_LOGO1_IN 0
 #define TITLE_LOGO1 1
 #define TITLE_LOGO1_OUT 2
+#ifdef VERSION_JPN
+#define TITLE_LOGO3_IN 3
+#define TITLE_LOGO3 4
+#define TITLE_LOGO3_OUT 5
+#define TITLE_IN 9
+#define TITLE_START 10
+#define TITLE_OUT 11
+#define TITLE_SELECT_IN 12
+#define TITLE_SELECT 13
+#define TITLE_SELECT_OUT 14
+#define TITLE_LOAD_MENU 15
+#define TITLE_OPTION_MENU 16
+#define TITLE_END_SAVE_MENU 17
+#define TITLE_CHAPTER_IN 21
+#define TITLE_CHAPTER 22
+#define TITLE_CHAPTER_OUT 23
+#define TITLE_MODE_IN 24
+#define TITLE_MODE 25
+#define TITLE_MODE_YESNO 26
+#define TITLE_MODE_OUT 27
+#define TITLE_BRIGHTNESS_IN 28
+#define TITLE_BRIGHTNESS 29
+#define TITLE_BRIGHTNESS_YESNO 30
+#define TITLE_BRIGHTNESS_OUT 31
+#define TITLE_STORY_IN 32
+#define TITLE_STORY 33
+#define TITLE_STORY_OUT 34
+#define TITLE_SAVED_IN 35
+#define TITLE_SAVED 36
+#define TITLE_SAVED_OUT 37
+#define TITLE_CARD_CHECK 38
+#define TITLE_CARD_CHECK_WAIT 39
+#define TITLE_CARD_SYSTEM_WAIT 40
+#define TITLE_CARD_YESNO 41
+#define TITLE_CLEAR_CHECK 42
+#define TITLE_CLEAR_CHECK_WAIT 43
+#define TITLE_CLEAR_SYSTEM_WAIT 44
+#define TITLE_FILE_WAIT 46
+#define TITLE_END 47
+#else
 #define TITLE_LOGO2_IN 3
 #define TITLE_LOGO2 4
 #define TITLE_LOGO2_OUT 5
@@ -86,6 +126,7 @@
 #define TITLE_CLEAR_SYSTEM_WAIT 47
 #define TITLE_FILE_WAIT 49
 #define TITLE_END 50
+#endif
 
 /* Where a picture is drawn and what part of its texture it is. */
 typedef struct {
@@ -152,33 +193,35 @@ static int BrightnessSet = 0;
 static char BrightnessBK = 0;
 static unsigned char MiniGameReturn = 0;
 
+#ifdef VERSION_JPN
+static TEXPOS TexPosInfo[99] = {
+#else
 static TEXPOS TexPosInfo[119] = {
+#endif
 #include "Title/TexPosInfo.inc"
 };
 
 #ifdef VERSION_KOR
 static TITLE_MESSAGE TitleMessageInfo[78] = {
-#include "Title/TitleMessageInfo.inc"
-};
+#elif defined(VERSION_JPN)
+static TITLE_MESSAGE TitleMessageInfo[63] = {
 #else
 static TITLE_MESSAGE TitleMessageInfo[65] = {
+#endif
 #include "Title/TitleMessageInfo.inc"
 };
-#endif
 
-#ifdef VERSION_KOR
 static CURSOR_INFO CursorInfo[5] = {
+#if defined(VERSION_KOR) || defined(VERSION_JPN)
 #include "Title/CursorInfo.inc"
-};
 #else
-static CURSOR_INFO CursorInfo[5] = {
     {{{475, 96}, {438, 33}, {480, 84}}, 0.81f, 0},
     {{{458, 120}, {433, 56}, {442, 127}}, 0.81f, 64},
     {{{437, 167}, {440, 99}, {416, 170}}, 1.0f, 128},
     {{{464, 220}, {472, 149}, {404, 213}}, 0.81f, 64},
     {{{484, 247}, {497, 173}, {404, 256}}, 0.81f, 0},
-};
 #endif
+};
 
 static void *lpTitleTexList[3];
 static TITLE_MNG TitleMng;
@@ -203,10 +246,16 @@ static int CheckSkip(void);
 static int CheckDecide(void);
 static int CheckCancel(void);
 static int CheckStart(void);
-
-
-
-
+/* Where the groups of pictures start in TexPosInfo. Derived names. */
+#ifdef VERSION_JPN
+#define TEXPOS_TITLE(n) (n)
+#define TEXPOS_MODE(n) (47 + (n))
+#define TEXPOS_MENU(n) (66 + (n))
+#else
+#define TEXPOS_TITLE(n) (1 + (n))
+#define TEXPOS_MODE(n) (58 + (n))
+#define TEXPOS_MENU(n) (86 + (n))
+#endif
 
 
 
@@ -745,17 +794,21 @@ void LoadTitleTexture(void)
 
 
 #ifdef VERSION_KOR
-    ReadTexList("tex/title_kr.tex", &lpTitleTexList[0], 6, 0);
+    ReadTexList("tex/title_kr.tex", &lpTitleTexList[0], FILETYPE_TEX_LIST, 0);
+#elif defined(VERSION_JPN)
+    ReadTexList("tex/title.tex", &lpTitleTexList[0], FILETYPE_TEX_LIST, 0);
 #else
-    ReadTexList("tex/title_us.tex", &lpTitleTexList[0], 6, 0);
+    ReadTexList("tex/title_us.tex", &lpTitleTexList[0], FILETYPE_TEX_LIST, 0);
 #endif
     sprintf(FileName, "tex/title%d.tex", TitleMng.TitleNo);
-    ReadTexList(FileName, &lpTitleTexList[1], 6, 0);
+    ReadTexList(FileName, &lpTitleTexList[1], FILETYPE_TEX_LIST, 0);
 
 #ifdef VERSION_KOR
-    ReadTexList("tex/select_kr.tex", &lpTitleTexList[2], 6, 0);
+    ReadTexList("tex/select_kr.tex", &lpTitleTexList[2], FILETYPE_TEX_LIST, 0);
+#elif defined(VERSION_JPN)
+    ReadTexList("tex/select.tex", &lpTitleTexList[2], FILETYPE_TEX_LIST, 0);
 #else
-    ReadTexList("tex/select_us.tex", &lpTitleTexList[2], 6, 0);
+    ReadTexList("tex/select_us.tex", &lpTitleTexList[2], FILETYPE_TEX_LIST, 0);
 #endif
 
 
@@ -934,7 +987,7 @@ void TitleLoop(int AfterClear)
 
 
 
-        if (TitleMng.State < 14)
+        if (TitleMng.State < TITLE_OUT)
             FileBackReadControl();
 
 
@@ -1014,7 +1067,11 @@ static void TitleControl(void)
         LOGO1_END: /* derived name */
 
             SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+#ifdef VERSION_JPN
+            TitleMng.State = TITLE_LOGO3_IN;
+#else
             TitleMng.State = TITLE_LOGO2_IN;
+#endif
 
 
 
@@ -1027,6 +1084,7 @@ static void TitleControl(void)
 
 
 
+#ifndef VERSION_JPN
     case TITLE_LOGO2_IN:
         if (CheckFadeEnd()) {
             TitleMng.State = TITLE_LOGO2;
@@ -1070,6 +1128,7 @@ static void TitleControl(void)
             goto LOGO2_END;
         }
         break;
+#endif
 
 
 
@@ -1193,7 +1252,11 @@ static void TitleControl(void)
         else {
             if (TitleMng.SelectFlag == 0) {
 
+#ifdef VERSION_JPN
+                if (lpPad->repeat.bit.Lleft) {
+#else
                 if (lpPad->repeat.bit.Lup) {
+#endif
 
 
 
@@ -1201,7 +1264,11 @@ static void TitleControl(void)
                     TitleMng.SelectRate = 1.0f;
                 }
 
+#ifdef VERSION_JPN
+                if (lpPad->repeat.bit.Lright) {
+#else
                 if (lpPad->repeat.bit.Ldown) {
+#endif
 
 
 
@@ -1876,7 +1943,7 @@ static void TitleControl(void)
         break;
     case TITLE_STORY:
         TitleMng.Counter++;
-#ifdef VERSION_KOR
+#if defined(VERSION_KOR) || defined(VERSION_JPN)
         if (TitleMng.Counter > 2800) {
 #else
         if (TitleMng.Counter > 2666) {
@@ -2265,11 +2332,15 @@ static void TitleControl(void)
 static void CheckMCResult(void)
 { int Result;
     int i;
+#ifdef VERSION_JPN
+    if (!TitleMng.Port) {
+#else
     if (GetMemoryCardMessage(TitleMng.Port) == 2) {
         TitleMng.State = TITLE_CARD_CHECK;
     }
 
     else if (!TitleMng.Port) {
+#endif
         TitleMng.State = TITLE_CARD_CHECK;
         TitleMng.Port = 1;
     }
@@ -2476,11 +2547,8 @@ static void TitleDraw(void)
     case TITLE_LOGO1:
     case TITLE_LOGO1_OUT:
 
-#ifdef VERSION_KOR
-        if ((lpTexMng = GetTexMngByName(NULL, "YBM.tm2"))) {
-#else
+#if defined(VERSION_AUG2) || defined(VERSION_USA)
         if ((lpTexMng = GetTexMngByName(NULL, "agetec.tm2"))) {
-#endif
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
             lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[0], 1.0f, 128, 0);
         }
@@ -2489,9 +2557,20 @@ static void TitleDraw(void)
     case TITLE_LOGO2_IN:
     case TITLE_LOGO2:
     case TITLE_LOGO2_OUT:
+#elif defined(VERSION_KOR)
+        if ((lpTexMng = GetTexMngByName(NULL, "YBM.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[0], 1.0f, 128, 0);
+        }
+        break;
+
+    case TITLE_LOGO2_IN:
+    case TITLE_LOGO2:
+    case TITLE_LOGO2_OUT:
+#endif
         if ((lpTexMng = GetTexMngByName(NULL, "opn_00.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[1], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(0)], 1.0f, 128, 0);
         }
         break;
     case TITLE_LOGO3_IN:
@@ -2502,7 +2581,7 @@ static void TitleDraw(void)
 
 
 
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[2], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(1)], 1.0f, 128, 0);
         }
 
         break;
@@ -2548,10 +2627,10 @@ static void TitleDraw(void)
         if ((lpTexMng = GetTexMngByName(NULL, FileName))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
             if (TitleMng.WinkRate >= 1.0f)
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.TitleNo + 4], 1.0f,
-                                       128, 0);
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.TitleNo + TEXPOS_TITLE(3)],
+                                       1.0f, 128, 0);
             else {
-                memcpy(&WkTexPosInfo, &TexPosInfo[TitleMng.TitleNo + 4], sizeof(WkTexPosInfo));
+                memcpy(&WkTexPosInfo, &TexPosInfo[TitleMng.TitleNo + TEXPOS_TITLE(3)], sizeof(WkTexPosInfo));
                 switch (TitleMng.TitleNo) {
                 case 0: WkTexPosInfo.x -= 5.0f * (1.0f - ABS(TitleMng.WinkRate)); break;
                 case 1: WkTexPosInfo.x += 6.0f * (1.0f - ABS(TitleMng.WinkRate)); break;
@@ -2559,15 +2638,24 @@ static void TitleDraw(void)
                     break; }
                 lpPacket = DrawTexture(lpPacket, lpTexMng, &WkTexPosInfo, 1.0f, 128, 0);
             }
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[3], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(2)], 1.0f, 128, 0);
         }
         if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0003.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.TitleNo + 7], 1.0f, TitleMng.LogoAlpha, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.TitleNo + 10], 1.0f,
-                                   TitleMng.StartAlpha, 0);
-            lpPacket =
-                DrawTexture(lpPacket, lpTexMng, &TexPosInfo[17], 3.0f, TitleMng.LogoAlpha, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.TitleNo + TEXPOS_TITLE(6)], 1.0f, TitleMng.LogoAlpha, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.TitleNo + TEXPOS_TITLE(9)],
+                                   1.0f, TitleMng.StartAlpha, 0);
+#ifdef VERSION_JPN
+            lpPacket = DrawSelectCursor(lpPacket, lpTexMng, 0);
+            lpPacket = DrawSelectCursor(lpPacket, lpTexMng, 1);
+            lpPacket = DrawSelectCursor(lpPacket, lpTexMng, 2);
+            lpPacket = DrawSelectCursor(lpPacket, lpTexMng, 3);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(16)], 1.0f, TitleMng.LogoAlpha, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(17)], 1.0f, TitleMng.LogoAlpha, 0);
+#else
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(16)], 3.0f,
+                                   TitleMng.LogoAlpha, 0);
+#endif
         }
 
 
@@ -2586,9 +2674,10 @@ static void TitleDraw(void)
 
 
 
+#ifndef VERSION_JPN
         if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0008.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[18], 1.0f, TitleMng.LogoAlpha, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(17)], 1.0f, TitleMng.LogoAlpha, 0);
         }
         if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0009.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
@@ -2597,6 +2686,7 @@ static void TitleDraw(void)
             lpPacket = DrawSelectCursor(lpPacket, lpTexMng, 2);
             lpPacket = DrawSelectCursor(lpPacket, lpTexMng, 3);
         }
+#endif
 
 
 
@@ -2620,13 +2710,28 @@ static void TitleDraw(void)
     case TITLE_CHAPTER_OUT:
         if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0000.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[92], 1.2f, 128, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[93], 1.2f, 128, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[94], 1.2f, 128, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[95], 1.2f, 128, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[96], 1.2f, 128, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[97], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(6)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(7)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(8)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(9)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(10)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(11)], 1.2f, 128, 0);
         }
+#ifdef VERSION_JPN
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0006.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(12)], 1.0f, 128, 0);
+        }
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0009.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(13)], 1.0f, 128, 0);
+        }
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0001.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(14)], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(15)], 1.0f, 128, 0);
+        }
+#endif
 
 
 
@@ -2648,25 +2753,41 @@ static void TitleDraw(void)
 
         if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0005.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[20], 1.0f, 128, 2);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(19)], 1.0f, 128, 2);
             if (TitleMng.ChapterShadow[0] < 128) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[23], TitleMng.ChapterScale[0], 128 - TitleMng.ChapterShadow[0], 1);
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(22)], TitleMng.ChapterScale[0], 128 - TitleMng.ChapterShadow[0], 1);
             } else {
                 lpPacket =
-                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[24], TitleMng.ChapterScale[0],
-                                TitleMng.ChapterShadow[0] - 128, 2);
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(23)],
+                                TitleMng.ChapterScale[0], TitleMng.ChapterShadow[0] - 128, 2);
             }
+#ifdef VERSION_JPN
+            if (TitleMng.MaxLevel[0] == 4) {
+                if (TitleMng.ChapterShadow[0] < 128)
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(36)], 1.0f, 128 - TitleMng.ChapterShadow[0], 1);
+                else
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(37)], 1.0f, TitleMng.ChapterShadow[0] - 128, 2);
+            }
+#endif
 
 
 
 
 
             if (TitleMng.ChapterShadow[1] < 128)
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[27], TitleMng.ChapterScale[1], 128 - TitleMng.ChapterShadow[1], 1);
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(26)], TitleMng.ChapterScale[1], 128 - TitleMng.ChapterShadow[1], 1);
             else
                 lpPacket =
-                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[28], TitleMng.ChapterScale[1],
-                                TitleMng.ChapterShadow[1] - 128, 2);
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(27)],
+                                TitleMng.ChapterScale[1], TitleMng.ChapterShadow[1] - 128, 2);
+#ifdef VERSION_JPN
+            if (TitleMng.MaxLevel[1] == 4) {
+                if (TitleMng.ChapterShadow[1] < 128)
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(40)], 1.0f, 128 - TitleMng.ChapterShadow[1], 1);
+                else
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(41)], 1.0f, TitleMng.ChapterShadow[1] - 128, 2);
+            }
+#endif
 
 
 
@@ -2675,15 +2796,23 @@ static void TitleDraw(void)
 
             if (TitleMng.MaxChapter > 2) {
                 if (TitleMng.ChapterShadow[2] < 128) {
-                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[31], TitleMng.ChapterScale[2], 128 - TitleMng.ChapterShadow[2], 1);
-                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[32], TitleMng.ChapterScale[2], 128 - TitleMng.ChapterShadow[2], 1);
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(30)], TitleMng.ChapterScale[2], 128 - TitleMng.ChapterShadow[2], 1);
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(31)], TitleMng.ChapterScale[2], 128 - TitleMng.ChapterShadow[2], 1);
                 }
                 else {
-                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[33], TitleMng.ChapterScale[2], TitleMng.ChapterShadow[2] - 128, 2);
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(32)], TitleMng.ChapterScale[2], TitleMng.ChapterShadow[2] - 128, 2);
                     lpPacket =
-                        DrawTexture(lpPacket, lpTexMng, &TexPosInfo[34], TitleMng.ChapterScale[2],
-                                    TitleMng.ChapterShadow[2] - 128, 2);
+                        DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(33)],
+                                    TitleMng.ChapterScale[2], TitleMng.ChapterShadow[2] - 128, 2);
                 }
+#ifdef VERSION_JPN
+                if (TitleMng.MaxLevel[2] == 4) {
+                    if (TitleMng.ChapterShadow[2] < 128)
+                        lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(44)], 1.0f, 128 - TitleMng.ChapterShadow[2], 1);
+                    else
+                        lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(45)], 1.0f, TitleMng.ChapterShadow[2] - 128, 2);
+                }
+#endif
             }
 
 
@@ -2695,20 +2824,32 @@ static void TitleDraw(void)
 
         if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0004.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[19], 1.0f, 128, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[22], TitleMng.ChapterScale[0],
-                                   TitleMng.ChapterAlpha[0], 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(18)], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(21)],
+                                   TitleMng.ChapterScale[0], TitleMng.ChapterAlpha[0], 0);
+#ifdef VERSION_JPN
+            if (TitleMng.MaxLevel[0] == 4)
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(35)], 1.0f, TitleMng.ChapterAlpha[0], 0);
+#endif
 
 
 
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[26], TitleMng.ChapterScale[1],
-                                   TitleMng.ChapterAlpha[1], 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(25)],
+                                   TitleMng.ChapterScale[1], TitleMng.ChapterAlpha[1], 0);
+#ifdef VERSION_JPN
+            if (TitleMng.MaxLevel[1] == 4)
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(39)], 1.0f, TitleMng.ChapterAlpha[1], 0);
+#endif
 
 
 
             if (TitleMng.MaxChapter > 2) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[30],
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(29)],
                                        TitleMng.ChapterScale[2], TitleMng.ChapterAlpha[2], 0);
+#ifdef VERSION_JPN
+                if (TitleMng.MaxLevel[2] == 4)
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(43)], 1.0f, TitleMng.ChapterAlpha[2], 0);
+#endif
             }
         }
 
@@ -2717,20 +2858,32 @@ static void TitleDraw(void)
 
         if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0006.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[21], 1.0f, 128, 1);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[25], TitleMng.ChapterScale[0],
-                                   TitleMng.ChapterLight[0], 1);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(20)], 1.0f, 128, 1);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(24)],
+                                   TitleMng.ChapterScale[0], TitleMng.ChapterLight[0], 1);
+#ifdef VERSION_JPN
+            if (TitleMng.MaxLevel[0] == 4)
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(38)], 1.0f, TitleMng.ChapterLight[0], 1);
+#endif
 
 
 
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[29], TitleMng.ChapterScale[1],
-                                   TitleMng.ChapterLight[1], 1);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(28)],
+                                   TitleMng.ChapterScale[1], TitleMng.ChapterLight[1], 1);
+#ifdef VERSION_JPN
+            if (TitleMng.MaxLevel[1] == 4)
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(42)], 1.0f, TitleMng.ChapterLight[1], 1);
+#endif
 
 
 
             if (TitleMng.MaxChapter > 2) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[35],
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(34)],
                                        TitleMng.ChapterScale[2], TitleMng.ChapterLight[2], 1);
+#ifdef VERSION_JPN
+                if (TitleMng.MaxLevel[2] == 4)
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(46)], 1.0f, TitleMng.ChapterLight[2], 1);
+#endif
             }
         }
 
@@ -2738,6 +2891,7 @@ static void TitleDraw(void)
 
 
 
+#if defined(VERSION_AUG2) || defined(VERSION_USA)
         if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_002.tm2"))) {
             int i;
 
@@ -2748,25 +2902,12 @@ static void TitleDraw(void)
                 unsigned char Alpha = TitleMng.ChapterShadow[i] < 128 ? 128 - TitleMng.ChapterShadow[i] : TitleMng.ChapterShadow[i] - 128;
                 unsigned short Mode = TitleMng.ChapterShadow[i] < 128 ? 1 : 3;
 
-#ifdef VERSION_KOR
-                if (TitleMng.MaxLevel[i] < 4) {
-                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 49], TitleMng.ChapterScale[i],
-                                           Alpha, Mode);
-                }
-                else {
-                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 52], TitleMng.ChapterScale[i],
-                                           Alpha, Mode);
-                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 55], TitleMng.ChapterScale[i],
-                                           Alpha, Mode);
-                }
-#else
                 lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 49], TitleMng.ChapterScale[i], Alpha, Mode);
                 lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 52], TitleMng.ChapterScale[i], Alpha, Mode);
                 if (TitleMng.MaxLevel[i] >= 4) {
                     lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 55],
                                            TitleMng.ChapterScale[i], Alpha, Mode);
                 }
-#endif
 
 
 
@@ -2785,25 +2926,12 @@ static void TitleDraw(void)
             for (i = 0; i < TitleMng.MaxChapter; i++) {
                 unsigned char Alpha = TitleMng.ChapterAlpha[i];
 
-#ifdef VERSION_KOR
-                if (TitleMng.MaxLevel[i] < 4) {
-                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 49], TitleMng.ChapterScale[i],
-                                           Alpha, 0);
-                }
-                else {
-                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 52], TitleMng.ChapterScale[i],
-                                           Alpha, 0);
-                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 55], TitleMng.ChapterScale[i],
-                                           Alpha, 0);
-                }
-#else
                 lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 49], TitleMng.ChapterScale[i], Alpha, 0);
                 lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 52], TitleMng.ChapterScale[i], Alpha, 0);
                 if (TitleMng.MaxLevel[i] >= 4) {
                     lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 55],
                                            TitleMng.ChapterScale[i], Alpha, 0);
                 }
-#endif
 
 
 
@@ -2822,7 +2950,88 @@ static void TitleDraw(void)
             for (i = 0; i < TitleMng.MaxChapter; i++) {
                 unsigned char Alpha = TitleMng.ChapterLight[i];
 
-#ifdef VERSION_KOR
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 49], TitleMng.ChapterScale[i], Alpha, 1);
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 52], TitleMng.ChapterScale[i], Alpha, 1);
+                if (TitleMng.MaxLevel[i] >= 4) {
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 55],
+                                           TitleMng.ChapterScale[i], Alpha, 1);
+                }
+
+
+
+
+
+
+
+            }
+        }
+#elif defined(VERSION_KOR)
+        if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_002.tm2"))) {
+            int i;
+
+
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[48], 1.0f, 128, 3);
+            for (i = 0; i < TitleMng.MaxChapter; i++) {
+                unsigned char Alpha = TitleMng.ChapterShadow[i] < 128 ? 128 - TitleMng.ChapterShadow[i] : TitleMng.ChapterShadow[i] - 128;
+                unsigned short Mode = TitleMng.ChapterShadow[i] < 128 ? 1 : 3;
+
+                if (TitleMng.MaxLevel[i] < 4) {
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 49], TitleMng.ChapterScale[i],
+                                           Alpha, Mode);
+                }
+                else {
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 52], TitleMng.ChapterScale[i],
+                                           Alpha, Mode);
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 55], TitleMng.ChapterScale[i],
+                                           Alpha, Mode);
+                }
+
+
+
+
+
+
+
+            }
+        }
+
+        if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_001.tm2"))) {
+            int i;
+
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[48], 1.0f, 128, 0);
+            for (i = 0; i < TitleMng.MaxChapter; i++) {
+                unsigned char Alpha = TitleMng.ChapterAlpha[i];
+
+                if (TitleMng.MaxLevel[i] < 4) {
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 49], TitleMng.ChapterScale[i],
+                                           Alpha, 0);
+                }
+                else {
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 52], TitleMng.ChapterScale[i],
+                                           Alpha, 0);
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 55], TitleMng.ChapterScale[i],
+                                           Alpha, 0);
+                }
+
+
+
+
+
+
+
+            }
+        }
+
+        if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_003.tm2"))) {
+            int i;
+
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[48], 1.0f, 128, 1);
+            for (i = 0; i < TitleMng.MaxChapter; i++) {
+                unsigned char Alpha = TitleMng.ChapterLight[i];
+
                 if (TitleMng.MaxLevel[i] < 4) {
                     lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 49], TitleMng.ChapterScale[i],
                                            Alpha, 1);
@@ -2833,14 +3042,6 @@ static void TitleDraw(void)
                     lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 55], TitleMng.ChapterScale[i],
                                            Alpha, 1);
                 }
-#else
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 49], TitleMng.ChapterScale[i], Alpha, 1);
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 52], TitleMng.ChapterScale[i], Alpha, 1);
-                if (TitleMng.MaxLevel[i] >= 4) {
-                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 55],
-                                           TitleMng.ChapterScale[i], Alpha, 1);
-                }
-#endif
 
 
 
@@ -2850,6 +3051,7 @@ static void TitleDraw(void)
 
             }
         }
+#endif
 
 
         FontDrawBegin(0);
@@ -2886,8 +3088,10 @@ static void TitleDraw(void)
 
 
 
+#ifndef VERSION_JPN
         FsFontSetScale(0.8f, 0.8f);
         DrawMessage(63);
+#endif
 
         FontDrawEnd();
         break;
@@ -2904,12 +3108,27 @@ static void TitleDraw(void)
 
         if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0000.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[92], 1.2f, 128, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[93], 1.2f, 128, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[94], 1.2f, 128, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[95], 1.2f, 128, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[96], 1.2f, 128, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[97], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(6)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(7)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(8)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(9)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(10)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(11)], 1.2f, 128, 0);
+#ifdef VERSION_JPN
+        }
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0006.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(12)], 1.0f, 128, 0);
+        }
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0009.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(13)], 1.0f, 128, 0);
+        }
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0001.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(14)], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(15)], 1.0f, 128, 0);
+#endif
         }
 
 
@@ -2936,46 +3155,58 @@ static void TitleDraw(void)
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
 
             if (TitleMng.State == TITLE_MODE_YESNO) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.YesNo + 106], 1.0f, TitleMng.StartAlpha, 1);
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.YesNo + TEXPOS_MENU(20)], 1.0f, TitleMng.StartAlpha, 1);
             }
 
             else {
                 if (TitleMng.MaxEquip || TitleMng.MaxPenance)
-                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.SelectMode + 86], 1.0f, TitleMng.StartAlpha, 1);
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.SelectMode + TEXPOS_MENU(0)], 1.0f, TitleMng.StartAlpha, 1);
                 else
-                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.SelectMode + 90], 1.0f, TitleMng.StartAlpha, 1);
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.SelectMode + TEXPOS_MENU(4)], 1.0f, TitleMng.StartAlpha, 1);
             }
         }
         if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0007.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[102], 1.0f, 128, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[103], 1.0f, 128, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[104], 1.0f, 128, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[105], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(16)], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(17)], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(18)], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(19)], 1.0f, 128, 0);
         }
 
         if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0005.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
             if (GameSt.PlayerId == 0) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[59], 1.0f, 128, 2);
-
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(1)], 1.0f, 128, 2);
+#ifdef VERSION_JPN
+                if (TitleMng.MaxLevel[0] == 4)
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(11)], 1.0f, 128, 2);
+#endif
 
 
 
             }
             else if (GameSt.PlayerId == 1) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[62], 1.0f, 128, 2);
-
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(4)], 1.0f, 128, 2);
+#ifdef VERSION_JPN
+                if (TitleMng.MaxLevel[1] == 4)
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(14)], 1.0f, 128, 2);
+#endif
 
 
 
             }
             else if (GameSt.PlayerId == 2) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[65], 1.0f, 128, 2);
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[66], 1.0f, 128, 2);
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(7)], 1.0f, 128, 2);
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(8)], 1.0f, 128, 2);
+#ifdef VERSION_JPN
+                if (TitleMng.MaxLevel[2] == 4)
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(17)], 1.0f, 128, 2);
+#endif
             }
         }
-
 
 
 
@@ -2983,24 +3214,36 @@ static void TitleDraw(void)
         if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0004.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
             if (GameSt.PlayerId == 0) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[58], 1.0f, 128, 0);
-
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(0)], 1.0f, 128, 0);
+#ifdef VERSION_JPN
+                if (TitleMng.MaxLevel[0] == 4)
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(10)], 1.0f, 128, 0);
+#endif
 
 
 
             }
             else if (GameSt.PlayerId == 1) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[61], 1.0f, 128, 0);
-
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(3)], 1.0f, 128, 0);
+#ifdef VERSION_JPN
+                if (TitleMng.MaxLevel[1] == 4)
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(13)], 1.0f, 128, 0);
+#endif
 
 
 
             }
             else if (GameSt.PlayerId == 2) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[64], 1.0f, 128, 0);
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(6)], 1.0f, 128, 0);
+#ifdef VERSION_JPN
+                if (TitleMng.MaxLevel[2] == 4)
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(16)], 1.0f, 128, 0);
+#endif
             }
         }
-
 
 
 
@@ -3008,32 +3251,70 @@ static void TitleDraw(void)
         if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0006.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
             if (GameSt.PlayerId == 0) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[60], 1.0f, 128, 1);
-
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(2)], 1.0f, 128, 1);
+#ifdef VERSION_JPN
+                if (TitleMng.MaxLevel[0] == 4)
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(12)], 1.0f, 128, 1);
+#endif
 
 
 
             }
             else if (GameSt.PlayerId == 1) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[63], 1.0f, 128, 1);
-
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(5)], 1.0f, 128, 1);
+#ifdef VERSION_JPN
+                if (TitleMng.MaxLevel[1] == 4)
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(15)], 1.0f, 128, 1);
+#endif
 
 
 
             }
             else if (GameSt.PlayerId == 2) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[67], 1.0f, 128, 1);
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(9)], 1.0f, 128, 1);
+#ifdef VERSION_JPN
+                if (TitleMng.MaxLevel[2] == 4)
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(18)], 1.0f, 128, 1);
+#endif
             }
-
 
 
 
         }
 
 
+#if defined(VERSION_AUG2) || defined(VERSION_USA)
         if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_002.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
-#ifdef VERSION_KOR
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 77], 1.0f, 128, 3);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 80], 1.0f, 128, 3);
+            if (TitleMng.MaxLevel[GameSt.PlayerId] >= 4) {
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 83], 1.0f, 128, 3);
+            }
+        }
+        if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_001.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 77], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 80], 1.0f, 128, 0);
+            if (TitleMng.MaxLevel[GameSt.PlayerId] >= 4) {
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 83], 1.0f, 128, 0);
+            }
+        }
+        if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_003.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 77], 1.0f, 128, 1);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 80], 1.0f, 128, 1);
+            if (TitleMng.MaxLevel[GameSt.PlayerId] >= 4) {
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 83], 1.0f,
+                                       128, 1);
+            }
+        }
+#elif defined(VERSION_KOR)
+        if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_002.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
             if (TitleMng.MaxLevel[GameSt.PlayerId] < 4) {
                 lpPacket =
                     DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 77], 1.0f, 128, 3);
@@ -3044,17 +3325,9 @@ static void TitleDraw(void)
                 lpPacket =
                     DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 83], 1.0f, 128, 3);
             }
-#else
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 77], 1.0f, 128, 3);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 80], 1.0f, 128, 3);
-            if (TitleMng.MaxLevel[GameSt.PlayerId] >= 4) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 83], 1.0f, 128, 3);
-            }
-#endif
         }
         if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_001.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
-#ifdef VERSION_KOR
             if (TitleMng.MaxLevel[GameSt.PlayerId] < 4) {
                 lpPacket =
                     DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 77], 1.0f, 128, 0);
@@ -3065,17 +3338,9 @@ static void TitleDraw(void)
                 lpPacket =
                     DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 83], 1.0f, 128, 0);
             }
-#else
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 77], 1.0f, 128, 0);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 80], 1.0f, 128, 0);
-            if (TitleMng.MaxLevel[GameSt.PlayerId] >= 4) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 83], 1.0f, 128, 0);
-            }
-#endif
         }
         if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_003.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
-#ifdef VERSION_KOR
             if (TitleMng.MaxLevel[GameSt.PlayerId] < 4) {
                 lpPacket =
                     DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 77], 1.0f, 128, 1);
@@ -3086,15 +3351,8 @@ static void TitleDraw(void)
                 lpPacket =
                     DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 83], 1.0f, 128, 1);
             }
-#else
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 77], 1.0f, 128, 1);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 80], 1.0f, 128, 1);
-            if (TitleMng.MaxLevel[GameSt.PlayerId] >= 4) {
-                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 83], 1.0f,
-                                       128, 1);
-            }
-#endif
         }
+#endif
 
 
 
@@ -3173,7 +3431,7 @@ static void TitleDraw(void)
         }
 
         else {
-#ifdef VERSION_KOR
+#if defined(VERSION_KOR) || defined(VERSION_JPN)
             short CursorX[5] = {264, 316, 388, 460, 512};
 #else
             short CursorX[5] = {274, 306, 358, 410, 442};
@@ -3205,7 +3463,7 @@ static void TitleDraw(void)
                 if (TitleMng.SelectFlag == 0) {
                     TitleMessageInfo[j + 27].X = CursorX[Cursor];
 
-#ifndef VERSION_KOR
+#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
                     TitleMessageInfo[j + 27].Y = CursorY[Cursor];
 #endif
 
@@ -3215,7 +3473,7 @@ static void TitleDraw(void)
                 else {
                     TitleMessageInfo[j + 27].X = CursorX[Cursor] * TitleMng.SelectRate +
                                                  CursorX[Cursor + 1] * (1.0f - TitleMng.SelectRate);
-#ifndef VERSION_KOR
+#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
                     TitleMessageInfo[j + 27].Y = CursorY[Cursor] * TitleMng.SelectRate +
                                                  CursorY[Cursor + 1] * (1.0f - TitleMng.SelectRate);
 #endif
@@ -3315,8 +3573,10 @@ static void TitleDraw(void)
 
 
 
+#ifndef VERSION_JPN
         FsFontSetScale(0.8f, 0.8f);
         DrawMessage(63);
+#endif
 
         FontDrawEnd();
         break;
@@ -3326,10 +3586,36 @@ static void TitleDraw(void)
     case TITLE_BRIGHTNESS_YESNO:
     case TITLE_BRIGHTNESS_OUT:
 
+#ifdef VERSION_JPN
+        sprintf(FileName, "fe_ki_000.tm2", TitleMng.TitleNo);
+#else
         sprintf(FileName, "fe_ki_002.tm2", TitleMng.TitleNo);
+#endif
         if ((lpTexMng = GetTexMngByName(NULL, FileName))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[110], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(24)], 1.0f, 128, 0);
+#ifdef VERSION_JPN
+        }
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0006.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(29)], 1.0f, 128, 0);
+        }
+        if (TitleMng.State >= TITLE_BRIGHTNESS_YESNO) {
+            if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0009.tm2"))) {
+                unsigned char Alpha = TitleMng.State >= TITLE_BRIGHTNESS_YESNO ? 128 : 64;
+
+                lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(30)], 1.0f, Alpha, 0);
+            }
+        }
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0001.tm2"))) {
+            unsigned char Alpha = TitleMng.State >= TITLE_BRIGHTNESS_YESNO ? 128 : 64;
+
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(31)], 1.0f, 128, 0);
+            if (TitleMng.State >= TITLE_BRIGHTNESS_YESNO)
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(32)], 1.0f, Alpha, 0);
+#endif
         }
 
 
@@ -3360,15 +3646,15 @@ static void TitleDraw(void)
             short Pos;
 
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[111], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(25)], 1.0f, 128, 0);
 
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[112],
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(26)],
                                    (GameSt.Brightness + 100) / 200.0f, 128, 0);
             if (GameSt.Brightness == 100) Pos = 416;
             else if (GameSt.Brightness == -100) Pos = 218;
             else Pos = GameSt.Brightness + 317;
-            TexPosInfo[113].x = Pos;
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[113], 1.0f, 128, 20);
+            TexPosInfo[TEXPOS_MENU(27)].x = Pos;
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(27)], 1.0f, 128, 20);
         }
 
 
@@ -3392,12 +3678,14 @@ static void TitleDraw(void)
         }
         SetFontColor((FONT_COLOR){127, 127, 127, 127});
 
+#ifndef VERSION_JPN
         FsFontSetScale(0.8f, 0.8f);
         if (TitleMng.State >= TITLE_BRIGHTNESS_YESNO)
             DrawMessage(63);
         else {
             DrawMessage(64);
         }
+#endif
         FontDrawEnd();
         break;
 
@@ -3456,7 +3744,7 @@ static void TitleDraw(void)
 
             FontDrawBegin(0);
             FsFontSetScale(0.8f, 0.8f);
-#ifdef VERSION_KOR
+#if defined(VERSION_KOR) || defined(VERSION_JPN)
             for (i = 0; i < 16; i++) {
                 y = 300.0f + 24.0f * i - 0.2f * TitleMng.Counter;
 #else
@@ -3494,7 +3782,7 @@ static void TitleDraw(void)
     case TITLE_CARD_YESNO:
         if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0019.tm2"))) {
             lpPacket = MakeTexPacket(lpPacket, lpTexMng);
-            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.YesNo + 108], 1.0f, TitleMng.StartAlpha, 1);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.YesNo + TEXPOS_MENU(22)], 1.0f, TitleMng.StartAlpha, 1);
         }
 
         FontDrawBegin(0);
@@ -3538,7 +3826,7 @@ static void TitleDraw(void)
 
 static unsigned int *DrawSelectCursor(unsigned int *lpPacket, TEX_MNG *lpTexMng, int Cursor)
 {
-    TEXPOS *lpTexPosInfo = &TexPosInfo[Cursor + 13];
+    TEXPOS *lpTexPosInfo = &TexPosInfo[Cursor + TEXPOS_TITLE(12)];
     CURSOR_INFO *lpCursorInfo;
     float Scale;
     unsigned char Alpha;
@@ -3550,7 +3838,7 @@ static unsigned int *DrawSelectCursor(unsigned int *lpPacket, TEX_MNG *lpTexMng,
         if (Cursor != 3)
             Cursor = (Cursor + 4 - TitleMng.Select) % 3 + 1;
         else {
-            lpTexPosInfo = &TexPosInfo[(TitleMng.Select + 1) % 3 + 13];
+            lpTexPosInfo = &TexPosInfo[(TitleMng.Select + 1) % 3 + TEXPOS_TITLE(12)];
             Cursor = 0;
         }
     }
@@ -3586,12 +3874,14 @@ static unsigned int *DrawTexture(unsigned int *lpPacket, TEX_MNG *lpTexMng, TEXP
     sceVu0IVECTOR col = {128, 128, 128, Alpha};
     int ScaleX;
     int ScaleY;
+#ifndef VERSION_JPN
     if (Mode == 3) {
         SetSprite(&SpriteData, (lpTexPos->x + 4) * 512 / 640 - 256, lpTexPos->y - 220, lpTexPos->w * 512 / 640, lpTexPos->h, col, lpTexMng->id, 0);
         Mode = 2;
     }
 
     else
+#endif
         SetSprite(&SpriteData, lpTexPos->x * 512 / 640 - 256, lpTexPos->y - 224, lpTexPos->w * 512 / 640, lpTexPos->h, col, lpTexMng->id, 0);
     SpriteData.Alpha = Mode;
     if (Scale != 1.0f) {
@@ -3600,12 +3890,14 @@ static unsigned int *DrawTexture(unsigned int *lpPacket, TEX_MNG *lpTexMng, TEXP
         if (lpTexPos->Mode == 20) {
             SpriteData.ver[1][0] -= 2.0f * ScaleX;
             SpriteData.ver[3][0] -= 2.0f * ScaleX;
+#ifndef VERSION_JPN
         }
         else if (lpTexPos->Mode == 30) {
             SpriteData.ver[0][1] += ScaleY;
             SpriteData.ver[1][1] += ScaleY;
             SpriteData.ver[2][1] -= ScaleY;
             SpriteData.ver[3][1] -= ScaleY;
+#endif
         }
         else {
             SpriteData.ver[0][0] += ScaleX;
@@ -3627,7 +3919,9 @@ static unsigned int *DrawTexture(unsigned int *lpPacket, TEX_MNG *lpTexMng, TEXP
         SpriteData.uv[2][1] = SpriteData.uv[3][1] = (lpTexPos->v + lpTexPos->h) * 16;
         break;
     case 1:
+#ifndef VERSION_JPN
     case 30:
+#endif
         SpriteData.uv[0][0] = SpriteData.uv[1][0] = lpTexPos->u * 16;
         SpriteData.uv[2][0] = SpriteData.uv[3][0] = (lpTexPos->u + lpTexPos->h) * 16;
         SpriteData.uv[1][1] = SpriteData.uv[3][1] = lpTexPos->v * 16;
@@ -3671,7 +3965,11 @@ static unsigned int *DrawTexture(unsigned int *lpPacket, TEX_MNG *lpTexMng, TEXP
         break;
     }
 
+#ifdef VERSION_JPN
+    if (lpTexPos->Mode == 1 || lpTexPos->Mode == 21)
+#else
     if (lpTexPos->Mode == 1 || lpTexPos->Mode == 21 || lpTexPos->Mode == 30)
+#endif
         lpPacket = MakeStripPacketUseSpr(&SpriteData, lpPacket);
     else
         lpPacket = MakeSpritePacketUseSpr(&SpriteData, lpPacket);
@@ -3732,11 +4030,15 @@ static void DrawMessage(int MsgInfoNo)
         case 51:
         case 52:
         case 53: {
+#ifdef VERSION_JPN
+            FontPrintXY(lpMsgInfo->X * 512 / 640, lpMsgInfo->Y, (char *)lpMsg, GetNeedCluster(0));
+#else
             unsigned char Text[256];
 
 
             FsFontReplaceText(Text, lpMsg, GetNeedCluster(0));
             FontPrintXY(lpMsgInfo->X * 512 / 640, lpMsgInfo->Y, (char *)Text);
+#endif
 
 
 
@@ -3969,22 +4271,22 @@ static void SetPointLight(int Type)
 {
     if (TitleMng.State < TITLE_MODE_IN) {
         switch (GameSt.PlayerId) {
-        case 0: SetScreenPointLight(Type, &TexPosInfo[22]); break;
-        case 1: SetScreenPointLight(Type, &TexPosInfo[26]); break;
-        case 2: SetScreenPointLight(Type, &TexPosInfo[30]);
+        case 0: SetScreenPointLight(Type, &TexPosInfo[TEXPOS_TITLE(21)]); break;
+        case 1: SetScreenPointLight(Type, &TexPosInfo[TEXPOS_TITLE(25)]); break;
+        case 2: SetScreenPointLight(Type, &TexPosInfo[TEXPOS_TITLE(29)]);
             break; }
     }
 
 
     else if (TitleMng.State == TITLE_MODE_YESNO) {
-        SetScreenPointLight(Type, &TexPosInfo[TitleMng.YesNo + 106]);
+        SetScreenPointLight(Type, &TexPosInfo[TitleMng.YesNo + TEXPOS_MENU(20)]);
     }
 
     else {
         if (TitleMng.MaxEquip || TitleMng.MaxPenance)
-            SetScreenPointLight(Type, &TexPosInfo[TitleMng.SelectMode + 86]);
+            SetScreenPointLight(Type, &TexPosInfo[TitleMng.SelectMode + TEXPOS_MENU(0)]);
         else
-            SetScreenPointLight(Type, &TexPosInfo[TitleMng.SelectMode + 90]);
+            SetScreenPointLight(Type, &TexPosInfo[TitleMng.SelectMode + TEXPOS_MENU(4)]);
     }
 }
 
@@ -4062,7 +4364,7 @@ static int CheckSkip(void) /* derived name */
     if (FileCheckAsyncBusy()) {
         return 0;
     }
-#ifdef VERSION_KOR
+#if defined(VERSION_KOR) || defined(VERSION_JPN)
     if (lpPad->edge.set & 0x2008) {
 #else
     if (lpPad->edge.set & 0x4008) {
@@ -4074,7 +4376,7 @@ static int CheckSkip(void) /* derived name */
 
 static int CheckDecide(void) /* derived name */
 {
-#ifdef VERSION_KOR
+#if defined(VERSION_KOR) || defined(VERSION_JPN)
     return (lpPadData[GameSt.padport]->edge.set & 0x2008) ? 1 : 0;
 #else
     return (lpPadData[GameSt.padport]->edge.set & 0x4008) ? 1 : 0;
@@ -4083,7 +4385,7 @@ static int CheckDecide(void) /* derived name */
 
 static int CheckCancel(void) /* derived name */
 {
-#ifdef VERSION_KOR
+#if defined(VERSION_KOR) || defined(VERSION_JPN)
     return (lpPadData[GameSt.padport]->edge.set & 0x4000) ? 1 : 0;
 #else
     return (lpPadData[GameSt.padport]->edge.set & 0x2000) ? 1 : 0;

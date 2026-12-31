@@ -59,7 +59,11 @@ struct _MENU_ITEM_MNG_ST g_MenuItemMng;
     out.col_a = (float)to.col_a * ratio + (float)from.col_a * (1.0f - ratio) + 0.5f;
 
 /* derived names: where the font draws a point of the screen */
+#ifdef VERSION_JPN
+#define FONT_POS_X(x) (256.0f + (0.5f + (512.0f * ((x) - 256.0f)) / 640.0f))
+#else
 #define FONT_POS_X(x) (256.0f + (0.5f + (512.0f * ((x) - 256.0f)) / 640.0f) - 70.0f)
+#endif
 #define FONT_POS_Y(y) (224.0f + (0.5f + (448.0f * ((y) - 224.0f)) / 448.0f))
 
 
@@ -1130,42 +1134,79 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
 
 
                 FONT_COLOR color_black = {0}; color_black.a = color.a;
+#ifndef VERSION_JPN
                 FsFontSetAlignment(256);
+#endif
                 if (pItemP->center_flg == 1) {
+#ifdef VERSION_JPN
+                    FS_FONT_RECT rect; /* derived name */
+#else
                     sceVu0FVECTOR rect; /* derived name */
+#endif
                     FsFontSetAlignment(160);
                     SetFontColor(color_black);
                     FsFontSetDisableColor();
+#ifdef VERSION_JPN
+                    rect.left = 2.0f + pMenuItemMng->MenuItemData.anim_arrange.pos_x + *pMenuItemMng->pParentPosX;
+                    rect.top = 2.0f + pMenuItemMng->MenuItemData.anim_arrange.pos_y + *pMenuItemMng->pParentPosY;
+                    rect.right = pMenuItemMng->MenuItemData.anim_arrange.size_w + (2.0f + pMenuItemMng->MenuItemData.anim_arrange.pos_x + *pMenuItemMng->pParentPosX);
+                    rect.bottom = pMenuItemMng->MenuItemData.anim_arrange.size_h + (2.0f + pMenuItemMng->MenuItemData.anim_arrange.pos_y + *pMenuItemMng->pParentPosY);
+                    FsFontDrawTextInRect(&rect, (unsigned short *)pMsg);
+#else
                     rect[0] = 2.0f + pMenuItemMng->MenuItemData.anim_arrange.pos_x + *pMenuItemMng->pParentPosX;
                     rect[1] = 2.0f + pMenuItemMng->MenuItemData.anim_arrange.pos_y + *pMenuItemMng->pParentPosY;
                     rect[2] = pMenuItemMng->MenuItemData.anim_arrange.size_w + (2.0f + pMenuItemMng->MenuItemData.anim_arrange.pos_x + *pMenuItemMng->pParentPosX);
                     rect[3] = pMenuItemMng->MenuItemData.anim_arrange.size_h + (2.0f + pMenuItemMng->MenuItemData.anim_arrange.pos_y + *pMenuItemMng->pParentPosY);
                     FontPrintInRect(rect[0], rect[1], rect[2], rect[3], (char *)pMsg);
+#endif
                     FsFontSetEnableColor();
                     SetFontColor(color);
+#ifdef VERSION_JPN
+                    rect.left = pMenuItemMng->MenuItemData.anim_arrange.pos_x + *pMenuItemMng->pParentPosX;
+                    rect.top = pMenuItemMng->MenuItemData.anim_arrange.pos_y + *pMenuItemMng->pParentPosY;
+                    rect.right = pMenuItemMng->MenuItemData.anim_arrange.size_w + (pMenuItemMng->MenuItemData.anim_arrange.pos_x + *pMenuItemMng->pParentPosX);
+                    rect.bottom = pMenuItemMng->MenuItemData.anim_arrange.size_h + (pMenuItemMng->MenuItemData.anim_arrange.pos_y + *pMenuItemMng->pParentPosY);
+                    FsFontDrawTextInRect(&rect, (unsigned short *)pMsg);
+#else
                     rect[0] = pMenuItemMng->MenuItemData.anim_arrange.pos_x + *pMenuItemMng->pParentPosX;
                     rect[1] = pMenuItemMng->MenuItemData.anim_arrange.pos_y + *pMenuItemMng->pParentPosY;
                     rect[2] = pMenuItemMng->MenuItemData.anim_arrange.size_w + (pMenuItemMng->MenuItemData.anim_arrange.pos_x + *pMenuItemMng->pParentPosX);
                     rect[3] = pMenuItemMng->MenuItemData.anim_arrange.size_h + (pMenuItemMng->MenuItemData.anim_arrange.pos_y + *pMenuItemMng->pParentPosY);
                     FontPrintInRect(rect[0], rect[1], rect[2], rect[3], (char *)pMsg);
+#endif
                     FsFontSetAlignment(256);
                 }
                 else
                 {
                     SetFontColor(color_black);
                     FsFontSetDisableColor();
+#ifdef VERSION_JPN
+                    FsFontDrawText(FONT_POS_X(2.0f + (float)(DrawArrangeData.pos_x +
+                                                          *pMenuItemMng->pParentPosX)),
+                                FONT_POS_Y(2.0f + (float)(DrawArrangeData.pos_y +
+                                                          *pMenuItemMng->pParentPosY)),
+                                pMsg);
+#else
                     FontPrintXY(FONT_POS_X(2.0f + (float)(DrawArrangeData.pos_x +
                                                           *pMenuItemMng->pParentPosX)),
                                 FONT_POS_Y(2.0f + (float)(DrawArrangeData.pos_y +
                                                           *pMenuItemMng->pParentPosY)),
                                 (char *)pMsg);
+#endif
 
                     FsFontSetEnableColor();
                     SetFontColor(color);
+#ifdef VERSION_JPN
+                    FsFontDrawText(
+                        FONT_POS_X((float)(DrawArrangeData.pos_x + *pMenuItemMng->pParentPosX)),
+                        FONT_POS_Y((float)(DrawArrangeData.pos_y + *pMenuItemMng->pParentPosY)),
+                        pMsg);
+#else
                     FontPrintXY(
                         FONT_POS_X((float)(DrawArrangeData.pos_x + *pMenuItemMng->pParentPosX)),
                         FONT_POS_Y((float)(DrawArrangeData.pos_y + *pMenuItemMng->pParentPosY)),
                         (char *)pMsg);
+#endif
                 }
             }
         }

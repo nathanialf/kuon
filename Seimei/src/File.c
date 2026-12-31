@@ -250,7 +250,7 @@ void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size)
 
 
     switch (fileType) {
-    case 0:
+    case FILETYPE_MDL_BND:
     case 128:
         RemapBinderFile(lpAddr);
         SetMdlBndFile(index);
@@ -270,26 +270,26 @@ void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size)
         }
 
         break;
-    case 1:
+    case FILETYPE_CAMERA:
         RemapCamData(lpAddr);
         break;
-    case 2:
+    case FILETYPE_MAP:
         RemapMapFile(lpAddr);
         ReadMapMdlFile(lpAddr);
         break;
-    case 3:
-    case 4:
+    case FILETYPE_FONT_CCM:
+    case FILETYPE_FONT_TM2:
         break;
 
-    case 5:
+    case FILETYPE_MDL_LINK:
         RemapMdlLink(lpAddr);
         SetMdlData(index, lpAddr);
         break;
-    case 6:
+    case FILETYPE_TEX_LIST:
         RemapMdlLink(lpAddr);
         SetTexList(lpAddr, 2);
         break;
-    case 7:
+    case FILETYPE_GAME_TEX:
         RemapMdlLink(lpAddr);
         SetTexList(lpAddr, 2);
 
@@ -297,39 +297,41 @@ void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size)
 
         ItemMng_CallBack_FinishLoadFile_ItemList();
         break;
-    case 8:
+    case FILETYPE_MAP_TEX:
         RemapMdlLink(lpAddr);
         SetTexList(lpAddr, 1);
         SetMapTexListFile(index);
         break;
-    case 9:
+    case FILETYPE_ANI:
         RemapMdlLink(lpAddr);
         SetAniData(index, lpAddr);
         break;
-    case 10:
+    case FILETYPE_HDL:
         RemapMdlLink(lpAddr);
         SetHdlData(index, lpAddr);
         break;
-    case 11:
+    case FILETYPE_SDL:
         RemapMdlLink(lpAddr);
         SetSdlData(index, lpAddr);
         break;
-    case 12:
+    case FILETYPE_12:
         break;
-    case 13:
+    case FILETYPE_RTA:
         RemapBinderFile(lpAddr);
 
         Rta_BndReadEndCallBack();
         break;
-    case 14:
+#ifndef VERSION_JPN
+    case FILETYPE_MSG:
+#endif
         break;
-    case 17:
+    case FILETYPE_STAGE_TEX:
         RemapMdlLink(lpAddr);
         SetTexList(lpAddr, 1);
         break;
-    case 15:
+    case FILETYPE_MAP_ICON:
         break;
-    case 16:
+    case FILETYPE_MENU_BND:
         RemapBinderFile(lpAddr);
 
         if (Menu_GetLastReloadType() == KUON_MENU_RELOAD_FLAG_TITLE) {
@@ -343,53 +345,53 @@ void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size)
             SetFixMemoryEndIndex();
         }
         break;
-    case 18:
+    case FILETYPE_SCRIPT:
         SetScript(size, lpAddr);
         break;
-    case 19:
-    case 20:
+    case FILETYPE_DEBUG_PARAM:
+    case FILETYPE_MSG_TEX:
     case 129:
         break;
 
-    case 21:
+    case FILETYPE_DRAMA:
         RemapDramaData(lpAddr);
         if (index) SetDramaData();
         break;
-    case 22:
+    case FILETYPE_SEC:
         SND_LoadSecFromFileInMemory(index, lpAddr);
         break;
-    case 33:
+    case FILETYPE_RAND_SE:
         SND_LoadRandSeFromFileInMemory(lpAddr);
         break;
-    case 23:
+    case FILETYPE_ENE_PARAM:
         RemapBinderFile(lpAddr);
         break;
-    case 24:
+    case FILETYPE_SQ:
         SND_SqPrepare();
         break;
-    case 25:
+    case FILETYPE_SCENE:
         SetSceneBndFile();
         break;
-    case 26:
+    case FILETYPE_26:
         break;
-    case 27:
+    case FILETYPE_SFX_BND:
         SfxFIO_CallBack_FinishLoadSfxBindFile();
         break;
-    case 28:
+    case FILETYPE_28:
         break;
-    case 29:
+    case FILETYPE_RIDDLE:
         SetRiddleData();
         break;
-    case 30:
+    case FILETYPE_30:
         break;
 
-    case 31:
+    case FILETYPE_MIZ:
         RemapMiz(lpAddr);
         break;
 
 
 
-    case 32:
+    case FILETYPE_MOVIE_MSG:
     case 130:
         break;
     }

@@ -142,6 +142,7 @@ static unsigned int CheckP027StayState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
                     }
                 }
                 break;
+#ifndef VERSION_JPN
             case 94:
             case 95:
                 if (CheckAnimEndFrame(lpAnimCtrl)) {
@@ -149,6 +150,7 @@ static unsigned int CheckP027StayState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
                 }
 
                 break;
+#endif
             }
         }
     } else {

@@ -26,7 +26,7 @@ static unsigned char *lpEneParamBuf = NULL;
 
 void ReadEneParam(void)
 {
-    ReadBinderFile("eneparam.bnd", (void **)&lpEneParamBuf, 0, 23);
+    ReadBinderFile("eneparam.bnd", (void **)&lpEneParamBuf, 0, FILETYPE_ENE_PARAM);
 }
 
 

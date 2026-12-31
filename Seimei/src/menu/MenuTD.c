@@ -46,11 +46,15 @@ static int IsTutorialOn(void) /* derived name */
 }
 static void CopyMsg(void *dst, const unsigned short *src) /* derived name */
 {
+#ifdef VERSION_JPN
+    strcpy(dst, (const char *)src);
+#else
     int i;
     for (i = 0; src[i]; i++)
     {
     }
     memcpy(dst, src, i * 2 + 2);
+#endif
 }
 static int IsCallable(int check) /* derived name */
 {
@@ -290,7 +294,11 @@ int Menu_TD_Update(void)
 
     case MENU_TD_STATE__PLAY_WAIT:
         lpPad = lpPadData[GameSt.padport];
+#ifdef VERSION_JPN
+        if (IsPlayable() && (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown))
+#else
         if ((IsPlayable() && lpPad->edge.bit.Rright) || lpPad->edge.bit.Rdown)
+#endif
         {
 
             pMenuTdMng->state++;
@@ -431,7 +439,11 @@ static int Menu_TD_DrawDialog(void)
 
     {
         FONT_COLOR color;
+#ifdef VERSION_JPN
+        FS_FONT_RECT rect; /* derived name */
+#else
         float rect[4]; /* derived name */
+#endif
         FontDrawBegin(0);
 
 
@@ -441,6 +453,20 @@ static int Menu_TD_DrawDialog(void)
         color.r = 0; color.g = 0; color.b = 0; color.a = 127;
         SetFontColor(color);
         FsFontSetAlignment(160);
+#ifdef VERSION_JPN
+        rect.left = 22.0f;
+        rect.top = 26.0f;
+        rect.right = 600.0f + rect.left + 2.0f;
+        rect.bottom = 400.0f + rect.top + 2.0f;
+        FsFontSetDisableColor();
+        FsFontDrawTextInRect(&rect, (unsigned short *)pMenuTdMng->aMsg);
+        FsFontSetEnableColor();
+        color.r = 127; color.g = 127; color.b = 127; color.a = 127;
+        SetFontColor(color);
+        rect.left -= 2.0f; rect.top -= 2.0f;
+        rect.right -= 2.0f; rect.bottom -= 2.0f;
+        FsFontDrawTextInRect(&rect, (unsigned short *)pMenuTdMng->aMsg);
+#else
         rect[0] = 22.0f;
         rect[1] = 26.0f;
         rect[2] = 624.0f;
@@ -453,6 +479,7 @@ static int Menu_TD_DrawDialog(void)
         rect[0] -= 2.0f; rect[1] -= 2.0f;
         rect[2] -= 2.0f; rect[3] -= 2.0f;
         FontPrintInRect(rect[0], rect[1], rect[2], rect[3], (char *)pMenuTdMng->aMsg);
+#endif
         FsFontSetAlignment(256);
 
         Msg_DrawPageIcon(256, 300);

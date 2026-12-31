@@ -12,7 +12,7 @@ int SND_SecLoadSpirit(int button, int id);
 int SND_SecRemovePlayer(void);
 int SND_SecRemoveMap(void);
 int SND_SecRemoveSpirit(int button);
-#ifndef VERSION_KOR
+#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
 void ChangeLanguageSound(void);
 void RestartMapSe(void);
 #endif

@@ -157,6 +157,7 @@ float Rta_Acosf(float _arg)
     return (1.0f - ratio) * s_acosf_table[(unsigned int)arg] + ratio * s_acosf_table[(unsigned int)arg + 1];
 }
 
+#ifndef VERSION_JPN
 sceVu0FMATRIX *GetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id, unsigned int buf_id)
 {
     struct _mdlmng *pMdlMng = (struct _mdlmng *)mdl_handle;
@@ -177,3 +178,4 @@ sceVu0FMATRIX *GetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id, un
 
     return pMdlMat;
 }
+#endif

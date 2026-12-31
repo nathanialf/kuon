@@ -80,6 +80,10 @@ int MsgMng_Initialize(struct _MSG_MNG_ST *pMsgMng)
 }
 int MsgMng_Init(struct _MSG_MNG_ST *pMsgMng, struct _MSG_FILE_MNG_ST *pMsgFileMng, unsigned int msg_data_num, unsigned int str_max_length, float *draw_pos)
 {
+#ifdef VERSION_JPN
+    static int init_flag = 0; /* derived name */
+    unsigned int i;
+#endif
 
 
 
@@ -101,6 +105,15 @@ int MsgMng_Init(struct _MSG_MNG_ST *pMsgMng, struct _MSG_FILE_MNG_ST *pMsgFileMn
     pMsgMng->befor_select = 0;
     pMsgMng->select = 0;
     pMsgMng->msg_clear_counter = 0;
+#ifdef VERSION_JPN
+    if (!init_flag)
+    {
+        init_flag = 1;
+        pMsgMng->pMsgDataBuf = NULL;
+        pMsgMng->pMsgFileMng = NULL;
+        for (i = 0; i < 64; i++) pMsgMng->aSelectPtr[i] = NULL;
+    }
+#endif
 
     pMsgMng->pMsgFileMng = pMsgFileMng;
 
@@ -196,6 +209,26 @@ static int IsMBSecond(unsigned char *pStr, int pos)
     return (pos - 1 - i) & 1;
 }
 
+#ifdef VERSION_JPN
+static int IsMBFirst(unsigned char *pStr, int pos)
+{
+    int i;
+
+    if (!IsMBLead(pStr[pos]))
+        return 0;
+
+    i = pos;
+    do
+    {
+        i--;
+        if (i < 0)
+            break;
+    } while (IsMBLead(pStr[i]));
+
+    return (pos - i) & 1;
+}
+
+#endif
 static enum _MBCharType GetMBCharType(unsigned char *pStr, int pos)
 {
     if (pos > 0 && IsMBSecond(pStr, pos))
@@ -288,21 +321,30 @@ restart:
                 pMsgMng->aSelectPtr[i] = NULL;
             }
 
+#ifdef VERSION_JPN
+            if (!MsgFileMng_GetMsgData(pMsgMng->pMsgFileMng, (unsigned short **)&pMsgMng->pFileStr, pNowMsgData->msg_id))
+#else
             if (!MsgFileMng_GetMsgData(pMsgMng->pMsgFileMng, &pMsgMng->pFileStr, pNowMsgData->msg_id))
+#endif
             {
+#ifdef VERSION_JPN
+                pMsgMng->pFileStr = msgmng_error_str;
+#else
                 pMsgMng->pFileStr = (unsigned short *)msgmng_error_str;
+#endif
                 pMsgMng->pDrawStr[0] = 0;
             }
 
             pNowMsgData->counter = pMsgMng->str_max_length;
 
-#ifndef VERSION_KOR
-            pNowMsgData->print_msg_len = 0;
-#endif
-
 #ifdef VERSION_KOR
+
+            pNowMsgData->counter2 = 3;
+#elif defined(VERSION_JPN)
             pNowMsgData->counter2 = 3;
 #else
+            pNowMsgData->print_msg_len = 0;
+
             pNowMsgData->counter2 = 2;
 #endif
 
@@ -323,9 +365,17 @@ restart:
             if (pNowMsgData->counter > 0)
             {
                 int j;
+#ifdef VERSION_JPN
+                strcpy(pMsgMng->pWorkStr, pMsgMng->pFileStr);
+#else
                 MsgStrCpy(pMsgMng->pWorkStr, pMsgMng->pFileStr);
+#endif
                 MSG_MNG__MsgWorkingCallBack((unsigned char *)pMsgMng->pWorkStr, pNowMsgData->user_data, pMsgMng->msg_mng_state, pNowMsgData->id1, pNowMsgData->id2, pNowMsgData->id3, pNowMsgData->fdata1, pNowMsgData->fdata2, pNowMsgData->fdata3, pNowMsgData);
+#ifdef VERSION_JPN
+                strcpy(pMsgMng->pDrawStr, pMsgMng->pWorkStr);
+#else
                 MsgStrCpy(pMsgMng->pDrawStr, pMsgMng->pWorkStr);
+#endif
 
 
 
@@ -334,6 +384,10 @@ restart:
                 for (j = 0; j < pMsgMng->str_max_length; j++)
                 {
 
+#ifdef VERSION_JPN
+                    if (GetMBCharType((unsigned char *)pMsgMng->pDrawStr, j) != MBType_SB)
+                        continue;
+#endif
                     if (pMsgMng->pDrawStr && pMsgMng->pDrawStr[j] == 64)
                     {
                         pMsgMng->pDrawStr[j] = 0;
@@ -362,7 +416,11 @@ restart:
 
 
 
+#ifdef VERSION_JPN
+                i = strlen(pMsgMng->pDrawStr);
+#else
                 i = MsgStrLen(pMsgMng->pDrawStr);
+#endif
                 if (g_TmpMenuMng.draw_up_rate == 1.0f)
                 {
                     pNowMsgData->counter2--;
@@ -377,42 +435,68 @@ restart:
                 {
                     pNowMsgData->counter--;
 
-#ifndef VERSION_KOR
-                    pNowMsgData->print_msg_len++;
-#endif
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #ifdef VERSION_KOR
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                     pNowMsgData->counter2 = 3;
+#elif defined(VERSION_JPN)
+                    while (!IsMBFirst((unsigned char *)pMsgMng->pDrawStr, pMsgMng->str_max_length - pNowMsgData->counter))
+                    {
+                        if (pNowMsgData->counter == 0)
+                            break;
+                        pNowMsgData->counter--;
+                    }
+                    pNowMsgData->counter2 = 3;
+#else
+                    pNowMsgData->print_msg_len++;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    pNowMsgData->counter2 = 2;
+#endif
                 }
+#ifdef VERSION_KOR
                 pMsgMng->pDrawStr[pMsgMng->str_max_length - pNowMsgData->counter] = 0;
 #else
-                    pNowMsgData->counter2 = 2;
-                }
 
 #endif
 
 
 
 
+#ifdef VERSION_JPN
+                pMsgMng->pDrawStr[pMsgMng->str_max_length - pNowMsgData->counter] = 0;
+#endif
                 if (i <= pMsgMng->str_max_length - pNowMsgData->counter)
                 {
                     pNowMsgData->counter = 0;
 
-#ifndef VERSION_KOR
+#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
                     pNowMsgData->print_msg_len = 100000;
 #endif
 
@@ -441,7 +525,7 @@ restart:
                     {
                         pNowMsgData->counter = 0;
 
-#ifndef VERSION_KOR
+#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
                         pNowMsgData->print_msg_len = 100000;
 #endif
 
@@ -453,7 +537,7 @@ restart:
             }
             pNowMsgData->counter = pMsgMng->str_max_length;
 
-#ifndef VERSION_KOR
+#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
             pNowMsgData->print_msg_len = 100000;
 #endif
 
@@ -466,9 +550,17 @@ restart:
 
             if (pNowMsgData->counter > 0) {
                 int k;
+#ifdef VERSION_JPN
+                strcpy(pMsgMng->pWorkStr, pMsgMng->pFileStr);
+#else
                 MsgStrCpy(pMsgMng->pWorkStr, pMsgMng->pFileStr);
+#endif
                 MSG_MNG__MsgWorkingCallBack((unsigned char *)pMsgMng->pWorkStr, pNowMsgData->user_data, pMsgMng->msg_mng_state, pNowMsgData->id1, pNowMsgData->id2, pNowMsgData->id3, pNowMsgData->fdata1, pNowMsgData->fdata2, pNowMsgData->fdata3, pNowMsgData);
+#ifdef VERSION_JPN
+                strcpy(pMsgMng->pDrawStr, pMsgMng->pWorkStr);
+#else
                 MsgStrCpy(pMsgMng->pDrawStr, pMsgMng->pWorkStr);
+#endif
 
 
 
@@ -478,6 +570,10 @@ restart:
                 for (k = 0; k < pMsgMng->str_max_length; k++)
                 {
 
+#ifdef VERSION_JPN
+                    if (GetMBCharType((unsigned char *)pMsgMng->pDrawStr, k) != MBType_SB)
+                        continue;
+#endif
                     if (pMsgMng->pDrawStr) {
                         if (pMsgMng->pDrawStr[k] == 64)
                         {
@@ -530,17 +626,17 @@ restart:
                 {
                     pNowMsgData->counter = 0;
 
-#ifndef VERSION_KOR
-                    pNowMsgData->print_msg_len = 100000;
-#endif
-
 #ifdef VERSION_KOR
+
                     pNowMsgData->counter2 = 3;
-                    pMsgMng->msg_clear_counter--;
+#elif defined(VERSION_JPN)
+                    pNowMsgData->counter2 = 3;
 #else
+                    pNowMsgData->print_msg_len = 100000;
+
                     pNowMsgData->counter2 = 2;
-                    pMsgMng->msg_clear_counter--;
 #endif
+                    pMsgMng->msg_clear_counter--;
                 }
 
 
@@ -548,13 +644,17 @@ restart:
                 {
                     PADDATA *lpPad = lpPadData[GameSt.padport];
                     if ((GameSt.GameMode == 0 || GameSt.GameMode == 3) && !GameSt.Pause &&
+#ifdef VERSION_JPN
+                        (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown))
+#else
                         (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown) && !CheckNowFade(10))
+#endif
                     {
 
 
                         pNowMsgData->counter = 0;
 
-#ifndef VERSION_KOR
+#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
                         pNowMsgData->print_msg_len = 100000;
 #endif
 
@@ -682,7 +782,9 @@ int MsgMng_Draw(struct _MSG_MNG_ST *pMsgMng)
 
         FsFontSetScale(0.73333335f, 0.9166667f);
         if (pMsgMng->msg_mng_state & 4) height = 0.0f;
+#ifndef VERSION_JPN
         FsFontSetAlignment(256);
+#endif
 
 
 
@@ -707,14 +809,19 @@ int MsgMng_Draw(struct _MSG_MNG_ST *pMsgMng)
 
 
 
-#ifndef VERSION_KOR
-        FsFontSetMaxChar(0.5f + pMsgMng->now_draw_msg.print_msg_len);
-#endif
+#ifdef VERSION_KOR
 
 
         FontPrintXY(pMsgMng->draw_pos[0] - 70.0f, pMsgMng->draw_pos[1] + height - 8.0f,
                     (char *)pMsgMng->pDrawStr);
-#ifndef VERSION_KOR
+#elif defined(VERSION_JPN)
+        FsFontDrawText(pMsgMng->draw_pos[0], pMsgMng->draw_pos[1] + height - 8.0f, (unsigned short *)pMsgMng->pDrawStr);
+#else
+        FsFontSetMaxChar(0.5f + pMsgMng->now_draw_msg.print_msg_len);
+
+
+        FontPrintXY(pMsgMng->draw_pos[0] - 70.0f, pMsgMng->draw_pos[1] + height - 8.0f,
+                    (char *)pMsgMng->pDrawStr);
         FsFontSetMaxChar(100000.0f);
 #endif
 
@@ -728,7 +835,11 @@ int MsgMng_Draw(struct _MSG_MNG_ST *pMsgMng)
         {
             if (i == pMsgMng->select) SetFontColorRGBA(0x7F7F7F7F);
             else SetFontColorRGBA(0x4040407F);
+#ifdef VERSION_JPN
+            FsFontDrawText(32.0f + (pMsgMng->draw_pos[0] + i * separate_x), 20.0f + pMsgMng->draw_pos[1], (unsigned short *)pMsgMng->aSelectPtr[i]);
+#else
             FontPrintXY(32.0f + (pMsgMng->draw_pos[0] + i * separate_x), 20.0f + pMsgMng->draw_pos[1], (char *)pMsgMng->aSelectPtr[i]);
+#endif
         }
         SetFontColorRGBA(0x7F7F7F7F);
 

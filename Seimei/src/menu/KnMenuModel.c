@@ -889,8 +889,12 @@ int KnMenuModelMng_Draw(void)
                             SetAmbientColor(anb);
                             if (i < 8)
                             {
+#ifdef VERSION_JPN
+                                ClearZBuffer();
+#else
                                 if (i < 8)
                                 { ClearZBuffer(); }
+#endif
                                 UpdatePointLightColor(0, pl_col); } }
                     }
                 }
@@ -979,9 +983,9 @@ int Menu_ReLoadFile_MapIconData(int flag)
 
     if (flag)
     {
-        FileRead("menu\\vari\\mmi_01.mmi", -1, (unsigned char **)&s_pMenuMapIconDataHeader, 1, 0, 15, 0);
+        FileRead("menu\\vari\\mmi_01.mmi", -1, (unsigned char **)&s_pMenuMapIconDataHeader, 1, 0, FILETYPE_MAP_ICON, 0);
         if (s_pMenuMapIconDataHeader == 0) { return 0; }
-        ReadTexList((char *)s_pMenuMapIconDataHeader->aFilename, &s_pIconTexList, 6, 0);
+        ReadTexList((char *)s_pMenuMapIconDataHeader->aFilename, &s_pIconTexList, FILETYPE_TEX_LIST, 0);
         while (FileCheckAsyncBusy() == 1) { FileBackReadControl(); }
     }
 
@@ -1107,7 +1111,11 @@ static void KnMenuMedelDrawMap(void)
                 FontDrawBegin(0);
                 SetFontColorRGBA(0x7f7f7f7f);
                 FsFontSetScale(1.0f, 1.0f);
+#ifdef VERSION_JPN
+                FsFontDrawText(155.0f, 220.0f, (unsigned short *)aMsg);
+#else
                 FontPrintXY(85.0f, 220.0f, (char *)aMsg);
+#endif
                 SetFontColorRGBA(0x7f7f7f7f);
                 FontDrawEnd();
 
@@ -1376,7 +1384,7 @@ int KnMenuModelMng_ReLoadMdl(enum _KUON_MENU__RELOAD_FLAG_EN load_flag, int asyn
         ReadMdlBndFile("menu/bnd/cloth_sample07.bnd", MENU_MODEL_DATA + 13, 0);
 
         ReadMdlBndFile("menu/bnd/fe_me_0011.bnd", MENU_MODEL_DATA + 0, 0);
-        ReadTexList("menu/tex/ClothCng.tex", &s_pClothMdlTexList, 6, 0);
+        ReadTexList("menu/tex/ClothCng.tex", &s_pClothMdlTexList, FILETYPE_TEX_LIST, 0);
     }
 
 
@@ -1439,8 +1447,8 @@ int KnMenuModelMng_ReLoadMdl(enum _KUON_MENU__RELOAD_FLAG_EN load_flag, int asyn
 
 
 
-            if (get_item_id % 10000 == 45) { ReadTexList("menu/tex/arttxt00.tex", &s_GetItemBG, 6, 0); }
-            else if (get_item_id % 10000 == 46) { ReadTexList("menu/tex/arttxt01.tex", &s_GetItemBG, 6, 0); }
+            if (get_item_id % 10000 == 45) { ReadTexList("menu/tex/arttxt00.tex", &s_GetItemBG, FILETYPE_TEX_LIST, 0); }
+            else if (get_item_id % 10000 == 46) { ReadTexList("menu/tex/arttxt01.tex", &s_GetItemBG, FILETYPE_TEX_LIST, 0); }
         }
         else if (KnMenuMng_CheckCtrlPlay(KUON_MENU__MAIN_MENU, 7) &&
                  (now_doc_id % 10000 == 45 || now_doc_id % 10000 == 46))
@@ -1452,8 +1460,8 @@ int KnMenuModelMng_ReLoadMdl(enum _KUON_MENU__RELOAD_FLAG_EN load_flag, int asyn
 
 
 
-            if (now_doc_id % 10000 == 45) { ReadTexList("menu/tex/arttxt00.tex", &s_GetItemBG, 6, 0); }
-            else if (now_doc_id % 10000 == 46) { ReadTexList("menu/tex/arttxt01.tex", &s_GetItemBG, 6, 0); }
+            if (now_doc_id % 10000 == 45) { ReadTexList("menu/tex/arttxt00.tex", &s_GetItemBG, FILETYPE_TEX_LIST, 0); }
+            else if (now_doc_id % 10000 == 46) { ReadTexList("menu/tex/arttxt01.tex", &s_GetItemBG, FILETYPE_TEX_LIST, 0); }
         }
         else
         {

@@ -468,7 +468,19 @@ int main(int argc, char **argv)
 
 
 
+#ifdef VERSION_JPN
+            if (GameSt.PlayerId == 2) {
+                LoadMovieMessage();
+                SetMovieMessageMovie();
+                SetKuonMovie(GameSt.PlayerId + 1);
+                ClearMovieMessage();
+            }
+            else {
+                SetKuonMovie(GameSt.PlayerId + 1);
+            }
+#else
             SetKuonMovie(GameSt.PlayerId + 1);
+#endif
         }
 
 
@@ -639,7 +651,7 @@ static void InitGameSt(int argc, char **argv)
 
 
 
-#ifndef VERSION_KOR
+#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
     GameSt.VoiceLanguage = GameSt.LastLanguage = 1;
 #endif
 

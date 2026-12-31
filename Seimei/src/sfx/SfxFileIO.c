@@ -420,7 +420,7 @@ static void *ReadBindFile(char *szFilename_) /* derived name */
     char path[64];
 
     sprintf(path, "%s%s", s_szSfxFolderPath, szFilename_);
-    if (0 <= FileRead(path, -1, (unsigned char **)&s_pBindHead, 0, -1, 27, 16))
+    if (0 <= FileRead(path, -1, (unsigned char **)&s_pBindHead, 0, -1, FILETYPE_SFX_BND, 16))
     {
         return s_pBindHead;
     }

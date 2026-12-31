@@ -99,7 +99,7 @@ def main() -> int:
     vu_texts = {s: [f"{os.path.dirname(s)}/{f}" for f in VU_INCLUDE.findall((ROOT / s).read_text())]
                 for s in sources if s.endswith(".dsm") and s not in absent}
     # A source only another target links is in the tree for that one.
-    listed = {s for v in kuon_version.configured_versions() for s in read_link_order(v)}
+    listed = {s for v in kuon_version.tree_versions() for s in read_link_order(v)}
     stray = sorted(on_disk - listed - set(patch_sources) - {t for v in vu_texts.values() for t in v})
     if stray or absent:
         for s in stray:
@@ -147,6 +147,8 @@ def main() -> int:
             f"rule {name}",
             f"  command = {driver} $flags{ASSEMBLERS[name]} -o $out $in" if name in ASSEMBLERS else f"  command = {driver} -c $flags -nostdinc -Isrc/include/sce -Ibuild/{slug}/kpatch -o $out $in",
             f"  description = {name.upper()} $in")),
+        "rule version_text",
+        f"  command = {py} tools/version_text.py {slug} $in > $out",
         "rule geninc",
         f"  command = VERSION={slug} {py} tools/gen_data_inc.py",
         "  description = DATA INC",
@@ -190,12 +192,21 @@ def main() -> int:
             game.setdefault(fl, []).append(s)
             continue
         if s in vu_texts:
-            out += [f"build {o}: {fl[0]} {s} | {' '.join(vu_texts[s])}".rstrip(" |"), f"  flags = {fl[1]}",
-                    f"  dir = {os.path.dirname(s)}"]
+            # A program text with version blocks: dvp-as finds the target's own first.
+            own = {t: f"{b}/vu/{os.path.basename(t)}" for t in vu_texts[s]
+                   if version_text.NAME.search((ROOT / t).read_text(encoding="latin-1"))}
+            for t, view in own.items():
+                out.append(f"build {view}: version_text {t} | tools/version_text.py")
+            out += [f"build {o}: {fl[0]} {s} | {' '.join([*vu_texts[s], *own.values()])}".rstrip(" |"),
+                    f"  flags = {fl[1]}", f"  dir = {f'{b}/vu -I' if own else ''}{os.path.dirname(s)}"]
             continue
         others = [f"{FETCHED[s][0]}/{f}" for f in FETCHED[s][1]] if s in FETCHED else []
         values = f" -Wa,-I{b}/inc" if s.endswith(".s") and s in incs else ""
         out += [f"build {o}: {fl[0]} {s} | {' '.join(headers + incs.get(s, []) + others)}".rstrip(" |"), f"  flags = {fl[1]}{values}"]
+    if like := kuon_version.DISCS[slug].get("compiled_in_order_of"):
+        place = {s: n for n, s in enumerate(read_link_order(like))}
+        for group in game.values():
+            group.sort(key=lambda s: place.get(s, len(place)))
     for n, ((word, fl), group) in enumerate(game.items()):
         o = " ".join(str(obj_path(p["build"], s).relative_to(ROOT)) for s in group)
         needs = headers + [i for s in group for i in incs.get(s, [])] + ["tools/compile_game.py", "tools/version_text.py", "tools/kuon_version.py"]

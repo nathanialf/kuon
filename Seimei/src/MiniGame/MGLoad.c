@@ -3,9 +3,9 @@
 #include "MiniGame.h"
 #include "Model.h"
 #include "Tex.h"
-
+#include "FileType.h"
 /* The picture of each sprite, in the order of MG_SPRITE_DRAW's table. */
-static char szTexFileName[33][255] = {
+static char szTexFileName[TEX_NUM][255] = {
 #include "MGLoad/szTexFileName.inc"
 };
 
@@ -72,7 +72,7 @@ static void *lpMiniTexList;
 
 void MGLoadTexture(void)
 {
-    ReadTexList("mini/mini2.tex", &lpMiniTexList, 6, 0);
+    ReadTexList("mini/mini2.tex", &lpMiniTexList, FILETYPE_TEX_LIST, 0);
 }
 
 
@@ -95,7 +95,7 @@ void MGLoadSetTexId(void *lpSpriteDraw)
 
 
 
-    for (i = 0; i < 33; i++) {
+    for (i = 0; i < TEX_NUM; i++) {
         lpTexMng = GetTexMngByName(0, szTexFileName[i]);
         lpSprite->a_sprite[i].id = lpTexMng->id;
     }

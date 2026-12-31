@@ -139,11 +139,13 @@ void LoadSceneData(int scene_id, int player_id)
     GameSt.GameMode = 0;
 
 
+#ifndef VERSION_JPN
     InitSaveEvent();
+#endif
 
     memset(fname, 0, sizeof(fname));
     sprintf((char *)fname, "map\\s%04d.bnd", scene_id);
-    FileRead((char *)fname, -1, &lpSceneFile, 0, -1, 25, 0);
+    FileRead((char *)fname, -1, &lpSceneFile, 0, -1, FILETYPE_SCENE, 0);
 
     memset(fname, 0, sizeof(fname));
     sprintf((char *)fname, "script\\s%04d_%d.scb", scene_id, player_id);

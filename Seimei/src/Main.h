@@ -42,7 +42,7 @@ typedef struct {
     float AmbRate;
     unsigned char ClearCount[3];
     unsigned char ExtraClear;
-#ifndef VERSION_KOR
+#if !defined(VERSION_KOR) && !defined(VERSION_JPN)
     unsigned char VoiceLanguage;
     unsigned char LastLanguage;
     unsigned char unused[2];

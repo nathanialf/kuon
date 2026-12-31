@@ -45,6 +45,7 @@ static MGPIECETBL g_PieceTable[24];
 static unsigned char g_DiceNum[2];
 static MGPRCSTATUS g_PrcStatus;
 
+#ifndef VERSION_JPN
 /* The messages of the sugoroku screen (sgh/sghMsg.c). */
 unsigned short **gsHdOrderSerMsg;
 unsigned short **gsHdPlayerName[2][2];
@@ -59,6 +60,7 @@ unsigned short **gsHelpKakunin;
 unsigned short **gsHelpDiceCast;
 unsigned short **gsHelpChoiKoma;
 unsigned short **gsHelpChoiDice;
+#endif
 
 static void MenuFunc(void);
 static void TMKFunc(void);

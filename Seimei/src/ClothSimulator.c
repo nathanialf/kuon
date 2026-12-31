@@ -40,7 +40,11 @@ static int CheckClothStop(void)
 
 int CsMngInitialize(void)
 {
+#ifdef VERSION_JPN
+    return 1;
+#else
     return RtaMngInitialize();
+#endif
 }
 int CsMngInit(void)
 {

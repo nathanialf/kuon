@@ -127,7 +127,9 @@ extern int g_RtaNoUpdate;
 
 void RtaMngSetstabilizeOnOff(int on_off);
 struct _RTA_MNG_ST *RtaMngGetRtaMng(void);
+#ifndef VERSION_JPN
 int RtaMngInitialize(void);
+#endif
 int RtaMngInit(void);
 int RtaMngMakeRtaData(unsigned int data_id, unsigned int rta_id);
 int RtaMngDeleteRtaData(unsigned int data_id);

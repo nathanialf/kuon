@@ -21,6 +21,11 @@ typedef struct {
     unsigned char unused[3];
 } MOVIE_PLAY; /* derived name */
 
+#ifdef VERSION_JPN
+static char MovieFilePath[5][128] = {
+    "opening.pss", "ending00.pss", "ending01.pss", "ending02.pss", "mid.pss",
+};
+#else
 static unsigned char *MovieFilePath[5] = {
     (unsigned char *)"opening.pss",  (unsigned char *)"ending00.pss",
     (unsigned char *)"ending01.pss", (unsigned char *)"ending02.pss",
@@ -49,6 +54,7 @@ static unsigned char *MovieMessagePath[5] = {
     (unsigned char *)"mso/us/mid.mso",
 #endif
 };
+#endif
 
 static unsigned char s_MovieMessageEndFlag = 0;
 static void *s_pMovieMessage = NULL;
@@ -60,9 +66,11 @@ static int StartupMovie(void);
 static int CheckMoviePad(void);
 static int StartMovie(void);
 static int PlayMovie(unsigned char *lpPath);
+#ifndef VERSION_JPN
 static void LoadMovieMessage(int MovieId);
 static void SetMovieMessageMovie(void);
 static void ClearMovieMessage(void);
+#endif
 static void _MovieMessage(int);
 
 static int InitMovie(void *lpWork)
@@ -80,17 +88,29 @@ static int InitMovie(void *lpWork)
     return 1;
 }
 
+#ifdef VERSION_JPN
+void LoadMovieMessage(void) /* derived name */
+#else
 /* Derived name: the image has no copy of this function. */
 static void LoadMovieMessage(int MovieId)
+#endif
 {
     if (s_pMovieMessage)
         ClearMovieMessage();
 
-    FileRead((char *)MovieMessagePath[MovieId], -1, (unsigned char **)&s_pMovieMessage, 1, 0, 32,
-             16);
+#ifdef VERSION_JPN
+    FileRead("title/StaffRoll.mso", -1, (unsigned char **)&s_pMovieMessage, 1, 0, FILETYPE_MOVIE_MSG, 16);
+#else
+    FileRead((char *)MovieMessagePath[MovieId], -1, (unsigned char **)&s_pMovieMessage, 1, 0,
+             FILETYPE_MOVIE_MSG, 16);
+#endif
 }
 
+#ifdef VERSION_JPN
+void SetMovieMessageMovie(void)
+#else
 static void SetMovieMessageMovie(void)
+#endif
 {
     int size;
 
@@ -108,8 +128,12 @@ static void SetMovieMessageMovie(void)
     }
 }
 
+#ifdef VERSION_JPN
+void ClearMovieMessage(void) /* derived name */
+#else
 /* Derived name: the image has no copy of this function. */
 static void ClearMovieMessage(void)
+#endif
 {
     fsmpg_RegisterCallBack(NULL);
 
@@ -258,6 +282,15 @@ static int PlayMovie(unsigned char *lpPath)
 
 int SetKuonMovie(int MovieId)
 {
+#ifdef VERSION_JPN
+    if (PlayMovie((unsigned char *)MovieFilePath[MovieId])) {
+        TransFontTex();
+        ResetDraw();
+        Vu1SendProg();
+        return 1;
+    }
+    return 0;
+#else
 
     int MovieMessage = MovieId != 0;
     int Play;
@@ -294,6 +327,7 @@ int SetKuonMovie(int MovieId)
     }
 
     return Play;
+#endif
 }
 
 

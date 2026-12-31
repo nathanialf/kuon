@@ -171,7 +171,7 @@ static void StartRiddleModeFunc(void)
     PadVibAllClear();
 
     sprintf(fname, "riddle/r%03d.bnd", RiddleMng.No);
-    FileRead(fname, -1, &RiddleMng.lpRiddleBuf, 0, -1, 29, 0);
+    FileRead(fname, -1, &RiddleMng.lpRiddleBuf, 0, -1, FILETYPE_RIDDLE, 0);
 
     RiddleMng.State = RIDDLE_LOAD;
 }

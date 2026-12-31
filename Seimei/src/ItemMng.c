@@ -770,9 +770,13 @@ static void _InitItemData(void)
     for (i = 0; i < ARRAY_NUM(aItemList); i++)
     {
         unsigned int id = aItemList[i].id;
-        s_aItemData[_GetItemType(id)][_GetItemIdx(id)].id = id;
+        s_aItemData[_GetItemType(id)][_GetItemIdx(id)].id = aItemList[i].id;
+#ifdef VERSION_JPN
+        s_aItemData[_GetItemType(id)][_GetItemIdx(id)].pName = aItemList[i].szName;
+#else
         s_aItemData[_GetItemType(id)][_GetItemIdx(id)].pName =
             (char *)KnMsgMng_GetMsgStr(MSG_ID_ITEM_NAME + i);
+#endif
     }
 }
 

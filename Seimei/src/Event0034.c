@@ -112,12 +112,14 @@ static void PlayS0034Event000(EVENT_MNG_ST *lpEvent)
             }
 
 
+#ifndef VERSION_JPN
             if (lpCtrl->func.actID == ENEACT_DEAD) {
                 ChangeAnimParam(lpEvent->lpMdl[0], 0, 0.0f);
                 lpEvent->State[1] = 0;
                 SetEventFlag(1364);
                 break;
             }
+#endif
 
             if (Math_GetDist2(lpEvent->lpMdl[0]->Pos, MdlMng[MDLMNG_MY].Pos) < Dist) {
 

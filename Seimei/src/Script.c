@@ -213,7 +213,7 @@ int InitScript(unsigned char *FileName)
 {
     GameSt.ScriptMode = 0;
 
-    FileRead((char *)FileName, -1, &gpScrBuf, 0, -1, 18, 0);
+    FileRead((char *)FileName, -1, &gpScrBuf, 0, -1, FILETYPE_SCRIPT, 0);
 
     return 1;
 }
