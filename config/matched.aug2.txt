@@ -624,3 +624,4 @@
 0025754c 00257550 .sdata src/Seimei/src/Drama.c
 00a00780 00a00908 .bss src/Seimei/src/Drama.c
 00179660 0017b620 .text src/Seimei/src/Drama.c
+00160d70 00162eb4 .text src/Seimei/src/EneAct.c
