@@ -18,6 +18,9 @@
 #include "sce/stddef.h"
 #include "sce/string.h"
 
+/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+struct _MENU_ITEM_MNG_ST g_MenuItemMng;
+
 /* derived name: the next state is ordered when no other one is */
 #define ORDER_NEXT_STATE()                                                                         \
     if (pMenuItemMng->state == pMenuItemMng->state_order) {                                        \

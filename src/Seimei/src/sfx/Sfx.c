@@ -50,9 +50,9 @@ struct SFX_MDLLINK_ {
 static struct SFX_SETTINGS_ST_ s_setting;
 static char s_add_data_buff[1024];
 static union SfxControlStates_ s_states;
-static unsigned int s_draw_time;
-static unsigned int s_act_time;
-static void *s_pAddDataList;
+static void *s_pAddDataList = NULL;
+static unsigned int s_act_time = 0;
+static unsigned int s_draw_time = 0;
 
 void SFX_SetSettingData(struct SFX_SETTINGS_ST_ *pData_)
 {

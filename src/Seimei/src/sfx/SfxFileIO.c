@@ -6,6 +6,7 @@
 #include "Sfx.h"
 #include "SfxCommon.h"
 #include "SfxFog.h"
+#include "sce/stddef.h"
 #include "sce/stdio.h"
 #include "sce/stdlib.h"
 #include "sce/string.h"
@@ -27,13 +28,16 @@
 #define FILETYPE_TEXTURE 5
 #define FILETYPE_UNKNOWN 0xFFFF
 
-static unsigned short s_num_sfxm;
-static char *s_pFileData_Texture;
-static char *s_pFileData_Ptcl;
-static char *s_pFileData_Sfx;
-static BINDHEAD *s_pBindHead;
+static unsigned short s_SfxBndFile_LoadState = 0;
 static char s_szSfxFolderPath[32] = "Sfx/";
-static unsigned short s_SfxBndFile_LoadState;
+static BINDHEAD *s_pBindHead = NULL;
+static char *s_pFileData_Sfx = NULL;
+static char *s_pFileData_Ptcl = NULL;
+static char *s_pFileData_Texture = NULL;
+static unsigned short s_num_sfxm = 0;
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
+static unsigned short s_num_sfxt = 0;
 
 static int _LoadFile_Setting(char *pFileData_);
 static void LoadDramaFogSphere(void);

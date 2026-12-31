@@ -76,15 +76,10 @@ static void UpdateWaterSurface(WATER_SURFACE_MNG *lpWaterMng);
 static void DrawWaterSurface(WATER_SURFACE_MNG *lpWaterMng);
 static void MakeMirrorTexture(void);
 
-/* No camera refers to these six: the developer's link removed them, and their contents are not in
-   the image (finishing ticket F19). */
-static WATER_INFO WaterInfo_6_4[6];
-static WATER_INFO WaterInfo_51_4[10];
-static WATER_INFO WaterInfo_72_0[7];
-static WATER_INFO WaterInfo_77_1[8];
-static WATER_INFO WaterInfo_84_3[6];
-static WATER_INFO WaterInfo_86_3[20];
-
+/* No camera refers to WaterInfo_6_4, _51_4, _72_0, _77_1, _84_3 and _86_3: the link removed them. That
+   they had initialisers, in this order, is read from .debug, the values are not in the image
+   (docs/FINISHING.md, F19). */
+static WATER_INFO WaterInfo_6_4[6] = {0};
 static WATER_INFO WaterInfo_6_8[5] = {
 #include "Mirror/WaterInfo_6_8.inc"
 };
@@ -112,12 +107,14 @@ static WATER_INFO WaterInfo_35_7[6] = {
 static WATER_INFO WaterInfo_40_3[6] = {
 #include "Mirror/WaterInfo_40_3.inc"
 };
+static WATER_INFO WaterInfo_51_4[10] = {0};
 static WATER_INFO WaterInfo_51_11[5] = {
 #include "Mirror/WaterInfo_51_11.inc"
 };
 static WATER_INFO WaterInfo_51_21[1] = {
 #include "Mirror/WaterInfo_51_21.inc"
 };
+static WATER_INFO WaterInfo_72_0[7] = {0};
 static WATER_INFO WaterInfo_72_8[7] = {
 #include "Mirror/WaterInfo_72_8.inc"
 };
@@ -133,6 +130,7 @@ static WATER_INFO WaterInfo_74_5[5] = {
 static WATER_INFO WaterInfo_74_7[5] = {
 #include "Mirror/WaterInfo_74_7.inc"
 };
+static WATER_INFO WaterInfo_77_1[8] = {0};
 static WATER_INFO WaterInfo_77_3[6] = {
 #include "Mirror/WaterInfo_77_3.inc"
 };
@@ -154,9 +152,11 @@ static WATER_INFO WaterInfo_82_0[4] = {
 static WATER_INFO WaterInfo_82_1[8] = {
 #include "Mirror/WaterInfo_82_1.inc"
 };
+static WATER_INFO WaterInfo_84_3[6] = {0};
 static WATER_INFO WaterInfo_84_72[3] = {
 #include "Mirror/WaterInfo_84_72.inc"
 };
+static WATER_INFO WaterInfo_86_3[20] = {0};
 static WATER_INFO WaterInfo_86_5[4] = {
 #include "Mirror/WaterInfo_86_5.inc"
 };

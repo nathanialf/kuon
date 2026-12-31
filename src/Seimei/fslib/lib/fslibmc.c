@@ -2131,7 +2131,7 @@ int fsmc_GetFileInfo(int port, int slot)
 }
 
 int fsmc_GetDir(int port, int slot, char *name, unsigned int mode, unsigned int maxent,
-                struct sceMcTblGetDir *table)
+                sceMcTblGetDir *table)
 {
     if (__MCMNG.funcno != MC_FUNC_NONE)
         return 1;

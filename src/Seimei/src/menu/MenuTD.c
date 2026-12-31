@@ -65,10 +65,10 @@ struct _MENU_TD_BUF_TYPE_ST {
 struct MENU_TD_MNG_ST s_MenuTdMng;
 static struct _MENU_TD_BUF_TYPE_ST s_msg_buf[MSG_BUF_NUM];
 struct MENU_TD_MNG_ST *pMenuTdMng = &s_MenuTdMng;
+static int s_start_cur = 0;
+static int s_end_cur = 0;
 static int s_list_top = MSG_BUF_NONE;
 static int s_list_tail = MSG_BUF_NONE;
-static int s_end_cur;
-static int s_start_cur;
 
 int Menu_TD_Init(void)
 {

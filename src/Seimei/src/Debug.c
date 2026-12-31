@@ -32,8 +32,9 @@ typedef struct {
     float AmbientColor[32][4];
 } OLD_DEBUG_PARAM; /* derived name */
 
-DEBUG_PARAM *lpDebugParam;
 static DEBUG_SYSTEM DebugSystem;
+DEBUG_SYSTEM *lpDebugSystem = &DebugSystem;
+DEBUG_PARAM *lpDebugParam;
 
 void ResetDebug(void)
 {

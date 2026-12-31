@@ -1,7 +1,8 @@
 /*
  * eestruct.h: the GS registers a drawing packet carries, as bit fields.
  */
-#pragma once
+#ifndef SCE_EESTRUCT_H
+#define SCE_EESTRUCT_H
 
 typedef struct {
     unsigned long TBP0 : 14;
@@ -140,8 +141,8 @@ typedef struct {
     unsigned int R : 8;
     unsigned int G : 8;
     unsigned int B : 8;
-    unsigned int p0 : 8;
-    unsigned int p1;
+    unsigned int A : 8;
+    float Q;
 } sceGsRgbaq;
 
 typedef struct {
@@ -149,3 +150,48 @@ typedef struct {
     unsigned long Y : 16;
     unsigned long Z : 32;
 } sceGsXyz;
+
+typedef struct {
+    unsigned long SBP : 14;
+    unsigned long pad14 : 2;
+    unsigned long SBW : 6;
+    unsigned long pad22 : 2;
+    unsigned long SPSM : 6;
+    unsigned long pad30 : 2;
+    unsigned long DBP : 14;
+    unsigned long pad46 : 2;
+    unsigned long DBW : 6;
+    unsigned long pad54 : 2;
+    unsigned long DPSM : 6;
+    unsigned long pad62 : 2;
+} sceGsBitbltbuf;
+
+typedef struct {
+    unsigned long SSAX : 11;
+    unsigned long pad11 : 5;
+    unsigned long SSAY : 11;
+    unsigned long pad27 : 5;
+    unsigned long DSAX : 11;
+    unsigned long pad43 : 5;
+    unsigned long DSAY : 11;
+    unsigned long DIR : 2;
+    unsigned long pad61 : 3;
+} sceGsTrxpos;
+
+typedef struct {
+    unsigned long RRW : 12;
+    unsigned long pad12 : 20;
+    unsigned long RRH : 12;
+    unsigned long pad44 : 20;
+} sceGsTrxreg;
+
+typedef struct {
+    unsigned long XDR : 2;
+    unsigned long pad02 : 62;
+} sceGsTrxdir;
+
+typedef struct {
+    unsigned long pad00;
+} sceGsFinish;
+
+#endif /* SCE_EESTRUCT_H */

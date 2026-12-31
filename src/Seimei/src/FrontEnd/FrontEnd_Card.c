@@ -85,6 +85,10 @@ static const unsigned short s_aAnimTime[ANIM_MAX] = {
 #include "FrontEnd_Card/s_aAnimTime.inc"
 };
 
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
+static float s_aScale[2] = {0.0f};
+
 static CARD_FUNCS_ST s_aCardFuncs[CARD_STATE_MAX] = {
     {_CardFuncs_Act_Stable, _CardFuncs_Draw_Stable},
     {_CardFuncs_Act_Blood, _CardFuncs_Draw_Blood},

@@ -171,9 +171,9 @@ enum {
 #define MDLDATA_ITEM 288 /* derived name */
 
 static unsigned char *lpMapFile = NULL;
-/* The developer's link removed this one: its contents are not in the image (docs/FINISHING.md,
-   F19). */
-static char PartsTypeStr[8][16];
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
+static char PartsTypeStr[8][16] = {""};
 
 static MAP_SE_ST MapSeSt[48];
 static MAP_SFX_ST MapSfxSt[64];

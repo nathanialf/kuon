@@ -53,7 +53,7 @@ struct PLIGHT_ST_ {
 void *GetFirstBlastDir(void);
 
 static char s_data_buff[SFXPLIGHT_NUM * sizeof(struct PLIGHT_ST_)];
-static void *s_pObjList;
+static void *s_pObjList = 0;
 
 static float RandRange(float min, float max) /* derived name */
 {

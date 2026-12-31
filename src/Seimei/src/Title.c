@@ -144,8 +144,9 @@ typedef struct {
     float WinkRate;
 } TITLE_MNG; /* derived name */
 
-/* The developer's link removed this one: its contents are not in the image (docs/FINISHING.md, F19). */
-static int EasyTitleIndex;
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
+static int EasyTitleIndex = 0;
 static int MemoryCardCheck = 1;
 static int BrightnessSet = 0;
 static char BrightnessBK = 0;

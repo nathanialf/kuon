@@ -50,6 +50,10 @@ typedef struct {
     int type;         /* 16 */
 } CAM_VIB_ACT;        /* derived name */
 
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
+static float s_aVibrationActDat[2] = {0.0f};
+
 /* The seconds of a frame. */
 #define FRAME_SEC 0.0166666f /* derived name */
 

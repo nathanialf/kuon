@@ -1,5 +1,6 @@
 /* libgraph.a member graph003.o */
 #include <eekernel.h>
+#include <eestruct.h>
 #include <libgraph.h>
 #include <sifdev.h>
 #include <stdlib.h>

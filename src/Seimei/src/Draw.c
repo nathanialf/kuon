@@ -23,6 +23,7 @@
 #include "fslibvu0.h"
 #include "sfx/SfxModel.h"
 #include "sce/eekernel.h"
+#include "sce/eestruct.h"
 #include "sce/libgraph.h"
 #include "sce/libvu0.h"
 #include "sce/math.h"
@@ -65,15 +66,17 @@ typedef struct {
 #define TEXSCROLL_ENV 200 /* derived name */
 #define TEXSCROLL_SFX 100 /* derived name */
 
-/* The link removed these two: nothing of their contents is in the image (finishing ticket F19). */
+DRAWMNG DrawMngSt;
+
+/* The link removed these two: nothing of their contents is in the image (docs/FINISHING.md, F19). That
+   RegsNum had an initialiser is read from .debug. */
 struct {
     unsigned long data;
     unsigned int regs;
 } RegsData[16];
 
-static unsigned int RegsNum;
+static unsigned int RegsNum = 0;
 
-DRAWMNG DrawMngSt;
 DRAWMNG *lpDrawMng = &DrawMngSt;
 sceVu0FMATRIX sgLightMat;
 sceVu0FMATRIX sgColorMat;
@@ -331,12 +334,12 @@ void DrawSetClearColor(int *col)
     lpDrawMng->dbBuf.clear0.rgbaq.R = col[0];
     lpDrawMng->dbBuf.clear0.rgbaq.G = col[1];
     lpDrawMng->dbBuf.clear0.rgbaq.B = col[2];
-    lpDrawMng->dbBuf.clear0.rgbaq.p0 = col[3];
+    lpDrawMng->dbBuf.clear0.rgbaq.A = col[3];
 
     lpDrawMng->dbBuf.clear1.rgbaq.R = col[0];
     lpDrawMng->dbBuf.clear1.rgbaq.G = col[1];
     lpDrawMng->dbBuf.clear1.rgbaq.B = col[2];
-    lpDrawMng->dbBuf.clear1.rgbaq.p0 = col[3];
+    lpDrawMng->dbBuf.clear1.rgbaq.A = col[3];
 }
 
 void UpdateWorldMatrixNoAnim(struct _mdlmng *lpMdlMng, sceVu0FMATRIX ParentMat)

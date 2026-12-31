@@ -19,12 +19,16 @@ static struct _KN_MENU_WIND_MNG_ST *pKnMenuWindMng = &s_KnMenuWindMng;
 
 static sceVu0FVECTOR win_pos = {0.0f, 0.0f, 30.0f, 1.0f};
 static float radius = 15.0f;
-static float rate = 0.1f;
-static float pos_z = 30.0f;
 static float power;
-static float top_rate;
-static float pos_y;
-static float pos_time;
+/* The link removed power_time and top_rata_add: that they had initialisers is read from .debug, the
+   values are not in the image (docs/FINISHING.md, F19). */
+static float power_time = 0.0f;
+static float pos_time = 0.0f;
+static float rate = 0.1f;
+static float pos_y = 0.0f;
+static float pos_z = 30.0f;
+static float top_rate = 0.0f;
+static float top_rata_add = 0.0f;
 
 int KnMenuWindMng_Init(void)
 {

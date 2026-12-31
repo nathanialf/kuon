@@ -16,6 +16,7 @@
 #include "MGPad.h"
 #include "TMKSpriteInit.h"
 #include "sce/eekernel.h"
+#include "sce/eestruct.h"
 #include "sce/libgraph.h"
 #include "Filter.h"
 #include "Game.h"

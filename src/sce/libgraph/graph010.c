@@ -1,4 +1,5 @@
 /* libgraph.a member graph010.o */
+#include <eestruct.h>
 #include <libgraph.h>
 
 int sceGsSwapDBuff(void *db, int id)

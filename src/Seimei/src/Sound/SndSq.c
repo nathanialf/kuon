@@ -1,3 +1,4 @@
+#include "sce/eestruct.h"
 #include "sce/libgraph.h"
 #include "sce/stddef.h"
 #include "fslibsdsynth.h"

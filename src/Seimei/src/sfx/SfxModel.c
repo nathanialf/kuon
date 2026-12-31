@@ -14,7 +14,7 @@ struct SFXMODEL_ST_ {
 };
 
 static char s_data_buff[1024];
-static void *s_pObjList;
+static void *s_pObjList = 0;
 
 static int GetMdlMngIdx(int hSfxMdl_) /* derived name */
 {

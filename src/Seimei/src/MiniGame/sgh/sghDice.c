@@ -30,7 +30,7 @@ const sceVu0FVECTOR DICE_ANIME_INIT_SCALE = {1.2f, 1.2f, 1.2f, 1.0f};
 static void __sghDice_AnimeRot(struct _mdlmng *lpMdlMng);
 static void __sghDice_AnimeCast(struct _mdlmng *lpMdlMng);
 
-static SGHDICEMNG gDice[DICE_NUM];
+static SGHDICEMNG gDice[DICE_NUM] = {0};
 
 static void (*gSGH_DiceAnimeFnc[3])(struct _mdlmng *) = {
     0,

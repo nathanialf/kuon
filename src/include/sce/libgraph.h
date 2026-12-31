@@ -11,6 +11,8 @@
 #ifndef SCE_LIBGRAPH_LIBGRAPH_H
 #define SCE_LIBGRAPH_LIBGRAPH_H
 
+/* The packet records are made of the registers of eestruct.h, which the including file includes first. */
+
 /* The record sceGsGetGParam hands back (graph001.o's .data), laid out from
    the offsets sceGsResetGraph writes; graph003, graph004, graph005, graph009
    and graph011 read it. */
@@ -85,33 +87,33 @@ typedef struct {
 /* The host-to-local transfer packet sceGsSetDefLoadImage fills (graph015):
    a GIF tag, four (data, address) register pairs, the image's GIF tag. */
 typedef struct {
-    long long giftag0[2]; /* 0x00 */
-    long long bitbltbuf;  /* 0x10 */
-    long long abitbltbuf; /* 0x18 */
-    long long trxpos;     /* 0x20 */
-    long long atrxpos;    /* 0x28 */
-    long long trxreg;     /* 0x30 */
-    long long atrxreg;    /* 0x38 */
-    long long trxdir;     /* 0x40 */
-    long long atrxdir;    /* 0x48 */
-    long long giftag1[2]; /* 0x50 */
+    sceGifTag giftag0;        /* 0x00 */
+    sceGsBitbltbuf bitbltbuf; /* 0x10 */
+    long bitbltbufaddr;       /* 0x18 */
+    sceGsTrxpos trxpos;       /* 0x20 */
+    long trxposaddr;          /* 0x28 */
+    sceGsTrxreg trxreg;       /* 0x30 */
+    long trxregaddr;          /* 0x38 */
+    sceGsTrxdir trxdir;       /* 0x40 */
+    long trxdiraddr;          /* 0x48 */
+    sceGifTag giftag1;        /* 0x50 */
 } sceGsLoadImage;
 
 /* The local-to-host transfer packet sceGsSetDefStoreImage fills (graph016):
    four VIF codes, a GIF tag, five (data, address) register pairs. */
 typedef struct {
-    unsigned int vifcode[4]; /* 0x00 */
-    long long giftag[2];     /* 0x10 */
-    long long bitbltbuf;     /* 0x20 */
-    long long abitbltbuf;    /* 0x28 */
-    long long trxpos;        /* 0x30 */
-    long long atrxpos;       /* 0x38 */
-    long long trxreg;        /* 0x40 */
-    long long atrxreg;       /* 0x48 */
-    long long finish;        /* 0x50 */
-    long long afinish;       /* 0x58 */
-    long long trxdir;        /* 0x60 */
-    long long atrxdir;       /* 0x68 */
+    unsigned int vifcode[4];  /* 0x00 */
+    sceGifTag giftag;         /* 0x10 */
+    sceGsBitbltbuf bitbltbuf; /* 0x20 */
+    long bitbltbufaddr;       /* 0x28 */
+    sceGsTrxpos trxpos;       /* 0x30 */
+    long trxposaddr;          /* 0x38 */
+    sceGsTrxreg trxreg;       /* 0x40 */
+    long trxregaddr;          /* 0x48 */
+    sceGsFinish finish;       /* 0x50 */
+    long finishaddr;          /* 0x58 */
+    sceGsTrxdir trxdir;       /* 0x60 */
+    long trxdiraddr;          /* 0x68 */
 } sceGsStoreImage;
 
 int sceGsExecLoadImage(void *pkt, void *img);  /* definition in sce/ */

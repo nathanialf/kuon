@@ -3,6 +3,10 @@
 
 #define TMR_NUM 10
 
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
+static unsigned int s_aCPUCountColor[TMR_NUM] = {0};
+
 static unsigned int s_aCPUCount[TMR_NUM];
 static unsigned int s_aCPUCountSum[TMR_NUM];
 

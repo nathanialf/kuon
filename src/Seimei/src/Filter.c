@@ -20,6 +20,7 @@
 #include "Vmd.h"
 #include "sce/eekernel.h"
 #include "sce/eeregs.h"
+#include "sce/eestruct.h"
 #include "sce/libgraph.h"
 #include "sce/libvu0.h"
 #include "sce/stdlib.h"

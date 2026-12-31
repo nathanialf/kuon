@@ -10,6 +10,7 @@
 #include "Sound/Snd.h"
 #include "Sound/SndSq.h"
 #include "Sound/VagStm.h"
+#include "fslib/lib/fslibmc.h"
 #include "sce/libmc.h"
 #include "sce/stddef.h"
 #include "sce/stdio.h"

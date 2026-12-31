@@ -9,7 +9,7 @@
 
 int fsmc_GetFileInfo(int port, int slot);
 int fsmc_GetDir(int port, int slot, char *name, unsigned int mode, unsigned int maxent,
-                struct sceMcTblGetDir *table);
+                sceMcTblGetDir *table);
 int fsmc_DataWrite(int port, int slot, char *fname, void *dthead, unsigned int size);
 int fsmc_DataRead(int port, int slot, char *fname, void *dthead, unsigned int size);
 int fsmc_IconWrite(int port, int slot, char *fname, void *dthead, unsigned int size);

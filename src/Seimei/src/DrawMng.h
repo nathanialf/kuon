@@ -52,11 +52,19 @@ typedef struct {
 } tGS_DISPLAY2;
 
 typedef struct {
+    unsigned int R : 8;
+    unsigned int G : 8;
+    unsigned int B : 8;
+    unsigned int p0 : 8;
+    unsigned int p1;
+} tGS_BGCOLOR;
+
+typedef struct {
     tGS_PMODE pmode;
     tGS_SMODE2 smode2;
     tGS_DISPFB2 dispfb;
     tGS_DISPLAY2 display;
-    sceGsRgbaq bgcolor;
+    tGS_BGCOLOR bgcolor;
 } DRAWDISPENV; /* derived name */
 
 typedef struct {

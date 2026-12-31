@@ -77,8 +77,9 @@ static char s_data_buff[1024];
 static struct MODEL_VERTEX_ST_ s_aCircleVertices[CIRCLE_VERTS];
 static unsigned short s_aCircleIndices[CIRCLE_INDICES];
 static void *s_pObjList = 0;
-/* The developer's link removed this one: its contents are not in the image (docs/FINISHING.md, F19). */
-static float s_zoffset;
+/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
+   (docs/FINISHING.md, F19). */
+static float s_zoffset = 0.0f;
 
 int SfxFlicker_Initialize(void)
 {

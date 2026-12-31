@@ -1,6 +1,6 @@
 #include "sgh.h"
 
-static SGHINFO gSGHInfo;
+static SGHINFO gSGHInfo = {0};
 
 SGHINFO *sghGetGameInfo(void)
 {
