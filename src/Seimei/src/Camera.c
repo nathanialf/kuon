@@ -345,14 +345,15 @@ unsigned int CheckDrawMapByCamParam(int MapNo)
 
 void SetEraseMapData(CAM_INFO *lpCamInfo)
 {
-    CAM_HEAD *lpCamHead = (CAM_HEAD *)lpCamInfo->lpCamData;
+    CAM_HEAD *lpCamHead;
     CAM_PATH *lpCamPath;
     int i, j;
 
-    if (!lpCamHead) {
+    if (!lpCamInfo->lpCamData) {
         return;
     }
 
+    lpCamHead = (CAM_HEAD *)lpCamInfo->lpCamData;
     lpCamPath = (CAM_PATH *)lpCamHead->camPath;
     for (i = 0; i < lpCamHead->cam_num; i++, lpCamPath++) {
         for (j = 0; j < lpCamHead->map_parts_num; j++) {

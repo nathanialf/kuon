@@ -176,9 +176,10 @@ static int GetE022DamageAnim(void *lpDamageParam)
         lpEneCtrl->UseSfxHdlNum = 0;
     }
 
-    if (lpDmgPrm->lpTarget->Hp <= 0 && lpDmgPrm->lpTarget->State[1] == 2 &&
-        lpDmgPrm->lpTarget->IndexAnim == 90) {
-        return 97;
+    if (lpDmgPrm->lpTarget->Hp <= 0) {
+        if (lpDmgPrm->lpTarget->State[1] == 2 && lpDmgPrm->lpTarget->IndexAnim == 90) {
+            return 97;
+        }
     }
 
     if (lpAttack->fire) {

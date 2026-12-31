@@ -242,9 +242,8 @@ int GetEneDamageAnim(void *lpDamageParam)
     int animID;
 
     Ang = Math_VectorToAngle(lpEne->Pos[0] - lpDmgPrm->DmgPos[0],
-                             lpEne->Pos[2] - lpDmgPrm->DmgPos[2]) -
-          lpEne->Ang[1];
-    Ang = NORMALIZE_ANGLE(Ang);
+                             lpEne->Pos[2] - lpDmgPrm->DmgPos[2]);
+    Ang = NORMALIZE_ANGLE(Ang - lpEne->Ang[1]);
 
     switch (lpEne->IndexAnim) {
     case 60:
@@ -337,17 +336,20 @@ int GetEneDamageAnim(void *lpDamageParam)
         }
     }
 
-    if (lpAttack->pullAt && CheckAnimParam(lpEne, 34)) {
-        lpEne->HitOff = 1;
-        animID = 34;
-        lpEneCtrl->bFree = 1;
-        sceVu0CopyVector(lpEne->Pos, lpDmgPrm->DmgPos);
+    if (lpAttack->pullAt) {
+        if (CheckAnimParam(lpEne, 34)) {
+            lpEne->HitOff = 1;
+            animID = 34;
+            lpEneCtrl->bFree = 1;
+            sceVu0CopyVector(lpEne->Pos, lpDmgPrm->DmgPos);
+        }
     }
 
-    if (CheckAnimParam(lpEne, (unsigned short)animID)) {
+    if (CheckAnimParam(lpEne, (unsigned short)animID))
         return animID;
-    }
-    return (lpEne->Hp > 0) ? 22 : 40;
+    else if (lpEne->Hp > 0)
+        return 22;
+    return 40;
 }
 
 /* The life of a summoned one runs out by itself. */
@@ -394,22 +396,22 @@ void EneLifeCutProc(struct _mdlmng *lpEne)
         lpEne->Hp--;
     }
 
-    if (lpEne->Hp > 0) {
-        return;
-    }
+    if (lpEne->Hp <= 0) {
+        /* Dead without an attack: the damage has no master. */
+        memset(&DmgPrm, 0, sizeof(DmgPrm));
+        DmgPrm.lpTarget = lpEne;
+        sceVu0CopyVector(DmgPrm.DmgPos, lpEne->Pos);
+        memset(&dmyParam, 0, sizeof(dmyParam));
+        DmgPrm.lpMasterPrm = &dmyParam;
 
-    /* Dead without an attack: the damage has no master. */
-    memset(&DmgPrm, 0, sizeof(DmgPrm));
-    DmgPrm.lpTarget = lpEne;
-    sceVu0CopyVector(DmgPrm.DmgPos, lpEne->Pos);
-    memset(&dmyParam, 0, sizeof(dmyParam));
-    DmgPrm.lpMasterPrm = &dmyParam;
+        AnimID = lpCtrl->func.GetDmgAnimFunc(&DmgPrm);
+        if (lpEne->TeamNo == 0) {
+            if (CheckAnimParam(lpEne, 7))
+                AnimID = 7;
+        }
 
-    AnimID = lpCtrl->func.GetDmgAnimFunc(&DmgPrm);
-    if (lpEne->TeamNo == 0 && CheckAnimParam(lpEne, 7)) {
-        AnimID = 7;
+        lpCtrl->func.SetActFunc[ENEACT_DEAD](lpEne, lpCtrl, (unsigned short)AnimID);
     }
-    lpCtrl->func.SetActFunc[ENEACT_DEAD](lpEne, lpCtrl, (unsigned short)AnimID);
 }
 
 /* The enemies lpEne runs into fall with it. */

@@ -420,10 +420,11 @@ void EneActDead(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     struct _animCtrl *lpAnimCtrl = lpEne->lpAnimCtrl;
     ENEPARAM *lpEnePrm = lpEne->lpMdlData->lpPrm;
 
-    if (lpEne->TeamNo == 1 && EneAuraSfx[lpEnePrm->no][0] != -1 &&
-        lpCtrl->SfxHdl[EneAuraSfx[lpEnePrm->no][0]] != -1) {
-        SFX_Delete(lpCtrl->SfxHdl[EneAuraSfx[lpEnePrm->no][0]], 0);
-        lpCtrl->SfxHdl[EneAuraSfx[lpEnePrm->no][0]] = -1;
+    if (lpEne->TeamNo == 1 && EneAuraSfx[lpEnePrm->no][0] != -1) {
+        if (lpCtrl->SfxHdl[EneAuraSfx[lpEnePrm->no][0]] != -1) {
+            SFX_Delete(lpCtrl->SfxHdl[EneAuraSfx[lpEnePrm->no][0]], 0);
+            lpCtrl->SfxHdl[EneAuraSfx[lpEnePrm->no][0]] = -1;
+        }
     }
 
     if (lpCtrl->PauseTime) {
@@ -448,12 +449,13 @@ void EneActDead(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         break;
     default:
         if (lpAnimCtrl) {
-            if ((lpEne->TeamNo == 0 || lpCtrl->bFree) &&
-                lpAnimCtrl->EndFrame - 50.0f <= lpAnimCtrl->NumFrame) {
-                if (lpEne->Alpha >= 0.04f) {
-                    lpEne->Alpha -= 0.02f;
-                } else {
-                    lpEne->Alpha = 0.0f;
+            if (lpEne->TeamNo == 0 || lpCtrl->bFree) {
+                if (lpAnimCtrl->EndFrame - 50.0f <= lpAnimCtrl->NumFrame) {
+                    if (lpEne->Alpha >= 0.04f) {
+                        lpEne->Alpha -= 0.02f;
+                    } else {
+                        lpEne->Alpha = 0.0f;
+                    }
                 }
             }
             if (CheckAnimEndFrame(lpAnimCtrl)) {

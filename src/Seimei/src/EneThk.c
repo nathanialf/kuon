@@ -432,9 +432,9 @@ unsigned int EneSearchAttackRange(struct _mdlmng *lpEne, ENECTRL *lpCtrl, int At
             HitHigh = lpEne->HitHigh * 0.8f;
             HitDist = lpEne->Target.distXZ;
 
-            if (!lpEne->MapHitOff && !lpEnePrm->throughSearch &&
-                CheckHitObstructLine(lpEne, HitHigh, HitDist) < 1.0f) {
-                return 0;
+            if (!lpEne->MapHitOff && !lpEnePrm->throughSearch) {
+                if (CheckHitObstructLine(lpEne, HitHigh, HitDist) < 1.0f)
+                    return 0;
             }
             return 1;
         }

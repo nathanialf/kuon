@@ -567,15 +567,20 @@ static struct _mdlmng *EneSearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
                 continue;
             }
             if (lpEne->TeamNo == 1) {
-                if (!((lpTarget->lpMdlData->MdlType == 0 && CheckMyDash(lpTarget)) ||
-                      dist <= searchMin ||
-                      ABS(Math_GetAngleDist(lpEne->Ang[1], angY)) <= DEG2RAD(searchAng))) {
-                    continue;
+                if (lpTarget->lpMdlData->MdlType == 0 && CheckMyDash(lpTarget)) {
+                    /* The player is heard running. */
+                } else {
+                    if (!(dist <= searchMin)) {
+                        if (!(ABS(Math_GetAngleDist(lpEne->Ang[1], angY)) <= DEG2RAD(searchAng))) {
+                            continue;
+                        }
+                    }
                 }
             } else {
-                if (!(dist <= searchMin ||
-                      ABS(Math_GetAngleDist(lpEne->Ang[1], angY)) <= DEG2RAD(searchAng))) {
-                    continue;
+                if (!(dist <= searchMin)) {
+                    if (!(ABS(Math_GetAngleDist(lpEne->Ang[1], angY)) <= DEG2RAD(searchAng))) {
+                        continue;
+                    }
                 }
             }
             if (!lpEne->MapHitOff && !lpEnePrm->throughSearch) {
@@ -590,8 +595,9 @@ static struct _mdlmng *EneSearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         lpEne->Target.distXZ = dist;
         distMax = dist;
 
-        if (lpTarget->lpMdlData->MdlType == 0 && lpEnePrm->searchType == 1) {
-            break;
+        if (lpTarget->lpMdlData->MdlType == 0) {
+            if (lpEnePrm->searchType == 1)
+                break;
         }
     }
 
@@ -599,8 +605,9 @@ static struct _mdlmng *EneSearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         ((PATH_MNG *)lpEne->lpPathMng)->bLost = 1;
     }
 
-    if (lpEne->TeamNo == 0 && !lpEne->Target.lpMdl) {
-        EneSetTarget(lpEne, lpCtrl, &MdlMng[160]);
+    if (lpEne->TeamNo == 0) {
+        if (!lpEne->Target.lpMdl)
+            EneSetTarget(lpEne, lpCtrl, &MdlMng[160]);
     }
     if (lpEnePrm->searchType == 2) {
         EneSetTarget(lpEne, lpCtrl, &MdlMng[160]);
@@ -805,10 +812,13 @@ ENESAVE *GetEneSave(unsigned char sceneNo, struct _mdlmng *lpEne)
 
     MdlMngIndex = lpEne - &MdlMng[161];
     for (lpEneSave = EneSaveSt; lpEneSave != &EneSaveSt[128]; lpEneSave++) {
-        if (lpEneSave->bUse && lpEneSave->SceneNo == sceneNo &&
-            lpEneSave->MdlMngIndex == MdlMngIndex) {
-            return lpEneSave;
-        }
+        if (!lpEneSave->bUse)
+            continue;
+        if (lpEneSave->SceneNo != sceneNo)
+            continue;
+        if (lpEneSave->MdlMngIndex != MdlMngIndex)
+            continue;
+        return lpEneSave;
     }
     return NULL;
 }
@@ -1003,21 +1013,29 @@ void CheckEneGetItem(void)
     float Ang;
     float ItemDist;
 
-    if (lpPadData[GameSt.padport]->edge.bit.Rright && CheckMyEventStart(lpMy) &&
-        CheckMyControlOff(lpMy) && !CheckNowFade(3) && !CheckNowFade(6)) {
-        for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++) {
-            if (lpEne->bUse) {
-                lpCtrl = lpEne->lpCtrlSt;
-                if (lpCtrl->ItemId > 0) {
-                    ItemDist = Math_GetDistXZ(lpMy->Pos, lpEne->Pos);
-                    if (ItemDist <= 1.0f + lpEne->HitSize) {
-                        Ang = Math_VectorToAngle(-(lpEne->Pos[0] - lpMy->Pos[0]),
-                                                 -(lpEne->Pos[2] - lpMy->Pos[2]));
-                        Ang = ABS(Math_GetAngleDist(lpMy->Ang[1], Ang));
-                        if (ABS(Ang) <= PI / 4.0f) {
-                            ItemMng_GetItemProc(lpCtrl->ItemId, 0, 0, -1, 1);
-                            lpCtrl->ItemId = -1;
-                        }
+    if (!lpPadData[GameSt.padport]->edge.bit.Rright)
+        return;
+    if (!CheckMyEventStart(lpMy))
+        return;
+    if (!CheckMyControlOff(lpMy))
+        return;
+    if (CheckNowFade(3))
+        return;
+    if (CheckNowFade(6))
+        return;
+
+    for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++) {
+        if (lpEne->bUse) {
+            lpCtrl = lpEne->lpCtrlSt;
+            if (lpCtrl->ItemId > 0) {
+                ItemDist = Math_GetDistXZ(lpMy->Pos, lpEne->Pos);
+                if (ItemDist <= 1.0f + lpEne->HitSize) {
+                    Ang = Math_VectorToAngle(-(lpEne->Pos[0] - lpMy->Pos[0]),
+                                             -(lpEne->Pos[2] - lpMy->Pos[2]));
+                    Ang = ABS(Math_GetAngleDist(lpMy->Ang[1], Ang));
+                    if (ABS(Ang) <= PI / 4.0f) {
+                        ItemMng_GetItemProc(lpCtrl->ItemId, 0, 0, -1, 1);
+                        lpCtrl->ItemId = -1;
                     }
                 }
             }
@@ -1065,8 +1083,10 @@ void EneClearAllPullIn(void)
     struct _mdlmng *lpEne;
 
     for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++) {
-        if (lpEne->bUse && lpEne->IndexAnim == 34) {
-            EneDeadProc(lpEne, lpEne->lpCtrlSt);
+        if (lpEne->bUse) {
+            if (lpEne->IndexAnim == 34) {
+                EneDeadProc(lpEne, lpEne->lpCtrlSt);
+            }
         }
     }
 }
@@ -1104,20 +1124,27 @@ void EneDramaEndFunc(void)
 /* An enemy with no floor under it for a second is taken away. */
 static void SetEneNoFloorDead(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
-    if (!lpEne->MapHitOff && !lpEne->GravOff && !lpCtrl->bNoFloorDeadDisable && lpEne->Hp > 0 &&
-        lpCtrl->func.actID != ENEACT_DEAD) {
-        if (lpEne->HitFlag & 1) {
-            lpCtrl->NoFloorDeadTimer = 0;
-        } else {
-            lpCtrl->NoFloorDeadTimer++;
-        }
+    if (lpEne->MapHitOff)
+        return;
+    if (lpEne->GravOff)
+        return;
+    if (lpCtrl->bNoFloorDeadDisable)
+        return;
+    if (lpEne->Hp <= 0)
+        return;
+    if (lpCtrl->func.actID == ENEACT_DEAD)
+        return;
 
-        if (lpCtrl->NoFloorDeadTimer >= 60) {
-            lpCtrl->ItemId = -1;
-            lpCtrl->NoSave = 1;
-            lpCtrl->bFree = 1;
-            lpCtrl->func.SetActFunc[ENEACT_DEAD](lpEne, lpCtrl, 40);
-            EneDeadProc(lpEne, lpCtrl);
-        }
+    if (lpEne->HitFlag & 1)
+        lpCtrl->NoFloorDeadTimer = 0;
+    else
+        lpCtrl->NoFloorDeadTimer++;
+
+    if (lpCtrl->NoFloorDeadTimer >= 60) {
+        lpCtrl->ItemId = -1;
+        lpCtrl->NoSave = 1;
+        lpCtrl->bFree = 1;
+        lpCtrl->func.SetActFunc[ENEACT_DEAD](lpEne, lpCtrl, 40);
+        EneDeadProc(lpEne, lpCtrl);
     }
 }

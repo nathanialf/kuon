@@ -209,9 +209,11 @@ static int CheckFinishAttack(struct _mdlmng *lpMaster, DAMAGEPARAM *lpDmgPrm)
     }
 
     /* Of the player's attacks only the finishing one counts. */
-    if (lpMaster && lpMaster->lpMdlData->MdlType == 0 && CheckAnimParam(lpMaster, 53)) {
-        if (lpMaster->IndexAnim != 53) {
-            return 0;
+    if (lpMaster && lpMaster->lpMdlData->MdlType == 0) {
+        if (CheckAnimParam(lpMaster, 53)) {
+            if (lpMaster->IndexAnim != 53) {
+                return 0;
+            }
         }
     }
     if (!CheckEneFlick(lpDmgPrm->lpTarget)) {

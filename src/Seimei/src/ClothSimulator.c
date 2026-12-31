@@ -115,10 +115,11 @@ int CsMngCheckClothJoint(unsigned int mdl_handle, unsigned int obj_id)
     if (!pRtaTable) {
         return 0;
     }
-    if (pRtaTable->follow_mdl_or_anm == 0) {
+    if (pRtaTable->follow_mdl_or_anm == 0)
         return 1;
-    }
-    return pRtaTable->follow_mdl_or_anm == 1 ? 2 : 0;
+    else if (pRtaTable->follow_mdl_or_anm == 1)
+        return 2;
+    return 0;
 }
 
 void CsMngSetBufType(unsigned int buf_type)

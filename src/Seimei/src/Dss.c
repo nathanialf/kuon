@@ -212,9 +212,12 @@ void DssPlay(struct _mdlmng *lpMdlMng)
                 }
             }
             if (!skip) {
-                if (lpMdlMng->lpMdlData->MdlType == 1 && SFX_IsBloodPool(dssSfx->sfxID) &&
-                    ((ENECTRL *)lpMdlMng->lpCtrlSt)->func.actID != ENEACT_REBIRTH) {
-                    lpMdlMng->blood_pool_sfx_idx = dssSfx->sfxID;
+                if (lpMdlMng->lpMdlData->MdlType == 1) {
+                    if (SFX_IsBloodPool(dssSfx->sfxID)) {
+                        if (((ENECTRL *)lpMdlMng->lpCtrlSt)->func.actID != ENEACT_REBIRTH) {
+                            lpMdlMng->blood_pool_sfx_idx = dssSfx->sfxID;
+                        }
+                    }
                 }
                 DssPlaySfx(lpMdlMng, dssSfx);
             }
@@ -430,9 +433,10 @@ static void DssPlayFlg(struct _mdlmng *lpMdlMng, DSS_FLG *lpDssFlg)
         break;
     case 4:
         MdlType = lpMdlMng->lpMdlData->MdlType;
-        if (MdlType == 1 || MdlType == 2) {
-            ((ENECTRL *)lpMdlMng->lpCtrlSt)->noDamage = lpDssFlg->value[0];
+        if (MdlType != 1 && MdlType != 2) {
+            break;
         }
+        ((ENECTRL *)lpMdlMng->lpCtrlSt)->noDamage = lpDssFlg->value[0];
         break;
     case 5:
         SetBlast(0.03f, 120.0f, lpMdlMng->Pos, MdlMng[MDLMNG_MY].Pos, 40);
@@ -517,13 +521,18 @@ static void ChangeFootStepSnd(struct _mdlmng *lpMdlMng, unsigned short *sndIndex
 static int ChangeSfxId(struct _mdlmng *lpMdlMng, unsigned short *sfxIndex)
 {
     unsigned short index = *sfxIndex;
+    unsigned char WepId; /* derived name */
 
     if (index == 390 || index == 393) {
-        if (((MY_CTRL *)lpMdlMng->lpCtrlSt)->func.actID == 3 && lpMdlMng->lpMdlData->MdlType == 0) {
-            if (((MY_CTRL *)lpMdlMng->lpCtrlSt)->WepId == 0) {
-                return 0;
+        if (((MY_CTRL *)lpMdlMng->lpCtrlSt)->func.actID == 3) {
+            if (lpMdlMng->lpMdlData->MdlType == 0) {
+                WepId = ((MY_CTRL *)lpMdlMng->lpCtrlSt)->WepId;
+                if (WepId == 0)
+                    return 0;
+                index += WepId;
+
+                *sfxIndex = index;
             }
-            *sfxIndex = index + ((MY_CTRL *)lpMdlMng->lpCtrlSt)->WepId;
         }
     } else if (index >= 710 && index <= 714) {
         if (lpMdlMng->lpMdlData->MdlType == 1 || lpMdlMng->lpMdlData->MdlType == 2) {

@@ -741,7 +741,9 @@ static unsigned int *DrawGameOverTexture(unsigned int *lpPacket, unsigned char A
 /* Never emitted: expanded in DrawGameOver.  Derived name. */
 static int CheckGameOverKey(void)
 {
-    if (lpPadData[GameSt.padport]->edge.bit.start || lpPadData[GameSt.padport]->edge.bit.Rright) {
+    PADDATA *lpPad = lpPadData[GameSt.padport]; /* derived name */
+
+    if (lpPad->edge.bit.start || lpPad->edge.bit.Rright) {
         if (GameOverMng.BGM) {
             StopVagStm(0);
         }
