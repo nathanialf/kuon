@@ -768,6 +768,25 @@ arrays `tools/link_kpatch.py` writes: with the 2.9 assembler `tlbsrc` and
 gate; under `eegcc296` all three differ. `-G 0` and `-O2` were not varied:
 unverified.
 
+### Flags that change nothing are gone (2026-12-31)
+
+`tools/proof/audit.py flags` drops each element of each row of
+`config/flags.aug2.txt` alone (`docs/AUDIT.md`). Eleven changed nothing in the
+linked file, its symbols and debug information included, and are removed (F16,
+`docs/FINISHING.md`); with all of them gone together the whole file is the same,
+byte for byte (`cmp`). Withdrawn in the records above and in D3a and D3b:
+
+- `-G 0` for `fscconv`, `libgraph`, `libmpeg`, `libdma`, `libdev` and `libgcc`.
+  It stays where its absence shows: `src/sce/`, `libc`, `libm`, `libcdvd` and
+  `kpatch`.
+- `-fno-builtin` for `libc` and `libgcc`. `libm` needs it.
+- `-gnu` for `crt0`, and `-no-abicalls -mabi=64` for the VU1 programs.
+
+This says what the bytes ask for and not what SCE's makefiles held: an archive
+built with `-G 0` that has no small variable looks the same. The audit also
+gives `kpatch` its measurement: without `-G 0` the array cannot be built, and
+without `-O2` it differs.
+
 ### The line table and the counter are witnesses, not gates
 
 `tools/line_check.py` (commit 5a5bf3c) compares the line tables, and

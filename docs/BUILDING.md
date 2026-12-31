@@ -271,6 +271,7 @@ run again and a document that holds its tables:
 .venv/bin/python -I tools/proof/inline_proof.py --check    # docs/INLINE_PROOF.md: the `inline` keyword, 30 definitions
 .venv/bin/python -I tools/proof/ptclmng_proof.py --check   # docs/PTCLMNG_PROOF.md: the conversion in PtclMng.c, 5 uses
 .venv/bin/python -I tools/proof/sghmode_proof.py --check   # docs/SGHMODE_PROOF.md: the emptied `switch` in sghMode.c
+.venv/bin/python -I tools/proof/audit.py --check           # docs/AUDIT.md: every flag, link setting, allowed exception and derived text taken out (runs the three above; 20 minutes)
 ```
 
 `--check` fails when a table of the document differs from what the run gives;

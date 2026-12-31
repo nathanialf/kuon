@@ -64,7 +64,7 @@ def read_flags(path):
     for line in path.read_text().splitlines():
         line = line.split("#")[0].strip()
         if line:
-            prefix, compiler, flags = line.split(None, 2)
+            prefix, compiler, flags = (*line.split(None, 2), "")[:3]  # a row may have no flags
             if compiler not in kuon_version.MWCC and compiler not in EEGCC:
                 raise SystemExit(f"{path.name}: unknown compiler {compiler}")
             rows.append((prefix, (compiler, flags)))
