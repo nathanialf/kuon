@@ -37,6 +37,7 @@ Row = ip.Row
 FIVE = ("__SFX_ActDefault", "__SFX_ActSprite", "__SFX_ActConnectedSprite", "__SFX_ActAnimSprite", "__SFX_ActAnimSprite2")
 TWO = ("__SFX_ActSprite2", "__SFX_ActTracer")
 CAST = "(sceVu0FVECTOR *)(int)MRX1"
+TOP = "        if (!p_ptcl_top)\n"
 PARTS = ("image", "makers", "classes", "file")
 
 
@@ -293,7 +294,7 @@ def body(text, fn):
 
 def variants(text):
     """{name: text}: the landed file with its five uses written another way."""
-    def each(use, decl="", init="", tail="", only=FIVE, head=""):
+    def each(use, decl="", init="", tail="", only=FIVE, head="", top=""):
         t = text
         for f in only:
             lo, hi = body(t, f)
@@ -304,6 +305,9 @@ def variants(text):
                 b = f"    {decl}\n" + b if "= " in decl else re.sub(r"\n\n", f"\n    {decl}\n\n", b, count=1)
             if tail and f != FIVE[0]:
                 b = b.replace("        ptcl_num++;\n", f"        ptcl_num++;\n        {tail}\n", 1)
+            if top:
+                assert b.count(TOP) == 1, f
+                b = b.replace(TOP, f"        {top}{TOP.strip()}\n")
             t = t[:lo] + b + t[hi:]
         at = body(t, "__SFX_InitDefault")[0]
         at = t.rindex("\n\n", 0, at) + 2
@@ -325,6 +329,10 @@ def variants(text):
     out["p_unit = Unit() in the for"] = each("p_unit", "sceVu0FVECTOR *p_unit;", "p_unit = Unit()", head=get)
     out["p_unit = Unit() in the for, an emptied switch in four"] = each(
         "p_unit", "sceVu0FVECTOR *p_unit;", "p_unit = Unit()", "switch (p_ptcl->cnt) { case 0: break; }", head=get)
+    out["plain MRX1 in the five, an else after the loop's continue"] = each("MRX1", top="else ")
+    out["p_unit = Unit() in the for, an else after the loop's continue"] = each("p_unit", "sceVu0FVECTOR *p_unit;", "p_unit = Unit()", head=get, top="else ")
+    out["p_unit = Unit() in the for, if () continue; else if () continue; in four"] = each(
+        "p_unit", "sceVu0FVECTOR *p_unit;", "p_unit = Unit()", "if (p_ptcl->cnt == 77) continue; else if (p_ptcl->cnt == 78) continue;", head=get)
     out["a local struct set in the for"] = each("unit.p", "struct { sceVu0FVECTOR *p; } unit;", "unit.p = MRX1")
     out["&MRX1[row][col], both 0"] = each("(sceVu0FVECTOR *)&MRX1[row][col]", "int row = 0, col = 0;")
     return out

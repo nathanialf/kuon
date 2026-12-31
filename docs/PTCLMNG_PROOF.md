@@ -33,6 +33,15 @@ listed local without it, so any second member of the struct would have left no
 trace, and what remains is a type and a variable made for a single argument. That is a judgement about developers,
 not a measurement; the bytes do not choose between the four.
 
+The `switch` of the fourth kind has an ordinary counterpart, found in `Anim.c`:
+`if (...) continue; else if (...) continue;` in the loop also stops the pointer
+being listed. It is not a fifth kind. It needs the same variable and helper, and
+its two tests are code: two more branches to the loop's step in each function.
+The image has no conditional branch to the step in the four functions that need
+it (read from the image: the one jump there is the `continue` after `FreePtcl`).
+An `else` after that `continue`, which costs nothing, does not have the effect
+(table "The landed file").
+
 The conversion is landed because it is the smallest: one operator at each of the
 five uses, no name, no type and no statement.
 
@@ -199,7 +208,7 @@ functions were compared with PAL's by hand (equal; that comparison needs the PAL
 image and is not in the driver).
 
 <!-- file -->
-16 rows, 0 untested: 10 breaks, 6 equal
+19 rows, 0 untested: 13 breaks, 6 equal
 
 | Item | Test | Result | Verdict |
 | --- | --- | --- | --- |
@@ -217,6 +226,9 @@ image and is not in the driver).
 | p_unit = MRX1 in the for | 63 functions, 2 builds | 60 of 63 functions equal the image, not __SFX_ActAnimSprite2, __SFX_ActAnimSprite, __SFX_ActDefault; 3.0b52: 60 as the landed text; adds to .debug: p_unit | breaks |
 | p_unit = Unit() in the for | 63 functions, 2 builds | 61 of 63 functions equal the image, not __SFX_ActAnimSprite2, __SFX_ActAnimSprite; 3.0b52: 61 as the landed text; adds to .debug: p_unit | breaks |
 | p_unit = Unit() in the for, an emptied switch in four | 63 functions, 2 builds | 63 of 63 functions equal the image; 3.0b52: 63 as the landed text | equal |
+| plain MRX1 in the five, an else after the loop's continue | 63 functions, 2 builds | 58 of 63 functions equal the image, not __SFX_ActAnimSprite2, __SFX_ActAnimSprite, __SFX_ActConnectedSprite, __SFX_ActSprite, __SFX_ActDefault; 3.0b52: 58 as the landed text | breaks |
+| p_unit = Unit() in the for, an else after the loop's continue | 63 functions, 2 builds | 61 of 63 functions equal the image, not __SFX_ActAnimSprite2, __SFX_ActAnimSprite; 3.0b52: 61 as the landed text; adds to .debug: p_unit | breaks |
+| p_unit = Unit() in the for, if () continue; else if () continue; in four | 63 functions, 2 builds | 59 of 63 functions equal the image, not __SFX_ActAnimSprite2, __SFX_ActAnimSprite, __SFX_ActConnectedSprite, __SFX_ActSprite; 3.0b52: 59 as the landed text | breaks |
 | a local struct set in the for | 63 functions, 2 builds | 63 of 63 functions equal the image; 3.0b52: 63 as the landed text | equal |
 | &MRX1[row][col], both 0 | 63 functions, 2 builds | 63 of 63 functions equal the image; 3.0b52: 63 as the landed text | equal |
 <!-- /file -->
