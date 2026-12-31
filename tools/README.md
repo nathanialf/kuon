@@ -2,14 +2,15 @@
 
 | tool | what it does |
 |---|---|
-| `setup.sh` | idempotent host setup: the venv from `requirements.txt`; wibo, the Metrowerks compiler and linker and ee-gcc into `tools/cc/`; the git hooks |
-| `kuon_version.py` | the target slug (`VERSION`, or the first configured), its paths, the disc table, the compiler build |
+| `setup.sh` | idempotent host setup: the venv from `requirements.txt`; wibo, the Metrowerks compiler, assembler and linker, and ee-gcc 2.9-991111 and 2.96 into `tools/cc/`; the git hooks |
+| `kuon_version.py` | the target slug (`VERSION`, or the first configured: `aug2` on `main`), its paths, the disc table with each target's gate, the compiler build |
 | `extract_elf.py` | reads the boot ELF from the user's disc image into `baserom/<slug>/` and checks or records its SHA-1 |
-| `survey_elf.py` | scans the stripped ELF for function boundaries: `config/functions.<slug>.txt`, and `docs/SURVEY.md` with `--md` |
+| `survey_elf.py` | the function list `config/functions.<slug>.txt`, and `docs/SURVEY.md` with `--md`. A base with a symbol table (`aug2`) gives the list itself; a stripped one (`usa`) is scanned for boundaries |
 | `gen_ninja.py` | writes `build.ninja` from `config/matched.<slug>.txt` and `config/flags.<slug>.txt`; fails on a source no row names |
+| `link_kpatch.py` | links the kernel patch code of `src/sce/libkernl/kpatch/` at its address and writes it as an array header under `build/<slug>/kpatch/` |
 | `gen_data_inc.py` | writes the initialisers `config/data.<slug>.txt` names from the user's ELF to `build/<slug>/inc/` ("Values" below) |
-| `gen_link.py` | writes the stub objects for unclaimed ranges from the user's ELF, and the linker command file and object list |
-| `check_elf.py` | `--gate`: the rebuilt ELF's SHA-1 against the base's; on failure the first differing addresses and their owners |
+| `gen_link.py` | writes the stub objects for unclaimed ranges from the user's ELF, and the linker command file and object list; reads the base's symbol table for the addresses of names, for what the developer's link stripped and for the linker script's own symbols |
+| `check_elf.py` | `--gate`: the rebuilt ELF against the base. `aug2`: the loaded segment (address, memory size, every byte); `usa`: the whole file's SHA-1. On failure the first differing addresses and their owners |
 | `quick_diff.py` | compiles one source and compares each of its functions and initialised variables with the base at its address; prints the rows to claim |
 | `line_check.py` | a report, not a gate: compiles game sources with `-g` and compares each function's line table with the base's; says where equal bytes hide another text |
 | `counter_check.py` | a report, not a gate: compares the numbers the compiler gave its local symbols (`@<n>`, `<name>$<n>`) with the base's; constructs without bytes or lines count in them |
@@ -17,7 +18,7 @@
 | `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `lines`, `counters`, `clean` |
 | `format.sh` | clang-format over `src/` (`--check` in the hook) |
 | `check_no_rom.sh` | IP-safety scan of staged or tracked files |
-| `check_dev_native.py` | refuses compiler-steering constructs in `src/`; exceptions in `dev_native_allow.txt` |
+| `check_dev_native.py` | refuses compiler-steering constructs in `src/`, and the `inline` keyword outside `src/sce/` and `src/include/`; ruled exceptions in `dev_native_allow.txt`, one row per site |
 | `install_hooks.sh` | installs the pre-commit and pre-push hooks |
 
 `debug_dump.py` (`tools/build.sh debug`) decodes the Metrowerks debug
@@ -77,13 +78,27 @@ them all before the compiles that include them. After adding a row run
 `tools/build.sh regen`. `gen_ninja.py` refuses a row whose source does not
 include its file, and `check_no_rom.sh` any tracked `.inc`.
 
+## What the generated link follows
+
+Facts of the developer's `aug2` link, measured on the base's symbol table
+(`docs/DECISIONS.md`, "D2, link" and "D2 link fact, `.sbss`"), that
+`gen_link.py` writes into `build/aug2/kuon.lcf`:
+
+- each `.rodata` row is placed under `ALIGNALL(8)` and each `.sbss` row under
+  `ALIGNALL(4)`;
+- a variable the sources define and the base's table lacks was stripped, so
+  it is not named in `FORCE_ACTIVE`;
+- `_stack_size`, `_stack`, `_heap_size` and the base's other symbols outside
+  the loaded bytes are the linker script's, and the command file defines the
+  ones the sources use.
+
 ## config
 
 | file | what it holds |
 |---|---|
-| `sha1sums.aug2.txt` | the base ELF's SHA-1; never edited |
+| `sha1sums.aug2.txt` | the whole base ELF's SHA-1, which identifies the input; never edited |
 | `matched.aug2.txt` | `<lo> <hi> <section> <source>`: the ranges tracked source produces |
-| `functions.aug2.txt` | `<address> <size>`: the function table from `survey_elf.py` |
-| `symbol_addrs.aug2.txt` | `<name> <address>` for names that are not `FUN_<addr>` or `D_<addr>` |
+| `functions.aug2.txt` | `<address> <size>`: the function list from `survey_elf.py` |
+| `symbol_addrs.aug2.txt` | `<name> <address>` for the few names the base's symbol table does not give or gives more than once, and that are not `FUN_<addr>` or `D_<addr>` |
 | `data.aug2.txt` | `<source> <symbol> [options]`: the definitions whose values are written at build time |
-| `flags.aug2.txt` | compiler (`mwcc` or `eegcc`) and flags by source path prefix |
+| `flags.aug2.txt` | compiler word and flags by source path prefix, the longest prefix wins: `mwcc`, `mwas` (CodeWarrior's assembler), `eegcc`, `eegcc_as210`, `eegcc296` (`gen_ninja.py`) |

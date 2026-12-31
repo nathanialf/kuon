@@ -4,6 +4,26 @@ Each decision states what was measured, how to measure it again, and what
 stays open. A decision changes only on new measurements over the region it
 covers, never on one function's diff.
 
+## Index (2026-12-31)
+
+Rulings are kept as they were written, in the order they were made within a
+section, so an early paragraph can be replaced by a later one. This table
+says which one stands. It decides nothing itself.
+
+| subject | stands | replaced or narrowed |
+|---|---|---|
+| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa` on its branch, gate on the whole file | D2 "the gate is the whole file": `usa` only |
+| Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere | D4 "named by address": `usa` only. Its rule on other projects stands |
+| Game compiler and flags | D8, "Status of D1 and D8", "the measured table" and `-opt nointrinsics`: inferred, 3.0b38, the row of `config/flags.aug2.txt` | D1's flags are the `usa` row; D8's `level=3` was replaced by `bottomup` |
+| Link | D2; under D8 "D2, link" (`.rodata` on 8, stripped symbols) and "D2 link fact, `.sbss`" (on 4) | |
+| SDK compilers | D3, D3a, D3b | D3a "Open", the `multu` members: accepted in D6 |
+| `crt0` | "D3, `crt0` settled": CodeWarrior's assembler | "D3, open: `crt0`" |
+| Assembly | D6: the `gcc2_compiled.` marker test, the operand forms, the VU0 statements, SDK statements with a row | D6 "Not accepted: `libkernl/cache.c`" was about ICO's file-scope assembly; the file has since landed as C |
+| Kernel patch code | "D6 corrected": C, built at build time | the paragraph before it, "written as assembly source" |
+| `inline` in game code | withdrawn (maintainer, 2026-12-31): refused | "D6, the `inline` keyword in game code" |
+| Publishing | D5 | |
+| Open | the inliner residual (D8 "Still open", D6); D3b on libkernl's assembler; `-inline` and the row on `usa` (D8) | |
+
 ## D1 The game's compiler: Metrowerks mwccps2 3.0 build 38, `-O4,p`
 
 Measured 2026-12-28 on twelve small game functions (0x132270, 0x132290,
