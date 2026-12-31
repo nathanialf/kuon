@@ -13,4 +13,3 @@ src/Seimei/src/MiniGame/sgh/sghMsg.c __sghMsg_OrderPlayer.saI2Ntbl 6 OPEN: messa
 src/Seimei/src/Movie.c MovieFilePath 5 OPEN: string literals in an unsigned char pointer array need a cast the generator does not write
 src/Seimei/src/Movie.c MovieFilePathEnglish 5 OPEN: as MovieFilePath
 src/Seimei/src/Movie.c MovieMessagePath 5 OPEN: as MovieFilePath
-src/fslib/fssdivag/fssdivag.c s_SinTable 127 OPEN: a sine table (its comment has the formula); the base has two statics of this name, so the row finds no address

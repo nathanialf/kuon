@@ -18,3 +18,4 @@ alarm_setup 001170c0
 alarm_Copy 001170d0
 alarm_GetEntryAddress 00117118
 sifcmd_data_table 00258e58
+s_SinTable 002467c0 # fssdivag.c's; fslibsdsynth.c has another static of the name (.debug places that one)
