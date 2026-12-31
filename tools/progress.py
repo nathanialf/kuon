@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """progress.py: docs/<slug>/progress.json and PROGRESS.md.
 
-Counts what tracked source produces: a function of
-config/functions.<slug>.txt is matched when a `.text` row of
-config/matched.<slug>.txt covers it. Refuses to write anything unless
+Counts what tracked source produces, read from the link: a function of
+config/functions.<slug>.txt is matched when the link map puts an object's
+`.text` over it (tools/kuon_elf.py `Link`). The bytes between the objects'
+sections are the linker's: the alignment the command file and the objects ask
+for (zeros), and the one word other than zero the command file writes, the
+segment's address. The tool stops when such a gap holds anything else. The
+bytes of the content tables config/data.<slug>.txt names are counted apart:
+their values come from the user's ELF. Refuses to write anything unless
 build/<slug>/kuon.elf exists and passes the target's gate (`aug2`: the loaded
 segment equals the base's; `usa`: the whole file has the base's SHA-1), so the
 figures are only ever those of a tree that passes it. The JSON is what
@@ -15,11 +20,13 @@ import hashlib
 from elftools.elf.elffile import ELFFile
 import json
 import os
+import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_data_inc  # noqa: E402
 import kuon_version  # noqa: E402
-from gen_link import base_image, read_matched  # noqa: E402
+from kuon_elf import Link, base_image  # noqa: E402
 
 
 def node(name, fs, **extra):
@@ -44,7 +51,7 @@ def main() -> int:
     lo, hi = kuon_version.DISCS[slug]["text"]
     vaddr, image, mem_end, _ = base_image(p["baseelf"])
     file_end = vaddr + len(image)
-    rows = read_matched(p["matched"])
+    link = Link(p)
     funcs = [(int(a, 16), int(n, 16)) for a, n in
              (l.split() for l in p["functions"].read_text().splitlines() if l and l[0] != "#")]
 
@@ -75,12 +82,11 @@ def main() -> int:
     # What no source claims yet is published by name and file only when the
     # target says so (docs/DECISIONS.md D7: the symbol table is not tracked).
     if not kuon_version.DISCS[slug].get("publish_unmatched_names"):
-        claimed = [(r[0], r[1]) for r in read_matched(p["matched"]) if r[2] == ".text"]
+        claimed = [(r[0], r[1]) for r in link.ranges if r[2] == ".text"]
         names = {a: n for a, n in names.items() if any(lo <= a < hi for lo, hi in claimed)}
         tu_of = {}
 
-    def owner(addr):
-        return next((r[3] for r in rows if r[0] <= addr < r[1] and r[2] == ".text"), None)
+    owner = link.owner
 
     by_src, loose = {}, {}
     for addr, size in funcs:
@@ -105,11 +111,15 @@ def main() -> int:
         programmers.append(node("unassigned", [f for t in tus for f in t["funcs"]], tus=tus,
                                 note="functions no source file claims yet, by address range"))
 
-    def covered(a, b):
-        return sum(min(r[1], b) - max(r[0], a) for r in rows if r[0] < b and r[1] > a)
-
     spans = {"code": (lo, hi), "data": (hi, file_end), "bss": (file_end, mem_end)}
-    sections = {k: [covered(a, b), b - a] for k, (a, b) in spans.items()}
+    for a, b in link.gaps(vaddr, file_end):
+        if b - a > 256 or any(image[a - vaddr:b - vaddr].replace(struct.pack("<I", vaddr), bytes(4))):
+            print(f"progress: {a:#x}-{b:#x} comes from no object and is not the linker's fill", file=sys.stderr)
+            return 1
+    linker = {k: b - a - link.covered(a, b) for k, (a, b) in spans.items()}
+    tables = gen_data_inc.extents(slug)
+    tables = {k: sum(max(0, min(hi, b) - max(lo, a)) for lo, hi in tables) for k, (a, b) in spans.items()}
+    sections = {k: [b - a - tables[k], b - a] for k, (a, b) in spans.items()}
     mf = sum(f["matched"] for pr in programmers for t in pr["tus"] for f in t["funcs"])
     mb = sum(f["size"] for pr in programmers for t in pr["tus"] for f in t["funcs"] if f["matched"])
     tb = sum(n for _, n in funcs)
@@ -119,7 +129,8 @@ def main() -> int:
             "matched_funcs": mf, "total_funcs": len(funcs), "stub_funcs": len(funcs) - mf,
             "matched_bytes": mb, "total_bytes": tb,
             "sections": sections,
-            "extracted": {k: v[1] - v[0] for k, v in sections.items() if k != "bss"},
+            "linker": linker,
+            "extracted": {k: n for k, n in tables.items() if k != "bss"},
             "nobits_sections": ["bss"],
             "gate": "segment" if segment else "file",
             "elf_sha1_identical": whole,
@@ -145,10 +156,13 @@ def main() -> int:
           "| | matched | total | |", "|---|---:|---:|---:|",
           f"| functions | {mf} | {len(funcs)} | {100 * mf / len(funcs):.2f} % |",
           f"| code bytes in functions | {mb} | {tb} | {100 * mb / tb:.2f} % |"]
+    md += ["", listed, "", "| bytes of the segment | objects | linker | content tables | total |", "|---|---:|---:|---:|---:|"]
     for k, (m, t) in sections.items():
-        md.append(f"| {k} range from source | {m} | {t} | {100 * m / t:.2f} % |")
-    md += ["", listed + " Everything not from source is written from the user's own ELF "
-           "at build time.", "", "| directory | functions | bytes |", "|---|---:|---:|"]
+        md.append(f"| {k} | {m - linker[k]} | {linker[k]} | {tables[k]} | {t} |")
+    md += ["", "`objects`: compiled from tracked source. `linker`: the alignment between the objects and the words "
+           f"`config/link.{slug}.lcf` writes. `content tables`: compiled from source whose values are read from the user's own ELF "
+           f"at build time (`config/data.{slug}.txt`; the strings such a table points to are counted under objects). "
+           "Nothing else of the segment comes from that ELF.", "", "| directory | functions | bytes |", "|---|---:|---:|"]
     for pr in programmers:
         md.append(f"| {pr['name']} | {pr['matched_funcs']} / {pr['total_funcs']} | "
                   f"{pr['matched_bytes']} / {pr['total_bytes']} |")

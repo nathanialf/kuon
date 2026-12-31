@@ -6,19 +6,19 @@
 | `kuon_version.py` | the target slug (`VERSION`, or the first configured: `aug2` on `main`), its paths, the disc table with each target's gate, the compiler build (`pal` has its own; `jpn` and `kor` have `aug2`'s) |
 | `extract_elf.py` | reads the boot ELF from the user's disc image into `baserom/<slug>/` and checks or records its SHA-1 |
 | `survey_elf.py` | the function list `config/functions.<slug>.txt`, and `docs/SURVEY.md` with `--md`. A base with a symbol table (`aug2`) gives the list itself; a stripped one (`usa`) is scanned for boundaries |
-| `gen_ninja.py` | writes `build.ninja` from `config/matched.<slug>.txt` and `config/flags.<slug>.txt`; fails on a source no row names and on a `.vsm` no `.dsm` includes |
+| `gen_ninja.py` | writes `build.ninja` from `config/link_order.<slug>.txt` and `config/flags.<slug>.txt`; fails on a source the link order does not list and on a `.vsm` no `.dsm` includes |
 | `compile_game.py` | compiles the game's sources in one `mwccps2` process, in link order and in the state the developer's process had; `quick_diff.py` and `line_check.py` compile single files through it |
 | `link_kpatch.py` | links the kernel patch code of `src/sce/libkernl/kpatch/` at its address and writes it as an array header under `build/<slug>/kpatch/` |
 | `gen_data_inc.py` | writes the initialisers `config/data.<slug>.txt` names from the user's ELF to `build/<slug>/inc/` ("Values" below) |
 | `test_gen_data_inc.py` | the self-test of `gen_data_inc.py`'s `expr=` and `from=` options and of its string pointers, on made-up input |
-| `gen_link.py` | writes the stub objects for unclaimed ranges from the user's ELF, and the linker command file and object list; reads the base's symbol table for the addresses of names, for what the developer's link stripped and for where each kind of section starts |
+| `kuon_elf.py` | what the other tools read from the base ELF (segment, symbol table), from the link order, and from the link map: which source each address comes from |
 | `relay_symbols.py` | pairs `aug2`'s functions and data objects with those of a stripped target and writes the names it can place, with a class per row ("Names for the other targets" below) |
-| `check_elf.py` | `--gate`: the rebuilt ELF against the base. `aug2`: the loaded segment (address, memory size, every byte); the others: the whole file's SHA-1. On failure the first differing addresses and their owners |
-| `quick_diff.py` | compiles one source and compares each of its functions and initialised variables with the base at its address, relocated fields included (symbol plus addend); names what it could not compare and why; prints the rows to claim |
+| `check_elf.py` | `--gate`: the rebuilt ELF against the base. `aug2`: the loaded segment (address, memory size, every byte); the others: the whole file's SHA-1. On failure the first differing addresses and their owners. `--report`: the whole file against the base, header by header and section by section (a report, not a gate) |
+| `quick_diff.py` | compiles one source and compares each of its functions and initialised variables with the base at its address, relocated fields included (symbol plus addend); names what it could not compare and why |
 | `line_check.py` | a report, not a gate: compiles game sources with `-g` and compares each function's line table with the base's; says where equal bytes hide another text |
 | `counter_check.py` | a report, not a gate: compares the numbers the compiler gave its local symbols (`@<n>`, `<name>$<n>`) with the base's; constructs without bytes or lines count in them |
 | `fidelity.py` | a report, not a gate: runs the two above over every landed game source and prints one table per directory |
-| `progress.py` | `docs/<slug>/progress.json` and `PROGRESS.md`, only on a tree that passes the gate |
+| `progress.py` | `docs/<slug>/progress.json` and `PROGRESS.md` from the link map, only on a tree that passes the gate: the functions, and for each part of the segment the bytes of the objects, of the linker (alignment, command file) and of the content tables |
 | `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `lines`, `counters`, `fidelity`, `clean` |
 | `format.sh` | clang-format over `src/` (`--check` in the hook) |
 | `check_no_rom.sh` | IP-safety scan of staged or tracked files |
@@ -96,9 +96,9 @@ relocations), its listing (`tools/build.sh debug`, for the source files) and
 the other target's ELF, all under `baserom/`. It writes names, addresses, sizes
 and classes, never a byte, to `build/relay/`:
 
-- `symbol_addrs.<slug>.txt`, in the format of `config/symbol_addrs.<slug>.txt`:
+- `symbol_addrs.<slug>.txt`, in the format of a branch's `config/symbol_addrs.<slug>.txt`:
   `<name> <address> # <class> <kind> <size> <source file>`. A row that begins
-  `#=` is a comment to `gen_link.py`: a static's name at several addresses;
+  `#=` is a comment to the tools that read the file: a static's name at several addresses;
 - `report.<slug>.txt`: counts, checks, the files that differ, every changed
   function with its evidence, and what could not be paired with the reason.
 
@@ -107,37 +107,28 @@ tree agree. The classes are in `docs/TARGETS.md`, "Names for the other
 targets", and in the tool's docstring. It runs on `main`, for any target whose
 ELF has been extracted, and never writes under `config/`.
 
-## What the generated link follows
+## The link
 
-Facts of the developer's `aug2` link, measured on the base's symbol table
-(`docs/DECISIONS.md`, "D2, link", "D2 link fact, `.sbss`" and "The generated
-command file has the developer's structure"), that
-`gen_link.py` writes into `build/aug2/kuon.lcf`:
+`config/link.aug2.lcf` has the structure of Metrowerks' own command file for the
+PlayStation 2, with the developer's stack and heap. `docs/DECISIONS.md`, "The
+command file is tracked", says which of its lines the image proves. What to
+know when the gate fails after a change:
 
-- the order and the alignments of Metrowerks' command file: crt0, then
-  `.text`, `.vutext`, `.data`, `.rodata` under `ALIGNALL(8)`, `.sdata` and
-  `.sbss` under `ALIGNALL(4)`, `.bss` and `COMMON` under `ALIGNALL(8)`, with
-  the words that file writes itself. A stub that has to start off its kind's
-  alignment gets `ALIGNALL(4)`, which means a claim beside it is incomplete;
-- `_gp`, `_heap_size`, `_fbss`, `__data_*`, `__bss_*` and the rest are
-  formulas the linker computes; the tool stops when a formula does not give
-  the value in the base's symbol table;
-- alignment fill is the linker's and goes into no stub;
-- a variable the sources define and the base's table lacks was stripped, so
-  it is not named in `FORCE_ACTIVE`;
-- `_stack`, `_stack_size` and `_align_segment` are constants in the
-  developer's file too; their values are read from the base's symbol table.
-
-A stripped base (`usa`, `pal`) has no symbol table to give the places: there
-only `_gp`'s formula and the alignment of the claimed kinds are written.
+- every kind of section is a wildcard (`* (.data)`), so the order is that of
+  `config/link_order.aug2.txt` in all of them;
+- an object's sections start on 8 bytes, `.sdata` and `.sbss` on 4, or on their
+  own alignment when it is larger;
+- the linker strips what nothing refers to, as the developer's did: a variable
+  or function missing from the map was not referenced;
+- the map (`build/aug2/kuon.elf.xMAP`) names the object of every symbol.
 
 ## config
 
 | file | what it holds |
 |---|---|
 | `sha1sums.aug2.txt` | the whole base ELF's SHA-1, which identifies the input; never edited |
-| `matched.aug2.txt` | `<lo> <hi> <section> <source>`: the ranges tracked source produces |
+| `link_order.aug2.txt` | the sources in link order, one per line; a source under `src/` that is not listed is an error |
+| `link.aug2.lcf` | the linker command file |
 | `functions.aug2.txt` | `<address> <size>`: the function list from `survey_elf.py` |
-| `symbol_addrs.aug2.txt` | `<name> <address>` for the few names the base's symbol table does not give or gives more than once, and that are not `FUN_<addr>` or `D_<addr>` |
 | `data.aug2.txt` | `<source> <symbol> [options]`: the definitions whose values are written at build time |
 | `flags.aug2.txt` | compiler word and flags by source path prefix, the longest prefix wins: `mwcc`, `mwcc52` (the later CodeWarrior build of `src/fslib/fsmmo/`), `mwas` (CodeWarrior's assembler), `eegcc`, `eegcc_as210`, `eegcc296`, `dvpas` (the VU assembler) (`gen_ninja.py`) |

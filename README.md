@@ -22,15 +22,14 @@ table and debug sections name every function, its source file and its lines.
 The tree uses those names and the developer's own file layout.
 
 No game data is in this repository. You bring your own disc image; the
-build reads the ELF from it, and everything not yet written as source is
-taken from that ELF at build time (`docs/LEGAL.md`).
+build reads the ELF from it, takes the values of the game's content tables
+from that ELF (`docs/LEGAL.md`) and compares the result with it.
 
 ## State
 
-How much of the ELF comes from source is in `docs/aug2/PROGRESS.md` and on
-the dashboard page (`docs/index.html`). The rest is written as stubs from
-your own ELF at build time (`tools/gen_link.py`), so every commit links a
-complete ELF.
+Every function of the ELF comes from source, and the link takes nothing from
+your ELF but the content tables' values. The figures are in
+`docs/aug2/PROGRESS.md` and on the dashboard page (`docs/index.html`).
 
 ## Build
 

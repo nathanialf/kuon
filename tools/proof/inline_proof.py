@@ -42,7 +42,7 @@ import counter_check  # noqa: E402
 import debug_dump as dd  # noqa: E402
 import kuon_version  # noqa: E402
 import line_check  # noqa: E402
-from gen_link import read_matched  # noqa: E402
+from kuon_elf import read_link_order  # noqa: E402
 from gen_ninja import read_flags  # noqa: E402
 
 ROOT = Path(kuon_version.ROOT)
@@ -704,7 +704,7 @@ SFX = ["SfxMng.c", "SfxCommon.c", "SfxDraw.c", "SfxFlicker.c", "SfxDomanString.c
 
 def landed():
     """The C sources of the game's flags row; not the VU1 unit, the SDK or a library built apart."""
-    return sorted({s for *_, s in read_matched(PATHS["matched"])
+    return sorted({s for s in read_link_order()
                    if s.endswith(".c") and next(f for p, f in FLAGS if s.startswith(p)) == GAME_ROW})
 
 

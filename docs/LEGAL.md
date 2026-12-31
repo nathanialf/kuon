@@ -18,10 +18,12 @@ Interactive Entertainment Inc., or any of their affiliates. *Kuon* and
   and how the rebuilt ELF is compared. `<slug>` is `aug2` on `main`,
   and `usa`, `pal`, `jpn` or `kor` on the branch of that name: the SHA-1 of the expected ELF
   (`config/sha1sums.<slug>.txt`), the list of the ELF's functions as address
-  and size (`config/functions.<slug>.txt`), the address ranges tracked
-  source produces (`config/matched.<slug>.txt`), the few names with their
-  addresses that the base's own table does not give
-  (`config/symbol_addrs.<slug>.txt`), the compiler flags per source prefix
+  and size (`config/functions.<slug>.txt`), the sources in link order and
+  the linker command file (`config/link_order.<slug>.txt`,
+  `config/link.<slug>.lcf`), or, on a branch that still has stubs, the address
+  ranges tracked source produces and the few names with their addresses that the
+  base's own table does not give (`config/matched.<slug>.txt`,
+  `config/symbol_addrs.<slug>.txt`), the compiler flags per source prefix
   (`config/flags.<slug>.txt`), and the names of the variables whose values
   are written at build time (`config/data.<slug>.txt`, on `main`).
 - The progress data (`docs/<slug>/progress.json`): each function's address
@@ -61,11 +63,12 @@ tagged `legal`.
 
 ## Stubs and data
 
-While the tree is incomplete, every address range no tracked source
-produces is taken from the user's own ELF at build time:
-`tools/gen_link.py` writes it as an object under `build/<slug>/stubs/`, which
-is gitignored. Nothing of those bytes is tracked, as C, as assembly or
-otherwise.
+On `main` nothing is a stub: every byte of the loaded segment is compiled from
+tracked source, written by the linker, or the value of a content table (next
+section). On a branch whose tree is incomplete, every address range no tracked
+source produces is taken from the user's own ELF at build time and written as
+an object under `build/<slug>/stubs/`, which is gitignored. Nothing of those
+bytes is tracked, as C, as assembly or otherwise.
 
 ### Content tables and constants in code
 

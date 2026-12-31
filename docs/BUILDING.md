@@ -72,10 +72,11 @@ before the build when a tool is missing, and name it.
 
 1. `tools/gen_ninja.py` writes `build.ninja`: one compile per CodeWarrior row
    of `config/flags.aug2.txt` for all its sources together, and one per other
-   source named in `config/matched.aug2.txt`, with the compiler and flags
+   source of `config/link_order.aug2.txt`, with the compiler and flags
    `config/flags.aug2.txt` gives its path prefix. It refuses a `.c`, `.s` or
-   `.dsm` under `src/` that no row names (the kernel patch sources of step 3 are
-   listed in the tool), and a `.vsm` that no `.dsm` includes.
+   `.dsm` under `src/` that the link order does not list (the kernel patch
+   sources of step 3 are listed in the tool), and a `.vsm` that no `.dsm`
+   includes.
 2. `tools/gen_data_inc.py` writes, from your own base ELF, the initialisers
    of the content tables, which no tracked source holds (`config/data.aug2.txt` names them) to
    `build/aug2/inc/`; the sources include them.
@@ -88,19 +89,28 @@ before the build when a tool is missing, and name it.
    below), the movie message library by a later CodeWarrior ("The compiler
    words" below), the SDK and the C runtime by ee-gcc, `crt0.s` by CodeWarrior's
    assembler, the VU1 programs by `dvp-as`.
-5. `tools/gen_link.py` writes, from your own base ELF, one stub object per
-   address range no row claims (`build/aug2/stubs/gap_<addr>.o`), with the
-   symbols the compiled objects need, and the linker command file
-   `build/aug2/kuon.lcf` placing sources and stubs in address order. It
-   reads the addresses of names from the base's own symbol table.
-6. `mwldps2.exe` links `build/aug2/kuon.elf`.
-7. `tools/check_elf.py --gate` compares the loaded segment with the base's:
+5. `mwldps2.exe` links `build/aug2/kuon.elf` from the objects, in the order of
+   `config/link_order.aug2.txt`, with the command file `config/link.aug2.lcf`.
+   Both are tracked. It also writes the map `build/aug2/kuon.elf.xMAP`.
+6. `tools/check_elf.py --gate` compares the loaded segment with the base's:
    address, size in memory and every byte. On a mismatch it names the first
-   differing addresses and the source that owns them. On the other branches it
-   compares the SHA-1 of the whole file.
+   differing addresses and, from the map, the source that owns them. On the
+   other branches it compares the SHA-1 of the whole file.
+
+What these steps read from your ELF (`baserom/aug2/baseelf.elf`), and nothing
+else:
+
+- step 2: the values of the definitions `config/data.aug2.txt` names, with
+  what it takes to write them as C (their addresses and types from `.symtab`
+  and `.debug`, the names of pointers from `.relmain`);
+- step 6: the whole file for its SHA-1 (`config/sha1sums.aug2.txt`), then the
+  loaded segment.
+
+`tools/build.sh progress` and the reports below read its symbol table and debug
+sections too; they are not steps of the build.
 
 ninja does not rewrite `build.ninja`: after adding a file, or editing a row
-of `config/matched.aug2.txt`, `config/data.aug2.txt` or
+of `config/link_order.aug2.txt`, `config/data.aug2.txt` or
 `config/flags.aug2.txt`, run `tools/build.sh regen`. After pulling run
 `tools/build.sh gate-all`, which starts from a clean build directory. Every
 source is recompiled when any header under `src/` changes.
@@ -186,9 +196,8 @@ decoded from at build time; the numbers themselves are never tracked:
 tools/build.sh debug                        # once: the base's debug information, as text, untracked
 $EDITOR src/Seimei/src/Pad.c
 .venv/bin/python -I tools/quick_diff.py src/Seimei/src/Pad.c
-# when every function prints `ok`, add the rows it prints to config/matched.aug2.txt,
-# and one row for each data section it lists
-tools/build.sh regen && .venv/bin/ninja
+.venv/bin/ninja                             # link and gate
+# after adding a file: its line in config/link_order.aug2.txt, then tools/build.sh regen
 ```
 
 `tools/build.sh debug` writes `baserom/aug2/debug/`: for each source file its
@@ -216,6 +225,10 @@ rows. Equal rows do not prove equal text (the docstring of
 `counters` compares the numbers the compiler gave its unnamed symbols
 (`@<n>`, `<name>$<n>`). Constructs that leave no byte and no line count in
 them (the docstring of `tools/counter_check.py`).
+
+`.venv/bin/python -I tools/check_elf.py --report` compares the whole file,
+headers, every section and the symbol table (`docs/DECISIONS.md`, "The whole
+file against the base").
 
 ## The proof drivers
 

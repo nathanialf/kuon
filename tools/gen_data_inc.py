@@ -70,7 +70,7 @@ from elftools.elf.elffile import ELFFile  # noqa: E402
 
 import debug_dump as dd  # noqa: E402
 import kuon_version  # noqa: E402
-from gen_link import all_symbols, base_image  # noqa: E402
+from kuon_elf import base_image, base_symbols  # noqa: E402
 
 OPTIONS = ("type", "image", "hex", "text", "expr", "from")
 LOADS = {"lb": 0x20, "lh": 0x21, "lw": 0x23, "lbu": 0x24, "lhu": 0x25, "ld": 0x37}
@@ -174,7 +174,7 @@ class Writer:
         self.slug = p["slug"]
         self.dump = dd.Dump(p["baseelf"])
         self.base, self.image, _, _ = base_image(p["baseelf"])
-        self.named = all_symbols(p)
+        self.named = base_symbols(p["baseelf"])
         with open(p["baseelf"], "rb") as f:
             elf = ELFFile(f)
             table = list(elf.get_section_by_name(".symtab").iter_symbols())
@@ -214,7 +214,7 @@ class Writer:
         if t is None:
             raise Refused("the debug information does not describe it in this file: give type=")
         if name not in self.named:
-            raise Refused("no address: neither the base's symbol table nor config/symbol_addrs has it")
+            raise Refused("no address: the base's symbol table does not give the name one")
         return self.named[name], t
 
     def parse_type(self, text, dies):
@@ -515,6 +515,15 @@ def generate(source=None):
     if failed:
         raise SystemExit(f"gen_data_inc: {failed} of {len(rows)} row(s) refused")
     return done
+
+
+def extents(slug):
+    """[lo, hi) of every row's object in the base. The strings its pointers name lie elsewhere."""
+    writer, out = Writer(kuon_version.paths(slug)), []
+    for src, symbol, opts in read_schema(slug):
+        addr, t = writer.resolve(src, symbol, opts)
+        out.append((addr, addr + writer.dump.size(writer.strip(t))))
+    return sorted(out)
 
 
 def main() -> int:

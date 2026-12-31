@@ -31,7 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kuon_version  # noqa: E402
-from gen_link import obj_path  # noqa: E402
+from kuon_elf import obj_path  # noqa: E402
 
 ROOT = kuon_version.ROOT
 

@@ -3,13 +3,13 @@
 
 The game's sources are one edge: one mwccps2 process compiles them all, in
 link order, as the developer's did (tools/compile_game.py). Every other source
-named in config/matched.<slug>.txt is compiled on its own, with the compiler
+of config/link_order.<slug>.txt is compiled on its own, with the compiler
 (ee-gcc, or Metrowerks' assembler under wibo) and flags config/flags.<slug>.txt gives its path
 prefix (the longest matching prefix; flags are per prefix, never per file or
-function), writes the stubs and the linker command file (tools/gen_link.py),
-links with mwldps2, and runs the gate (tools/check_elf.py) as the last step.
-A tracked .c under src/ that no row names is an error: nothing sits in the
-tree that the link does not hold. The initialisers config/data.<slug>.txt
+function). mwldps2 links the objects in that file's order with the tracked
+command file config/link.<slug>.lcf, and the gate (tools/check_elf.py) is the
+last step. A tracked .c under src/ that the link order does not list is an
+error: nothing sits in the tree that the link does not hold. The initialisers config/data.<slug>.txt
 names are written before the source that includes them is compiled
 (tools/gen_data_inc.py); a row whose source does not include its file, or is
 not in the link, is an error too. The VU1 programs are one assembler source
@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kuon_version  # noqa: E402
 from compile_game import compiled_before  # noqa: E402
 from gen_data_inc import include_name, read_schema, schema_path  # noqa: E402
-from gen_link import obj_path, read_matched  # noqa: E402
+from kuon_elf import obj_path, read_link_order  # noqa: E402
 
 ROOT = kuon_version.ROOT
 # Compiler word of config/flags.<slug>.txt -> the program it names.
@@ -74,8 +74,7 @@ def read_flags(path):
 def main() -> int:
     p = kuon_version.paths()
     slug = p["slug"]
-    rows = read_matched(p["matched"])
-    sources = list(dict.fromkeys(r[3] for r in rows))
+    sources = read_link_order()
     flags = read_flags(p["flags"])
     on_disk = set(subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "src/*.c", "src/*.s", "src/*.dsm", "src/*.vsm"],
                                  cwd=ROOT, capture_output=True, text=True).stdout.split())
@@ -87,10 +86,10 @@ def main() -> int:
     if stray or absent:
         for s in stray:
             print(f"gen_ninja: {s} is in the tree but "
-                  + ("no .dsm includes it" if s.endswith(".vsm") else f"no row of {p['matched'].name} names it"),
+                  + ("no .dsm includes it" if s.endswith(".vsm") else f"{p['link_order'].name} does not list it"),
                   file=sys.stderr)
         for s in absent:
-            print(f"gen_ninja: {p['matched'].name} names {s}, which does not exist", file=sys.stderr)
+            print(f"gen_ninja: {p['link_order'].name} lists {s}, which does not exist", file=sys.stderr)
         return 1
     b = f"build/{slug}"
     incs = {}
@@ -98,7 +97,7 @@ def main() -> int:
         name = include_name(s, symbol)
         if s not in sources or f'#include "{name}"' not in (ROOT / s).read_text(errors="replace"):
             print(f"gen_ninja: {schema_path(slug).name} has a row for {s} {symbol}, "
-                  + (f'which does not #include "{name}"' if s in sources else "which no matched row names"),
+                  + (f'which does not #include "{name}"' if s in sources else "which the link order does not list"),
                   file=sys.stderr)
             return 1
         incs.setdefault(s, []).append(f"{b}/inc/{name}")
@@ -126,13 +125,10 @@ def main() -> int:
         "rule kpatch",
         f"  command = {py} tools/link_kpatch.py $name $out $addr 256 $in",
         "  description = KPATCH $name",
-        "rule genlink",
-        f"  command = VERSION={slug} {py} tools/gen_link.py",
-        "  description = STUBS + LCF",
-        "  restat = 1",
         "rule ld",
-        f"  command = cd {b} && rm -f kuon.elf && MWLibraries=. ../../$wibo ../../$mwld -nostdlib -keeplocal off -main _start "
-        "-o kuon.elf kuon.lcf @link.rsp",
+        "  command = rm -f $out && MWLibraries=. $wibo $mwld -nostdlib -main _start -map -o $out $lcf @$out.rsp",
+        "  rspfile = $out.rsp",
+        "  rspfile_content = $in",
         "  description = LD $out",
         "rule gate",
         f"  command = VERSION={slug} {py} tools/check_elf.py --gate && touch $out",
@@ -169,27 +165,20 @@ def main() -> int:
                     f"  dir = {os.path.dirname(s)}"]
             continue
         out += [f"build {o}: {fl[0]} {s} | {' '.join(headers + incs.get(s, []))}".rstrip(" |"), f"  flags = {fl[1]}"]
-    text = {}
-    for lo, _, section, s in rows:
-        if section.startswith(".text"):
-            text[s] = min(lo, text.get(s, lo))
     for n, ((word, fl), group) in enumerate(game.items()):
-        group.sort(key=lambda s: text.get(s, 1 << 32))
         o = " ".join(str(obj_path(p["build"], s).relative_to(ROOT)) for s in group)
         needs = headers + [i for s in group for i in incs.get(s, [])] + ["tools/compile_game.py", "tools/kuon_version.py"]
         out += [f"build {o}: mwcc {' '.join(group)} | {' '.join(needs)}", f"  flags = {fl}", f"  compiler = {word}", f"  count = {len(group)}", f"  rsp = {b}/game{n}.rsp"]
     for s in compiled_before(slug)[1]:
         print(f"gen_ninja: note: {s} is not in the tree; the game is compiled without it before the rest "
               "(tools/compile_game.py)")
-    deps = " ".join(objs + [str(p["matched"].relative_to(ROOT)), "tools/gen_link.py"]
-                    + ([str(p["symbols"].relative_to(ROOT))] if p["symbols"].exists() else []))
     if incs:
         out.append(f"build {' '.join(i for v in incs.values() for i in v)}: geninc | "
                    f"{schema_path(slug).relative_to(ROOT)} {p['baseelf'].relative_to(ROOT)} "
                    "tools/gen_data_inc.py tools/debug_dump.py")
     out += [
-        f"build {b}/kuon.lcf {b}/link.rsp: genlink {deps}",
-        f"build {b}/kuon.elf: ld {b}/kuon.lcf {b}/link.rsp",
+        f"build {b}/kuon.elf | {b}/kuon.elf.xMAP: ld {' '.join(objs)} | {p['lcf'].relative_to(ROOT)}",
+        f"  lcf = {p['lcf'].relative_to(ROOT)}",
         f"build {b}/gate.stamp: gate {b}/kuon.elf | tools/check_elf.py config/sha1sums.{slug}.txt",
         f"default {b}/gate.stamp",
         "",

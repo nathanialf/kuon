@@ -1,7 +1,6 @@
 # The VU1 microprograms
 
-The `.vutext` section of `aug2` (0x21c680 to 0x2246d0, 32848 bytes; its row in
-`config/matched.aug2.txt`) holds 20 programs for the PlayStation 2's vector
+The `.vutext` section of `aug2` (0x21c680 to 0x2246d0, 32848 bytes) holds 20 programs for the PlayStation 2's vector
 unit VU1. They are assembler sources under `src/Seimei/vu1/`, assembled at build
 time by `dvp-as` (`docs/BUILDING.md`). `docs/MATCH.md` is the method for C; this
 page says what differs here.

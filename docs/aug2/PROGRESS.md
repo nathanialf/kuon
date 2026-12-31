@@ -6,11 +6,16 @@ Written by `tools/progress.py` on a tree that passes the gate (the loaded segmen
 |---|---:|---:|---:|
 | functions | 3853 | 3853 | 100.00 % |
 | code bytes in functions | 1144544 | 1144544 | 100.00 % |
-| code range from source | 1161592 | 1164852 | 99.72 % |
-| data range from source | 241154 | 242252 | 99.55 % |
-| bss range from source | 8435554 | 8436480 | 99.99 % |
 
-The function list is the base ELF's own symbol table (`tools/survey_elf.py`), so the totals are that table's. Everything not from source is written from the user's own ELF at build time.
+The function list is the base ELF's own symbol table (`tools/survey_elf.py`), so the totals are that table's.
+
+| bytes of the segment | objects | linker | content tables | total |
+|---|---:|---:|---:|---:|
+| code | 1146420 | 18432 | 0 | 1164852 |
+| data | 90365 | 4276 | 147611 | 242252 |
+| bss | 8434947 | 1533 | 0 | 8436480 |
+
+`objects`: compiled from tracked source. `linker`: the alignment between the objects and the words `config/link.aug2.lcf` writes. `content tables`: compiled from source whose values are read from the user's own ELF at build time (`config/data.aug2.txt`; the strings such a table points to are counted under objects). Nothing else of the segment comes from that ELF.
 
 | directory | functions | bytes |
 |---|---:|---:|
