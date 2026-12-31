@@ -419,7 +419,7 @@ int KnMenuMng_Update(int call_check)
 
     if (GameSt.GameMode != GAME_MODE_MENU)
     {
-#ifdef VERSION_USA
+#if defined(VERSION_USA) || defined(VERSION_PAL)
         Menu_SetDialogMsg(0, 0, 0, 0, 0);
 #else
         Menu_SetDialogMsg(0, 0, 0, 0);

@@ -3,7 +3,7 @@
 #include "MiniGame.h"
 #include "sce/string.h"
 
-#define SPRITE_NUM 108
+
 #define SPRITE_Z 0xFFFFFFFF
 
 /* The way the blinking sprites' alpha is going, 1 or -1. */

@@ -4,15 +4,15 @@ A matching decompilation of Kuon (FromSoftware, 2004, PlayStation 2): C
 source that, compiled and linked with the developer's own tools, gives the
 game's boot ELF.
 
-There are five targets. `main` builds `aug2`, `usa` and `kor` from one set of
-sources; the other two have a branch each (`docs/DECISIONS.md` D7):
+There are five targets. `main` builds `aug2`, `usa`, `pal` and `kor` from
+one set of sources; the fifth has a branch (`docs/DECISIONS.md` D7):
 
 | slug | branch | base ELF | what every commit proves |
 |---|---|---|---|
 | `aug2` | `main` | the preview build of 2004-08-02 | the loaded segment is equal: address, size, every byte |
 | `usa` | `main` | the USA retail disc, SLUS-21007 | the whole file has the disc's SHA-1 |
+| `pal` | `main` | the European disc, SLES-53411 | the same |
 | `kor` | `main` | the Korean disc, SLKA-25171 | the same |
-| `pal` | `pal` | the European disc, SLES-53411 | the same; ready, not started: no source yet |
 | `jpn` | `jpn` | the Japanese disc, SLPS-25329 | the same; ready, not started: no source yet |
 
 Every known release, preview and promotional disc, held or not, is listed in
@@ -28,7 +28,7 @@ from that ELF (`docs/LEGAL.md`) and compares the result with it.
 
 ## State
 
-Every function of the three ELFs comes from source, and the build takes nothing
+Every function of the four ELFs comes from source, and the build takes nothing
 from your ELF but the content tables' values. The figures are in
 `docs/<slug>/PROGRESS.md` and on the dashboard page (`docs/index.html`).
 
@@ -60,9 +60,10 @@ gate. The first run takes a few minutes and about 1 GB of disk, most of it
 temporary. It ends with `gate: OK [aug2]`.
 For the USA retail ELF link your image of that disc as
 `baserom/Kuon_USA.iso` beside the other, which it needs too, and run
-`VERSION=usa ./build.sh`; for the Korean one the same with
-`baserom/Kuon_KOR.iso` and `VERSION=kor`. `pal` and `jpn` have a branch each with
-their own `README.md`. Details: `docs/BUILDING.md`.
+`VERSION=usa ./build.sh`; for the European one the same with
+`baserom/Kuon_PAL.iso` and `VERSION=pal`, for the Korean one with
+`baserom/Kuon_KOR.iso` and `VERSION=kor`. `jpn` has a branch with its own
+`README.md`. Details: `docs/BUILDING.md`.
 
 ## Layout
 

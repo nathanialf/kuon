@@ -1439,8 +1439,26 @@ int KnMenuModelMng_ReLoadMdl(enum _KUON_MENU__RELOAD_FLAG_EN load_flag, int asyn
 
 
 
+#ifdef VERSION_PAL
+            switch (GameSt.TextLanguage)
+            {
+            case TEXT_FRENCH:
+                if (get_item_id % 10000 == 45) { ReadTexList("menu/tex/arttxt00_F.tex", &s_GetItemBG, 6, 0); }
+                else if (get_item_id % 10000 == 46) { ReadTexList("menu/tex/arttxt01_F.tex", &s_GetItemBG, 6, 0); }
+                break;
+            case TEXT_GERMAN:
+                if (get_item_id % 10000 == 45) { ReadTexList("menu/tex/arttxt00.tex", &s_GetItemBG, 6, 0); }
+                else if (get_item_id % 10000 == 46) { ReadTexList("menu/tex/arttxt01_G.tex", &s_GetItemBG, 6, 0); }
+                break;
+            default:
+                if (get_item_id % 10000 == 45) { ReadTexList("menu/tex/arttxt00.tex", &s_GetItemBG, 6, 0); }
+                else if (get_item_id % 10000 == 46) { ReadTexList("menu/tex/arttxt01.tex", &s_GetItemBG, 6, 0); }
+                break;
+            }
+#else
             if (get_item_id % 10000 == 45) { ReadTexList("menu/tex/arttxt00.tex", &s_GetItemBG, 6, 0); }
             else if (get_item_id % 10000 == 46) { ReadTexList("menu/tex/arttxt01.tex", &s_GetItemBG, 6, 0); }
+#endif
         }
         else if (KnMenuMng_CheckCtrlPlay(KUON_MENU__MAIN_MENU, 7) &&
                  (now_doc_id % 10000 == 45 || now_doc_id % 10000 == 46))
@@ -1452,8 +1470,26 @@ int KnMenuModelMng_ReLoadMdl(enum _KUON_MENU__RELOAD_FLAG_EN load_flag, int asyn
 
 
 
+#ifdef VERSION_PAL
+            switch (GameSt.TextLanguage)
+            {
+            case TEXT_FRENCH:
+                if (now_doc_id % 10000 == 45) { ReadTexList("menu/tex/arttxt00_F.tex", &s_GetItemBG, 6, 0); }
+                else if (now_doc_id % 10000 == 46) { ReadTexList("menu/tex/arttxt01_F.tex", &s_GetItemBG, 6, 0); }
+                break;
+            case TEXT_GERMAN:
+                if (now_doc_id % 10000 == 45) { ReadTexList("menu/tex/arttxt00.tex", &s_GetItemBG, 6, 0); }
+                else if (now_doc_id % 10000 == 46) { ReadTexList("menu/tex/arttxt01_G.tex", &s_GetItemBG, 6, 0); }
+                break;
+            default:
+                if (now_doc_id % 10000 == 45) { ReadTexList("menu/tex/arttxt00.tex", &s_GetItemBG, 6, 0); }
+                else if (now_doc_id % 10000 == 46) { ReadTexList("menu/tex/arttxt01.tex", &s_GetItemBG, 6, 0); }
+                break;
+            }
+#else
             if (now_doc_id % 10000 == 45) { ReadTexList("menu/tex/arttxt00.tex", &s_GetItemBG, 6, 0); }
             else if (now_doc_id % 10000 == 46) { ReadTexList("menu/tex/arttxt01.tex", &s_GetItemBG, 6, 0); }
+#endif
         }
         else
         {

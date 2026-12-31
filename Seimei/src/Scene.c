@@ -142,7 +142,29 @@ void LoadSceneData(int scene_id, int player_id)
     InitSaveEvent();
 
     memset(fname, 0, sizeof(fname));
+#ifdef VERSION_PAL
+    if (scene_id == 1 || scene_id == 10 || scene_id == 71 || scene_id == 84)
+    {
+        switch (GameSt.TextLanguage)
+        {
+        case TEXT_FRENCH:
+            sprintf((char *)fname, "map\\s%04d_F.bnd", scene_id);
+            break;
+        case TEXT_GERMAN:
+            sprintf((char *)fname, "map\\s%04d_G.bnd", scene_id);
+            break;
+        default:
+            sprintf((char *)fname, "map\\s%04d.bnd", scene_id);
+            break;
+        }
+    }
+    else
+    {
+        sprintf((char *)fname, "map\\s%04d.bnd", scene_id);
+    }
+#else
     sprintf((char *)fname, "map\\s%04d.bnd", scene_id);
+#endif
     FileRead((char *)fname, -1, &lpSceneFile, 0, -1, 25, 0);
 
     memset(fname, 0, sizeof(fname));

@@ -1,11 +1,11 @@
 # Building
 
-Branch `main` has three targets: `aug2`, the preview build of 2004-08-02,
-`usa`, the USA retail ELF, and `kor`, the Korean one. The steps below are
-written for `aug2`; what the other two have of their own is under "The targets
-`usa` and `kor`". The PAL and Japanese ELFs (`pal`, `jpn`) have a branch each in
-the same way, with no source yet. Their `config/sha1sums.<slug>.txt` is not on `main`, so
-none of them is a configured target here (`tools/kuon_version.py`).
+Branch `main` has four targets: `aug2`, the preview build of 2004-08-02,
+`usa`, the USA retail ELF, `pal`, the European one, and `kor`, the Korean one.
+The steps below are written for `aug2`; what the other three have of their own is
+under "The targets `usa`, `pal` and `kor`". The Japanese ELF (`jpn`) has a branch
+with no source yet. Its `config/sha1sums.jpn.txt` is not on `main`, so it is no
+configured target here (`tools/kuon_version.py`).
 
 ## Requirements
 
@@ -30,7 +30,8 @@ none of them is a configured target here (`tools/kuon_version.py`).
   `tools/quick_diff.py`'s listings; the build itself does not use it.
 - Your own image of the preview build, as an ISO 9660 image with 2048-byte
   sectors (what `tools/extract_elf.py` reads). For `usa` that image and one of the
-  USA retail disc; for `kor` that image and one of the Korean disc.
+  USA retail disc; for `pal` and `kor` that image and one of the European or the
+  Korean disc.
 
 ## Steps
 
@@ -52,17 +53,19 @@ gate: OK [aug2] build/aug2/kuon.elf loaded segment SHA-1 294a1d49a96589c9caf6883
 That SHA-1 is the loaded segment's. The one in `config/sha1sums.aug2.txt` is
 the whole base ELF's, and identifies your input.
 
-### The targets `usa` and `kor`
+### The targets `usa`, `pal` and `kor`
 
 ```sh
 ln -s "/path/to/your/USA retail image" baserom/Kuon_USA.iso
 VERSION=usa ./build.sh
+ln -s "/path/to/your/European image" baserom/Kuon_PAL.iso
+VERSION=pal ./build.sh
 ln -s "/path/to/your/Korean image" baserom/Kuon_KOR.iso
 VERSION=kor ./build.sh
 ```
 
 `VERSION=<slug>` before any command picks the target; `tools/build.sh gate-all`
-builds all three. **Each of the two needs `aug2`'s disc as well** (accepted for
+builds all four. **Each of the three needs `aug2`'s disc as well** (accepted for
 `usa` by the ruling of 2026-12-31): their ELFs are
 stripped, and the types and names of the content tables are read from `aug2`'s
 ELF (`described_by` in `tools/kuon_version.py`). The values are the target's own.
@@ -70,6 +73,7 @@ The gate is the whole file's SHA-1:
 
 ```
 gate: OK [usa] build/usa/kuon.elf SHA-1 daaee74780e8294dd27f06c8649a1d08a141734b (1409200 bytes)
+gate: OK [pal] build/pal/kuon.elf SHA-1 bd495fc0bb5b905b2459ac2441622d19c33bad42 (1434928 bytes)
 gate: OK [kor] build/kor/kuon.elf SHA-1 681ff3bb7e34d5c147d1d99aea4a01cf01a223e8 (1404592 bytes)
 ```
 

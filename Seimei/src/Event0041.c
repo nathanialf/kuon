@@ -86,6 +86,9 @@ static void InitS0041Event000(EVENT_MNG_ST *lpEvent)
         lpEvent->lpMdl[2]->Pos[1] = 10.0f;
         lpEvent->State[0] = 1;
     }
+#ifdef VERSION_PAL
+    FreeMdlMng(&MdlMng[GetMdlMngIndexByCtrlId(7, 1) + MDLMNG_ITEM]);
+#endif
 }
 
 
