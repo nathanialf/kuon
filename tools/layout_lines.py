@@ -212,11 +212,15 @@ class Layout:
             k = self.prev[k]
         return k is not None and self.prev[i] is not None and self.prev[self.prev[i]] == k and self.items[k].text in (";", "{", "}")
 
+    def must(self, i):
+        """The language wants a line break before item i."""
+        return "directive" in (self.items[i].kind, self.items[i - 1].kind) or self.items[i - 1].text.startswith("//")
+
     def worth(self, i):
         """What a line break before item i is worth."""
-        it, a = self.items, self.prev[i]
+        it = self.items
         t = it[i]
-        if t.kind == "directive" or i == 0 or it[i - 1].kind == "directive" or it[i - 1].text.startswith("//"):
+        if self.must(i):
             return FIXED
         n = i  # what the comments here stand above
         while it[n].kind == "comment" and n + 1 < len(it):
@@ -225,11 +229,10 @@ class Layout:
             return COMMENT
         if t.kind == "comment" and (n == i or it[n].kind == "directive" or it[n].text == "}"):
             return COMMENT
-        if n != i:
-            return self.worth_of(n)
-        return self.worth_of(i)
+        return self.worth_of(n)
 
     def worth_of(self, i):
+        """The same, but for comments and directives."""
         it, a = self.items, self.prev[i]
         t = it[i]
         if t.kind != "token" or a is None or it[a].kind == "directive":
@@ -276,7 +279,7 @@ class Layout:
         than room where a is late, which blank lines make good, not the code."""
         it, br = self.items, self.breaks
         gaps = list(range(a + 1, b + 1))
-        natural = {i: self.worth(i) for i in gaps if it[i].breaks or self.worth(i) == FIXED and not self.joined(i)}
+        natural = {i: self.worth(i) for i in gaps if it[i].breaks or self.must(i)}
         k = a + 1
         while k < b:  # a function without rows between the two keeps its shape
             o = self.match[k]
@@ -308,7 +311,7 @@ class Layout:
         blank = {i: self.blank[i] for i in natural if self.blank[i]}
         if room is None:
             for i in natural:
-                br[i] = 1 + self.blank.__getitem__(i)
+                br[i] = 1 + self.blank[i]
             return
         room = max(room, min(high + len(natural), apart))
         spare = room - high - len(natural)
@@ -341,10 +344,6 @@ class Layout:
                     blank[i] -= less
         for i in natural:
             br[i] = 1 + blank.get(i, 0)
-
-    def joined(self, i):
-        """clang-format has item i on the line of the one before, though the break there cannot be spared."""
-        return self.items[i].kind != "directive" and self.items[i - 1].kind != "directive" and not self.items[i - 1].text.startswith("//")
 
     def place(self, natural):
         """Where blank lines go: before the last statement, above its comments."""
@@ -395,7 +394,6 @@ class Layout:
     # ---- the text ------------------------------------------------------
     def write(self):
         it, out, col = self.items, [], [0] * len(self.items)
-        self.first = [False] * len(it)
         now = 0
         begin, same = 0, True  # the first item of the statement; its breaks are clang-format's
         head = 0  # where the line of clang-format's text that holds the item begins
