@@ -104,7 +104,6 @@ typedef struct {
     unsigned long csa : 5;
     unsigned long cld : 3;
 } TM2_TEX0;
-
 typedef struct {
     unsigned long lcm : 1;
     unsigned long blank1 : 1;
@@ -118,12 +117,10 @@ typedef struct {
     unsigned long k : 12;
     unsigned long dummy1 : 20;
 } TM2_TEX1;
-
 typedef struct {
     TM2_TEX0 tex0;
     TM2_TEX1 tex1;
 } TM2_TEX;
-
 typedef struct {
     unsigned int size;
     unsigned int wnum;
@@ -131,23 +128,19 @@ typedef struct {
     unsigned int dummy1;
     TM2_TEX tex;
 } TM2_HEADER;
-
 /* pixel formats (derived names) */
 #define PSM_T8 0x13
 #define PSM_T4 0x14
 #define PSM_T8H 0x1B
 #define PSM_T4HL 0x24
 #define PSM_T4HH 0x2C
-
 /* GS registers (derived names) */
 #define GS_TEX0_1 0x06
 #define GS_TEX0_2 0x07
 #define GS_TEX1_1 0x14
 #define GS_TEX1_2 0x15
-
 /* the general buffer of the current font (derived name) */
 #define SET_SYSINFO() s_pSysInfo = (FSFONT_SYSINFO *)sCurrentP->aGeneralBuffer
-
 /* empties the DMA buffer (derived name) */
 #define RESET_DMA_BUFFER()                                                                         \
     {                                                                                              \
@@ -156,7 +149,6 @@ typedef struct {
         s_pSysInfo->pDmaLatest = s_pSysInfo->pDmaCurrent;                                          \
         s_pSysInfo->usEntryStrNum = 0;                                                             \
     }
-
 /* empties the code buffer (derived name) */
 #define RESET_CODE_BUFFER()                                                                        \
     {                                                                                              \
@@ -164,12 +156,10 @@ typedef struct {
         s_pSysInfo->pCodeCurrent = s_pSysInfo->pCodeBuffer;                                        \
         s_pSysInfo->usCodeEntryNum = 0;                                                            \
     }
-
 /* waits until the GIF channel and path 3 are idle (derived name) */
 #define WAIT_GIF()                                                                                 \
     while ((*D2_CHCR & 0x100) || (*GIF_STAT & 0xC00))                                              \
         ;
-
 static void _MakeDmaPacketTriangleStrip(int texID, float *pos, unsigned int *color, float *uv,
                                         float offsetTop);
 static void _MakeDmaPacketSprite(int texID, float *pos, unsigned int *color, float *uv);
@@ -178,17 +168,14 @@ static void _MakeDmaPacketSpritePieces(int texID, float *pos, unsigned int *colo
 static void _LoadTm2(unsigned int *pTm2, unsigned long *tex0, unsigned long *tex1);
 static void _SendPacketByDma(void);
 static void _SetDrawCondition(void);
-
 static FSFONT_SYSINFO *s_pSysInfo = NULL;
 static struct _FS_FONT_ST *sCurrentP = NULL;
 static int s_send_tex_flag = 0;
 static float BugPath[300][64][2];
-
 /* makes the latest packet the chain's end or its return; derived name */
 static void _CloseDmaPacket(void)
 {
     unsigned int *pTag;
-
     SET_SYSINFO();
     pTag = (unsigned int *)s_pSysInfo->pDmaLatest;
     pTag[0] &= 0x8FFFFFFF;
@@ -198,7 +185,6 @@ static void _CloseDmaPacket(void)
         pTag[0] |= 0x70000000;
     pTag[1] = 0;
 }
-
 /* makes room for a packet; derived name */
 static int _CheckDmaBuffer(unsigned int uiSize)
 {
@@ -219,89 +205,6 @@ static int _CheckDmaBuffer(unsigned int uiSize)
     }
     return 0;
 }
-
-/* a DMA tag; derived name */
-static void *_SetDmaTag(void *p, unsigned int id, unsigned int qwc, unsigned int addr)
-{
-    unsigned int *pu = (unsigned int *)p;
-
-    *pu++ = id | (qwc & 0xFFFF);
-    *pu++ = addr;
-    *(unsigned long *)pu = 0;
-    return pu + 2;
-}
-
-/* derived name */
-static void *_SetGifTag(void *p, int nloop, int eop, unsigned int *pPrim, int flg, int nreg,
-                        unsigned long regs)
-{
-    GIF_TAG *pTag = (GIF_TAG *)p;
-
-    pTag->nloop = nloop;
-    pTag->eop = eop;
-    pTag->dummy = 0;
-    pTag->pre = pPrim ? 1 : 0;
-    if (pPrim)
-        pTag->prim = *pPrim & 0x7FF;
-    else
-        pTag->prim = 0;
-    pTag->flg = flg;
-    pTag->nreg = nreg;
-    pTag->regs = regs;
-    return (char *)p + 16;
-}
-
-/* a register's value and its address; derived name */
-static void *_SetAD(void *p, unsigned long addr, unsigned long data)
-{
-    unsigned long *pl = (unsigned long *)p;
-
-    *pl++ = data;
-    *pl++ = addr;
-    return pl;
-}
-
-/* a screen height in GS coordinates; derived name */
-static int _ConvY(float y)
-{
-    y = 224.0f - y;
-    if (s_pSysInfo->bfFfmd == 1)
-        y /= 2.0f;
-    return (2048.0f - y) * 16.0f;
-}
-
-/* derived name */
-static void *_SetXYZ2(void *p, float x, float y)
-{
-    short *ps = (short *)p;
-
-    SET_SYSINFO();
-    *ps++ = (1728.0f + x) * 16.0f;
-    *ps++ = _ConvY(y);
-    *(unsigned int *)ps = 0x1000000;
-    return ps + 2;
-}
-
-/* derived name */
-static void *_SetST(void *p, float s, float t)
-{
-    float *pf = (float *)p;
-
-    *pf++ = s;
-    *pf++ = t;
-    return pf;
-}
-
-/* derived name */
-static void *_SetRGBAQ(void *p, unsigned int rgba, float q)
-{
-    unsigned int *pu = (unsigned int *)p;
-
-    *pu++ = rgba;
-    *pu++ = *(unsigned int *)&q;
-    return pu;
-}
-
 /* sends the texture's file when it is not the one in the GS; derived name */
 static void _TransTexture(int texID, unsigned int *pTm2)
 {
@@ -314,52 +217,130 @@ static void _TransTexture(int texID, unsigned int *pTm2)
         s_pSysInfo->ucBfTransTexId = texID;
     }
 }
-
 unsigned int FsFont_GetDmaBufferSize(unsigned int uiStrNum, int iUseItalicFlag)
 {
     unsigned int uiSize = 0;
+
+
     SET_SYSINFO();
+
+
+
+
+
     if (iUseItalicFlag == 0) {
         uiSize += 7;
     } else {
         uiSize += 9;
     }
+
+
+
+
+
+
+
     uiSize *= uiStrNum;
+
+
+
+
     return (uiSize + 6) * 16;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 void FsFont_SetDmaBuffer(void *pDmaBuffer, unsigned int uiDmaBufferSize)
 {
     SET_SYSINFO();
+
     s_pSysInfo->pDmaBuffer = pDmaBuffer;
     s_pSysInfo->uiDmaBufferSize = uiDmaBufferSize;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 void FsFont_SetMode(FSFONT_MODE Mode, int iNum)
 {
     SET_SYSINFO();
+
     switch (Mode) {
+
     case FSFONT_MODE_TRANS:
+
         s_pSysInfo->bfMode = iNum & 1;
         break;
     case FSFONT_MODE_CONTEXT:
+
         s_pSysInfo->bfConText = iNum & 1;
         break;
+
     case FSFONT_MODE_DMAOVERDRAW:
         s_pSysInfo->bfDmaOverDraw = iNum & 1;
         break;
+
     case FSFONT_MODE_FFMD:
         s_pSysInfo->bfFfmd = iNum & 1;
+
+
+
         break;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void FontDrawRect(int texID, float *pos, unsigned int *color, float *uv, float offsetTop)
 {
     int pieces[2];
+
     SET_SYSINFO();
+
+
     _TransTexture(texID, (unsigned int *)sCurrentP->pTex[texID]);
+
+
+
     if (offsetTop == 0.0f) {
+
         if (sCurrentP->piecePixel == 0) {
+
+
             _MakeDmaPacketSprite(texID, pos, color, uv);
-        } else {
+        }
+
+        else {
             pieces[0] = ((int)(pos[2] - pos[0]) + sCurrentP->piecePixel - 1) / sCurrentP->piecePixel;
             pieces[1] = ((int)((pos[3] - pos[1]) * 0.5f) + sCurrentP->piecePixel - 1) / sCurrentP->piecePixel;
             if (pieces[0] < 1) pieces[0] = 1;
@@ -368,14 +349,33 @@ void FontDrawRect(int texID, float *pos, unsigned int *color, float *uv, float o
             if (pieces[1] > 8) pieces[1] = 8;
             _MakeDmaPacketSpritePieces(texID, pos, color, uv, pieces, sCurrentP->moveRange);
         }
-    } else {
+    }
+    else {
         _MakeDmaPacketTriangleStrip(texID, pos, color, uv, offsetTop);
     }
+
+
+
 }
+
+
+
+
+
+
+
+
+
+
 int FsFontBegin(void)
 {
+
     SET_SYSINFO();
+
+
     if (s_pSysInfo->usBegin++) return 0;
+
+
     RESET_CODE_BUFFER();
     RESET_DMA_BUFFER();
 
@@ -594,87 +594,87 @@ int FsFontGetSendTexFlag(void) { return s_send_tex_flag; }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* a DMA tag; derived name */
+static void *_SetDmaTag(void *p, unsigned int id, unsigned int qwc, unsigned int addr)
+{
+    unsigned int *pu = (unsigned int *)p;
+
+    *pu++ = id | (qwc & 0xFFFF);
+    *pu++ = addr;
+    *(unsigned long *)pu = 0;
+    return pu + 2;
+}
+
+/* derived name */
+static void *_SetGifTag(void *p, int nloop, int eop, unsigned int *pPrim, int flg, int nreg,
+                        unsigned long regs)
+{
+    GIF_TAG *pTag = (GIF_TAG *)p;
+
+    pTag->nloop = nloop;
+    pTag->eop = eop;
+    pTag->dummy = 0;
+    pTag->pre = pPrim ? 1 : 0;
+    if (pPrim)
+        pTag->prim = *pPrim & 0x7FF;
+    else
+        pTag->prim = 0;
+    pTag->flg = flg;
+    pTag->nreg = nreg;
+    pTag->regs = regs;
+    return (char *)p + 16;
+}
+
+/* a register's value and its address; derived name */
+static void *_SetAD(void *p, unsigned long addr, unsigned long data)
+{
+    unsigned long *pl = (unsigned long *)p;
+
+    *pl++ = data;
+    *pl++ = addr;
+    return pl;
+}
+
+/* a screen height in GS coordinates; derived name */
+static int _ConvY(float y)
+{
+    y = 224.0f - y;
+    if (s_pSysInfo->bfFfmd == 1)
+        y /= 2.0f;
+    return (2048.0f - y) * 16.0f;
+}
+
+/* derived name */
+static void *_SetXYZ2(void *p, float x, float y)
+{
+    short *ps = (short *)p;
+
+    SET_SYSINFO();
+    *ps++ = (1728.0f + x) * 16.0f;
+    *ps++ = _ConvY(y);
+    *(unsigned int *)ps = 0x1000000;
+    return ps + 2;
+}
+
+/* derived name */
+static void *_SetST(void *p, float s, float t)
+{
+    float *pf = (float *)p;
+
+    *pf++ = s;
+    *pf++ = t;
+    return pf;
+}
+
+/* derived name */
+static void *_SetRGBAQ(void *p, unsigned int rgba, float q)
+{
+    unsigned int *pu = (unsigned int *)p;
+
+    *pu++ = rgba;
+    *pu++ = *(unsigned int *)&q;
+    return pu;
+}
 
 static void _SetDrawCondition(void)
 {

@@ -3238,55 +3238,6 @@ void fssdsynthSetReverb(int rt_idx)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void fssdsynthDefineSeStream(int port, int f_bank)
-{
-    fssdCallRpc(SD_MODULE_SYNTH, SD_BLOCK, 0x11600, port, f_bank);
-}
-
-/* the header of a stream entry (derived name) */
-#define SET_SE_HEADER(dp, port)                                                                    \
-    do                                                                                             \
-    {                                                                                              \
-        *(dp) = 0xFF;                                                                              \
-        (dp)++;                                                                                    \
-        *(dp) = (port);                                                                            \
-        (dp)++;                                                                                    \
-        *(dp) = 13;                                                                                \
-        (dp)++;                                                                                    \
-    } while (0)
-
 /* a note-on message with its id and pitch (derived name) */
 #define SET_SE_NOTE_ON(dp, id, bank, prog, note, velo, pan, pitch)                                 \
     do                                                                                             \
@@ -3319,12 +3270,51 @@ void fssdsynthDefineSeStream(int port, int f_bank)
         (dp)++;                                                                                    \
     } while (0)
 
+void fssdsynthDefineSeStream(int port, int f_bank)
+{
+    fssdCallRpc(SD_MODULE_SYNTH, SD_BLOCK, 0x11600, port, f_bank);
+}
+
+/* the header of a stream entry (derived name) */
+#define SET_SE_HEADER(dp, port)                                                                    \
+    do                                                                                             \
+    {                                                                                              \
+        *(dp) = 0xFF;                                                                              \
+        (dp)++;                                                                                    \
+        *(dp) = (port);                                                                            \
+        (dp)++;                                                                                    \
+        *(dp) = 13;                                                                                \
+        (dp)++;                                                                                    \
+    } while (0)
+
+
+
+
+
+
+
+
+
 static void sub_SeStreamNoteOn(unsigned char *dPtr, unsigned int id, unsigned char bank,
                                unsigned char prog, unsigned char note, unsigned char velo,
                                unsigned char pan, unsigned short usPitch)
 {
     SET_SE_NOTE_ON(dPtr, (id + 0x10000000), bank, prog, note, velo, pan, usPitch);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int fssdsynthSeStreamOn(int se_idx, int bt_idx, char bank, char prog, char key, char vol, char pan,
                         unsigned short usPitch)
 {
@@ -3332,10 +3322,20 @@ int fssdsynthSeStreamOn(int se_idx, int bt_idx, char bank, char prog, char key, 
     SE_TBL *sep;
     SE_STREAM *stream;
     unsigned char *dp;
+
+
     if (!s_esmData.running) return -1;
+
+
+
+
+
     stream = (SE_STREAM *)UNCACHED(s_esmData.se_strp);
+
+
     if (stream->size + SE_NOTE_SIZE >= SE_STREAM_SIZE - 4)
     {
+
         return -2;
     }
 

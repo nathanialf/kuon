@@ -1,11 +1,6 @@
 #include "sce/libpad.h"
 #include "fslibpa2.h"
 
-#define PAD_PORT_MAX 2 /* derived name */
-#define PAD_SLOT_MAX 4 /* derived name */
-#define PAD_ACT_MAX 6  /* derived name */
-#define PAD_KEY_MAX 16 /* derived name */
-
 #define PAD_STICK_LOW 15   /* derived name */
 #define PAD_STICK_HIGH 240 /* derived name */
 #define PAD_STICK_MAX 255  /* derived name */
@@ -13,98 +8,41 @@
 #define PAD_LEFT_KEYS 0x00f0  /* derived name */
 #define PAD_RIGHT_KEYS 0xf000 /* derived name */
 
-/* phase: what the update does next with a pad (derived names) */
-enum {
-    PAD_PHASE_INIT = 0,
-    PAD_PHASE_STANDARD = 40,
-    PAD_PHASE_ANALOG = 70,
-    PAD_PHASE_SET_DIGITAL = 100,
-    PAD_PHASE_WAIT_DIGITAL,
-    PAD_PHASE_SET_ANALOG = 110,
-    PAD_PHASE_WAIT_ANALOG,
-    PAD_PHASE_ENTER_PRESS = 120,
-    PAD_PHASE_WAIT_ENTER_PRESS,
-    PAD_PHASE_EXIT_PRESS = 130,
-    PAD_PHASE_WAIT_EXIT_PRESS,
-    PAD_PHASE_SET_ALIGN = 200,
-    PAD_PHASE_WAIT_ALIGN,
-    PAD_PHASE_DIGITAL_STABLE = 253,
-    PAD_PHASE_ANALOG_STABLE,
-    PAD_PHASE_PRESS_STABLE
-};
-
-/* type: what a pad can do (derived names) */
-#define PAD_TYPE_MODE 1
-#define PAD_TYPE_ACT 2
-#define PAD_TYPE_PRESS 4
-
-/* mode, modechg: the mode a pad is in, and the one it has to change to (derived names) */
-#define PAD_MODE_DIGITAL 0
-#define PAD_MODE_ANALOG 1
-#define PAD_MODE_PRESS 2
-#define PAD_MODE_NONE 255
-
 /* analog_edge: the sticks that also press the keys (derived names) */
 #define PAD_EDGE_LEFT 1
 #define PAD_EDGE_RIGHT 2
-
-typedef struct {
-    unsigned char delay;
-    unsigned char interval;
-    unsigned char frame_ct;
-    unsigned char flag;
-} PAD_REPEAT_KEY; /* derived name */
-
-typedef struct {
-    PAD_REPEAT_KEY key[PAD_KEY_MAX];
-    unsigned short repeat_key;
-    unsigned short sdummy;
-} PAD_REPEAT; /* derived name */
-
-typedef struct {
-    u_long128 work[16] __attribute__((aligned(64))); /* scePadPortOpen takes it on 64 bytes */
-    PADDATA pdata;
-    PAD_REPEAT repeat_state;
-    int state;
-    int req_state;
-    int act_no;
-    unsigned char act_data[PAD_ACT_MAX];
-    unsigned char phase;
-    unsigned char ret_phase;
-    unsigned char term_id;
-    unsigned char type;
-    unsigned char mode;
-    unsigned char modechg;
-    unsigned char modelock;
-    unsigned char sent_align;
-    unsigned char vibrasep_mode;
-    unsigned char analog_edge;
-    unsigned char cdummy;
-} PAD_SDATA; /* derived name */
-
-typedef struct {
-    PAD_SDATA sdata[PAD_PORT_MAX * PAD_SLOT_MAX];
-    unsigned char open_slot[PAD_PORT_MAX];
-} PADMNG; /* derived name */
 
 static PADMNG __PADMNG;
 
 #define PAD_GET_SDATA(port, slot)                                                                  \
     (&__PADMNG.sdata[(port) * PAD_SLOT_MAX + (slot)]) /* derived name */
 
+
+
+
 static int _fspad_SetButtonData(PAD_SDATA *sdp, int port, int slot)
 {
     int oterm_id;
     PADDATA data;
+
     oterm_id = sdp->term_id;
+
+
     if (scePadRead(port, slot, &data) == 0)
         return 0;
+
     if (data.success == 0) {
         sdp->term_id = data.data_len >> 4;
+
         if (oterm_id != 0 && sdp->term_id != oterm_id)
             return -1;
+
         sdp->pdata = data;
+
+
         sdp->pdata.button.set = ~sdp->pdata.button.set;
+
+
         if (sdp->analog_edge) {
             if (sdp->analog_edge & PAD_EDGE_LEFT) {
                 if (sdp->pdata.button.set & PAD_LEFT_KEYS) {
@@ -113,6 +51,7 @@ static int _fspad_SetButtonData(PAD_SDATA *sdp, int port, int slot)
                     if (sdp->pdata.button.bit.Lup) sdp->pdata.l3v = 0;
                     if (sdp->pdata.button.bit.Ldown)
                         sdp->pdata.l3v = PAD_STICK_MAX; } else {
+
                     if (sdp->pdata.l3h < PAD_STICK_LOW) sdp->pdata.button.bit.Lleft = 1;
                     if (sdp->pdata.l3h > PAD_STICK_HIGH) sdp->pdata.button.bit.Lright = 1;
                     if (sdp->pdata.l3v < PAD_STICK_LOW) sdp->pdata.button.bit.Lup = 1;
@@ -126,6 +65,7 @@ static int _fspad_SetButtonData(PAD_SDATA *sdp, int port, int slot)
                     if (sdp->pdata.button.bit.Rup) sdp->pdata.r3v = 0;
                     if (sdp->pdata.button.bit.Rdown)
                         sdp->pdata.r3v = PAD_STICK_MAX; } else {
+
                     if (sdp->pdata.r3h < PAD_STICK_LOW) sdp->pdata.button.bit.Rleft = 1;
                     if (sdp->pdata.r3h > PAD_STICK_HIGH) sdp->pdata.button.bit.Rright = 1;
                     if (sdp->pdata.r3v < PAD_STICK_LOW) sdp->pdata.button.bit.Rup = 1;
@@ -134,6 +74,8 @@ static int _fspad_SetButtonData(PAD_SDATA *sdp, int port, int slot)
             }
         }
     }
+
+
     return 1;
 }
 static void _fspad_SetRepeatData(PAD_SDATA *sdp)
@@ -141,22 +83,38 @@ static void _fspad_SetRepeatData(PAD_SDATA *sdp)
     PAD_REPEAT_KEY *krdp;
     unsigned short key;
     int i;
+
+
+
+
+
+
+
+
     sdp->pdata.repeat.set = 0;
     for (i = 0; i < PAD_KEY_MAX; i++) {
         key = 1 << i;
+
         if (!(sdp->repeat_state.repeat_key & key))
             continue;
         krdp = &sdp->repeat_state.key[i];
+
+
+
         if (!(sdp->pdata.button.set & key)) {
             krdp->flag = 0;
             continue;
         }
+
+
         if (sdp->pdata.edge.set & key) {
             sdp->pdata.repeat.set |= key;
             krdp->flag = 1;
             krdp->frame_ct = krdp->delay;
             continue;
         }
+
+
         if (--krdp->frame_ct <= 0) {
             sdp->pdata.repeat.set |= key;
             krdp->flag = 2;
@@ -164,6 +122,16 @@ static void _fspad_SetRepeatData(PAD_SDATA *sdp)
         }
     }
 }
+/* mode, modechg: the mode a pad is in, and the one it has to change to (derived names) */
+#define PAD_MODE_DIGITAL 0
+#define PAD_MODE_ANALOG 1
+#define PAD_MODE_PRESS 2
+#define PAD_MODE_NONE 255
+
+
+
+
+
 int fspad_PadInit(int mode)
 {
     int i; /* derived name */
@@ -172,6 +140,8 @@ int fspad_PadInit(int mode)
     __PADMNG.open_slot[1] = 0;
     for (i = 0; i < PAD_PORT_MAX * PAD_SLOT_MAX; i++) {
         sdp = &__PADMNG.sdata[i];
+
+
         sdp->pdata.edge.set = 0;
         sdp->pdata.repeat.set = 0;
         sdp->repeat_state.repeat_key = 0;
@@ -182,13 +152,32 @@ int fspad_PadInit(int mode)
         sdp->modelock = 0;
         sdp->vibrasep_mode = 0;
     }
+
     return scePadInit(mode);
 }
+
+
+
+
+
+
+
+
 int fspad_PadPortOpen(int port, int slot)
 {
     __PADMNG.open_slot[port] |= 1 << slot;
+
     return scePadPortOpen(port, slot, PAD_GET_SDATA(port, slot)->work);
 }
+/* type: what a pad can do (derived names) */
+#define PAD_TYPE_MODE 1
+#define PAD_TYPE_ACT 2
+#define PAD_TYPE_PRESS 4
+
+
+
+
+
 void fspad_PadUpdate(void)
 {
     PAD_SDATA *sdp;
@@ -202,13 +191,24 @@ void fspad_PadUpdate(void)
     int result;
     for (port = 0; port < PAD_PORT_MAX; port++) {
         for (slot = 0; slot < PAD_SLOT_MAX; slot++) {
+
             if (!(__PADMNG.open_slot[port] & (1 << slot)))
                 continue;
+
             sdp = PAD_GET_SDATA(port, slot);
+
+
             sdp->state = scePadGetState(port, slot);
+
             if (sdp->state == scePadStateDiscon)
                 sdp->phase = PAD_PHASE_INIT;
+
+
+
             sdp->req_state = scePadGetReqState(port, slot);
+
+
+
 
 
 
