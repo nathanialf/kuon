@@ -3505,7 +3505,7 @@ static void _SubFunc_Plume_Move(struct PTCL_DATA_ST_ *p_ptcl, float dt_)
     sceVu0Normalize(vMovDir, p_ptcl->n_speed);
     SfxCalc_MakeMatrixFromQtn(mrx, p_ptcl->qtn);
     {
-        sceVu0FVECTOR grav = {0.0f, 9.8f, 0.0f, 0.0f};
+        float grav[4] = {0.0f, 9.8f, 0.0f, 0.0f};
 
         sceVu0ScaleVector(vGrav, grav, dt_);
     }

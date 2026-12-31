@@ -203,7 +203,7 @@ int SetE011ClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E011ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E016ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E016ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
-extern float E022JumpDst[2][4];
+extern sceVu0FVECTOR E022JumpDst[2];
 void E022ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E022ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 void E023ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);

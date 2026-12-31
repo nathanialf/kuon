@@ -591,7 +591,7 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
     struct _MENU_ITEM_DATA_ST *pItemD;
     int item_id;
     SPRITE SpTest;
-    int col[4];
+    sceVu0IVECTOR col;
     int offset_pos_x, offset_pos_y;
     float offset_size_x, offset_size_y;
     unsigned short tex_id;
@@ -923,7 +923,7 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
                 color_black.a = color.a;
                 FsFontSetAlignment(256);
                 if (pItemP->center_flg == 1) {
-                    float rect[4]; /* derived name */
+                    sceVu0FVECTOR rect; /* derived name */
 
                     FsFontSetAlignment(160);
                     SetFontColor(color_black);

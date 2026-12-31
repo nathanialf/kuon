@@ -232,7 +232,7 @@ void SetDramaData(void)
     FECard_Enable_Draw(0);
 
     {
-        int Color[4] = {0, 0, 0, 0};
+        sceVu0IVECTOR Color = {0, 0, 0, 0};
 
         if (lpDramaHead->whiteIn)
             Color = (int[4]){255, 255, 255, 0};
@@ -516,7 +516,7 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
     switch (lpFrameEtc->act) {
     case 0:
         if (!lpDramaMng->SkipStart) {
-            int Color[4] = {0, 0, 0, 0};
+            sceVu0IVECTOR Color = {0, 0, 0, 0};
 
             if (lpFrameEtc->flag[1] == 1)
                 Color = (int[4]){255, 255, 255, 0};
@@ -556,7 +556,7 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
         break;
     case 6:
         if (!lpDramaMng->SkipStart) {
-            int Color[4] = {0, 0, 0, 0};
+            sceVu0IVECTOR Color = {0, 0, 0, 0};
 
             if (lpFrameEtc->flag[0] == 1)
                 Color = (int[4]){255, 255, 255, 0};
@@ -565,7 +565,7 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
         break;
     case 7:
         if (!lpDramaMng->SkipStart) {
-            int Color[4] = {0, 0, 0, 0};
+            sceVu0IVECTOR Color = {0, 0, 0, 0};
 
             if (lpFrameEtc->flag[0] == 1)
                 Color = (int[4]){255, 255, 255, 0};
@@ -617,7 +617,7 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
     }
     case 14:
         if (!lpDramaMng->SkipStart) {
-            int Color[4] = {0, 0, 0, 0};
+            sceVu0IVECTOR Color = {0, 0, 0, 0};
 
             if (lpFrameEtc->flag[0] == 1)
                 Color = (int[4]){255, 255, 255, 0};
@@ -641,7 +641,7 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
         }
         break;
     case 17: {
-        int FogCol[4] = {0, 0, 0, 0};
+        sceVu0IVECTOR FogCol = {0, 0, 0, 0};
         float near = lpFrameEtc->value[3] / 100.0f;
         float far = lpFrameEtc->value[4] / 100.0f;
 

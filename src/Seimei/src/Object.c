@@ -428,7 +428,7 @@ static int CheckDoorSeal(void *lpEventData)
         SetMdlFade(lpSeal, 2, 0.02f);
         lpSeal->State[0] = 1;
 
-        sceVu0AddVector(pos, lpSeal->Pos, (float[4]){0.0f, -1.3f, 0.0f, 0.0f});
+        sceVu0AddVector(pos, lpSeal->Pos, (sceVu0FVECTOR){0.0f, -1.3f, 0.0f, 0.0f});
         SFX_Create_OnAng(53, pos, lpSeal->Ang);
 
         if (lpEvent->EventSaveFlag)
@@ -460,7 +460,7 @@ static void ObjPrmProcFunc_SaveBoat(struct _mdlmng *lpObj)
 }
 
 /* The big monkey's way through its scene. */
-float BigMonkeyPath[5][4] = {
+sceVu0FVECTOR BigMonkeyPath[5] = {
 #include "Object/BigMonkeyPath.inc"
 };
 

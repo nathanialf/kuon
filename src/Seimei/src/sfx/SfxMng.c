@@ -2495,7 +2495,7 @@ static void _SubFunc_Plume_Move(struct SFX_DATA_ST_ *p_sfx, float dt_)
     sceVu0Normalize(vMovDir, p_sfx_data->speed);
     sceVu0CopyMatrix(mrx, *p_sfx->p_matrix);
     {
-        sceVu0FVECTOR grav = {0.0f, 9.8f, 0.0f, 0.0f};
+        float grav[4] = {0.0f, 9.8f, 0.0f, 0.0f};
 
         sceVu0ScaleVector(vGrav, grav, dt_);
     }

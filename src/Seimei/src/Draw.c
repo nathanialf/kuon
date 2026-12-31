@@ -75,9 +75,8 @@ struct {
     unsigned int regs;
 } RegsData[16];
 
-static unsigned int RegsNum = 0;
-
 DRAWMNG *lpDrawMng = &DrawMngSt;
+static unsigned int RegsNum = 0;
 sceVu0FMATRIX sgLightMat;
 sceVu0FMATRIX sgColorMat;
 static float SinTable[64];

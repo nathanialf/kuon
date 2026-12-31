@@ -85,11 +85,11 @@ enum { FVF_COLOR = 1, FVF_TEX = 2, FVF_NORMAL = 4, FVF_POS = 8 }; /* derived nam
 #define PUT128(p, value) *((u_long128 *)(p))++ = *(u_long128 *)(value)
 
 typedef struct {
-    int ver[4][4]; /* 0 */
+    sceVu0IVECTOR ver[4]; /* 0 */
 
     union {
-        int uv[4][4];
-        float st[4][4];
+        sceVu0IVECTOR uv[4];
+        sceVu0FVECTOR st[4];
     }; /* 64 */
 } SPRITE_PACKET; /* derived name */
 
@@ -210,7 +210,7 @@ void SfxDraw_Initialize(void)
 void SfxDraw_DrawSprite_Scr(float *pos_, sceVu0FVECTOR *scale_, float rot_, sceVu0FVECTOR *pRGBA_,
                             sceVu0FVECTOR *aTexPos_)
 {
-    int col_int[4];
+    sceVu0IVECTOR col_int;
     SPRITE_PACKET sprite;
 
     if (pRGBA_) {
@@ -268,13 +268,13 @@ void SfxDraw_DrawSprite_Wld2(float *pos_, float *scale_, float rot_, float *tex_
     }
 
     {
-        int col_int[4];
-        float aTexPos[4][4];
-        float aPos[4][4] = {{0.5f * -scale_[0], 0.5f * -scale_[1], 0.0f, 1.0f},
-                            {0.5f * scale_[0], 0.5f * -scale_[1], 0.0f, 1.0f},
-                            {0.5f * -scale_[0], 0.5f * scale_[1], 0.0f, 1.0f},
-                            {0.5f * scale_[0], 0.5f * scale_[1], 0.0f, 1.0f}};
-        int aPosInt[4][4];
+        sceVu0IVECTOR col_int;
+        sceVu0FVECTOR aTexPos[4];
+        sceVu0FVECTOR aPos[4] = {{0.5f * -scale_[0], 0.5f * -scale_[1], 0.0f, 1.0f},
+                                 {0.5f * scale_[0], 0.5f * -scale_[1], 0.0f, 1.0f},
+                                 {0.5f * -scale_[0], 0.5f * scale_[1], 0.0f, 1.0f},
+                                 {0.5f * scale_[0], 0.5f * scale_[1], 0.0f, 1.0f}};
+        sceVu0IVECTOR aPosInt[4];
         sceVu0FMATRIX mRot;
         sceVu0FMATRIX mTrn;
         sceVu0FMATRIX mWS;
@@ -397,8 +397,8 @@ void SfxDraw_DrawSprite_Wld2Pt(float *pos0_, float *pos1_, float scale_, sceVu0F
                                float z_offset_)
 {
     unsigned short i;
-    float src_pos[2][4];
-    float pos_scr[2][4];
+    sceVu0FVECTOR src_pos[2];
+    sceVu0FVECTOR pos_scr[2];
     sceVu0CopyVector(src_pos[0], pos0_);
     sceVu0CopyVector(src_pos[1], pos1_);
 
@@ -416,7 +416,7 @@ void SfxDraw_DrawSprite_Wld2Pt(float *pos0_, float *pos1_, float scale_, sceVu0F
 
     {
         sceVu0FVECTOR vScl = {scale_, scale_, Math_GetDist(src_pos[0], *GetCameraPos()), 1.0f};
-        int col_int[4];
+        sceVu0IVECTOR col_int;
         SPRITE_PACKET sprite;
         float scl_scr[2]; /* derived name */
 
@@ -440,7 +440,7 @@ void SfxDraw_DrawSprite_Wld2Pt(float *pos0_, float *pos1_, float scale_, sceVu0F
 
         {
             sceVu0FVECTOR dir;
-            float pos[4][4];
+            sceVu0FVECTOR pos[4];
             sceVu0FMATRIX mRotZplus;
             sceVu0FMATRIX mRotZminus;
 
@@ -564,7 +564,7 @@ static void _SetSprite(SPRITE_PACKET *pSpr_, float *pos_2d_, float *scale_, floa
     memset(pSpr_, 0, sizeof(SPRITE_PACKET));
 
     {
-        float aPos[4][4];
+        sceVu0FVECTOR aPos[4];
         sceVu0FMATRIX mrx;
 
         aPos[0][0] = -0.5f * scale_[0];
@@ -1016,7 +1016,7 @@ void SfxDraw_SetTexture_FrameBuff(unsigned short width_pow_, unsigned short heig
     if (pLURD_) {
         sceVu0CopyVector(s_fb_LURD, *pLURD_);
     } else {
-        sceVu0CopyVector(s_fb_LURD, (float[4]){0.0f, 0.0f, 512.0f, 448.0f});
+        sceVu0CopyVector(s_fb_LURD, (sceVu0FVECTOR){0.0f, 0.0f, 512.0f, 448.0f});
     }
 
     lpMdlPacketMem = _MakePacket_CopyFrameBuffer(lpMdlPacketMem);
@@ -1025,8 +1025,8 @@ void SfxDraw_SetTexture_FrameBuff(unsigned short width_pow_, unsigned short heig
 /* derived names: the camera's matrix with the depth drawn towards the eye by z_offset */
 static void MakeWSMatrix(sceVu0FMATRIX mrx, float *pos, float z_offset)
 {
-    float vPos[4];
-    float mCS[4][4];
+    sceVu0FVECTOR vPos;
+    sceVu0FMATRIX mCS;
 
     sceVu0CopyMatrix(mCS, lpDrawMng->lcMat);
     sceVu0ApplyMatrix(vPos, lpDrawMng->wvMat, pos);
@@ -1039,7 +1039,7 @@ static void MakeWSMatrix(sceVu0FMATRIX mrx, float *pos, float z_offset)
 static void WldToScr(float *scr, float *pos, float z_offset)
 {
     if (0.0f != z_offset) {
-        float mWS[4][4];
+        sceVu0FMATRIX mWS;
 
         MakeWSMatrix(mWS, pos, z_offset);
         sceVu0ApplyMatrix(scr, mWS, pos);
@@ -1077,8 +1077,8 @@ void SfxDraw_DrawIndexedPrimitive(sceVu0FVECTOR *aVert_, sceVu0FVECTOR *aTexPos_
     *lpPacket++ = 0;
 
     {
-        int col[4] = {(s_rndr_stt.b.rgba >> 24) & 0xFF, (s_rndr_stt.b.rgba >> 16) & 0xFF,
-                      (s_rndr_stt.b.rgba >> 8) & 0xFF, s_rndr_stt.b.rgba & 0xFF};
+        sceVu0IVECTOR col = {(s_rndr_stt.b.rgba >> 24) & 0xFF, (s_rndr_stt.b.rgba >> 16) & 0xFF,
+                             (s_rndr_stt.b.rgba >> 8) & 0xFF, s_rndr_stt.b.rgba & 0xFF};
 
         PUT128(lpPacket, col);
     }
@@ -1098,7 +1098,7 @@ void SfxDraw_DrawIndexedPrimitive(sceVu0FVECTOR *aVert_, sceVu0FVECTOR *aTexPos_
         int i;
 
         for (i = 0; i < num_vert_; i++) {
-            int ivec[4];
+            sceVu0IVECTOR ivec;
             unsigned short idx = aIdx_[i]; /* derived name */
 
             PUT128(lpPacket, aTexPos_[idx & IDX_MASK]);
@@ -1165,7 +1165,7 @@ void SfxDraw_DrawIndexedPrimitive2(sceVu0FVECTOR *aVert_, unsigned int *aColor_,
         for (i = 0; i < num_vert_; i++) {
             unsigned short idx = aIdx_[i]; /* derived name */
             int bInhibit = idx & IDX_INHIBIT;
-            int ivec[4];
+            sceVu0IVECTOR ivec;
             int bDraw; /* derived name */
 
             PUT128(lpPacket, aTexPos_[idx & IDX_MASK]);
@@ -1310,7 +1310,7 @@ void SfxDraw_DrawIndexedPrimitive3(unsigned short fvf_, void *aVert_, unsigned s
             pVertHead += (unsigned int)pVertHead % 16 ? 16 - (unsigned int)pVertHead % 16 : 0;
 
             if (fvf_ & FVF_POS) {
-                int ivec[4];
+                sceVu0IVECTOR ivec;
 
                 sceVu0FTOI0Vector(ivec, (float *)pVertHead);
 

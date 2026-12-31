@@ -430,8 +430,8 @@ int MsgMng_Draw(struct _MSG_MNG_ST *pMsgMng)
 
         if (pMsgMng->select_num) {
             SPRITE SpTest;
-            int col[4] = {GameSt.Brightness + 128, GameSt.Brightness + 128, GameSt.Brightness + 128,
-                          128};
+            sceVu0IVECTOR col = {GameSt.Brightness + 128, GameSt.Brightness + 128,
+                                 GameSt.Brightness + 128, 128};
 
             SetSprite(&SpTest,
                       32.0f +

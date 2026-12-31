@@ -1,4 +1,5 @@
 #include "SandEffect.h"
+#include "Model.h"
 
 typedef struct {
     struct _mdlmng *lpMdlMng;

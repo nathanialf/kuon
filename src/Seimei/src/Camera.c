@@ -50,9 +50,8 @@ typedef struct {
     int type;         /* 16 */
 } CAM_VIB_ACT;        /* derived name */
 
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */
-static float s_aVibrationActDat[2] = {0.0f};
+/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+static float s_aVibrationActDat[2];
 
 /* The seconds of a frame. */
 #define FRAME_SEC 0.0166666f /* derived name */
@@ -122,8 +121,8 @@ void InitCamera(void)
 
     if (GameSt.GameMode == 4) {
         memset(lpCamInfo, 0, sizeof(CAM_INFO));
-        SetCameraPos((float[4]){0.0f, -0.5f, -5.0f, 1.0f});
-        SetCameraAng((float[4]){0.0f, 0.0f, 0.0f, 1.0f});
+        SetCameraPos((sceVu0FVECTOR){0.0f, -0.5f, -5.0f, 1.0f});
+        SetCameraAng((sceVu0FVECTOR){0.0f, 0.0f, 0.0f, 1.0f});
     } else {
         SetEraseMapData(lpCamInfo);
 
@@ -235,8 +234,8 @@ void SetCameraFov(float fov)
    name. */
 static void UpdateCameraPlane(void)
 {
-    float Vec[4] = {0.0f, 0.0f, -1.0f, 0.0f};
-    float Mat[4][4];
+    sceVu0FVECTOR Vec = {0.0f, 0.0f, -1.0f, 0.0f};
+    sceVu0FMATRIX Mat;
 
     sceVu0UnitMatrix(Mat);
     sceVu0RotMatrixZ(Mat, Mat, lpDrawMng->camAng[2]);
@@ -576,7 +575,7 @@ static void UpdateTargetCam(CAM_INFO *lpCamInfo, int index, struct _mdlmng *lpTa
    GetCamFrame.  Derived name. */
 static float GetLineRate(float *PosA, float *PosB, float *Pos)
 {
-    float VecAB[4], VecPA[4];
+    sceVu0FVECTOR VecAB, VecPA;
     float len2;
 
     sceVu0SubVector(VecAB, PosB, PosA);

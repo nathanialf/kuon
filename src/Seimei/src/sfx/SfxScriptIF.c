@@ -14,7 +14,7 @@ static struct PARAMS_ST_ s_params;
 
 static unsigned int GetDefaultBugColor(void) /* derived name */
 {
-    float col[4] = {0.3f, 0.3f, 0.3f, 1.0f};
+    sceVu0FVECTOR col = {0.3f, 0.3f, 0.3f, 1.0f};
 
     return COLOR_TO_RGBA(col);
 }

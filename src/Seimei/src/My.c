@@ -882,12 +882,12 @@ void SetMyLumpOn(void)
     switch (GameSt.PlayerId) {
     case 0:
         lpCtrl->sfxLumpHdl = SFX_Create_OnAng(251, lpMy->Pos, VX);
-        SFX_SetPos(lpCtrl->sfxLumpHdl, (float[4]){0.0f, 0.07f, 0.0f, 1.0f});
+        SFX_SetPos(lpCtrl->sfxLumpHdl, (sceVu0FVECTOR){0.0f, 0.07f, 0.0f, 1.0f});
         SFX_AttachMdlMng(lpCtrl->sfxLumpHdl, lpMy, 17);
         break;
     case 1:
         lpCtrl->sfxLumpHdl = SFX_Create_OnAng(301, lpMy->Pos, VX);
-        SFX_SetPos(lpCtrl->sfxLumpHdl, (float[4]){0.0f, 0.13f, 0.0f, 1.0f});
+        SFX_SetPos(lpCtrl->sfxLumpHdl, (sceVu0FVECTOR){0.0f, 0.13f, 0.0f, 1.0f});
         SFX_AttachMdlMng(lpCtrl->sfxLumpHdl, lpMy, 47);
         break;
     }
@@ -1304,7 +1304,7 @@ int CheckMyPauseDisable(void)
 /* Where the character stands against a wall. Derived name: expanded where it is called. */
 static void UpdateMyWallHit(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 {
-    float Vec[4], Start[4], End[4];
+    sceVu0FVECTOR Vec, Start, End;
     HIT_RESULT Result;
 
     sceVu0CopyVector(Start, lpMy->PosB);

@@ -35,6 +35,8 @@ enum {
     FSSDIVAG_STAT_END = 6
 };
 
+static int UseVoiceTrack = 0;
+
 /* The names of the streams and the file that plays: the link removed both. That they had initialisers
    is read from .debug, the values are not in the image (docs/FINISHING.md, F19). */
 char *s_strVagFiles[1044] = {0};
@@ -42,7 +44,6 @@ static int s_CurFile = 0;
 
 static int BgmVol;
 static int VoiceVol;
-static int UseVoiceTrack = 0;
 
 static void VagStmStartCallBack(int track);
 static void VagStmEndCallBack(int track);

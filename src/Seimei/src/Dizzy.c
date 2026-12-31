@@ -66,7 +66,7 @@ static unsigned int *DrawGameOverTexture(unsigned int *lpPacket, unsigned char A
 
 int SetAppearEffect(float *Pos, float Size)
 {
-    int Screen[4];
+    sceVu0IVECTOR Screen;
     short SizeH;
     DIZZY_FILTER_MNG *lpDizzyMng;
 
@@ -84,7 +84,7 @@ int SetAppearEffect(float *Pos, float Size)
 
 void UpdateAppearEffect(int Index, float *Pos, float Size)
 {
-    int Screen[4];
+    sceVu0IVECTOR Screen;
     DIZZY_FILTER_MNG *lpDizzyMng = &DizzyFilterMng[Index];
 
     if (Index == -1) {

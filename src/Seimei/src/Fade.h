@@ -5,8 +5,10 @@
  */
 #pragma once
 
+#include "sce/libvu0.h"
+
 typedef struct {
-    int Col[4];
+    sceVu0IVECTOR Col;
     unsigned char Type;
     unsigned char unused[3];
     int Timer;

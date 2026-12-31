@@ -6,6 +6,8 @@
 #ifndef SEIMEI_DEBUG_H
 #define SEIMEI_DEBUG_H
 
+#include "sce/libvu0.h"
+
 typedef struct {
     unsigned char Num;
     unsigned char Length;
@@ -47,7 +49,7 @@ typedef struct {
     unsigned int FileSize;
     DIZZY_EFFECT DizzyEffect;
     TEX_SCROLL TexScroll[32];
-    float AmbientColor[32][4];
+    sceVu0FVECTOR AmbientColor[32];
     GLARE_INFO GlareInfo[32];
 } DEBUG_PARAM; /* derived name */
 

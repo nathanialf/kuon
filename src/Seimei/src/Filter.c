@@ -103,7 +103,7 @@ typedef struct {
 } TV_SWITCH; /* derived name */
 
 static unsigned char FrameBuffer[2][128 * 112 * 3];
-static MODEL_BLUR_MNG ModelBlurMng[4];
+MODEL_BLUR_MNG ModelBlurMng[4];
 static DARK_FILTER_MNG DarkFilterMng;
 static TV_EFFECT_MNG TVEffectMng;
 static unsigned char NoiseImageTex[512];
@@ -956,7 +956,7 @@ void DrawFrameFilter(void)
     SPRITE SpriteData;
     SPRITE *lpSp = &SpriteData;
     int i;
-    int col[4] = {128, 128, 128, 255};
+    sceVu0IVECTOR col = {128, 128, 128, 255};
     DRAWENV *lpDrawEnv =
         (lpDrawMng->dbBufID == 0) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
@@ -1416,7 +1416,7 @@ void DrawTVEffect(void)
 
         lpTexMng = GetTexMngByName(NULL, "fe_no.tm2");
         if (lpTexMng) {
-            int col[4] = {128, 128, 128, 96};
+            sceVu0IVECTOR col = {128, 128, 128, 96};
 
             col[3] = TVFlash.Alpha;
             SetSprite(&SpriteData, -256 - TVFlash.ShiftX, -224 - TVFlash.ShiftY, 522, 458, col,

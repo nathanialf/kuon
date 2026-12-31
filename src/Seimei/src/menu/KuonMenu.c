@@ -409,7 +409,7 @@ static void KnMenuMng_SetPadRepeat(void)
 /* derived name */
 static void KnMenuMng_Store(void)
 {
-    float col[4] = {0.1f, 0.1f, 0.1f, 1.0f};
+    sceVu0FVECTOR col = {0.1f, 0.1f, 0.1f, 1.0f};
 
     s_KnMenuMng.store_data.game_mode_store = GameSt.GameMode;
     fsvu0_CopyVectorF(s_KnMenuMng.store_data.cam_pos, *GetCameraPos());

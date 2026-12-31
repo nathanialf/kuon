@@ -6488,7 +6488,7 @@ void Menu_DialogDraw(void)
 
     if (s_nokoribi > 0 || s_DialogUseCounter > 0) {
         SPRITE Sp_black;
-        int col[4] = {0, 0, 0, 96};
+        sceVu0IVECTOR col = {0, 0, 0, 96};
 
         SetSprite(&Sp_black, -256, -224, 512, 448, col, 0, 0);
         MakeAndKickSpritePacket(&Sp_black);
@@ -6507,7 +6507,7 @@ void Menu_DialogDraw(void)
         {
             float tex_data[4] = {0.0f, 0.0f, 0.859375f, 0.8515625f};
             SPRITE Sprite;
-            int col[4] = {127, 127, 127, alpha};
+            sceVu0IVECTOR col = {127, 127, 127, alpha};
             TEX_MNG *pTexMng = GetTexMngByName(NULL, "fe_me_0019.tm2");
             int texW;
             int texH;
@@ -6533,7 +6533,7 @@ void Menu_DialogDraw(void)
 
         {
             FONT_COLOR color;
-            float rect[4]; /* derived name */
+            sceVu0FVECTOR rect; /* derived name */
 
             FsFontSetScale(0.8f, 1.0f);
             color.r = 0;

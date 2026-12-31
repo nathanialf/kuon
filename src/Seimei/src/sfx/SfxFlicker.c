@@ -41,7 +41,7 @@ struct FLICKER_OBJ_ST_ {
     unsigned short type; /* 28 */
 
     struct {
-        unsigned char unused : 8;
+        unsigned short unused : 8;
     } flag; /* 30 */
 
     unsigned char dmy[1]; /* 31 */
@@ -186,8 +186,8 @@ int SfxFlicker_Delete(unsigned short hFlicker_)
 
 static int _DrawFanCircle_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
 {
-    float aPos[CIRCLE_VERTS][4];
-    float aST[CIRCLE_VERTS][4];
+    sceVu0FVECTOR aPos[CIRCLE_VERTS];
+    sceVu0FVECTOR aST[CIRCLE_VERTS];
     int i;
 
     for (i = 0; i < CIRCLE_VERTS; i++) {
@@ -231,8 +231,8 @@ static int _DrawFanCircle_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
 
 static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
 {
-    float aPos[CIRCLE_VERTS][4];
-    float aST[CIRCLE_VERTS][4];
+    sceVu0FVECTOR aPos[CIRCLE_VERTS];
+    sceVu0FVECTOR aST[CIRCLE_VERTS];
     unsigned int aColor[CIRCLE_VERTS];
     sceVu0FVECTOR bound_rect = {512.0f, 448.0f, 0.0f, 0.0f};
     sceVu0FMATRIX mTrn;
@@ -294,7 +294,8 @@ static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
         y = s_aCircleVertices[i].pos[1];
         z = s_aCircleVertices[i].pos[2];
 
-        sceVu0ApplyMatrix(aPos[i], mTrn, (float[4]){x + s_aCircleVertices[i].pos[0], y, z, 1.0f});
+        sceVu0ApplyMatrix(aPos[i], mTrn,
+                          (sceVu0FVECTOR){x + s_aCircleVertices[i].pos[0], y, z, 1.0f});
         sceVu0ScaleVector(aPos[i], aPos[i], 1.0f / aPos[i][3]);
         aPos[i][0] = (int)(256.0f + (aPos[i][0] - 2048.0f));
         aPos[i][1] = (int)(224.0f + (aPos[i][1] - 2048.0f));
@@ -319,8 +320,8 @@ static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
 
 static int _DrawFanCircle_3D_YAxis(struct FLICKER_OBJ_ST_ *pFlicker_)
 {
-    float aPos[CIRCLE_VERTS][4];
-    float aST[CIRCLE_VERTS][4];
+    sceVu0FVECTOR aPos[CIRCLE_VERTS];
+    sceVu0FVECTOR aST[CIRCLE_VERTS];
     unsigned int aColor[CIRCLE_VERTS];
     sceVu0FVECTOR bound_rect = {512.0f, 448.0f, 0.0f, 0.0f};
     sceVu0FMATRIX mTrn;
@@ -385,7 +386,8 @@ static int _DrawFanCircle_3D_YAxis(struct FLICKER_OBJ_ST_ *pFlicker_)
         y = s_aCircleVertices[i].pos[1];
         z = s_aCircleVertices[i].pos[2];
 
-        sceVu0ApplyMatrix(aPos[i], mTrn, (float[4]){x + s_aCircleVertices[i].pos[0], y, z, 1.0f});
+        sceVu0ApplyMatrix(aPos[i], mTrn,
+                          (sceVu0FVECTOR){x + s_aCircleVertices[i].pos[0], y, z, 1.0f});
         sceVu0ScaleVector(aPos[i], aPos[i], 1.0f / aPos[i][3]);
         aPos[i][0] = (int)(256.0f + (aPos[i][0] - 2048.0f));
         aPos[i][1] = (int)(224.0f + (aPos[i][1] - 2048.0f));
@@ -412,9 +414,9 @@ static int _DrawRectMesh_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
 {
     int i;
     int j;
-    float aVert[MESH_VERTS][4];
+    sceVu0FVECTOR aVert[MESH_VERTS];
     unsigned short aIndex[MESH_INDICES];
-    float aST[MESH_VERTS][4];
+    sceVu0FVECTOR aST[MESH_VERTS];
     unsigned short count = 0;
 
     for (i = 0; i < MESH_VERTS; i++) {
@@ -470,9 +472,9 @@ static int _DrawRectMesh_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
 {
     int i;
     int j;
-    float aVert[MESH_VERTS][4];
+    sceVu0FVECTOR aVert[MESH_VERTS];
     unsigned short aIndex[MESH_INDICES];
-    float aST[MESH_VERTS][4];
+    sceVu0FVECTOR aST[MESH_VERTS];
     unsigned short count = 0;
 
     for (i = 0; i < MESH_VERTS; i++) {

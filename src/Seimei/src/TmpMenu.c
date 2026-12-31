@@ -67,7 +67,7 @@ int TmpMenuMng_Draw(struct _TMP_MENU_MNG_ST *pTmpMenuMng)
     }
 
     if (pTmpMenuMng->DrawState || pTmpMenuMng->draw_up_rate > 0.0f) {
-        int col[4] = {0, 0, 0, 127};
+        sceVu0IVECTOR col = {0, 0, 0, 127};
         float start_x = -256.0f;
         float start_y = -224.0f;
         float size_d = 448 * 0.15f * pTmpMenuMng->draw_up_rate;

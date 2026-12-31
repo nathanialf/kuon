@@ -106,11 +106,11 @@ extern sceVu0FMATRIX g_UnitMat; /* String.c */
 static struct _KN_MENU_MODEL_MNG_ST s_KnMenuModelMng;
 static struct _KN_MENU_MODEL_MNG_ST *pKnMenuModelMng = &s_KnMenuModelMng;
 
-static float MenuModelDefPos[MENU_MODEL_NUM][4] = {0};
+static sceVu0FVECTOR MenuModelDefPos[MENU_MODEL_NUM] = {0};
 
 static int MenuModelPosState[MENU_MODEL_NUM] = {0, 3, 9, 8, 7, 6, 5, 4};
 
-static float MenuModelTargetPosOffset[10][4] = {
+static sceVu0FVECTOR MenuModelTargetPosOffset[10] = {
     {0.0f, 0.0f, 0.0f, 0.0f},    {0.0f, 6.0f, 3.0f, 0.0f},     {0.0f, 0.0f, 0.0f, 0.0f},
     {0.0f, -0.0f, -0.0f, 0.0f},  {0.0f, 0.0f, -512.0f, 0.0f},  {0.0f, 0.0f, -32.0f, 0.0f},
     {0.0f, 0.0f, -128.0f, 0.0f}, {0.0f, -10.0f, -16.0f, 0.0f}, {0.0f, 0.0f, -64.0f, 0.0f},
@@ -192,7 +192,7 @@ int Menu_GetMovementHelpId(void)
 /* derived name: move the point the map's camera goes to, and keep it on the map */
 static void AddMmCamTargetPos(float x, float y)
 {
-    float center[4];
+    sceVu0FVECTOR center;
 
     Menu_GetTexCenter(Menu_GetTexId_now(), center);
     s_mm_cam_target_pos[0] += x;
@@ -858,7 +858,7 @@ int KnMenuModelMng_Draw(void)
                         if (i == 14) {
                             unsigned int *lpPacket = lpMdlPacketMem;
                             SPRITE Sprite;
-                            int col[4] = {0, 0, 0, 64};
+                            sceVu0IVECTOR col = {0, 0, 0, 64};
                             static int depth = 630000;
 
                             SetSprite(&Sprite, -180, -97, 155, 192, col, 0, 0);
@@ -942,7 +942,7 @@ static void KnMenuMedelDrawMap(void)
         {
             sceVu0FVECTOR color = {0.8f, 0.8f, 0.8f, 1.0f};
             sceVu0FVECTOR color_pnt = {0.8f, 0.8f, 0.8f, 1.0f};
-            float aPos[2][4] = {{256.0f, 256.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 1.0f, 1.0f}};
+            sceVu0FVECTOR aPos[2] = {{256.0f, 256.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 1.0f, 1.0f}};
             sceVu0FVECTOR tex_pos_offset;
             float flicker_speed;
             static float flicker_timer;

@@ -379,16 +379,16 @@ static int Menu_TD_DrawDialog(void)
 {
     {
         SPRITE Sp_black;
-        int col[4] = {0, 0, 0, 96};
+        sceVu0IVECTOR col = {0, 0, 0, 96};
 
         SetSprite(&Sp_black, -256, -224, 512, 448, col, 0, 0);
         MakeAndKickSpritePacket(&Sp_black);
     }
 
     {
-        float tex_data[4] = {0.0f, 0.0f, 0.859375f, 0.8515625f};
+        sceVu0FVECTOR tex_data = {0.0f, 0.0f, 0.859375f, 0.8515625f};
         SPRITE Sprite;
-        int col[4] = {127, 127, 127, 0};
+        sceVu0IVECTOR col = {127, 127, 127, 0};
         TEX_MNG *pTexMng;
         int texW;
         int texH;
@@ -453,7 +453,7 @@ static int Menu_TD_DrawDialog(void)
 
     if (GameSt.Pause) {
         SPRITE Sp_black;
-        int col[4] = {0, 0, 0, 96};
+        sceVu0IVECTOR col = {0, 0, 0, 96};
 
         SetSprite(&Sp_black, -256, -224, 512, 448, col, 0, 0);
         MakeAndKickSpritePacket(&Sp_black);

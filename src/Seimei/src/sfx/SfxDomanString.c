@@ -243,19 +243,19 @@ void SfxDomanString_Draw(void)
         SFX_MUL_MATRIX(mPlate2PC, mInvPC, mPlate);
 
         sceVu0ApplyMatrix(st, mPlate2PC,
-                          (float[4]){-(PLATE_SIZE + test), 0.0f, PLATE_SIZE + test, 1.0f});
+                          (sceVu0FVECTOR){-(PLATE_SIZE + test), 0.0f, PLATE_SIZE + test, 1.0f});
         s_stage_mdl[0].stq[0] = st[0] + test1;
         s_stage_mdl[0].stq[1] = st[2] + test1;
         sceVu0ApplyMatrix(st, mPlate2PC,
-                          (float[4]){PLATE_SIZE + test, 0.0f, PLATE_SIZE + test, 1.0f});
+                          (sceVu0FVECTOR){PLATE_SIZE + test, 0.0f, PLATE_SIZE + test, 1.0f});
         s_stage_mdl[1].stq[0] = st[0] + test1;
         s_stage_mdl[1].stq[1] = st[2] + test1;
         sceVu0ApplyMatrix(st, mPlate2PC,
-                          (float[4]){-(PLATE_SIZE + test), 0.0f, -(PLATE_SIZE + test), 1.0f});
+                          (sceVu0FVECTOR){-(PLATE_SIZE + test), 0.0f, -(PLATE_SIZE + test), 1.0f});
         s_stage_mdl[2].stq[0] = st[0] + test1;
         s_stage_mdl[2].stq[1] = st[2] + test1;
         sceVu0ApplyMatrix(st, mPlate2PC,
-                          (float[4]){PLATE_SIZE + test, 0.0f, -(PLATE_SIZE + test), 1.0f});
+                          (sceVu0FVECTOR){PLATE_SIZE + test, 0.0f, -(PLATE_SIZE + test), 1.0f});
         s_stage_mdl[3].stq[0] = st[0] + test1;
         s_stage_mdl[3].stq[1] = st[2] + test1;
     }

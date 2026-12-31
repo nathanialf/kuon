@@ -5,16 +5,16 @@
  */
 #pragma once
 
+#include "sce/libvu0.h"
+
 /* A vector moved as one quadword.  Derived names. */
 typedef struct {
-    float v[4];
+    sceVu0FVECTOR v;
 } __attribute__((aligned(16))) VECTOR_QW;
 
 /* Sets a vector in one move.  Derived name. */
 #define VECTOR_SET(vec, x, y, z, w)                                                                \
-    (*(VECTOR_QW *)(vec) = *(VECTOR_QW *)(float[4]){(x), (y), (z), (w)})
-
-#include "sce/libvu0.h"
+    (*(VECTOR_QW *)(vec) = *(VECTOR_QW *)(sceVu0FVECTOR){(x), (y), (z), (w)})
 
 float Math_GetPosToAngle(float *pos1, float *pos2);
 unsigned int Math_GotoVector2(float *now, float *end, float per, float min, float max);

@@ -173,7 +173,7 @@ void LoadingLoop(void)
     unsigned int State = 1;
     unsigned short MoveFontRange = 200;
 
-    SetFadeMng(0, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+    SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
 
     do {
         KickMdlPacket();
@@ -185,14 +185,14 @@ void LoadingLoop(void)
             break;
         case 2:
             if (!FileCheckAsyncBusy()) {
-                SetFadeMng(1, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+                SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
 
                 State = 3;
             }
             break;
         case 3:
             if (CheckFadeEnd()) {
-                SetFadeMng(0, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
                 State = 0;
             }
             break;
@@ -228,7 +228,7 @@ static void DrawLoading(void)
     SPRITE SpriteData;
     TEX_MNG *lpTexMng;
     int w, h;
-    int col[4] = {128, 128, 128, 128};
+    sceVu0IVECTOR col = {128, 128, 128, 128};
     unsigned int *lpPacket = lpMdlPacketMem;
     static float Scroll = 0.0f;
 

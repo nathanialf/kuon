@@ -175,10 +175,10 @@ static WATER_CAMERA_INFO WaterCameraInfo[34] = {
 
 static WATER_CAMERA_INFO *sCurWaterCameraInfo;
 static WATER_SURFACE_MNG WaterSurfaceMng[WATER_SURFACE_NUM];
-static float WorldPos[WATER_GRID_NUM][WATER_GRID_NUM][4];
-static int ScreenXYZ[WATER_GRID_NUM][WATER_GRID_NUM][4];
-static float ScreenST[WATER_GRID_NUM][WATER_GRID_NUM][4];
-static int ScreenRGBA[WATER_GRID_NUM][WATER_GRID_NUM][4];
+static sceVu0FVECTOR WorldPos[WATER_GRID_NUM][WATER_GRID_NUM];
+static sceVu0IVECTOR ScreenXYZ[WATER_GRID_NUM][WATER_GRID_NUM];
+static sceVu0FVECTOR ScreenST[WATER_GRID_NUM][WATER_GRID_NUM];
+static sceVu0IVECTOR ScreenRGBA[WATER_GRID_NUM][WATER_GRID_NUM];
 static unsigned char OuterFlag[WATER_GRID_NUM][WATER_GRID_NUM];
 static float SinTable[WATER_GRID_NUM][2];
 

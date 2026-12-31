@@ -148,7 +148,7 @@ void ResetGameData(void)
 
     Menu_TD_Init();
 
-    SetFadeMng(0, (int[4]){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+    SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
 
     GameSt.EnePause = 0;
 
@@ -415,7 +415,7 @@ static void DrawGamePause(void)
 {
     unsigned short *lpMsg;
     SPRITE SpData;
-    int Col[4] = {0, 0, 0, 64};
+    sceVu0IVECTOR Col = {0, 0, 0, 64};
 
     if (GameSt.Pause == 1) {
         SetSprite(&SpData, -256, -224, 512, 448, Col, 0, 0);

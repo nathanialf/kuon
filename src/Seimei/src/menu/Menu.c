@@ -70,11 +70,11 @@ static int MenuMng_Free(struct _MENU_MNG_ST *pMenuMng) /* derived name */
 
 static int ReadMenuFile(struct _MENU_MNG_ST *pMenuMng) /* derived name */
 {
-    char aFile[256];
+    unsigned char aFile[256];
 
-    sprintf(aFile, "menu%04d.mnm", pMenuMng->file_id);
+    sprintf((char *)aFile, "menu%04d.mnm", pMenuMng->file_id);
 
-    return MenuReadFile(&pMenuMng->pMenuFileBuf, aFile) == 1;
+    return MenuReadFile(&pMenuMng->pMenuFileBuf, (char *)aFile) == 1;
 }
 
 static int MenuMng_Alloc(struct _MENU_MNG_ST *pMenuMng, unsigned char *pPath)

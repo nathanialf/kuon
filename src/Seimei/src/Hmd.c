@@ -40,8 +40,8 @@ static unsigned int CheckHitWall(struct __fshit_polygon_st *lpMapHit, PLAYER_HIT
                                  unsigned char Mode);
 static unsigned int CheckHitFloor(struct __fshit_polygon_st *lpMapHit, PLAYER_HIT *lpPlayerHit,
                                   unsigned char Mode);
-static unsigned int *MakePolygonPacket(int (*lpVertex0)[4], int (*lpVertex1)[4],
-                                       int (*lpVertex2)[4], int (*lpColor)[4],
+static unsigned int *MakePolygonPacket(sceVu0IVECTOR *lpVertex0, sceVu0IVECTOR *lpVertex1,
+                                       sceVu0IVECTOR *lpVertex2, sceVu0IVECTOR *lpColor,
                                        unsigned int *lpPacket, unsigned int Mode);
 unsigned int CheckHitHmdPrimList(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
                                  struct _HMD_VECTOR_ST *lpVertex, struct _HMD_VECTOR_ST *lpNormal,
@@ -56,8 +56,8 @@ float CheckHitLineHmdPrimList(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
 static void ScalePolygon(float *Dst0, float *Dst1, float *Dst2, float *Src0, float *Src1,
                          float *Src2)
 {
-    float Center[4];
-    float Wk[4];
+    sceVu0FVECTOR Center;
+    sceVu0FVECTOR Wk;
 
     Center[0] = (Src0[0] + Src1[0] + Src2[0]) / 3.0f;
     Center[1] = (Src0[1] + Src1[1] + Src2[1]) / 3.0f;
@@ -754,10 +754,10 @@ unsigned int *DrawHmdPrimListDirect(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
     struct _HMD_PRIM_ST *lpHmdPrim = (struct _HMD_PRIM_ST *)(lpHmdPrimList + 1);
     int i;
     struct _HMD_COLOR_ST *lpColor;
-    int Vertex0[4];
-    int Vertex1[4];
-    int Vertex2[4];
-    int Color[4];
+    sceVu0IVECTOR Vertex0;
+    sceVu0IVECTOR Vertex1;
+    sceVu0IVECTOR Vertex2;
+    sceVu0IVECTOR Color;
     sceVu0FVECTOR SVertex0;
     sceVu0FVECTOR SVertex1;
     sceVu0FVECTOR SVertex2;
@@ -809,8 +809,8 @@ unsigned int *DrawHmdPrimListDirect(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
     return lpPacket;
 }
 
-static unsigned int *MakePolygonPacket(int (*lpVertex0)[4], int (*lpVertex1)[4],
-                                       int (*lpVertex2)[4], int (*lpColor)[4],
+static unsigned int *MakePolygonPacket(sceVu0IVECTOR *lpVertex0, sceVu0IVECTOR *lpVertex1,
+                                       sceVu0IVECTOR *lpVertex2, sceVu0IVECTOR *lpColor,
                                        unsigned int *lpPacket, unsigned int Mode)
 {
     unsigned int qwc = 8;

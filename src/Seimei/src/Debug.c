@@ -29,7 +29,7 @@ typedef struct {
     unsigned int FileSize;
     DIZZY_EFFECT DizzyEffect;
     OLD_TEX_SCROLL TexScroll[32];
-    float AmbientColor[32][4];
+    sceVu0FVECTOR AmbientColor[32];
 } OLD_DEBUG_PARAM; /* derived name */
 
 static DEBUG_SYSTEM DebugSystem;

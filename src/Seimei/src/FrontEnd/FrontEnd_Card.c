@@ -263,11 +263,11 @@ static int _GetEquipCard(unsigned short btn_)
 /* a card's picture (derived name) */
 static TEX_MNG *_GetCardTex(int card_id_)
 {
-    char szFilename[16];
+    unsigned char szFilename[16];
 
     if (0 < card_id_) {
-        sprintf(szFilename, "me_i%05d.tm2", card_id_);
-        return GetTexMngByName(GetGameTexList(), szFilename);
+        sprintf((char *)szFilename, "me_i%05d.tm2", card_id_);
+        return GetTexMngByName(GetGameTexList(), (char *)szFilename);
     }
     return NULL;
 }
