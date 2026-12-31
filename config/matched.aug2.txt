@@ -751,3 +751,5 @@
 00253730 00253778 .rodata src/Seimei/src/My.c
 00257954 0025795c .sbss src/Seimei/src/My.c
 007938e0 008fa150 .bss src/Seimei/src/My.c
+00214090 00214ff4 .text src/Seimei/src/Event0006.c
+00250460 00250520 .data src/Seimei/src/Event0006.c
