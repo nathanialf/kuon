@@ -448,7 +448,7 @@ int MenuMng_CheckCtrlPlayWait(struct _MENU_MNG_ST *pMenuMng, int ctrl)
     return 0;
 }
 
-float (*MenuMng_GetDrawPos(struct _MENU_MNG_ST *pMenuMng, int ctrl, int item))[4]
+sceVu0FVECTOR *MenuMng_GetDrawPos(struct _MENU_MNG_ST *pMenuMng, int ctrl, int item)
 {
     struct _MENU_CTRL_MNG_ST *pMenuCtrlMng;
 

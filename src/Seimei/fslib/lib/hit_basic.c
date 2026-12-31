@@ -1,3 +1,4 @@
+#include "sce/libvu0.h"
 #include "sce/math.h"
 #include "hit_basic.h"
 #include "hit_calc.h"
@@ -5,7 +6,7 @@
 int GetHitRateLinePolygon(float *LP, float *LV, float *P1, float *V12, float *V13, float *pT)
 {
     float w, u, v;
-    float E[4], S[4], T[4];
+    sceVu0FVECTOR E, S, T;
 
     SubVector(E, LP, P1);
     OuterProduct(S, LV, V13);

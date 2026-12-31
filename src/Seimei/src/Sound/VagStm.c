@@ -611,7 +611,7 @@ void SetVagStm3D(unsigned char track, float *Pos, float MaxDist, struct _mdlmng 
 
 static void UpdateVagStm3D(unsigned char track)
 {
-    float Pos[4];
+    sceVu0FVECTOR Pos;
     VAGSTMMNG *lpVagMng = &VagStmMng[track];
     float Rate;
     float AngDist;

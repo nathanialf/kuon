@@ -50,7 +50,7 @@ enum { PHASE_EXPAND, PHASE_FADE };
 struct VERT_ST_ {
     float stq[3];      /* 0 */
     unsigned int rgba; /* 12 */
-    float pos[4];      /* 16 */
+    sceVu0FVECTOR pos; /* 16 */
 };
 
 static struct VERT_ST_ s_stage_mdl[4];

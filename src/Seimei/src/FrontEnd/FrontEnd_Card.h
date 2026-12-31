@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include "sce/libvu0.h"
 #include "Tex.h"
 
 /* a value that fades between two limits */
@@ -18,7 +19,7 @@ typedef struct FADEMNG_ST_ {
 
 /* a card */
 typedef struct CARD_WINDOW_ST_ {
-    float pos[4] __attribute__((aligned(16)));
+    sceVu0FVECTOR pos;
     unsigned short frame;
     unsigned short frame_phase;
     unsigned short state;

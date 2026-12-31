@@ -38,8 +38,8 @@ typedef struct {
 typedef struct {
     MY_FUNC func;
     MY_KEY key;
-    float SummonPos[4];
-    float LastPreAnimPos[4];
+    sceVu0FVECTOR SummonPos;
+    sceVu0FVECTOR LastPreAnimPos;
     float moveRange[6];
     float moveAngle[6];
     float backAngle;

@@ -302,7 +302,7 @@ int SFX_Create_OnDir_Dmg2(unsigned short sfx_idx_, float *vPos_, float *vDir_,
                           unsigned char dmg_id_, unsigned char atk_no_,
                           struct SFX_ADD_CREATE_DATA_ *pAddData_)
 {
-    float ang[4];
+    sceVu0FVECTOR ang;
 
     SfxCalc_Vec2Ang(vDir_, &ang[0], &ang[1]);
     ang[2] = 0.0f;
@@ -347,7 +347,7 @@ int SFX_Create_OnDir_Attach2(unsigned short sfx_idx_, float *vPos_, float *vDir_
                              unsigned char dmg_id_, unsigned char atk_no_,
                              struct SFX_ADD_CREATE_DATA_ *pAddData_)
 {
-    float ang[4];
+    sceVu0FVECTOR ang;
 
     SfxCalc_Vec2Ang(vDir_, &ang[0], &ang[1]);
     ang[2] = 0.0f;

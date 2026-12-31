@@ -50,8 +50,8 @@
 
 /* The place of one surface. */
 typedef struct {
-    float Pos[4];
-    float Ang[4];
+    sceVu0FVECTOR Pos;
+    sceVu0FVECTOR Ang;
 } WATER_INFO; /* derived name */
 
 /* The surfaces one camera of a scene sees. */

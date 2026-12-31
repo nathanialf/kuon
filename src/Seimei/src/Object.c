@@ -307,8 +307,8 @@ void CheckDoorOpen(void *lpEventData, int AnimID)
 static void SetDoorProc(struct _mdlmng *lpDoor, unsigned int AnimID, struct _mdlmng *lpChar)
 {
     ENEPARAM *lpDoorPrm = lpDoor->lpMdlData->lpPrm;
-    float Pos[4];
-    float Ang[4];
+    sceVu0FVECTOR Pos;
+    sceVu0FVECTOR Ang;
     float AngY;
     float Dist = 0.35f;
     unsigned short MyAnimID;
@@ -411,7 +411,7 @@ static int CheckDoorSeal(void *lpEventData)
     struct _EVT_DATA_ST *lpEvent = lpEventData;
     int SealObjIndex;
     struct _mdlmng *lpSeal;
-    float pos[4];
+    sceVu0FVECTOR pos;
 
     if (lpEvent->EventData1 == 0)
         return 0;

@@ -5495,10 +5495,10 @@ static float Menu_GetTexEdge(float *r, float *t, int a, int b)
 void Menu_GetTexCenter(int tex_id, float *center)
 {
     int index = Menu_GetTexIndex(tex_id); /* derived name */
-    float real_pos[4] = {s_tex_id_table[index].ld_pos[0], s_tex_id_table[index].ru_pos[1],
-                         s_tex_id_table[index].ru_pos[0], s_tex_id_table[index].ld_pos[1]};
-    float tex_pos[4] = {s_tex_id_table[index].ld_tex[0], s_tex_id_table[index].ru_tex[1],
-                        s_tex_id_table[index].ru_tex[0], s_tex_id_table[index].ld_tex[1]};
+    sceVu0FVECTOR real_pos = {s_tex_id_table[index].ld_pos[0], s_tex_id_table[index].ru_pos[1],
+                              s_tex_id_table[index].ru_pos[0], s_tex_id_table[index].ld_pos[1]};
+    sceVu0FVECTOR tex_pos = {s_tex_id_table[index].ld_tex[0], s_tex_id_table[index].ru_tex[1],
+                             s_tex_id_table[index].ru_tex[0], s_tex_id_table[index].ld_tex[1]};
 
     if (tex_pos[2] - tex_pos[0] != 0.0f) {
         if (tex_pos[1] - tex_pos[3] != 0.0f) {

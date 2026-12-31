@@ -52,9 +52,9 @@ typedef struct {
 } MAP_HEAD; /* derived name */
 
 typedef struct {
-    float Pos[4];
-    float Ang[4];
-    float Scl[4];
+    sceVu0FVECTOR Pos;
+    sceVu0FVECTOR Ang;
+    sceVu0FVECTOR Scl;
     int ModelID;
     int MdlKindId;
     unsigned int MapObjData;
@@ -109,5 +109,5 @@ void CheckSaveEvent(void);
 void InitSaveEvent(void);
 void SetSaveBoat(void);
 int SetSaveDrama(void);
-void GetMapAmbient(float (*lpAmbCol)[4]);
+void GetMapAmbient(sceVu0FVECTOR *lpAmbCol);
 unsigned char GetMapGlareID(void);

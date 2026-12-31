@@ -53,6 +53,8 @@ struct _mi3_object_st {
     struct _mi3_object_st *lpSibling; /* 28 */
 };
 
+typedef float ANIM_VECTOR[3]; /* derived name */
+
 struct _animCtrl {
     float NumFrame;                     /* 0 */
     float PrevFrame;                    /* 4 */
@@ -69,7 +71,7 @@ struct _animCtrl {
     short State;                        /* 42 */
     MI3HEAD *lpMi3Head;                 /* 44 */
     struct _mi3_object_st *lpMi3Obj;    /* 48 */
-    float (*lpVector)[3];               /* 52 */
+    ANIM_VECTOR *lpVector;              /* 52 */
     MI3TOD *lpTod;                      /* 56 */
     sceVu0FVECTOR Pos;                  /* 64 */
     sceVu0FVECTOR Ang;                  /* 80 */

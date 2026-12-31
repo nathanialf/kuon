@@ -466,7 +466,7 @@ void SetModelTargetToModel(struct _mdlmng *lpMdlMng, struct _mdlmng *lpTarget)
     lpMdlMng->Target.distXZ = dist;
 }
 
-void SetModelWorldMatrix(struct _mdlmng *lpMdlMng, float (*w_mat)[4])
+void SetModelWorldMatrix(struct _mdlmng *lpMdlMng, sceVu0FMATRIX w_mat)
 {
     lpMdlMng->bUseWorldMat = 1;
     sceVu0CopyMatrix(lpMdlMng->WorldMat, w_mat);
@@ -490,7 +490,7 @@ void SetDummyPolyData(MDL_DATA *lpMdlData)
     VMDCOLOR *lpColor;
     DMY_POLY *lpDmyPoly;
     float VerScl = 1.0f / lpVmdHead->GeomScale;
-    float Pos[4];
+    sceVu0FVECTOR Pos;
 
     lpMdlData->DmyPolyNum = 0;
 

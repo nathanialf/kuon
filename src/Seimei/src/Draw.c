@@ -85,7 +85,7 @@ static unsigned int *DrawVmdObject(unsigned int *lpCurDMA, VMDOBJ *lpVmdObj,
 static unsigned int *DrawVmdMorphObject(unsigned int *lpCurDMA, VMDOBJ *lpVmdObj,
                                         struct _mdlmng *lpMdlMng, u_long128 *lpMatDMA);
 static unsigned int *SetPointLightPacket(unsigned int *lpCurDMA, VMDHEAD *lpVmdHead,
-                                         float (*lpObjMat)[4][4]);
+                                         sceVu0FMATRIX *lpObjMat);
 static unsigned int *SetTexScrollPacket(unsigned int *lpCurDMA, unsigned char TexScrollID,
                                         float GeomScale);
 static unsigned int *SetTexScrollSfxPacket(unsigned int *lpCurDMA, struct _mdlmng *lpMdlMng);
@@ -141,7 +141,7 @@ static float GetScreenDist(float fov)
     return 320.0f / atanf(fov / 2.0f);
 }
 
-void DrawSetViewScreenClipMatrix(float (*m)[4], float (*mc)[4], float (*mcs)[4], float fov,
+void DrawSetViewScreenClipMatrix(sceVu0FMATRIX m, sceVu0FMATRIX mc, sceVu0FMATRIX mcs, float fov,
                                  float ax, float ay, float cx, float cy, float zmin, float zmax,
                                  float nearz, float farz, float clipx, float clipy)
 {
@@ -339,7 +339,7 @@ void DrawSetClearColor(int *col)
     lpDrawMng->dbBuf.clear1.rgbaq.p0 = col[3];
 }
 
-void UpdateWorldMatrixNoAnim(struct _mdlmng *lpMdlMng, float (*ParentMat)[4])
+void UpdateWorldMatrixNoAnim(struct _mdlmng *lpMdlMng, sceVu0FMATRIX ParentMat)
 {
     unsigned int i;
     VMDHEAD *lpVmdHead = lpMdlMng->lpMdlData->lpVmdHead;
@@ -355,7 +355,8 @@ void UpdateWorldMatrixNoAnim(struct _mdlmng *lpMdlMng, float (*ParentMat)[4])
     }
 }
 
-void UpdateWorldMatrixWithAnim(struct _mdlmng *lpMdlMng, void *lpAnimCtrlSt, float (*ParentMat)[4])
+void UpdateWorldMatrixWithAnim(struct _mdlmng *lpMdlMng, void *lpAnimCtrlSt,
+                               sceVu0FMATRIX ParentMat)
 {
     struct _animCtrl *lpAnimCtrl = lpAnimCtrlSt;
 
@@ -594,8 +595,8 @@ static unsigned int *DrawVmdObject(unsigned int *lpCurDMA, VMDOBJ *lpVmdObj,
     if (lpVmdHead->lpHeadParam->PointLight) {
         bCalcPLightMdl = CheckPointLightValid(lpMdlMng, lpVmdObj, 0);
         if (bCalcPLightMdl) {
-            lpCurDMA = SetPointLightPacket(
-                lpCurDMA, lpVmdHead, (float (*)[4][4]) & lpMatDMA[lpVmdObj->lpMatrixId[0] * 4]);
+            lpCurDMA = SetPointLightPacket(lpCurDMA, lpVmdHead,
+                                           (sceVu0FMATRIX *)&lpMatDMA[lpVmdObj->lpMatrixId[0] * 4]);
             if (lpVmdHead->lpHeadParam->PointLight == 2) {
                 *lpCurDMA++ = DMA_CALL(0);
                 *lpCurDMA++ = (unsigned int)Vu1ProgMCClipJointAmbiPLight;
@@ -929,7 +930,7 @@ unsigned int *SetAmbientLightPacket(unsigned int *lpCurDMA, float ModelAlpha, vo
     }
 
     {
-        float (*lpAmbientDMA)[4] = (float (*)[4])(lpCurDMA - 4);
+        sceVu0FVECTOR *lpAmbientDMA = (sceVu0FVECTOR *)(lpCurDMA - 4);
 
         (*lpAmbientDMA)[0] *= 1.5f;
         (*lpAmbientDMA)[1] *= 1.5f;
@@ -943,7 +944,7 @@ unsigned int *SetAmbientLightPacket(unsigned int *lpCurDMA, float ModelAlpha, vo
     }
 
     {
-        float (*lpAmbientDMA)[4] = (float (*)[4])(lpCurDMA - 4);
+        sceVu0FVECTOR *lpAmbientDMA = (sceVu0FVECTOR *)(lpCurDMA - 4);
 
         (*lpAmbientDMA)[0] *= GameSt.AmbRate;
         (*lpAmbientDMA)[1] *= GameSt.AmbRate;
@@ -954,7 +955,7 @@ unsigned int *SetAmbientLightPacket(unsigned int *lpCurDMA, float ModelAlpha, vo
 }
 
 static unsigned int *SetPointLightPacket(unsigned int *lpCurDMA, VMDHEAD *lpVmdHead,
-                                         float (*lpObjMat)[4][4])
+                                         sceVu0FMATRIX *lpObjMat)
 {
     sceVu0FMATRIX InvObjMat;
     sceVu0FMATRIX LightMat;
@@ -1001,8 +1002,8 @@ static unsigned int *SetPointLightPacket(unsigned int *lpCurDMA, VMDHEAD *lpVmdH
         *lpCurDMA++ = 0;
         *lpCurDMA++ = 0;
         *lpCurDMA++ = VIF_UNPACK(V4_32, 1, 24);
-        sceVu0CopyMatrix((float (*)[4]) * ((sceVu0FVECTOR *)lpCurDMA)++,
-                         (float (*)[4])lpPointLightMng[0]->Col);
+        sceVu0CopyMatrix((sceVu0FVECTOR *)*((sceVu0FVECTOR *)lpCurDMA)++,
+                         (sceVu0FVECTOR *)lpPointLightMng[0]->Col);
     }
 
     return lpCurDMA;
@@ -1126,7 +1127,7 @@ unsigned int *SetMatrixPacket(unsigned int *lpCurDMA, void *lpVmdHeadSt, struct 
 
         if (!lpVmdMat->BlendInverse) {
             VMDOBJ *lpBlendObj = &lpVmdHead->lpObject[lpVmdMat->BlendMatrixId];
-            float (*lpWorldMat)[4][4] = &lpMdlMng->lpObjMat[lpVmdMat->MatrixId];
+            sceVu0FMATRIX *lpWorldMat = &lpMdlMng->lpObjMat[lpVmdMat->MatrixId];
             struct _animCtrl *lpBlendCtrl =
                 &((struct _animCtrl *)lpMdlMng->lpAnimCtrl)[lpVmdMat->BlendMatrixId];
             sceVu0FMATRIX BlendLocalMat, BlendWorldMat;
@@ -1161,7 +1162,7 @@ unsigned int *SetMatrixPacket(unsigned int *lpCurDMA, void *lpVmdHeadSt, struct 
         } else {
             struct _animCtrl *lpAnimCtrl =
                 &((struct _animCtrl *)lpMdlMng->lpAnimCtrl)[lpVmdMat->MatrixId];
-            float (*lpBlendMat)[4][4] = &lpMdlMng->lpObjMat[lpVmdMat->BlendMatrixId];
+            sceVu0FMATRIX *lpBlendMat = &lpMdlMng->lpObjMat[lpVmdMat->BlendMatrixId];
             sceVu0FMATRIX BlendLocalMat, BlendMat;
             sceVu0FVECTOR BlendPos = {0.0f, 0.0f, 0.0f, 1.0f};
             VMDOBJ *lpVmdObj = &lpVmdHead->lpObject[lpVmdMat->MatrixId];
@@ -1245,7 +1246,7 @@ void SetAmbientColor(float *Amb)
     sceVu0CopyVector(sgColorMat[3], Amb);
 }
 
-void GetAmbientColor(float (*Amb)[4])
+void GetAmbientColor(sceVu0FVECTOR *Amb)
 {
     sceVu0CopyVector(*Amb, sgColorMat[3]);
 }

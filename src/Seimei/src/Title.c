@@ -2247,7 +2247,7 @@ static void SetPointLight(int Type)
 
 static void SetScreenPointLight(int Type, TEXPOS *lpTexPos)
 {
-    float Pos[4];
+    sceVu0FVECTOR Pos;
     float Radius;
     static float pl_a;
 

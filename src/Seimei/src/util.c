@@ -12,7 +12,7 @@
 
 float g_ZeroVec[4] = {0.0f, 0.0f, 0.0f, 1.0f};
 
-float g_UnitMat[4][4] = {
+sceVu0FMATRIX g_UnitMat = {
     {1.0f, 0.0f, 0.0f, 0.0f},
     {0.0f, 1.0f, 0.0f, 0.0f},
     {0.0f, 0.0f, 1.0f, 0.0f},

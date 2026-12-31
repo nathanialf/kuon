@@ -29,7 +29,7 @@ void InitDamageMng(void)
     DamageNum = 0;
 }
 
-void SetDamageMng(struct _mdlmng *lpMaster, unsigned char ObjId, float (*lpHitPos)[4],
+void SetDamageMng(struct _mdlmng *lpMaster, unsigned char ObjId, sceVu0FVECTOR *lpHitPos,
                   float HitSize, unsigned char TeamNo, void *lpData, void (*lpFunc)(), short DataId,
                   unsigned char AttackNo)
 {

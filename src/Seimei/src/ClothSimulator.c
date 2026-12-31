@@ -76,7 +76,7 @@ int CsMngRtaUpdate(unsigned int mdl_handle)
     return RtaMngRtaUpdate(GetDataId(mdl_handle), mdl_handle) == 1;
 }
 
-int CsMngRtaSetMat(unsigned int mdl_handle, float (*mat)[4],
+int CsMngRtaSetMat(unsigned int mdl_handle, sceVu0FMATRIX mat,
                    enum _RTA_MNG__SET_MAT_TYPE_EN set_mat_type)
 {
     return RtaMngRtaSetMat(GetDataId(mdl_handle), mdl_handle, mat, set_mat_type) == 1;

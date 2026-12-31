@@ -128,7 +128,7 @@ void LoadDebugParam(void)
     }
 
     if (lpDebugParam->FileVersion < 0x300) {
-        float (*lpAmbient)[4];
+        sceVu0FVECTOR *lpAmbient;
         for (lpAmbient = lpDebugParam->AmbientColor; lpAmbient < &lpDebugParam->AmbientColor[32];
              lpAmbient++) {
             (*lpAmbient)[0] = 0.5f;

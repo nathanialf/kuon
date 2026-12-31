@@ -12,7 +12,7 @@ void MyActPlay(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 void SetMyStay(struct _mdlmng *lpMy, MY_CTRL *lpCtrl, unsigned short AnimIndex);
 void SetMyDamage(struct _mdlmng *lpMy, MY_CTRL *lpCtrl, unsigned short AnimIndex);
 void SetMyDead(struct _mdlmng *lpMy, MY_CTRL *lpCtrl, unsigned short AnimIndex);
-void SetMyDoor(struct _mdlmng *lpMy, float (*Pos)[4], float AngY, unsigned short AnimIndex,
+void SetMyDoor(struct _mdlmng *lpMy, sceVu0FVECTOR *Pos, float AngY, unsigned short AnimIndex,
                unsigned char DoorType);
 void SetMyBlast(struct _mdlmng *lpMy, unsigned short AnimIndex);
 void SetMyCrouch(struct _mdlmng *lpMy);

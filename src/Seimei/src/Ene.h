@@ -187,7 +187,7 @@ void SetChainDamage(struct _mdlmng *lpEne);
          : (2.0f * PI) + ((ang) - (2.0f * PI) * (float)(int)(((ang) + PI) / (2.0f * PI))))
 
 /* A matrix from pitch, yaw and roll, and a position. */
-static void MakeMatrixFromAngPos(float (*mrx_)[4], const float *ang_,
+static void MakeMatrixFromAngPos(sceVu0FMATRIX mrx_, const float *ang_,
                                  float *pos_) /* derived name */
 {
     SfxCalc_MakeMatrixFromPYR(mrx_, ang_[0], ang_[1], ang_[2]);

@@ -51,7 +51,7 @@
 #define DRAMA_KIND_ETC 2 /* derived name */
 
 /* Defined in other sources, declared here until their headers declare them. */
-extern float g_UnitMat[4][4]; /* String.c */
+extern sceVu0FMATRIX g_UnitMat; /* String.c */
 
 static ENEPARAM DmyDramaPrm;
 static DRAMA_MNG DramaMng;
@@ -541,8 +541,8 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
         break;
     }
     case 4: {
-        float Col[4] = {lpFrameEtc->value[0] / 100.0f, lpFrameEtc->value[1] / 100.0f,
-                        lpFrameEtc->value[2] / 100.0f};
+        sceVu0FVECTOR Col = {lpFrameEtc->value[0] / 100.0f, lpFrameEtc->value[1] / 100.0f,
+                             lpFrameEtc->value[2] / 100.0f};
 
         SetPointLightOff(1);
         SetPointLightOn(1, Col, lpFrameEtc->value[3] / 100.0f);
@@ -654,8 +654,8 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
     case 18: {
         int ObjMdlIndex = GetMdlMngIndexByCtrlId(1, lpFrameEtc->value[0]);
         struct _mdlmng *lpObj = &MdlMng[ObjMdlIndex + MDLMNG_OBJ];
-        float (*lpPos)[4];
-        float (*lpDir)[4];
+        sceVu0FVECTOR *lpPos;
+        sceVu0FVECTOR *lpDir;
         unsigned short ObjectId;
 
         if (lpFrameEtc->value[1] == DRAMA_NO_DMY) {

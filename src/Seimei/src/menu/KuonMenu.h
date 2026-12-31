@@ -69,7 +69,7 @@ int KnMenuMng_CheckCtrlPlayWait(enum _KUON_MENU__TYPE_EN menu_id, int ctrl);
 float KnMenuMng_GetCtrlCalA(enum _KUON_MENU__TYPE_EN menu_id, int ctrl);
 void KnMenuMng_SetForceChangeCursorId(enum _KUON_MENU__TYPE_EN menu_id, int ctrl, int id);
 int KnMenuMng_CallSave(void);
-float (*KnMenuMng_GetDrawPos(enum _KUON_MENU__TYPE_EN menu_id, int ctrl, int item))[4];
+sceVu0FVECTOR *KnMenuMng_GetDrawPos(enum _KUON_MENU__TYPE_EN menu_id, int ctrl, int item);
 int KnMenuMng_GetPlayMenu_All(void);
 int KnMenuMng_GetPlayMenu(enum _KUON_MENU__TYPE_EN menu_id);
 int KnMenuMng_MenuIdCtrlIdCheck(enum _KUON_MENU__TYPE_EN menu_id, int ctrl);

@@ -107,11 +107,11 @@ typedef struct {
 } HIT_RESULT; /* derived name */
 
 unsigned int *DrawHmdPrimListDirect(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
-                                    struct _HMD_OBJECT_ST *lpHmdObj, float (*ls_mat)[4],
+                                    struct _HMD_OBJECT_ST *lpHmdObj, sceVu0FMATRIX ls_mat,
                                     unsigned int *lpPacket, unsigned int Mode);
 void DrawHmdModel(struct _mdlmng *lpMdlMng, unsigned int Mode);
-float CheckHitMapLine(float (*lpPos)[4], float (*lpVec)[4]);
-float CheckHitMapLineGetNormal(float (*lpPos)[4], float (*lpVec)[4], HIT_RESULT *lpHitResult);
+float CheckHitMapLine(sceVu0FVECTOR *lpPos, sceVu0FVECTOR *lpVec);
+float CheckHitMapLineGetNormal(sceVu0FVECTOR *lpPos, sceVu0FVECTOR *lpVec, HIT_RESULT *lpHitResult);
 void InitHitLine(void);
 unsigned int CheckHitMap(struct _mdlmng *lpMdlMng);
 unsigned int CheckHitMapGetMdlMng(struct _mdlmng *lpMdlMng, struct _mdlmng **HitMdlMng);

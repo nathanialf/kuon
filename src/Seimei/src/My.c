@@ -207,7 +207,7 @@ void MyPlay(struct _mdlmng *lpMy)
 {
     MY_CTRL *lpCtrl = lpMy->lpCtrlSt;
     ENEPARAM *lpPrm = lpMy->lpMdlData->lpPrm;
-    float HeadTarget[4];
+    sceVu0FVECTOR HeadTarget;
     int HeadUpdate;
 
     if (GameSt.Pause)
@@ -908,7 +908,7 @@ void UpdateMyLump(void)
 {
     struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
     MY_CTRL *lpCtrl = lpMy->lpCtrlSt;
-    float Pos[4] = {0.0f, 0.09f, 0.0f, 1.0f};
+    sceVu0FVECTOR Pos = {0.0f, 0.09f, 0.0f, 1.0f};
 
     sceVu0ApplyMatrix(Pos, lpMy->lpObjMat[17], Pos);
 
@@ -1093,12 +1093,12 @@ static void UpdateMyHead(struct _mdlmng *lpMy, int HeadId, float *TargetPos, int
     VMDOBJ *lpVmdObjNeck = &lpVmdHead->lpObject[NeckId];
     struct _animCtrl *lpAnimCtrlNeck = (struct _animCtrl *)lpMy->lpAnimCtrl + NeckId;
 
-    float NeckAng[4], HeadAng[4];
-    float InvMat[4][4];
-    float LocalTargetPos[4];
+    sceVu0FVECTOR NeckAng, HeadAng;
+    sceVu0FMATRIX InvMat;
+    sceVu0FVECTOR LocalTargetPos;
 
-    static float LastHeadAng[4];
-    static float LastNeckAng[4];
+    static sceVu0FVECTOR LastHeadAng;
+    static sceVu0FVECTOR LastNeckAng;
     static int Flag;
 
     if (!UpdateFlag && !Flag) {
@@ -1212,7 +1212,7 @@ void SetMyMukadeMode(int CtrlId)
 {
     struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
     MAP_PARTS_INFO *lpParts = GetMapPartsInfoByCtrlId(2, CtrlId);
-    float CamPos[4], CamAng[4];
+    sceVu0FVECTOR CamPos, CamAng;
     struct _mdlmng *lpEne;
 
     if (GameSt.PlayerId == 1) {

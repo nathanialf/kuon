@@ -141,9 +141,9 @@ unsigned int CheckHitMap(struct _mdlmng *lpMdlMng)
     struct _HMD_HEAD_ST *lpHmdHead;
     struct _HMD_OBJECT_ST *lpHmdObj;
     PLAYER_HIT PlayerHit;
-    float w_mat[4][4];
-    float l_mat[4][4];
-    float i_mat[4][4];
+    sceVu0FMATRIX w_mat;
+    sceVu0FMATRIX l_mat;
+    sceVu0FMATRIX i_mat;
     unsigned int Ret = 0;
     unsigned int Wk;
 
@@ -483,7 +483,7 @@ void InitHitLine(void)
     gHitLine.Use = 0;
 }
 
-float CheckHitMapLineGetNormal(float (*lpPos)[4], float (*lpVec)[4], HIT_RESULT *lpHitResult)
+float CheckHitMapLineGetNormal(sceVu0FVECTOR *lpPos, sceVu0FVECTOR *lpVec, HIT_RESULT *lpHitResult)
 {
     float Ret;
 
@@ -497,23 +497,23 @@ float CheckHitMapLineGetNormal(float (*lpPos)[4], float (*lpVec)[4], HIT_RESULT 
     return Ret;
 }
 
-float CheckHitMapLine(float (*lpPos)[4], float (*lpVec)[4])
+float CheckHitMapLine(sceVu0FVECTOR *lpPos, sceVu0FVECTOR *lpVec)
 {
     int i;
     int j;
     struct _mdlmng *lpMapMdlMng = MdlMng;
     struct _HMD_HEAD_ST *lpHmdHead;
     struct _HMD_OBJECT_ST *lpHmdObj;
-    float WkPos[4];
+    sceVu0FVECTOR WkPos;
     struct __fshit_line_st LineHit;
     struct _HMD_BOX_ST LineBox;
-    float w_mat[4][4];
-    float l_mat[4][4];
-    float i_mat[4][4];
+    sceVu0FMATRIX w_mat;
+    sceVu0FMATRIX l_mat;
+    sceVu0FMATRIX i_mat;
     float Rate;
     float Ret = 1.0f;
     struct _HMD_COLOR_ST *lpColor;
-    float Normal[4];
+    sceVu0FVECTOR Normal;
 
     sceVu0AddVector(WkPos, *lpPos, *lpVec);
 
@@ -720,8 +720,8 @@ void DrawHmdModel(struct _mdlmng *lpMdlMng, unsigned int Mode)
     int i;
     struct _HMD_HEAD_ST *lpHmdHead;
     struct _HMD_OBJECT_ST *lpHmdObj;
-    float w_mat[4][4];
-    float l_mat[4][4];
+    sceVu0FMATRIX w_mat;
+    sceVu0FMATRIX l_mat;
     unsigned int *lpPacket = lpMdlPacketMem;
 
     if (!lpMdlMng->bUse)
@@ -748,7 +748,7 @@ void DrawHmdModel(struct _mdlmng *lpMdlMng, unsigned int Mode)
 }
 
 unsigned int *DrawHmdPrimListDirect(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
-                                    struct _HMD_OBJECT_ST *lpHmdObj, float (*ls_mat)[4],
+                                    struct _HMD_OBJECT_ST *lpHmdObj, sceVu0FMATRIX ls_mat,
                                     unsigned int *lpPacket, unsigned int Mode)
 {
     struct _HMD_PRIM_ST *lpHmdPrim = (struct _HMD_PRIM_ST *)(lpHmdPrimList + 1);
@@ -758,9 +758,9 @@ unsigned int *DrawHmdPrimListDirect(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
     int Vertex1[4];
     int Vertex2[4];
     int Color[4];
-    float SVertex0[4];
-    float SVertex1[4];
-    float SVertex2[4];
+    sceVu0FVECTOR SVertex0;
+    sceVu0FVECTOR SVertex1;
+    sceVu0FVECTOR SVertex2;
 
     for (i = 0; i < lpHmdPrimList->PrimNum; i++, lpHmdPrim++) {
         lpColor = &lpHmdObj->pColor[lpHmdPrim->ColorID];

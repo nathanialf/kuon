@@ -418,7 +418,7 @@ void DrawDarkFilter(void)
 {
     unsigned int *lpCurDMA = lpMdlPacketMem;
     struct _mdlmng *lpMdlMng;
-    float Color[4];
+    sceVu0FVECTOR Color;
 
     if (MdlMng[160].IndexAnim == 47) {
         if (DarkFilterMng.State == 1)

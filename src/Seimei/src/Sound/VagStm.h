@@ -39,7 +39,7 @@ enum {
 
 /* a track */
 typedef struct {
-    float Pos[4];
+    sceVu0FVECTOR Pos;
     unsigned char FileName[128];
     int StmIndex;
     int State;

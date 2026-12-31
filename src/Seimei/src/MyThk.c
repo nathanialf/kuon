@@ -486,7 +486,7 @@ static unsigned int CheckMyStairsState(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 
 static unsigned int CheckMyCrouchState(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 {
-    float DirPos[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+    sceVu0FVECTOR DirPos = {0.0f, 0.0f, 0.0f, 1.0f};
     float angY;
 
     if (lpCtrl->bCrouchDisable)

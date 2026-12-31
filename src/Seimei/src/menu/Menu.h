@@ -8,6 +8,7 @@
 #define SEIMEI_MENU_H
 
 #include "MenuCtrl.h"
+#include "sce/libvu0.h"
 
 struct menu_file_header_flag_tag {
     unsigned int no_update : 1;             /* 0 */
@@ -70,6 +71,6 @@ int MenuMng_GetTexId(struct _MENU_MNG_ST *pMenuMng);
 int MenuMng_GetCursorId(struct _MENU_MNG_ST *pMenuMng, int ctrl);
 int MenuMng_CheckCtrlPlay(struct _MENU_MNG_ST *pMenuMng, int ctrl);
 int MenuMng_CheckCtrlPlayWait(struct _MENU_MNG_ST *pMenuMng, int ctrl);
-float (*MenuMng_GetDrawPos(struct _MENU_MNG_ST *pMenuMng, int ctrl, int item))[4];
+sceVu0FVECTOR *MenuMng_GetDrawPos(struct _MENU_MNG_ST *pMenuMng, int ctrl, int item);
 
 #endif /* SEIMEI_MENU_H */

@@ -22,20 +22,21 @@
 /* The cylinder a shadow is cast through, in the space of the model it falls on. */
 typedef struct {
     struct __fshit_cylinder_st Cylinder;
-    float WorldPos[4];
+    sceVu0FVECTOR WorldPos;
     float GeomScale;
 } INNERSHADOW; /* derived name */
 
-static float gShadowVSMat[4][4];
-static float gShadowLCMat[4][4];
+static sceVu0FMATRIX gShadowVSMat;
+static sceVu0FMATRIX gShadowLCMat;
 static INNERSHADOW InnerShadow;
-float gShadowDir[4] = {1.0f, 1.0f, 1.0f, 0.0f};
+sceVu0FVECTOR gShadowDir = {1.0f, 1.0f, 1.0f, 0.0f};
 
 static unsigned int *MakePresetShadowPrimListPacket(unsigned int *lpCurDMA,
                                                     struct _vmdprimhead *lpPrimHead);
 static unsigned int *MakeAndDrawShadowModel(unsigned int *lpCurDMA, struct _mdlmng *lpMyMdlMng);
 static unsigned int *MakeShadowTexture(unsigned int *lpCurDMA, struct _mdlmng *lpMdlMng);
-static void UpdateShadowMatrix(struct _mdlmng *lpMdlMng, void *lpAnimCtrlSt, float (*ParentMat)[4]);
+static void UpdateShadowMatrix(struct _mdlmng *lpMdlMng, void *lpAnimCtrlSt,
+                               sceVu0FMATRIX ParentMat);
 static unsigned int *DrawShadowModel(unsigned int *lpCurDMA, struct _mdlmng *lpMdlMng);
 static unsigned int *DrawShadowObject(unsigned int *lpCurDMA, VMDOBJ *lpSmdObj,
                                       u_long128 *lpMatDMA);
@@ -52,7 +53,7 @@ static int CheckLineInnerCylinder(short (*MinMaxVector)[3], float *Pos, float *V
 
 void InitShadowMatrix(void)
 {
-    float DummyMat[4][4];
+    sceVu0FMATRIX DummyMat;
 
     DrawSetViewScreenClipMatrix(gShadowVSMat, gShadowLCMat, DummyMat, DEG2RAD(60.0f), 1.0f, 1.0f,
                                 2048.0f, 2048.0f, 0.0f, 16776960.0f, 0.05f, 100.0f, 2047.0f,
@@ -231,7 +232,7 @@ static unsigned int *MakeAndDrawShadowModel(unsigned int *lpCurDMA, struct _mdlm
 
 /* The shadow matrices of a model nothing animates. */
 static void UpdateShadowMatrixNoAnim(struct _mdlmng *lpMdlMng,
-                                     float (*ParentMat)[4]) /* derived name */
+                                     sceVu0FMATRIX ParentMat) /* derived name */
 {
     unsigned int i;
     VMDHEAD *lpVmdHead = lpMdlMng->lpMdlData->lpVmdHead;
@@ -253,7 +254,7 @@ static unsigned int *MakeShadowTexture(unsigned int *lpCurDMA, struct _mdlmng *l
 {
     DRAWENV *lpDrawEnv =
         lpDrawMng->dbBufID == 0 ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
-    float lw_mat[4][4];
+    sceVu0FMATRIX lw_mat;
     float AngX;
     float AngY;
     float ShadowScale = 0.00128f / lpMdlMng->ShadowSize;
@@ -354,7 +355,7 @@ static unsigned int *MakeShadowTexture(unsigned int *lpCurDMA, struct _mdlmng *l
     }
 
     if (lpVmdHead->lpHeadParam->ClothDataID) {
-        float cs_mat[4][4];
+        sceVu0FMATRIX cs_mat;
 
         sceVu0UnitMatrix(cs_mat);
         sceVu0RotMatrixX(cs_mat, cs_mat, NORMALIZE_ANGLE(lpMdlMng->Ang[0]));
@@ -408,7 +409,8 @@ static unsigned int *MakeShadowTexture(unsigned int *lpCurDMA, struct _mdlmng *l
     return lpCurDMA;
 }
 
-static void UpdateShadowMatrix(struct _mdlmng *lpMdlMng, void *lpAnimCtrlSt, float (*ParentMat)[4])
+static void UpdateShadowMatrix(struct _mdlmng *lpMdlMng, void *lpAnimCtrlSt,
+                               sceVu0FMATRIX ParentMat)
 {
     struct _animCtrl *lpAnimCtrl = lpAnimCtrlSt;
 
@@ -675,7 +677,7 @@ static unsigned int *DrawDropShadowModel(unsigned int *lpCurDMA, struct _mdlmng 
     u_long128 *lpMatDMA;
     sceVu0FVECTOR GeomScale = {0.0f};
     int VertexColor[4] = {128, 128, 128, 128};
-    float InverseMat[4][4];
+    sceVu0FMATRIX InverseMat;
 
     sceVu0CopyVector(InnerShadow.WorldPos, lpMyMdlMng->Pos);
     InnerShadow.WorldPos[1] -= lpMyMdlMng->ShadowHigh;
@@ -736,7 +738,7 @@ static unsigned int *DrawDropShadowObject(unsigned int *lpCurDMA, VMDOBJ *lpVmdO
 {
     unsigned int j;
     int MatID;
-    float InverseMat[4][4];
+    sceVu0FMATRIX InverseMat;
 
     sceVu0InversMatrix(InverseMat, *(sceVu0FMATRIX *)(lpMatDMA + lpVmdObj->lpMatrixId[0] * 4));
     sceVu0ApplyMatrix(InnerShadow.Cylinder.P, InverseMat, InnerShadow.WorldPos);
@@ -791,11 +793,11 @@ static unsigned int *DrawDropShadowObject(unsigned int *lpCurDMA, VMDOBJ *lpVmdO
 
 static unsigned int *SetShadowTexMatrixPacket(unsigned int *lpCurDMA, struct _mdlmng *lpMyMdlMng)
 {
-    float sh_mat[4][4];
+    sceVu0FMATRIX sh_mat;
     float AngX;
     float AngY;
     float ShadowScale;
-    static float TexCoordMatrix[4][4] = {
+    static sceVu0FMATRIX TexCoordMatrix = {
         {1.0f, 0.0f, 0.0f, 0.0f},
         {0.0f, 1.0f, 0.0f, 0.0f},
         {0.0f, 0.0f, -100.0f, 0.0f},
@@ -845,7 +847,7 @@ static unsigned int *SetShadowTexMatrixPacket(unsigned int *lpCurDMA, struct _md
 static int CheckInnerShadow(VMDBOUNDBOX *lpBoundBox)
 {
     int i;
-    float Vec[4];
+    sceVu0FVECTOR Vec;
 
     if (GameSt.GameMode == 4)
         return 1;

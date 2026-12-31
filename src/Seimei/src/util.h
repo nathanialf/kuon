@@ -5,6 +5,8 @@
  */
 #pragma once
 
+#include "sce/libvu0.h"
+
 struct _MNG_STATE_ST {
     int state;
     unsigned int flag;
@@ -15,7 +17,7 @@ struct _MNG_STATE_ST {
 };
 
 extern float g_ZeroVec[4];
-extern float g_UnitMat[4][4];
+extern sceVu0FMATRIX g_UnitMat;
 
 int ReadFile(unsigned char **pOutputData, char *pFileName, int file_type);
 void *_MemAlloc(unsigned int size);

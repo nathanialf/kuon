@@ -620,7 +620,7 @@ static void PlayRiddle002(void)
     struct _mdlmng *lpBaseMdl = &MdlMng[MDLMNG_RIDDLE];
     struct _mdlmng *lpWoodMdl;
     struct _animCtrl *lpWoodAnimCtrl;
-    float CurPos[4];
+    sceVu0FVECTOR CurPos;
     static float OffSet[3][2] = {{0.0f, -1.538f}, {-0.2f, -0.865f}, {0.2f, -0.865f}};
 
     if (!Riddle002CheckMsg()) {
@@ -816,7 +816,7 @@ static void InitRiddle003(void)
     GODSHELF *lpGodShelf = &RiddleMng.GodShelf;
     struct _mdlmng *lpMdlMng;
     MDL_DATA *lpMdlData;
-    float BasePos[4] = {0.0f, 0.0f, 1.15f, 1.0f};
+    sceVu0FVECTOR BasePos = {0.0f, 0.0f, 1.15f, 1.0f};
     int i;
 
     RemapBinderFile(RiddleMng.lpRiddleBuf);

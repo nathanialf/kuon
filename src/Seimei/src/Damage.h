@@ -31,11 +31,11 @@ typedef struct {
     short DataId;             /* 14 */
     void (*lpFunc)();         /* 16 */
     int unused1[3];           /* 20 */
-    float Pos[4];             /* 32 */
+    sceVu0FVECTOR Pos;        /* 32 */
 } DAMAGEMNG;                  /* derived name */
 
 void InitDamageMng(void);
-void SetDamageMng(struct _mdlmng *lpMaster, unsigned char ObjId, float (*lpHitPos)[4],
+void SetDamageMng(struct _mdlmng *lpMaster, unsigned char ObjId, sceVu0FVECTOR *lpHitPos,
                   float HitSize, unsigned char TeamNo, void *lpData, void (*lpFunc)(), short DataId,
                   unsigned char AttackNo);
 void DamageProc(void);

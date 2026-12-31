@@ -5,6 +5,8 @@
 #ifndef SND_H
 #define SND_H
 
+#include "sce/libvu0.h"
+
 typedef enum {
     SE_KIND_0,
     SE_KIND_1,
@@ -93,9 +95,9 @@ typedef enum {
 #define SND_ARRAY_NUM(a) (sizeof(a) / sizeof((a)[0])) /* derived name */
 
 typedef struct {
-    float (*fvListenerPosPtr)[4];
-    float (*fvListenerAngPtr)[4];
-    float (*fmListenerMatPtr)[4][4];
+    sceVu0FVECTOR *fvListenerPosPtr;
+    sceVu0FVECTOR *fvListenerAngPtr;
+    sceVu0FMATRIX *fmListenerMatPtr;
 } SND_LISTENER; /* derived name */
 
 typedef struct {
@@ -168,7 +170,7 @@ void SND_SetVol(SND_VOLKIND SndVolume, unsigned char ucVol);
 unsigned char SND_GetVol(SND_VOLKIND SndVolume);
 int SND_LoadSecFromFile(SE_KIND SeKind, char *pFileName);
 int SND_LoadSecFromFileInMemory(SE_KIND SeKind, void *pSec);
-float (*SND_GetListenerMatPtr(void))[4][4];
+sceVu0FMATRIX *SND_GetListenerMatPtr(void);
 void SND_ReleaseBunk(void);
 
 #endif /* SND_H */

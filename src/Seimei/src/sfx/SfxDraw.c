@@ -124,7 +124,7 @@ const unsigned short HALF_SCREEN_H = 224;
 static unsigned short s_fb_width_pow;
 static unsigned short s_fb_height_pow;
 static TEX_MNG *s_pTex = 0;
-static float s_fb_LURD[4];
+static sceVu0FVECTOR s_fb_LURD;
 static union RENDER_STATE_ s_rndr_stt;
 
 static unsigned int *_MakePacket_DrawSprite(SPRITE_PACKET *pSprite_, unsigned int *pPacket_,
@@ -232,8 +232,8 @@ void SfxDraw_DrawSprite_Scr(float *pos_, sceVu0FVECTOR *scale_, float rot_, sceV
 void SfxDraw_DrawSprite_Wld(float *pos_, sceVu0FVECTOR *scale_, float rot_, sceVu0FVECTOR *pRGBA_,
                             sceVu0FVECTOR *aTexPos_, float z_offset_)
 {
-    float pos_scr[4];
-    float scl_scr[4];
+    sceVu0FVECTOR pos_scr;
+    sceVu0FVECTOR scl_scr;
 
     if (!SfxCalc_CheckInsightCamera(pos_)) {
         return;
@@ -246,7 +246,8 @@ void SfxDraw_DrawSprite_Wld(float *pos_, sceVu0FVECTOR *scale_, float rot_, sceV
     pos_scr[1] += HALF_SCREEN_H - 2048.0f;
 
     {
-        float vScl[4] = {(*scale_)[0], (*scale_)[1], Math_GetDist(pos_, *GetCameraPos()), 1.0f};
+        sceVu0FVECTOR vScl = {(*scale_)[0], (*scale_)[1], Math_GetDist(pos_, *GetCameraPos()),
+                              1.0f};
 
         sceVu0ApplyMatrix(vScl, lpDrawMng->vsMat, vScl);
         sceVu0ScaleVector(vScl, vScl, 1.0f / vScl[3]);
@@ -274,14 +275,14 @@ void SfxDraw_DrawSprite_Wld2(float *pos_, float *scale_, float rot_, float *tex_
                             {0.5f * -scale_[0], 0.5f * scale_[1], 0.0f, 1.0f},
                             {0.5f * scale_[0], 0.5f * scale_[1], 0.0f, 1.0f}};
         int aPosInt[4][4];
-        float mRot[4][4];
-        float mTrn[4][4];
-        float mWS[4][4];
-        float mrx[4][4];
+        sceVu0FMATRIX mRot;
+        sceVu0FMATRIX mTrn;
+        sceVu0FMATRIX mWS;
+        sceVu0FMATRIX mrx;
 
         {
-            float mRoll[4][4];
-            float vDir[4];
+            sceVu0FMATRIX mRoll;
+            sceVu0FVECTOR vDir;
 
             sceVu0RotMatrixZ(mRoll, MRX1, IntoAngle_PI(rot_));
             SfxCalc_Ang2Vec(vDir, lpDrawMng->camAng[0], lpDrawMng->camAng[1]);
@@ -414,7 +415,7 @@ void SfxDraw_DrawSprite_Wld2Pt(float *pos0_, float *pos1_, float scale_, sceVu0F
     }
 
     {
-        float vScl[4] = {scale_, scale_, Math_GetDist(src_pos[0], *GetCameraPos()), 1.0f};
+        sceVu0FVECTOR vScl = {scale_, scale_, Math_GetDist(src_pos[0], *GetCameraPos()), 1.0f};
         int col_int[4];
         SPRITE_PACKET sprite;
         float scl_scr[2]; /* derived name */
@@ -438,10 +439,10 @@ void SfxDraw_DrawSprite_Wld2Pt(float *pos0_, float *pos1_, float scale_, sceVu0F
         memset(&sprite, 0, sizeof(sprite));
 
         {
-            float dir[4];
+            sceVu0FVECTOR dir;
             float pos[4][4];
-            float mRotZplus[4][4];
-            float mRotZminus[4][4];
+            sceVu0FMATRIX mRotZplus;
+            sceVu0FMATRIX mRotZminus;
 
             sceVu0RotMatrixZ(mRotZplus, MRX1, 0.78539f);
             sceVu0RotMatrixZ(mRotZminus, MRX1, -0.78539f);
@@ -564,7 +565,7 @@ static void _SetSprite(SPRITE_PACKET *pSpr_, float *pos_2d_, float *scale_, floa
 
     {
         float aPos[4][4];
-        float mrx[4][4];
+        sceVu0FMATRIX mrx;
 
         aPos[0][0] = -0.5f * scale_[0];
         aPos[0][1] = -0.5f * scale_[1];
