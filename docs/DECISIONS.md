@@ -14,7 +14,7 @@ it.
 
 | subject | stands | replaced or narrowed |
 |---|---|---|
-| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa` on its branch, gate on the whole file; `pal`, `jpn` and `kor` known, not started, each on its branch ("`pal` is known" and "`jpn` and `kor` are known" under the records of 2026-12-31) | D2 "the gate is the whole file": `usa` only |
+| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa` beside it on `main` ("`usa` on `main`", 2026-12-31), gate on the whole file; `pal`, `jpn` and `kor` known, not started, each on its branch ("`pal` is known" and "`jpn` and `kor` are known" under the records of 2026-12-31) | D2 "the gate is the whole file": `usa` only |
 | Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere; the table untracked except the names in the progress data | D4 "named by address": `usa` only. Its rule on other projects stands |
 | Game compiler and flags | D8, "Status of D1 and D8", "the measured table"; "Each element of the game row" and "`bottomup` and the link alignments" (2026-12-31): inferred, 3.0b38, the row of `config/flags.aug2.txt`; `-g` and `cats off` by "The whole file against the base" and "Rulings on the whole file" | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup`, its `-O4,p -opt nointrinsics` by `-Op -opt level=4` |
 | Compiler process | "The developer's compiler process" (2026-12-31): one process in link order, which had compiled `sghKoma.c` before | "The compiler process carries state from file to file": its open study is this record |
@@ -37,7 +37,7 @@ it.
 | Alignment on a typedef | "Alignment written on a type's typedef" (2026-12-31) | |
 | Derived text without bytes | "Rulings by the heuristic", 4 and 5; "The sound author's compiled-out debug message" and "The sound files landed"; "FontReplaceUnicode landed"; "PtclMng.c landed"; "The prototype has every function from source" (2026-12-31) | the earlier records on `PtclMng.c`; "Three one-function holds" |
 | Where the sources stand | "`Seimei/` stands at the root" (2026-12-31) | "Planned: `src/Seimei/` moves to `Seimei/`" |
-| Open | D3b on libkernl's assembler; `-inline` and the row on `usa` (D8) | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
+| Open | D3b on libkernl's assembler | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
 
 ## D1 The game's compiler: Metrowerks mwccps2 3.0 build 38, `-O4,p`
 
@@ -440,6 +440,8 @@ preview build dated 2004-08-02 (`SLUS_210.07`, 5678284 bytes, SHA-1
 `7124b436f61ebbe5944e4b50b7d4c04475711c11`, `VER = 1.00`; slug `aug2`).
 The USA retail ELF (slug `usa`) is on the branch `usa`, one branch per
 version, to be joined as `VERSION_<SLUG>` blocks (`docs/FINISHING.md` F12).
+
+> Superseded 2026-12-31 by "`usa` on `main`, from the shared sources": it has joined.
 
 Measured 2026-12-30 (`readelf`, `tools/survey_elf.py`):
 
@@ -1809,6 +1811,66 @@ inline`. The bar of `docs/INLINE_PROOF.md` is met (case E; the
 `tools/dev_native_allow.txt`. The evidence is one witness, which F21
 rechecks. `SndVoice.c`'s derived `else` message, named in the records
 above, was removed by worker P74 and is no longer in the tree.
+
+### `usa` on `main`, from the shared sources (2026-12-31)
+
+`VERSION=usa tools/build.sh gate` gives the retail file's SHA-1 from `main`'s
+sources. What was settled on the way:
+
+- **Blocks are taken out before the compiler.** `aug2`'s lines are a witness
+  (`.line`), so a block for `usa` may not move them. Each target is compiled
+  from its own text in `build/<slug>/tree/` (`tools/version_text.py`); `aug2`'s
+  whole file is the same, byte for byte, with and without that step. The blocks
+  are written as in ICO, whose compiler gets them as they are, with
+  `-DVERSION_<SLUG>`. Measured here for `aug2` with plain blocks and
+  `-d VERSION_AUG2`: every allocated section is equal, and 3944 of the 4318
+  `.line` rows of the five sources with blocks move, in 354 of their 405
+  functions (`Main.c` 17 of 17, `Blast.c` 3 of 5, `KuonMenu.c` 26 of 36,
+  `MenuTD.c` 5 of 18, `menu_util.c` 303 of 329, there by up to 289 lines). A
+  `#line` with a number behind each directive moves none, but writes the
+  numbers of `aug2`'s lines into the sources, to be redone at every edit; not taken.
+- **The game's row on `usa` is `aug2`'s** without `-g`, which the stripped ELF
+  cannot show. This replaces `-O4,p -str readonly`, which D1 and D8 record for
+  branch `usa`. Measured on the whole link, one setting taken out of the two
+  3.0b38 and 3.0b52 rows at a time; "functions" are those of 3852 that no longer
+  equal the base's with address and constant fields masked:
+
+  | left out | gate | functions |
+  |---|---|---:|
+  | nothing | OK | 0 |
+  | `-Op` | fails | 1781 |
+  | `-opt level=4` | fails | 2892 |
+  | `-str readonly` | fails | 59 |
+  | `-inline auto,deferred,bottomup` | fails | 604 |
+  | `auto` | fails | 586 |
+  | `deferred` | fails | 248 |
+  | `bottomup` | fails | 74 of 3843 |
+  | `-enum min` | fails | 166 |
+  | `-pragma "cats off"` | OK | 0 |
+  | (`-g` added to the game) | OK | 0 |
+
+  So `cats off` and `-g` have their evidence in `aug2` alone. Other builds of the
+  compiler were not tried again on the whole link; the two tables of
+  `docs/TARGETS.md` have them.
+- **The compiler's process** is as "The developer's compiler process" says:
+  nothing before the game, `sghKoma.c` once more at its end. Without the second
+  one function differs, `__sghKoma_AnimeMove`: measured with the
+  209 files given once each, in link order, to one new compiler. For `aug2` the
+  same run leaves four unlike (`SetScreenPointLight`, `KnMenuModelMng_Draw`,
+  `MenuItemMng_Update`, `__sghKoma_AnimeMove`). That a file is given to the
+  compiler twice is our stand-in for a compiler that stayed loaded between two
+  builds. No single build of a project does it, and that the developers' did is
+  an inference.
+- **The linker's flags** are `-keeplocal off` without `-g`. With `-g`, or with
+  neither, the segment's functions are equal and the file has 1985284 or
+  1985268 bytes for 1409200: the symbols are in it.
+- **One stub**: the register masks of `.reginfo`, whose cause is unknown on
+  both targets ("Rulings on the whole file", 2). `aug2`'s gate does not see them;
+  a gate on the whole file does. The stub is a row of `config/stubs.usa.txt`, the
+  gate's line names it, and `tools/gen_stubs.py` refuses any for `aug2`.
+- **The disc check** (`src/sce/ck01/`) is compiled by ee-gcc 2.9 at the end of the link. It
+  is kept under `src/sce/` for its compiler; whose code it is, Sony's or the
+  publisher's, is unverified.
 
 ### `Seimei/` stands at the root (2026-12-31)
 

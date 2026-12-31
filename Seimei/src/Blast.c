@@ -148,7 +148,11 @@ void UpdateBlast(void)
 
 
                 if (!GameSt.GameMode) {
+#ifdef VERSION_USA
+                    Menu_TD_CallOrder(120067, 922, 1);
+#else
                     Menu_TD_CallOrder(120068, 922, 1);
+#endif
                 }
 
 

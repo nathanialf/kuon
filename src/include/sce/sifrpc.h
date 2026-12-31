@@ -112,6 +112,7 @@ int sceSifInitIopHeap(void);
 void sceSifInitRpc(int mode);
 int sceSifLoadFileReset(void);
 int sceSifLoadModule(void *name, int arglen, const char *args);
+int sceSifLoadStartModuleBuffer(void *addr, int arglen, int args, void *ret);
 int sceSifRebootIop(const char *img);
 int sceSifSetDma(struct sceSifDmaData *sdd, int len);
 unsigned int sceSifSetReg(int reg, int val); /* returns a value */

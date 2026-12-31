@@ -219,7 +219,16 @@ void Menu_TD_SetPos(float *pos) /* derived name */
     sceVu0CopyVector(tmp, pos);
 }
 int Menu_TD_CallOrder(int msg_id, int flag, int check)
+#ifdef VERSION_USA
+{
+    if (msg_id == 120052 || msg_id == 120055)
+    {
+        msg_id = 120120;
+    }
+    if (CheckEventFlag(flag)) {
+#else
 { if (CheckEventFlag(flag)) {
+#endif
         return 0;
     }
 

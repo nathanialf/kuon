@@ -419,7 +419,11 @@ int KnMenuMng_Update(int call_check)
 
     if (GameSt.GameMode != GAME_MODE_MENU)
     {
+#ifdef VERSION_USA
+        Menu_SetDialogMsg(0, 0, 0, 0, 0);
+#else
         Menu_SetDialogMsg(0, 0, 0, 0);
+#endif
         if (s_KnMenuMng.call_mode == KUON_MENU__DMY_MENU)
         {
             s_KnMenuMng.now_call_mode = KUON_MENU__DMY_MENU;

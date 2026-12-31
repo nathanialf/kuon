@@ -232,6 +232,10 @@ def main() -> int:
         print(__doc__)
         return 2
     p = kuon_version.paths()
+    if not base_symbols(p["baseelf"]):
+        print(f"quick_diff: {p['slug']}'s ELF is stripped, so nothing places a name in it; use tools/build.sh gate, "
+              "which names the file and address of the first difference")
+        return 2
     src = os.path.relpath(os.path.abspath(sys.argv[1]), kuon_version.ROOT)
     flags = next((f for pre, f in read_flags(p["flags"]) if src.startswith(pre)), None)
     if flags is None:

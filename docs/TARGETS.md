@@ -3,13 +3,14 @@
 | slug | branch | disc | boot ELF | size | SHA-1 of the file |
 |---|---|---|---|---:|---|
 | `aug2` | `main` | preview build of 2004-08-02, `VER = 1.00` | `SLUS_210.07` | 5678284 | `7124b436f61ebbe5944e4b50b7d4c04475711c11` |
-| `usa` | `usa` | USA retail, SLUS-21007, `VER = 1.02` | `SLUS_210.07` | 1409200 | `daaee74780e8294dd27f06c8649a1d08a141734b` |
+| `usa` | `main` | USA retail, SLUS-21007, `VER = 1.02` | `SLUS_210.07` | 1409200 | `daaee74780e8294dd27f06c8649a1d08a141734b` |
 | `pal` | `pal`, no source yet | PAL retail, SLES-53411, `VER = 1.01` | `SLES_534.11` | 1434928 | `bd495fc0bb5b905b2459ac2441622d19c33bad42` |
 | `jpn` | `jpn`, no source yet | Japanese retail, SLPS-25329, `VER = 1.10` | `SLPS_253.29` | 1394992 | `da035f4d0075fa441ebb2a202e1d7785f40b5769` |
 | `kor` | `kor`, no source yet | Korean retail, SLKA-25171, `VER = 1.01` | `SLKA_251.71` | 1404592 | `681ff3bb7e34d5c147d1d99aea4a01cf01a223e8` |
 
 `main` rebuilds the preview build by the maintainer's ruling of 2026-12-30
-(`docs/DECISIONS.md` D7). The `SYSTEM.CNF` of `aug2` and `usa` reads `BOOT2 =
+(`docs/DECISIONS.md` D7), and `usa` from the same sources (F12). Branch `usa`
+has the earlier single-target tree. The `SYSTEM.CNF` of `aug2` and `usa` reads `BOOT2 =
 cdrom0:\SLUS_210.07;1` (read by `tools/extract_elf.py`). The retail disc's
 volume date is 2004-09-21.
 
@@ -67,9 +68,19 @@ The game's row is inferred. The image records no compiler version and no
 options: its `.comment` is written by the linker, and the producer attribute
 in `.debug` has no version (D8, "Status of D1 and D8"). The row is the one
 that reproduces the bytes; D8 has the measured table of what each setting is
-needed for. On `usa` the game's row is `-O4,p -str readonly`
-(`config/flags.usa.txt` there); D8 says it is still to be measured the same
-way.
+needed for.
+
+### `usa`
+
+The same tools and the same rows (`config/flags.usa.txt`), without the game's
+`-g`. All 3856 functions come out equal under them. What each setting is
+needed for is measured in `docs/DECISIONS.md`, "`usa` on `main`".
+Three things are the target's own (`tools/kuon_version.py`): the compiler
+process had compiled nothing before the game and compiled `sghKoma.c` once more
+at the end; the linker has `-keeplocal off` in place of `-g`; and the
+types and names of the content tables come from `aug2`'s ELF, since this one
+has none, so building `usa` needs both discs. What the two ELFs differ in is in
+`docs/usa/DIFFERENCES.md`.
 
 ## Other targets
 
@@ -77,9 +88,10 @@ way.
 configuration and no source. Every other known version is under "Known versions". The FromSoftware
 IRX modules on the disc (`FSSD.IRX`, `FSSDIVAG.IRX`, `FSSDSYTH.IRX`,
 `FSMFSTRM.IRX`) are candidates too; `aug2`, `jpn` and `kor` carry them with
-their symbol tables ("Known versions"). `usa` is to join `main` with its
-differences inline in the shared files as `VERSION_<SLUG>` blocks, never a
-per-target copy (D7, `docs/FINISHING.md` F12), and so is any later target.
+their symbol tables ("Known versions"). `usa` has joined `main`, its
+differences inline in the shared files as `VERSION_USA` blocks, never a
+per-target copy (D7, `docs/FINISHING.md` F12); any later target joins the same
+way.
 
 ## The PAL ELF (`pal`)
 
@@ -134,8 +146,9 @@ a later 3.0 one the archive does not have, and that the flags are the same.
 
 What is still needed before the first source lands on `pal`: names of
 functions in `config/symbol_addrs.pal.txt` as sources call them (the ELF has
-none; "Names for the other targets" below), and a way for `tools/gen_data_inc.py` to take types from another
-target's debug information, since it reads them from the target's own ELF.
+none; "Names for the other targets" below), and
+the content tables' types from `aug2`'s ELF (`described_by` in
+`tools/kuon_version.py`, as `usa` has it).
 
 ## The Japanese and Korean ELFs (`jpn`, `kor`)
 
@@ -286,7 +299,7 @@ as its only source, or sources that disagree.
 | Asia | Kuon, FromSoftware [c] | SCAJ-20078 [c] | 2004-04-01 [c], *unverified* | DVD-5 [c] | Japanese [c], *unverified* | not held under this code; Redump gives it and SLPS-25329 one entry with one image, `jpn`'s [o] |
 | Korea | 구원, YBM Sisa.com [d, e]; publisher field `YBMSISA.COM` (read) | SLKA-25171 (read, d) | 2004-06-24 [d, e] | DVD-5 [d] | Korean text, Japanese voices [d] | `kor`, branch `kor`: ready, not started |
 | preview | no title on the disc; publisher field `AGETEC` (read) | SLUS-21007 (read, from the boot file's name) | none; built 2004-08-02 (read, f) | DVD-R [f] | English text (read, the font's path in the ELF) | `aug2`, branch `main`: the main target |
-| USA | Kuon, Agetec [g] | SLUS-21007 (read, g) | 2004-12-07 [f, h] or 2004-12-16 [g], *unverified* | DVD-5 [g] | English text (read); English and Japanese voices [g] | `usa`, branch `usa` |
+| USA | Kuon, Agetec [g] | SLUS-21007 (read, g) | 2004-12-07 [f, h] or 2004-12-16 [g], *unverified* | DVD-5 [g] | English text (read); English and Japanese voices [g] | `usa`, branch `main` |
 | Europe | Kuon, Indie Games Productions and Nobilis [h, i] | SLES-53411 (read, i) | *unverified*, below | DVD-5 [i] | English, French, German text (read, i); English and Japanese voices [i] | `pal`, branch `pal`: ready, not started |
 | Europe, promotional disc | Kuon, Indie Games Productions [j, p] | SLES-53411, the retail code [p]; none given in [j] | 2004 as cataloged [j], *unverified*; the label has a 1997-2005 notice [p] | PAL PlayStation 2 DVD [j, p] | English [j] | not held; see below |
 

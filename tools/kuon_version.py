@@ -5,8 +5,8 @@ USA retail disc SLUS-21007 (on both discs SYSTEM.CNF names the boot ELF
 `SLUS_210.07`), `pal`, the European disc SLES-53411 (`SLES_534.11`), `jpn`, the
 Japanese disc SLPS-25329 (`SLPS_253.29`), and `kor`, the Korean disc SLKA-25171
 (`SLKA_251.71`). A target is configured when config/sha1sums.<slug>.txt exists:
-`aug2` on branch `main`, each other on the branch of its own name. `pal`, `jpn`
-and `kor` hold no source yet (docs/DECISIONS.md D7, docs/TARGETS.md).
+`aug2` and `usa` on branch `main`, from the same sources (VERSION_<SLUG> blocks,
+tools/version_text.py). `pal`, `jpn` and `kor` have a branch and no source yet (docs/DECISIONS.md D7, docs/TARGETS.md).
 `VERSION=<slug>` picks one, otherwise the first configured in VERSIONS order.
 Another target (another region, the disc's IRX modules) joins by adding its
 slug here and its config files, with its differences inline in the shared
@@ -31,6 +31,8 @@ DISCS = {
         "image": "Kuon_Aug2.bin",
         "text": (0x100000, 0x21C634),
         "gate": "segment", "publish_unmatched_names": True,
+        # With the symbol table, the debug information and the relocations.
+        "ldflags": "-g",
         # The developer's compiler process had compiled this file before it
         # compiled the rest (tools/compile_game.py; docs/DECISIONS.md, "The
         # developer's compiler process").
@@ -46,6 +48,15 @@ DISCS = {
         # the segment's start to the end of the last function a `jal`
         # reaches (docs/SURVEY.md). VU microcode and data follow.
         "text": (0x100000, 0x21C8EC),
+        # Stripped: the names and types of the content tables come from this
+        # target's ELF (tools/gen_data_inc.py).
+        "described_by": "aug2",
+        # A new compiler process, which compiled this file once more after the
+        # rest (the same record).
+        "compiled_again": ("Seimei/src/MiniGame/sgh/sghKoma.c",),
+        # Without a symbol table and without names of the output sections
+        # (docs/DECISIONS.md D2).
+        "ldflags": "-keeplocal off",
     },
     "pal": {
         "region": "PAL retail",
@@ -105,6 +116,7 @@ def paths(slug: str | None = None) -> dict[str, Path]:
         "link_order": ROOT / "config" / f"link_order.{s}.txt",
         "lcf": ROOT / "config" / f"link.{s}.lcf",
         "functions": ROOT / "config" / f"functions.{s}.txt",
+        "stubs": ROOT / "config" / f"stubs.{s}.txt",
         "flags": ROOT / "config" / f"flags.{s}.txt",
         "build": ROOT / "build" / s,
         "elf": ROOT / "build" / s / "kuon.elf",
@@ -120,4 +132,7 @@ if __name__ == "__main__":
     import sys
 
     p = paths()
-    print(p[sys.argv[1]] if len(sys.argv) > 1 else p["slug"])
+    if sys.argv[1:] == ["needs"]:  # the targets whose ELF this one's build reads
+        print(p["slug"], DISCS[p["slug"]].get("described_by", ""))
+    else:
+        print(p[sys.argv[1]] if len(sys.argv) > 1 else p["slug"])

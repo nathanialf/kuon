@@ -25,7 +25,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kuon_version  # noqa: E402
-from compile_game import compiled_before  # noqa: E402
+import version_text  # noqa: E402
+from compile_game import GAME, compiled_before  # noqa: E402
+import gen_stubs  # noqa: E402
 from gen_data_inc import include_name, read_schema, schema_path  # noqa: E402
 from kuon_elf import obj_path, read_link_order  # noqa: E402
 
@@ -83,22 +85,28 @@ def main() -> int:
     absent = sorted(s for s in sources if not (ROOT / s).exists())
     vu_texts = {s: [f"{os.path.dirname(s)}/{f}" for f in VU_INCLUDE.findall((ROOT / s).read_text())]
                 for s in sources if s.endswith(".dsm") and s not in absent}
-    stray = sorted(on_disk - set(sources) - set(patch_sources) - {t for v in vu_texts.values() for t in v})
+    # A source only another target links is in the tree for that one.
+    listed = {s for v in kuon_version.configured_versions() for s in read_link_order(v)}
+    stray = sorted(on_disk - listed - set(patch_sources) - {t for v in vu_texts.values() for t in v})
     if stray or absent:
         for s in stray:
             print(f"gen_ninja: {s} is in the tree but "
-                  + ("no .dsm includes it" if s.endswith(".vsm") else f"{p['link_order'].name} does not list it"),
+                  + ("no .dsm includes it" if s.endswith(".vsm") else "no config/link_order.<slug>.txt lists it"),
                   file=sys.stderr)
         for s in absent:
             print(f"gen_ninja: {p['link_order'].name} lists {s}, which does not exist", file=sys.stderr)
+        return 1
+    blocks = version_text.problems(GAME)
+    if blocks:
+        print("\n".join(f"gen_ninja: {line}" for line in blocks), file=sys.stderr)
         return 1
     b = f"build/{slug}"
     incs = {}
     for s, symbol, _ in read_schema(slug):
         name = include_name(s, symbol)
-        if s not in sources or f'#include "{name}"' not in (ROOT / s).read_text(errors="replace"):
+        if s not in sources or f'{"." if s.endswith(".s") else "#"}include "{name}"' not in (ROOT / s).read_text(errors="replace"):
             print(f"gen_ninja: {schema_path(slug).name} has a row for {s} {symbol}, "
-                  + (f'which does not #include "{name}"' if s in sources else "which the link order does not list"),
+                  + (f'which does not include "{name}"' if s in sources else "which the link order does not list"),
                   file=sys.stderr)
             return 1
         incs.setdefault(s, []).append(f"{b}/inc/{name}")
@@ -108,6 +116,7 @@ def main() -> int:
         f"builddir = {b}",
         "wibo = tools/cc/wibo",
         f"mwld = tools/cc/{kuon_version.COMPILER}/mwldps2.exe",
+        f"ldflags = {kuon_version.DISCS[slug]['ldflags']}",
         "",
         "rule mwcc",
         f"  command = VERSION={slug} {py} tools/compile_game.py $rsp $compiler $flags",
@@ -126,8 +135,11 @@ def main() -> int:
         "rule kpatch",
         f"  command = {py} tools/link_kpatch.py $name $out $addr 256 $in",
         "  description = KPATCH $name",
+        "rule stubs",
+        f"  command = VERSION={slug} {py} tools/gen_stubs.py",
+        "  description = STUBS",
         "rule ld",
-        "  command = rm -f $out && MWLibraries=. $wibo $mwld -g -nostdlib -main _start -map -o $out $lcf @$out.rsp",
+        "  command = rm -f $out && MWLibraries=. $wibo $mwld $ldflags -nostdlib -main _start -map -o $out $lcf @$out.rsp",
         "  rspfile = $out.rsp",
         "  rspfile_content = $in",
         "  description = LD $out",
@@ -165,10 +177,11 @@ def main() -> int:
             out += [f"build {o}: {fl[0]} {s} | {' '.join(vu_texts[s])}".rstrip(" |"), f"  flags = {fl[1]}",
                     f"  dir = {os.path.dirname(s)}"]
             continue
-        out += [f"build {o}: {fl[0]} {s} | {' '.join(headers + incs.get(s, []))}".rstrip(" |"), f"  flags = {fl[1]}"]
+        values = f" -Wa,-I{b}/inc" if s.endswith(".s") and s in incs else ""
+        out += [f"build {o}: {fl[0]} {s} | {' '.join(headers + incs.get(s, []))}".rstrip(" |"), f"  flags = {fl[1]}{values}"]
     for n, ((word, fl), group) in enumerate(game.items()):
         o = " ".join(str(obj_path(p["build"], s).relative_to(ROOT)) for s in group)
-        needs = headers + [i for s in group for i in incs.get(s, [])] + ["tools/compile_game.py", "tools/kuon_version.py"]
+        needs = headers + [i for s in group for i in incs.get(s, [])] + ["tools/compile_game.py", "tools/version_text.py", "tools/kuon_version.py"]
         out += [f"build {o}: mwcc {' '.join(group)} | {' '.join(needs)}", f"  flags = {fl}", f"  compiler = {word}", f"  count = {len(group)}", f"  rsp = {b}/game{n}.rsp"]
     for s in compiled_before(slug)[1]:
         print(f"gen_ninja: note: {s} is not in the tree; the game is compiled without it before the rest "
@@ -177,6 +190,10 @@ def main() -> int:
         out.append(f"build {' '.join(i for v in incs.values() for i in v)}: geninc | "
                    f"{schema_path(slug).relative_to(ROOT)} {p['baseelf'].relative_to(ROOT)} "
                    "tools/gen_data_inc.py tools/debug_dump.py")
+    stubs = [str(o.relative_to(ROOT)) for o in gen_stubs.objects(slug)]
+    if stubs:
+        out.append(f"build {' '.join(stubs)}: stubs | {p['stubs'].relative_to(ROOT)} {p['baseelf'].relative_to(ROOT)} tools/gen_stubs.py")
+        objs += stubs
     out += [
         f"build {b}/kuon.elf | {b}/kuon.elf.xMAP: ld {' '.join(objs)} | {p['lcf'].relative_to(ROOT)}",
         f"  lcf = {p['lcf'].relative_to(ROOT)}",

@@ -355,13 +355,22 @@ int MenuReadFile(unsigned char **pOutputData, char *pFileName);
 int MenuReLoadFile(enum _KUON_MENU__RELOAD_FLAG_EN _type);
 void Menu_DialogUpdate(void);
 void Menu_DialogDraw(void);
+#ifdef VERSION_USA
+/* derived name of the last parameter: the keys for yes and no change places */
+void Menu_SetDialogMsg(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr, int arg,
+                       enum _MENU_DIALOG_CALL_TYPE_EN type, int key_swap);
+void Menu_SetDialogMsgStr(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr, int arg,
+                          enum _MENU_DIALOG_CALL_TYPE_EN type, int iSndId,
+                          int key_swap); /* derived name */
+#else
 void Menu_SetDialogMsg(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr, int arg,
                        enum _MENU_DIALOG_CALL_TYPE_EN type);
 void Menu_SetDialogMsgStr(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr, int arg,
                           enum _MENU_DIALOG_CALL_TYPE_EN type, int iSndId); /* derived name */
-int Menu_GetDialogResult(enum _MENU_DIALOG_RESULT_ID id);                   /* derived name */
-void Menu_ResetDialog(enum _MENU_DIALOG_RESULT_ID id);                      /* derived name */
-int Menu_IsDialogUse(void);                                                 /* derived name */
+#endif
+int Menu_GetDialogResult(enum _MENU_DIALOG_RESULT_ID id); /* derived name */
+void Menu_ResetDialog(enum _MENU_DIALOG_RESULT_ID id);    /* derived name */
+int Menu_IsDialogUse(void);                               /* derived name */
 void Menu_UtilUpdate(void);
 void Menu_SetNoSndOff(int off);
 int Menu_GetNoSndOff(void);
