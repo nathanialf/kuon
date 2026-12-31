@@ -753,3 +753,6 @@
 007938e0 008fa150 .bss src/Seimei/src/My.c
 00214090 00214ff4 .text src/Seimei/src/Event0006.c
 00250460 00250520 .data src/Seimei/src/Event0006.c
+0012e9a0 00132088 .text src/Seimei/src/Anim.c
+00252f70 00252f88 .rodata src/Seimei/src/Anim.c
+00257880 00257888 .sbss src/Seimei/src/Anim.c
