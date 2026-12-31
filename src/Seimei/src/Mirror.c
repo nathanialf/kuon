@@ -75,6 +75,7 @@ typedef struct {
 static void UpdateWaterSurface(WATER_SURFACE_MNG *lpWaterMng);
 static void DrawWaterSurface(WATER_SURFACE_MNG *lpWaterMng);
 static void MakeMirrorTexture(void);
+static void SetWaterSurface(int No, WATER_INFO *lpWaterInfo);
 
 /* No camera refers to WaterInfo_6_4, _51_4, _72_0, _77_1, _84_3 and _86_3: the link removed them. That
    they had initialisers, in this order, is read from .debug, the values are not in the image
@@ -485,7 +486,6 @@ void InitMirror(void)
 
 
 
-
     for (x = 0; x < WATER_GRID_NUM; x++) {
         for (z = 0; z < WATER_GRID_NUM; z++) {
             WorldPos[x][z][0] = WATER_GRID_SIZE * ((float)x - 2.5f);
@@ -503,6 +503,34 @@ void InitMirror(void)
     sCurWaterCameraInfo = NULL;
 }
 
+
+
+
+
+
+void SetMirror(unsigned char SceneNo, unsigned char CameraNo)
+{
+    WATER_INFO *lpWaterInfo;
+    int i;
+
+    memset(WaterSurfaceMng, 0, sizeof(WaterSurfaceMng));
+
+    sCurWaterCameraInfo = WaterCameraInfo;
+    while (1) {
+        if (sCurWaterCameraInfo->SceneNo == 0) { sCurWaterCameraInfo = NULL; return; }
+        if (sCurWaterCameraInfo->SceneNo == SceneNo && sCurWaterCameraInfo->CameraNo == CameraNo) break;
+        sCurWaterCameraInfo++;
+    }
+
+    lpWaterInfo = sCurWaterCameraInfo->lpWaterInfo;
+    for (i = 0; i < sCurWaterCameraInfo->InfoNum; i++)
+        SetWaterSurface(i, &lpWaterInfo[i]);
+}
+
+
+
+
+
 /* Derived name: the image has no copy of this function. */
 static void SetWaterSurface(int No, WATER_INFO *lpWaterInfo)
 {
@@ -519,34 +547,6 @@ static void SetWaterSurface(int No, WATER_INFO *lpWaterInfo)
     lpWaterMng->Speed[1] = 0.05235f;
     lpWaterMng->lpWaterInfo = lpWaterInfo;
 }
-
-void SetMirror(unsigned char SceneNo, unsigned char CameraNo)
-{
-    WATER_INFO *lpWaterInfo;
-    int i;
-    memset(WaterSurfaceMng, 0, sizeof(WaterSurfaceMng));
-    sCurWaterCameraInfo = WaterCameraInfo;
-    while (1) {
-        if (sCurWaterCameraInfo->SceneNo == 0) { sCurWaterCameraInfo = NULL; return; }
-        if (sCurWaterCameraInfo->SceneNo == SceneNo && sCurWaterCameraInfo->CameraNo == CameraNo) break;
-        sCurWaterCameraInfo++;
-    }
-    lpWaterInfo = sCurWaterCameraInfo->lpWaterInfo;
-    for (i = 0; i < sCurWaterCameraInfo->InfoNum; i++)
-        SetWaterSurface(i, &lpWaterInfo[i]);
-}
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -776,7 +776,7 @@ static void DrawWaterSurface(WATER_SURFACE_MNG *lpWaterMng)
 static void MakeMirrorTexture(void)
 {
     unsigned int *lpCurDMA = lpMdlPacketMem;
-    DRAWENV *lpDrawEnv =
+    sceGsDrawEnv *lpDrawEnv =
         (lpDrawMng->dbBufID == 0) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
     *lpCurDMA++ = DMA_CNT(6);

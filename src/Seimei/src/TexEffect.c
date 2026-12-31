@@ -71,11 +71,11 @@ static unsigned int *MakeCrackTexture(unsigned int *lpCurDMA, TEX_MNG *lpSrcTexM
                                       float Scale);
 static unsigned int *ReplaceDrawEnv(unsigned int *lpCurDMA, TEX_MNG *lpTexMng);
 static unsigned int *RestoreDrawEnv(unsigned int *lpCurDMA);
+static void ResetBloodStain(void);
 
 void InitTextureScroll(void)
 {
     TEX_SCROLL_MNG *lpTexScrollMng;
-
 
 
 
@@ -255,7 +255,7 @@ unsigned int *SetCircleTexture(void) /* derived name */
 
 unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName, float Scale)
 {
-    DRAWENV *lpDrawEnv =
+    sceGsDrawEnv *lpDrawEnv =
         lpDrawMng->dbBufID == 0 ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     TEX_MNG *lpSrcTexMng;
     TEX_MNG *lpAlphaTexMng;
@@ -366,6 +366,41 @@ unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName,
     return lpCurDMA;
 }
 
+
+
+
+
+
+
+void InitBloodStain(void)
+{
+    TexEffectMng.BloodStain = 0;
+    TexEffectMng.CrackState = 0;
+    if (GameSt.sceneNo == 81) {
+        TexEffectMng.CrackCenter[0] = 0.0f;
+        TexEffectMng.CrackCenter[1] = -0.5f;
+        TexEffectMng.CrackScaleMax = 2.0f;
+        TexEffectMng.CrackSpeed = 0.002f;
+    } else {
+
+        TexEffectMng.CrackCenter[0] = 35.0f / 256.0f;
+        TexEffectMng.CrackCenter[1] = -52.0f / 256.0f;
+        TexEffectMng.CrackScaleMax = 2.0f;
+        TexEffectMng.CrackSpeed = 0.005f;
+    }
+    TexEffectMng.CrackScale = 0.0f;
+    TexEffectMng.FloorScale = 0.0f;
+    TexEffectMng.lpCrackTexList = NULL;
+
+
+    if (GameSt.sceneNo == 81 || GameSt.sceneNo == 83)
+        ResetBloodStain();
+}
+
+
+
+
+
 /* Clears the stains and scatters the points that leave them. */
 static void ResetBloodStain(void) /* derived name */
 {
@@ -384,41 +419,6 @@ static void ResetBloodStain(void) /* derived name */
     }
     TexEffectMng.BloodStain = 1;
 }
-
-void InitBloodStain(void)
-{
-    TexEffectMng.BloodStain = 0;
-    TexEffectMng.CrackState = 0;
-    if (GameSt.sceneNo == 81) {
-        TexEffectMng.CrackCenter[0] = 0.0f;
-        TexEffectMng.CrackCenter[1] = -0.5f;
-        TexEffectMng.CrackScaleMax = 2.0f;
-        TexEffectMng.CrackSpeed = 0.002f;
-    } else {
-        TexEffectMng.CrackCenter[0] = 35.0f / 256.0f;
-        TexEffectMng.CrackCenter[1] = -52.0f / 256.0f;
-        TexEffectMng.CrackScaleMax = 2.0f;
-        TexEffectMng.CrackSpeed = 0.005f;
-    }
-    TexEffectMng.CrackScale = 0.0f;
-    TexEffectMng.FloorScale = 0.0f;
-    TexEffectMng.lpCrackTexList = NULL;
-    if (GameSt.sceneNo == 81 || GameSt.sceneNo == 83)
-        ResetBloodStain();
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -818,7 +818,7 @@ static unsigned int *ReplaceDrawEnv(unsigned int *lpCurDMA, TEX_MNG *lpTexMng)
 
 static unsigned int *RestoreDrawEnv(unsigned int *lpCurDMA)
 {
-    DRAWENV *lpDrawEnv =
+    sceGsDrawEnv *lpDrawEnv =
         lpDrawMng->dbBufID == 0 ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
     *lpCurDMA++ = DMA_CNT(7);

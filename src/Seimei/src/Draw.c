@@ -1,8 +1,3 @@
-/*
- * Draw.c
- *
- * The view, the lights and the packets of a model.
- */
 #include "Draw.h"
 #include "Anim.h"
 #include "Camera.h"
@@ -78,11 +73,16 @@ static unsigned int *SetTexScrollPacket(unsigned int *lpCurDMA, unsigned char Te
                                         float GeomScale);
 static unsigned int *SetTexScrollSfxPacket(unsigned int *lpCurDMA, struct _mdlmng *lpMdlMng);
 static float GetScreenDist(float fov);
+
+
 void DrawInit(void)
 { int i;
     memset(lpDrawMng, 0, sizeof(DRAWMNG));
+
+
     sceGsResetPath();
     sceGsResetGraph(0, 1, 2, 0);
+
 
     InitVramMng(SCREEN_W, SCREEN_H, PSMCT24, PSMZ24);
 

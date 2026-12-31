@@ -149,7 +149,7 @@ static char *MGGetDiceMsg(unsigned char num) /* derived name */
     case 6:
         return (char *)KnMsgMng_GetMsgStr(300382);
     default:
-        return (char *)L"";
+        return "\0";
     }
 }
 

@@ -283,18 +283,18 @@ void SetTimerFrameNum(unsigned char FrameNum)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+/* The difference of the two dice. */
+static unsigned char GetSubNum(unsigned char Num0, unsigned char Num1) /* derived name */
+{
+    if (Num0 > Num1)
+    {
+        return Num0 - Num1;
+    }
+    else
+    {
+        return Num1 - Num0;
+    }
+}
 
 
 
@@ -1243,30 +1243,30 @@ static void PadDiceThrowCPU(void)
     }
 }
 
-/* The difference of the two dice. */
-static unsigned char GetSubNum(unsigned char Num0, unsigned char Num1) /* derived name */
-{
-    if (Num0 > Num1)
-    {
-        return Num0 - Num1;
-    }
-    else
-    {
-        return Num1 - Num0;
-    }
-}
+
+
+
+
+
 
 static void PadChoisePieceCPU(void)
 {
+
     MGPIECETBL *pTable = GetPieceTable();
     MGDIEANIME *pDieAnimeInfo = GetDieAnimeInfo();
     MGPIECEANIME *pPieceAnime = GetPieceAnimeInfo(); /* derived name */
+
+
     switch (GetAIType())
     {
     case 0:
+
+
+
         g_ChoiseDiePos = 255;
         g_ChoisePiecePos = 255;
         GameSt.sceneNo = 24;
+
 
         if (pDieAnimeInfo[0].num > 0)
         {

@@ -51,6 +51,30 @@ typedef struct {
     unsigned int ItemObjectData;
 } MAP_HEAD; /* derived name */
 
+/* The light of the map, behind the header. */
+typedef struct {
+    unsigned int unused0;
+    unsigned char MapAmbR;
+    unsigned char MapAmbG;
+    unsigned char MapAmbB;
+    unsigned char unused1;
+    unsigned char glare;
+    unsigned char unused3[3];
+    unsigned int unused2[5];
+} MAP_INFO; /* derived name */
+
+/* The kinds of parts a map file has. */
+enum {
+    PARTS_MAP,
+    PARTS_OBJ,
+    PARTS_ENE,
+    PARTS_PATH,
+    PARTS_SFX,
+    PARTS_EVENT,
+    PARTS_SE,
+    PARTS_ITEM
+}; /* derived names */
+
 typedef struct {
     sceVu0FVECTOR Pos;
     sceVu0FVECTOR Ang;
@@ -85,6 +109,86 @@ struct _EVT_DATA_ST {
     int EventSaveFlag2;
     int EventSaveCtrlFlag2;
     int EventData3;
+};
+
+struct _OBJ_DATA_ST {
+    int CtrlId;
+    int IndexId;
+    int EventKind;
+    int EventData1;
+    int EventData2;
+    float EventDist;
+    float EventAng;
+    int LightId;
+    int SeId;
+    int AnimId;
+    int DrawOn_MP_CtrlId;
+    unsigned int obj_shadow : 1;
+    unsigned int char_shadow : 1;
+    unsigned int use_item : 1;
+    unsigned int Flag4_8 : 5;
+    unsigned int init_play : 1;
+    unsigned int init_rand : 1;
+    unsigned int vault : 1;
+    unsigned int Flag12_16 : 5;
+    unsigned int draw_use : 1;
+    unsigned int Flag18_32 : 15;
+    int dmy2[4];
+};
+
+struct _ENE_DATA_ST {
+    int CtrlId;
+    int AA_EventFlag;
+    int AA_RandRatio;
+    int dmy[8];
+    unsigned int Flag1_16 : 16;
+    unsigned int AutoAppearOn : 1;
+    unsigned int Flag18_32 : 15;
+    int dmy2[4];
+};
+
+struct _PATH_DATA_ST {
+    int CtrlId;
+    int FollowId;
+    int FollowType;
+    int ParentPath;
+    int ChildPath;
+    int dmy[6];
+    unsigned int Flag1_32 : 32;
+    int dmy2[4];
+};
+
+struct _SFX_DATA_ST {
+    int CtrlId;
+    int FollowId;
+    int FollowType;
+    int DrawOn_MP_CtrlId;
+    int dmy[7];
+    unsigned int use_normal : 1;
+    unsigned int Flag2_16 : 15;
+    unsigned int draw_use : 1;
+    unsigned int Flag18_32 : 15;
+    int dmy2[4];
+};
+
+struct _SE_DATA_ST {
+    int CtrlId;
+    int FollowType;
+    int FollowId;
+    int InitWait;
+    float MaxDist;
+    int MaxVol;
+    float MinDist;
+    int StopFlag;
+    int Pitch;
+    int PlayFrm;
+    float Reverb;
+    unsigned int InitPlayOff : 1;
+    unsigned int Flag1_32 : 31;
+    unsigned int InitWaitRand;
+    unsigned int MaxVolRand;
+    unsigned int PitchRand;
+    unsigned int PlayFrmRand;
 };
 
 unsigned char **GetMapFileBuf(void);

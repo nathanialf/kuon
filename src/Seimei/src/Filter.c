@@ -147,7 +147,7 @@ static void CopySmallFrameBuffer(void)
 {
     static unsigned int DMABuf[120];
     unsigned int *lpCurDMA = DMABuf;
-    DRAWENV *lpDrawEnv =
+    sceGsDrawEnv *lpDrawEnv =
         (lpDrawMng->dbBufID == 1) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
     *lpCurDMA++ = DMA_CNT(21);
@@ -632,7 +632,7 @@ void SetBlurFilter(int Mode)
 void DrawBlurFilter(void)
 {
     unsigned int *lpCurDMA = lpMdlPacketMem;
-    DRAWENV *lpDrawEnv;
+    sceGsDrawEnv *lpDrawEnv;
     unsigned char Rate; /* derived name */
 
 
@@ -1519,7 +1519,7 @@ static void ResetCharaPriority(unsigned char Priority)
 void DrawNegaPosiFilter(void)
 {
     unsigned int *lpCurDMA = lpMdlPacketMem;
-    DRAWENV *lpDrawEnv =
+    sceGsDrawEnv *lpDrawEnv =
         (lpDrawMng->dbBufID == 0) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     unsigned char Rate = GameSt.NegaPosi;        /* derived name */
     unsigned char RateB = 128 - GameSt.NegaPosi; /* derived name */
@@ -1652,7 +1652,7 @@ void SetGlareFilter(int Mode)
 void DrawGlareFilter(void)
 {
     unsigned int *lpCurDMA = lpMdlPacketMem;
-    DRAWENV *lpDrawEnv = (lpDrawMng->dbBufID == 0) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
+    sceGsDrawEnv *lpDrawEnv = (lpDrawMng->dbBufID == 0) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     GLARE_INFO *lpGlareInfo = &lpDebugParam->GlareInfo[GameSt.GlareId];
     int i;
     unsigned int Fbp;
@@ -1859,7 +1859,7 @@ void DrawGlareFilter(void)
 void DrawBilinerFilter(void)
 {
     unsigned int *lpCurDMA = lpMdlPacketMem;
-    DRAWENV *lpDrawEnv =
+    sceGsDrawEnv *lpDrawEnv =
         (lpDrawMng->dbBufID == 0) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
 
@@ -1974,7 +1974,7 @@ void DrawFrameFilter(void)
     sceVu0IVECTOR col = {128, 128, 128, 255};
 
 
-    DRAWENV *lpDrawEnv =
+    sceGsDrawEnv *lpDrawEnv =
         (lpDrawMng->dbBufID == 0) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
 
@@ -2095,7 +2095,7 @@ void DrawBrightnessFilter(void)
 
 
     unsigned int *lpCurDMA = lpMdlPacketMem;
-    DRAWENV *lpDrawEnv =
+    sceGsDrawEnv *lpDrawEnv =
         (lpDrawMng->dbBufID == 0) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     int i;
 
@@ -2282,7 +2282,7 @@ static void CopyFrameBuffer(void)
 
 
 
-    DRAWENV *lpDrawEnv =
+    sceGsDrawEnv *lpDrawEnv =
         (lpDrawMng->dbBufID == 1) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     *lpCurDMA++ = DMA_CNT(6);
     *lpCurDMA++ = 0;

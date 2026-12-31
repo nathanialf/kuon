@@ -22,6 +22,47 @@
 
 static VRAMMNG VramMngSt;
 VRAMMNG *lpVramMng = &VramMngSt;
+static int GetFrameSize(int w, int h, int psm);
+static int GetZBufSize(int w, int h, int zpsm);
+static int GetClutByte(int cpsm);
+
+
+
+void InitVramMng(int w, int h, int psm, int zpsm)
+{
+    int BufferSize = GetFrameSize(w, h, psm) / 4 / 2048;
+
+
+
+    sceGsSetDefDBuff((void *)&lpDrawMng->dbBuf, psm, w, h, 3, zpsm, 1);
+
+
+    lpDrawMng->dbBuf.draw0.frame1.FBP = BufferSize;
+    lpDrawMng->dbBuf.draw1.frame1.FBP = 0;
+
+    lpDrawMng->dbBuf.draw0.frame1.FBMSK = 0xFF000000;
+    lpDrawMng->dbBuf.draw1.frame1.FBMSK = 0xFF000000;
+
+    lpDrawMng->dbBuf.draw0.zbuf1.ZBP = BufferSize * 2;
+    lpDrawMng->dbBuf.draw1.zbuf1.ZBP = BufferSize * 2;
+
+    lpDrawMng->dbBuf.disp[0].dispfb.FBP = 0;
+    lpDrawMng->dbBuf.disp[1].dispfb.FBP = BufferSize;
+    sceGsSwapDBuff((void *)&lpDrawMng->dbBuf, lpDrawMng->dbBufID);
+
+
+
+
+
+    lpDrawMng->dbBufID = !lpDrawMng->dbBufID;
+
+    lpVramMng->base = GetZBufSize(w, h, zpsm) + GetFrameSize(w, h, psm) * 2;
+    lpVramMng->addr = lpVramMng->base;
+}
+
+
+
+
 
 /* The bytes of a frame buffer. */
 static int GetFrameSize(int w, int h, int psm) /* derived name */
@@ -39,6 +80,10 @@ static int GetFrameSize(int w, int h, int psm) /* derived name */
     return w * h * 4;
 }
 
+
+
+
+
 /* The bytes of a depth buffer. */
 static int GetZBufSize(int w, int h, int zpsm) /* derived name */
 {
@@ -55,54 +100,9 @@ static int GetZBufSize(int w, int h, int zpsm) /* derived name */
     return w * h * 4;
 }
 
-void InitVramMng(int w, int h, int psm, int zpsm)
-{
-    int BufferSize = GetFrameSize(w, h, psm) / 4 / 2048;
-    sceGsSetDefDBuff((void *)&lpDrawMng->dbBuf, psm, w, h, 3, zpsm, 1);
-    lpDrawMng->dbBuf.draw0.frame1.FBP = BufferSize;
-    lpDrawMng->dbBuf.draw1.frame1.FBP = 0;
-    lpDrawMng->dbBuf.draw0.frame1.FBMSK = 0xFF000000;
-    lpDrawMng->dbBuf.draw1.frame1.FBMSK = 0xFF000000;
-    lpDrawMng->dbBuf.draw0.zbuf1.ZBP = BufferSize * 2;
-    lpDrawMng->dbBuf.draw1.zbuf1.ZBP = BufferSize * 2;
-    lpDrawMng->dbBuf.disp[0].dispfb.FBP = 0;
-    lpDrawMng->dbBuf.disp[1].dispfb.FBP = BufferSize;
-    sceGsSwapDBuff((void *)&lpDrawMng->dbBuf, lpDrawMng->dbBufID);
-    lpDrawMng->dbBufID = !lpDrawMng->dbBufID;
-    lpVramMng->base = GetZBufSize(w, h, zpsm) + GetFrameSize(w, h, psm) * 2;
-    lpVramMng->addr = lpVramMng->base;
-}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* The bytes of a CLUT entry. */
-static int GetClutByte(int cpsm) /* derived name */
-{
-    switch (cpsm)
-    {
-    case PSMCT32:
-        return 4;
-    case PSMCT16:
-        return 2;
-    case PSMCT16S:
-        return 2;
-    }
-    return 0;
-}
 
 int GetTexSize(int w, int h, int psm)
 {
@@ -165,20 +165,20 @@ int GetClutSize(int psm, int cpsm)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* The bytes of a CLUT entry. */
+static int GetClutByte(int cpsm) /* derived name */
+{
+    switch (cpsm)
+    {
+    case PSMCT32:
+        return 4;
+    case PSMCT16:
+        return 2;
+    case PSMCT16S:
+        return 2;
+    }
+    return 0;
+}
 
 
 

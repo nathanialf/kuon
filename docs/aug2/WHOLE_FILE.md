@@ -6,18 +6,18 @@ whole file against the base". The columns are explained in the tool's docstring.
 
 | part | against the base |
 |---|---|
-| `ELF header` | e_shoff 5700676, want 5677844 |
+| `ELF header` | e_shoff 5700100, want 5677844 |
 | `program header 0` | equal |
 | `program header 1` | equal |
 | `(null)` | equal |
 | `.shstrtab` | equal |
 | `.strtab` | differs: 96465 bytes, want 97142 |
-| `.symtab` | differs: 112832 bytes, want 112832; 5974 of 7052 symbols equal, 1077 more but for the number in the name, 1 ours only, 1 the base's only |
+| `.symtab` | differs: 112832 bytes, want 112832; 5974 of 7052 symbols equal, 1078 more but for the number in the name, 0 ours only, 0 the base's only |
 | `main` | equal |
 | `.relmain` | differs: 366160 bytes, want 366160; 45770 of 45770 equal in offset, type and address; 0 out of order |
 | `heap` | equal |
-| `.debug` | differs: 3083430 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 205 files with the base's types and variables, 21 in its order; functions: 5 differ in names or types, 0 in order, 8 in places |
-| `.line` | differs: 634374 bytes, want 616404; of 2653 tables 1677 equal, 365 up to one offset |
+| `.debug` | differs: 3082797 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 205 files with the base's types and variables, 21 in its order; functions: 5 differ in names or types, 0 in order, 8 in places |
+| `.line` | differs: 634434 bytes, want 616404; of 2653 tables 1703 equal, 361 up to one offset |
 | `.comment` | equal |
 | `.reginfo` | differs: 24 bytes, want 24; FPU mask 07ffffff, want ffffffff |
 
@@ -25,10 +25,10 @@ whole file against the base". The columns are explained in the tool's docstring.
 
 | source | .debug | ± | .line | ± | types | arrays | variables | names | order | places | sequence | lines | numbers |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| src/Rta.c | 15029 | +6176 | 4990 | +730 | 0 / 9 | +16 | 0 | 0 | 0 | 0 | no | 0 / 3 / 12 | 8 |
+| src/Rta.c | 15029 | +5543 | 4990 | +730 | 0 / 7 | +8 | 0 | 0 | 0 | 0 | no | 0 / 3 / 12 | 8 |
 | lib/libaio.c | 4331 | -667 | 1182 | +0 | 2 / 0 | -5 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 4 |
 | fslib/lib/fslibhit.c | 2201 | -263 | 118 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 1 / 0 | 0 |
-| src/Anim.c | 33984 | +155 | 5158 | +0 | 0 | +0 | 0 | 2 | 0 | 0 | no | 30 / 0 / 1 | 2 |
+| src/Anim.c | 33984 | +155 | 5158 | +0 | 0 | +0 | 0 | 2 | 0 | 0 | no | 31 / 0 / 0 | 2 |
 | fslib/lib/fslibsd.c | 7190 | +93 | 1414 | +40 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 4 / 9 | 1 |
 | src/FrontEnd/FrontEnd_Card.c | 21892 | +75 | 6218 | +0 | 0 | +0 | 0 | 2 | 0 | 1 | no | 21 / 0 / 0 | 28 |
 | fslib/lib/fslibsdsynth.c | 19498 | -72 | 9110 | +90 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 12 / 28 | 4 |
@@ -38,7 +38,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/sfx/SfxFileIO.c | 5563 | +36 | 1102 | +30 | 0 | +1 | 0 | 0 | 0 | 0 | no | 1 / 4 / 4 | 21 |
 | src/sfx/SfxPLight.c | 8691 | +36 | 2550 | +240 | 0 | +1 | 0 | 0 | 0 | 0 | no | 0 / 0 / 15 | 3 |
 | src/sfx/SfxScriptIF.c | 2175 | +36 | 464 | +10 | 0 | +1 | 0 | 0 | 0 | 0 | no | 0 / 1 / 2 | 2 |
-| src/MyThk.c | 33272 | -18 | 3826 | -20 | 0 | +0 | 0 | 0 | 0 | 3 | no | 8 / 3 / 1 | 3 |
+| src/MyThk.c | 33272 | -18 | 3826 | +0 | 0 | +0 | 0 | 0 | 0 | 3 | no | 12 / 0 / 0 | 3 |
 | src/sfx/SfxBugs.c | 12571 | -6 | 1976 | +30 | 0 | +0 | 0 | 0 | 0 | 1 | no | 0 / 0 / 7 | 3 |
 | fslib/lib/FsFont.c | 14519 | +0 | 6454 | +150 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 5 / 23 | 0 |
 | fslib/lib/FsFontDraw.c | 16165 | +0 | 5256 | +150 | 0 | +0 | 0 | 0 | 0 | 0 | no | 1 / 4 / 12 | 0 |
@@ -64,7 +64,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/DepthAlpha.c | 12452 | +0 | 2382 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 4 |
 | src/Dizzy.c | 28053 | +0 | 7470 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 15 / 0 / 0 | 4 |
 | src/Drama.c | 25231 | +0 | 4678 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 16 / 0 / 0 | 8 |
-| src/Draw.c | 48346 | +0 | 12698 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 30 / 0 / 1 | 24 |
+| src/Draw.c | 48346 | +0 | 12698 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 31 / 0 / 0 | 24 |
 | src/DrawOT.c | 18847 | +0 | 1406 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 0 | 0 |
 | src/Dss.c | 26800 | +0 | 2700 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 10 / 0 / 0 | 3 |
 | src/E003Act.c | 19981 | +0 | 1050 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 0 |
@@ -125,19 +125,19 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/Load.c | 10974 | +0 | 2276 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 0 | 7 |
 | src/MCIconData.c | 500 | +0 | 76 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 2 / 0 / 0 | 0 |
 | src/Main.c | 6075 | +0 | 1814 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 13 / 0 / 0 | 19 |
-| src/Map.c | 36710 | +0 | 11604 | -10 | 0 | +0 | 0 | 0 | 0 | 0 | no | 24 / 1 / 3 | 26 |
+| src/Map.c | 36710 | +0 | 11604 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 28 / 0 / 0 | 26 |
 | src/MathUtil.c | 4849 | +0 | 2056 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 12 / 0 / 0 | 0 |
 | src/MdlLink.c | 1015 | +0 | 126 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 2 / 0 / 0 | 0 |
 | src/Memory.c | 4682 | +0 | 1356 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 0 | 0 |
 | src/MemoryCard.c | 23943 | +0 | 6730 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 20 / 0 / 0 | 7 |
 | src/Mi2.c | 2152 | +0 | 138 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 1 / 0 / 0 | 0 |
 | src/Mic.c | 3911 | +0 | 198 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 1 / 0 / 0 | 0 |
-| src/MiniGame/GameFunc.c | 18022 | +0 | 7102 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 44 / 0 / 0 | 109 |
+| src/MiniGame/GameFunc.c | 18022 | +0 | 7102 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 44 / 0 / 0 | 110 |
 | src/MiniGame/MGAnime.c | 17591 | +0 | 8076 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 22 / 0 / 0 | 2 |
 | src/MiniGame/MGFont.c | 1324 | +0 | 244 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 3 / 0 / 0 | 0 |
 | src/MiniGame/MGInit.c | 30804 | +0 | 7002 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 44 / 0 / 0 | 3 |
 | src/MiniGame/MGLoad.c | 6053 | +0 | 490 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 9 |
-| src/MiniGame/MGPad.c | 36115 | +0 | 19218 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 70 / 0 / 1 | 0 |
+| src/MiniGame/MGPad.c | 36115 | +0 | 19218 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 71 / 0 / 0 | 0 |
 | src/MiniGame/MGSprite.c | 5844 | +0 | 1414 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 3 / 0 / 0 | 0 |
 | src/MiniGame/MiniGame.c | 21142 | +0 | 1872 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 9 / 0 / 0 | 1 |
 | src/MiniGame/TMKSpriteInit.c | 14191 | +0 | 8828 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 31 / 0 / 0 | 46 |
@@ -155,7 +155,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/MiniGame/sgh/sghPad.c | 12786 | +0 | 2662 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 14 / 0 / 0 | 0 |
 | src/MiniGame/sgh/sghSprite.c | 6572 | +0 | 822 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 3 |
 | src/MiniGame/sgh/sghTime.c | 528 | +0 | 56 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 2 / 0 / 0 | 0 |
-| src/Mirror.c | 30068 | +0 | 3566 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 6 / 0 / 1 | 1 |
+| src/Mirror.c | 30068 | +0 | 3566 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 0 | 1 |
 | src/Miz.c | 8761 | +0 | 178 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 1 / 0 / 0 | 0 |
 | src/Model.c | 34100 | +0 | 4638 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 21 / 0 / 0 | 5 |
 | src/MovePath.c | 8287 | +0 | 1078 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 6 / 0 / 0 | 0 |
@@ -163,10 +163,10 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/Msg.c | 12762 | +0 | 3012 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 9 / 0 / 0 | 4 |
 | src/MsgFile.c | 5387 | +0 | 984 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 8 / 0 / 0 | 3 |
 | src/MultiStm.c | 1483 | +0 | 504 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 3 / 0 / 0 | 0 |
-| src/My.c | 46343 | +0 | 9298 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 49 / 0 / 2 | 11 |
+| src/My.c | 46343 | +0 | 9298 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 51 / 0 / 0 | 11 |
 | src/MyAct.c | 31465 | +0 | 9678 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 31 / 0 / 0 | 2 |
 | src/MyDamage.c | 17847 | +0 | 1062 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 0 |
-| src/Object.c | 24460 | +0 | 7566 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 24 / 0 / 3 | 2 |
+| src/Object.c | 24460 | +0 | 7566 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 27 / 0 / 0 | 2 |
 | src/P004Act.c | 13074 | +0 | 792 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 0 |
 | src/P004Thk.c | 11711 | +0 | 412 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 6 |
 | src/P006Thk.c | 10757 | +0 | 176 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 2 / 0 / 0 | 0 |
@@ -185,31 +185,31 @@ whole file against the base". The columns are explained in the tool's docstring.
 | src/P030Act.c | 17834 | +0 | 798 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 6 / 0 / 0 | 0 |
 | src/P030Thk.c | 10623 | +0 | 66 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 2 / 0 / 0 | 0 |
 | src/P036Act.c | 13751 | +0 | 284 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 3 / 0 / 0 | 0 |
-| src/Pad.c | 8271 | +0 | 2612 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 2 | 1 |
+| src/Pad.c | 8271 | +0 | 2612 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 14 / 0 / 0 | 1 |
 | src/Param.c | 3069 | +0 | 86 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 2 / 0 / 0 | 1 |
 | src/Peep.c | 26990 | +0 | 5488 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 16 / 0 / 0 | 4 |
 | src/PointLight.c | 20296 | +0 | 1396 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 0 | 0 |
-| src/Riddle.c | 36372 | +0 | 9338 | -30 | 0 | +0 | 0 | 0 | 0 | 0 | no | 20 / 0 / 1 | 6 |
+| src/Riddle.c | 36372 | +0 | 9338 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 21 / 0 / 0 | 6 |
 | src/SandEffect.c | 6337 | +0 | 56 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 2 / 0 / 0 | 0 |
 | src/Scene.c | 13077 | +0 | 1864 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 13 / 0 / 0 | 3 |
 | src/Script.c | 57496 | +0 | 11848 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 121 / 0 / 0 | 7 |
-| src/Shadow.c | 38176 | +0 | 9294 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 16 / 0 / 2 | 3 |
+| src/Shadow.c | 38176 | +0 | 9294 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 18 / 0 / 0 | 3 |
 | src/ShadowVolume.c | 27601 | +0 | 854 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 3 / 0 / 0 | 0 |
 | src/Sound/Sec.c | 5476 | +0 | 1082 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 9 / 0 / 0 | 11 |
 | src/Sound/Snd.c | 16882 | +0 | 2500 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 15 / 0 / 0 | 2 |
 | src/Sound/SndReverb.c | 4549 | +0 | 660 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 0 |
 | src/Sound/SndSq.c | 7728 | +0 | 2316 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 0 | 1 |
 | src/Sound/SndVoice.c | 21009 | +0 | 4588 | +0 | 0 | +0 | 0 | 0 | 0 | 1 | no | 21 / 0 / 0 | 3 |
-| src/Sound/VagStm.c | 28633 | +0 | 4718 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 20 / 0 / 1 | 8 |
+| src/Sound/VagStm.c | 28633 | +0 | 4718 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 21 / 0 / 0 | 8 |
 | src/Spirit.c | 929 | +0 | 232 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 4 / 0 / 0 | 0 |
 | src/Sprite.c | 13273 | +0 | 3120 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 1 |
 | src/String.c | 1127 | +0 | 304 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 3 / 0 / 0 | 1 |
 | src/Tex.c | 14625 | +0 | 2784 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 18 / 0 / 0 | 4 |
-| src/TexEffect.c | 26905 | +0 | 6476 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 16 / 0 / 1 | 8 |
+| src/TexEffect.c | 26905 | +0 | 6476 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 17 / 0 / 0 | 8 |
 | src/Title.c | 30702 | +0 | 17560 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 15 / 0 / 0 | 41 |
 | src/TmpMenu.c | 4538 | +0 | 740 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 5 / 0 / 0 | 1 |
-| src/Vmd.c | 19180 | +0 | 5544 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 1 | 4 |
-| src/Vram.c | 10669 | +0 | 1086 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 6 / 0 / 1 | 0 |
+| src/Vmd.c | 19180 | +0 | 5544 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 8 / 0 / 0 | 4 |
+| src/Vram.c | 10669 | +0 | 1086 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 0 | 0 |
 | src/Vu1.c | 4102 | +0 | 504 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 1 / 1 / 1 | 0 |
 | src/menu/KnMenuModel.c | 32715 | +0 | 8312 | +1830 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 3 / 11 | 55 |
 | src/menu/KnMenuWind.c | 6362 | +0 | 940 | +150 | 0 | +0 | 0 | 0 | 0 | 0 | no | 0 / 0 / 5 | 0 |

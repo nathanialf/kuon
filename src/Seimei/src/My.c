@@ -686,25 +686,9 @@ unsigned int SetMyEquip(struct _mdlmng *lpMy, int button, int type, int id, int 
     return 1;
 }
 
-/* Whether a button has this on it already. Derived name: expanded where it is called. */
-static unsigned int CheckMyEquipSet(struct _mdlmng *lpMy, int button, int type, int id)
-{
-    int i;
-    MY_EQUIP *lpEquip;
 
-    if (type == 0) {
-        lpEquip = GetMyEquip(lpMy, button);
-        if (lpEquip->type == type)
-            return 1;
-    } else {
-        lpEquip = GetMyEquip(lpMy, 0);
-        for (i = 0; i < 2; i++, lpEquip++) {
-            if (lpEquip->type == type && lpEquip->id == id)
-                return 1;
-        }
-    }
-    return 0;
-}
+
+
 
 /* Puts a thing on a button at the start of a game. Derived name: expanded where it is called. */
 static void SetMyEquipDirect(struct _mdlmng *lpMy, int button, int type, int id)
@@ -728,6 +712,75 @@ static void SetMyEquipDirect(struct _mdlmng *lpMy, int button, int type, int id)
     lpEquip->dataIndex = button;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void GetMyEquipInfo(struct _mdlmng *lpMy, int button, int *type, int *id, int *num)
+{
+    MY_EQUIP *lpEquip = GetMyEquip(lpMy, button);
+
+    *type = lpEquip->type;
+    *id = lpEquip->id;
+    *num = lpEquip->num;
+}
+
+
+
+
+
+/* Reads the model of the spirit on a button. Derived name: expanded where it is called. */
+static void ReadMySpirit(MY_EQUIP *lpEquip, int button)
+{
+    char fname[32];
+
+    sprintf(fname, "fu/p%03d.bnd", lpEquip->id);
+    ReadMdlBndFile(fname, MDLDATA_EQUIP + button, MySpiritBuf[button]);
+}
+
+
+
+
+
+
+
+
+void SetAllMyEquip(void)
+{
+    int i, type, id;
+    struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
+    MY_EQUIP *lpEquip;
+
+    for (i = 0; i < 2; i++) {
+        lpEquip = GetMyEquip(lpMy, i);
+
+        type = lpEquip->type;
+        id = lpEquip->id;
+        memset(lpEquip, 0, sizeof(MY_EQUIP));
+        SetMyEquip(lpMy, i, type, id, 1);
+    }
+}
+
+
+
+
+
 /* Frees what a button has called. Derived name: expanded where it is called. */
 static void FreeMyEquip(int button, int bFreeMdlData)
 {
@@ -748,59 +801,6 @@ static void FreeMyEquip(int button, int bFreeMdlData)
     if (bFreeMdlData && lpFriendData->lpVmdHead)
         FreeMdlData(lpFriendData, 0);
 }
-
-/* Reads the model of the spirit on a button. Derived name: expanded where it is called. */
-static void ReadMySpirit(MY_EQUIP *lpEquip, int button)
-{
-    char fname[32];
-
-    sprintf(fname, "fu/p%03d.bnd", lpEquip->id);
-    ReadMdlBndFile(fname, MDLDATA_EQUIP + button, MySpiritBuf[button]);
-}
-
-void GetMyEquipInfo(struct _mdlmng *lpMy, int button, int *type, int *id, int *num)
-{
-    MY_EQUIP *lpEquip = GetMyEquip(lpMy, button);
-    *type = lpEquip->type;
-    *id = lpEquip->id;
-    *num = lpEquip->num;
-}
-void SetAllMyEquip(void)
-{
-    int i, type, id;
-    struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
-    MY_EQUIP *lpEquip;
-    for (i = 0; i < 2; i++) {
-        lpEquip = GetMyEquip(lpMy, i);
-        type = lpEquip->type;
-        id = lpEquip->id;
-        memset(lpEquip, 0, sizeof(MY_EQUIP));
-        SetMyEquip(lpMy, i, type, id, 1);
-    }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -882,25 +882,25 @@ void FreeAllMyEquipSound(void)
 
 
 
+/* Whether a button has this on it already. Derived name: expanded where it is called. */
+static unsigned int CheckMyEquipSet(struct _mdlmng *lpMy, int button, int type, int id)
+{
+    int i;
+    MY_EQUIP *lpEquip;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    if (type == 0) {
+        lpEquip = GetMyEquip(lpMy, button);
+        if (lpEquip->type == type)
+            return 1;
+    } else {
+        lpEquip = GetMyEquip(lpMy, 0);
+        for (i = 0; i < 2; i++, lpEquip++) {
+            if (lpEquip->type == type && lpEquip->id == id)
+                return 1;
+        }
+    }
+    return 0;
+}
 
 
 

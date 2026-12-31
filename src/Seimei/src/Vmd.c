@@ -15,7 +15,7 @@ static unsigned int *MakePresetMaterialPacket(unsigned int *, VMDMATERIAL *, str
 static unsigned int *MakePresetMorphObjPacket(unsigned int *, MDL_DATA *, VMDOBJ *, VMDOBJ **);
 static unsigned int *MakePresetMorphPrimListPacket(unsigned int *, VMDHEAD *, struct _vmdprimhead *,
                                                    struct _vmdprimhead **, VMDMATERIAL *);
-
+static unsigned int *MakePresetSpecularPacket(unsigned int *lpCurDMA, VMDMATERIAL *lpMaterial);
 
 
 
@@ -485,48 +485,48 @@ void SetVmdData(MDL_DATA *lpMdlData)
     lpMdlData->lpCurrent = lpCurDMA;
 }
 
-/* The specular colour and power of a material. */
-static unsigned int *MakePresetSpecularPacket(unsigned int *lpCurDMA,
-                                              VMDMATERIAL *lpMaterial) /* derived name */
-{
-    sceVu0FVECTOR SpecParam;
-    sceVu0FVECTOR SpecColor;
 
-    SpecParam[0] = lpMaterial->SpecularLevel;
-    SpecParam[1] = 1.0f - lpMaterial->SpecularExp / 2.0f;
-    SpecParam[2] = lpMaterial->SpecularExp / 2.0f;
-    SpecColor[0] = lpMaterial->SpecularColor[0];
-    SpecColor[1] = lpMaterial->SpecularColor[1];
-    SpecColor[2] = lpMaterial->SpecularColor[2];
 
-    *lpCurDMA++ = DMA_CNT(2);
-    *lpCurDMA++ = 0;
 
-    *lpCurDMA++ = 0;
-    *lpCurDMA++ = VIF_UNPACK(V4_32, 2, VIF_TOP | 12);
-    *((u_long128 *)lpCurDMA)++ = *(u_long128 *)SpecParam;
-    *((u_long128 *)lpCurDMA)++ = *(u_long128 *)SpecColor;
 
-    return lpCurDMA;
-}
 
 static unsigned int *MakePresetObjPacket(unsigned int *lpCurDMA, MDL_DATA *lpMdlData,
                                          VMDOBJ *lpVmdObj, unsigned short MdlType)
 {
     struct _vmdprimhead *lpPrimHead = lpVmdObj->lpPrimHead;
+
     while (lpPrimHead) {
         lpPrimHead->KickMaterial = 0;
+
+
         if (lpPrimHead->lpMaterial && lpPrimHead->lpMaterial->DummyPolyId == 255) {
             if (lpPrimHead->lpMaterial) {
+
+
                 if (lpPrimHead->lpMaterial->lpReflectionTexture && !lpVmdObj->lpObjParam->Scissor)
                     lpPrimHead->KickMaterial = 1;
+
                 lpCurDMA = MakePresetMaterialPacket(lpCurDMA, lpPrimHead->lpMaterial, lpPrimHead,
                                                     lpMdlData->lpTexList);
+
+
                 if (lpPrimHead->KickMaterial && lpVmdObj->lpObjParam) {
                     if (lpVmdObj->lpObjParam->TexScroll != 0 &&
                         lpVmdObj->lpObjParam->TexScroll < 200)
                         lpVmdObj->lpObjParam->TexScroll += 200;
                 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -836,30 +836,30 @@ static unsigned int *MakePresetMaterialPacket(unsigned int *lpCurDMA, VMDMATERIA
 
 
 
+/* The specular colour and power of a material. */
+static unsigned int *MakePresetSpecularPacket(unsigned int *lpCurDMA,
+                                              VMDMATERIAL *lpMaterial) /* derived name */
+{
+    sceVu0FVECTOR SpecParam;
+    sceVu0FVECTOR SpecColor;
 
+    SpecParam[0] = lpMaterial->SpecularLevel;
+    SpecParam[1] = 1.0f - lpMaterial->SpecularExp / 2.0f;
+    SpecParam[2] = lpMaterial->SpecularExp / 2.0f;
+    SpecColor[0] = lpMaterial->SpecularColor[0];
+    SpecColor[1] = lpMaterial->SpecularColor[1];
+    SpecColor[2] = lpMaterial->SpecularColor[2];
 
+    *lpCurDMA++ = DMA_CNT(2);
+    *lpCurDMA++ = 0;
 
+    *lpCurDMA++ = 0;
+    *lpCurDMA++ = VIF_UNPACK(V4_32, 2, VIF_TOP | 12);
+    *((u_long128 *)lpCurDMA)++ = *(u_long128 *)SpecParam;
+    *((u_long128 *)lpCurDMA)++ = *(u_long128 *)SpecColor;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return lpCurDMA;
+}
 
 
 

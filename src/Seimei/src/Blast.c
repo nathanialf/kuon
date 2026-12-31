@@ -194,7 +194,7 @@ void DrawPhantomFilter(void)
     unsigned char Alpha = PhantomCounter * 96 / 120;
 
 
-    if (PhantomCounter) { DRAWENV *lpDrawEnv; /* derived name */
+    if (PhantomCounter) { sceGsDrawEnv *lpDrawEnv; /* derived name */
         PhantomCounter--;
 
         lpDrawEnv = lpDrawMng->dbBufID ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;

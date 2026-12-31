@@ -8,111 +8,11 @@
 #define SEIMEI_DRAWMNG_H
 
 #include "sce/eestruct.h"
+#include "sce/libgraph.h"
 #include "sce/libvu0.h"
 
 typedef struct {
-    unsigned int EN1 : 1;
-    unsigned int EN2 : 1;
-    unsigned int CRTMD : 3;
-    unsigned int MMOD : 1;
-    unsigned int AMOD : 1;
-    unsigned int SLBG : 1;
-    unsigned int ALP : 8;
-    unsigned int p0 : 16;
-    unsigned int p1;
-} tGS_PMODE;
-
-typedef struct {
-    unsigned int INT : 1;
-    unsigned int FFMD : 1;
-    unsigned int DPMS : 2;
-    unsigned int p0 : 28;
-    unsigned int p1;
-} tGS_SMODE2;
-
-typedef struct {
-    unsigned int FBP : 9;
-    unsigned int FBW : 6;
-    unsigned int PSM : 5;
-    unsigned int p0 : 12;
-    unsigned int DBX : 11;
-    unsigned int DBY : 11;
-    unsigned int p1 : 10;
-} tGS_DISPFB2;
-
-typedef struct {
-    unsigned int DX : 12;
-    unsigned int DY : 11;
-    unsigned int MAGH : 4;
-    unsigned int MAGV : 2;
-    unsigned int p0 : 3;
-    unsigned int DW : 12;
-    unsigned int DH : 11;
-    unsigned int p1 : 9;
-} tGS_DISPLAY2;
-
-typedef struct {
-    unsigned int R : 8;
-    unsigned int G : 8;
-    unsigned int B : 8;
-    unsigned int p0 : 8;
-    unsigned int p1;
-} tGS_BGCOLOR;
-
-typedef struct {
-    tGS_PMODE pmode;
-    tGS_SMODE2 smode2;
-    tGS_DISPFB2 dispfb;
-    tGS_DISPLAY2 display;
-    tGS_BGCOLOR bgcolor;
-} DRAWDISPENV; /* derived name */
-
-typedef struct {
-    sceGsFrame frame1;
-    unsigned long frame1addr;
-    sceGsZbuf zbuf1;
-    long zbuf1addr;
-    sceGsXyoffset xyoffset1;
-    long xyoffset1addr;
-    sceGsScissor scissor1;
-    long scissor1addr;
-    sceGsPrmodecont prmodecont;
-    long prmodecontaddr;
-    sceGsColclamp colclamp;
-    long colclampaddr;
-    sceGsDthe dthe;
-    long dtheaddr;
-    sceGsTest test1;
-    long test1addr;
-} DRAWENV; /* derived name */
-
-typedef struct {
-    sceGsTest testa;
-    long testaaddr;
-    sceGsPrim prim;
-    long primaddr;
-    sceGsRgbaq rgbaq;
-    long rgbaqaddr;
-    sceGsXyz xyz2a;
-    long xyz2aaddr;
-    sceGsXyz xyz2b;
-    long xyz2baddr;
-    sceGsTest testb;
-    long testbaddr;
-} DRAWCLEAR; /* derived name */
-
-typedef struct {
-    DRAWDISPENV disp[2];
-    sceGifTag giftag0;
-    DRAWENV draw0;
-    DRAWCLEAR clear0;
-    sceGifTag giftag1;
-    DRAWENV draw1;
-    DRAWCLEAR clear1;
-} DRAWDBUFF; /* derived name */
-
-typedef struct {
-    DRAWDBUFF dbBuf;
+    sceGsDBuff dbBuf;
     sceVu0FVECTOR camPos;
     sceVu0FVECTOR camAng;
     sceVu0FVECTOR camPosB;
@@ -147,6 +47,9 @@ typedef struct {
     sceVu0FVECTOR FogParam;
     sceVu0FVECTOR FogParam16;
 } DRAWMNG; /* derived name */
+
+/* SfxDraw.c's name for the record. */
+typedef sceGsDrawEnv DRAWENV; /* derived name */
 
 extern DRAWMNG *lpDrawMng;
 

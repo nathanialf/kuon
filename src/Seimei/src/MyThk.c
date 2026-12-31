@@ -24,117 +24,76 @@ static unsigned int CheckMyAttackState(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 static unsigned int CheckMyStairsState(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 static unsigned int CheckMyCrouchState(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 static struct _mdlmng *GetMyTargetEnemy(struct _mdlmng *lpMy, float MinDist);
+static void SetMyMoveParam(MY_CTRL *lpCtrl, float moveRange, float moveAngle);
+static int CheckMyTurnBack(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
+static int CheckMyTurnAnim(struct _mdlmng *lpMy);
+static int CheckMyChangeWeapon(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
+static void SetMyTargetEnemy(struct _mdlmng *lpMy, float MinDist);
+static int CheckMyFinishAttack(struct _mdlmng *lpMy);
 
-/* Shifts the record of what the stick asked for.
-   Derived name: the image has no copy of this function. */
-static void SetMyMoveParam(MY_CTRL *lpCtrl, float moveRange, float moveAngle)
-{
-    int i;
 
-    for (i = 5; i > 0; i--) {
-        lpCtrl->moveRange[i] = lpCtrl->moveRange[i - 1];
-        lpCtrl->moveAngle[i] = lpCtrl->moveAngle[i - 1];
-    }
-    lpCtrl->moveRange[0] = moveRange;
-    lpCtrl->moveAngle[0] = moveAngle;
-}
 
-/* Derived name: the image has no copy of this function. */
-static int CheckMyTurnBack(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
-{
-    int i;
 
-    switch (lpCtrl->func.actID) {
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 12:
-    case 13:
-        return 0;
-    }
-    if (lpCtrl->bBackDisable)
-        return 0;
-    for (i = 1; i < 6; i++) {
-        if (lpCtrl->moveRange[i] >= PAD_PUSH &&
-            ABS(Math_GetAngleDist(lpMy->Ang[1], lpCtrl->moveAngle[i])) > DEG2RAD(135)) {
-            return 1;
-        }
-    }
-    return 0;
-}
 
-/* Derived name: the image has no copy of this function. */
-static int CheckMyTurnAnim(struct _mdlmng *lpMy)
-{
-    switch (lpMy->IndexAnim) {
-    case 2:
-        return 1;
-    }
-    return 0;
-}
 
-/* Derived name: the image has no copy of this function. */
-static int CheckMyChangeWeapon(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
-{
-    if (!lpCtrl->key.lpPad->edge.bit.R1)
-        return 0;
-    if (!CheckAnimParam(lpMy, 46))
-        return 0;
-    return 1;
-}
 
-/* Turns the player's aim to the nearest enemy.
-   Derived name: the image has no copy of this function. */
-static void SetMyTargetEnemy(struct _mdlmng *lpMy, float MinDist)
-{
-    struct _mdlmng *lpTarget = GetMyTargetEnemy(lpMy, MinDist);
-    float dist;
 
-    if (lpTarget) {
-        SetModelTargetToModel(lpMy, lpTarget);
-        dist = ABS(Math_GetAngleDist(lpMy->Ang[1], lpMy->Target.angY));
-        lpMy->Target.angStep = MIN(dist, DEG2RAD(90)) / 30.0f;
-    } else {
-        lpMy->Target.lpMdl = NULL;
-    }
-}
 
-/* Derived name: the image has no copy of this function. */
-static int CheckMyFinishAttack(struct _mdlmng *lpMy)
-{
-    struct _mdlmng *lpEne = lpMy->Target.lpMdl;
 
-    if (lpEne == NULL)
-        return 0;
-    if (lpMy->Target.distXZ > 1.5f * lpEne->HitSize)
-        return 0;
-    if (!CheckAnimParam(lpMy, 53))
-        return 0;
-    if (!CheckEneFlick(lpEne))
-        return 0;
-    return 1;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void MyThkInit(void)
 {
     SetMyPadMode(0);
 }
+
+
+
+
+
+
+
 void MyThkPlay(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 {
     lpCtrl->func.ThkFunc[lpCtrl->func.actID](lpMy, lpCtrl);
 }
+
+
+
+
+
+
+
+
+
+
 static void MyThkNone(struct _mdlmng *, MY_CTRL *) {}
+
+
+
+
+
+
 static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 {
     struct _animCtrl *lpAnimCtrl = lpMy->lpAnimCtrl;
     float moveRange;
     float moveAngle;
+
     if (GameSt.ControlMode == 1)
         return;
     if (lpCtrl->bControlOff)
@@ -143,40 +102,72 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
         return;
     if (GetCamCtrlMode() == 2)
         return;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     if (CheckMyAttackState(lpMy, lpCtrl))
         return;
+
+
     moveRange = lpCtrl->key.L3H * lpCtrl->key.L3H + lpCtrl->key.L3V * lpCtrl->key.L3V;
     if (CheckNowFade(10)) moveRange = 0.0f;
+
+
     if (GameSt.KeyConfType == 0) {
         if (!CheckCamDirLock(lpCtrl->key.L3V, lpCtrl->key.L3H)) {
             float PadAng = Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V) - -lpDrawMng->camAng[1];
             moveAngle = NORMALIZE_ANGLE(PadAng);
         } else
             moveAngle = lpCtrl->moveAngle[0];
+
         lpCtrl->bBackDisable = 0;
-    } else if (GameSt.KeyConfType == 1) {
+    }
+    else if (GameSt.KeyConfType == 1) {
         float PadAng = Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V);
         if (ABS(PadAng) > DEG2RAD(150)) moveAngle = lpMy->Ang[1];
         else if (ABS(PadAng) < DEG2RAD(20)) {
             if (lpCtrl->func.actID == 2) moveAngle = lpCtrl->backAngle;
             else moveAngle = NORMALIZE_ANGLE(lpMy->Ang[1] + PI);
             if (lpCtrl->bBackDisable) moveRange = 0.0f;
-        } else if (PadAng > DEG2RAD(110)) moveAngle = NORMALIZE_ANGLE(lpMy->Ang[1] - DEG2RAD(1.5f));
+        }
+        else if (PadAng > DEG2RAD(110)) moveAngle = NORMALIZE_ANGLE(lpMy->Ang[1] - DEG2RAD(1.5f));
         else if (PadAng > DEG2RAD(70)) moveAngle = NORMALIZE_ANGLE(lpMy->Ang[1] - DEG2RAD(2));
         else if (PadAng > DEG2RAD(20)) moveAngle = NORMALIZE_ANGLE(lpMy->Ang[1] - DEG2RAD(2.5f));
         else if (PadAng < DEG2RAD(-110)) moveAngle = NORMALIZE_ANGLE(lpMy->Ang[1] + DEG2RAD(1.5f));
         else if (PadAng < DEG2RAD(-70)) moveAngle = NORMALIZE_ANGLE(lpMy->Ang[1] + DEG2RAD(2));
         else if (PadAng < DEG2RAD(-20)) moveAngle = NORMALIZE_ANGLE(lpMy->Ang[1] + DEG2RAD(2.5f));
+
         if (lpCtrl->bBackDisable) {
             lpCtrl->bBackDisable--;
             if (ABS(PadAng) >= DEG2RAD(20)) lpCtrl->bBackDisable = 0;
         }
     }
+
+
     SetMyMoveParam(lpCtrl, moveRange, moveAngle);
+
+
     if (CheckMyTurnBack(lpMy, lpCtrl)) {
         lpCtrl->func.actID = 2;
         lpCtrl->backAngle = NORMALIZE_ANGLE(lpMy->Ang[1] + PI);
     }
+
+
     if (lpMy->HitFlag & 0x4000) {
         if (lpCtrl->key.lpPad->edge.bit.Rright && CheckMyCrouchState(lpMy, lpCtrl)) {
             if (GameSt.sceneNo == 75 && CheckEventFlag(346)) SetScriptDirect(66);
@@ -185,15 +176,21 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
         }
     } else
         lpCtrl->bCrouch = 0;
+
+
     if (lpCtrl->key.lpPad->button.bit.Rdown && !lpCtrl->bDashDisable && lpCtrl->moveRange[0] > PAD_PUSH)
         lpCtrl->bDash = 1;
     else lpCtrl->bDash = 0;
+
+
     if (CheckMyStairsState(lpMy, lpCtrl)) lpCtrl->bDash = 0;
+
     switch (lpCtrl->func.actID) {
     case 0:
         if (lpCtrl->moveRange[0] > PAD_PUSH && !CheckMyTurnAnim(lpMy)) {
             if (lpAnimCtrl->NumFrame >= 0.0f)
-                lpCtrl->func.actID = 1; } else {
+                lpCtrl->func.actID = 1; }
+        else {
             lpCtrl->moveAngle[5] = lpCtrl->moveAngle[4] = lpCtrl->moveAngle[3] =
                 lpCtrl->moveAngle[2] = lpCtrl->moveAngle[1] = lpCtrl->moveAngle[0] = lpMy->Ang[1];
             if (CheckMyChangeWeapon(lpMy, lpCtrl)) {
@@ -204,7 +201,9 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
     case 1:
         if (lpCtrl->moveRange[0] <= PAD_PUSH) {
             if (lpAnimCtrl->NumFrame >= 0.0f)
-                lpCtrl->func.actID = 0; } else {
+                lpCtrl->func.actID = 0; }
+
+        else {
             if (CheckMyChangeWeapon(lpMy, lpCtrl)) {
                 lpCtrl->func.actID = 7;
             }
@@ -226,6 +225,7 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
         case 107:
         case 121:
         case 151:
+
             if (lpCtrl->BreakFollow != 255 && lpCtrl->BreakFollow < lpCtrl->key.LStruggle) {
                 SetMyDamage(lpMy, lpCtrl, lpMy->IndexAnim + 2);
             }
@@ -383,81 +383,81 @@ static void MyThkPadTotter(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* Shifts the record of what the stick asked for.
+   Derived name: the image has no copy of this function. */
+static void SetMyMoveParam(MY_CTRL *lpCtrl, float moveRange, float moveAngle)
+{
+    int i;
+
+    for (i = 5; i > 0; i--) {
+        lpCtrl->moveRange[i] = lpCtrl->moveRange[i - 1];
+        lpCtrl->moveAngle[i] = lpCtrl->moveAngle[i - 1];
+    }
+    lpCtrl->moveRange[0] = moveRange;
+    lpCtrl->moveAngle[0] = moveAngle;
+}
+
+
+
+
+
+/* Derived name: the image has no copy of this function. */
+static int CheckMyTurnBack(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
+{
+    int i;
+
+    switch (lpCtrl->func.actID) {
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 12:
+    case 13:
+        return 0;
+    }
+    if (lpCtrl->bBackDisable)
+        return 0;
+    for (i = 1; i < 6; i++) {
+        if (lpCtrl->moveRange[i] >= PAD_PUSH &&
+            ABS(Math_GetAngleDist(lpMy->Ang[1], lpCtrl->moveAngle[i])) > DEG2RAD(135)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+
+
+
+
+/* Derived name: the image has no copy of this function. */
+static int CheckMyTurnAnim(struct _mdlmng *lpMy)
+{
+    switch (lpMy->IndexAnim) {
+    case 2:
+        return 1;
+    }
+    return 0;
+}
+
+
+
+
+
+/* Derived name: the image has no copy of this function. */
+static int CheckMyChangeWeapon(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
+{
+    if (!lpCtrl->key.lpPad->edge.bit.R1)
+        return 0;
+    if (!CheckAnimParam(lpMy, 46))
+        return 0;
+    return 1;
+}
 
 
 
@@ -742,41 +742,41 @@ void SetMyPadMode(int Mode)
 
 
 
+/* Turns the player's aim to the nearest enemy.
+   Derived name: the image has no copy of this function. */
+static void SetMyTargetEnemy(struct _mdlmng *lpMy, float MinDist)
+{
+    struct _mdlmng *lpTarget = GetMyTargetEnemy(lpMy, MinDist);
+    float dist;
+
+    if (lpTarget) {
+        SetModelTargetToModel(lpMy, lpTarget);
+        dist = ABS(Math_GetAngleDist(lpMy->Ang[1], lpMy->Target.angY));
+        lpMy->Target.angStep = MIN(dist, DEG2RAD(90)) / 30.0f;
+    } else {
+        lpMy->Target.lpMdl = NULL;
+    }
+}
 
 
 
 
 
+/* Derived name: the image has no copy of this function. */
+static int CheckMyFinishAttack(struct _mdlmng *lpMy)
+{
+    struct _mdlmng *lpEne = lpMy->Target.lpMdl;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    if (lpEne == NULL)
+        return 0;
+    if (lpMy->Target.distXZ > 1.5f * lpEne->HitSize)
+        return 0;
+    if (!CheckAnimParam(lpMy, 53))
+        return 0;
+    if (!CheckEneFlick(lpEne))
+        return 0;
+    return 1;
+}
 
 
 
