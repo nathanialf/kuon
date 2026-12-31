@@ -17,9 +17,9 @@ There are five targets, one branch each (`docs/DECISIONS.md` D7):
 Every known release, preview and promotional disc, held or not, is listed in
 `docs/TARGETS.md`, "Known versions".
 
-This branch is `aug2`. Its base ELF is not stripped: the ELF's own symbol
-table and debug sections name every function, its source file and its lines.
-The tree uses those names and the developer's own file layout.
+This branch is `kor`, not started: it has the target's configuration and no
+source. The base ELF is stripped, so functions are named by address until
+something in the image names them.
 
 No game data is in this repository. You bring your own disc image; the
 build reads the ELF from it, and everything not yet written as source is
@@ -27,32 +27,25 @@ taken from that ELF at build time (`docs/LEGAL.md`).
 
 ## State
 
-How much of the ELF comes from source is in `docs/aug2/PROGRESS.md` and on
-the dashboard page (`docs/index.html`). The rest is written as stubs from
-your own ELF at build time (`tools/gen_link.py`), so every commit links a
-complete ELF.
+Nothing comes from source yet (`docs/kor/PROGRESS.md`). The whole ELF is
+written as stubs from your own ELF at build time (`tools/gen_link.py`) and
+linked with the developer's linker, and the result has the disc's SHA-1.
+What the ELF is, how it compares with the other targets and what is needed
+before the first source: `docs/TARGETS.md`, "The Japanese and Korean ELFs".
 
 ## Build
 
 ```sh
 mkdir -p baserom
-ln -s "/path/to/your/preview-build image" baserom/Kuon_Aug2.bin
+ln -s "/path/to/your/Korean disc image" baserom/Kuon_KOR.iso
 ./build.sh
 ```
 
 x86-64 Linux, `python3`, `curl`. `./build.sh` fetches wibo, Metrowerks
 CodeWarrior for PlayStation 2 and ee-gcc from public archives, extracts the
-ELF, builds and runs the gate. For a retail ELF, check out branch `usa`,
-`pal`, `jpn` or `kor` and read its own `README.md`. Details: `docs/BUILDING.md`.
-
-## Layout
-
-- `src/Seimei/`: the game, in the developer's own directories
-  (`C:\cs4\Seimei\` in the debug information).
-- `src/fslib/`: FromSoftware's libraries that carry no debug information in
-  the base.
-- `src/sce/`: Sony's SDK libraries and the C runtime, written from the bytes.
-- `src/include/`: the headers of `src/sce/`.
+ELF, builds and runs the gate. The other targets are on branches `main`,
+`usa`, `pal` and `jpn`,
+each with its own `README.md`. Details: `docs/BUILDING.md`.
 
 ## How it is done
 
