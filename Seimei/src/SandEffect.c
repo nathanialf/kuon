@@ -140,8 +140,8 @@ void FreeSandEffect(void) {}
 
 /*
  * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
- * information lists SandEffectMng, RandomTableX, RandomTableY, lpMdlPacketMem and SandClutBuf as
- * used, in this order, and nothing left here uses them. The array of 16 characters is a type it
+ * information lists SandEffectMng, RandomTableX, RandomTableY and lpMdlPacketMem as used, in this
+ * order, and nothing left here uses them. The array of 16 characters is a type it
  * has that no variable has. Each of these has the one use that lists it; the form of the uses and
  * the name are derived, and what the function did is not known.
  */
@@ -149,7 +149,7 @@ void UpdateSandEffect(void) /* derived name */
 {
     char TexName[16] = {0};
 
-    SandClutBuf[0] = 0;
+
     lpMdlPacketMem = 0;
     RandomTableY[0] = 0;
     RandomTableX[0] = 0;

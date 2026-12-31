@@ -168,8 +168,8 @@ The second column of `config/flags.aug2.txt` names the program
 
 | word | program | for |
 |---|---|---|
-| `mwcc` | `mwccps2.exe` 3.0b38 | the game and FromSoftware's libraries |
-| `mwcc52` | `mwccps2.exe` 3.0b52 | `src/fslib/fsmmo/`, which FromSoftware built apart from the game (`docs/DECISIONS.md`, "The movie message library was built with a later CodeWarrior") |
+| `mwcc` | `mwccps2.exe` 3.0b38 | the game and the libraries in its tree, `Seimei/` |
+| `mwcc52` | `mwccps2.exe` 3.0b52 | FromSoftware's libraries built apart from the game, below `src/`: `src/fslib/fsmmo/` shows the build, the others give the same bytes with either (`docs/DECISIONS.md`, "The movie message library was built with a later CodeWarrior") |
 | `mwas` | CodeWarrior's assembler | `crt0.s` |
 | `eegcc`, `eegcc_as210`, `eegcc296` | ee-gcc 2.9-991111, the same with the 2.10 assembler, ee-gcc 2.96 | the SDK, the C runtime, `src/fslib/fscconv/` |
 | `dvpas` | `dvp-as` | the VU1 programs |
@@ -315,6 +315,7 @@ run again and a document that holds its tables:
 .venv/bin/python -I tools/proof/inline_proof.py --check    # docs/INLINE_PROOF.md: the `inline` keyword, 30 definitions
 .venv/bin/python -I tools/proof/ptclmng_proof.py --check   # docs/PTCLMNG_PROOF.md: the conversion in PtclMng.c, 5 uses
 .venv/bin/python -I tools/proof/sghmode_proof.py --check   # docs/SGHMODE_PROOF.md: the emptied `switch` in sghMode.c
+.venv/bin/python -I tools/proof/audit.py --check           # docs/AUDIT.md: every flag, link setting, allowed exception and derived text taken out (runs the three above; 20 to 35 minutes)
 ```
 
 `--check` fails when a table of the document differs from what the run gives;

@@ -260,16 +260,16 @@ void GetAllBindInfo(char *fname, unsigned int *lsn, unsigned int *size)
     }
 }
 
-/*
- * Never called: the linker dropped it. The base's own numbers for its strings show it: the "All.bnd"
- * that SetAllBindInfo uses has the number of a string first met after the code of GetAllBindInfo,
- * so a function that used it stood here. The form of the statement is derived; the rest of its text
- * is not known.
- */
-char *GetAllBindPath(void) /* derived name */
-{
-    return "All.bnd";
-}
+
+
+
+
+
+
+
+
+
+
 
 /* Never emitted: expanded in SetAllBindInfo and GetAllBindInfo.  Derived name. */
 static unsigned int CalcHash(char *fname)

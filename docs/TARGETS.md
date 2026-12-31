@@ -50,16 +50,16 @@ it there are only the symbol table's names.
 
 | part | tool | source |
 |---|---|---|
-| game and FromSoftware's libraries, but for the next row and `fscconv` | `mwccps2.exe`, 3.0 build 38, `-Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min`, with `-pragma "cats off"`, and `-g` for the game | decompme/compilers `mwcps2-3.0b38-030307`; D1, D8, `config/flags.aug2.txt` |
-| `src/fslib/fsmmo/`, the movie message library | `mwccps2.exe`, 3.0 build 52, the game's flags without `-g` | decompme/compilers `mwcps2-3.0b52-030722`; `docs/DECISIONS.md`, "The movie message library was built with a later CodeWarrior" |
+| the game and the libraries in its tree, `Seimei/` | `mwccps2.exe`, 3.0 build 38, `-Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min`, with `-pragma "cats off"`, and `-g` for the game | decompme/compilers `mwcps2-3.0b38-030307`; D1, D8, `config/flags.aug2.txt` |
+| FromSoftware's libraries below `src/`, but for `fscconv`; `src/fslib/fsmmo/` shows the build | `mwccps2.exe`, 3.0 build 52, the game's flags without `-g` | decompme/compilers `mwcps2-3.0b52-030722`; `docs/DECISIONS.md`, "The movie message library was built with a later CodeWarrior" |
 | linker | `mwldps2.exe`, whose banner reads 3.0 build 25 | the same archive; D2 |
 | loader | wibo 1.3.0 (`wibo-i686`) | https://github.com/decompals/wibo |
 | SDK libraries | `ee-gcc` 2.9-991111, `-G 0 -O2` | decompme/compilers `ee-gcc2.9-991111-01`; D3 |
-| libgraph, libdma, libmpeg, libcdvd, libdev, the kernel patch code | the same compiler with the 2.10-ee-001003-1 assembler, `-G 0 -O2` | D3b; `config/flags.aug2.txt` |
-| C runtime (libc, libm, libgcc) | `ee-gcc` 2.96-ee-001003-1, `-G 0 -O2 -g -fno-builtin` | decompme/compilers `ee-gcc2.96`; D3a |
-| `src/fslib/fscconv/` | `ee-gcc` 2.96-ee-001003-1, `-G 0 -O2` | `config/flags.aug2.txt` |
-| `crt0.s` | `asm_r5900_elf.exe`, `-gnu -nodebug` | the game's CodeWarrior archive; D3 |
-| `Seimei/vu1/`, the VU1 programs | `dvp-as` 2.45.1, `-no-abicalls -mabi=64` | https://github.com/ps2dev/binutils-gdb, the commit pinned in `tools/setup.sh`; `docs/MATCH_VU.md` |
+| libgraph, libdma, libmpeg, libcdvd, libdev, the kernel patch code | the same compiler with the 2.10-ee-001003-1 assembler, `-O2`, with `-G 0` for libcdvd and the patch code | D3b; `config/flags.aug2.txt` |
+| C runtime (libc, libm, libgcc) | `ee-gcc` 2.96-ee-001003-1, `-O2 -g`; libc and libm with `-G 0`, libm with `-fno-builtin` | decompme/compilers `ee-gcc2.96`; D3a |
+| `src/fslib/fscconv/` | `ee-gcc` 2.96-ee-001003-1, `-O2` | `config/flags.aug2.txt` |
+| `crt0.s` | `asm_r5900_elf.exe`, `-nodebug` | the game's CodeWarrior archive; D3 |
+| `Seimei/vu1/`, the VU1 programs | `dvp-as` 2.45.1, no options | https://github.com/ps2dev/binutils-gdb, the commit pinned in `tools/setup.sh`; `docs/MATCH_VU.md` |
 
 `tools/setup.sh` puts all of it into `tools/cc/` (untracked;
 `docs/BUILDING.md`, "The toolchain").

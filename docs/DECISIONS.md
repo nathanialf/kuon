@@ -36,6 +36,7 @@ it.
 | Variables the link removed | "Stripped data is a finishing matter" (2026-12-31) | |
 | Alignment on a typedef | "Alignment written on a type's typedef" (2026-12-31) | |
 | Derived text without bytes | "Rulings by the heuristic", 4 and 5; "The sound author's compiled-out debug message" and "The sound files landed"; "FontReplaceUnicode landed"; "PtclMng.c landed"; "The prototype has every function from source" (2026-12-31) | the earlier records on `PtclMng.c`; "Three one-function holds" |
+| Audit | "The audit's first pass: what was removed" (2026-12-31); `docs/AUDIT.md` | the counts and texts it names in "The sound files landed", "FontReplaceUnicode landed" and "What was left of `.debug`" |
 | Where the sources stand | "`Seimei/` stands at the root" (2026-12-31) | "Planned: `src/Seimei/` moves to `Seimei/`" |
 | Open | D3b on libkernl's assembler | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
 
@@ -770,6 +771,28 @@ arrays `tools/link_kpatch.py` writes: with the 2.9 assembler `tlbsrc` and
 gate; under `eegcc296` all three differ. `-G 0` and `-O2` were not varied:
 unverified.
 
+### Flags that change nothing are gone (2026-12-31)
+
+`tools/proof/audit.py flags` drops each element of each row of
+`config/flags.aug2.txt` alone (`docs/AUDIT.md`). Eleven changed nothing in the
+linked file, its symbols and debug information included, and are removed (F16,
+`docs/FINISHING.md`); with all of them gone together the whole file is the same,
+byte for byte (`cmp`). Withdrawn in the records above and in D3a and D3b:
+
+- `-G 0` for `fscconv`, `libgraph`, `libmpeg`, `libdma`, `libdev` and `libgcc`.
+  It stays where its absence shows: `src/sce/`, `libc`, `libm`, `libcdvd` and
+  `kpatch`.
+- `-fno-builtin` for `libc` and `libgcc`. `libm` needs it.
+- `-gnu` for `crt0`, and `-no-abicalls -mabi=64` for the VU1 programs.
+
+`usa`, `kor` and `pal` pass their gates, whole files, without them too, and
+their flags files lost them the same day.
+
+This says what the bytes ask for and not what SCE's makefiles held: an archive
+built with `-G 0` that has no small variable looks the same. The audit also
+gives `kpatch` its measurement: without `-G 0` the array cannot be built, and
+without `-O2` it differs.
+
 ### The line table and the counter are witnesses, not gates
 
 `tools/line_check.py` (commit 5a5bf3c) compares the line tables, and
@@ -1422,6 +1445,8 @@ assembler sources under a prefix of their own and assembled at build
 time, as in ICO. LEGAL.md is corrected to say so.
 
 ### The movie message library was built with a later CodeWarrior (2026-12-31)
+
+(The row is now the one of all of `src/`: "The audit's first pass", 5.)
 
 `src/fslib/fsmmo/` (FromSoftware's prebuilt movie message and font
 library; no `.debug`, unlike the game's files) has a flags row of its
@@ -2253,7 +2278,8 @@ would be fitting.
   `ptrdiff_t`, which that text needs; both gates hold with it.
 - It stands after the `LIB2FUNCS` members and before `fp-bit.c`'s, where GCC's
   `mklibgcc.in` lists it, in the link order of each target. Its compiler and
-  flags are the row `src/sce/libgcc/`, `-G 0 -O2 -g -fno-builtin`.
+  flags are the row `src/sce/libgcc/`, `-G 0 -O2 -g -fno-builtin` when it landed
+  and `-O2 -g` since "Flags that change nothing are gone"; the mask is the same.
 - The flags are not fitted. The FPU mask is fff00000 under that row, and was
   under the four sets tried before it: `-O2`, `-O2 -fexceptions`,
   `-O2 -g -fexceptions -fno-builtin` and `-O0 -fexceptions`. GCC's Makefile
@@ -2268,3 +2294,58 @@ would be fitting.
 
 This supersedes "Rulings on the whole file", 2, and "One stub" in "`usa` on
 `main`, from the shared sources" and in the record of `kor`.
+
+### The audit's first pass: what was removed (2026-12-31)
+
+Rulings on the first run of `tools/proof/audit.py` (F21, `docs/AUDIT.md`), each
+measured again on `aug2`, `usa`, `kor` and `pal`: every gate passes.
+`docs/aug2/WHOLE_FILE.md` did not change: it counts the symbols whose number
+differs, 1078, and not by how much. `tools/build.sh counters`
+does show it: intervals that were equal in `VagStm.c`, `SndVoice.c` and
+`Binder.c` are not any more. That is the price of "counters stay a measure".
+
+1. Text that only a counter held is gone: `GetAllBindPath` (`Binder.c`),
+   `SetState` (`SfxMng.c`), the local `pDie` of `MG2PMode2PDiceThrowPlayer2`,
+   eight `DEBUG_PRINT()` of `VagStm.c` with the `else` they stood in, and
+   `SND_CHECK` at 18 places of `SndVoice.c`, now a plain `if`. None is named by
+   the base's `.debug` or `.symtab`. The conditions with two sides are written
+   `!(a <= x && x <= b)`: with `x < a || x > b` the bytes differ.
+   What stays has a witness: in `VagStm.c` the message in `StopVagStm` behind the
+   last `if` (a line row) and the three of `PauseVagStm` (without any one of them
+   the function is expanded in its callers and its symbol is gone); in
+   `SndVoice.c` five `SND_CHECK` (`_Proc2D` and `_Proc3D` are called, not
+   expanded; rows in `SND_Play3DPoint` and `_GetBankInfo`); all of `Snd.c`'s and
+   `SndSq.c`'s, which rows or bytes hold when they change together. The helpers
+   that could as well be macros stay functions, the plain form.
+2. Text that no witness held is gone: `MmoFsFontGetLineHeight`,
+   `MmoFsFontDrawTextInRect` and `MmoFsFontReplaceText` (`MmoFsFont.c`). Their
+   compiled bytes, relocated words masked, stand once in each of the five images
+   (`aug2`, `usa`, `kor`, `pal`, `jpn`), and that copy is the game's own
+   `FsFontGetLineHeight`, `FsFontDrawTextInRect` and `FsFontReplaceText`
+   (`aug2`'s symbols; in `pal` and `jpn` by its place among the neighbours, which
+   have a second copy where the movie library kept theirs). And the single
+   statements on `LoadMenuIndex`, `LoadDefaultCamera` (`LoadMenuLoop`),
+   `SandClutBuf` (`UpdateSandEffect`), `s_pBuff_ItemList`
+   (`ItemMng_LoadFile_ItemList`) and `MorphMng` (`PlayMorph`): the variables stay,
+   `.debug` lists them with or without a use. `SetSurroundVolume` lost its `else`
+   branch. Its `SinFunc = _Sinf511` stays though nothing holds it, since the call
+   through `SinFunc` below would have no function; without the `if` two type
+   records are lost.
+3. The smallest form that passes: one `case` in `SCR_SetPhantomBlast` (three
+   before), the test for a long argument in `FontReplaceUnicode` in the `'u'` case
+   alone, whose lines it fills (3.0b52 gives the same code for the two texts
+   too). `SND_CHECK` with four messages, `_TransBankData_EE2SPU` with thirteen and
+   the `switch`es of `Vmd.c` were the smallest already.
+4. Other ties are left as they are and listed: the initialisers, the places of
+   helpers, `static`, assembly in one statement or several, the clobber lists and
+   `.set noreorder` of the SDK's statements.
+5. Flags. The removals of "Flags that change nothing are gone" hold for `usa`,
+   `kor` and `pal`. `bottomup` in the `src/` row had no effect on `aug2`, `usa`
+   and `kor` (not tested alone on `pal`); the row
+   now names `mwcc52` and is the one row of FromSoftware's libraries built apart
+   from the game. The `fsmmo` row, equal to it word for word, is gone, and
+   `fsmmo` needs `bottomup`, so the row holds nothing without effect. Every
+   target's file is the same byte for byte.
+6. The lines of the link command file stay, also those that change nothing: they
+   are the Metrowerks project template the developer's file came from ("The
+   command file is tracked").

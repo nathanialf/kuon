@@ -302,7 +302,7 @@ int SetUpVagStm(char *fname, unsigned char track, int stream)
 
 
     if (PlayReserveFlag) ReservePlay(track);
-    else DEBUG_PRINT();
+
     return 1;
 }
 
@@ -371,10 +371,10 @@ void PlayVagStm(unsigned char track)
     {
         lpVagMng->Channel = fssdivagGetChNum(track);
     }
-    else
-    {
-        DEBUG_PRINT();
-    }
+
+
+
+
     fssdivagPlay(track);
     lpVagMng->State = VAGSTM_STATE_PLAY;
 
@@ -411,12 +411,12 @@ void StopVagStm(unsigned char track)
     case VAGSTM_STATE_STOP:
         if (fssdivagGetTrackStat(track) != FSSDIVAG_STAT_STOP)
         {
-            DEBUG_PRINT();
-            return; }
-        else
-        {
-            DEBUG_PRINT();
+
+            return;
         }
+
+
+
         break;
     }
     if (lpVagMng->State != VAGSTM_STATE_STOP)
@@ -756,7 +756,7 @@ void SetVagMasterVolume(unsigned char Type, unsigned short Vol)
     unsigned int i;
     if (Type == 0) BgmVol = Vol;
     else if (Type == 1) VoiceVol = Vol;
-    else DEBUG_PRINT();
+
     VagStmMng[0].MaxVol = BgmVol;
     VagStmMng[5].MaxVol = BgmVol;
     VagStmMng[1].MaxVol = VoiceVol;
@@ -842,10 +842,10 @@ void PlayBgmVagStm(int sceneNo, int id)
     {
         ReservePlay(VAGSTM_TRACK_BGM);
     }
-    else
-    {
-        DEBUG_PRINT();
-    }
+
+
+
+
 }
 
 
@@ -894,10 +894,10 @@ int PlayVoiceVagStm(int id)
     {
         ReservePlay(track);
     }
-    else
-    {
-        DEBUG_PRINT();
-    }
+
+
+
+
 
 
 
@@ -925,10 +925,10 @@ void PlayGeneralVagStm(int id)
     {
         ReservePlay(VAGSTM_TRACK_GENERAL);
     }
-    else
-    {
-        DEBUG_PRINT();
-    }
+
+
+
+
 }
 
 

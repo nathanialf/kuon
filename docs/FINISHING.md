@@ -198,10 +198,12 @@ read from the tree on 2026-12-31: done, partly or open.
   nothing else and that it is minimal (removing it from any one place
   breaks a named byte, row or symbol). One that fails the audit is
   removed and its files go back to open. The audit's tables are tracked.
-  Open: of the audit only the trimming of the functions the link removed is
-  done, and the three proof drivers of `docs/BUILDING.md` passed on 2026-12-31.
-  Derived text in the tree, which the audit takes one by one ("ties" and "fits"
-  are the workers' counts, not rerun):
+  Audited, and the first pass applied (`docs/DECISIONS.md`, "The audit's first
+  pass: what was removed"): `tools/proof/audit.py` runs all of it again,
+  `docs/AUDIT.md` holds the tables and the result. What is left there as a tie is
+  a named difference from certainty, not a claim. Open: what is not measured of
+  libgcc's `_eh.o` (below); `pal` and `jpn` when they are targets. The derived text,
+  item by item ("fits" are the workers' counts from before the audit):
   - `sfx/PtclMng.c`: `(sceVu0FVECTOR *)(int)MRX1`, five uses
     (`docs/PTCLMNG_PROOF.md`).
   - `sghMode.c`, `__sghMode_OrderPlayerEnd`: the dead `switch` behind the last
@@ -209,26 +211,25 @@ read from the tree on 2026-12-31: done, partly or open.
   - Emptied `switch`es: `KuonMenu.c`, `KnMenuMng_MenuIdCtrlIdCheck`; `Vmd.c`,
     `MakePresetPrimListPacket` and `MakePresetMorphPrimListPacket`; `Script.c`,
     `SCR_SetPhantomBlast`.
-  - `FsFontReplace.c`: the test for a long argument in the `'u'` case and in the
-    `'d'` cases, which leaves no code (80 variants tie).
+  - `FsFontReplace.c`: the test for a long argument in the `'u'` case, which
+    leaves no code (80 variants tie).
   - The sound files: `SND_CHECK` and `DEBUG_PRINT()` in `Snd.h`, their names,
     bodies and places; the thirteen messages of `_TransBankData_EE2SPU`; the
-    alignment of `s_aFadeInfo` (the `else` message in `SndVoice.c` is removed).
+    alignment of `s_aFadeInfo`.
   - Initialisers at the declaration that no byte of their own shows:
     `sghKoma_UpdatePos` (one subset fits), `sghMarker_SetTgtPos`,
     `__sghEneThk_GetGoalByAddSai`, `FontFindGlyph`.
   - `fsmpg/disp.c`, `clearGsMem`: the local `buf`; `fsmmo/MmoFsFontDraw.c`,
     `_TransTexture`: the cursor `uiAddr`.
-  - The `mwcc52` row of `config/flags.aug2.txt`: four functions of
+  - The `src/` row of the flags files, `mwcc52`: four functions of
     `src/fslib/fsmmo/` that 3.0b38 does not give, and 3.0b50 against 3.0b52.
   - The places of derived helpers: `sfx/SfxBugs.c` (weak: 3 of 162 layouts
     tie), `DrawOT.c`, `Dss.c` and `Ene.c` (several gaps fit).
-  - Ten functions with ordinary linkage that the link strips here, that have no
+  - Seven functions with ordinary linkage that the link strips here, that have no
     symbol in the base and carry no removal comment: `Menu_SettingRestore`,
     `Menu_SetDialogMsgStr`, `Menu_GetDialogResult`, `Menu_ResetDialog` and
-    `Menu_IsDialogUse` (`menu_util.c`); `MmoFsFontSetColor`,
-    `MmoFsFontSetScale`, `MmoFsFontGetLineHeight`, `MmoFsFontDrawTextInRect`
-    and `MmoFsFontReplaceText` (`MmoFsFont.c`). Each is called in its own file.
+    `Menu_IsDialogUse` (`menu_util.c`); `MmoFsFontSetColor` and
+    `MmoFsFontSetScale` (`MmoFsFont.c`). Each is called in its own file.
   - `src/sce/libgcc/_eh.c`: the member is in every libgcc.a and gives the FPU
     mask of `.reginfo`, but it is not proven to be the only one with f27 to f31.
     Not measured: 2.96's `setjmp.o`, the SDK members the game does not call,
@@ -242,9 +243,8 @@ read from the tree on 2026-12-31: done, partly or open.
     grep -rnE 'link (removed|stripped) this function|linker dropped it' Seimei
     ```
 
-    40 functions in 35 files on 2026-12-31. The first is in `Seimei/`, the
-    others below `Seimei/src/`: `lib/libaio.c` `AioExit`; `Binder.c`
-    `GetAllBindPath`; `Camera.c` `CheckBoxOutOfSight`; `Cdvd.c`
+    52 comments in 43 files on 2026-12-31. Of an earlier count, the first is in `Seimei/`, the
+    others below `Seimei/src/`: `lib/libaio.c` `AioExit`; `Camera.c` `CheckBoxOutOfSight`; `Cdvd.c`
     `SetCdvdSearchPath`; `ClothSimulator.c` `CsMngGetBufType`; `Dizzy.c`
     `UpdateDizzyWorm`; `Draw.c` `DrawBoundBox` and `GetDrawMdlMng`; `File.c`
     `GetScePath`; `Filter.c` `SetModelBlur` and `MakeModelBlurTexture`;
