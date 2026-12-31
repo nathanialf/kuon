@@ -1,5 +1,5 @@
 /*
- * libdev_internal.h  (derived name: the file name is ours)
+ * sce/libdev_internal.h  (derived name: the file name is ours)
  *
  * What the VU1 device functions share. VU1's registers are read and written
  * through VU0, in whose memory they appear from quadword 1024 up.

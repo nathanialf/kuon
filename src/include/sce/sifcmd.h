@@ -1,5 +1,5 @@
 /*
- * sce/libkernl/sifcmd.h
+ * sce/sifcmd.h
  *
  * The SIF command records this archive's sifrpc, iopreset and sifcmd members
  * share, under the PS2 SDK's public name for the SIF command interface's
@@ -33,19 +33,17 @@ typedef struct { /* field names derived */
     char arg[80];
 } SifCmdResetData; /* derived name */
 
-void sceSifRemoveCmdHandler(int cid); /* definition in sce/ */
+void sceSifRemoveCmdHandler(int cid);
 
-unsigned int isceSifSendCmd(int cid, void *pkt, int pktsize, void *src, void *dest,
-                            int size); /* definition in sce/ */
+unsigned int isceSifSendCmd(int cid, void *pkt, int pktsize, void *src, void *dest, int size);
 
-void sceSifAddCmdHandler(int cid, void (*fn)(), void *data); /* definition in sce/ */
-int sceSifGetSreg(int reg);                                  /* definition in sce/ */
-void sceSifInitCmd(void);                                    /* definition in sce/ */
+void sceSifAddCmdHandler(int cid, void (*fn)(), void *data);
+int sceSifGetSreg(int reg);
+void sceSifInitCmd(void);
 
-unsigned int sceSifSendCmd(int cid, void *pkt, int pktsize, void *src, void *dest,
-                           int size); /* definition in sce/ */
+unsigned int sceSifSendCmd(int cid, void *pkt, int pktsize, void *src, void *dest, int size);
 
-void sceSifSetDChain(void);                            /* the spelling at 1 site */
-int isceSifSetDma(struct sceSifDmaData *sdd, int len); /* the spelling at 1 site */
+void sceSifSetDChain(void);
+int isceSifSetDma(struct sceSifDmaData *sdd, int len);
 
 #endif /* SCE_LIBKERNL_SIFCMD_H */

@@ -1,5 +1,5 @@
 /*
- * sce/libkernl/libkernl_timer.h  (derived name: the file name is ours)
+ * sce/libkernl_timer.h  (derived name: the file name is ours)
  *
  * libkernl's software timers and alarms on the EE's timer 2.  A counter is a stopwatch that can carry an
  * alarm; an alarm is a counter with a record of its own.  Times are 64-bit

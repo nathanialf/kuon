@@ -10,8 +10,8 @@
    the 256-byte name, then the request's own address and
    the disc layer to search. */
 typedef struct { /* field names derived */
-    unsigned char file[0x24];
-    char name[0x100];
+    unsigned char file[36];
+    char name[256];
     void *addr;
     int layer;
 } CdSearchReq;
@@ -341,12 +341,12 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)
             while (w--) {}
         }
     }
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < 256; i++) {
         if ((_sf_data.name[i] = name[i]) == 0) {
             break;
         }
     }
-    if (i == 0x100) {
+    if (i == 256) {
         _sf_data.name[i - 1] = 0;
     }
     if (SCE_CD_debug > 0) {
@@ -354,7 +354,7 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)
     }
     _sf_data.layer = layer;
     req = (char *)&_sf_data;
-    *(char **)(req + 0x124) = req;
+    *(char **)(req + 292) = req;
     sceSifWriteBackDCache(req, 300);
     if (sceSifCallRpc(&cdrdsf, 0, 0, req, 300, sfrdata, 4, 0, 0) < 0) {
         SignalSema(_sceCd_ncmd_semid);
@@ -428,7 +428,7 @@ int sceCdNcmdDiskReady(void)
         return 0;
     }
     p = _sceCd_ncmdrdata;
-    if (sceSifCallRpc(&_sceCd_cd_ncmd, 0xE, 0, 0, 0, p, 4, 0, 0) < 0) {
+    if (sceSifCallRpc(&_sceCd_cd_ncmd, 14, 0, 0, 0, p, 4, 0, 0) < 0) {
         SignalSema(_sceCd_ncmd_semid);
         return 0;
     }

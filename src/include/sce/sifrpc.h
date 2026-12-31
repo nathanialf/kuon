@@ -1,12 +1,8 @@
 /*
- * sce/libkernl/sifrpc.h
+ * sce/sifrpc.h
  *
- * Declarations of the entry points this tree calls, under the public name
- * of the PS2 SDK and newlib header for them (sifrpc.h).  Each one is
- * the signature of the member that defines the symbol in sce/.  Nothing here
- * is copied from an SDK header.
- *
- * Only what this tree uses is declared.
+ * The library's declarations, under the public name of the header for them
+ * (sifrpc.h).  Nothing here is copied from an SDK header.
  */
 #ifndef SCE_LIBKERNL_SIFRPC_H
 #define SCE_LIBKERNL_SIFRPC_H
@@ -94,8 +90,8 @@ typedef struct _sif_queue_data {
     struct _sif_queue_data *next;  /* 0x14 */
 } sceSifQueueData;                 /* derived name */
 
-extern char __ps2_klibinfo__[];   /* klib.s's library stamp; bytes 12..15 are the version */
-int sceSifAllocIopHeap(int size); /* definition in sce/ */
+extern char __ps2_klibinfo__[]; /* klib.s's library stamp; bytes 12..15 are the version */
+int sceSifAllocIopHeap(int size);
 int sceSifAllocSysMemory(int type, int size, int addr);
 int sceSifBindRpc(sceSifRpcClientData *cd, unsigned int sid, int mode);
 
@@ -103,32 +99,32 @@ int sceSifCallRpc(sceSifRpcClientData *cd, unsigned int rpc_number, unsigned int
                   void *sendbuf, int ssize, void *recvbuf, int rsize, void (*end_func)(void *),
                   void *end_param);
 
-int sceSifCheckStatRpc(sceSifRpcClientData *cd); /* definition in sce/ */
+int sceSifCheckStatRpc(sceSifRpcClientData *cd);
 int sceSifDmaStat(unsigned int h);
 void sceSifExecRequest(struct _sif_serve_data *sd);
-void sceSifExitCmd(void);        /* definition in sce/ */
-int sceSifFreeIopHeap(int addr); /* definition in sce/ */
+void sceSifExitCmd(void);
+int sceSifFreeIopHeap(int addr);
 
 unsigned int
 sceSifGetReg(unsigned int reg); /* the register number is unsigned, see sceSifResetIop */
 
-int sceSifInitIopHeap(void);                                    /* definition in sce/ */
-void sceSifInitRpc(int mode);                                   /* definition in sce/ */
-int sceSifLoadFileReset(void);                                  /* definition in sce/ */
-int sceSifLoadModule(void *name, int arglen, const char *args); /* definition in sce/ */
+int sceSifInitIopHeap(void);
+void sceSifInitRpc(int mode);
+int sceSifLoadFileReset(void);
+int sceSifLoadModule(void *name, int arglen, const char *args);
 int sceSifRebootIop(const char *img);
 int sceSifSetDma(struct sceSifDmaData *sdd, int len);
 unsigned int sceSifSetReg(int reg, int val); /* returns a value */
-int sceSifSyncIop(void);                     /* definition in sce/ */
+int sceSifSyncIop(void);
 void sceSifWriteBackDCache(void *addr, int len);
-void sceSifExitRpc(void); /* definition in sce/ */
-void sceSifStopDma(void); /* the spelling at 1 site */
+void sceSifExitRpc(void);
+void sceSifStopDma(void);
 void sceSifSetRpcQueue(sceSifQueueData *qd, int key);
 void sceSifRegisterRpc(sceSifServeData *sd, unsigned int sid, sceSifRpcFunc func, void *buff,
                        sceSifRpcFunc cfunc, void *cbuff, sceSifQueueData *qd);
 sceSifServeData *sceSifRemoveRpc(sceSifServeData *sd, sceSifQueueData *qd);
 sceSifQueueData *sceSifRemoveRpcQueue(sceSifQueueData *qd);
 void sceSifRpcLoop(sceSifQueueData *qd);
-int sceSifResetIop(char *arg, int mode); /* definition in sce/ */
+int sceSifResetIop(char *arg, int mode);
 
 #endif /* SCE_LIBKERNL_SIFRPC_H */

@@ -1,6 +1,8 @@
 /* libgraph.a member graph018.o */
 #include <eekernel.h>
 #include <eeregs.h>
+#include <eestruct.h>
+#include <libgraph.h>
 
 typedef unsigned int u_long128 __attribute__((mode(TI)));
 
@@ -31,19 +33,17 @@ int sceGsExecStoreImage(void *pkt, void *img)
     int rest;
     int j;
     int extra = 0;
-    unsigned long trxreg;
 
     n8 = 0;
     n1 = 0;
     nh = 0;
-    trxreg = ((unsigned long *)pkt)[8];
-    w = (int)(trxreg & 0xFFF);
-    h = (int)((trxreg >> 32) & 0xFFF);
-    psm = (int)((((unsigned long *)pkt)[4] >> 24) & 0x3F);
+    w = ((sceGsStoreImage *)pkt)->trxreg.RRW;
+    h = ((sceGsStoreImage *)pkt)->trxreg.RRH;
+    psm = ((sceGsStoreImage *)pkt)->bitbltbuf.SPSM;
 
     switch (psm) {
-    case 0x00:
-    case 0x30:
+    case 0:
+    case 48:
         len = (w * h) << 2;
         rem = len & 0xF;
         n1 = (len >> 4) & 7;
@@ -55,8 +55,8 @@ int sceGsExecStoreImage(void *pkt, void *img)
         rest = (w * nh) >> 2;
         rest = rest - n8 - n1;
         goto pad;
-    case 0x01:
-    case 0x31:
+    case 1:
+    case 49:
         len = (w * h) * 3;
         rem = len & 0xF;
         n1 = (len >> 4) & 7;
@@ -68,10 +68,10 @@ int sceGsExecStoreImage(void *pkt, void *img)
         rest = ((w * nh) * 3) >> 4;
         extra = rest - n8 - n1 - 1;
         break;
-    case 0x02:
-    case 0x0A:
-    case 0x32:
-    case 0x3A:
+    case 2:
+    case 10:
+    case 50:
+    case 58:
         len = (w * h) << 1;
         rem = len & 0xF;
         n1 = (len >> 4) & 7;
@@ -83,8 +83,8 @@ int sceGsExecStoreImage(void *pkt, void *img)
         rest = (w * nh) >> 3;
         rest = rest - n8 - n1;
         goto pad;
-    case 0x13:
-    case 0x1B:
+    case 19:
+    case 27:
         len = w * h;
         rem = len & 0xF;
         n1 = (len >> 4) & 7;
@@ -96,9 +96,9 @@ int sceGsExecStoreImage(void *pkt, void *img)
         rest = (w * nh) >> 4;
         rest = rest - n8 - n1;
         goto pad;
-    case 0x14:
-    case 0x24:
-    case 0x2C:
+    case 20:
+    case 36:
+    case 44:
         len = (w * h) >> 1;
         rem = len & 0xF;
         n1 = (len >> 4) & 7;
@@ -121,8 +121,8 @@ int sceGsExecStoreImage(void *pkt, void *img)
 
     if (rem != 0) {
         /* volatile: an uncached store, the DMAC reads the packet next */
-        *(volatile unsigned long *)(((unsigned int)pkt + 0x40) | 0x20000000) =
-            (unsigned long)(int)(((unsigned long *)pkt)[8] & 0xFFF) | ((unsigned long)nh << 32);
+        *(volatile unsigned long *)((unsigned int)&((sceGsStoreImage *)pkt)->trxreg | 0x20000000) =
+            (unsigned long)((sceGsStoreImage *)pkt)->trxreg.RRW | ((unsigned long)nh << 32);
     }
 
     while (*D1_CHCR & 0x100) {

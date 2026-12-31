@@ -2,37 +2,6 @@
 #include <math_private.h>
 #include <math.h>
 
-/* Double<->words access, the public-domain fdlibm idiom (netlib's fdlibm,
-   math_private.h), defined in this member. */
-
-#define EXTRACT_WORDS(ix0, ix1, d)                                                                 \
-    do {                                                                                           \
-        ieee_double_shape_type ew_u;                                                               \
-        ew_u.value = (d);                                                                          \
-        (ix0) = ew_u.parts.msw;                                                                    \
-        (ix1) = ew_u.parts.lsw;                                                                    \
-    } while (0)
-#define GET_HIGH_WORD(i, d)                                                                        \
-    do {                                                                                           \
-        ieee_double_shape_type gh_u;                                                               \
-        gh_u.value = (d);                                                                          \
-        (i) = gh_u.parts.msw;                                                                      \
-    } while (0)
-#define SET_HIGH_WORD(d, v)                                                                        \
-    do {                                                                                           \
-        ieee_double_shape_type sh_u;                                                               \
-        sh_u.value = (d);                                                                          \
-        sh_u.parts.msw = (v);                                                                      \
-        (d) = sh_u.value;                                                                          \
-    } while (0)
-#define SET_LOW_WORD(d, v)                                                                         \
-    do {                                                                                           \
-        ieee_double_shape_type sl_u;                                                               \
-        sl_u.value = (d);                                                                          \
-        sl_u.parts.lsw = (v);                                                                      \
-        (d) = sl_u.value;                                                                          \
-    } while (0)
-
 static const double bp[] = {1.0, 1.5},
                     dp_h[] = {0.0, 5.84962487220764160156e-01},   /* 0x3FE2B803, 0x40000000 */
     dp_l[] = {0.0, 1.35003920212974897128e-08},                   /* 0x3E4CFDEB, 0x43CFD006 */

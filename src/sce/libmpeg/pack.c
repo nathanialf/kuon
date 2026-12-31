@@ -133,7 +133,7 @@ int _id2type(int *type, int *num, unsigned long long id)
             switch (p->id) {
             case 0xBD20000000ULL:
                 m = id & 0xFFE0000000ULL;
-                k = 0x1F;
+                k = 31;
                 break;
             case 0xBD80000000ULL:
             case 0xBD88000000ULL:
@@ -156,10 +156,10 @@ int _id2type(int *type, int *num, unsigned long long id)
         case 0xFF00000000ULL:
             if (p->id == 0xE000000000ULL) {
                 m = id & 0xF000000000ULL;
-                k = 0xF;
+                k = 15;
             } else if (p->id == 0xC000000000ULL) {
                 m = id & 0xE000000000ULL;
-                k = 0x1F;
+                k = 31;
             } else {
                 m = id & m;
                 k = 0;
@@ -285,7 +285,7 @@ int sceMpegAddStrCallback(sceMpeg *mp, int type, int ch, sceMpegCallback func, v
             break;
         }
     }
-    if (i < 0x40) {
+    if (i < 64) {
         tbl[i].id = id;
         tbl[i].func = func;
         tbl[i].arg = data;
@@ -302,22 +302,22 @@ int _pack_header(int *bs, PackHeader *pkt)
     unsigned int a, b, c, n;
     int last;
 
-    _sysbitGet(bs, 0x22);
-    a = _sysbitGet(bs, 0x3);
+    _sysbitGet(bs, 34);
+    a = _sysbitGet(bs, 3);
     _sysbitMarker(bs);
-    b = _sysbitGet(bs, 0xF);
+    b = _sysbitGet(bs, 15);
     _sysbitMarker(bs);
-    c = _sysbitGet(bs, 0xF);
+    c = _sysbitGet(bs, 15);
     _sysbitMarker(bs);
-    pkt->scrExt = _sysbitGet(bs, 0x9);
-    _sysbitGet(bs, 0x1E);
-    n = _sysbitGet(bs, 0x3);
+    pkt->scrExt = _sysbitGet(bs, 9);
+    _sysbitGet(bs, 30);
+    n = _sysbitGet(bs, 3);
     pkt->scrBase32 = (a >> 2) & 1;
     pkt->scrBase = (a << 30) | (b << 15) | c;
     for (i = 0; i < n; i++) {
-        _sysbitGet(bs, 0x8);
+        _sysbitGet(bs, 8);
     }
-    last = _sysbitNext(bs, 0x20);
+    last = _sysbitNext(bs, 32);
     if (last != 0x1BB)
         goto unset;
     pkt->hasSysHdr = 1;
@@ -331,10 +331,10 @@ end:
 
 int _system_header(int *bs, PackHeader *pkt)
 {
-    _sysbitGet(bs, 0x38);
-    _sysbitGet(bs, 0x28);
+    _sysbitGet(bs, 56);
+    _sysbitGet(bs, 40);
     while (_sysbitNext(bs, 1) == 1) {
-        _sysbitGet(bs, 0x18);
+        _sysbitGet(bs, 24);
     }
     return 1;
 }
@@ -355,9 +355,9 @@ int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt)
     int len;
 
     pkt->startpos = bs[6];
-    _sysbitGet(bs, 0x18);
+    _sysbitGet(bs, 24);
     pkt->id = (long long)_sysbitGet(bs, 8) << 32;
-    pkt->length = _sysbitGet(bs, 0x10);
+    pkt->length = _sysbitGet(bs, 16);
     pkt->pts = pkt->dts = -1;
     if (pkt->id != 0xBC00000000 && pkt->id != 0xBE00000000 && pkt->id != 0xBF00000000 &&
         pkt->id != 0xF000000000 && pkt->id != 0xF100000000 && pkt->id != 0xFF00000000 &&
@@ -380,9 +380,9 @@ int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt)
             _sysbitGet(bs, 4);
             a = _sysbitGet(bs, 3);
             _sysbitMarker(bs);
-            b = _sysbitGet(bs, 0xF);
+            b = _sysbitGet(bs, 15);
             _sysbitMarker(bs);
-            c = _sysbitGet(bs, 0xF);
+            c = _sysbitGet(bs, 15);
             _sysbitMarker(bs);
             low = (a << 30) | (b << 15) | c;
             pkt->pts = ((long long)((a >> 2) & 1) << 32) | low;
@@ -396,15 +396,15 @@ int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt)
             _sysbitGet(bs, 4);
             a = _sysbitGet(bs, 3);
             _sysbitMarker(bs);
-            b = _sysbitGet(bs, 0xF);
+            b = _sysbitGet(bs, 15);
             _sysbitMarker(bs);
-            c = _sysbitGet(bs, 0xF);
+            c = _sysbitGet(bs, 15);
             _sysbitMarker(bs);
             low = (a << 30) | (b << 15) | c;
             pkt->dts = ((long long)((a >> 2) & 1) << 32) | low;
         }
         if (escr == 1) {
-            _sysbitGet(bs, 0x30);
+            _sysbitGet(bs, 48);
         }
         if (flags != 0) {
             _sysbitGet(bs, headerBits[flags]);
@@ -425,19 +425,19 @@ int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt)
             _sysbitGet(bs, 3);
             ext2 = _sysbitGet(bs, 1);
             if (priv == 1) {
-                _sysbitGet(bs, 0x30);
-                _sysbitGet(bs, 0x30);
-                _sysbitGet(bs, 0x20);
+                _sysbitGet(bs, 48);
+                _sysbitGet(bs, 48);
+                _sysbitGet(bs, 32);
             }
             if (pack == 1) {
                 _Error(p, "pack_header_field_flag needs to be '0' in PS\n");
                 return 0;
             }
             if (seq == 1) {
-                _sysbitGet(bs, 0x10);
+                _sysbitGet(bs, 16);
             }
             if (pstd == 1) {
-                _sysbitGet(bs, 0x10);
+                _sysbitGet(bs, 16);
             }
             if (ext2 == 1) {
                 _sysbitMarker(bs);
@@ -456,7 +456,7 @@ int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt)
         pkt->datalen = n;
         pkt->pos = bs[6];
         if (pkt->id == 0xBD00000000) {
-            pkt->id = pkt->id | (unsigned int)_sysbitGet(bs, 0x20);
+            pkt->id = pkt->id | (unsigned int)_sysbitGet(bs, 32);
             n = len - 7;
         }
         if (n != 0) {
@@ -468,7 +468,7 @@ int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt)
         len = pkt->length;
         if (pkt->id == 0xBF00000000) {
             len = len - 4;
-            pkt->id = pkt->id | (unsigned int)_sysbitGet(bs, 0x20);
+            pkt->id = pkt->id | (unsigned int)_sysbitGet(bs, 32);
         }
         if (len != 0) {
             _sysbitJump(bs, len);

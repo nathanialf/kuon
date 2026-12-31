@@ -11,9 +11,9 @@ static int _bind_check = -1;
 
 static char *_lfwildcard = "....";
 
-/* the member's .bss: the loadfile RPC buffer (0x200 bytes sent), the
+/* the member's .bss: the loadfile RPC buffer (512 bytes sent), the
    server's client record and the IOP module's version stamp */
-static char _senddata[0x200] __attribute__((aligned(64)));
+static char _senddata[512] __attribute__((aligned(64)));
 
 static sceSifRpcClientData cd __attribute__((aligned(64)));
 
@@ -34,7 +34,7 @@ loop:
     if (val == 0)
         goto delay;
     _bind_check = 0;
-    r = sceSifCallRpc(&cd, 0xFF, 0, 0, 0, _senddata, 4, 0, 0);
+    r = sceSifCallRpc(&cd, 255, 0, 0, 0, _senddata, 4, 0, 0);
     if (r < 0)
         return 0xFFFEFFFF;
     __builtin_memcpy(_lfversion, _senddata, 4);
@@ -74,18 +74,18 @@ int sceSifLoadFileReset(void)
     return 0;
 }
 
-/* The request's 0xFC-byte argument block.  The oversize copy below is a record
+/* The request's 252-byte argument block.  The oversize copy below is a record
    assignment, which gcc expands inline through movstrsi; memcpy stays a call at
    -fno-builtin, so the inline ldl/ldr run can only come from a record. */
 typedef struct { /* field names derived */
-    char v[0xFC];
+    char v[252];
 } SceLfArgBuf; /* derived name */
 
-/* The loadfile RPC send buffer at _senddata (0x200 bytes sent, 8 read back). */
+/* The loadfile RPC send buffer at _senddata (512 bytes sent, 8 read back). */
 typedef struct { /* field names derived */
     int addr;
     int arglen;
-    char name[0xFC];
+    char name[252];
     SceLfArgBuf args;
 } SceLfRpcBuf; /* derived name */
 
@@ -103,10 +103,10 @@ static int _sceSifLoadModuleBuffer(void *addr, int arglen, int args, void *ret)
     p = (SceLfRpcBuf *)_senddata;
     ((SceLfRpcBuf *)_senddata)->addr = (int)addr;
     if (args != 0) {
-        if (arglen >= 0xFD) {
+        if (arglen >= 253) {
             p->args = *(SceLfArgBuf *)args;
             /* this store goes through the buffer itself, not p */
-            ((SceLfRpcBuf *)_senddata)->arglen = 0xFC;
+            ((SceLfRpcBuf *)_senddata)->arglen = 252;
         } else {
             memcpy(&p->args, (char *)args, arglen);
             p->arglen = arglen;
@@ -114,7 +114,7 @@ static int _sceSifLoadModuleBuffer(void *addr, int arglen, int args, void *ret)
     } else {
         p->arglen = 0;
     }
-    if (sceSifCallRpc(&cd, 6, 0, _senddata, 0x200, _senddata, 8, 0, 0) < 0) {
+    if (sceSifCallRpc(&cd, 6, 0, _senddata, 512, _senddata, 8, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
     r = ((SceLfRpcBuf *)_senddata)->addr;
@@ -136,10 +136,10 @@ int sceSifStopModule(int id, int arglen, int args, void *ret)
     p = (SceLfRpcBuf *)_senddata;
     ((SceLfRpcBuf *)_senddata)->addr = id;
     if (args != 0) {
-        if (arglen >= 0xFD) {
+        if (arglen >= 253) {
             p->args = *(SceLfArgBuf *)args;
             /* this store goes through the buffer itself, not p */
-            ((SceLfRpcBuf *)_senddata)->arglen = 0xFC;
+            ((SceLfRpcBuf *)_senddata)->arglen = 252;
         } else {
             memcpy(&p->args, (char *)args, arglen);
             p->arglen = arglen;
@@ -147,7 +147,7 @@ int sceSifStopModule(int id, int arglen, int args, void *ret)
     } else {
         p->arglen = 0;
     }
-    if (sceSifCallRpc(&cd, 7, 0, _senddata, 0x200, _senddata, 8, 0, 0) < 0) {
+    if (sceSifCallRpc(&cd, 7, 0, _senddata, 512, _senddata, 8, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
     r = ((SceLfRpcBuf *)_senddata)->addr;
@@ -182,8 +182,8 @@ int sceSifSearchModuleByName(char *name)
     }
     strncpy((_senddata + 8), name, 252);
     buf = (_senddata + 8) - 8;
-    buf[0x103] = 0;
-    if (sceSifCallRpc(&cd, 9, 0, buf, 0x200, buf, 4, 0, 0) < 0) {
+    buf[259] = 0;
+    if (sceSifCallRpc(&cd, 9, 0, buf, 512, buf, 4, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
     return *(int *)buf;
@@ -228,24 +228,24 @@ static int _sceSifLoadModule(void *name, int arglen, int args, int ret, int rpcn
     }
     strncpy((_senddata + 8), (char *)name, 252);
     buf = (_senddata + 8) - 8;
-    buf[0x103] = 0;
+    buf[259] = 0;
     if (args != 0) {
-        if (arglen >= 0xFD) {
-            *(SceLfArgBuf *)(buf + 0x104) = *(SceLfArgBuf *)args;
-            *(int *)_senddata = 0xFC;
+        if (arglen >= 253) {
+            *(SceLfArgBuf *)(buf + 260) = *(SceLfArgBuf *)args;
+            *(int *)_senddata = 252;
         } else {
-            memcpy(buf + 0x104, (char *)args, arglen);
+            memcpy(buf + 260, (char *)args, arglen);
             *(int *)buf = arglen;
         }
     } else {
-        buf[0x104] = 0;
+        buf[260] = 0;
         *(int *)buf = 0;
     }
-    if (sceSifCallRpc(&cd, rpcno, 0, _senddata, 0x200, _senddata, 8, 0, 0) < 0) {
+    if (sceSifCallRpc(&cd, rpcno, 0, _senddata, 512, _senddata, 8, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
-    r = *(int *)(_senddata + 0);
-    *(int *)ret = *(int *)(_senddata + 4);
+    r = ((SceLfRpcBuf *)_senddata)->addr;
+    *(int *)ret = ((SceLfRpcBuf *)_senddata)->arglen;
     return r;
 }
 
@@ -273,10 +273,10 @@ static int _sceSifLoadElfPart(void *name, int sec, int out, int rpcno)
     }
     strncpy((_senddata + 8), (char *)name, 252);
     buf = (_senddata + 8) - 8;
-    buf[0x103] = 0;
+    buf[259] = 0;
     strncpy((_senddata + 8) + 252, (char *)sec, 252);
-    buf[0x1FF] = 0;
-    if (sceSifCallRpc(&cd, rpcno, 0, buf, 0x200, buf, 0x10, 0, 0) < 0) {
+    buf[511] = 0;
+    if (sceSifCallRpc(&cd, rpcno, 0, buf, 512, buf, 16, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
     r = *(int *)buf;
@@ -298,6 +298,19 @@ int sceSifLoadElf(void *name, int out)
     return _sceSifLoadElfPart(name, (int)"all", out, 1);
 }
 
+/* the request that reads or writes IOP memory: the address, the width (0 a
+   byte, 1 a half-word, 2 a word) and the value a write carries */
+typedef struct { /* field names derived */
+    int addr;
+    int type;
+
+    union {
+        unsigned char b;
+        unsigned short h;
+        int w;
+    } val;
+} SceLfAddrReq; /* derived name */
+
 int sceSifGetIopAddr(int addr, void *data, int type)
 {
     int r;
@@ -307,9 +320,9 @@ int sceSifGetIopAddr(int addr, void *data, int type)
     if ((unsigned int)type >= 3) {
         return 0xFFFEFFFE;
     }
-    *(int *)(_senddata + 0) = addr;
-    *(int *)(_senddata + 4) = type;
-    r = sceSifCallRpc(&cd, 3, 0, _senddata, 0x20, _senddata, 0x20, 0, 0);
+    ((SceLfAddrReq *)_senddata)->addr = addr;
+    ((SceLfAddrReq *)_senddata)->type = type;
+    r = sceSifCallRpc(&cd, 3, 0, _senddata, 32, _senddata, 32, 0, 0);
     if (r < 0) {
         return 0xFFFEFFFF;
     }
@@ -330,18 +343,18 @@ int sceSifSetIopAddr(int addr, void *data, int type)
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
     }
-    *(int *)(_senddata + 0) = addr;
-    *(int *)(_senddata + 4) = type;
+    ((SceLfAddrReq *)_senddata)->addr = addr;
+    ((SceLfAddrReq *)_senddata)->type = type;
     if (type == 0) {
-        *(unsigned char *)(_senddata + 8) = *(unsigned char *)data;
+        ((SceLfAddrReq *)_senddata)->val.b = *(unsigned char *)data;
     } else if (type == 1) {
-        *(unsigned short *)(_senddata + 8) = *(unsigned short *)data;
+        ((SceLfAddrReq *)_senddata)->val.h = *(unsigned short *)data;
     } else if (type == 2) {
-        *(int *)(_senddata + 8) = *(int *)data;
+        ((SceLfAddrReq *)_senddata)->val.w = *(int *)data;
     } else {
         return 0xFFFEFFFE;
     }
-    if (sceSifCallRpc(&cd, 2, 0, _senddata, 0x20, _senddata, 0x10, 0, 0) < 0) {
+    if (sceSifCallRpc(&cd, 2, 0, _senddata, 32, _senddata, 16, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
     return 0;

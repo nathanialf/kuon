@@ -15,11 +15,6 @@ struct __suio {
     int uio_resid;          /* 0x8 */
 };
 
-#define __SLBF 0x0001
-#define __SNBF 0x0002
-#define __SWR 0x0008
-#define __SSTR 0x0200
-#define __SERR 0x0040
 #define EOF (-1)
 #define BUFSIZ 1024
 #define MIN(a, b) ((a) < (b) ? (a) : (b))

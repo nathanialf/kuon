@@ -54,39 +54,42 @@ void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short d
         odx = ody = odw = odh = 0;
     }
 
-    disp->pmode = 0x66;
+    *(long *)&disp->pmode = 0x66;
     if (gp->inter != 0) {
         if (gp->ffmd != 0) {
-            disp->smode2 = 3;
+            *(long *)&disp->smode2 = 3;
         } else {
-            disp->smode2 = 1;
+            *(long *)&disp->smode2 = 1;
         }
     } else {
-        disp->smode2 = 2;
+        *(long *)&disp->smode2 = 2;
     }
-    disp->dispfb = ((long long)(psm & 0xF) << 15) | ((long long)(((w + 63) >> 6) & 0x3F) << 9);
+    *(long *)&disp->dispfb =
+        ((long long)(psm & 0xF) << 15) | ((long long)(((w + 63) >> 6) & 0x3F) << 9);
 
     if (gp->omode == 2) { /* NTSC */
         if (gp->inter == 1) {
-            disp->display = DISPLAY(MAGH(w) - 1, (gp->ffmd != 0 ? h * 2 : h) - 1,
-                                    636 + dx * MAGH(w) + odx, dy + ody + 50, MAGH(w) * w - 1);
+            *(long *)&disp->display =
+                DISPLAY(MAGH(w) - 1, (gp->ffmd != 0 ? h * 2 : h) - 1, 636 + dx * MAGH(w) + odx,
+                        dy + ody + 50, MAGH(w) * w - 1);
         } else {
-            disp->display = DISPLAY(MAGH(w) - 1, h - 1, 636 + dx * MAGH(w) + odx, dy + ody + 25,
-                                    MAGH(w) * w - 1);
+            *(long *)&disp->display = DISPLAY(MAGH(w) - 1, h - 1, 636 + dx * MAGH(w) + odx,
+                                              dy + ody + 25, MAGH(w) * w - 1);
         }
     } else if (gp->omode == 3) { /* PAL */
         if (gp->inter == 1) {
-            disp->display = DISPLAY(MAGH(w) - 1, (gp->ffmd != 0 ? h * 2 : h) - 1,
-                                    656 + dx * MAGH(w) + odx, dy + ody + 72, MAGH(w) * w - 1);
+            *(long *)&disp->display =
+                DISPLAY(MAGH(w) - 1, (gp->ffmd != 0 ? h * 2 : h) - 1, 656 + dx * MAGH(w) + odx,
+                        dy + ody + 72, MAGH(w) * w - 1);
         } else {
-            disp->display = DISPLAY(MAGH(w) - 1, h - 1, 656 + dx * MAGH(w) + odx, dy + ody + 36,
-                                    MAGH(w) * w - 1);
+            *(long *)&disp->display = DISPLAY(MAGH(w) - 1, h - 1, 656 + dx * MAGH(w) + odx,
+                                              dy + ody + 36, MAGH(w) * w - 1);
         }
     } else if (gp->omode == 0x50) { /* 480 lines, progressive */
-        disp->display =
+        *(long *)&disp->display =
             DISPLAY(1, h - 1, 232 + (720 - w) / 2 * 2 + dx * 2 + odx, dy + ody + 35, w * 2 - 1);
     } else {
         scePrintf("sceGsDefDispEnv:Not support displaymode for 0x%x!!\n", gp->omode);
     }
-    disp->bgcolor = 0;
+    *(long *)&disp->bgcolor = 0;
 }

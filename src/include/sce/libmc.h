@@ -1,12 +1,8 @@
 /*
- * sce/libmc/libmc.h
+ * sce/libmc.h
  *
- * Declarations of the entry points this tree calls, under the public name
- * of the PS2 SDK and newlib header for them (libmc.h).  Each one is
- * the signature of the member that defines the symbol in sce/.  Nothing here
- * is copied from an SDK header.
- *
- * Only what this tree uses is declared.
+ * The library's declarations, under the public name of the header for them
+ * (libmc.h).  Nothing here is copied from an SDK header.
  */
 #ifndef SCE_LIBMC_LIBMC_H
 #define SCE_LIBMC_LIBMC_H
@@ -35,23 +31,23 @@ typedef struct {
     unsigned char EntryName[32]; /* 0x20 */
 } sceMcTblGetDir;
 
-int sceMcChdir(int port, int slot, char *name, char *pwd); /* definition in sce/ */
-int sceMcClose(int arg);                                   /* definition in sce/ */
-int sceMcDelete(int port, int slot, char *name);           /* definition in sce/ */
-int sceMcFlush(int arg);                                   /* definition in sce/ */
-int sceMcFormat(int port, int slot);                       /* definition in sce/ */
+int sceMcChdir(int port, int slot, char *name, char *pwd);
+int sceMcClose(int arg);
+int sceMcDelete(int port, int slot, char *name);
+int sceMcFlush(int arg);
+int sceMcFormat(int port, int slot);
 
 int sceMcGetDir(int port, int slot, char *name, unsigned int flags, int nblk,
-                sceMcTblGetDir *table); /* definition in sce/ */
+                sceMcTblGetDir *table);
 
 int sceMcGetInfo(int port, int slot, int *type, int *free, int *format);
 int sceMcInit(void);
-int sceMcMkdir(int port, int slot, char *name);           /* definition in sce/ */
-int sceMcOpen(int port, int slot, char *name, int flags); /* definition in sce/ */
-int sceMcRead(int fd, void *buf, int len);                /* definition in sce/ */
-int sceMcSeek(int fd, int offset, int origin);            /* definition in sce/ */
-int sceMcSync(int mode, int *cmd, int *result);           /* definition in sce/ */
-int sceMcUnformat(int port, int slot);                    /* definition in sce/ */
+int sceMcMkdir(int port, int slot, char *name);
+int sceMcOpen(int port, int slot, char *name, int flags);
+int sceMcRead(int fd, void *buf, int len);
+int sceMcSeek(int fd, int offset, int origin);
+int sceMcSync(int mode, int *cmd, int *result);
+int sceMcUnformat(int port, int slot);
 int sceMcWrite(int fd, void *buf, int len);
 
 #endif /* SCE_LIBMC_LIBMC_H */

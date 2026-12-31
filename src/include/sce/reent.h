@@ -1,5 +1,5 @@
 /*
- * sce/libc/reent.h
+ * sce/reent.h
  *
  * The record shapes this archive's members share, under the public name the
  * archive's own sources use for this header.  The shapes follow the members'
@@ -50,6 +50,21 @@ typedef struct Fil {
     int offset;                                         /* 0x50 */
     struct Reent *data;                                 /* 0x54 */
 } Fil;
+
+/* the stream record's flags, newlib's names */
+#define __SLBF 0x0001
+#define __SNBF 0x0002
+#define __SRD 0x0004
+#define __SWR 0x0008
+#define __SRW 0x0010
+#define __SEOF 0x0020
+#define __SERR 0x0040
+#define __SMOD 0x0080
+#define __SAPP 0x0100
+#define __SSTR 0x0200
+#define __SOPT 0x0400
+#define __SNPT 0x0800
+#define __SOFF 0x1000
 
 /* newlib's big integer (sys/reent.h): mprec's Balloc keeps a free list of
  * them per size k in the reentrancy record, dtoa caches its result string in
@@ -103,17 +118,17 @@ typedef struct Reent {
     Fil sf[3];                  /* 0x1E4 */
 } Reent;
 
-extern Reent *_impure_ptr;                            /* definition in sce/ (reent/impure.c) */
-int _close_r(Reent *ptr, int fd);                     /* definition in sce/ */
-long _read_r(Reent *ptr, int fd, void *buf, int cnt); /* definition in sce/ */
-long _write_r(Reent *ptr, int fd, const void *buf, int cnt); /* definition in sce/ */
-long _lseek_r(Reent *ptr, int fd, long pos, int whence);     /* definition in sce/ */
+extern Reent *_impure_ptr;
+int _close_r(Reent *ptr, int fd);
+long _read_r(Reent *ptr, int fd, void *buf, int cnt);
+long _write_r(Reent *ptr, int fd, const void *buf, int cnt);
+long _lseek_r(Reent *ptr, int fd, long pos, int whence);
 
 struct stat;
 
-int _fstat_r(Reent *ptr, int fd, struct stat *pstat); /* definition in sce/ */
-void *_sbrk_r(Reent *ptr, int incr);                  /* definition in sce/ */
-int _kill_r(Reent *ptr, int pid, int sig);            /* definition in sce/ */
-int _getpid_r(Reent *ptr);                            /* definition in sce/ */
+int _fstat_r(Reent *ptr, int fd, struct stat *pstat);
+void *_sbrk_r(Reent *ptr, int incr);
+int _kill_r(Reent *ptr, int pid, int sig);
+int _getpid_r(Reent *ptr);
 
 #endif /* SCE_LIBC_REENT_H */

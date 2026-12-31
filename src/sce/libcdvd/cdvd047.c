@@ -130,7 +130,7 @@ int sceCdStream(int lsn, int sectors, void *buf, int cmd, CdRMode *mode)
     int *p;
     int v;
 
-    if (_sceCd_ncmd_prechk(0xF) == 0) {
+    if (_sceCd_ncmd_prechk(15) == 0) {
         return 0;
     }
     if (SCE_CD_debug > 0) {
@@ -148,9 +148,9 @@ int sceCdStream(int lsn, int sectors, void *buf, int cmd, CdRMode *mode)
     if (SCE_CD_debug > 0) {
         scePrintf("call cdreadstm cmd\n");
     }
-    sceSifWriteBackDCache(sd, 0x14);
+    sceSifWriteBackDCache(sd, 20);
     p = _sceCd_ncmdrdata;
-    if (sceSifCallRpc(&_sceCd_cd_ncmd, 9, 0, sd, 0x14, p, 4, 0, 0) < 0) {
+    if (sceSifCallRpc(&_sceCd_cd_ncmd, 9, 0, sd, 20, p, 4, 0, 0) < 0) {
         SignalSema(_sceCd_ncmd_semid);
         return 0;
     }

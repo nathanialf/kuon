@@ -16,12 +16,12 @@ int __submore(Fil *fp)
     unsigned char *p;
 
     if (fp->ub.base == fp->ubuf) {
-        p = (unsigned char *)_malloc_r(fp->data, 0x400);
+        p = (unsigned char *)_malloc_r(fp->data, 1024);
         if (p == 0)
             return -1;
         fp->ub.base = p;
-        fp->ub.size = 0x400;
-        p += 0x400 - 3;
+        fp->ub.size = 1024;
+        p += 1024 - 3;
         for (i = 3; --i >= 0;)
             p[i] = fp->ubuf[i];
         fp->p = p;

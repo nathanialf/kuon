@@ -8,14 +8,14 @@ int sceCdReadClock(sceCdCLOCK *clock)
 {
     int *p;
     int v;
-    if (_sceCd_scmd_prechk(0xF) == 0) {
+    if (_sceCd_scmd_prechk(15) == 0) {
         return 0;
     }
     if (SCE_CD_debug > 0) {
         scePrintf("Libcdvd call Clock read 1\n");
     }
     p = _sceCd_scmdrdata;
-    if (sceSifCallRpc(&_sceCd_cd_scmd, 1, 0, 0, 0, p, 0x10, 0, 0) < 0) {
+    if (sceSifCallRpc(&_sceCd_cd_scmd, 1, 0, 0, 0, p, 16, 0, 0) < 0) {
         SignalSema(_sceCd_scmd_semid);
         return 0;
     }

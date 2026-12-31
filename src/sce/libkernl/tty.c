@@ -51,7 +51,7 @@ static void QueuePeekWriteDone(TtyQueue *q)
     char *wp = q->wp + 1;
     int cap = q->size;
     q->count = count;
-    cap += 0x10;
+    cap += 16;
     {
         char *end = (char *)q + cap;
         q->wp = wp;
@@ -65,7 +65,7 @@ static void QueuePeekReadDone(TtyQueue *q)
 {
     q->count--;
     q->rp++;
-    if (q->rp == (char *)q + (q->size + 0x10)) {
+    if (q->rp == (char *)q + (q->size + 16)) {
         q->rp = q->buf;
     }
 }

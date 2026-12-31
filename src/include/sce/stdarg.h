@@ -1,5 +1,5 @@
 /*
- * sce/libc/stdarg.h
+ * sce/stdarg.h
  *
  * The compiler's own argument-list interface: ee-gcc 2.96 types the list and
  * steps it with builtins, which this header only names; under 2.9 the list is

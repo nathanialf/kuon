@@ -1,9 +1,8 @@
 /*
  * sce/sifdev.h
  *
- * Declarations of the entry points this tree calls, under the public name
- * of the PS2 SDK and newlib header for them (sifdev.h).  Nothing here is copied
- * from an SDK header.  Only what this tree uses is declared.
+ * The file calls of libkernl, under the public name of the PS2 SDK header for
+ * them (sifdev.h).  Nothing here is copied from an SDK header.
  */
 #ifndef SCE_SIFDEV_H
 #define SCE_SIFDEV_H

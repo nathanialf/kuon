@@ -74,7 +74,7 @@ int sceMpegCreate(sceMpeg *mp, void *buf, int size)
     p->ptm = -1;
     p->cb[2].func = _defStopDMA;
     p->cb[3].func = _defRestartDMA;
-    p->strCb = (struct StrCb *)_alalcAlloc(p, &p->heap, 0x800, 8);
+    p->strCb = (struct StrCb *)_alalcAlloc(p, &p->heap, 2048, 8);
     p->nStrCb = 0;
     p->frameBuff[0] = 0;
     p->frameBuff[1] = 0;
@@ -117,7 +117,7 @@ int sceMpegDelete(sceMpeg *m)
 
 int sceMpegAddBs(sceMpeg *mp, int data, int size)
 {
-    _sendDataToIPU(mp->sys, data, (size + 0x13) / 16 * 16);
+    _sendDataToIPU(mp->sys, data, (size + 19) / 16 * 16);
     return 1;
 }
 

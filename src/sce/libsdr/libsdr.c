@@ -80,9 +80,9 @@ void (*sceSdCallBack(void (*func)(void *)))(void *)
 /* what commands 0x81C0 and 0x81D0 send: these 8 bytes and count entries of 8
    bytes after them */
 typedef struct { /* derived name, as the fields' */
-    short unk0;
+    short pad0;
     unsigned short count;
-    int unk4;
+    int arg; /* command 0x81D0 only: the caller's fifth argument */
 } SdBatch;
 
 /* sends a command of the IOP's sound driver with up to six arguments: waits
@@ -160,7 +160,7 @@ int sceSdRemote(int block, ...)
         batch = (SdBatch *)sbuff[1];
         batch->count = sbuff[2];
         if (cmd == 0x81D0) {
-            batch->unk4 = sbuff[5];
+            batch->arg = sbuff[5];
         }
         recv = (void *)sbuff[3];
         size = sbuff[4];

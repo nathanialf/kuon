@@ -75,7 +75,7 @@ static const unsigned char mfdtbl[10] = {0, 2, 3};
 
 DmaChan *sceDmaGetChan(unsigned int id)
 {
-    if (id < 0xA) {
+    if (id < 10) {
         return dch[id];
     }
     return 0;
@@ -90,18 +90,18 @@ int sceDmaReset(int mode)
     old = *D_CTRL & 1;
     for (i = 0; i < 10; i++) {
         if (isclr[i] != 0) {
-            int *ch = (int *)dch[i];
-            ch[0x00 / 4] = 0;
-            ch[0x30 / 4] = 0;
-            ch[0x10 / 4] = 0;
-            ch[0x50 / 4] = 0;
-            ch[0x40 / 4] = 0;
-            ch[0x80 / 4] = 0;
+            DmaChan *ch = dch[i];
+            ch->chcr = 0;
+            ch->tadr = 0;
+            ch->madr = 0;
+            ch->as1 = 0;
+            ch->as0 = 0;
+            ch->sadr = 0;
         }
     }
     *D_STAT = 0xFF1F;
     *D_STAT = *D_STAT & 0xFF1F0000;
-    memclr(&env, 0x14);
+    memclr(&env, sizeof(env));
     sceDmaPutEnv(&env);
     if (mode == 1) {
         *D_CTRL = *D_CTRL | 1;

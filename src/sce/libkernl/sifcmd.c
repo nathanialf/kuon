@@ -112,7 +112,7 @@ void sceSifInitCmd(void)
     _data_table.ackbuf = (void *)((int)_send_buffer | 0x20000000);
     _data_table.iopbuf = 0;
     _data_table.systbl = _sys_buffer;
-    _data_table.nsys = 0x20;
+    _data_table.nsys = 32;
     _data_table.usrtbl = 0;
     _data_table.nusr = 0;
     _data_table.sreg = soft_reg;
@@ -142,7 +142,7 @@ void sceSifInitCmd(void)
     _data_table.iopbuf = (void *)sceSifGetReg(0x80000000);
     if (_data_table.iopbuf != 0) {
         _csdata[4] = (int)_pckt_buffer;
-        sceSifSendCmd(0x80000000, _csdata, 0x14, 0, 0, 0);
+        sceSifSendCmd(0x80000000, _csdata, 20, 0, 0, 0);
         return;
     }
     while ((sceSifGetReg(4) & 0x20000) == 0) {
@@ -153,7 +153,7 @@ void sceSifInitCmd(void)
     sceSifSetReg(0x80000001, (int)&_data_table);
     _csdata[4] = (int)_pckt_buffer;
     _csdata[3] = 0;
-    sceSifSendCmd(0x80000002, _csdata, 0x14, 0, 0, 0);
+    sceSifSendCmd(0x80000002, _csdata, 20, 0, 0, 0);
 }
 
 void sceSifExitCmd(void)

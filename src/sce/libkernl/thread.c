@@ -62,7 +62,7 @@ extern char _gp[];
 int InitThread(void)
 {
     /* the thread's, 16-byte aligned as CreateThread requires */
-    static char stack[0x400] __attribute__((aligned(16)));
+    static char stack[1024] __attribute__((aligned(16)));
     struct ThreadParam th;
     struct SemaParam sm;
     int tid;
@@ -71,7 +71,7 @@ int InitThread(void)
         return -1;
     }
 
-    sm.maxCount = 0xFF;
+    sm.maxCount = 255;
     sm.initCount = 0;
     topSema = CreateSema(&sm);
     if (topSema < 0) {
@@ -80,7 +80,7 @@ int InitThread(void)
 
     th.entry = topThread;
     th.stack = stack;
-    th.stackSize = 0x400;
+    th.stackSize = 1024;
     th.gpReg = _gp;
     th.initPriority = 0;
     tid = CreateThread(&th);

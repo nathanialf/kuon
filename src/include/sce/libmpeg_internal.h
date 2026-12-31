@@ -1,11 +1,11 @@
 /*
- * libmpeg_internal.h  (derived name: the file name is ours)
+ * sce/libmpeg_internal.h  (derived name: the file name is ours)
  *
  * libmpeg's declarations that are not public SDK API: the decoder's record
  * and the helpers its members call across files.  In this release every
  * decoder variable lives in that record, which the helpers take as their
  * first argument; the fields that hold what release 2.2 kept in named
- * globals carry those globals' names.  Only what this tree uses is declared.
+ * globals carry those globals' names.
  */
 #ifndef SCE_LIBMPEG_INTERNAL_H
 #define SCE_LIBMPEG_INTERNAL_H

@@ -7,8 +7,8 @@
 /* iopheap.o's .data: -1 until sceSifInitIopHeap has bound the server */
 static int _bind = -1;
 
-/* the request block of every call but LoadIopHeap: one word, or the three of
-   the call at 0x114C60 */
+/* the request block of every call but LoadIopHeap: one word, or the three
+   of the call that gives a type and an address */
 typedef struct { /* field names derived */
     int arg;     /* 0x00 */
     int type;    /* 0x04 */

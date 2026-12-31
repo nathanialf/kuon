@@ -2,22 +2,6 @@
 #include <math_private.h>
 #include <math.h>
 
-/* Float<->word access, the public-domain fdlibm idiom (netlib's fdlibm,
-   math_private.h), defined in this member. */
-
-#define GET_FLOAT_WORD(i, d)                                                                       \
-    do {                                                                                           \
-        ieee_float_shape_type gf_u;                                                                \
-        gf_u.value = (d);                                                                          \
-        (i) = gf_u.word;                                                                           \
-    } while (0)
-#define SET_FLOAT_WORD(d, i)                                                                       \
-    do {                                                                                           \
-        ieee_float_shape_type sf_u;                                                                \
-        sf_u.word = (i);                                                                           \
-        (d) = sf_u.value;                                                                          \
-    } while (0)
-
 static const float bp[] = {1.0, 1.5}, dp_h[] = {0.0, 5.84960938e-01}, /* 0x3f15c000 */
     dp_l[] = {0.0, 1.56322085e-06},                                   /* 0x35d1cfdc */
     zero = 0.0, one = 1.0, two = 2.0, two24 = 16777216.0,             /* 0x4b800000 */
