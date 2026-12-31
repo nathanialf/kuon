@@ -159,14 +159,14 @@ a whole.
 | the game: mwcc | 2.4-001213 | compile: src/AniFile: ### mwccps2.exe Usage Error: | needed |
 | the game: mwcc | 3.0-011126 | compile: src/AniFile: ### mwccps2.exe Usage Error: | breaks |
 | the game: mwcc | 3.0.1-020123 | compile: src/AniFile: ### mwccps2.exe Usage Error: | breaks |
-| the game: mwcc | 3.0.1b103-040528 | bytes: first at _start+0x11c; symbols: 5320 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: mwcc | 3.0.1b103-040528 | bytes: first at _start+0x11c; symbols: 5331 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: mwcc | 3.0.1b119-040914 | bytes: first at _start+0x114; symbols: 5427 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: mwcc | 3.0.1b44-030325 | bytes: first at _start+0x11d; symbols: 5438 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: mwcc | 3.0.1b44-030325 | bytes: first at _start+0x11c; symbols: 5427 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: mwcc | 3.0.1b51-030512 | bytes: first at _start+0x11c; symbols: 5441 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: mwcc | 3.0.1b74-030811 | bytes: first at _start+0x11c; symbols: 5433 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: mwcc | 3.0.1b75-030916 | bytes: first at _start+0x11c; symbols: 5433 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: mwcc | 3.0.1b87-031208 | bytes: first at _start+0x11d; symbols: 5407 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: mwcc | 3.0.1b95-040309 | bytes: first at _start+0x11c; symbols: 5436 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: mwcc | 3.0.1b74-030811 | bytes: first at _start+0x11d; symbols: 5434 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: mwcc | 3.0.1b75-030916 | bytes: first at _start+0x11d; symbols: 5434 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: mwcc | 3.0.1b87-031208 | bytes: first at _start+0x11d; symbols: 5422 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: mwcc | 3.0.1b95-040309 | bytes: first at _start+0x11c; symbols: 5435 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: mwcc | 3.0.3-020716 | compile: src/AniFile: ### mwccps2.exe Usage Error: | breaks |
 | the game: mwcc | 3.0b50-030527 | bytes: first at _start+0x114; symbols: 5352 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: mwcc | 3.0b52-030722 | bytes: first at _start+0x114; symbols: 5352 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
@@ -310,12 +310,13 @@ developer's compiler process" in `docs/DECISIONS.md`), and the functions whose
 code then differs:
 
 <!-- process -->
-3 rows, 0 untested: 3 breaks
+4 rows, 0 untested: 4 breaks
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
 | aug2: compiled_before src/MiniGame/sgh/sghKoma.c | taken out | bytes: 4 functions: KnMenuModel.c: KnMenuModelMng_Draw; MenuItem.c: MenuItemMng_Update; Title.c: SetScreenPointLight; sghKoma.c: __sghKoma_AnimeMove | breaks |
 | usa: compiled_again src/MiniGame/sgh/sghKoma.c | taken out | bytes: 1 functions: sghKoma.c: __sghKoma_AnimeMove | breaks |
+| pal: compiled_before src/MiniGame/sgh/sghKoma.c | taken out | bytes: 4 functions: KnMenuModel.c: KnMenuModelMng_Draw; MenuItem.c: MenuItemMng_Update; Title.c: SetScreenPointLight; sghKoma.c: __sghKoma_AnimeMove | breaks |
 | kor: compiled_before src/MiniGame/sgh/sghKoma.c | taken out | bytes: 4 functions: KnMenuModel.c: KnMenuModelMng_Draw; MenuItem.c: MenuItemMng_Update; Title.c: SetScreenPointLight; sghKoma.c: __sghKoma_AnimeMove | breaks |
 <!-- /process -->
 
@@ -580,7 +581,7 @@ names itself.
 Each row of `tools/content_allow.txt`:
 
 <!-- content -->
-5 rows, 0 untested: 5 breaks
+7 rows, 0 untested: 7 breaks
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
@@ -589,6 +590,8 @@ Each row of `tools/content_allow.txt`:
 | TMKSpriteInit.c MGInitTopMenuMainFade.draw_sw | without the row | refused; 108 values of 4 kinds (0, 2, 3, 7), codes the function switches on | breaks |
 | TMKSpriteInit.c MGInitTopMenuTutorialFade.draw_sw | without the row | refused; 108 values of 4 kinds (0, 2, 3, 7), codes the function switches on | breaks |
 | menu_util.c g_MapFuncTable | without the row | refused; 28 names and 280 callbacks and constants: functions of the program | breaks |
+| Movie.c MovieFilePath | without the row | refused; 5 names and 10 callbacks and constants: functions of the program | breaks |
+| Movie.c MovieMessagePath | without the row | refused; 5 names and 10 callbacks and constants: functions of the program | breaks |
 <!-- /content -->
 
 ## The proofs with a driver of their own
