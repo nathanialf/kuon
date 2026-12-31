@@ -5,6 +5,15 @@
  */
 #pragma once
 
+/* A vector moved as one quadword.  Derived names. */
+typedef struct {
+    float v[4];
+} __attribute__((aligned(16))) VECTOR_QW;
+
+/* Sets a vector in one move.  Derived name. */
+#define VECTOR_SET(vec, x, y, z, w)                                                                \
+    (*(VECTOR_QW *)(vec) = *(VECTOR_QW *)(float[4]){(x), (y), (z), (w)})
+
 #include "sce/libvu0.h"
 
 float Math_GetPosToAngle(float *pos1, float *pos2);

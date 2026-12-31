@@ -178,3 +178,5 @@ void SetModelWorldMatrix(struct _mdlmng *lpMdlMng, float (*w_mat)[4]);
 void SetDummyPolyData(MDL_DATA *lpMdlData);
 DMY_POLY *GetDummyPolyData(MDL_DATA *lpMdlData, unsigned char type, unsigned char id);
 int GetMdlCtrlId(struct _mdlmng *lpMdlMng);
+
+void SetHdlData(int Index, void *lpMdlLink); /* Hmd.c, until its header is in the tree */
