@@ -160,6 +160,16 @@ void GetAllBindInfo(char *fname, unsigned int *lsn, unsigned int *size)
     }
 }
 
+/*
+ * Never called: the linker dropped it. The base's own numbers for its strings show it: the "All.bnd"
+ * that SetAllBindInfo uses has the number of a string first met after the code of GetAllBindInfo,
+ * so a function that used it stood here. What else it did is not known. Derived name.
+ */
+void GetAllBindPath(char *path)
+{
+    MakeCdvdReadPath(path, (char *)GetRootPath(), "All.bnd");
+}
+
 /* Never emitted: expanded in SetAllBindInfo and GetAllBindInfo.  Derived name. */
 static unsigned int CalcHash(char *fname)
 {

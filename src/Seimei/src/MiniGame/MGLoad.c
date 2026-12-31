@@ -9,7 +9,7 @@ static char szTexFileName[33][255] = {
 #include "MGLoad/szTexFileName.inc"
 };
 
-void *lpMiniTexList;
+static void *lpMiniTexList;
 
 void MGLoadTexture(void)
 {
