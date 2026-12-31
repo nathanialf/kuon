@@ -188,13 +188,11 @@ void FECard_Action(float dt_)
                 s_aFade[i].alpha = s_aFade[i].alpha_max;
                 s_aFade[i].state = FADE_STATE_ON;
             }
-        } else {
-            if (s_aFade[i].state == FADE_STATE_OUT) {
-                s_aFade[i].alpha -= dt_ * s_aFade[i].alpha_spd;
-                if (s_aFade[i].alpha <= s_aFade[i].alpha_min) {
-                    s_aFade[i].alpha = s_aFade[i].alpha_min;
-                    s_aFade[i].state = FADE_STATE_OFF;
-                }
+        } else if (s_aFade[i].state == FADE_STATE_OUT) {
+            s_aFade[i].alpha -= dt_ * s_aFade[i].alpha_spd;
+            if (s_aFade[i].alpha <= s_aFade[i].alpha_min) {
+                s_aFade[i].alpha = s_aFade[i].alpha_min;
+                s_aFade[i].state = FADE_STATE_OFF;
             }
         }
     }

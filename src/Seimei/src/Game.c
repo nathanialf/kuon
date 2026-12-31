@@ -258,13 +258,12 @@ int GameLoop(void)
             KnMsgMng_Update();
             KnMenuMng_Update(1);
             for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
-                if (lpMdlMng->bUse) {
+                if (lpMdlMng->bUse)
                     if (CheckDramaDrawModel(lpMdlMng)) {
                         if (!CheckDramaGameOver())
                             PlayMi3(lpMdlMng);
                         SetDrawOTModel(lpMdlMng, lpMdlMng->Pos, lpMdlMng->Priority);
                     }
-                }
             }
 
             UpdateMapSfx();
@@ -286,12 +285,11 @@ int GameLoop(void)
             Menu_TD_Update();
             PlayRiddle();
             for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
-                if (lpMdlMng->bUse) {
+                if (lpMdlMng->bUse)
                     if (CheckRiddleDrawModel(lpMdlMng)) {
                         PlayMi3(lpMdlMng);
                         SetDrawOTModel(lpMdlMng, lpMdlMng->Pos, lpMdlMng->Priority);
                     }
-                }
             }
             break;
         }

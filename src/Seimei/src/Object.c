@@ -284,7 +284,7 @@ void CheckDoorOpen(void *lpEventData, int AnimID)
     struct _mdlmng *lpDoor = &MdlMng[DoorObjIndex + 48];
     struct _mdlmng *lpMy = &MdlMng[160];
 
-    if (KnMsgMng_CheckMsgNone()) {
+    if (KnMsgMng_CheckMsgNone())
         if (lpDoor->IndexAnim != AnimID) {
             if (CheckDoorSeal(lpEvent))
                 return;
@@ -302,7 +302,6 @@ void CheckDoorOpen(void *lpEventData, int AnimID)
                 }
             }
         }
-    }
 }
 
 static void SetDoorProc(struct _mdlmng *lpDoor, unsigned int AnimID, struct _mdlmng *lpChar)
@@ -620,18 +619,16 @@ static void ObjPrmProcFunc_CaveFace(struct _mdlmng *lpObj)
     lpObj->lpMdlData->aMorphRate[1] = 0.0f;
     lpObj->lpMdlData->aMorphRate[2] = 0.0f;
     Rate = lpObj->State[3] / 60.0f;
-    if (lpObj->State[4]) {
+    if (lpObj->State[4])
         lpObj->lpMdlData->aMorphRate[lpObj->State[4]] = 1.0f - Rate;
-    }
     if (lpObj->State[5])
         lpObj->lpMdlData->aMorphRate[lpObj->State[5]] = Rate;
     if (++lpObj->State[3] >= 60) {
         lpObj->State[3] = 0;
         lpObj->State[4] = lpObj->State[5];
         lpObj->State[5] = rand() % 4;
-        if (lpObj->State[4] == lpObj->State[5]) {
+        if (lpObj->State[4] == lpObj->State[5])
             lpObj->State[5] = (lpObj->State[5] + 1) % 4;
-        }
     }
 }
 

@@ -92,9 +92,8 @@ int CsMngStabilize(unsigned int mdl_handle, unsigned int repeat_num)
         if (i == repeat_num - 1) {
             RtaMngSetstabilizeOnOff(0);
         }
-        if (RtaMngRtaUpdate(data_id, mdl_handle) != 1) {
+        if (RtaMngRtaUpdate(data_id, mdl_handle) != 1)
             return 0;
-        }
     }
     RtaMngSetstabilizeOnOff(0);
 
@@ -111,9 +110,8 @@ int CsMngCheckClothJoint(unsigned int mdl_handle, unsigned int obj_id)
     struct _RTA_TABLE_ST *pRtaTable;
 
     pRtaTable = RtaMng_GetRtaParamFromObjectId(GetDataId(mdl_handle), mdl_handle, obj_id);
-    if (!pRtaTable) {
+    if (!pRtaTable)
         return 0;
-    }
     if (pRtaTable->follow_mdl_or_anm == 0)
         return 1;
     else if (pRtaTable->follow_mdl_or_anm == 1)

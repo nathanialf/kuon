@@ -254,9 +254,8 @@ void DrawMirror(void)
 
     lpWaterMng = WaterSurfaceMng;
     for (i = 0; i < WATER_SURFACE_NUM; i++, lpWaterMng++) {
-        if (!lpWaterMng->Use) {
+        if (!lpWaterMng->Use)
             break;
-        }
         UpdateWaterSurface(lpWaterMng);
         DrawWaterSurface(lpWaterMng);
     }
@@ -303,9 +302,8 @@ static void UpdateWaterSurface(WATER_SURFACE_MNG *lpWaterMng)
             Rate1 = 0.5f * ((lpWaterMng->Amplitude[0] + SinTable[x][0]) / lpWaterMng->Amplitude[0]);
             Rate2 = 0.5f * ((lpWaterMng->Amplitude[1] + SinTable[z][1]) / lpWaterMng->Amplitude[1]);
             Rate0 = Rate1 * Rate1 + Rate2 * Rate2;
-            if (Rate0 > 1.0f) {
+            if (Rate0 > 1.0f)
                 Rate0 = 1.0f;
-            }
             ScreenRGBA[x][z][0] = ScreenRGBA[x][z][1] = ScreenRGBA[x][z][2] =
                 64.0f + 64.0f * (1.0f - Rate0);
 
@@ -353,13 +351,11 @@ static void DrawWaterSurface(WATER_SURFACE_MNG *lpWaterMng)
         for (j = 0; j < WATER_GRID_NUM; j++) {
             if (Start == -1 && !OuterFlag[j][i] && !OuterFlag[j][i + 1])
                 Start = j;
-            if (Start != -1 && End == WATER_GRID_NUM && (OuterFlag[j][i] || OuterFlag[j][i + 1])) {
+            if (Start != -1 && End == WATER_GRID_NUM && (OuterFlag[j][i] || OuterFlag[j][i + 1]))
                 End = j;
-            }
         }
-        if (Start == -1) {
+        if (Start == -1)
             continue;
-        }
         PrimNum = End - Start;
 
         *lpCurDMA++ = DMA_CNT(PrimNum * 2 * 3 + 1);

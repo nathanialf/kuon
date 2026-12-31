@@ -37,11 +37,9 @@ TEX_MNG *GetTexMngByID(unsigned short id)
     TEX_MNG *lpTexMng;
 
     for (lpTexMng = TexMngSt; lpTexMng != &TexMngSt[512]; lpTexMng++) {
-        if (lpTexMng->bUse) {
-            if (lpTexMng->id == id) {
+        if (lpTexMng->bUse)
+            if (lpTexMng->id == id)
                 return lpTexMng;
-            }
-        }
     }
     return NULL;
 }
@@ -52,11 +50,9 @@ TEX_MNG *GetTexMngByName(void *lpTexList, char *texname)
 
     for (lpTexMng = TexMngSt; lpTexMng != &TexMngSt[512]; lpTexMng++)
         if (lpTexMng->bUse) {
-            if (lpTexList == NULL || lpTexMng->lpTexList == lpTexList) {
-                if (strcmp(texname, (char *)lpTexMng->texName) == 0) {
+            if (lpTexList == NULL || lpTexMng->lpTexList == lpTexList)
+                if (strcmp(texname, (char *)lpTexMng->texName) == 0)
                     return lpTexMng;
-                }
-            }
         }
     return NULL;
 }
@@ -67,11 +63,9 @@ TEX_MNG *GetTexMngByBaseName(void *lpTexList, char *texname)
 
     for (lpTexMng = TexMngSt; lpTexMng != &TexMngSt[512]; lpTexMng++)
         if (lpTexMng->bUse) {
-            if (lpTexList == NULL || lpTexMng->lpTexList == lpTexList) {
-                if (strcmp(texname, (char *)lpTexMng->texNameBase) == 0) {
+            if (lpTexList == NULL || lpTexMng->lpTexList == lpTexList)
+                if (strcmp(texname, (char *)lpTexMng->texNameBase) == 0)
                     return lpTexMng;
-                }
-            }
         }
     return NULL;
 }
@@ -163,9 +157,8 @@ void SetTexList(void *lpTexList, unsigned int ResetFlag)
     while (lpMdlLink != NULL) {
         SetTm2Data(lpTexList, lpMdlLink->lpFile, lpMdlLink->lpFileName);
         lpMdlLink = lpMdlLink->lpNextNode;
-        if (ResetFlag == 2) {
+        if (ResetFlag == 2)
             ResetVramAddr();
-        }
     }
     if (ResetFlag == 1) {
         ResetVramAddr();

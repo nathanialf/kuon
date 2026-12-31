@@ -493,9 +493,8 @@ int MsgMng_SendMsg(struct _MSG_MNG_ST *pMsgMng, struct _MSG_DATA_ST msg_data)
         if (msg_data.msg_data_flag.overwrite == 1) {
             MsgMng_MsgClearCounterUp(pMsgMng);
         } else {
-            if (pMsgMng->now_draw_msg.priority == 0) {
+            if (pMsgMng->now_draw_msg.priority == 0)
                 MsgMng_MsgClearCounterUp(pMsgMng);
-            }
         }
     }
 

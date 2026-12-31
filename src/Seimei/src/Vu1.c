@@ -75,60 +75,42 @@ void Vu1SendProg(void)
 
 unsigned short GetMicroCodeMPG(unsigned int *lpMicroCode)
 {
-    if (lpMicroCode == Vu1ProgMCClipAmbi) {
+    if (lpMicroCode == Vu1ProgMCClipAmbi)
         return 0x40;
-    }
-    if (lpMicroCode == Vu1ProgMCScrollClipAmbi) {
+    if (lpMicroCode == Vu1ProgMCScrollClipAmbi)
         return 0x40;
-    }
-    if (lpMicroCode == Vu1ProgMCEnvClipAmbi) {
+    if (lpMicroCode == Vu1ProgMCEnvClipAmbi)
         return 0x40;
-    }
-    if (lpMicroCode == Vu1ProgMCClipAmbiPLight) {
+    if (lpMicroCode == Vu1ProgMCClipAmbiPLight)
         return 0x100;
-    }
-    if (lpMicroCode == Vu1ProgMCScrollClipAmbiPLight) {
+    if (lpMicroCode == Vu1ProgMCScrollClipAmbiPLight)
         return 0x100;
-    }
-    if (lpMicroCode == Vu1ProgMCEnvClipAmbiPLight) {
+    if (lpMicroCode == Vu1ProgMCEnvClipAmbiPLight)
         return 0x100;
-    }
-    if (lpMicroCode == Vu1ProgMCClipJointAmbi) {
+    if (lpMicroCode == Vu1ProgMCClipJointAmbi)
         return 0x700;
-    }
-    if (lpMicroCode == Vu1ProgMCClipJointAmbiPLight) {
+    if (lpMicroCode == Vu1ProgMCClipJointAmbiPLight)
         return 0x500;
-    }
-    if (lpMicroCode == Vu1ProgMCJointLight) {
+    if (lpMicroCode == Vu1ProgMCJointLight)
         return 0x200;
-    }
-    if (lpMicroCode == Vu1ProgMCScrollJointLight) {
+    if (lpMicroCode == Vu1ProgMCScrollJointLight)
         return 0x200;
-    }
-    if (lpMicroCode == Vu1ProgMCClipJointLight) {
+    if (lpMicroCode == Vu1ProgMCClipJointLight)
         return 0x300;
-    }
-    if (lpMicroCode == Vu1ProgMCScrollClipJointLight) {
+    if (lpMicroCode == Vu1ProgMCScrollClipJointLight)
         return 0x300;
-    }
-    if (lpMicroCode == Vu1ProgMCMorphClipJointLight) {
+    if (lpMicroCode == Vu1ProgMCMorphClipJointLight)
         return 0x300;
-    }
-    if (lpMicroCode == Vu1ProgMCBase) {
+    if (lpMicroCode == Vu1ProgMCBase)
         return 0x400;
-    }
-    if (lpMicroCode == Vu1ProgMCShadowMake) {
+    if (lpMicroCode == Vu1ProgMCShadowMake)
         return 0x500;
-    }
-    if (lpMicroCode == Vu1ProgMCShadowDraw) {
+    if (lpMicroCode == Vu1ProgMCShadowDraw)
         return 0x600;
-    }
-    if (lpMicroCode == Vu1ProgMCScissor) {
+    if (lpMicroCode == Vu1ProgMCScissor)
         return 0x400;
-    }
-    if (lpMicroCode == Vu1ProgMCScissorTriangle) {
+    if (lpMicroCode == Vu1ProgMCScissorTriangle)
         return 0x700;
-    }
     if (lpMicroCode == Vu1ProgMCMulti) {
         return 0x700;
     }

@@ -37,17 +37,15 @@ static unsigned int CheckP004AttackState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     int i;
     int start;
 
-    if (!CheckEneAttackEnable(lpEne, lpCtrl)) {
+    if (!CheckEneAttackEnable(lpEne, lpCtrl))
         return 0;
-    }
     if (lpCtrl->bWeak)
         start = 2;
     else
         start = 0;
     for (i = start; i < start + 2; i++) {
-        if (!EneSearchAttackRange(lpEne, lpCtrl, i)) {
+        if (!EneSearchAttackRange(lpEne, lpCtrl, i))
             continue;
-        }
         ChangeAnimParam(lpEne, (unsigned short)(i + 50), 0.0f);
         lpEne->AttackNo = i;
         lpCtrl->func.actID = ENEACT_ATTACK;

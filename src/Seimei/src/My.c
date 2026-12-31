@@ -643,9 +643,8 @@ void ReadAllMyEquipSound(void)
     MY_EQUIP *lpEquip = MyEquip[0];
 
     for (i = 0; i < 2; i++, lpEquip++) {
-        if (lpEquip->type) {
+        if (lpEquip->type)
             SND_SecLoadSpirit(i, lpEquip->id);
-        }
     }
 }
 
@@ -711,16 +710,14 @@ void SetHeartRate(struct _mdlmng *lpMy, int add, unsigned char type)
             if (lpMy->timer % 60 == 0)
                 lpCtrl->HeartBeat += add;
         }
-        if (!lpCtrl->bControlOff && lpCtrl->HeartBeat >= 30) {
+        if (!lpCtrl->bControlOff && lpCtrl->HeartBeat >= 30)
             if (lpMy->timer % 15 == 0)
                 lpCtrl->HeartBeat -= add;
-        }
         break;
     case 2:
-        if (!lpCtrl->bControlOff) {
+        if (!lpCtrl->bControlOff)
             if (lpMy->timer % 15 == 0)
                 lpCtrl->HeartBeat -= add;
-        }
         break;
     case 7:
         if (lpMy->timer % 5 == 0) {
@@ -1236,11 +1233,9 @@ void SetMyMukadeMode(int CtrlId)
             lpMy->Pos[1] = lpParts->Pos[1];
 
             for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++) {
-                if (lpEne->bUse) {
-                    if (CtrlId != GetMdlCtrlId(lpEne)) {
+                if (lpEne->bUse)
+                    if (CtrlId != GetMdlCtrlId(lpEne))
                         FreeMdlMng(lpEne);
-                    }
-                }
             }
             EneEraseAllFriend();
 

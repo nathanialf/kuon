@@ -51,9 +51,8 @@ int CheckEneDamage(struct _mdlmng *lpEne)
     case ENEACT_JUMP:
         return 0;
     case ENEACT_FREE:
-        if (!lpCtrl->FreeDamage) {
+        if (!lpCtrl->FreeDamage)
             return 0;
-        }
         break;
     }
 
@@ -352,12 +351,10 @@ void EneLifeCutProc(struct _mdlmng *lpEne)
     unsigned short LifeCutScl = 1;
     static ENEPARAM dmyParam;
 
-    if (lpEne->Hp <= 0) {
+    if (lpEne->Hp <= 0)
         return;
-    }
-    if (!lpEnePrm->lifecut) {
+    if (!lpEnePrm->lifecut)
         return;
-    }
 
     switch (lpEne->IndexAnim) {
     case 63:
@@ -377,9 +374,8 @@ void EneLifeCutProc(struct _mdlmng *lpEne)
         return;
     }
 
-    if (lpCtrl->lifecutscl != 0) {
+    if (lpCtrl->lifecutscl != 0)
         LifeCutScl = (short)lpCtrl->lifecutscl;
-    }
     lpCtrl->lifecut += LifeCutScl;
     if (lpCtrl->lifecut >= lpEnePrm->lifecut) {
         lpCtrl->lifecut = 0;
@@ -416,15 +412,12 @@ void SetChainDamage(struct _mdlmng *lpEne)
     float angDist;
 
     for (lpTarget = &MdlMng[MDLMNG_ENE]; lpTarget != &MdlMng[MDLMNG_ENE_END]; lpTarget++) {
-        if (!lpTarget->bUse) {
+        if (!lpTarget->bUse)
             continue;
-        }
-        if (lpTarget->Hp <= 0) {
+        if (lpTarget->Hp <= 0)
             continue;
-        }
-        if (lpTarget == lpEne) {
+        if (lpTarget == lpEne)
             continue;
-        }
 
         lpTargetCtrl = lpTarget->lpCtrlSt;
         switch (lpTargetCtrl->func.actID) {
@@ -436,9 +429,8 @@ void SetChainDamage(struct _mdlmng *lpEne)
         case ENEACT_JUMP:
             continue;
         }
-        if (lpTargetCtrl->PauseTime) {
+        if (lpTargetCtrl->PauseTime)
             continue;
-        }
         if (!CheckHitTargetMdl(lpEne, lpTarget, 0)) {
             continue;
         }

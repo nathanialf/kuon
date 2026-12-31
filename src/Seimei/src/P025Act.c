@@ -47,9 +47,8 @@ static void SetP025Dead(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short A
 {
     unsigned short animID = AnimIndex;
 
-    if (lpCtrl->bWeak) {
+    if (lpCtrl->bWeak)
         animID = 92;
-    }
     lpCtrl->func.actID = ENEACT_DEAD;
     ChangeAnimParam(lpEne, animID, 0.0f);
 }
@@ -123,8 +122,7 @@ static int GetP025DamageAnim(void *lpDamageParam)
         }
     }
 
-    if (CheckAnimParam(lpDmgPrm->lpTarget, (unsigned short)animID)) {
+    if (CheckAnimParam(lpDmgPrm->lpTarget, (unsigned short)animID))
         return animID;
-    }
     return lpDmgPrm->lpTarget->Hp > 0 ? 22 : 40;
 }

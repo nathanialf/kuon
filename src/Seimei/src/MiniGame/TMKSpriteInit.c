@@ -220,9 +220,8 @@ void MGInitSGHMenuFromTopMenuFade(void)
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
         if (lpSprite->a_sprite[i].draw_sw == 3) {
             lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
-            if (lpSprite->a_sprite[i].anime_col[3] > 127) {
+            if (lpSprite->a_sprite[i].anime_col[3] > 127)
                 lpSprite->a_sprite[i].anime_col[3] = 127;
-            }
         } else if (lpSprite->a_sprite[i].draw_sw == 2) {
             lpSprite->a_sprite[i].anime_col[3] = 0;
         }
@@ -256,9 +255,8 @@ void MGInitTMKMenuFromTopMenuFade(void)
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
         if (lpSprite->a_sprite[i].draw_sw == 3) {
             lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
-            if (lpSprite->a_sprite[i].anime_col[3] > 127) {
+            if (lpSprite->a_sprite[i].anime_col[3] > 127)
                 lpSprite->a_sprite[i].anime_col[3] = 127;
-            }
         } else if (lpSprite->a_sprite[i].draw_sw == 2) {
             lpSprite->a_sprite[i].anime_col[3] = 0;
         }
@@ -292,9 +290,8 @@ void MGInitTopMenuFromGameMenuFade(void)
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
         if (lpSprite->a_sprite[i].draw_sw == 3) {
             lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
-            if (lpSprite->a_sprite[i].anime_col[3] > 127) {
+            if (lpSprite->a_sprite[i].anime_col[3] > 127)
                 lpSprite->a_sprite[i].anime_col[3] = 127;
-            }
         } else if (lpSprite->a_sprite[i].draw_sw == 2) {
             lpSprite->a_sprite[i].anime_col[3] = 0;
         }
@@ -328,9 +325,8 @@ void MGInitTopMenuMainFade(void)
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
         if (lpSprite->a_sprite[i].draw_sw == 3) {
             lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
-            if (lpSprite->a_sprite[i].anime_col[3] > 127) {
+            if (lpSprite->a_sprite[i].anime_col[3] > 127)
                 lpSprite->a_sprite[i].anime_col[3] = 127;
-            }
         } else if (lpSprite->a_sprite[i].draw_sw == 2) {
             lpSprite->a_sprite[i].anime_col[3] = 0;
         }
@@ -387,9 +383,8 @@ void MGInitTopMenuTutorialFade(void)
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
         if (lpSprite->a_sprite[i].draw_sw == 3) {
             lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
-            if (lpSprite->a_sprite[i].anime_col[3] > 127) {
+            if (lpSprite->a_sprite[i].anime_col[3] > 127)
                 lpSprite->a_sprite[i].anime_col[3] = 127;
-            }
         } else if (lpSprite->a_sprite[i].draw_sw == 2) {
             lpSprite->a_sprite[i].anime_col[3] = 0;
         }
@@ -423,9 +418,8 @@ void MGInitReturnTopMenuMainFade(void)
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
         if (lpSprite->a_sprite[i].draw_sw == 3) {
             lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
-            if (lpSprite->a_sprite[i].anime_col[3] > 127) {
+            if (lpSprite->a_sprite[i].anime_col[3] > 127)
                 lpSprite->a_sprite[i].anime_col[3] = 127;
-            }
         } else if (lpSprite->a_sprite[i].draw_sw == 2) {
             lpSprite->a_sprite[i].anime_col[3] = 0;
         }
@@ -651,9 +645,8 @@ void MGInitGoTitleFade(void)
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
         if (lpSprite->a_sprite[i].draw_sw == 3) {
             lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
-            if (lpSprite->a_sprite[i].anime_col[3] > 127) {
+            if (lpSprite->a_sprite[i].anime_col[3] > 127)
                 lpSprite->a_sprite[i].anime_col[3] = 127;
-            }
         } else if (lpSprite->a_sprite[i].draw_sw == 2) {
             lpSprite->a_sprite[i].anime_col[3] = 0;
         }
@@ -954,9 +947,8 @@ void MGInitReturnSGHMenuFade(void)
         lpSprite->a_sprite[i].draw_sw = draw_sw[i];
         if (lpSprite->a_sprite[i].draw_sw == 3) {
             lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
-            if (lpSprite->a_sprite[i].anime_col[3] > 127) {
+            if (lpSprite->a_sprite[i].anime_col[3] > 127)
                 lpSprite->a_sprite[i].anime_col[3] = 127;
-            }
         } else if (lpSprite->a_sprite[i].draw_sw == 2) {
             lpSprite->a_sprite[i].anime_col[3] = 0;
         }

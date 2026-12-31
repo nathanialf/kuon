@@ -288,9 +288,8 @@ void PlayRiddle(void)
         }
         return;
     case RIDDLE_TUTORIAL:
-        if (Menu_TD_IsPlay()) {
+        if (Menu_TD_IsPlay())
             return;
-        }
         RiddleMng.State = RIDDLE_INPUT;
         break;
     }
@@ -393,21 +392,19 @@ static void PlayRiddle001(void)
                 RiddleMng.State = RIDDLE_ACTION;
                 RiddleMng.Timer = 0;
                 lpPelorus->Disc1Dir = -1;
-                if (lpPelorus->Disc1Now == 0) {
+                if (lpPelorus->Disc1Now == 0)
                     lpPelorus->Disc1Now = 11;
-                } else {
+                else
                     lpPelorus->Disc1Now--;
-                }
                 SND_Play2D(1063, 100, 0);
             } else if (lpPad->repeat.bit.Lright || lpPad->repeat.bit.Lup) {
                 RiddleMng.State = RIDDLE_ACTION;
                 RiddleMng.Timer = 0;
                 lpPelorus->Disc1Dir = 1;
-                if (lpPelorus->Disc1Now == 11) {
+                if (lpPelorus->Disc1Now == 11)
                     lpPelorus->Disc1Now = 0;
-                } else {
+                else
                     lpPelorus->Disc1Now++;
-                }
                 SND_Play2D(1063, 100, 0);
             } else if (lpPad->repeat.bit.Rright) {
                 lpPelorus->Disc1Lock = 1;
@@ -442,33 +439,29 @@ static void PlayRiddle001(void)
                 RiddleMng.State = RIDDLE_ACTION;
                 RiddleMng.Timer = 0;
                 lpPelorus->Disc1Dir = -1;
-                if (lpPelorus->Disc1Now == 0) {
+                if (lpPelorus->Disc1Now == 0)
                     lpPelorus->Disc1Now = 11;
-                } else {
+                else
                     lpPelorus->Disc1Now--;
-                }
                 lpPelorus->Disc2Dir = -1;
-                if (lpPelorus->Disc2Now == 0) {
+                if (lpPelorus->Disc2Now == 0)
                     lpPelorus->Disc2Now = 11;
-                } else {
+                else
                     lpPelorus->Disc2Now--;
-                }
                 SND_Play2D(1063, 100, 0);
             } else if (lpPad->repeat.bit.Lright || lpPad->repeat.bit.Lup) {
                 RiddleMng.State = RIDDLE_ACTION;
                 RiddleMng.Timer = 0;
                 lpPelorus->Disc1Dir = 1;
-                if (lpPelorus->Disc1Now == 11) {
+                if (lpPelorus->Disc1Now == 11)
                     lpPelorus->Disc1Now = 0;
-                } else {
+                else
                     lpPelorus->Disc1Now++;
-                }
                 lpPelorus->Disc2Dir = 1;
-                if (lpPelorus->Disc2Now == 11) {
+                if (lpPelorus->Disc2Now == 11)
                     lpPelorus->Disc2Now = 0;
-                } else {
+                else
                     lpPelorus->Disc2Now++;
-                }
                 SND_Play2D(1063, 100, 0);
             } else if (lpPad->repeat.bit.Rright) {
                 lpPelorus->Disc2Lock = 1;
@@ -509,45 +502,39 @@ static void PlayRiddle001(void)
                 RiddleMng.State = RIDDLE_ACTION;
                 RiddleMng.Timer = 0;
                 lpPelorus->Disc1Dir = -1;
-                if (lpPelorus->Disc1Now == 0) {
+                if (lpPelorus->Disc1Now == 0)
                     lpPelorus->Disc1Now = 11;
-                } else {
+                else
                     lpPelorus->Disc1Now--;
-                }
                 lpPelorus->Disc2Dir = -1;
-                if (lpPelorus->Disc2Now == 0) {
+                if (lpPelorus->Disc2Now == 0)
                     lpPelorus->Disc2Now = 11;
-                } else {
+                else
                     lpPelorus->Disc2Now--;
-                }
                 lpPelorus->Disc3Dir = -1;
-                if (lpPelorus->Disc3Now == 0) {
+                if (lpPelorus->Disc3Now == 0)
                     lpPelorus->Disc3Now = 11;
-                } else {
+                else
                     lpPelorus->Disc3Now--;
-                }
                 SND_Play2D(1063, 100, 0);
             } else if (lpPad->repeat.bit.Lright || lpPad->repeat.bit.Lup) {
                 RiddleMng.State = RIDDLE_ACTION;
                 RiddleMng.Timer = 0;
                 lpPelorus->Disc1Dir = 1;
-                if (lpPelorus->Disc1Now == 11) {
+                if (lpPelorus->Disc1Now == 11)
                     lpPelorus->Disc1Now = 0;
-                } else {
+                else
                     lpPelorus->Disc1Now++;
-                }
                 lpPelorus->Disc2Dir = 1;
-                if (lpPelorus->Disc2Now == 11) {
+                if (lpPelorus->Disc2Now == 11)
                     lpPelorus->Disc2Now = 0;
-                } else {
+                else
                     lpPelorus->Disc2Now++;
-                }
                 lpPelorus->Disc3Dir = 1;
-                if (lpPelorus->Disc3Now == 11) {
+                if (lpPelorus->Disc3Now == 11)
                     lpPelorus->Disc3Now = 0;
-                } else {
+                else
                     lpPelorus->Disc3Now++;
-                }
                 SND_Play2D(1063, 100, 0);
             } else if (lpPad->repeat.bit.Rright) {
                 SND_Play2D(1062, 100, 0);
@@ -660,11 +647,10 @@ static void PlayRiddle002(void)
                 lpBuddhist->NowCur++;
             SND_Play2D(1059, 100, 0);
         } else if (lpPad->edge.bit.Lright) {
-            if (lpBuddhist->NowCur == 0) {
+            if (lpBuddhist->NowCur == 0)
                 lpBuddhist->NowCur = 2;
-            } else {
+            else
                 lpBuddhist->NowCur--;
-            }
             SND_Play2D(1059, 100, 0);
         } else if (lpPad->edge.bit.Rright && lpBuddhist->CurState[lpBuddhist->NowCur] == 0) {
             lpWoodMdl->AnimState = 0;
@@ -921,18 +907,16 @@ static void PlayRiddle003(void)
 
     if (RiddleMng.State == RIDDLE_INPUT) {
         if (lpPad->repeat.bit.Lleft || lpPad->repeat.bit.Ldown) {
-            if (lpGodShelf->NowCur == 0) {
+            if (lpGodShelf->NowCur == 0)
                 lpGodShelf->NowCur = 6;
-            } else {
+            else
                 lpGodShelf->NowCur--;
-            }
             SND_Play2D(1059, 100, 0);
         } else if (lpPad->repeat.bit.Lright || lpPad->repeat.bit.Lup) {
-            if (lpGodShelf->NowCur == 6) {
+            if (lpGodShelf->NowCur == 6)
                 lpGodShelf->NowCur = 0;
-            } else {
+            else
                 lpGodShelf->NowCur++;
-            }
             SND_Play2D(1059, 100, 0);
         } else if (lpPad->edge.bit.Rright) {
             Riddle003PushButton(lpGodShelf, lpGodShelf->NowCur);

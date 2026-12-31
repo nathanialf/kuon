@@ -291,9 +291,8 @@ void TitleLoop(int AfterClear)
                 FreeTitleModel();
                 TitleMng.LoadModel = 0;
             }
-            if (TitleMng.LoadModel == 1) {
+            if (TitleMng.LoadModel == 1)
                 TitleMng.LoadModel = 2;
-            }
             break;
         }
 
@@ -451,9 +450,8 @@ static void TitleControl(void)
     case TITLE_START:
     case TITLE_SELECT:
         TitleMng.WinkRate -= 0.1f;
-        if (TitleMng.WinkRate <= -1.0f) {
+        if (TitleMng.WinkRate <= -1.0f)
             TitleMng.WinkRate = 0.1f * (rand() % 480 + 120);
-        }
         if (TitleMng.LogoAlpha < 125)
             TitleMng.LogoAlpha += 3;
         else
@@ -538,9 +536,8 @@ static void TitleControl(void)
                     TitleMng.NextState = TITLE_END;
                 }
                 goto TITLE_FADE;
-            } else if (lpPad->repeat.set) {
+            } else if (lpPad->repeat.set)
                 TitleMng.Counter = 0;
-            }
         }
         if (++TitleMng.Counter >= 3300) {
         TITLE_FADE: /* derived name */
@@ -602,9 +599,8 @@ static void TitleControl(void)
             } else if (TitleMng.NextState == TITLE_OPTION_MENU) {
                 KnMenuMng_CallMenu(KUON_MENU__SET_MENU, NULL, 0);
                 GameSt.GameMode = 2;
-            } else {
+            } else
                 SetFadeMng(0, (int[4]){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
-            }
             TitleMng.State = TitleMng.NextState;
         }
         break;
@@ -862,9 +858,8 @@ static void TitleControl(void)
                     break;
                 }
                 SetFadeMng(1, (int[4]){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
-                if (BrightnessSet == 0) {
+                if (BrightnessSet == 0)
                     BrightnessSet = 1;
-                }
                 if (GameSt.PlayerId == 0)
                     TitleMng.NextState = TITLE_STORY_IN;
                 else
@@ -886,12 +881,10 @@ static void TitleControl(void)
             if (BrightnessSet == 1) {
                 TitleMng.State = TITLE_BRIGHTNESS_IN;
                 BrightnessSet = 2;
-            } else {
+            } else
                 TitleMng.State = TitleMng.NextState;
-            }
-            if (TitleMng.NextState == TITLE_CHAPTER_IN) {
+            if (TitleMng.NextState == TITLE_CHAPTER_IN)
                 SetCharaPos(0);
-            }
         }
         break;
 
@@ -950,9 +943,8 @@ static void TitleControl(void)
     case TITLE_BRIGHTNESS_OUT:
         if (CheckFadeEnd()) {
             TitleMng.State = TitleMng.NextState;
-            if (TitleMng.NextState == TITLE_STORY_IN) {
+            if (TitleMng.NextState == TITLE_STORY_IN)
                 SetFadeMng(0, (int[4]){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
-            }
         }
         break;
 
@@ -1049,16 +1041,14 @@ static void TitleControl(void)
             }
         }
         if (lpPad->repeat.bit.Lup) {
-            if (TitleMng.YesNo > 0) {
+            if (TitleMng.YesNo > 0)
                 TitleMng.YesNo--;
-            }
         }
         if (lpPad->repeat.bit.Ldown) {
-            if (TitleMng.YesNo < 1) {
+            if (TitleMng.YesNo < 1)
                 TitleMng.YesNo++;
-            }
         }
-        if (CheckDecide()) {
+        if (CheckDecide())
             if (TitleMng.YesNo == 0) {
                 SetFadeMng(0, (int[4]){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
                 TitleMng.State = TITLE_LOGO1_IN;
@@ -1069,7 +1059,6 @@ static void TitleControl(void)
                 TitleMng.StartAlpha = 0;
                 TitleMng.Flicker = 0;
             }
-        }
         break;
 
     case TITLE_CLEAR_CHECK:
@@ -1118,15 +1107,12 @@ static void TitleControl(void)
                     else
                         TitleMng.MaxPenance = 2;
                 }
-                if (GameSt.ClearCount[0]) {
+                if (GameSt.ClearCount[0])
                     TitleMng.MaxLevel[0] = 4;
-                }
-                if (GameSt.ClearCount[1]) {
+                if (GameSt.ClearCount[1])
                     TitleMng.MaxLevel[1] = 4;
-                }
-                if (GameSt.ClearCount[2]) {
+                if (GameSt.ClearCount[2])
                     TitleMng.MaxLevel[2] = 4;
-                }
                 SetFadeMng(0, (int[4]){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
                 TitleMng.State = TITLE_CHAPTER_IN;
                 if (!GameSt.ClearCount[0])
@@ -1551,11 +1537,10 @@ static void TitleDraw(void)
                     lpPacket =
                         DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.SelectMode + 86], 1.0f,
                                     TitleMng.StartAlpha, 1);
-                else {
+                else
                     lpPacket =
                         DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.SelectMode + 90], 1.0f,
                                     TitleMng.StartAlpha, 1);
-                }
             }
         }
         if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0007.tm2"))) {
@@ -1681,9 +1666,8 @@ static void TitleDraw(void)
                 if (i == 3 && TitleMng.MaxLevel[GameSt.PlayerId] == 3) {
                     if (GameSt.GameLevel < 2)
                         j = 2;
-                    else {
+                    else
                         j = 0;
-                    }
                 }
                 if (TitleMng.SelectFlag == 0) {
                     TitleMessageInfo[j + 27].X = CursorX[Cursor];
@@ -1731,9 +1715,8 @@ static void TitleDraw(void)
             case 1:
                 if (TitleMng.MaxEquip)
                     DrawMessage(GameSt.StartEquip + 41);
-                else {
+                else
                     DrawMessage(46);
-                }
                 break;
             case 2:
                 DrawMessage(GameSt.PenanceMode + 43);
@@ -2127,9 +2110,8 @@ static void LoadTitleModel(void)
     lpMdlMng = &MdlMng[219];
     lpMdlData = &MdlData[124];
     for (i = 0; i < 3; i++, lpMdlMng++, lpMdlData++) {
-        if (lpMdlData->lpVmdHead) {
+        if (lpMdlData->lpVmdHead)
             SetMdlMng(lpMdlMng, lpMdlData);
-        }
     }
     SetCharaPos(0);
 
@@ -2183,9 +2165,8 @@ static void SetCharaPos(int Mode)
                     CsMngRtaSetMat((unsigned int)lpMdlMng, g_UnitMat, 1);
                     PlayMi3(lpMdlMng);
                     CsMngStabilize((unsigned int)lpMdlMng, 30);
-                } else {
+                } else
                     lpMdlMng->bErase = 1;
-                }
             }
         }
     }
@@ -2230,12 +2211,11 @@ static void DrawTitleModel(void)
     SetPointLight(1);
     lpMdlMng = &MdlMng[219];
     for (i = 0; i < 3; i++, lpMdlMng++) {
-        if (lpMdlMng->bUse) {
+        if (lpMdlMng->bUse)
             if (!lpMdlMng->bErase) {
                 PlayMi3(lpMdlMng);
                 DrawModel(lpMdlMng);
             }
-        }
     }
 
     GameSt.GameMode = 0;
@@ -2290,11 +2270,10 @@ static void SetScreenPointLight(int Type, TEXPOS *lpTexPos)
             Pos[0] = (lpTexPos->x + lpTexPos->w / 2) / 320.0f - 1.0f;
             Pos[1] = (lpTexPos->y + lpTexPos->h / 2) / 320.0f - 0.7f;
         }
-        if (TitleMng.State < TITLE_MODE_IN) {
+        if (TitleMng.State < TITLE_MODE_IN)
             Pos[2] = 4.0f;
-        } else {
+        else
             Pos[2] = 3.0f;
-        }
         Pos[3] = 1.0f;
         Radius = 0.8f;
     }

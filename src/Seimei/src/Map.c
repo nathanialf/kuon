@@ -362,15 +362,13 @@ void SetMapModel(void)
                           lpParts->Ang[1], lpParts->Scl, 1, 0xFFFF, 0, NULL, lpEneSave);
             }
 
-            if (lpEneData->AutoAppearOn) {
-                if (!lpEneData->AA_EventFlag || !CheckEventFlag(lpEneData->AA_EventFlag)) {
+            if (lpEneData->AutoAppearOn)
+                if (!lpEneData->AA_EventFlag || !CheckEventFlag(lpEneData->AA_EventFlag))
                     if (!lpEneData->AA_RandRatio || rand() % 100 <= lpEneData->AA_RandRatio) {
                         EneAppear(lpParts->MdlKindId, lpParts->ModelID, lpMdlMng, lpParts->Pos,
                                   lpParts->Ang[1], lpParts->Scl, 1, 0xFFFF, 0, NULL, NULL);
                         ((ENECTRL *)lpMdlMng->lpCtrlSt)->NoSave = 1;
                     }
-                }
-            }
         }
     }
     SFX_Idle(120);
@@ -456,9 +454,8 @@ void FreeMapData(int bDataFree)
     }
 
     for (lpMdlMng = &MdlMng[MDLMNG_ENE]; lpMdlMng != &MdlMng[211]; lpMdlMng++) {
-        if (lpMdlMng->bUse) {
+        if (lpMdlMng->bUse)
             FreeMdlMng(lpMdlMng);
-        }
     }
 
     lpMdlData = &MdlData[MDLDATA_MAP];
@@ -735,10 +732,9 @@ void CheckMapEventData(struct _mdlmng *lpMdlMng)
 
         lpEventData = (struct _EVT_DATA_ST *)lpEventParts->MapObjData;
 
-        if (lpEventData->EventSaveCtrlFlag) {
+        if (lpEventData->EventSaveCtrlFlag)
             if (CheckEventFlag(lpEventData->EventSaveCtrlFlag))
                 continue;
-        }
         if (lpEventData->EventSaveCtrlFlag2) {
             if (!CheckEventFlag(lpEventData->EventSaveCtrlFlag2))
                 continue;
@@ -1066,9 +1062,8 @@ void CheckAutoEvent(struct _mdlmng *lpMdlMng)
                     lpEventMdlMng->State[8] = lpEventData->EventData1;
                     lpEventMdlMng->State[9] = lpEventData->EventData2;
                 } else {
-                    if (rand() % 100 < lpEventData->EventData2) {
+                    if (rand() % 100 < lpEventData->EventData2)
                         SetE044RandomAppear(lpMdlMng->Pos, lpEventData->EventData1, 100, 8.0f);
-                    }
                 }
             }
             break;
@@ -1644,10 +1639,9 @@ int CheckHeartBeatEvent(struct _mdlmng *lpMdlMng)
         if (lpEventData->EventKind != 7)
             continue;
 
-        if (lpEventData->EventSaveCtrlFlag) {
+        if (lpEventData->EventSaveCtrlFlag)
             if (CheckEventFlag(lpEventData->EventSaveCtrlFlag))
                 continue;
-        }
         if (lpEventData->EventSaveCtrlFlag2) {
             if (!CheckEventFlag(lpEventData->EventSaveCtrlFlag2))
                 continue;

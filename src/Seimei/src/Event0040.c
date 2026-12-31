@@ -90,9 +90,8 @@ static void ActiS0040Event000(EVENT_MNG_ST *lpEvent, unsigned int Id)
 {
     switch (Id) {
     case 1:
-        if (lpEvent->lpMdl[0]->bUse && !lpEvent->lpMdl[0]->bErase) {
+        if (lpEvent->lpMdl[0]->bUse && !lpEvent->lpMdl[0]->bErase)
             KnMsgMng_SendMsg(440050);
-        }
         break;
     case 2:
         switch (GameSt.PlayerId) {
@@ -151,9 +150,8 @@ static void ActiS0040Event000(EVENT_MNG_ST *lpEvent, unsigned int Id)
         }
         break;
     case 3:
-        if (lpEvent->lpMdl[2]->bUse && !lpEvent->lpMdl[2]->bErase) {
+        if (lpEvent->lpMdl[2]->bUse && !lpEvent->lpMdl[2]->bErase)
             KnMsgMng_SendMsg(440053);
-        }
         break;
     }
 }

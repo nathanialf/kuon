@@ -80,12 +80,10 @@ void PlayEventFunc(void)
 {
     EVENT_MNG_ST *lpEvent;
 
-    if (GameSt.GameMode) {
+    if (GameSt.GameMode)
         return;
-    }
-    if (GameSt.Pause) {
+    if (GameSt.Pause)
         return;
-    }
     if (Menu_TD_IsPlay()) {
         return;
     }
@@ -108,9 +106,8 @@ void ActiEventFunc(unsigned int EventNo, unsigned int Id)
 
 int CheckSquareRange(float *Pos, float *Range)
 {
-    if (Pos[0] < Range[0] || Pos[0] > Range[2] || Pos[2] < Range[1] || Pos[2] > Range[3]) {
+    if (Pos[0] < Range[0] || Pos[0] > Range[2] || Pos[2] < Range[1] || Pos[2] > Range[3])
         return 0;
-    }
     return 1;
 }
 
@@ -151,9 +148,8 @@ void EventEneHitCheck(struct _mdlmng *lpEne)
     if (!lpEne->GravOff) {
         lpEne->Pos[1] += 0.1f;
     }
-    if (!lpEne->MapHitOff) {
+    if (!lpEne->MapHitOff)
         lpEne->HitFlag = CheckHitMapGetMdlMng(lpEne, lpEne->lpHitMap);
-    }
 }
 
 void SetEventModelDrawAndHit(struct _mdlmng *lpMdl, unsigned char OnOff)

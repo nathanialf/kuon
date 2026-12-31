@@ -42,16 +42,13 @@ void StringCorrectPath4Disc(char *lpStrTop, int mode)
     char *lpStr = lpStrTop;
     int colonFlag = 0;
 
-    if (strncmp(lpStrTop, "cdrom0:", 6)) {
+    if (strncmp(lpStrTop, "cdrom0:", 6))
         colonFlag = 1;
-    }
     while (*lpStr != 0) {
-        if (*lpStr == ':') {
+        if (*lpStr == ':')
             colonFlag = 1;
-        }
-        if (colonFlag && mode) {
+        if (colonFlag && mode)
             *lpStr = toupper(*lpStr);
-        }
         if (*lpStr == '/') {
             *lpStr = '\\';
         }

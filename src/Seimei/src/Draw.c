@@ -533,16 +533,13 @@ static void DrawVmdModel(struct _mdlmng *lpMdlMng)
 
     lpVmdObj = lpVmdHead->lpObject;
     while (lpVmdObj) {
-        if (lpVmdObj->GeomObjectId != -1) {
-            if (!(lpDrawMng->DrawFlag & 1) || lpVmdObj->lpObjParam->Mirror) {
-                if (CheckDrawMyWrist(lpMdlMng, lpVmdObj->ObjectId)) {
+        if (lpVmdObj->GeomObjectId != -1)
+            if (!(lpDrawMng->DrawFlag & 1) || lpVmdObj->lpObjParam->Mirror)
+                if (CheckDrawMyWrist(lpMdlMng, lpVmdObj->ObjectId))
                     if (lpVmdObj->lpObjParam->MorphID)
                         lpCurDMA = DrawVmdMorphObject(lpCurDMA, lpVmdObj, lpMdlMng, lpMatDMA);
                     else
                         lpCurDMA = DrawVmdObject(lpCurDMA, lpVmdObj, lpMdlMng, lpMatDMA);
-                }
-            }
-        }
         lpVmdObj = (VMDOBJ *)lpVmdObj->lpObjReserve->lpObjSort;
     }
 

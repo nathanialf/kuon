@@ -125,9 +125,8 @@ unsigned int CdvdAsyncProc(int bDraw)
     GlobalLoadTimer = 0;
 
     while (1) {
-        if (lpLastCdvd->state == CDVD_STATE_NONE) {
+        if (lpLastCdvd->state == CDVD_STATE_NONE)
             break;
-        }
 
         if (bDraw) {
             FontDrawBegin(1);
@@ -161,9 +160,8 @@ static unsigned int CdvdAsync(void)
     case CDVD_STATE_BIND:
         if (lpCdvdRead->size <= 0) {
             GetAllBindInfo(lpCdvdRead->fname, &lpCdvdRead->cdlfile.lsn, &lpCdvdRead->cdlfile.size);
-            if (lpCdvdRead->cdlfile.size == 0) {
+            if (lpCdvdRead->cdlfile.size == 0)
                 break;
-            }
             lpCdvdRead->size = lpCdvdRead->cdlfile.size;
             lpCdvdRead->sector = CDVD_SECTOR(lpCdvdRead->size);
             lpCdvdRead->state = CDVD_STATE_READ;

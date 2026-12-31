@@ -198,9 +198,8 @@ unsigned int CheckEneStayState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     struct _animCtrl *lpAnimCtrl = lpEne->lpAnimCtrl;
 
     if (lpEne->Target.lpMdl) {
-        if (CheckEneRollState(lpEne, lpCtrl)) {
+        if (CheckEneRollState(lpEne, lpCtrl))
             return 1;
-        }
         if (lpEne->Target.lpMdl->TeamNo != lpEne->TeamNo) {
             switch (lpEne->IndexAnim) {
             case 14:
@@ -356,13 +355,11 @@ unsigned int CheckEneAttackState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     }
 
     for (i = 0; i < 5; i++) {
-        if (!EneSearchAttackRange(lpEne, lpCtrl, i)) {
+        if (!EneSearchAttackRange(lpEne, lpCtrl, i))
             continue;
-        }
         if (lpEnePrm->Attack[i].clingAt) {
-            if (!SetEneClingAndPush(lpEne, lpCtrl)) {
+            if (!SetEneClingAndPush(lpEne, lpCtrl))
                 continue;
-            }
         } else {
             ChangeAnimParam(lpEne, (unsigned short)(i + 50), 0.0f);
         }

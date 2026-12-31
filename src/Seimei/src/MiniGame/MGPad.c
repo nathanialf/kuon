@@ -894,11 +894,10 @@ static void PadChoisePieceCPU(void)
         if (pDieAnimeInfo[0].num > 0) {
             g_ChoiseDiePos = 0;
             for (loop = 0; loop < 11; loop++) {
-                if (loop + pDieAnimeInfo[0].num < 11) {
+                if (loop + pDieAnimeInfo[0].num < 11)
                     MovePlace = loop + pDieAnimeInfo[0].num;
-                } else {
+                else
                     MovePlace = 11 - (loop + pDieAnimeInfo[0].num - 11);
-                }
 
                 if (pTable[MovePlace].PieceNum == 0 && pTable[loop].PieceNum > 0) {
                     g_ChoisePiecePos = loop;
@@ -908,11 +907,10 @@ static void PadChoisePieceCPU(void)
         } else {
             g_ChoiseDiePos = 1;
             for (loop = 0; loop < 11; loop++) {
-                if (loop + pDieAnimeInfo[1].num < 11) {
+                if (loop + pDieAnimeInfo[1].num < 11)
                     MovePlace = loop + pDieAnimeInfo[1].num;
-                } else {
+                else
                     MovePlace = 11 - (loop + pDieAnimeInfo[1].num - 11);
-                }
 
                 if (pTable[MovePlace].PieceNum == 0 && pTable[loop].PieceNum > 0) {
                     g_ChoisePiecePos = loop;

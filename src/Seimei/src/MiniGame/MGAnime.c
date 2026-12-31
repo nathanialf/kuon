@@ -185,9 +185,8 @@ static void MGDieAnimReady(struct _mdlmng *lpMdlMng, unsigned int AniID)
     lpMdlMng->Ang[1] -= pAnimeInfo->local_ang[1] * pAnimeInfo->angle_speed;
     lpMdlMng->Ang[2] -= pAnimeInfo->local_ang[2] * pAnimeInfo->angle_speed;
 
-    if (lpMdlMng->Ang[0] < 0.0f) {
+    if (lpMdlMng->Ang[0] < 0.0f)
         lpMdlMng->Ang[0] += PI * 2.0f;
-    }
     if (lpMdlMng->Ang[1] < 0.0f) {
         lpMdlMng->Ang[1] += PI * 2.0f;
     }
@@ -410,9 +409,8 @@ static void MGDieSelectAnim(struct _mdlmng *lpMdlMng, unsigned int AniID)
 
     pAnimeInfo->count++;
 
-    if (pAnimeInfo->count == 60) {
+    if (pAnimeInfo->count == 60)
         pAnimeInfo->count = 0;
-    }
 }
 
 static void MGReviseAngle(float *pAng)
@@ -821,9 +819,8 @@ static void CatchUpModeFunc(unsigned char DieID)
     MGPIECETBL *pTable = GetPieceTable();
     unsigned char *pDieNum = GetDiceNum();
 
-    if (g_catch_up_mode == 0) {
+    if (g_catch_up_mode == 0)
         return;
-    }
     if (g_catch_up_mode == 1) {
         if (GameSt.sceneNo == 22 || GameSt.sceneNo == 60) {
             return;

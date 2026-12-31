@@ -105,13 +105,11 @@ static unsigned int CheckE011AttackState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     }
 
     for (i = 0; i < 5; i++) {
-        if (!EneSearchAttackRange(lpEne, lpCtrl, i)) {
+        if (!EneSearchAttackRange(lpEne, lpCtrl, i))
             continue;
-        }
         if (lpEnePrm->Attack[i].clingAt) {
-            if (!SetE011ClingAndPush(lpEne, lpCtrl)) {
+            if (!SetE011ClingAndPush(lpEne, lpCtrl))
                 continue;
-            }
         } else {
             ChangeAnimParam(lpEne, (unsigned short)(i + 50), 0.0f);
         }

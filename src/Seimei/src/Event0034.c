@@ -39,14 +39,12 @@ static void InitS0034Event000(EVENT_MNG_ST *lpEvent)
             }
             ChangeAnimParam(lpEvent->lpMdl[0], 30, 0.0f);
             lpEvent->State[1] = 1;
-        } else {
-            if (lpEvent->lpMdl[1] && !CheckEneDead(lpEvent->lpMdl[1]) &&
-                !CheckEneFlick(lpEvent->lpMdl[1])) {
-                lpEvent->lpMdl[1]->Pos[0] = 32.6f;
-                lpEvent->lpMdl[1]->Pos[1] = 0.0f;
-                lpEvent->lpMdl[1]->Pos[2] = -29.2f;
-                lpEvent->lpMdl[1]->Ang[1] = DEG2RAD(15.9f);
-            }
+        } else if (lpEvent->lpMdl[1] && !CheckEneDead(lpEvent->lpMdl[1]) &&
+                   !CheckEneFlick(lpEvent->lpMdl[1])) {
+            lpEvent->lpMdl[1]->Pos[0] = 32.6f;
+            lpEvent->lpMdl[1]->Pos[1] = 0.0f;
+            lpEvent->lpMdl[1]->Pos[2] = -29.2f;
+            lpEvent->lpMdl[1]->Ang[1] = DEG2RAD(15.9f);
         }
     }
 }

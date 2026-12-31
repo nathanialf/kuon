@@ -526,9 +526,8 @@ static int __sghEneThk_MarkingAfter(unsigned char pos_, unsigned char spots_)
             for (i = 0, list_num = 0; list.pos[i] != POS_END; list_num++) {}
 
             for (i = 0; list.pos[i] != POS_END; i++) {
-                if (list.pos[i] == pos_) {
+                if (list.pos[i] == pos_)
                     break;
-                }
             }
 
             score += gaScoreList[SCORE_SINGLE_ORDER] * (list_num - i);
@@ -560,16 +559,14 @@ static int __sghEneThk_MarkingAfter(unsigned char pos_, unsigned char spots_)
         list = __sghEneThk_IsSingleKoma(&gALLPOS, SGH_ENETHK_TGT_SELF);
 
         for (i = 0; list.pos[i] != POS_END; i++) {
-            if (list.pos[i] == pos_) {
+            if (list.pos[i] == pos_)
                 break;
-            }
         }
 
         score += i * gaScoreList[SCORE_SINGLE_ORDER];
 
-        if (pMapSelf->knum[pos_] == 1) {
+        if (pMapSelf->knum[pos_] == 1)
             score += gaScoreList[SCORE_MAKE_PAIR];
-        }
         break;
     }
 

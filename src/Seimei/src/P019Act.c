@@ -33,9 +33,8 @@ static void P019ActAppear(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
     if (60.0f <= lpAnimCtrl->NumFrame && lpAnimCtrl->NumFrame <= 115.0f) {
         lpEne->Alpha += 0.018f;
-        if (lpEne->Alpha > 1.0f) {
+        if (lpEne->Alpha > 1.0f)
             lpEne->Alpha = 1.0f;
-        }
     }
 
     if (CheckAnimNumFrame(lpAnimCtrl, 116.0f)) {

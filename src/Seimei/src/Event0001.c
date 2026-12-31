@@ -23,11 +23,10 @@ static void InitS0001Event000(EVENT_MNG_ST *lpEvent)
         SetEventFlag(1750);
         lpEvent->State[0] = 2;
     } else {
-        if (!CheckEventFlag(122)) {
+        if (!CheckEventFlag(122))
             lpEvent->State[0] = 2;
-        } else {
+        else
             lpEvent->State[0] = 0;
-        }
     }
 }
 
@@ -54,9 +53,8 @@ static void ActiS0001Event000(EVENT_MNG_ST *lpEvent, unsigned int Id)
             SetCamCtrlMode(1);
             SetCameraPos((sceVu0FVECTOR){-11.7f, -2.8f, 9.7f, 1.0f});
             SetCameraAng((sceVu0FVECTOR){DEG2RAD(-15.0f), DEG2RAD(-5.0f), 0.0f, 0.0f});
-        } else {
+        } else
             KnMsgMng_SendMsg(400077);
-        }
         break;
     }
 }

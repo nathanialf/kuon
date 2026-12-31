@@ -212,9 +212,8 @@ void SetVmdData(MDL_DATA *lpMdlData)
         case 3:
         case 4:
             lpCurDMA = MakePresetShadowObjPacket(lpCurDMA, lpVmdObj);
-            if (lpVmdObj->lpObjReserve->lpShadowPacket) {
+            if (lpVmdObj->lpObjReserve->lpShadowPacket)
                 lpMdlData->DropShadow = 1;
-            }
             break;
         }
 
@@ -227,9 +226,8 @@ void SetVmdData(MDL_DATA *lpMdlData)
             for (m = 0; m < lpVmdHead->ObjectNum; m++, lpMorphObj++) {
                 if (lpMorphObj->lpObjParam->MorphID != 0) {
                     ID = lpMorphObj->lpObjParam->MorphID - lpVmdObj->lpObjParam->MorphID;
-                    if (ID > 0 && ID < 4) {
+                    if (ID > 0 && ID < 4)
                         apMorphTargetObj[ID - 1] = lpMorphObj;
-                    }
                 }
             }
             lpCurDMA = MakePresetMorphObjPacket(lpCurDMA, lpMdlData, lpVmdObj, apMorphTargetObj);
@@ -281,9 +279,8 @@ static unsigned int *MakePresetObjPacket(unsigned int *lpCurDMA, MDL_DATA *lpMdl
 
                 if (lpPrimHead->KickMaterial && lpVmdObj->lpObjParam) {
                     if (lpVmdObj->lpObjParam->TexScroll != 0 &&
-                        lpVmdObj->lpObjParam->TexScroll < 200) {
+                        lpVmdObj->lpObjParam->TexScroll < 200)
                         lpVmdObj->lpObjParam->TexScroll += 200;
-                    }
                 }
 
                 if (lpVmdObj->lpObjParam->Specular) {
@@ -334,9 +331,8 @@ static unsigned int *MakePresetPrimListPacket(unsigned int *lpCurDMA, VMDHEAD *l
     }
     switch (MdlType) {
     case 3:
-        if (lpMaterial && lpMaterial->AlphaBlend.Abe) {
+        if (lpMaterial && lpMaterial->AlphaBlend.Abe)
             PrimReg |= 64;
-        }
         break;
     default:
         PrimReg |= 64;
@@ -550,9 +546,8 @@ static unsigned int *MakePresetMorphObjPacket(unsigned int *lpCurDMA, MDL_DATA *
 
                 if (lpPrimHead->KickMaterial && lpVmdObj->lpObjParam) {
                     if (lpVmdObj->lpObjParam->TexScroll != 0 &&
-                        lpVmdObj->lpObjParam->TexScroll < 200) {
+                        lpVmdObj->lpObjParam->TexScroll < 200)
                         lpVmdObj->lpObjParam->TexScroll += 200;
-                    }
                 }
 
                 if (lpVmdObj->lpObjParam->Specular) {
@@ -565,9 +560,8 @@ static unsigned int *MakePresetMorphObjPacket(unsigned int *lpCurDMA, MDL_DATA *
         }
         lpPrimHead = lpPrimHead->lpNext;
         for (i = 0; i < 3; i++) {
-            if (apMorphTargetPrim[i]) {
+            if (apMorphTargetPrim[i])
                 apMorphTargetPrim[i] = apMorphTargetPrim[i]->lpNext;
-            }
         }
     }
 

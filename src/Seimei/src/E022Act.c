@@ -98,9 +98,8 @@ static void E022ActJump(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             if (lpEne->Target.lpMdl &&
                 Math_GetDistXZ(E022JumpDst[1], lpEne->Target.lpMdl->Pos) < 2.5f) {
                 float move = lpEne->Target.distXZ / (50.0f - lpAnimCtrl->NumFrame);
-                if (move > 0.2f) {
+                if (move > 0.2f)
                     move = 0.2f;
-                }
                 Math_GotoVectorXZ(lpEne->Pos, lpEne->Target.lpMdl->Pos, move);
                 lpEne->Ang[1] = Math_GotoAngle(lpEne->Ang[1], lpEne->Target.angY, DEG2RAD(0.5f));
             } else {
@@ -219,11 +218,10 @@ static int GetE022DamageAnim(void *lpDamageParam)
                     animID = 20;
                 }
             } else {
-                if (ABS(Ang) < DEG2RAD(90.0f)) {
+                if (ABS(Ang) < DEG2RAD(90.0f))
                     animID = 40;
-                } else {
+                else
                     animID = 41;
-                }
             }
         }
     }

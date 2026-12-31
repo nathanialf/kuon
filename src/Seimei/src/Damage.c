@@ -38,9 +38,8 @@ void SetDamageMng(struct _mdlmng *lpMaster, unsigned char ObjId, float (*lpHitPo
     if (DamageNum >= DAMAGE_MAX) {
         return;
     }
-    if (GameSt.GameMode) {
+    if (GameSt.GameMode)
         return;
-    }
 
     lpDamage = &DamageMng[DamageNum];
 
@@ -84,24 +83,19 @@ void DamageProc(void)
 
     for (lpDamage = DamageMng; lpDamage != &DamageMng[DamageNum]; lpDamage++) {
         for (lpTarget = &MdlMng[MDLMNG_MY]; lpTarget != &MdlMng[MDLMNG_ENE]; lpTarget++) {
-            if (!CheckMyDamage(lpTarget, lpDamage->lpMaster)) {
+            if (!CheckMyDamage(lpTarget, lpDamage->lpMaster))
                 continue;
-            }
-            if (lpDamage->lpMaster && lpDamage->lpMaster == lpTarget) {
+            if (lpDamage->lpMaster && lpDamage->lpMaster == lpTarget)
                 continue;
-            }
-            if (lpTarget->TeamNo == lpDamage->TeamNo) {
+            if (lpTarget->TeamNo == lpDamage->TeamNo)
                 continue;
-            }
             if (!CheckCylinderHit(lpDamage->Pos, lpDamage->Size, lpTarget->Pos, lpTarget->HitSize,
-                                  lpTarget->HitHigh)) {
+                                  lpTarget->HitHigh))
                 continue;
-            }
 
             if (GetCamCtrlMode() == 2) {
-                if (!StopPeepCamera()) {
+                if (!StopPeepCamera())
                     continue;
-                }
             }
 
             memset(&DmgPrm, 0, sizeof(DmgPrm));
@@ -111,9 +105,8 @@ void DamageProc(void)
             DmgPrm.AttackNo = lpDamage->AttackNo;
             GetDmgMasterPrm(lpDamage->lpMaster, lpDamage->DataId, &DmgPrm);
 
-            if (CheckP030Counter(&DmgPrm, lpDamage->lpMaster)) {
+            if (CheckP030Counter(&DmgPrm, lpDamage->lpMaster))
                 continue;
-            }
             SetMyDamageProc(&DmgPrm);
 
             if (lpDamage->lpFunc) {
@@ -122,9 +115,8 @@ void DamageProc(void)
         }
 
         for (lpTarget = &MdlMng[MDLMNG_ENE]; lpTarget != &MdlMng[MDLMNG_CHAR]; lpTarget++) {
-            if (!CheckEneDamage(lpTarget)) {
+            if (!CheckEneDamage(lpTarget))
                 continue;
-            }
             if (lpDamage->lpMaster && lpDamage->lpMaster == lpTarget) {
                 continue;
             }
@@ -132,9 +124,8 @@ void DamageProc(void)
                 continue;
             }
             if (!CheckCylinderHit(lpDamage->Pos, lpDamage->Size, lpTarget->Pos, lpTarget->HitSize,
-                                  lpTarget->HitHigh)) {
+                                  lpTarget->HitHigh))
                 continue;
-            }
 
             memset(&DmgPrm, 0, sizeof(DmgPrm));
             DmgPrm.lpTarget = lpTarget;
@@ -143,9 +134,8 @@ void DamageProc(void)
             DmgPrm.AttackNo = lpDamage->AttackNo;
             GetDmgMasterPrm(lpDamage->lpMaster, lpDamage->DataId, &DmgPrm);
 
-            if (!CheckFinishAttack(lpDamage->lpMaster, &DmgPrm)) {
+            if (!CheckFinishAttack(lpDamage->lpMaster, &DmgPrm))
                 continue;
-            }
             SetEneDamageProc(&DmgPrm);
 
             if (lpDamage->lpFunc) {

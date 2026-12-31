@@ -133,9 +133,8 @@ int MiniGameLoop(void)
     SetLoopOutFlag(0);
 
     while (1) {
-        if (GetLoopOutFlag()) {
+        if (GetLoopOutFlag())
             break;
-        }
 
         switch (g_PrcStatus.ctrlID) {
         case CTRL_MENU:
@@ -305,9 +304,8 @@ static void TMKFunc(void)
                 GameSt.sceneNo != 45 && GameSt.sceneNo != 68 && GameSt.sceneNo != 69 &&
                 GameSt.sceneNo != 1 && GameSt.sceneNo != 2 && GameSt.sceneNo != 3 &&
                 GameSt.sceneNo != 4 && GameSt.sceneNo != 5 && GameSt.sceneNo != 6) {
-                if (CheckDrawModel(lpMdlMng)) {
+                if (CheckDrawModel(lpMdlMng))
                     DrawModel(lpMdlMng);
-                }
             }
         }
 

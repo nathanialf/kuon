@@ -172,11 +172,9 @@ int SND_SqPrepareStatus(void)
     case _PREPARE_STATUS_ADDSQ1_SYNC:
     case _PREPARE_STATUS_ADDSQ2_SYNC:
     case _PREPARE_STATUS_ADDSQ3_SYNC:
-        if (fssdsynthSifTransSync()) {
-            if (fssdsynthGetTransStatus(0)) {
+        if (fssdsynthSifTransSync())
+            if (fssdsynthGetTransStatus(0))
                 s_PrepareStatus++;
-            }
-        }
         break;
     }
     return 1;
@@ -199,9 +197,8 @@ void SND_SqRemove(void)
                 fssdsynthRemoveSq(g_pSndMng->aSqSong[i].sid);
                 sceGsSyncV(0);
                 sceGsSyncV(0);
-            } else {
+            } else
                 fssdsynthRemoveSqNoRelease(g_pSndMng->aSqSong[i].sid);
-            }
         }
     }
 

@@ -116,9 +116,8 @@ void SetPadDefaultRepeat(void)
 void SetPadVibFlag(unsigned char bFlag)
 {
     GameSt.PadVib = bFlag;
-    if (!bFlag) {
+    if (!bFlag)
         PadVibAllClear();
-    }
 }
 
 void PadVibAllClear(void)
@@ -157,9 +156,8 @@ void PadSetVib(int port, float frame, float power, unsigned char addtype, unsign
 
         if (addtype == 0) {
             lpPadVib->NowLPower = 63.0f + power;
-            if (lpPadVib->NowLPower > 255.0f) {
+            if (lpPadVib->NowLPower > 255.0f)
                 lpPadVib->NowLPower = 255.0f;
-            }
             lpPadVib->AddLPower = 0.0f;
             lpPadVib->LargeFrame = frame;
         } else {
@@ -221,7 +219,7 @@ static void UpdatePadVibPlan(void)
     PADVIB *lpPadVib;
 
     for (i = 0; i < 8; i++, lpPadVibPlan++) {
-        if (lpPadVibPlan->bUse) {
+        if (lpPadVibPlan->bUse)
             if (lpPadVibPlan->Frame == GameSt.SystemCounter) {
                 lpPadVib = &PadVib[lpPadVibPlan->Port];
 
@@ -245,7 +243,6 @@ static void UpdatePadVibPlan(void)
                 }
                 ClearPadVibPlan(i);
             }
-        }
     }
 }
 
@@ -306,9 +303,8 @@ void GetAnalogPad(PADDATA *lpPadData, unsigned short *stick)
 {
     *stick = 0;
 
-    if (lpPadData->l3h < 15) {
+    if (lpPadData->l3h < 15)
         *stick |= 0x80;
-    }
     if (lpPadData->l3h > 240) {
         *stick |= 0x20;
     }
@@ -334,36 +330,28 @@ void GetAnalogPad(PADDATA *lpPadData, unsigned short *stick)
 
 static int CheckPauseEnable(void)
 {
-    if (GameSt.GameMode) {
+    if (GameSt.GameMode)
         return 0;
-    }
-    if (CheckNowFade(3)) {
+    if (CheckNowFade(3))
         return 0;
-    }
-    if (CheckNowFade(6)) {
+    if (CheckNowFade(6))
         return 0;
-    }
-    if (CheckNowFade(8)) {
+    if (CheckNowFade(8))
         return 0;
-    }
-    if (CheckNowFade(9)) {
+    if (CheckNowFade(9))
         return 0;
-    }
-    if (CheckNowFade(10)) {
+    if (CheckNowFade(10))
         return 0;
-    }
-    if (GetDramaReadFlag()) {
+    if (GetDramaReadFlag())
         return 0;
-    }
     if (CheckRiddleMode()) {
         return 0;
     }
     if (GameSt.Pause == 2) {
         return 0;
     }
-    if (CheckMyPauseDisable()) {
+    if (CheckMyPauseDisable())
         return 0;
-    }
     return 1;
 }
 
@@ -395,9 +383,8 @@ int CheckResetPad(void)
     if (lpPad->button.bit.L1 && lpPad->button.bit.R1) {
         if (lpPad->button.bit.L2 && lpPad->button.bit.R2) {
             if (lpPad->button.bit.start && lpPad->button.bit.select) {
-                if (++PushTimer == 180) {
+                if (++PushTimer == 180)
                     SetGoToTitleFade();
-                }
             } else {
                 PushTimer = 0;
             }
@@ -412,9 +399,8 @@ int CheckResetPad(void)
 
 int CheckPadEnable(unsigned char port)
 {
-    if (PadState[port] != 2 && PadState[port] != 6) {
+    if (PadState[port] != 2 && PadState[port] != 6)
         return 0;
-    }
     if (PadReqState[port] != 0) {
         return 0;
     }

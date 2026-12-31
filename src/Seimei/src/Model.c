@@ -553,11 +553,9 @@ DMY_POLY *GetDummyPolyData(MDL_DATA *lpMdlData, unsigned char type, unsigned cha
     int i;
 
     for (i = 0; i < lpMdlData->DmyPolyNum; i++) {
-        if (type == 255 || lpMdlData->DmyPoly[i].Type == type) {
-            if (lpMdlData->DmyPoly[i].Id == id) {
+        if (type == 255 || lpMdlData->DmyPoly[i].Type == type)
+            if (lpMdlData->DmyPoly[i].Id == id)
                 return &lpMdlData->DmyPoly[i];
-            }
-        }
     }
 
     return NULL;

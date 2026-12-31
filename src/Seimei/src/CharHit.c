@@ -16,9 +16,8 @@ unsigned int CheckHitChar(struct _mdlmng *lpChar)
 
     for (lpTarget = &MdlMng[160]; lpTarget != &MdlMng[219]; lpTarget++) {
         if (lpTarget->bUse && lpTarget != lpChar) {
-            if (lpTarget->HitOff) {
+            if (lpTarget->HitOff)
                 continue;
-            }
 
             xx = lpTarget->Pos[0] - lpChar->Pos[0];
             yy = lpTarget->Pos[1] - lpChar->Pos[1];
@@ -26,7 +25,7 @@ unsigned int CheckHitChar(struct _mdlmng *lpChar)
             ww = lpTarget->HitSize + lpChar->HitSize;
             ll = xx * xx + zz * zz;
 
-            if (yy >= -lpTarget->HitHigh && yy <= lpChar->HitHigh) {
+            if (yy >= -lpTarget->HitHigh && yy <= lpChar->HitHigh)
                 if (ll <= ww * ww) {
                     if (ll > 0.0001f) {
                         ll = sqrtf(ll);
@@ -42,7 +41,6 @@ unsigned int CheckHitChar(struct _mdlmng *lpChar)
                     }
                     return 1;
                 }
-            }
         }
     }
     return 0;
@@ -56,9 +54,8 @@ unsigned int CheckHitTargetMdl(struct _mdlmng *lpChar, struct _mdlmng *lpTarget,
         if (lpChar->HitOff) {
             return 0;
         }
-        if (lpTarget->HitOff) {
+        if (lpTarget->HitOff)
             return 0;
-        }
     }
 
     xx = lpTarget->Pos[0] - lpChar->Pos[0];

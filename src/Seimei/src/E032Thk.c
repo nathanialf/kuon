@@ -39,12 +39,10 @@ static unsigned int CheckE032AttackState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     }
 
     for (i = 0; i < 5; i++) {
-        if (!EneSearchAttackRange(lpEne, lpCtrl, i)) {
+        if (!EneSearchAttackRange(lpEne, lpCtrl, i))
             continue;
-        }
-        if (i == 1 && !CheckE032UseSpirit(lpEne, lpCtrl)) {
+        if (i == 1 && !CheckE032UseSpirit(lpEne, lpCtrl))
             continue;
-        }
         ChangeAnimParam(lpEne, (unsigned short)(i + 50), 0.0f);
         lpEne->AttackNo = i;
         lpCtrl->func.actID = ENEACT_ATTACK;

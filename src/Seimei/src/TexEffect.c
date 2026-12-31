@@ -110,15 +110,13 @@ void UpdateTextureScroll(void)
                     if (lpTexScrollMng->st[j] > 1.0f) {
                         lpTexScrollMng->st[j] -= 1.0f;
                     }
-                    if (lpTexScrollMng->st[j] < 0.0f) {
+                    if (lpTexScrollMng->st[j] < 0.0f)
                         lpTexScrollMng->st[j] += 1.0f;
-                    }
                     break;
                 case 2:
                     lpTexScrollMng->phase[j] += PI * lpTexScrollPrm->Speed[j];
-                    if (lpTexScrollMng->phase[j] > PI) {
+                    if (lpTexScrollMng->phase[j] > PI)
                         lpTexScrollMng->phase[j] -= 2.0f * PI;
-                    }
                     if (lpTexScrollMng->phase[j] < -PI) {
                         lpTexScrollMng->phase[j] += 2.0f * PI;
                     }
@@ -127,12 +125,10 @@ void UpdateTextureScroll(void)
                     break;
                 case 3:
                     lpTexScrollMng->st[j] += lpTexScrollPrm->Speed[j];
-                    if (lpTexScrollMng->st[j] > 2.0f) {
+                    if (lpTexScrollMng->st[j] > 2.0f)
                         lpTexScrollMng->st[j] = 2.0f;
-                    }
-                    if (lpTexScrollMng->st[j] < -1.0f) {
+                    if (lpTexScrollMng->st[j] < -1.0f)
                         lpTexScrollMng->st[j] = -1.0f;
-                    }
                     break;
                 }
             } else {
@@ -311,9 +307,8 @@ void InitBloodStain(void)
     TexEffectMng.FloorScale = 0.0f;
     TexEffectMng.lpCrackTexList = NULL;
 
-    if (GameSt.sceneNo == 81 || GameSt.sceneNo == 83) {
+    if (GameSt.sceneNo == 81 || GameSt.sceneNo == 83)
         ResetBloodStain();
-    }
 }
 
 int CheckBloodStain(void)
@@ -331,9 +326,8 @@ unsigned int *MakeBloodStain(unsigned int *lpCurDMA)
     TEX_MNG *lpSrcTexMng = GetTexMngByName(NULL, "s0080_010.tm2");
     TEX_MNG *lpAlphaTexMng = GetTexMngByName(NULL, "s0080_015.tm2");
 
-    if (!GameSt.Pause) {
+    if (!GameSt.Pause)
         UpdateBloodStain();
-    }
     lpCurDMA = MakeBloodStainTexture(lpCurDMA, lpSrcTexMng, lpAlphaTexMng);
 
     if (TexEffectMng.FloorScale < 1.0f) {
@@ -448,17 +442,15 @@ static void UpdateBloodStain(void)
                 lpBloodMng->y += 4096;
 
             lpBloodMng->Acc += DEG2RAD(0.5f) * RAND_RATE();
-            if (lpBloodMng->Acc > DEG2RAD(5.0f)) {
+            if (lpBloodMng->Acc > DEG2RAD(5.0f))
                 lpBloodMng->Acc = DEG2RAD(5.0f);
-            } else if (lpBloodMng->Acc < -DEG2RAD(5.0f)) {
+            else if (lpBloodMng->Acc < -DEG2RAD(5.0f))
                 lpBloodMng->Acc = -DEG2RAD(5.0f);
-            }
             lpBloodMng->Ang += lpBloodMng->Acc;
             lpBloodMng->Ang = NORMALIZE_ANGLE(lpBloodMng->Ang);
             Add = rand() % 3 - 1;
-            if (Add == 1) {
+            if (Add == 1)
                 Add += rand() % 2;
-            }
             lpBloodMng->w += Add;
             if (lpBloodMng->w > 768)
                 lpBloodMng->w = 768;

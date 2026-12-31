@@ -341,21 +341,18 @@ void DrawBlurFilter(void)
 
     switch (lpDrawMng->BlurMode) {
     case 1:
-        if (lpDrawMng->BlurRate < 112) {
+        if (lpDrawMng->BlurRate < 112)
             lpDrawMng->BlurRate++;
-        }
         break;
     case 2:
         if (lpDrawMng->BlurRate < 96)
             lpDrawMng->BlurRate++;
-        if (lpDrawMng->BlurRate > 96) {
+        if (lpDrawMng->BlurRate > 96)
             lpDrawMng->BlurRate--;
-        }
         break;
     default:
-        if (lpDrawMng->BlurRate > 32) {
+        if (lpDrawMng->BlurRate > 32)
             lpDrawMng->BlurRate--;
-        }
         break;
     }
 
@@ -443,14 +440,12 @@ void DrawDarkFilter(void)
         Color[2] += (1.0f - Color[2]) * DarkFilterMng.Alpha / 100.0f;
 
         for (lpMdlMng = &MdlMng[144]; lpMdlMng < &MdlMng[219]; lpMdlMng++) {
-            if (lpMdlMng->bUse && lpMdlMng->Priority == 5) {
+            if (lpMdlMng->bUse && lpMdlMng->Priority == 5)
                 sceVu0CopyVector(lpMdlMng->AmbientCol, Color);
-            }
         }
         for (lpMdlMng = &MdlMng[48]; lpMdlMng < &MdlMng[144]; lpMdlMng++) {
-            if (lpMdlMng->bUse && lpMdlMng->Priority == 5) {
+            if (lpMdlMng->bUse && lpMdlMng->Priority == 5)
                 sceVu0CopyVector(lpMdlMng->AmbientCol, Color);
-            }
         }
 
         if (DarkFilterMng.State == 2) {

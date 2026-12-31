@@ -35,22 +35,19 @@ static void E044FrameLast(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
     if (lpEne->HitFlag) {
         HighDif = lpEne->PosB[1] - lpEne->Pos[1];
-        if (ABS(HighDif) > 0.02f) {
-            if (HighDif > 0.0f) {
+        if (ABS(HighDif) > 0.02f)
+            if (HighDif > 0.0f)
                 lpEne->Pos[1] = lpEne->PosB[1] - 0.02f;
-            }
-        }
     } else {
         if (!lpEne->GravOff) {
             lpEne->Pos[1] -= 0.1f;
         }
         HighDif = lpMy->Pos[1] - lpEne->Pos[1];
         if (ABS(HighDif) > 0.02f) {
-            if (lpMy->Pos[1] < lpEne->Pos[1]) {
+            if (lpMy->Pos[1] < lpEne->Pos[1])
                 lpEne->Pos[1] -= 0.02f;
-            } else {
+            else
                 lpEne->Pos[1] += 0.02f;
-            }
         } else {
             lpEne->Pos[1] = lpMy->Pos[1];
         }
@@ -66,13 +63,12 @@ void SetE044RandomAppear(float *Pos, int Num, int Rate, float Dist)
     sceVu0FVECTOR EnePos = {0.0f, Pos[1], 0.0f, 1.0f};
 
     EneDataIndex = GetMdlDataIndexFromMapMdlInfo(2, 44);
-    if (EneDataIndex == -1) {
+    if (EneDataIndex == -1)
         return;
-    }
     DistBase = Dist * 10.0f;
 
     for (i = 0; i < Num; i++) {
-        if (i == 0 || rand() % 100 <= Rate) {
+        if (i == 0 || rand() % 100 <= Rate)
             if ((lpEne = GetE044FreeMdlMng()) != NULL) {
                 RandDist = (rand() % DistBase + 30) * 0.1f;
                 RandAng = DEG2RAD(rand() % 360);
@@ -86,7 +82,6 @@ void SetE044RandomAppear(float *Pos, int Num, int Rate, float Dist)
 
                 ((ENECTRL *)lpEne->lpCtrlSt)->NoSave = 1;
             }
-        }
     }
 }
 

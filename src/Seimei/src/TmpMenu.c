@@ -56,16 +56,14 @@ int TmpMenuMng_Draw(struct _TMP_MENU_MNG_ST *pTmpMenuMng)
         if (pTmpMenuMng->draw_up_rate < 1.0f) {
             pTmpMenuMng->draw_up_rate += 0.15f;
         }
-        if (pTmpMenuMng->draw_up_rate > 1.0f) {
+        if (pTmpMenuMng->draw_up_rate > 1.0f)
             pTmpMenuMng->draw_up_rate = 1.0f;
-        }
     } else {
         if (pTmpMenuMng->draw_up_rate > 0.0f) {
             pTmpMenuMng->draw_up_rate -= 0.15f;
         }
-        if (pTmpMenuMng->draw_up_rate < 0.0f) {
+        if (pTmpMenuMng->draw_up_rate < 0.0f)
             pTmpMenuMng->draw_up_rate = 0.0f;
-        }
     }
 
     if (pTmpMenuMng->DrawState || pTmpMenuMng->draw_up_rate > 0.0f) {
@@ -91,9 +89,8 @@ int TmpMenuMng_Draw(struct _TMP_MENU_MNG_ST *pTmpMenuMng)
 int TmpMenuMng_SetUDBlackDraw(struct _TMP_MENU_MNG_ST *pTmpMenuMng,
                               enum _TMP_MENU__UDDRAW_ORDER_EN order)
 {
-    if (MngState_UpdateExeCheck(&pTmpMenuMng->mng_state) != 1) {
+    if (MngState_UpdateExeCheck(&pTmpMenuMng->mng_state) != 1)
         return 0;
-    }
     if (pTmpMenuMng == NULL) {
         return 0;
     }

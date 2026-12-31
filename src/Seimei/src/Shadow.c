@@ -190,28 +190,20 @@ static unsigned int *MakeAndDrawShadowModel(unsigned int *lpCurDMA, struct _mdlm
         if (lpMyMdlMng->bUseMdlLight != 2) {
             for (lpMapMdlMng = &MdlMng[MDLMNG_MAP]; lpMapMdlMng < &MdlMng[MDLMNG_MAP_END];
                  lpMapMdlMng++) {
-                if (lpMapMdlMng->bUse) {
-                    if (lpMapMdlMng->lpMdlData->DropShadow == 1) {
-                        if (CheckDrawModel(lpMapMdlMng)) {
-                            if (lpMapMdlMng != lpMyMdlMng) {
+                if (lpMapMdlMng->bUse)
+                    if (lpMapMdlMng->lpMdlData->DropShadow == 1)
+                        if (CheckDrawModel(lpMapMdlMng))
+                            if (lpMapMdlMng != lpMyMdlMng)
                                 lpCurDMA = DrawDropShadowModel(lpCurDMA, lpMapMdlMng, lpMyMdlMng);
-                            }
-                        }
-                    }
-                }
             }
         } else {
             for (lpMapMdlMng = &MdlMng[MDLMNG_OBJ]; lpMapMdlMng < &MdlMng[MDLMNG_MAP_END];
                  lpMapMdlMng++) {
-                if (lpMapMdlMng->bUse) {
-                    if (lpMapMdlMng->lpMdlData->DropShadow == 2) {
-                        if (CheckDrawModel(lpMapMdlMng)) {
-                            if (lpMapMdlMng != lpMyMdlMng) {
+                if (lpMapMdlMng->bUse)
+                    if (lpMapMdlMng->lpMdlData->DropShadow == 2)
+                        if (CheckDrawModel(lpMapMdlMng))
+                            if (lpMapMdlMng != lpMyMdlMng)
                                 lpCurDMA = DrawDropShadowModel(lpCurDMA, lpMapMdlMng, lpMyMdlMng);
-                            }
-                        }
-                    }
-                }
             }
         }
     } else {
@@ -730,11 +722,9 @@ static unsigned int *DrawDropShadowModel(unsigned int *lpCurDMA, struct _mdlmng 
     lpVmdObj = lpVmdHead->lpObject;
     for (i = 0; i < lpVmdHead->ObjectNum; i++, lpVmdObj++) {
         if (lpVmdObj->GeomObjectId != -1) {
-            if (lpVmdObj->lpObjReserve->lpShadowPacket) {
-                if (!lpVmdObj->lpObjParam->ShadowLevel || !(lpMyMdlMng->HitFlag & 0x2000)) {
+            if (lpVmdObj->lpObjReserve->lpShadowPacket)
+                if (!lpVmdObj->lpObjParam->ShadowLevel || !(lpMyMdlMng->HitFlag & 0x2000))
                     lpCurDMA = DrawDropShadowObject(lpCurDMA, lpVmdObj, lpMatDMA);
-                }
-            }
         }
     }
 
@@ -889,23 +879,20 @@ static int CheckInnerShadow(VMDBOUNDBOX *lpBoundBox)
         if (lpBoundBox->MinMaxVertex[0][0] < Vec[0] && lpBoundBox->MinMaxVertex[1][0] > Vec[0] &&
             lpBoundBox->MinMaxVertex[0][2] < Vec[2] && lpBoundBox->MinMaxVertex[1][2] > Vec[2]) {
             if (ABS(lpBoundBox->MinMaxVertex[0][1] - Vec[1]) < InnerShadow.Cylinder.R ||
-                ABS(lpBoundBox->MinMaxVertex[1][1] - Vec[1]) < InnerShadow.Cylinder.R) {
+                ABS(lpBoundBox->MinMaxVertex[1][1] - Vec[1]) < InnerShadow.Cylinder.R)
                 return 1;
-            }
         }
         if (lpBoundBox->MinMaxVertex[0][0] < Vec[0] && lpBoundBox->MinMaxVertex[1][0] > Vec[0] &&
             lpBoundBox->MinMaxVertex[0][1] < Vec[1] && lpBoundBox->MinMaxVertex[1][1] > Vec[1]) {
             if (ABS(lpBoundBox->MinMaxVertex[0][2] - Vec[2]) < InnerShadow.Cylinder.R ||
-                ABS(lpBoundBox->MinMaxVertex[1][2] - Vec[2]) < InnerShadow.Cylinder.R) {
+                ABS(lpBoundBox->MinMaxVertex[1][2] - Vec[2]) < InnerShadow.Cylinder.R)
                 return 1;
-            }
         }
         if (lpBoundBox->MinMaxVertex[0][1] < Vec[1] && lpBoundBox->MinMaxVertex[1][1] > Vec[1] &&
             lpBoundBox->MinMaxVertex[0][2] < Vec[2] && lpBoundBox->MinMaxVertex[1][2] > Vec[2]) {
             if (ABS(lpBoundBox->MinMaxVertex[0][0] - Vec[0]) < InnerShadow.Cylinder.R ||
-                ABS(lpBoundBox->MinMaxVertex[1][0] - Vec[0]) < InnerShadow.Cylinder.R) {
+                ABS(lpBoundBox->MinMaxVertex[1][0] - Vec[0]) < InnerShadow.Cylinder.R)
                 return 1;
-            }
         }
         sceVu0CopyVector(Vec, InnerShadow.Cylinder.P);
     }
@@ -959,11 +946,10 @@ static int CheckCylinderInnerSquare(short (*MinMaxVertex)[3], float *Pos, float 
                     last_t = t;
                     break;
                 case 2:
-                    if (last_t * t < 0.0f) {
+                    if (last_t * t < 0.0f)
                         flag = 1;
-                    } else {
+                    else
                         flag = 0;
-                    }
                     break;
                 }
                 continue;
@@ -1039,15 +1025,13 @@ static int CheckLineInnerCylinder(short (*MinMaxVector)[3], float *Pos, float *V
                     p3 = Pos[Base] + t * Vec[Base] -
                          (MinMaxVector[0][Base] +
                           s * (MinMaxVector[1][Base] - MinMaxVector[0][Base]));
-                    if (p1 * p1 + p2 * p2 + p3 * p3 < Radius * Radius) {
+                    if (p1 * p1 + p2 * p2 + p3 * p3 < Radius * Radius)
                         return 1;
-                    }
                 } else {
                     p1 = Pos[d1] - MinMaxVector[j][d1];
                     p2 = Pos[d2] - MinMaxVector[k][d2];
-                    if (p1 * p1 + p2 * p2 < Radius * Radius) {
+                    if (p1 * p1 + p2 * p2 < Radius * Radius)
                         return 1;
-                    }
                 }
             }
         }

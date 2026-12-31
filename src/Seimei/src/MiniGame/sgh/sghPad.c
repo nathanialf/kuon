@@ -97,9 +97,8 @@ void sghPad_Execute(void)
         return;
     }
 
-    if (gSGH_PadFnc[pGmInfo->modeID]) {
+    if (gSGH_PadFnc[pGmInfo->modeID])
         gSGH_PadFnc[pGmInfo->modeID]();
-    }
 }
 
 void sghPad_Init(void)

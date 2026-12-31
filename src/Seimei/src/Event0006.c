@@ -91,16 +91,14 @@ static void PlayS0006Event000(EVENT_MNG_ST *lpEvent)
                 ChangeAnimParam(lpEne, 0, 0.0f);
                 lpEvent->State[2]++;
 
-                if (lpEvent->State[2] == 2 || lpEvent->State[2] == 1) {
+                if (lpEvent->State[2] == 2 || lpEvent->State[2] == 1)
                     lpEvent->State[3] = 1;
-                }
             }
             break;
         case 1:
             if ((lpEvent->State[2] == 2 || lpEvent->State[2] == 1) && lpEvent->State[3] > 0) {
-                if (++lpEvent->State[3] <= 180) {
+                if (++lpEvent->State[3] <= 180)
                     break;
-                }
                 lpEvent->State[3] = 0;
             }
 

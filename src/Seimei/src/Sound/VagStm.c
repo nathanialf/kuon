@@ -695,14 +695,12 @@ static void UpdateVolumePack(void)
                 pVol[1].sPan = lpVagMng->Pan;
 
                 pVol += 2;
-            } else {
-                if (lpVagMng->Channel == 1) {
-                    pVol->sTrack = i;
-                    pVol->sCh = 0;
-                    pVol->sVol = lpVagMng->Vol * lpVagMng->DistRate;
-                    pVol->sPan = lpVagMng->Pan;
-                    pVol++;
-                }
+            } else if (lpVagMng->Channel == 1) {
+                pVol->sTrack = i;
+                pVol->sCh = 0;
+                pVol->sVol = lpVagMng->Vol * lpVagMng->DistRate;
+                pVol->sPan = lpVagMng->Pan;
+                pVol++;
             }
         }
     }

@@ -10,9 +10,8 @@ void P007ThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
 static void P007ThkStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
-    if (CheckP007AttackState(lpEne, lpCtrl)) {
+    if (CheckP007AttackState(lpEne, lpCtrl))
         return;
-    }
 }
 
 static unsigned int CheckP007AttackState(struct _mdlmng *lpEne, ENECTRL *lpCtrl) /* derived name */

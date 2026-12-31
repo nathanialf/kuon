@@ -131,11 +131,10 @@ int sghKoma_MapIDtoKomaID(unsigned char mapID_, unsigned char playerID_)
     int tgtKomaID;
 
     if (mapID_ == 0) {
-        if (playerID_ == 0) {
+        if (playerID_ == 0)
             return 29;
-        } else {
+        else
             return 14;
-        }
     }
 
     for (i = 1; i < mapID_ + 1; i++) {

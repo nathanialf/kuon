@@ -29,10 +29,9 @@ static void E022ThkStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     if (CheckE022JumpState(lpEne, lpCtrl))
         return;
-    if (!lpEne->State[1]) {
+    if (!lpEne->State[1])
         if (CheckEneAttackState(lpEne, lpCtrl))
             return;
-    }
     CheckE022StayState(lpEne, lpCtrl);
 
     lpCtrl->stayTimer++;
@@ -42,13 +41,11 @@ static void E022ThkWalk(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     struct _animCtrl *lpAnimCtrl = lpEne->lpAnimCtrl;
 
-    if (CheckE022JumpState(lpEne, lpCtrl)) {
+    if (CheckE022JumpState(lpEne, lpCtrl))
         return;
-    }
     if (lpEne->IndexAnim != 18 && lpEne->IndexAnim != 19) {
-        if (CheckEneAttackState(lpEne, lpCtrl)) {
+        if (CheckEneAttackState(lpEne, lpCtrl))
             return;
-        }
         CheckEneWalkState(lpEne, lpCtrl);
     } else {
         if (CheckAnimEndFrame(lpAnimCtrl)) {

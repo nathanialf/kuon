@@ -64,20 +64,16 @@ static void P020SearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl, int bFailed
     lpEne->Target.lpMdl = NULL;
 
     for (lpTarget = &MdlMng[161]; lpTarget != &MdlMng[219]; lpTarget++) {
-        if (!lpTarget->bUse) {
+        if (!lpTarget->bUse)
             continue;
-        }
-        if (lpTarget->TeamNo == lpEne->TeamNo) {
+        if (lpTarget->TeamNo == lpEne->TeamNo)
             continue;
-        }
         lpTargetCtrl = lpTarget->lpCtrlSt;
-        if (lpTargetCtrl->captureLock) {
+        if (lpTargetCtrl->captureLock)
             continue;
-        }
         if (!bFailed) {
-            if (lpTargetCtrl->func.actID != ENEACT_REBIRTH) {
+            if (lpTargetCtrl->func.actID != ENEACT_REBIRTH)
                 continue;
-            }
             if (lpTarget->IndexAnim == 31 || lpTarget->IndexAnim == 33 ||
                 lpTarget->IndexAnim == 35) {
                 continue;
@@ -90,8 +86,8 @@ static void P020SearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl, int bFailed
         angY = Math_VectorToAngle(-xx, -zz);
         dist = sqrtf(xx * xx + zz * zz) - lpTarget->HitSize;
 
-        if (dist <= searchMax) {
-            if (dist <= distMax) {
+        if (dist <= searchMax)
+            if (dist <= distMax)
                 if (ABS(Math_GetAngleDist(lpEne->Ang[1], angY)) <= DEG2RAD(searchAng)) {
                     HitHigh = lpEne->HitHigh * 0.8f;
 
@@ -102,7 +98,5 @@ static void P020SearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl, int bFailed
                         distMax = dist;
                     }
                 }
-            }
-        }
     }
 }

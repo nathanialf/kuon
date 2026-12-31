@@ -15,9 +15,8 @@ float Rta_Acosf(float _arg)
 
     arg += 1.0f;
     arg *= 1000.0f;
-    if (arg > 2000.0f) {
+    if (arg > 2000.0f)
         return PI;
-    }
     ratio = arg - (unsigned int)arg;
 
     return (1.0f - ratio) * s_acosf_table[(unsigned int)arg] +
