@@ -538,3 +538,4 @@
 00250290 00250300 .data src/Seimei/src/MiniGame/sgh/sghPad.c
 00a5aa70 00a5aab4 .bss src/Seimei/src/MiniGame/sgh/sghPad.c
 0020e9c0 0020f74c .text src/Seimei/src/MiniGame/sgh/sghPad.c
+00170930 0017105c .text src/Seimei/src/MyDamage.c
