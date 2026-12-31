@@ -295,7 +295,7 @@ static void MakeDepthAlphaTexture(void)
 
 static unsigned int *CopyFrameBuffer(unsigned int *lpCurDMA, int Mode)
 {
-    DRAWENV *lpDrawEnv =
+    sceGsDrawEnv *lpDrawEnv =
         (lpDrawMng->dbBufID == 1) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
     *lpCurDMA++ = DMA_CNT(7);
@@ -361,7 +361,7 @@ static unsigned int *DrawBlurTexture(unsigned int *lpCurDMA)
 
 
 
-    DRAWENV *lpDrawEnv =
+    sceGsDrawEnv *lpDrawEnv =
         (lpDrawMng->dbBufID == 1) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
 

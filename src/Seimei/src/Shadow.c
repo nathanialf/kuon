@@ -639,7 +639,7 @@ void MGDrawShadow(struct _mdlmng *lpMdlMng)
 static unsigned int *MakeAndDrawShadowModel(unsigned int *lpCurDMA, struct _mdlmng *lpMyMdlMng)
 {
 
-    DRAWENV *lpDrawEnv =
+    sceGsDrawEnv *lpDrawEnv =
         lpDrawMng->dbBufID == 0 ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     struct _mdlmng *lpMapMdlMng;
     unsigned int *lpCurDMATop = lpCurDMA;
@@ -704,7 +704,7 @@ static unsigned int *MakeAndDrawShadowModel(unsigned int *lpCurDMA, struct _mdlm
 
 static unsigned int *MakeShadowTexture(unsigned int *lpCurDMA, struct _mdlmng *lpMdlMng)
 {
-    DRAWENV *lpDrawEnv = lpDrawMng->dbBufID == 0 ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1; sceVu0FMATRIX lw_mat;
+    sceGsDrawEnv *lpDrawEnv = lpDrawMng->dbBufID == 0 ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1; sceVu0FMATRIX lw_mat;
     float AngX;
     float AngY;
     float ShadowScale = 0.00128f / lpMdlMng->ShadowSize;

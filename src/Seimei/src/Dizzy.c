@@ -454,7 +454,7 @@ void UpdateDizzyFilter(void)
 void DrawDizzyFilter(void)
 {
     unsigned int *lpPacket = lpMdlPacketMem;
-    DRAWENV *lpDraw = lpDrawMng->dbBufID ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
+    sceGsDrawEnv *lpDraw = lpDrawMng->dbBufID ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     DIZZY_FILTER_MNG *lpDizzyMng;
     unsigned int Mode = 0;
     float GapScl = 1.0f; /* derived name */
@@ -663,7 +663,7 @@ void DrawDizzyFilter(void)
 /* The last frame with a circle for its alpha, for the circles around what appears. */
 static unsigned int *MakeCircleFrameTexture(unsigned int *lpPacket)
 {
-    DRAWENV *lpDraw = lpDrawMng->dbBufID ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
+    sceGsDrawEnv *lpDraw = lpDrawMng->dbBufID ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     DIZZY_FILTER_MNG *lpDizzyMng;
     TEX_MNG *lpTexMng;
 
@@ -1176,7 +1176,7 @@ void SetGameOver(void)
 void DrawGameOver(void)
 {
     unsigned int *lpPacket = lpMdlPacketMem;
-    DRAWENV *lpDraw = lpDrawMng->dbBufID ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
+    sceGsDrawEnv *lpDraw = lpDrawMng->dbBufID ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     DIZZY_FILTER_MNG *lpDizzyMng = &GameOverFilterMng;
     unsigned short *lpMsg;
 

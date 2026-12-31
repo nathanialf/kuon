@@ -23,57 +23,63 @@ typedef struct {
     int handler;   /* 0xC, the handler id RemoveIntcHandler takes */
 } __attribute__((aligned(8))) sceGsGParam;
 
-/* PMODE, SMODE2, DISPFB, DISPLAY and BGCOLOR, a doubleword each; the members
-   and their fields are those the game's debug information gives. */
+/* PMODE, SMODE2, DISPFB, DISPLAY and BGCOLOR as bit fields, a doubleword each: the
+   members are those the game's debug information gives. */
 typedef struct {
-    struct {
-        unsigned int EN1 : 1;
-        unsigned int EN2 : 1;
-        unsigned int CRTMD : 3;
-        unsigned int MMOD : 1;
-        unsigned int AMOD : 1;
-        unsigned int SLBG : 1;
-        unsigned int ALP : 8;
-        unsigned int p0 : 16;
-        unsigned int p1;
-    } pmode; /* 0x00 */
+    unsigned int EN1 : 1;
+    unsigned int EN2 : 1;
+    unsigned int CRTMD : 3;
+    unsigned int MMOD : 1;
+    unsigned int AMOD : 1;
+    unsigned int SLBG : 1;
+    unsigned int ALP : 8;
+    unsigned int p0 : 16;
+    unsigned int p1;
+} tGS_PMODE;
 
-    struct {
-        unsigned int INT : 1;
-        unsigned int FFMD : 1;
-        unsigned int DPMS : 2;
-        unsigned int p0 : 28;
-        unsigned int p1;
-    } smode2; /* 0x08 */
+typedef struct {
+    unsigned int INT : 1;
+    unsigned int FFMD : 1;
+    unsigned int DPMS : 2;
+    unsigned int p0 : 28;
+    unsigned int p1;
+} tGS_SMODE2;
 
-    struct {
-        unsigned int FBP : 9;
-        unsigned int FBW : 6;
-        unsigned int PSM : 5;
-        unsigned int p0 : 12;
-        unsigned int DBX : 11;
-        unsigned int DBY : 11;
-        unsigned int p1 : 10;
-    } dispfb; /* 0x10 */
+typedef struct {
+    unsigned int FBP : 9;
+    unsigned int FBW : 6;
+    unsigned int PSM : 5;
+    unsigned int p0 : 12;
+    unsigned int DBX : 11;
+    unsigned int DBY : 11;
+    unsigned int p1 : 10;
+} tGS_DISPFB2;
 
-    struct {
-        unsigned int DX : 12;
-        unsigned int DY : 11;
-        unsigned int MAGH : 4;
-        unsigned int MAGV : 2;
-        unsigned int p0 : 3;
-        unsigned int DW : 12;
-        unsigned int DH : 11;
-        unsigned int p1 : 9;
-    } display; /* 0x18 */
+typedef struct {
+    unsigned int DX : 12;
+    unsigned int DY : 11;
+    unsigned int MAGH : 4;
+    unsigned int MAGV : 2;
+    unsigned int p0 : 3;
+    unsigned int DW : 12;
+    unsigned int DH : 11;
+    unsigned int p1 : 9;
+} tGS_DISPLAY2;
 
-    struct {
-        unsigned int R : 8;
-        unsigned int G : 8;
-        unsigned int B : 8;
-        unsigned int p0 : 8;
-        unsigned int p1;
-    } bgcolor; /* 0x20 */
+typedef struct {
+    unsigned int R : 8;
+    unsigned int G : 8;
+    unsigned int B : 8;
+    unsigned int p0 : 8;
+    unsigned int p1;
+} tGS_BGCOLOR;
+
+typedef struct {
+    tGS_PMODE pmode;      /* 0x00 */
+    tGS_SMODE2 smode2;    /* 0x08 */
+    tGS_DISPFB2 dispfb;   /* 0x10 */
+    tGS_DISPLAY2 display; /* 0x18 */
+    tGS_BGCOLOR bgcolor;  /* 0x20 */
 } sceGsDispEnv;
 
 /* Four (register-address, data) pairs: TEXFLUSH-or-NOP, TEX1_1, TEX0_1, CLAMP_1. */

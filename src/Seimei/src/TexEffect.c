@@ -255,7 +255,7 @@ unsigned int *SetCircleTexture(void) /* derived name */
 
 unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName, float Scale)
 {
-    DRAWENV *lpDrawEnv =
+    sceGsDrawEnv *lpDrawEnv =
         lpDrawMng->dbBufID == 0 ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
     TEX_MNG *lpSrcTexMng;
     TEX_MNG *lpAlphaTexMng;
@@ -818,7 +818,7 @@ static unsigned int *ReplaceDrawEnv(unsigned int *lpCurDMA, TEX_MNG *lpTexMng)
 
 static unsigned int *RestoreDrawEnv(unsigned int *lpCurDMA)
 {
-    DRAWENV *lpDrawEnv =
+    sceGsDrawEnv *lpDrawEnv =
         lpDrawMng->dbBufID == 0 ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
     *lpCurDMA++ = DMA_CNT(7);

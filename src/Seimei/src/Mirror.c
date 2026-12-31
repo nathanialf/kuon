@@ -776,7 +776,7 @@ static void DrawWaterSurface(WATER_SURFACE_MNG *lpWaterMng)
 static void MakeMirrorTexture(void)
 {
     unsigned int *lpCurDMA = lpMdlPacketMem;
-    DRAWENV *lpDrawEnv =
+    sceGsDrawEnv *lpDrawEnv =
         (lpDrawMng->dbBufID == 0) ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
     *lpCurDMA++ = DMA_CNT(6);
