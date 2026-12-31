@@ -74,10 +74,15 @@ The line is the sibling ICO project's (maintainer's ruling of 2026-12-31,
 
 - **Content tables** are bulk records with no program in them to re-derive:
   item lists, file-name lists, the save icon and its record, layouts, strings
-  in bulk, VU microcode, the IOP modules embedded in the image's data. Their
+  in bulk, the IOP modules embedded in the image's data. Their
   values are never committed in any form. They are generated at build time
   from the user's own ELF, with only types, counts and names committed
   (`config/data.aug2.txt`, `tools/gen_data_inc.py`, into `build/`).
+- **VU1 microprograms** are programs, not tables: the developers wrote
+  them as assembler sources (the image's labels name them, for example
+  `C:\cs4\Seimei\vu1\MC_ClipFogAmbi.GSP`). As in ICO, they are
+  reconstructed from the bytes as DVP assembler sources and assembled at
+  build time (`docs/DECISIONS.md`, ruling of 2026-12-31).
 - **Constants in code** are the values the developer initialised in a source
   file beside the functions that use them: a position, an area, a colour, an
   offset, a pair of ids, a small table. They are part of the code and are

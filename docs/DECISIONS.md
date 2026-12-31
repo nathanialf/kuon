@@ -1395,3 +1395,16 @@ the functions tested, worker P36). None is attested yet. Of the 775
 counter units the held text lacked, 356 were helper placement (derived
 helpers stood above the first anchor) and the rest is still missing
 text; the file stays held.
+
+### VU1 microprograms are source (2026-12-31)
+
+`docs/LEGAL.md` listed VU microcode among content tables while naming
+ICO's line as its rule; ICO assembles its five VU1 microprograms from
+tracked DVP assembler sources (`/primary/dev/ico/docs/MATCH_VU.md`).
+The two disagreed, and the heuristic decides: the 20 `Vu1Prog*`
+programs (32848 bytes of `.vutext`, the largest range not from source)
+are programs the developers wrote, in assembler (D6: assembly is their
+native form; the base's labels name the `.GSP` sources under
+`C:\cs4\Seimei\vu1\`). They are reconstructed from the bytes as
+assembler sources under a prefix of their own and assembled at build
+time, as in ICO. LEGAL.md is corrected to say so.
