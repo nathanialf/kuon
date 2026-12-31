@@ -91,6 +91,7 @@ static unsigned int *SetPointLightPacket(unsigned int *lpCurDMA, VMDHEAD *lpVmdH
 static unsigned int *SetTexScrollPacket(unsigned int *lpCurDMA, unsigned char TexScrollID,
                                         float GeomScale);
 static unsigned int *SetTexScrollSfxPacket(unsigned int *lpCurDMA, struct _mdlmng *lpMdlMng);
+static float GetScreenDist(float fov);
 
 void DrawInit(void)
 {
@@ -134,13 +135,6 @@ void DrawInit(void)
 void ResetDraw(void)
 {
     InitVramMng(SCREEN_W, SCREEN_H, PSMCT24, PSMZ24);
-}
-
-/* The scale of the screen for an angle of view; the image calls atanf, not tanf. Never emitted: expanded below.
-   Derived name. */
-static float GetScreenDist(float fov)
-{
-    return 320.0f / atanf(fov / 2.0f);
 }
 
 void DrawSetViewScreenClipMatrix(sceVu0FMATRIX m, sceVu0FMATRIX mc, sceVu0FMATRIX mcs, float fov,
@@ -216,6 +210,13 @@ void DrawSetViewRange16(void)
     DrawSetViewScreenClipMatrix(lpDrawMng->vsMat, lpDrawMng->lcMat, lpDrawMng->csMat,
                                 lpDrawMng->fov, 0.4f, 0.5f, 2048.0f, 2048.0f, 0.0f, VIEW_ZMAX16,
                                 VIEW_NEAR, VIEW_FAR, 2047.0f, 2047.0f);
+}
+
+/* The scale of the screen for an angle of view; the image calls atanf, not tanf.  Never emitted:
+   expanded in DrawSetViewScreenClipMatrix.  Derived name. */
+static float GetScreenDist(float fov)
+{
+    return 320.0f / atanf(fov / 2.0f);
 }
 
 void InitLightMat(void)
@@ -1241,6 +1242,20 @@ unsigned int CheckDrawModel(struct _mdlmng *lpMdlMng)
         break;
     }
     return 1;
+}
+
+/*
+ * The link stripped this function: nothing calls it and the image has no code of it. The debug
+ * information of the file has two arrays of eight vectors and a vector of integers that no function
+ * left in it declares; the order of its variables says that lpMdlPacketMem had a user between
+ * CheckDrawModel and SetAmbientColor, where 218 lines are free. That one function had all of these
+ * is inference, the name is a guess and its other text is not known.
+ */
+void DrawBoundBox(void) /* derived name */
+{
+    sceVu0FVECTOR BoundVert[8];
+    sceVu0FVECTOR WorldVert[8];
+    sceVu0IVECTOR ScrVert;
 }
 
 void SetAmbientColor(float *Amb)

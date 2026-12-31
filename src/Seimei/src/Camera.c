@@ -65,6 +65,12 @@ static void UpdateTargetCam(CAM_INFO *lpCamInfo, int index, struct _mdlmng *lpTa
 static float GetCamFrame(CAM_INFO *lpCamInfo, struct _mdlmng *lpTarget, int CamIndex);
 static int CheckHitCamWall(CAM_INFO *lpCamInfo, struct _mdlmng *lpTarget, int index);
 static void UpdateCamVib(void);
+static void UpdateCameraPlane(void);
+static void UpdateCamIndex(CAM_INFO *lpCamInfo, struct _mdlmng *lpTarget);
+static void UpdatePathCam(void);
+static int GetCamCharPos(CAM_INFO *lpCamInfo, int index, float *Pos);
+static int GetCamCharAng(CAM_INFO *lpCamInfo, int index, float *Ang);
+static float GetLineRate(float *PosA, float *PosB, float *Pos);
 
 static CAM_INFO GameCamInfo;
 static CAM_INFO DramaCamInfo[64];
@@ -84,32 +90,6 @@ sceVu0FVECTOR *GetCameraAng(void)
     return &lpDrawMng->camAngB;
 }
 
-/* Never emitted: expanded in InitCamera.  Derived name. */
-static int GetCamCharPos(CAM_INFO *lpCamInfo, int index, float *Pos)
-{
-    CAM_PATH *lpCamPath = GetCamPathData(lpCamInfo, index);
-
-    if (lpCamPath->charData) {
-        sceVu0CopyVector(Pos, (float *)lpCamPath->charData);
-        return 1;
-    }
-    return 0;
-}
-
-/* Never emitted: expanded in InitCamera.  Derived name. */
-static int GetCamCharAng(CAM_INFO *lpCamInfo, int index, float *Ang)
-{
-    CAM_PATH *lpCamPath = GetCamPathData(lpCamInfo, index);
-
-    float *lpCharData = (float *)lpCamPath->charData;
-
-    if (!lpCamPath->bUseAng) {
-        return 0;
-    }
-    sceVu0CopyVector(Ang, lpCharData + 4);
-    return 1;
-}
-
 void InitCamera(void)
 {
     struct _mdlmng *lpMy = &MdlMng[160];
@@ -120,7 +100,7 @@ void InitCamera(void)
     CamCtrlMode = CAM_CTRL_PATH;
 
     if (GameSt.GameMode == 4) {
-        memset(lpCamInfo, 0, sizeof(CAM_INFO));
+        memset(&GameCamInfo, 0, sizeof(CAM_INFO));
         SetCameraPos((sceVu0FVECTOR){0.0f, -0.5f, -5.0f, 1.0f});
         SetCameraAng((sceVu0FVECTOR){0.0f, 0.0f, 0.0f, 1.0f});
     } else {
@@ -230,6 +210,31 @@ void SetCameraFov(float fov)
     DrawSetViewRange();
 }
 
+void UpdateCamera(void)
+{
+    UpdateCameraPlane();
+
+    if (!GameCamInfo.noneUpdate) {
+        switch (CamCtrlMode) {
+        case CAM_CTRL_PATH:
+            UpdatePathCam();
+            break;
+        case CAM_CTRL_EVENT:
+            UpdateCamIndex(&GameCamInfo, &MdlMng[160]);
+            break;
+        case CAM_CTRL_FREE:
+            UpdateTargetCam(&GameCamInfo, CamId4FreeTarget, &MdlMng[160]);
+            UpdateCamIndex(&GameCamInfo, &MdlMng[160]);
+            break;
+        case CAM_CTRL_PEEP:
+            UpdatePeepCamera();
+            break;
+        }
+
+        UpdateCamVib();
+    }
+}
+
 /* The plane of the camera: CheckBackOfCamera.  Never emitted: expanded in UpdateCamera.  Derived
    name. */
 static void UpdateCameraPlane(void)
@@ -249,6 +254,37 @@ static void UpdateCameraPlane(void)
     lpDrawMng->PlaneParam[3] = -(lpDrawMng->PlaneParam[0] * lpDrawMng->camPos[0] +
                                  lpDrawMng->PlaneParam[1] * lpDrawMng->camPos[1] +
                                  lpDrawMng->PlaneParam[2] * lpDrawMng->camPos[2]);
+}
+
+unsigned int CheckBackOfCamera(float *Pos)
+{
+    if (lpDrawMng->PlaneParam[0] * Pos[0] + lpDrawMng->PlaneParam[1] * Pos[1] +
+            lpDrawMng->PlaneParam[2] * Pos[2] + lpDrawMng->PlaneParam[3] >
+        0.0f)
+        return 1;
+    return 0;
+}
+
+unsigned int CheckPosOutOfSight(float *Pos)
+{
+    float Ang = Math_GetAngleDist(
+        Math_VectorToAngle(Pos[0] - lpDrawMng->camPos[0], Pos[2] - lpDrawMng->camPos[2]),
+        lpDrawMng->camAng[1]);
+
+    if (ABS(Ang) > DEG2RAD(45.0f)) {
+        return 1;
+    }
+    return 0;
+}
+
+/*
+ * The link stripped this function: nothing calls it and the image has no code of it. The debug
+ * information of the file has an array of eight vectors that no function left in it declares, and
+ * 256 lines are free here. The name is a guess from the eight corners of a box; its text is not known.
+ */
+void CheckBoxOutOfSight(void) /* derived name */
+{
+    sceVu0FVECTOR Vert[8];
 }
 
 /* Never emitted: expanded in UpdateCamera.  Derived name. */
@@ -276,50 +312,30 @@ static void UpdatePathCam(void)
     }
 }
 
-void UpdateCamera(void)
+/* Never emitted: expanded in InitCamera.  Derived name. */
+static int GetCamCharPos(CAM_INFO *lpCamInfo, int index, float *Pos)
 {
-    UpdateCameraPlane();
+    CAM_PATH *lpCamPath = GetCamPathData(lpCamInfo, index);
 
-    if (!GameCamInfo.noneUpdate) {
-        switch (CamCtrlMode) {
-        case CAM_CTRL_PATH:
-            UpdatePathCam();
-            break;
-        case CAM_CTRL_EVENT:
-            UpdateCamIndex(&GameCamInfo, &MdlMng[160]);
-            break;
-        case CAM_CTRL_FREE:
-            UpdateTargetCam(&GameCamInfo, CamId4FreeTarget, &MdlMng[160]);
-            UpdateCamIndex(&GameCamInfo, &MdlMng[160]);
-            break;
-        case CAM_CTRL_PEEP:
-            UpdatePeepCamera();
-            break;
-        }
-
-        UpdateCamVib();
-    }
-}
-
-unsigned int CheckBackOfCamera(float *Pos)
-{
-    if (lpDrawMng->PlaneParam[0] * Pos[0] + lpDrawMng->PlaneParam[1] * Pos[1] +
-            lpDrawMng->PlaneParam[2] * Pos[2] + lpDrawMng->PlaneParam[3] >
-        0.0f)
-        return 1;
-    return 0;
-}
-
-unsigned int CheckPosOutOfSight(float *Pos)
-{
-    float Ang = Math_GetAngleDist(
-        Math_VectorToAngle(Pos[0] - lpDrawMng->camPos[0], Pos[2] - lpDrawMng->camPos[2]),
-        lpDrawMng->camAng[1]);
-
-    if (ABS(Ang) > DEG2RAD(45.0f)) {
+    if (lpCamPath->charData) {
+        sceVu0CopyVector(Pos, (float *)lpCamPath->charData);
         return 1;
     }
     return 0;
+}
+
+/* Never emitted: expanded in InitCamera.  Derived name. */
+static int GetCamCharAng(CAM_INFO *lpCamInfo, int index, float *Ang)
+{
+    CAM_PATH *lpCamPath = GetCamPathData(lpCamInfo, index);
+
+    float *lpCharData = (float *)lpCamPath->charData;
+
+    if (!lpCamPath->bUseAng) {
+        return 0;
+    }
+    sceVu0CopyVector(Ang, lpCharData + 4);
+    return 1;
 }
 
 /* Whether the camera of now shows a map part. */
@@ -571,19 +587,6 @@ static void UpdateTargetCam(CAM_INFO *lpCamInfo, int index, struct _mdlmng *lpTa
     }
 }
 
-/* Where between A and B the foot of the perpendicular from Pos is.  Never emitted: expanded in
-   GetCamFrame.  Derived name. */
-static float GetLineRate(float *PosA, float *PosB, float *Pos)
-{
-    sceVu0FVECTOR VecAB, VecPA;
-    float len2;
-
-    sceVu0SubVector(VecAB, PosB, PosA);
-    len2 = VecAB[0] * VecAB[0] + VecAB[1] * VecAB[1] + VecAB[2] * VecAB[2];
-    sceVu0SubVector(VecPA, PosA, Pos);
-    return -((VecAB[0] * VecPA[0] + VecAB[1] * VecPA[1] + VecAB[2] * VecPA[2]) / len2);
-}
-
 /* The frame of a camera's path that goes with where the target stands on its dummy's path. */
 static float GetCamFrame(CAM_INFO *lpCamInfo, struct _mdlmng *lpTarget, int CamIndex)
 {
@@ -612,6 +615,19 @@ static float GetCamFrame(CAM_INFO *lpCamInfo, struct _mdlmng *lpTarget, int CamI
     }
 
     return lpPosData0->key + lpPosData0->nframe * tt;
+}
+
+/* Where between A and B the foot of the perpendicular from Pos is.  Never emitted: expanded in
+   GetCamFrame.  Derived name. */
+static float GetLineRate(float *PosA, float *PosB, float *Pos)
+{
+    sceVu0FVECTOR VecAB, VecPA;
+    float len2;
+
+    sceVu0SubVector(VecAB, PosB, PosA);
+    len2 = VecAB[0] * VecAB[0] + VecAB[1] * VecAB[1] + VecAB[2] * VecAB[2];
+    sceVu0SubVector(VecPA, PosA, Pos);
+    return -((VecAB[0] * VecPA[0] + VecAB[1] * VecPA[1] + VecAB[2] * VecPA[2]) / len2);
 }
 
 /* The stick's direction that stays the character's while it is held through a change of camera. */
