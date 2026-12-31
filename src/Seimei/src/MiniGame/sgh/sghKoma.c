@@ -28,14 +28,14 @@ static void __sghKoma_SetMoveAnimeTgtPos(unsigned char komaID_, unsigned char ma
 static void __sghKoma_AnimeSelect(struct _mdlmng *lpMdlMng);
 static void __sghKoma_AnimeMove(struct _mdlmng *lpMdlMng);
 
-static SGHKOMAINFO gKomaInfo[KOMA_NUM];
-
 /* By SGHKOMAINFO.animeID. */
 static void (*gSGH_KomaAnimeFnc[3])(struct _mdlmng *) = {
     0,
     __sghKoma_AnimeSelect,
     __sghKoma_AnimeMove,
 };
+
+static SGHKOMAINFO gKomaInfo[KOMA_NUM] = {0};
 
 void sghKoma_Init(void)
 {
