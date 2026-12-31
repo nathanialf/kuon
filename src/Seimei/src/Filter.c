@@ -11,6 +11,7 @@
 #include "Ene.h"
 #include "Main.h"
 #include "Map.h"
+#include "Memory.h"
 #include "Model.h"
 #include "Packet.h"
 #include "Pad.h"
@@ -407,10 +408,28 @@ void SetModelBlur(struct _mdlmng *lpMdlMng) /* derived name */
     for (lpBlurMng = ModelBlurMng; lpBlurMng != &ModelBlurMng[4]; lpBlurMng++) {
         if (!lpBlurMng->Use) {
             lpBlurMng->Use = 1;
+            lpBlurMng->MakeTexture = 1;
             lpBlurMng->lpMdlMng = lpMdlMng;
+            lpBlurMng->lpImage = MemAlloc(sizeof(FrameBuffer[0]));
             break;
         }
     }
+}
+
+/* Sends the image of a blurred model to the GS.  The link removed this function too: of the two
+   arrays char[13] and char[21] that no function left owns, the first is the __FUNCTION__ of
+   SetModelBlur, the second that of a name of 20 letters; the third, unsigned int[64], is a packet
+   like the DMABuf of the functions here.  Name and body are derived. */
+void MakeModelBlurTexture(MODEL_BLUR_MNG *lpBlurMng) /* derived name */
+{
+    static unsigned int DMABuf[64];
+    unsigned char *lpWork = MemAlloc(sizeof(FrameBuffer[0]));
+
+    memcpy(lpWork, lpBlurMng->lpImage, sizeof(FrameBuffer[0]));
+    LoadImage(BUF_BP, 2, PSMCT24, 0, 0, 128, 112, lpWork, sizeof(FrameBuffer[0]), DMABuf);
+    lpBlurMng->MakeTexture = 0;
+
+    MemFree(lpWork);
 }
 
 /* Darkens everything but the characters. Derived name. */

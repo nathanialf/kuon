@@ -220,12 +220,26 @@ void GetFontColor(FONT_COLOR *col)
 /*
  * The link stripped this function: nothing calls it and the image has no code of it. FontDrawBegin
  * sets AutoPosX and AutoPosY and nothing left in the image reads them; the order of the file's
- * variables in .debug has their reader before FontPrintInRect, and here 38 lines are free. Its other
- * text is not known.
+ * variables in .debug has their reader before FontPrintInRect, the file has one more array of
+ * FontPrintXY's buffer than functions with one, and 38 lines are free here: FontPrintXY's text and
+ * the lines between two functions fill them. Name and body are derived from FontPrintXY.
  */
-void FontPrint(char *lpStr) /* derived name */
+void FontPrint(char *lpFormat, ...) /* derived name */
 {
-    FsFontDrawText(AutoPosX, AutoPosY, (unsigned short *)lpStr);
+    va_list vlist;
+    char tmp[768];
+
+    if (FontDrawFlag[CurrentFont] == 0) {
+        va_start(vlist, lpFormat);
+        if (lpFormat != NULL) {
+            FsFontReplaceText(tmp, lpFormat, vlist);
+            tmp[767] = 0;
+            tmp[766] = 0;
+        } else
+            tmp[0] = 0;
+
+        FsFontDrawText(AutoPosX, AutoPosY, (unsigned short *)tmp);
+    }
 }
 
 void FontPrintXY(float x, float y, char *lpFormat, ...)
@@ -263,6 +277,23 @@ void FontPrintInRect(float left, float top, float right, float bottom, char *lpF
 
         FsFontDrawTextInRect(&rect, (unsigned short *)tmp);
     }
+}
+
+/* The size a text would have.  The link removed this function (docs/DECISIONS.md, "Rulings by the
+   heuristic", 3): the debug information has two arrays char[768] that no function left owns, the
+   buffer of FontPrintXY, and 32 lines are free here.  One is FontPrint's; name and purpose of this
+   one are derived. */
+void FontGetSize(float *w, float *h, char *lpFormat, ...) /* derived name */
+{
+    va_list vlist;
+    char tmp[768];
+
+    va_start(vlist, lpFormat);
+    FsFontReplaceText(tmp, lpFormat, vlist);
+    tmp[767] = 0;
+    tmp[766] = 0;
+
+    FsFontGetSize(w, h, (unsigned short *)tmp, 0);
 }
 
 void TransFontTex(void)
