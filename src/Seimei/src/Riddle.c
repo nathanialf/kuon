@@ -122,8 +122,8 @@ static void InitRiddle003(void);
 static void PlayRiddle003(void);
 static void Riddle003BlockUpdate(void);
 static void Riddle003UpdateAmbient(void);
-
-
+static void Riddle003PushButton(GODSHELF *lpGodShelf, unsigned char CurId);
+static int Riddle003CheckComplete(void);
 
 
 
@@ -1051,6 +1051,59 @@ static void InitRiddle003(void)
     Riddle003UpdateAmbient();
 }
 
+
+
+
+
+
+static void PlayRiddle003(void)
+{
+    GODSHELF *lpGodShelf = &RiddleMng.GodShelf;
+    PADDATA *lpPad = lpPadData[GameSt.padport];
+
+    if (RiddleMng.State == RIDDLE_INPUT) {
+        if (lpPad->repeat.bit.Lleft || lpPad->repeat.bit.Ldown) {
+
+            if (lpGodShelf->NowCur == 0) lpGodShelf->NowCur = 6;
+            else lpGodShelf->NowCur--;
+            SND_Play2D(1059, 100, 0);
+        }
+        else if (lpPad->repeat.bit.Lright || lpPad->repeat.bit.Lup) {
+
+            if (lpGodShelf->NowCur == 6) lpGodShelf->NowCur = 0;
+            else lpGodShelf->NowCur++;
+            SND_Play2D(1059, 100, 0);
+        }
+        else if (lpPad->edge.bit.Rright) {
+            Riddle003PushButton(lpGodShelf, lpGodShelf->NowCur);
+        }
+    }
+
+
+    Riddle003BlockUpdate();
+
+    if (RiddleMng.State != RIDDLE_FADEOUT && RiddleMng.Result != 1) {
+        if (lpPad->edge.bit.Rdown) {
+
+            SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
+            RiddleMng.State = RIDDLE_FADEOUT;
+            RiddleMng.Result = 0;
+        }
+        else if (lpGodShelf->Complete) {
+
+            SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
+            RiddleMng.State = RIDDLE_FADEOUT;
+            lpGodShelf->Complete = 0;
+            RiddleMng.Result = 1;
+            SND_Play2D(1060, 100, 0);
+        }
+    }
+}
+
+
+
+
+
 /* Pushes a button in and starts the boxes it moves. */
 static void Riddle003PushButton(GODSHELF *lpGodShelf, unsigned char CurId) /* derived name */
 {
@@ -1065,59 +1118,6 @@ static void Riddle003PushButton(GODSHELF *lpGodShelf, unsigned char CurId) /* de
     }
     RiddleMng.State = RIDDLE_ACTION;
 }
-
-static void PlayRiddle003(void)
-{
-    GODSHELF *lpGodShelf = &RiddleMng.GodShelf;
-    PADDATA *lpPad = lpPadData[GameSt.padport];
-    if (RiddleMng.State == RIDDLE_INPUT) {
-        if (lpPad->repeat.bit.Lleft || lpPad->repeat.bit.Ldown) {
-            if (lpGodShelf->NowCur == 0) lpGodShelf->NowCur = 6;
-            else lpGodShelf->NowCur--;
-            SND_Play2D(1059, 100, 0);
-        } else if (lpPad->repeat.bit.Lright || lpPad->repeat.bit.Lup) {
-            if (lpGodShelf->NowCur == 6) lpGodShelf->NowCur = 0;
-            else lpGodShelf->NowCur++;
-            SND_Play2D(1059, 100, 0);
-        } else if (lpPad->edge.bit.Rright) {
-            Riddle003PushButton(lpGodShelf, lpGodShelf->NowCur);
-        }
-    }
-    Riddle003BlockUpdate();
-    if (RiddleMng.State != RIDDLE_FADEOUT && RiddleMng.Result != 1) {
-        if (lpPad->edge.bit.Rdown) {
-            SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
-            RiddleMng.State = RIDDLE_FADEOUT;
-            RiddleMng.Result = 0;
-        } else if (lpGodShelf->Complete) {
-
-            SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
-            RiddleMng.State = RIDDLE_FADEOUT;
-            lpGodShelf->Complete = 0;
-            RiddleMng.Result = 1;
-            SND_Play2D(1060, 100, 0);
-        }
-    }
-}
-
-/* Whether every box is in its own place. */
-static int Riddle003CheckComplete(void) /* derived name */
-{
-    GODSHELF *lpGodShelf = &RiddleMng.GodShelf;
-    int i;
-
-    if (RiddleMng.State != RIDDLE_INPUT) {
-        return 0;
-    }
-    for (i = 0; i < 12; i++) {
-        if (lpGodShelf->Box[i] != i) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-
 
 
 
@@ -1234,22 +1234,22 @@ static void Riddle003UpdateAmbient(void)
 
 
 
+/* Whether every box is in its own place. */
+static int Riddle003CheckComplete(void) /* derived name */
+{
+    GODSHELF *lpGodShelf = &RiddleMng.GodShelf;
+    int i;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    if (RiddleMng.State != RIDDLE_INPUT) {
+        return 0;
+    }
+    for (i = 0; i < 12; i++) {
+        if (lpGodShelf->Box[i] != i) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 
 
