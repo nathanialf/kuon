@@ -280,11 +280,14 @@ unsigned int CheckPosOutOfSight(float *Pos)
 /*
  * The link stripped this function: nothing calls it and the image has no code of it. The debug
  * information of the file has an array of eight vectors that no function left in it declares, and
- * 256 lines are free here. The name is a guess from the eight corners of a box; its text is not known.
+ * 256 lines are free here. The compiler lists no array that is not used, so it had a use; the form of
+ * that statement is derived, the name is a guess from the eight corners of a box.
  */
 void CheckBoxOutOfSight(void) /* derived name */
 {
     sceVu0FVECTOR Vert[8];
+
+    memset(Vert, 0, sizeof(Vert));
 }
 
 /* Never emitted: expanded in UpdateCamera.  Derived name. */
