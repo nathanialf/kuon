@@ -4,6 +4,7 @@
 # in a game function whose coprocessor-2 instructions the base's .line table
 # gives one source line each. The reason names the function and those lines.
 src/Seimei/fslib/lib/fslibvu0.c 8 `asm("` fsvu0_CopyVectorF, .line 50-51; fsvu0_MulMatrix, .line 499-526; fsvu0_ApplyMatrix, .line 544-553; fsvu0_AddVector, .line 666-669; fsvu0_SubVector, .line 706-709; fsvu0_ScaleVector, .line 747-750; fsvu0_OuterProduct, .line 789-793; fsvu0_Normalize, .line 840-850 (the last store is in the return's delay slot)
+src/Seimei/src/sfx/SfxCommon.h 2 `asm("` SFX_ApplyMatrix, SFX_OuterProduct (derived names), fslibvu0.c's text; each expansion in the effect files is one .line row (docs/DECISIONS.md)
 src/Seimei/src/MathUtil.c 1 `    __asm__ __volatile__("` Math_GetDist, .line 133-142
 # docs/DECISIONS.md D6, "SDK objects with the marker": inline assembly in a
 # src/sce member whose object in the base carries gcc2_compiled., so Sony's
