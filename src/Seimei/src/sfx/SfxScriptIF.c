@@ -15,23 +15,62 @@ static unsigned int VecToRgba(const float *col_) /* derived name */
            ((unsigned int)(255.0f * col_[3]) << 8) + (unsigned int)(255.0f * col_[3]);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SfxScriptIF_SetBugColor(int red_, int green_, int blue_, int alpha_)
-{
-    s_params.bugs_rgba = ((unsigned char)red_ << 24) + ((unsigned char)green_ << 16) +
-                         ((unsigned char)blue_ << 8) + (unsigned char)alpha_;
-}
+{ s_params.bugs_rgba = ((unsigned char)red_ << 24) + ((unsigned char)green_ << 16) + ((unsigned char)blue_ << 8) + (unsigned char)alpha_; }
+
+
+
+
 
 void SfxScriptIF_Initialize(void)
 {
     s_params.bugs_rgba = VecToRgba((sceVu0FVECTOR){0.3f, 0.3f, 0.3f, 1.0f});
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 void SfxScriptIF_GenerateBugs(float posX_, float posY_, float posZ_, float azim_, int num_,
                               float life_, float speed_, float wallR_, float wallL_, int bWallR_,
                               int bWallL_)
 {
     struct SFXBUGS_CREATEPRM_ST_ create;
-
     SFX_SET_VECTOR(create.pos, posX_, posY_, posZ_, 1.0f);
     create.azim = 3.1415927f + 0.01745f * azim_;
     create.form = 0;
@@ -47,6 +86,5 @@ void SfxScriptIF_GenerateBugs(float posX_, float posY_, float posZ_, float azim_
     create.bWallR = bWallR_;
     create.bWallL = bWallL_;
     create.num_bugs = num_;
-
     SfxBugs_Create(&create);
 }

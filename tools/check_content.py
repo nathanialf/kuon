@@ -91,10 +91,17 @@ def tables(text: str):
         if numbers <= NUMBERS and strings <= STRINGS:
             continue
         symbol = m.group(1)
-        # inside a function: no closing brace in column 0 since its opening one
+        # inside a function: its opening brace is not closed yet, neither by a
+        # brace in column 0 nor, where the body shares a line, by count
         owner = next((f for f in reversed(functions) if f[1] <= m.start()), None)
-        if owner and "\n}" not in text[owner[1]:m.start()]:
-            symbol = f"{owner[2]}.{symbol}"
+        if owner:
+            since, depth = text[owner[1]:m.start()], 1
+            for brace in re.findall(r"[{}]", since):
+                depth += 1 if brace == "{" else -1
+                if depth == 0:
+                    break
+            if depth and "\n}" not in since:
+                symbol = f"{owner[2]}.{symbol}"
         out.append((text.count("\n", 0, m.start()) + 1, symbol, numbers + strings))
     return out
 

@@ -11,6 +11,45 @@
 int FsCConvUTF16To8(char *, unsigned short *);
 int FsCConvUTF8To16(unsigned short *, char *);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int FontReplaceUnicode(unsigned short *destStr, unsigned short *fmtStr, char *vaList)
 {
     char *p;
@@ -23,9 +62,12 @@ int FontReplaceUnicode(unsigned short *destStr, unsigned short *fmtStr, char *va
     int isPercent;
     int formatType;
 
+
+
     saveVaList = vaList;
     isPercent = 0;
     formatType = 0;
+
 
     pUTF8 = tmpUTF8;
     ret = FsCConvUTF16To8(pUTF8, fmtStr);
@@ -33,13 +75,19 @@ int FontReplaceUnicode(unsigned short *destStr, unsigned short *fmtStr, char *va
         return -11;
     pUTF8 += ret;
 
+
     p = tmpUTF8;
-    while (*p) {
-        if (*p == '%') {
+    while (*p)
+    {
+
+        if (*p == '%')
+        {
             isPercent = !isPercent;
             formatType = 0;
-        } else {
-            if (isPercent) {
+        }
+        else { if (isPercent)
+            {
+
                 switch (*p) {
                 case 'l':
                 case 'L':
@@ -49,23 +97,32 @@ int FontReplaceUnicode(unsigned short *destStr, unsigned short *fmtStr, char *va
                     formatType = 1;
                     break;
                 default:
-                    switch (*p) {
+                    switch (*p)
+                    {
                     case 'c':
                     case 'C':
                         if (formatType & 2)
                             return -10;
                         *p = 's';
+
+
                         ppListPos = (char **)&va_arg(vaList, int);
+
+
                         ret = FsCConvUTF16To8(pUTF8, (unsigned short *)ppListPos);
                         if (ret < 0)
                             return -11;
                         *ppListPos = pUTF8;
                         pUTF8 += ret;
                         break;
+
                     case 's':
                     case 'S':
                         if (formatType & 2)
                             return -10;
+
+
+
                         ppListPos = &va_arg(vaList, char *);
                         ret = FsCConvUTF16To8(pUTF8, (unsigned short *)*ppListPos);
                         if (ret < 0)
@@ -73,9 +130,10 @@ int FontReplaceUnicode(unsigned short *destStr, unsigned short *fmtStr, char *va
                         *ppListPos = pUTF8;
                         pUTF8 += ret;
                         break;
+
+
                     case 'u':
-                        /* every argument takes 8 bytes: this test leaves no code */
-                        if (formatType & 2)
+                        /* every argument takes 8 bytes: this test leaves no code */ if (formatType & 2)
                             va_arg(vaList, unsigned long);
                         else
                             va_arg(vaList, unsigned int);
@@ -85,18 +143,20 @@ int FontReplaceUnicode(unsigned short *destStr, unsigned short *fmtStr, char *va
                     case 'o':
                     case 'x':
                     case 'X':
-                        if (formatType & 2)
-                            va_arg(vaList, long);
+                        if (formatType & 2) va_arg(vaList, long);
                         else
                             va_arg(vaList, int);
                         break;
-                    case 'e':
-                    case 'E':
+                    case 'e': case 'E':
                     case 'f':
                     case 'g':
                     case 'G':
                         va_arg(vaList, double);
                         break;
+
+
+
+
                     default:
                         formatType = 0;
                         p++;
@@ -106,17 +166,25 @@ int FontReplaceUnicode(unsigned short *destStr, unsigned short *fmtStr, char *va
                     isPercent = 0;
                     break;
                 }
-            } else {
-                formatType = 0;
             }
+            else
+            {
+                formatType = 0; }
         }
+
         p++;
     }
+
+
 
     ret = vsprintf(tmp, tmpUTF8, saveVaList);
     if (ret < 0)
         return -9;
 
+
     ret = FsCConvUTF8To16(destStr, tmp);
+
     return ret < 0 ? -11 : 0;
+
+
 }

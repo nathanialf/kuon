@@ -81,11 +81,27 @@ static void *s_pObjList = 0;
    (docs/FINISHING.md, F19). */
 static float s_zoffset = 0.0f;
 
+
+
+
+
+
+
+
+
+
+
 int SfxFlicker_Initialize(void)
 {
     unsigned short i;
-
     s_pObjList = SList_Init(s_data_buff, sizeof(s_data_buff), sizeof(struct FLICKER_OBJ_ST_));
+
+
+
+
+
+
+
 
     /* The circle: its centre, then the corners. */
     sceVu0CopyVector(s_aCircleVertices[0].pos, VW);
@@ -96,6 +112,7 @@ int SfxFlicker_Initialize(void)
     s_aCircleVertices[0].color = 0x80808080;
 
     for (i = 0; i < CIRCLE_DIV; i++) {
+
         s_aCircleVertices[i + 1].pos[0] = cosf(2.0f * SFX_PI / CIRCLE_DIV * i);
         s_aCircleVertices[i + 1].pos[1] = sinf(2.0f * SFX_PI / CIRCLE_DIV * i);
         s_aCircleVertices[i + 1].pos[2] = 0.0f;
@@ -109,61 +126,120 @@ int SfxFlicker_Initialize(void)
         s_aCircleVertices[i + 1].color = 0x80808000;
     }
 
+
+
+
     for (i = 0; i < CIRCLE_VERTS; i++) {
+
         s_aCircleIndices[i] = i;
     }
     s_aCircleIndices[i] = 1;
 
+
+
     return 1;
 }
+
+
+
+
+
+
+
+
+
 
 int SfxFlicker_Action(unsigned short hFlicker_, float sec_)
 {
     struct FLICKER_OBJ_ST_ *pObj = SList_GetElemPtr(s_pObjList, hFlicker_);
-
-    if (!pObj) {
-        return 0;
-    }
+    if (!pObj) { return 0; }
 
     pObj->time += sec_;
 
     return 1;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int SfxFlicker_Draw(unsigned short hFlicker_)
 {
     struct FLICKER_OBJ_ST_ *pObj;
 
     pObj = SList_GetElemPtr(s_pObjList, hFlicker_);
-    switch (pObj->type) {
-    case SFXFLICKER_RECT_2D:
-        _DrawRectMesh_2D(pObj);
-        break;
-    case SFXFLICKER_CIRCLE_2D:
-        _DrawFanCircle_2D(pObj);
-        break;
-    case SFXFLICKER_RECT_3D:
-        _DrawRectMesh_3D(pObj);
-        break;
-    case SFXFLICKER_CIRCLE_3D:
-        _DrawFanCircle_3D(pObj);
-        break;
-    case SFXFLICKER_CIRCLE_3D_YAXIS:
-        _DrawFanCircle_3D_YAxis(pObj);
+    switch (pObj->type) { case SFXFLICKER_RECT_2D:
+        _DrawRectMesh_2D(pObj); break;
+    case SFXFLICKER_CIRCLE_2D: _DrawFanCircle_2D(pObj); break;
+    case SFXFLICKER_RECT_3D: _DrawRectMesh_3D(pObj); break;
+    case SFXFLICKER_CIRCLE_3D: _DrawFanCircle_3D(pObj); break;
+    case SFXFLICKER_CIRCLE_3D_YAXIS: _DrawFanCircle_3D_YAxis(pObj);
         break;
     }
+
 
     return 1;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 unsigned short SfxFlicker_Create(unsigned short type_)
 {
-    unsigned short hElem = SList_PushFront(s_pObjList, 0);
-    struct FLICKER_OBJ_ST_ *pObj;
+    unsigned short hElem = SList_PushFront(s_pObjList, 0); struct FLICKER_OBJ_ST_ *pObj;
+    if (hElem == SFXFLICKER_NONE) { return SFXFLICKER_NONE; }
 
-    if (hElem == SFXFLICKER_NONE) {
-        return SFXFLICKER_NONE;
-    }
+
 
     pObj = SList_GetElemPtr(s_pObjList, hElem);
     memset(pObj, 0, sizeof(struct FLICKER_OBJ_ST_));
@@ -176,13 +252,49 @@ unsigned short SfxFlicker_Create(unsigned short type_)
     pObj->cycle = 1.0f;
     pObj->type = type_;
 
+
     return hElem;
 }
+
+
+
+
+
+
+
 
 int SfxFlicker_Delete(unsigned short hFlicker_)
 {
     return SList_Delete(s_pObjList, hFlicker_);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static int _DrawFanCircle_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
 {
@@ -190,7 +302,10 @@ static int _DrawFanCircle_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
     sceVu0FVECTOR aST[CIRCLE_VERTS];
     int i;
 
+
+
     for (i = 0; i < CIRCLE_VERTS; i++) {
+
         sceVu0CopyVector(aPos[i], s_aCircleVertices[i].pos);
         sceVu0CopyVector(aST[i], s_aCircleVertices[i].st);
 
@@ -204,6 +319,7 @@ static int _DrawFanCircle_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
     {
         int i;
 
+
         for (i = 0; i < CIRCLE_VERTS; i++) {
             float ang = 2.0f * SFX_PI * aST[i][1]; /* derived name */
 
@@ -211,11 +327,11 @@ static int _DrawFanCircle_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
         }
     }
 
+
     {
         u_long128 sb = SfxDraw_GetRenderStateBlock();
         sceVu0FVECTOR rect;
         float radius = pFlicker_->scale;
-
         rect[0] = pFlicker_->pos_x - radius;
         rect[1] = pFlicker_->pos_y - radius;
         rect[2] = pFlicker_->pos_x + radius;
@@ -229,6 +345,13 @@ static int _DrawFanCircle_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
     return 1;
 }
 
+
+
+
+
+
+
+
 static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
 {
     sceVu0FVECTOR aPos[CIRCLE_VERTS];
@@ -237,6 +360,9 @@ static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
     sceVu0FVECTOR bound_rect = {512.0f, 448.0f, 0.0f, 0.0f};
     sceVu0FMATRIX mTrn;
     int i;
+
+
+
 
     {
         sceVu0FMATRIX mRot;
@@ -253,36 +379,36 @@ static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
         SFX_MUL_MATRIX(mTrn, lpDrawMng->wsMat, mTrn);
     }
 
+
     for (i = 0; i < CIRCLE_VERTS; i++) {
+
         sceVu0ApplyMatrix(aPos[i], mTrn, s_aCircleVertices[i].pos);
         sceVu0ScaleVector(aPos[i], aPos[i], 1.0f / aPos[i][3]);
         aPos[i][0] = (int)(256.0f + (aPos[i][0] - 2048.0f));
         aPos[i][1] = (int)(224.0f + (aPos[i][1] - 2048.0f));
 
-        if (bound_rect[0] < aPos[i][0]) {
-            bound_rect[0] = aPos[i][0];
-        }
-        if (bound_rect[1] < aPos[i][1]) {
-            bound_rect[1] = aPos[i][1];
-        }
-        if (aPos[i][2] < bound_rect[2]) {
-            bound_rect[2] = aPos[i][2];
-        }
-        if (aPos[i][3] < bound_rect[3]) {
-            bound_rect[3] = aPos[i][3];
-        }
+        if (bound_rect[0] < aPos[i][0]) { bound_rect[0] = aPos[i][0]; }
+        if (bound_rect[1] < aPos[i][1]) { bound_rect[1] = aPos[i][1]; }
+        if (aPos[i][2] < bound_rect[2]) { bound_rect[2] = aPos[i][2]; }
+        if (aPos[i][3] < bound_rect[3]) { bound_rect[3] = aPos[i][3]; }
     }
 
+
     for (i = 0; i < CIRCLE_VERTS; i++) {
+
         aST[i][0] = (aPos[i][0] - bound_rect[0]) / (bound_rect[2] - bound_rect[0]);
         aST[i][1] = (aPos[i][1] - bound_rect[1]) / (bound_rect[3] - bound_rect[1]);
         aST[i][2] = 1.0f;
         aST[i][3] = 0.0f;
     }
 
+
     for (i = CIRCLE_VERTS - 1; i >= 0; i--) {
+
         aColor[i] = s_aCircleVertices[i].color;
     }
+
+
 
     for (i = 0; i < CIRCLE_VERTS; i++) {
         float x;
@@ -293,18 +419,20 @@ static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
                                         (pFlicker_->time + 0.2f * s_aCircleVertices[i].st[1]));
         y = s_aCircleVertices[i].pos[1];
         z = s_aCircleVertices[i].pos[2];
-
-        sceVu0ApplyMatrix(aPos[i], mTrn,
-                          (sceVu0FVECTOR){x + s_aCircleVertices[i].pos[0], y, z, 1.0f});
+        sceVu0ApplyMatrix(aPos[i], mTrn, (sceVu0FVECTOR){x + s_aCircleVertices[i].pos[0], y, z, 1.0f});
         sceVu0ScaleVector(aPos[i], aPos[i], 1.0f / aPos[i][3]);
         aPos[i][0] = (int)(256.0f + (aPos[i][0] - 2048.0f));
         aPos[i][1] = (int)(224.0f + (aPos[i][1] - 2048.0f));
     }
 
+
+
+
+
+
     {
         u_long128 sb = SfxDraw_GetRenderStateBlock();
         sceVu0FVECTOR rect;
-
         sceVu0CopyVector(rect, bound_rect);
         SfxDraw_SetPrimitiveType(5);
         SfxDraw_SetBlendType(0);
@@ -317,6 +445,13 @@ static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
 
     return 1;
 }
+
+
+
+
+
+
+
 
 static int _DrawFanCircle_3D_YAxis(struct FLICKER_OBJ_ST_ *pFlicker_)
 {
@@ -331,10 +466,11 @@ static int _DrawFanCircle_3D_YAxis(struct FLICKER_OBJ_ST_ *pFlicker_)
         sceVu0FMATRIX mMdl;
         sceVu0FMATRIX mScl;
 
+
+
         sceVu0CopyVector(mMdl[0], VX);
         sceVu0CopyVector(mMdl[1], VZ);
-        sceVu0CopyVector(mMdl[2], VY);
-        sceVu0ScaleVector(mMdl[2], mMdl[2], -1.0f);
+        sceVu0CopyVector(mMdl[2], VY); sceVu0ScaleVector(mMdl[2], mMdl[2], -1.0f);
         mMdl[3][0] = pFlicker_->pos_x;
         mMdl[3][1] = pFlicker_->pos_y;
         mMdl[3][2] = pFlicker_->pos_z;
@@ -345,36 +481,36 @@ static int _DrawFanCircle_3D_YAxis(struct FLICKER_OBJ_ST_ *pFlicker_)
         SFX_MUL_MATRIX(mTrn, lpDrawMng->wsMat, mTrn);
     }
 
+
     for (i = 0; i < CIRCLE_VERTS; i++) {
+
         sceVu0ApplyMatrix(aPos[i], mTrn, s_aCircleVertices[i].pos);
         sceVu0ScaleVector(aPos[i], aPos[i], 1.0f / aPos[i][3]);
         aPos[i][0] = (int)(256.0f + (aPos[i][0] - 2048.0f));
         aPos[i][1] = (int)(224.0f + (aPos[i][1] - 2048.0f));
 
-        if (bound_rect[0] < aPos[i][0]) {
-            bound_rect[0] = aPos[i][0];
-        }
-        if (bound_rect[1] < aPos[i][1]) {
-            bound_rect[1] = aPos[i][1];
-        }
-        if (aPos[i][2] < bound_rect[2]) {
-            bound_rect[2] = aPos[i][2];
-        }
-        if (aPos[i][3] < bound_rect[3]) {
-            bound_rect[3] = aPos[i][3];
-        }
+        if (bound_rect[0] < aPos[i][0]) { bound_rect[0] = aPos[i][0]; }
+        if (bound_rect[1] < aPos[i][1]) { bound_rect[1] = aPos[i][1]; }
+        if (aPos[i][2] < bound_rect[2]) { bound_rect[2] = aPos[i][2]; }
+        if (aPos[i][3] < bound_rect[3]) { bound_rect[3] = aPos[i][3]; }
     }
 
+
     for (i = 0; i < CIRCLE_VERTS; i++) {
+
         aST[i][0] = (aPos[i][0] - bound_rect[0]) / (bound_rect[2] - bound_rect[0]);
         aST[i][1] = (aPos[i][1] - bound_rect[1]) / (bound_rect[3] - bound_rect[1]);
         aST[i][2] = 1.0f;
         aST[i][3] = 0.0f;
     }
 
+
     for (i = CIRCLE_VERTS - 1; i >= 0; i--) {
+
         aColor[i] = s_aCircleVertices[i].color;
     }
+
+
 
     for (i = 0; i < CIRCLE_VERTS; i++) {
         float x;
@@ -385,18 +521,20 @@ static int _DrawFanCircle_3D_YAxis(struct FLICKER_OBJ_ST_ *pFlicker_)
                                         (pFlicker_->time + 0.2f * s_aCircleVertices[i].st[1]));
         y = s_aCircleVertices[i].pos[1];
         z = s_aCircleVertices[i].pos[2];
-
-        sceVu0ApplyMatrix(aPos[i], mTrn,
-                          (sceVu0FVECTOR){x + s_aCircleVertices[i].pos[0], y, z, 1.0f});
+        sceVu0ApplyMatrix(aPos[i], mTrn, (sceVu0FVECTOR){x + s_aCircleVertices[i].pos[0], y, z, 1.0f});
         sceVu0ScaleVector(aPos[i], aPos[i], 1.0f / aPos[i][3]);
         aPos[i][0] = (int)(256.0f + (aPos[i][0] - 2048.0f));
         aPos[i][1] = (int)(224.0f + (aPos[i][1] - 2048.0f));
     }
 
+
+
+
+
+
     {
         u_long128 sb = SfxDraw_GetRenderStateBlock();
         sceVu0FVECTOR rect;
-
         sceVu0CopyVector(rect, bound_rect);
         SfxDraw_SetPrimitiveType(5);
         SfxDraw_SetBlendType(0);
@@ -410,6 +548,13 @@ static int _DrawFanCircle_3D_YAxis(struct FLICKER_OBJ_ST_ *pFlicker_)
     return 1;
 }
 
+
+
+
+
+
+
+
 static int _DrawRectMesh_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
 {
     int i;
@@ -417,9 +562,16 @@ static int _DrawRectMesh_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
     sceVu0FVECTOR aVert[MESH_VERTS];
     unsigned short aIndex[MESH_INDICES];
     sceVu0FVECTOR aST[MESH_VERTS];
+
+
+
+
+
     unsigned short count = 0;
 
+
     for (i = 0; i < MESH_VERTS; i++) {
+
         aVert[i][0] = pFlicker_->pos_x + i % MESH_COLS * MESH_STEP - 50.0f;
         aVert[i][1] = pFlicker_->pos_y + i / MESH_COLS * MESH_STEP - 100.0f;
         aVert[i][2] = 0.0f;
@@ -432,7 +584,9 @@ static int _DrawRectMesh_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
     }
 
     for (i = 0; i < MESH_ROWS - 1; i++) {
+
         for (j = 0; j < MESH_COLS; j++) {
+
             aIndex[count++] = i * MESH_COLS + j;
             aIndex[count++] = (i + 1) * MESH_COLS + j;
         }
@@ -440,23 +594,30 @@ static int _DrawRectMesh_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
         aIndex[i * MESH_COLS * 2 + 1] += 0x8000;
     }
 
+
     count = pFlicker_->time;
     for (i = 0; i < MESH_VERTS; i++) {
+
         aVert[i][0] += pFlicker_->amplitude * sinf(DEG_TO_RAD(count));
         count += 10;
     }
 
+
     {
         u_long128 sb = SfxDraw_GetRenderStateBlock();
         sceVu0FVECTOR rect;
-
         rect[0] = pFlicker_->pos_x - 50.0f;
         rect[1] = pFlicker_->pos_y - 100.0f;
         rect[2] = pFlicker_->pos_x + 50.0f;
         rect[3] = pFlicker_->pos_y + 100.0f;
 
+
+
+
+
         SfxDraw_SetPrimitiveType(4);
         SfxDraw_UseTexture(1);
+
         SfxDraw_SetColor(0x80808040);
         SfxDraw_EnableZTest(0);
         SfxDraw_UseST(1);
@@ -468,6 +629,13 @@ static int _DrawRectMesh_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
     return 1;
 }
 
+
+
+
+
+
+
+
 static int _DrawRectMesh_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
 {
     int i;
@@ -475,9 +643,16 @@ static int _DrawRectMesh_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
     sceVu0FVECTOR aVert[MESH_VERTS];
     unsigned short aIndex[MESH_INDICES];
     sceVu0FVECTOR aST[MESH_VERTS];
+
+
+
+
+
     unsigned short count = 0;
 
+
     for (i = 0; i < MESH_VERTS; i++) {
+
         aVert[i][0] = pFlicker_->pos_x + i % MESH_COLS * MESH_STEP - 50.0f;
         aVert[i][1] = pFlicker_->pos_y + i / MESH_COLS * MESH_STEP - 100.0f;
         aVert[i][2] = 0.0f;
@@ -490,7 +665,9 @@ static int _DrawRectMesh_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
     }
 
     for (i = 0; i < MESH_ROWS - 1; i++) {
+
         for (j = 0; j < MESH_COLS; j++) {
+
             aIndex[count++] = i * MESH_COLS + j;
             aIndex[count++] = (i + 1) * MESH_COLS + j;
         }
@@ -498,23 +675,30 @@ static int _DrawRectMesh_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
         aIndex[i * MESH_COLS * 2 + 1] += 0x8000;
     }
 
+
     count = pFlicker_->time;
     for (i = 0; i < MESH_VERTS; i++) {
+
         aVert[i][0] += pFlicker_->amplitude * sinf(DEG_TO_RAD(count));
         count += 10;
     }
 
+
     {
         u_long128 sb = SfxDraw_GetRenderStateBlock();
         sceVu0FVECTOR rect;
-
         rect[0] = pFlicker_->pos_x - 50.0f;
         rect[1] = pFlicker_->pos_y - 100.0f;
         rect[2] = pFlicker_->pos_x + 50.0f;
         rect[3] = pFlicker_->pos_y + 100.0f;
 
+
+
+
+
         SfxDraw_SetPrimitiveType(4);
         SfxDraw_UseTexture(1);
+
         SfxDraw_SetColor(0x80808040);
         SfxDraw_EnableZTest(0);
         SfxDraw_UseST(1);
@@ -526,13 +710,18 @@ static int _DrawRectMesh_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
     return 1;
 }
 
+
+
+
+
+
+
+
+
 int SfxFlicker_SetPos(unsigned short hObj_, float *pos_)
 {
     struct FLICKER_OBJ_ST_ *pObj = SList_GetElemPtr(s_pObjList, hObj_);
-
-    if (!pObj) {
-        return 0;
-    }
+    if (!pObj) { return 0; }
 
     pObj->pos_x = pos_[0];
     pObj->pos_y = pos_[1];
@@ -540,37 +729,123 @@ int SfxFlicker_SetPos(unsigned short hObj_, float *pos_)
     return 1;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int SfxFlicker_SetScale(unsigned short hObj_, float scale_)
 {
     struct FLICKER_OBJ_ST_ *pObj = SList_GetElemPtr(s_pObjList, hObj_);
-
-    if (!pObj) {
-        return 0;
-    }
+    if (!pObj) { return 0; }
 
     pObj->scale = scale_;
     return 1;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int SfxFlicker_SetAmplitude(unsigned short hObj_, float amp_)
 {
     struct FLICKER_OBJ_ST_ *pObj = SList_GetElemPtr(s_pObjList, hObj_);
-
-    if (!pObj) {
-        return 0;
-    }
+    if (!pObj) { return 0; }
 
     pObj->amplitude = amp_;
     return 1;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int SfxFlicker_SetCycle(unsigned short hObj_, float cycle_)
 {
     struct FLICKER_OBJ_ST_ *pObj = SList_GetElemPtr(s_pObjList, hObj_);
-
-    if (!pObj) {
-        return 0;
-    }
+    if (!pObj) { return 0; }
 
     pObj->cycle = cycle_;
     return 1;

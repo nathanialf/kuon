@@ -38,19 +38,129 @@ static void MemCopy(void *pDst, void *pSrc, int iSize)
 {
     int i;
 
-    for (i = 0; i < iSize; i++) {
+    for (i = 0; i < iSize; i++)
+    {
         ((char *)pDst)[i] = ((char *)pSrc)[i];
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static void IopToEeRpcThread(void *pParam)
 {
     sceSifInitRpc(0);
     sceSifSetRpcQueue(&s_qdIopToEeRpc, GetThreadId());
-    sceSifRegisterRpc(&s_sdIopToEeRpc, FSSD_RPC_IOP_TO_EE_ID, IopToEeRpcDispatch,
-                      g_ucIopToEeRpcBuff, NULL, NULL, &s_qdIopToEeRpc);
+    sceSifRegisterRpc(&s_sdIopToEeRpc, FSSD_RPC_IOP_TO_EE_ID, IopToEeRpcDispatch, g_ucIopToEeRpcBuff, NULL, NULL, &s_qdIopToEeRpc);
     sceSifRpcLoop(&s_qdIopToEeRpc);
 }
+
+
+
+
+
+
 
 static void *IopToEeRpcDispatch(unsigned int uiFno, void *pData, int iSize)
 {
@@ -58,13 +168,21 @@ static void *IopToEeRpcDispatch(unsigned int uiFno, void *pData, int iSize)
 
     *(int *)g_ucErrBuf = 0;
 
-    if (iModId == 0) {
+
+
+    if (iModId == 0)
+    {
         /* fssd's own requests: the EE takes none */
-    } else {
+    }
+
+
+
+
+    else
+    {
         if (s_psrcFunc[iModId]) {
             int iRetSize = 0;
             void *pRet;
-
             pRet = s_psrcFunc[iModId](FSSD_FNO_CMD(uiFno), pData, iSize, &iRetSize);
             MemCopy((void *)g_ucErrBuf, pRet, iRetSize);
         }
@@ -78,8 +196,10 @@ static int CallRpcSyncWait(void)
 {
     int iWait = 10000000;
 
-    while (sceSifCheckStatRpc(&s_scdRpc) == 1) {
-        if (iWait < 0) {
+    while (sceSifCheckStatRpc(&s_scdRpc) == 1)
+    {
+        if (iWait < 0)
+        {
             printf("<CallRpcSyncWait> sceSifCheckStatRpc() == 1\n");
             return -1;
         }
@@ -91,7 +211,8 @@ static int CallRpcSyncWait(void)
 
 static void BindEeToIopRpc(void) /* derived name */
 {
-    do {
+    do
+    {
         sceSifBindRpc(&s_scdRpc, FSSD_RPC_ID, 0);
     } while (s_scdRpc.serve == 0);
 }
@@ -126,7 +247,8 @@ static int MakeIopToEeRpcThread(void) /* derived name */
     tpThread.gpReg = &_gp;
 
     iThreadId = CreateThread(&tpThread);
-    if (iThreadId >= 0) {
+    if (iThreadId >= 0)
+    {
         s_iIopToEeRpcThreadId = iThreadId;
         StartThread(iThreadId, NULL);
         return 1;
@@ -135,27 +257,55 @@ static int MakeIopToEeRpcThread(void) /* derived name */
     return 0;
 }
 
+
+
+
+
+
+
+
+
+
+
+
 int fssdInit(void)
 {
-    if (s_iIsInit == 1) {
+
+    if (s_iIsInit == 1)
+    {
+
         return 0;
     }
 
+
     s_iIsMakeIopToEeRpc = 0;
+
 
     BindEeToIopRpc();
 
+
     fssdCallRpcVoid(0, 1, 0x10000);
+
 
     s_iIsInit = 1;
 
     return 1;
 }
 
+
+
+
+
+
+
+
 int fssdCleanup(void)
 {
-    if (s_iIsInit) {
-        if (s_iIsMakeIopToEeRpc) {
+    if (s_iIsInit)
+    {
+
+        if (s_iIsMakeIopToEeRpc)
+        {
             TerminateThread(s_iIopToEeRpcThreadId);
             DeleteThread(s_iIopToEeRpcThreadId);
             sceSifRemoveRpc(&s_sdIopToEeRpc, &s_qdIopToEeRpc);
@@ -169,62 +319,101 @@ int fssdCleanup(void)
     return 1;
 }
 
+
+
+
+
+
 int fssdIsInited(void)
 {
     return s_iIsInit;
 }
+
+
+
+
+
+
+
+
 
 int fssdSetMasterVolume(int iCore, unsigned short usLeftVol, unsigned short usRightVol)
 {
     return fssdCallRpc(0, 1, 0x40000, iCore, usLeftVol, usRightVol);
 }
 
+
+
+
+
 int fssdCallRpc(int iModule, int iIsBlock, int iCmd, ...)
 {
+
     unsigned int *puiRpcBuff = (unsigned int *)g_ucEeToIopRpcBuff;
     va_list vl;
     int i;
+    if (CallRpcSyncWait() < 0) return -1;
 
-    if (CallRpcSyncWait() < 0)
-        return -1;
+
 
     va_start(vl, iCmd);
+
+
 
     for (i = 0; i < 8; i++)
         puiRpcBuff[i] = va_arg(vl, unsigned int);
 
     va_end(vl);
 
+
+
     return CallRpc(iModule, iIsBlock, 32, 4, iCmd);
 }
 
+
+
+
+
 int fssdCallRpcVoid(int iModule, int iIsBlock, int iCmd)
 {
-    if (CallRpcSyncWait() < 0)
-        return -1;
+
+    if (CallRpcSyncWait() < 0) return -1;
 
     return CallRpc(iModule, iIsBlock, 0, 4, iCmd);
 }
 
+
+
+
+
 int fssdCallRpcInt(int iModule, int iIsBlock, int iCmd, int iParam)
 {
-    if (CallRpcSyncWait() < 0)
-        return -1;
+
+    if (CallRpcSyncWait() < 0) return -1;
+
 
     *(int *)g_ucEeToIopRpcBuff = iParam;
 
     return CallRpc(iModule, iIsBlock, 4, 4, iCmd);
 }
 
+
+
+
+
 int fssdCallRpcStruct(int iModule, int iIsBlock, int iSend, int iRecv, int iCmd, void *pStruct)
 {
-    if (CallRpcSyncWait() < 0)
-        return -1;
 
-    if (pStruct) {
+    if (CallRpcSyncWait() < 0) return -1;
+
+
+    if (pStruct)
+    {
         int i;
 
-        for (i = 0; i < iSend; i++) {
+
+        for (i = 0; i < iSend; i++)
+        {
             g_ucEeToIopRpcBuff[i] = ((unsigned char *)pStruct)[i];
         }
     }
@@ -232,20 +421,48 @@ int fssdCallRpcStruct(int iModule, int iIsBlock, int iSend, int iRecv, int iCmd,
     return CallRpc(iModule, iIsBlock, iSend, iRecv, iCmd);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 unsigned int *fssdGetCalledRpcResult(void)
 {
     return (unsigned int *)g_ucEeToIopRpcBuff;
 }
+
+
+
+
+
+
+
+
+
+
 
 void fssdRegister(int iSdModuleId, void *(*psrcFunc)(unsigned int, void *, int, int *))
 {
     s_psrcFunc[iSdModuleId] = psrcFunc;
 }
 
+
+
+
 int fssdRequireIopToEeRpc(void)
 {
-    if (!s_iIsMakeIopToEeRpc) {
-        if (MakeIopToEeRpcThread()) {
+    if (!s_iIsMakeIopToEeRpc)
+    {
+        if (MakeIopToEeRpcThread())
+        {
             fssdCallRpcVoid(0, 1, 0x20000);
 
             s_iIsMakeIopToEeRpc = 1;
@@ -254,5 +471,7 @@ int fssdRequireIopToEeRpc(void)
         return 1;
     }
 
+
     return 0;
+
 }

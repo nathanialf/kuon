@@ -10,12 +10,60 @@ static unsigned int s_aCPUCountColor[TMR_NUM] = {0};
 static unsigned int s_aCPUCountSum[TMR_NUM] = {0};
 static unsigned int s_aCPUCount[TMR_NUM] = {0};
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int SfxDebug_TmrGraph_Start(unsigned short id_)
 {
     s_aCPUCount[id_] = GetTime();
 
     return 1;
 }
+
+
+
+
+
 
 int SfxDebug_TmrGraph_End(unsigned short id_)
 {
@@ -28,7 +76,35 @@ void SfxDebug_TmrGraph_Clear(void)
 {
     unsigned int i;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     for (i = 0; i < TMR_NUM; i++) {
+
         s_aCPUCountSum[i] = 0;
         s_aCPUCount[i] = 0;
     }
