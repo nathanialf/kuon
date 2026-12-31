@@ -981,3 +981,7 @@
 00250100 00250139 .data src/Seimei/src/MiniGame/sgh/sghEneThk.c
 00257cf8 00257cfc .sbss src/Seimei/src/MiniGame/sgh/sghEneThk.c
 00a5a1e0 00a5a29c .bss src/Seimei/src/MiniGame/sgh/sghEneThk.c
+00219c00 00219c14 .text src/fslib/fsmmo/MmoFsFontRect.c
+00219c20 00219ef8 .text src/fslib/fsmmo/MmoFsFontReplace.c
+0021c390 0021c634 .text src/fslib/fsmmo/MmoFont.c
+00a5b210 00a63310 .bss src/fslib/fsmmo/MmoFont.c
