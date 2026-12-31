@@ -234,16 +234,17 @@ static void ActiS0051Event001(EVENT_MNG_ST *lpEvent, unsigned int Id)
 
             lpEvent->State[0] = 4;
             lpEvent->State[1] = 0;
-        } else {
-            if (lpEvent->lpMdl[0]->bUse && !lpEvent->lpMdl[0]->bErase) {
-                if (lpEvent->State[0] == 5) {
-                    if (GetCamInfo()->nowIndex == 4) {
-                        if (!CheckEventFlag(1369)) {
-                            SetEventFlag(1369);
-                            KnMsgMng_SendMsg(450098);
-                        } else {
-                            KnMsgMng_SendMsg(450099);
-                        }
+            break;
+        }
+
+        if (lpEvent->lpMdl[0]->bUse && !lpEvent->lpMdl[0]->bErase) {
+            if (lpEvent->State[0] == 5) {
+                if (GetCamInfo()->nowIndex == 4) {
+                    if (!CheckEventFlag(1369)) {
+                        SetEventFlag(1369);
+                        KnMsgMng_SendMsg(450098);
+                    } else {
+                        KnMsgMng_SendMsg(450099);
                     }
                 }
             }

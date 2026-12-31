@@ -5,6 +5,7 @@
 #include "MathUtil.h"
 #include "Model.h"
 #include "Param.h"
+#include "sfx/Sfx.h"
 #include "sce/libvu0.h"
 
 #include "sce/stdlib.h"
@@ -23,12 +24,12 @@ float E022JumpDst[2][4] = {
 void E022ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     lpCtrl->func.ActFunc[ENEACT_DAMAGE] = E022ActDamage;
-    lpCtrl->func.ActFunc[ENEACT_GUARD] = E022ActJump;
+    lpCtrl->func.ActFunc[ENEACT_JUMP] = E022ActJump;
 
     lpCtrl->func.GetDmgAnimFunc = GetE022DamageAnim;
     lpCtrl->func.CalcDmgFunc = CalcE022Damage;
 
-    lpCtrl->func.SetActFunc[ENEACT_GUARD] = (void *)SetE022Jump;
+    lpCtrl->func.SetActFunc[ENEACT_JUMP] = (void *)SetE022Jump;
 }
 
 static void E022ActDamage(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
@@ -53,7 +54,7 @@ static void E022ActDamage(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             break;
         default:
             if (lpEne->State[1] == 2) {
-                lpCtrl->func.SetActFunc[ENEACT_GUARD](lpEne, lpCtrl, 89);
+                lpCtrl->func.SetActFunc[ENEACT_JUMP](lpEne, lpCtrl, 89);
             } else if (lpEne->Target.lpMdl) {
                 lpCtrl->func.SetActFunc[ENEACT_WALK](lpEne, lpCtrl, 11);
             } else {
@@ -132,7 +133,7 @@ static void E022ActJump(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
 static void SetE022Jump(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short AnimIndex)
 {
-    lpCtrl->func.actID = ENEACT_GUARD;
+    lpCtrl->func.actID = ENEACT_JUMP;
     ChangeAnimParam(lpEne, AnimIndex, 0.0f);
 }
 
@@ -175,9 +176,10 @@ static int GetE022DamageAnim(void *lpDamageParam)
         lpEneCtrl->UseSfxHdlNum = 0;
     }
 
-    if (lpDmgPrm->lpTarget->Hp <= 0 && lpDmgPrm->lpTarget->State[1] == 2 &&
-        lpDmgPrm->lpTarget->IndexAnim == 90) {
-        return 97;
+    if (lpDmgPrm->lpTarget->Hp <= 0) {
+        if (lpDmgPrm->lpTarget->State[1] == 2 && lpDmgPrm->lpTarget->IndexAnim == 90) {
+            return 97;
+        }
     }
 
     if (lpAttack->fire) {

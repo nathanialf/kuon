@@ -45,6 +45,90 @@ typedef struct {
     unsigned int unused2[3];    /* 100 */
 } CAM_PATH;                     /* derived name */
 
+/* The file: the head, then the paths, the dummies' paths and the walls at the offsets it gives. */
+typedef struct {
+    char mg_code[4];              /* 0 */
+    unsigned int file_size;       /* 4 */
+    unsigned int ver;             /* 8 */
+    unsigned short scene_id;      /* 12 */
+    unsigned short cam_num;       /* 14 */
+    unsigned short map_parts_num; /* 16 */
+    unsigned short wall_num;      /* 18 */
+    unsigned short prim_num;      /* 20 */
+    unsigned short vert_num;      /* 22 */
+    unsigned int camPath;         /* 24 */
+    unsigned int dmyPath;         /* 28 */
+    unsigned int wallData;        /* 32 */
+    unsigned short chardata_num;  /* 36 */
+    unsigned char drama_flag;     /* 38 */
+    unsigned char drama_id;       /* 39 */
+    unsigned int unused1[2];      /* 40 */
+} CAM_HEAD;                       /* derived name */
+
+/* The path that gives a camera its frame from where the character stands. */
+typedef struct {
+    char name[16];              /* 0 */
+    unsigned short dummy_id;    /* 16 */
+    unsigned short pos_key_num; /* 18 */
+    unsigned int posData;       /* 20 */
+    unsigned int unused1[2];    /* 24 */
+    float position[4];          /* 32 */
+} CAM_DMY_PATH;                 /* derived name */
+
+/* A wall that switches the camera, or the scene, of the one who walks through it. */
+typedef struct {
+    char wall_name[16];      /* 0 */
+    char cam_name[16];       /* 16 */
+    unsigned short wall_id;  /* 32 */
+    unsigned short scene_id; /* 34 */
+    unsigned short cam_id;   /* 36 */
+    unsigned short prim_num; /* 38 */
+    unsigned int primData;   /* 40 */
+    unsigned int vertData;   /* 44 */
+    unsigned int unused1[4]; /* 48 */
+} CAM_WALL;                  /* derived name */
+
+typedef struct {
+    unsigned short key;      /* 0 */
+    unsigned short nframe;   /* 2 */
+    unsigned short key_no;   /* 4 */
+    unsigned short unused1;  /* 6 */
+    unsigned int unused2[2]; /* 8 */
+    float local_pos[4];      /* 16 */
+    float pos_intan[4];      /* 32 */
+    float pos_outtan[4];     /* 48 */
+} CAM_POS_KEY;               /* derived name */
+
+typedef struct {
+    unsigned short key;      /* 0 */
+    unsigned short nframe;   /* 2 */
+    unsigned short key_no;   /* 4 */
+    unsigned short unused1;  /* 6 */
+    unsigned int unused2[2]; /* 8 */
+    float local_ang[4];      /* 16 */
+    float ang_intan[4];      /* 32 */
+    float ang_outtan[4];     /* 48 */
+} CAM_ANG_KEY;               /* derived name */
+
+typedef struct {
+    unsigned short key;     /* 0 */
+    unsigned short nframe;  /* 2 */
+    float fov_angle;        /* 4 */
+    unsigned short key_no;  /* 8 */
+    unsigned short unused1; /* 10 */
+    unsigned int unused2;   /* 12 */
+} CAM_FOV_KEY;              /* derived name */
+
+typedef struct {
+    short type;     /* 0 */
+    short volume;   /* 2 */
+    short delay;    /* 4 */
+    short feedback; /* 6 */
+    short depth;    /* 8 */
+    char envvol[4]; /* 10 */
+    char dummy[2];  /* 14 */
+} CAM_REVERB;       /* derived name */
+
 typedef struct {
     float range_holy; /* 0 */
     float range_vert; /* 4 */

@@ -6,6 +6,7 @@
 #include "MathUtil.h"
 #include "Model.h"
 #include "My.h"
+#include "sfx/Sfx.h"
 
 static void InitS0035Event000(EVENT_MNG_ST *lpEvent);
 static void PlayS0035Event000(EVENT_MNG_ST *lpEvent);
@@ -201,11 +202,11 @@ static void PlayS0035Event005(EVENT_MNG_ST *lpEvent)
         case 1:
             if (CheckEventFlag(1039) == 1) {
                 lpEvent->State[1] = 0;
-            } else {
-                if (Math_GetDist2(lpEvent->lpMdl[0]->Pos, MdlMng[MDLMNG_MY].Pos) < 3.0f * 3.0f) {
-                    ChangeAnimParam(lpEvent->lpMdl[0], 30, 0.0f);
-                    lpEvent->State[1] = 2;
-                }
+                break;
+            }
+            if (Math_GetDist2(lpEvent->lpMdl[0]->Pos, MdlMng[MDLMNG_MY].Pos) < 3.0f * 3.0f) {
+                ChangeAnimParam(lpEvent->lpMdl[0], 30, 0.0f);
+                lpEvent->State[1] = 2;
             }
             break;
         case 2:

@@ -6,6 +6,7 @@
 #ifndef SEIMEI_EVENT_H
 #define SEIMEI_EVENT_H
 
+#include "MathUtil.h"
 #include "Model.h"
 #include "sce/libvu0.h"
 
@@ -64,9 +65,6 @@ void SetBloodDripScroll(int Mode, int Index);
 void SetBloodPoolScale(float Scale);
 int GetRiddleResult(void);
 void SetRiddleMode(int RiddleNo);
-int Menu_TD_IsPlay(void);
-extern float V0[4];
-int SFX_Create_OnAng(unsigned short sfx_idx_, float *vPos_, float *vAng_);
 int SND_Play3D(int iSndId, short sVol, short sPitch, sceVu0FVECTOR *pPos, float fDist);
 
 #endif /* SEIMEI_EVENT_H */

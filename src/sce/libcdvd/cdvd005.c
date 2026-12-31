@@ -16,7 +16,7 @@ typedef struct { /* field names derived */
     int *cur_pos;
 } CdReadCmd; /* derived name */
 
-int sceCdRead(int lsn, int sectors, void *buf, CdRMode *mode)
+int sceCdRead(unsigned int lsn, unsigned int sectors, void *buf, CdRMode *mode)
 {
     CdReadCmd *sd = (CdReadCmd *)_sceCd_ncmdsdata;
     int size;

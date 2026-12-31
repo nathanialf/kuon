@@ -2,6 +2,7 @@
 #include "Ene.h"
 #include "MathUtil.h"
 #include "Param.h"
+#include "sfx/Sfx.h"
 #include "sce/libvu0.h"
 
 static void E035ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl);

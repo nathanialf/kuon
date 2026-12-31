@@ -3,6 +3,7 @@
 #include "MathUtil.h"
 #include "Model.h"
 #include "Param.h"
+#include "sfx/Sfx.h"
 #include "sce/libvu0.h"
 
 static void E032ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
