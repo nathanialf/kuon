@@ -30,7 +30,9 @@ static void P008ActAppear(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         if (pTgt) {
             sceVu0CopyVector(lpEne->Pos, pTgt->Pos);
         } else {
-            sceVu0FVECTOR offset = {0.0f, 0.0f, -1.0f, 1.0f};
+            sceVu0FVECTOR offset = {
+#include "P008Act/P008ActAppear.offset.inc"
+            };
             sceVu0FMATRIX mPC;
             MakeMatrixFromAngPos(mPC, GetPcMdl()->Ang, GetPcMdl()->Pos);
             sceVu0ApplyMatrix(lpEne->Pos, mPC, offset);

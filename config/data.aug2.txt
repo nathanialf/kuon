@@ -32,3 +32,8 @@ src/Seimei/src/Event0033.c PlayS0033Event000.Center
 src/Seimei/src/Event0041.c PlayS0041Event000.Range
 src/Seimei/src/Event0041.c PlayS0041Event000.FallPos
 src/Seimei/src/EtcEvent.c EtcEventMng_EneExtGeneEvent_Start_Corpse.pos2
+src/Seimei/src/E022Act.c E022JumpDst
+src/Seimei/src/E032Act.c E032ActAttack.pos image=@861
+src/Seimei/src/E034Act.c E034ActAttack.pos image=@860
+src/Seimei/src/E035Act.c E035ActAttack.pos image=@860
+src/Seimei/src/P008Act.c P008ActAppear.offset image=@866
