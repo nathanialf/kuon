@@ -106,10 +106,12 @@ struct _FS_FONT_DRAW_STATE_ST {
     float lineHeight;
     int currentLine;
     int isBegin;
+#ifndef VERSION_KOR
     float maxChar;
     unsigned char lastAlpha;
     char dummyCode;
     unsigned char dummy2[2];
+#endif
 };
 
 union _COLOR_UN {
@@ -128,7 +130,9 @@ struct _FS_FONT_ST *FsFontSetCurrent(struct _FS_FONT_ST *p);
 int FsFontSetCCMBuf(void *pCCMFileBuf);
 int FsFontSetTexBuf(int id, void *pTexFileBuf);
 struct _FS_CCM_GLYPH_ST *FontFindGlyph(unsigned short code);
+#ifndef VERSION_KOR
 int FsFontSetMaxChar(float n);
+#endif
 int FsFontSetColor(unsigned int color);
 int FsFontSetBaseColor(unsigned int color);
 int FsFontSetDisableColor(void);
@@ -147,7 +151,11 @@ int FsFontDrawText(float x, float y, unsigned short *str, ...);
 int FsFontDrawTextInRect(struct _FS_FONT_RECT_ST *pRect, unsigned short *str, ...);
 int FontDrawTextInRect(struct _FS_FONT_RECT_ST *pRect, unsigned short *str, float *lineWidthAry);
 int FsFontReplaceText(void *dstStr, void *srcStr, ...);
+#ifdef VERSION_KOR
+int FontDrawChar(unsigned short code, float *lineWidthAry);
+#else
 int FontDrawChar(unsigned short code, unsigned int isLast);
+#endif
 unsigned short FontCharNext_UTF16(unsigned char **pp);
 unsigned short FontCharNext_SJIS(unsigned char **pp);
 unsigned short FontCharCheck_UTF16(unsigned char *p);

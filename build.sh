@@ -14,9 +14,9 @@
 #   3. tools/build.sh gate: build.ninja, compile, link, gate.
 #
 # VERSION=<slug> picks the target, by default the first configured one. A
-# target is configured when config/sha1sums.<slug>.txt exists: aug2 and
-# usa on main. usa is stripped and takes the types of its content tables from
-# aug2's ELF, so it needs both discs (docs/TARGETS.md).
+# target is configured when config/sha1sums.<slug>.txt exists: aug2, usa
+# and kor on main. usa and kor are stripped and take the types of their content
+# tables from aug2's ELF, so each needs aug2's disc too (docs/TARGETS.md).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"

@@ -42,9 +42,11 @@ typedef struct {
     float AmbRate;
     unsigned char ClearCount[3];
     unsigned char ExtraClear;
+#ifndef VERSION_KOR
     unsigned char VoiceLanguage;
     unsigned char LastLanguage;
     unsigned char unused[2];
+#endif
 } GAME_ST; /* derived name */
 
 extern GAME_ST GameSt;

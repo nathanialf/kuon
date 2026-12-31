@@ -220,7 +220,9 @@ void ResetGameData(void)
     SND_SqFadeStart(3, 2);
 
 
+#ifndef VERSION_KOR
     GameSt.LastLanguage = GameSt.VoiceLanguage;
+#endif
 
 
 
