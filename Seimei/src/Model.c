@@ -1077,10 +1077,10 @@ void SetDummyPolyData(MDL_DATA *lpMdlData)
 
 
                     VECTOR_SET(Pos, 0.0f, 0.0f, 0.0f, 1.0f);
-                    for (l = 0; l < 3; l++) {
-                        Pos[0] += FixToFloat(lpVertex[l].Vertex[0], VerScl);
-                        Pos[1] += FixToFloat(lpVertex[l].Vertex[1], VerScl);
-                        Pos[2] += FixToFloat(lpVertex[l].Vertex[2], VerScl);
+                    for (l = 0; l < 3; l++, lpVertex++) {
+                        Pos[0] += FixToFloat(lpVertex->Vertex[0], VerScl);
+                        Pos[1] += FixToFloat(lpVertex->Vertex[1], VerScl);
+                        Pos[2] += FixToFloat(lpVertex->Vertex[2], VerScl);
                     }
                     Pos[0] /= 3.0f;
                     Pos[1] /= 3.0f;

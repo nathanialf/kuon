@@ -403,7 +403,7 @@ static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
     }
 
 
-    for (i = CIRCLE_VERTS - 1; i >= 0; i--) {
+    for (i = 0; i < CIRCLE_VERTS; i++) {
 
         aColor[i] = s_aCircleVertices[i].color;
     }
@@ -505,7 +505,7 @@ static int _DrawFanCircle_3D_YAxis(struct FLICKER_OBJ_ST_ *pFlicker_)
     }
 
 
-    for (i = CIRCLE_VERTS - 1; i >= 0; i--) {
+    for (i = 0; i < CIRCLE_VERTS; i++) {
 
         aColor[i] = s_aCircleVertices[i].color;
     }

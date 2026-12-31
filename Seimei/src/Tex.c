@@ -48,10 +48,10 @@ static unsigned char *lpMapTexFile[4];
 
 void InitTexMng(void)
 {
-
+    int i;
 
     memset(TexMngSt, 0, sizeof(TexMngSt));
-    lpMapTexFile[0] = lpMapTexFile[1] = lpMapTexFile[2] = lpMapTexFile[3] = NULL;
+    for (i = 0; i < 4; i++) lpMapTexFile[i] = NULL;
 }
 
 /* The first record that is not in use. */

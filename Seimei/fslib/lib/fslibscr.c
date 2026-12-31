@@ -241,7 +241,7 @@ static void InitGameValue(void) /* derived name */
 {
     int i;
 
-    for (i = SCR_GVALUE_MAX - 1; i >= 0; i--)
+    for (i = 0; i < SCR_GVALUE_MAX; i++)
         SCR_GValue[i] = NULL;
 }
 
@@ -249,7 +249,7 @@ static void InitScriptFunc(void) /* derived name */
 {
     int i;
 
-    for (i = SCR_FUNC_MAX - 1; i >= 0; i--)
+    for (i = 0; i < SCR_FUNC_MAX; i++)
         ScriptFunc[i] = NULL;
 
     ScriptFunc[0] = SCR_NoUse;
