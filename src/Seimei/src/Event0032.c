@@ -72,6 +72,8 @@ static void PlayS0032Event000(EVENT_MNG_ST *lpEvent)
             lpEvent->State[0] = 0;
         }
         break;
+    default:
+        break;
     }
 }
 

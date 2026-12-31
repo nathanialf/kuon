@@ -347,12 +347,10 @@ int GetEneDamageAnim(void *lpDamageParam)
 /* The life of a summoned one runs out by itself. */
 void EneLifeCutProc(struct _mdlmng *lpEne)
 {
-    static ENEPARAM dmyParam;
     ENEPARAM *lpEnePrm = lpEne->lpMdlData->lpPrm;
     ENECTRL *lpCtrl = lpEne->lpCtrlSt;
     unsigned short LifeCutScl = 1;
-    DAMAGEPARAM DmgPrm;
-    int AnimID;
+    static ENEPARAM dmyParam;
 
     if (lpEne->Hp <= 0) {
         return;
@@ -389,6 +387,9 @@ void EneLifeCutProc(struct _mdlmng *lpEne)
     }
 
     if (lpEne->Hp <= 0) {
+        DAMAGEPARAM DmgPrm;
+        int AnimID;
+
         /* Dead without an attack: the damage has no master. */
         memset(&DmgPrm, 0, sizeof(DmgPrm));
         DmgPrm.lpTarget = lpEne;
