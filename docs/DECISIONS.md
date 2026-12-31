@@ -958,3 +958,29 @@ and definitions that never had a typed text in this repository
 (`EneAuraSfx`, `BigMonkeyPath`, the `_InitSequenceData` lists, three tables of
 `FrontEnd_Card.c`). The guard's limits went from 2 numbers and 2 strings to
 48 and 16.
+
+### Flags study: no region-wide setting; a third inliner limit; const types (2026-12-31)
+
+Measured by a worker (862 option rows on build 3.0b38, 221 on/off pragma
+names read from the compiler binary, the eleven builds that accept the
+row, a harness comparing every allocated section and relocation of the
+162 landed game files; not rerun by the supervisor). No option, pragma
+value or compiler build keeps all 162 files and fixes any residual: the
+nearest, `inline_max_auto_size(14)`, keeps 161; builds 3.0b50 and 3.0b52
+keep 144 and 143. The row stands, still inferred.
+
+A third limit of the automatic inliner: a function whose automatic locals
+total more than 1024 bytes is never expanded (1024 is, 1025 is not, on
+all eleven builds), whatever its statement count. An unused array counts,
+emits no bytes and has no `.debug` entry; arrays in separate blocks add
+up. As a diagnostic only, such an array in each function the base calls
+and the row expands makes every caller byte-equal (one keeps a known
+4-word residual). That is a mechanism, not evidence: nothing in the image
+is yet known to show such a buffer, and nothing is added on that basis.
+
+Source text, not flags: to this compiler a const-qualified type is a
+different expression and blocks merging of loads and constants.
+`SList_PushFront` is solved by `const struct SLIST_HEADER_ *pHeader` in
+the getter `SList_GetExistElemNum`; `PlayS0006Event001` is byte-equal
+when the limit compared with `<` has a const type (which spelling, the
+bytes do not say).
