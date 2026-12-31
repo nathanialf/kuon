@@ -1029,8 +1029,8 @@ unsigned int ChangeAnimParam(struct _mdlmng *lpMdlMng, int AnimDataID, float Sta
 
         if (!(lpAnimCtrl->ObjGroup & lpAnimParam->AnimGroup))
             continue;
-        if (lpAnimCtrl->Flag & ANIM_FLAG_OFF) continue;
-        if (lpAnimCtrl->Flag & ANIM_FLAG_KEEP)
+        else if (lpAnimCtrl->Flag & ANIM_FLAG_OFF) continue;
+        else if (lpAnimCtrl->Flag & ANIM_FLAG_KEEP)
             continue;
 
         CurFrame = lpAnimCtrl->NumFrame;
