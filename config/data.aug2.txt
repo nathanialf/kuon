@@ -37,3 +37,9 @@ src/Seimei/src/E032Act.c E032ActAttack.pos image=@861
 src/Seimei/src/E034Act.c E034ActAttack.pos image=@860
 src/Seimei/src/E035Act.c E035ActAttack.pos image=@860
 src/Seimei/src/P008Act.c P008ActAppear.offset image=@866
+src/Seimei/src/Riddle.c R003_BaseButtonPos
+src/Seimei/src/Riddle.c R003_BaseBlockPos
+src/Seimei/src/Riddle.c R003_CurReferBoxId
+src/Seimei/src/Riddle.c PlayRiddle002.OffSet
+src/Seimei/src/Riddle.c InitRiddle003.BasePos
+src/Seimei/src/Riddle.c InitRiddle003.InitPos
