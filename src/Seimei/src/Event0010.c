@@ -10,6 +10,8 @@
 #include "My.h"
 #include "MyAct.h"
 #include "MyDamage.h"
+#include "Script.h"
+#include "Sound/SndVoice.h"
 #include "sfx/Sfx.h"
 #include "sce/libvu0.h"
 

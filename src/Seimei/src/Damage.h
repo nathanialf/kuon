@@ -40,7 +40,4 @@ void SetDamageMng(struct _mdlmng *lpMaster, unsigned char ObjId, float (*lpHitPo
                   unsigned char AttackNo);
 void DamageProc(void);
 
-/* Of Peep.c, declared here until that source's header declares it. */
-int StopPeepCamera(void);
-
 #endif /* SEIMEI_DAMAGE_H */

@@ -186,12 +186,6 @@ void SetChainDamage(struct _mdlmng *lpEne);
          ? (ang) - (2.0f * PI) * (float)(int)(((ang) + PI) / (2.0f * PI))                          \
          : (2.0f * PI) + ((ang) - (2.0f * PI) * (float)(int)(((ang) + PI) / (2.0f * PI))))
 
-/* Defined outside the enemy files: in Camera.c, Map.c, My.c, MyAct.c, MyDamage.c. */
-int GetMdlDataIndexFromMapMdlInfo(int Type, int MdlId);
-unsigned int GetCamCtrlMode(void);
-void SetMyDamage(struct _mdlmng *lpMy, MY_CTRL *lpCtrl, unsigned short AnimIndex);
-int CheckMyDamage(struct _mdlmng *lpMy, struct _mdlmng *lpEne);
-
 /* A matrix from pitch, yaw and roll, and a position. */
 static void MakeMatrixFromAngPos(float (*mrx_)[4], const float *ang_,
                                  float *pos_) /* derived name */

@@ -6,6 +6,7 @@
 #include "MathUtil.h"
 #include "Model.h"
 #include "My.h"
+#include "Script.h"
 #include "sfx/Sfx.h"
 
 static void InitS0035Event000(EVENT_MNG_ST *lpEvent);

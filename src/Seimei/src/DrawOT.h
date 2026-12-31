@@ -37,9 +37,4 @@ int SetDrawOTSprite(SPRITE *lpSprite, float *WorldPos, unsigned char Priority);
 void DrawByOT(void);
 void DrawReverseByOT(void);
 
-/* Of Tex.c and SfxTracer.c, declared here until their headers declare them: Tex.h gives
-   TransMapTexPacket without its first, unused, parameter. */
-unsigned int *TransMapTexPacket(struct _mdlmng *lpMdlMng, unsigned int *lpCurDMA, int index);
-int SfxTracer_DrawAll(void);
-
 #endif /* SEIMEI_DRAWOT_H */

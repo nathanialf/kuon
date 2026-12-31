@@ -7,6 +7,7 @@
 #include "My.h"
 #include "MyDamage.h"
 #include "Param.h"
+#include "Peep.h"
 #include "sce/libvu0.h"
 #include "sce/string.h"
 

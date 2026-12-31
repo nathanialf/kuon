@@ -2,6 +2,8 @@
 #include "Model.h"
 #include "My.h"
 #include "MyAct.h"
+#include "Script.h"
+#include "TexEffect.h"
 
 static void InitS0083Event000(EVENT_MNG_ST *lpEvent);
 static void PlayS0083Event000(EVENT_MNG_ST *lpEvent);

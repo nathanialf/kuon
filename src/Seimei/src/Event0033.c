@@ -7,6 +7,7 @@
 #include "Model.h"
 #include "MovePath.h"
 #include "Object.h"
+#include "Script.h"
 #include "sce/libvu0.h"
 #include "sce/math.h"
 

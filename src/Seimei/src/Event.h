@@ -54,14 +54,4 @@ void SetEventFuncS0051(void);
 void SetEventFuncS0083(void);
 void SetEventFuncS0085(void);
 
-/* Defined in other sources, declared here until the headers of those sources declare them. */
-int CheckEventFlag(int EventFlag);
-void SetEventFlag(int EventFlag);
-void ResetEventFlag(int EventFlag);
-void SetBloodDripScroll(int Mode, int Index);
-void SetBloodPoolScale(float Scale);
-int GetRiddleResult(void);
-void SetRiddleMode(int RiddleNo);
-int SND_Play3D(int iSndId, short sVol, short sPitch, sceVu0FVECTOR *pPos, float fDist);
-
 #endif /* SEIMEI_EVENT_H */

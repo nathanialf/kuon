@@ -7,6 +7,7 @@
 #include "Map.h"
 #include "Model.h"
 #include "My.h"
+#include "Script.h"
 #include "sce/libvu0.h"
 
 static void InitS0002Event000(EVENT_MNG_ST *lpEvent);

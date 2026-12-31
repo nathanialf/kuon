@@ -6,6 +6,8 @@
 #include "MathUtil.h"
 #include "Model.h"
 #include "My.h"
+#include "Riddle.h"
+#include "Script.h"
 #include "sce/libvu0.h"
 
 static void InitS0031Event000(EVENT_MNG_ST *lpEvent);
