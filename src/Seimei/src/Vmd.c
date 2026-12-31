@@ -37,15 +37,15 @@ void RemapVmdData(VMDHEAD *lpVmdHead)
     REMAP(lpVmdHead, lpVmdHead->lpHeadReserve);
     REMAP(lpVmdHead, lpVmdHead->lpPMObject);
 
-    lpLightObj = lpVmdHead->lpLightObject;
-    if (lpLightObj) {
+    if (lpVmdHead->lpLightObject) {
+        lpLightObj = lpVmdHead->lpLightObject;
         for (i = 0; i < lpVmdHead->LightObjectNum; i++, lpLightObj++) {
             REMAP(lpVmdHead, lpLightObj->lpLightObjParam);
         }
     }
 
-    lpTexture = lpVmdHead->lpTexture;
-    if (lpTexture) {
+    if (lpVmdHead->lpTexture) {
+        lpTexture = lpVmdHead->lpTexture;
         for (i = 0; i < lpVmdHead->TextureNum; i++, lpTexture++) {
             REMAP(lpVmdHead, lpTexture->lpTexFileName);
             REMAP(lpVmdHead, lpTexture->lpTex0);
