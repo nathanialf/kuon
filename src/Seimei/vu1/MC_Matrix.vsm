@@ -1,0 +1,78 @@
+/* derived name */
+; MC_Matrix.vsm: the matrix products the hand-written programs share
+;
+; Written by hand: no label of VCL's, so none that names the file. It stays at 0 in
+; the VU's memory. MC_Scissor.vsm calls it.
+;
+; vi01  M          vi02  O, the matrix of an object
+; vi03  O * M      vi15  the return address
+; vf01  x the scale of the positions, y the scale of the normals
+
+; MSCALF 0 comes here, after a model: an empty program, which only waits for the one
+; before it.
+	nop[e]                              nop
+	nop                                 nop
+
+; O * M, its positions scaled.
+MC_MulMatrix:
+	nop                                 lq.xyzw vf24, 0(vi02)  ; O
+	nop                                 lq.xyzw vf25, 1(vi02)
+	nop                                 lq.xyzw vf26, 2(vi02)
+	nop                                 lq.xyzw vf27, 3(vi02)
+	mulx.xyz     vf24, vf24, vf01x      lq.xyzw vf20, 0(vi01)  ; scaled; M
+	mulx.xyz     vf25, vf25, vf01x      lq.xyzw vf21, 1(vi01)
+	mulx.xyz     vf26, vf26, vf01x      lq.xyzw vf22, 2(vi01)
+	nop                                 lq.xyzw vf23, 3(vi01)
+	mulax.xyzw   acc, vf20, vf24x       nop                    ; row 0
+	madday.xyzw  acc, vf21, vf24y       nop
+	maddaz.xyzw  acc, vf22, vf24z       nop
+	maddw.xyzw   vf28, vf23, vf24w      nop
+	mulax.xyzw   acc, vf20, vf25x       nop                    ; row 1
+	madday.xyzw  acc, vf21, vf25y       nop
+	maddaz.xyzw  acc, vf22, vf25z       nop
+	maddw.xyzw   vf29, vf23, vf25w      sq.xyzw vf28, 0(vi03)
+	mulax.xyzw   acc, vf20, vf26x       nop                    ; row 2
+	madday.xyzw  acc, vf21, vf26y       nop
+	maddaz.xyzw  acc, vf22, vf26z       nop
+	maddw.xyzw   vf30, vf23, vf26w      sq.xyzw vf29, 1(vi03)
+	mulax.xyzw   acc, vf20, vf27x       nop                    ; row 3
+	madday.xyzw  acc, vf21, vf27y       nop
+	maddaz.xyzw  acc, vf22, vf27z       nop
+	maddw.xyzw   vf31, vf23, vf27w      sq.xyzw vf30, 2(vi03)
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 sq.xyzw vf31, 3(vi03)
+	nop                                 nop
+	nop                                 jr      vi15
+	nop                                 nop
+
+; O * M without the translation of O, its normals scaled.
+MC_MulMatrixNoTrans:
+	addx.xyzw    vf31, vf00, vf00x      lq.xyzw vf24, 0(vi02)  ; 0, 0, 0, 1; O
+	nop                                 lq.xyzw vf25, 1(vi02)
+	nop                                 lq.xyzw vf26, 2(vi02)
+	nop                                 nop
+	muly.xyz     vf24, vf24, vf01y      lq.xyzw vf20, 0(vi01)  ; scaled; M
+	muly.xyz     vf25, vf25, vf01y      lq.xyzw vf21, 1(vi01)
+	muly.xyz     vf26, vf26, vf01y      lq.xyzw vf22, 2(vi01)
+	nop                                 lq.xyzw vf23, 3(vi01)
+	mulax.xyzw   acc, vf20, vf24x       sq.xyzw vf31, 3(vi03)  ; row 0; store row 3
+	madday.xyzw  acc, vf21, vf24y       nop
+	maddaz.xyzw  acc, vf22, vf24z       nop
+	maddw.xyzw   vf28, vf23, vf24w      nop
+	mulax.xyzw   acc, vf20, vf25x       nop                    ; row 1
+	madday.xyzw  acc, vf21, vf25y       nop
+	maddaz.xyzw  acc, vf22, vf25z       nop
+	maddw.xyzw   vf29, vf23, vf25w      sq.xyzw vf28, 0(vi03)
+	mulax.xyzw   acc, vf20, vf26x       nop                    ; row 2
+	madday.xyzw  acc, vf21, vf26y       nop
+	maddaz.xyzw  acc, vf22, vf26z       nop
+	maddw.xyzw   vf30, vf23, vf26w      sq.xyzw vf29, 1(vi03)
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 sq.xyzw vf30, 2(vi03)
+	nop                                 nop
+	nop                                 jr      vi15
+	nop                                 nop

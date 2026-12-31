@@ -8,8 +8,8 @@ a tracked source produces is a row of config/matched.<slug>.txt:
     <lo> <hi> <section> <source>
 
 lo/hi (hex, [lo, hi)) is where the object's <section> lands in the base ELF,
-<section> the object's own section name (.text, .rodata, .data, .sdata,
-.sbss, .bss), <source> the tracked file. Every range between the rows is
+<section> the object's own section name (.text, .vutext, .rodata, .data,
+.sdata, .sbss, .bss), <source> the tracked file. Every range between the rows is
 still the base's: this tool writes it, from the user's own base ELF at build
 time, as a relocatable object build/<slug>/stubs/gap_<lo>.o holding one
 section `.stub` (or `.stubbss` past the end of the file's data), so nothing
@@ -275,7 +275,7 @@ def main() -> int:
     funcs_end = max((s["st_value"] + s["st_size"] for s in table if s["st_info"]["type"] == "STT_FUNC"), default=0)
 
     # What the sources need, and what they define themselves.
-    need, have, aligns = {"_start"}, set(), {}
+    need, have, aligns, vubss = {"_start"}, set(), {}, []
     for src in dict.fromkeys(r[3] for r in rows):
         o = obj_path(build, src)
         claimed = {r[2] for r in rows if r[3] == src}
@@ -292,6 +292,10 @@ def main() -> int:
                     reached |= {st.get_symbol(x["r_info_sym"])["st_shndx"] for x in rel.iter_relocations()}
             for i, sec in enumerate(e.iter_sections()):
                 aligns.setdefault((src, sec.name), set()).add(sec["sh_addralign"])
+                # dvp-as gives every object this section, empty here; it needs
+                # no row, but the linker wants a place for it.
+                if sec.name == ".vubss" and not sec["sh_size"]:
+                    vubss.append(o)
                 if sec["sh_flags"] & 2 and sec["sh_size"] and sec.name not in claimed and i in reached:
                     raise SystemExit(f"gen_link: {src} emits {sec.name} ({sec['sh_size']} bytes) "
                                      f"and {p['matched'].name} has no row for it")
@@ -303,6 +307,10 @@ def main() -> int:
     # developer's choices, which only the base's symbol table records.
     symbols, starts = script_symbols(p["baseelf"])
     steps = script_steps(symbols, starts, rows, funcs_end, vaddr, mem_end, gp)
+    # The base's symbol of .vubss stands at the end of memory, after the
+    # alignment that precedes __bss_end.
+    if vubss:
+        steps[-1].lines[1:1] = [f"{o.name} (.vubss)" for o in vubss]
     typed = [n for n in ("_heap_size", "_stack", "_stack_size", "_align_segment") if n in symbols]
     heap_size = "_heap_size" in typed and symbols["_heap_size"] == symbols.get("_stack", 0) - mem_end
     if heap_size:

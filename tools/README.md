@@ -2,11 +2,11 @@
 
 | tool | what it does |
 |---|---|
-| `setup.sh` | idempotent host setup: the venv from `requirements.txt`; wibo, the Metrowerks compiler, assembler and linker, and ee-gcc 2.9-991111 and 2.96 into `tools/cc/`; the git hooks |
+| `setup.sh` | idempotent host setup: the venv from `requirements.txt`; wibo, the Metrowerks compiler, assembler and linker, ee-gcc 2.9-991111 and 2.96, and the VU assembler `dvp-as` (built from a pinned commit) into `tools/cc/`; the git hooks |
 | `kuon_version.py` | the target slug (`VERSION`, or the first configured: `aug2` on `main`), its paths, the disc table with each target's gate, the compiler build (`pal` has its own; `jpn` and `kor` have `aug2`'s) |
 | `extract_elf.py` | reads the boot ELF from the user's disc image into `baserom/<slug>/` and checks or records its SHA-1 |
 | `survey_elf.py` | the function list `config/functions.<slug>.txt`, and `docs/SURVEY.md` with `--md`. A base with a symbol table (`aug2`) gives the list itself; a stripped one (`usa`) is scanned for boundaries |
-| `gen_ninja.py` | writes `build.ninja` from `config/matched.<slug>.txt` and `config/flags.<slug>.txt`; fails on a source no row names |
+| `gen_ninja.py` | writes `build.ninja` from `config/matched.<slug>.txt` and `config/flags.<slug>.txt`; fails on a source no row names and on a `.vsm` no `.dsm` includes |
 | `compile_game.py` | compiles the game's sources in one `mwccps2` process, in link order and in the state the developer's process had; `quick_diff.py` and `line_check.py` compile single files through it |
 | `link_kpatch.py` | links the kernel patch code of `src/sce/libkernl/kpatch/` at its address and writes it as an array header under `build/<slug>/kpatch/` |
 | `gen_data_inc.py` | writes the initialisers `config/data.<slug>.txt` names from the user's ELF to `build/<slug>/inc/` ("Values" below) |
@@ -137,4 +137,4 @@ only `_gp`'s formula and the alignment of the claimed kinds are written.
 | `functions.aug2.txt` | `<address> <size>`: the function list from `survey_elf.py` |
 | `symbol_addrs.aug2.txt` | `<name> <address>` for the few names the base's symbol table does not give or gives more than once, and that are not `FUN_<addr>` or `D_<addr>` |
 | `data.aug2.txt` | `<source> <symbol> [options]`: the definitions whose values are written at build time |
-| `flags.aug2.txt` | compiler word and flags by source path prefix, the longest prefix wins: `mwcc`, `mwas` (CodeWarrior's assembler), `eegcc`, `eegcc_as210`, `eegcc296` (`gen_ninja.py`) |
+| `flags.aug2.txt` | compiler word and flags by source path prefix, the longest prefix wins: `mwcc`, `mwas` (CodeWarrior's assembler), `eegcc`, `eegcc_as210`, `eegcc296`, `dvpas` (the VU assembler) (`gen_ninja.py`) |
