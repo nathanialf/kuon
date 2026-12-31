@@ -18,54 +18,12 @@ struct _MENU_CTRL_MNG_ST g_MenuCtrlMng;
 /* derived name: a key pressed while the control takes keys */
 #define MENU_KEY_ON(key_type) (pMenuCtrlMng->key_enable && GetKeyState(key_type) == 1)
 
-/* derived name: an item changed state, so the item linked to it does too */
-#define LINK_ITEM(item_gs, now_id)                                                                 \
-    {                                                                                              \
-        int linked_id = pMenuCtrlParam[now_id].linked_item_id;                                     \
-        if (linked_id >= 0)                                                                        \
-        {                                                                                          \
-            if (item_gs.get_state != item_gs.get_old_state)                                        \
-            {                                                                                      \
-                pMenuCtrlMng->pMenuItemMng[linked_id].link_id = now_id;                            \
-            }                                                                                      \
-            if (now_id == pMenuCtrlMng->pMenuItemMng[linked_id].link_id)                           \
-            {                                                                                      \
-                pMenuCtrlMng->pMenuItemMng[linked_id].state_order = item_gs.get_state;             \
-            }                                                                                      \
-        }                                                                                          \
-    }
-
-/* derived name: leave for the control a key leads to, unless the item holds it back */
-#define MOVE_CTRL(ctrl_wait, ctrl_move, ctrl_end)                                                  \
-    {                                                                                              \
-        struct _MENU_ITEM_MNG_ST *pMenuItemMng =                                                   \
-            &pMenuCtrlMng->pMenuItemMng[pMenuCtrlMng->now_cursor_id];                              \
-        g_MapFuncTable[pMenuItemMng->MenuItemData.func_id].CheckFunc(                              \
-            (union _VARIABLE_UN *)&pMenuItemMng->wait_flag, pMenuItemMng->pMenuItemParam->p_data); \
-        if (!pMenuItemMng->wait_flag.ctrl_wait)                                                    \
-        {                                                                                          \
-            pCtrlGS->get_goto_order = pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].ctrl_move;       \
-            if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].menu_ctrl_param_flag.ctrl_end)         \
-            {                                                                                      \
-                pMenuCtrlMng->state_order = MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END;              \
-            }                                                                                      \
-        }                                                                                          \
-    }
-
 /* derived name */
 #define MENU_FREE(p)                                                                               \
     {                                                                                              \
         MemFree(p);                                                                                \
         p = 0;                                                                                     \
     }
-
-/* derived name: enter the next state when another one is ordered */
-#define NEXT_STATE()                                                                               \
-    if (pMenuCtrlMng->state == pMenuCtrlMng->state_order)                                          \
-    {                                                                                              \
-        break;                                                                                     \
-    }                                                                                              \
-    pMenuCtrlMng->state = tmp_next;
 
 unsigned char *sMenuTexListBuf[8];
 
@@ -76,18 +34,48 @@ static void SetItemStateOrder(struct _MENU_ITEM_MNG_ST *pMenuItemMng,
     pMenuItemMng->state_order = state_order;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int MenuCtrlMng_Initialize(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng)
 {
     pMenuCtrlMng->pMenuCtrlFileBuf = 0;
     pMenuCtrlMng->pMenuItemMng = 0;
     pMenuCtrlMng->pTexIdList = 0;
     pMenuCtrlMng->pMenuTexlistBuf = 0;
+
     return 1;
 }
 static int MenuCtrlMng_Alloc(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng, unsigned char *pPath);
 int MenuCtrlMng_Init(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng, int file_id, int menu_file_id, unsigned char *pPath) { unsigned char aPath[256];
     struct _MENU_CTRL_FILE_HEADER_ST *pMenuCtrlFileHeader;
     if (!pMenuCtrlMng) { return 0; }
+
+
+
+
+
+
+
     MngState_Init(&pMenuCtrlMng->mng_state);
     pMenuCtrlMng->file_id = file_id;
     pMenuCtrlMng->menu_file_id = menu_file_id;
@@ -105,17 +93,29 @@ int MenuCtrlMng_Init(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng, int file_id, int me
     pMenuCtrlMng->MenuCtrlData.colB = 1.0f;
     pMenuCtrlMng->MenuCtrlData.colA = 1.0f;
     sprintf((char *)aPath, "%s", pPath);
+
+
     if (MenuCtrlMng_Alloc(pMenuCtrlMng, aPath) != 1)
     {
         MenuCtrlMng_Delete(pMenuCtrlMng);
+
         return 0;
     }
+
+
+
     pMenuCtrlFileHeader = (struct _MENU_CTRL_FILE_HEADER_ST *)pMenuCtrlMng->pMenuCtrlFileBuf;
+
+
+
+
+
     pMenuCtrlMng->now_cursor_id = pMenuCtrlFileHeader->default_item_id;
     pMenuCtrlMng->check_cursor_id = pMenuCtrlFileHeader->default_item_id;
     if (pMenuCtrlMng->now_cursor_id > pMenuCtrlFileHeader->item_num)
     {
         MenuCtrlMng_Delete(pMenuCtrlMng);
+
         return 0;
     }
     SetItemStateOrder(&pMenuCtrlMng->pMenuItemMng[pMenuCtrlMng->now_cursor_id],
@@ -420,47 +420,47 @@ static int MenuCtrlMng_Update_ExeWaitFunc(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng
 
 
 
+/* derived name: an item changed state, so the item linked to it does too */
+#define LINK_ITEM(item_gs, now_id)                                                                 \
+    {                                                                                              \
+        int linked_id = pMenuCtrlParam[now_id].linked_item_id;                                     \
+        if (linked_id >= 0)                                                                        \
+        {                                                                                          \
+            if (item_gs.get_state != item_gs.get_old_state)                                        \
+            {                                                                                      \
+                pMenuCtrlMng->pMenuItemMng[linked_id].link_id = now_id;                            \
+            }                                                                                      \
+            if (now_id == pMenuCtrlMng->pMenuItemMng[linked_id].link_id)                           \
+            {                                                                                      \
+                pMenuCtrlMng->pMenuItemMng[linked_id].state_order = item_gs.get_state;             \
+            }                                                                                      \
+        }                                                                                          \
+    }
 
+/* derived name: leave for the control a key leads to, unless the item holds it back */
+#define MOVE_CTRL(ctrl_wait, ctrl_move, ctrl_end)                                                  \
+    {                                                                                              \
+        struct _MENU_ITEM_MNG_ST *pMenuItemMng =                                                   \
+            &pMenuCtrlMng->pMenuItemMng[pMenuCtrlMng->now_cursor_id];                              \
+        g_MapFuncTable[pMenuItemMng->MenuItemData.func_id].CheckFunc(                              \
+            (union _VARIABLE_UN *)&pMenuItemMng->wait_flag, pMenuItemMng->pMenuItemParam->p_data); \
+        if (!pMenuItemMng->wait_flag.ctrl_wait)                                                    \
+        {                                                                                          \
+            pCtrlGS->get_goto_order = pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].ctrl_move;       \
+            if (pMenuCtrlParam[pMenuCtrlMng->now_cursor_id].menu_ctrl_param_flag.ctrl_end)         \
+            {                                                                                      \
+                pMenuCtrlMng->state_order = MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END;              \
+            }                                                                                      \
+        }                                                                                          \
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* derived name: enter the next state when another one is ordered */
+#define NEXT_STATE()                                                                               \
+    if (pMenuCtrlMng->state == pMenuCtrlMng->state_order)                                          \
+    {                                                                                              \
+        break;                                                                                     \
+    }                                                                                              \
+    pMenuCtrlMng->state = tmp_next;
 
 int MenuCtrlMng_Update(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
                        struct _MENU_CTRL_GET_SET_DATA_ST *pCtrlGS, int key_enable)

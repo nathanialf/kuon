@@ -23,45 +23,6 @@
 #define MSG_EVENT_NONE -1 /* derived name: the call sets no event flag */
 #define MSG_CHECK_MENU 1  /* derived name: the call waits until no menu is open */
 
-enum _MENU_TD_STATE_EN {
-    MENU_TD_STATE__NONE,
-    MENU_TD_STATE__WAIT,
-    MENU_ID_STATE__INIT,
-    MENU_TD_STATE__PLAY_START_IN,
-    MENU_TD_STATE__PLAY_START,
-    MENU_TD_STATE__PLAY_START_OUT,
-    MENU_TD_STATE__PLAY_WAIT_IN,
-    MENU_TD_STATE__PLAY_WAIT,
-    MENU_TD_STATE__PLAY_WAIT_OUT,
-    MENU_TD_STATE__PLAY_CHANGE_IN,
-    MENU_TD_STATE__PLAY_CHANGE_DOWN,
-    MENU_TD_STATE__PLAY_CHANGE_UP,
-    MENU_TD_STATE__PLAY_CHANGE_OUT,
-    MENU_TD_STATE__PLAY_END_IN,
-    MENU_TD_STATE__PLAY_END,
-    MENU_TD_STATE__PLAY_END_END,
-    MENU_ID_STATE__TERMINATE
-};
-
-struct MENU_TD_MNG_ST {
-    enum _MENU_TD_STATE_EN state; /* 0 */
-    int msg_id;                   /* 4 */
-    int now_msg_id;               /* 8 */
-    int next;                     /* 12 */
-    int dmy[4];                   /* 16 */
-    unsigned char aMsg[512];      /* 32 */
-};
-
-struct _MENU_TD_BUF_TYPE_ST {
-    int id;     /* 0 */
-    int use;    /* 4 */
-    int msg_id; /* 8 */
-    int flag;   /* 12 */
-    int check;  /* 16 */
-    int prev;   /* 20 */
-    int next;   /* 24 */
-};
-
 struct MENU_TD_MNG_ST s_MenuTdMng;
 static struct _MENU_TD_BUF_TYPE_ST s_msg_buf[MSG_BUF_NUM];
 struct MENU_TD_MNG_ST *pMenuTdMng = &s_MenuTdMng;
@@ -69,18 +30,6 @@ static int s_start_cur = 0;
 static int s_end_cur = 0;
 static int s_list_top = MSG_BUF_NONE;
 static int s_list_tail = MSG_BUF_NONE;
-
-/*
- * The link removed this function: nothing calls it and the image has no code of it. .debug keeps an
- * array of four floats that no function left owns. The place is one of 63 free lines; the name and
- * the use of the array are derived.
- */
-void Menu_TD_SetPos(float *pos) /* derived name */
-{
-    float tmp[4];
-
-    sceVu0CopyVector(tmp, pos);
-}
 
 static int IsTutorialOn(void) /* derived name */
 {
@@ -95,11 +44,28 @@ static int IsTutorialOn(void) /* derived name */
 
     return 1;
 }
-
+static void CopyMsg(void *dst, const unsigned short *src) /* derived name */
+{
+    int i;
+    for (i = 0; src[i]; i++)
+    {
+    }
+    memcpy(dst, src, i * 2 + 2);
+}
+static int IsCallable(int check) /* derived name */
+{
+    if ((check & MSG_CHECK_MENU) && KnMenuMng_GetPlayMenu_All())
+    {
+        return 0;
+    }
+    return 1;
+}
 int Menu_TD_Init(void)
 {
     int i;
+
     memset(&s_MenuTdMng, 0, sizeof(s_MenuTdMng));
+
     pMenuTdMng->state = MENU_TD_STATE__WAIT;
     pMenuTdMng->aMsg[0] = 0;
     pMenuTdMng->msg_id = 0;
@@ -117,6 +83,7 @@ int Menu_TD_Init(void)
     }
     s_list_top = MSG_BUF_NONE;
     s_list_tail = MSG_BUF_NONE;
+
     return 1;
 }
 
@@ -135,24 +102,16 @@ static int GetFreeNode(void) /* derived name */
     return MSG_BUF_NONE;
 }
 
-static void CopyMsg(void *dst, const unsigned short *src) /* derived name */
-{
-    int i;
-
-    for (i = 0; src[i]; i++)
-    {
-    }
-    memcpy(dst, src, i * 2 + 2);
-}
-
 static int Menu_TD_AddList(int msg_id, int event_flag, int check_flag)
 {
     int node = GetFreeNode(); /* derived name */
     if (node == MSG_BUF_NONE) { return -1; }
+
     s_msg_buf[node].use = 1;
     s_msg_buf[node].msg_id = msg_id;
     s_msg_buf[node].flag = event_flag;
     s_msg_buf[node].check = check_flag;
+
     if (s_list_top == MSG_BUF_NONE)
     {
         s_list_top = node;
@@ -195,17 +154,8 @@ static int DeleteList(int node) /* derived names */
     return next;
 }
 
-static int IsCallable(int check) /* derived name */
-{
-    if ((check & MSG_CHECK_MENU) && KnMenuMng_GetPlayMenu_All())
-    {
-        return 0;
-    }
-
-    return 1;
-}
-
 static int Menu_TD_Call(int msg_id);
+
 
 static int Menu_TD_SetGetNextNode(void)
 {
@@ -218,8 +168,11 @@ static int Menu_TD_SetGetNextNode(void)
         }
         else if (IsCallable(s_msg_buf[check_node].check))
         {
+
             Menu_TD_Call(s_msg_buf[check_node].msg_id);
+
             if (s_msg_buf[check_node].flag != MSG_EVENT_NONE) { SetEventFlag(s_msg_buf[check_node].flag); }
+
             DeleteList(check_node);
             break;
         }
@@ -230,12 +183,16 @@ static int Menu_TD_SetGetNextNode(void)
     }
     return 1;
 }
+
+
 static int Menu_TD_Call(int msg_id)
 { char *pMsg;
     if (!IsTutorialOn()) { return 0; }
     if (pMenuTdMng->state == MENU_TD_STATE__NONE) { return 0; }
     if (pMenuTdMng->state != MENU_TD_STATE__WAIT) { return 0; }
     pMenuTdMng->state = MENU_ID_STATE__INIT;
+
+
     pMsg = (char *)KnMsgMng_GetMsgStr(msg_id);
     if (*pMsg == 0) { return 0; }
     CopyMsg(pMenuTdMng->aMsg, (unsigned short *)"");
@@ -243,63 +200,104 @@ static int Menu_TD_Call(int msg_id)
     pMenuTdMng->msg_id = msg_id;
     pMenuTdMng->now_msg_id = msg_id;
     pMenuTdMng->next = 1;
+
+
     return 1;
 }
 static int IsPlayable(void) /* derived name */
 {
     return !GameSt.Pause;
 }
+/*
+ * The link removed this function: nothing calls it and the image has no code of it. .debug keeps an
+ * array of four floats that no function left owns. The place, the name and the use of the array are
+ * derived.
+ */
+void Menu_TD_SetPos(float *pos) /* derived name */
+{
+    float tmp[4];
+    sceVu0CopyVector(tmp, pos);
+}
 int Menu_TD_CallOrder(int msg_id, int flag, int check)
 { if (CheckEventFlag(flag)) {
         return 0;
     }
+
     return Menu_TD_AddList(msg_id, flag, check);
 }
+
+
+
+
+
 int Menu_TD_IsPlay(void)
 {
     if (pMenuTdMng->state == MENU_TD_STATE__NONE && s_start_cur == s_end_cur) { return 0; }
     if (pMenuTdMng->state == MENU_TD_STATE__WAIT && s_start_cur == s_end_cur) { return 0; }
     return 1;
 }
+
 int Menu_TD_Update(void)
 {
     PADDATA *lpPad;
     char *pMsg;
+
+
+
+
+
+
     if (pMenuTdMng->state == MENU_TD_STATE__WAIT && s_list_top != MSG_BUF_NONE) { Menu_TD_SetGetNextNode(); }
+
     switch (pMenuTdMng->state)
     {
     case MENU_TD_STATE__NONE:
         break;
     case MENU_TD_STATE__WAIT:
         break;
+
+
     case MENU_ID_STATE__INIT:
+
         pMenuTdMng->state++;
         break;
+
     case MENU_TD_STATE__PLAY_START_IN:
         pMenuTdMng->state++;
         break;
+
     case MENU_TD_STATE__PLAY_START:
         pMenuTdMng->state++;
         break;
+
     case MENU_TD_STATE__PLAY_START_OUT:
         pMenuTdMng->state++;
         break;
+
     case MENU_TD_STATE__PLAY_WAIT_IN:
         pMenuTdMng->state++;
         break;
+
+
     case MENU_TD_STATE__PLAY_WAIT:
         lpPad = lpPadData[GameSt.padport];
         if ((IsPlayable() && lpPad->edge.bit.Rright) || lpPad->edge.bit.Rdown)
         {
+
             pMenuTdMng->state++;
             Menu_SND_Play2D(17, 100, 0);
         }
         break;
     case MENU_TD_STATE__PLAY_WAIT_OUT:
+
         pMenuTdMng->state++;
         break;
+
+
     case MENU_TD_STATE__PLAY_CHANGE_IN:
         pMenuTdMng->now_msg_id += pMenuTdMng->next;
+
+
         pMsg = (char *)KnMsgMng_GetMsgStr(pMenuTdMng->now_msg_id);
         if (pMsg == 0 || *pMsg == 0) { pMenuTdMng->state = MENU_TD_STATE__PLAY_END_IN; }
         else
@@ -307,9 +305,11 @@ int Menu_TD_Update(void)
             CopyMsg(pMenuTdMng->aMsg, (unsigned short *)"");
             if (pMsg) { CopyMsg(pMenuTdMng->aMsg, (unsigned short *)pMsg); }
         }
+
         pMenuTdMng->state++;
         break;
     case MENU_TD_STATE__PLAY_CHANGE_DOWN:
+
         pMenuTdMng->state++;
         break;
 

@@ -23,13 +23,16 @@
 #include "fslibvu0.h"
 #include "menu_util.h"
 #include "sce/stddef.h"
-
 #define GAME_MODE_MENU 2    /* derived name: GameSt.GameMode while a menu is open */
 #define GET_ITEM_BUF_NUM 10 /* derived name */
 /* derived name: the next place in the ring of items waiting for their menu */
 #define NEXT_ITEM_BUF(id) ((id)++, (id) %= GET_ITEM_BUF_NUM)
 #define MENU_PATH "menu" /* derived name */
-
+static int s_save_load_reset_off = 0;
+int KnMenu_CheckSaveLoadSoftResetOff(void)
+{
+    return s_save_load_reset_off;
+}
 struct _KUON_MENU__STORE_DATA_ST {
     sceVu0FVECTOR cam_pos; /* 0 */
     sceVu0FVECTOR cam_ang; /* 16 */
@@ -52,12 +55,10 @@ struct _KUON_MENU_MNG_ST {
 };
 
 static struct _KUON_MENU_MNG_ST s_KnMenuMng;
-static int s_save_load_reset_off = 0;
 static int s_now_play_menu_id = -1;
 int s_get_item_buf[GET_ITEM_BUF_NUM][2] = {0};
 int s_get_item_start = 0;
 int s_get_item_end = 0;
-
 static int KnMenuMng_CallMenu_(enum _KUON_MENU__TYPE_EN menu_id, unsigned char *pMenuMng_Open);
 static void KnMenuMng_CallBackCallMenu(void);
 static int KnMenuMng_Delete(void);
@@ -68,14 +69,10 @@ static int KnMenuMng_SetCallMenu(enum _KUON_MENU__TYPE_EN menu_id, int timer);
 static void KnMenuMng_EndSound(int fade_off);
 static int KnMenuMng_DeleteMenu(enum _KUON_MENU__TYPE_EN menu_id);
 static int KnMenuMng_MakeMenu(enum _KUON_MENU__TYPE_EN menu_id);
-
-int KnMenu_CheckSaveLoadSoftResetOff(void)
-{
-    return s_save_load_reset_off;
-}
 int KnMenuMng_Initialize(void)
 {
     s_KnMenuMng.pMenuMngList = NULL;
+
     s_KnMenuMng.call_mode = KUON_MENU__DMY_MENU;
     s_KnMenuMng.now_call_mode = KUON_MENU__DMY_MENU;
     s_KnMenuMng.call_timer = 0;
@@ -93,6 +90,9 @@ int KnMenuMng_Crean(void)
 }
 int KnMenuMng_Init(unsigned int menu_num)
 {
+
+
+
 
 
 

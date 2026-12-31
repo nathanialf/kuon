@@ -1278,16 +1278,6 @@ void MI_Check_CngStr(union _VARIABLE_UN *pVariable, int id) { pVariable->_s32 = 
 
 
 
-
-
-
-
-
-
-
-void MI_Get_ItemScrl(union _VARIABLE_UN *pVariable, int id) {}
-void MI_Set_ItemScrl(union _VARIABLE_UN *pVariable, int id) {}
-
 static int s_item_use_check = 0;
 static float s_force_anim_ratio = 0.0f;
 static int s_force_anim_id_u = -1;
@@ -1295,12 +1285,16 @@ static int s_force_anim_id_d = -1;
 static int s_EquipFaile = 0;
 static int s_BookFaile = 0;
 
+void MI_Get_ItemScrl(union _VARIABLE_UN *pVariable, int id) {}
+void MI_Set_ItemScrl(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Decide_ItemScrl(union _VARIABLE_UN *pVariable, int id)
 {
+
     switch (id)
     {
     case MENU_CNGTEX_TYPE__EQUIP_CANCEL:
     {
+
         struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
         if (now_equip_button == MENU_EQUIP_BUTTON_MARU)
         {
@@ -1315,6 +1309,7 @@ void MI_Decide_ItemScrl(union _VARIABLE_UN *pVariable, int id)
     case MENU_CNGTEX_TYPE__EQUIP__01: case MENU_CNGTEX_TYPE__EQUIP__02: case MENU_CNGTEX_TYPE__EQUIP__03: case MENU_CNGTEX_TYPE__EQUIP__04: case MENU_CNGTEX_TYPE__EQUIP__05: case MENU_CNGTEX_TYPE__EQUIP__06: case MENU_CNGTEX_TYPE__EQUIP__07: case MENU_CNGTEX_TYPE__EQUIP__08: case MENU_CNGTEX_TYPE__EQUIP__09: case MENU_CNGTEX_TYPE__EQUIP__10: case MENU_CNGTEX_TYPE__EQUIP__11: case MENU_CNGTEX_TYPE__EQUIP__12: case MENU_CNGTEX_TYPE__EQUIP__13: case MENU_CNGTEX_TYPE__EQUIP__14:
     case MENU_CNGTEX_TYPE__EQUIP__15:
     case MENU_CNGTEX_TYPE__EQUIP__16: { union _VARIABLE_UN vari = GetItemData(id, MENU_ITEM_DATA_TYPE_ID);
+
         struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
         if (ItemMng_GetItemNum_Direct(vari._s32) == 0)
         {
@@ -1329,6 +1324,7 @@ void MI_Decide_ItemScrl(union _VARIABLE_UN *pVariable, int id)
                 if (!CheckMyEquipLoad(lpMy, now_equip_button))
                 {
                     unsigned char next_wep_id = (vari._s32 % 1000 - 1) - GameSt.PlayerId * 3;
+
                     if (((MY_CTRL *)lpMy->lpCtrlSt)->WepId == next_wep_id)
                     {
                         Menu_SetDialogMsg(MENU_DIALOG_RESULT__GENE1, (unsigned char *)KnMsgMng_GetMsgStr(100317), 0, 0);
@@ -1368,6 +1364,7 @@ void MI_Decide_ItemScrl(union _VARIABLE_UN *pVariable, int id)
             if (cur >= 26 && cur < 34)
             {
                 union _VARIABLE_UN vari;
+
                 vari = GetItemData(id, MENU_ITEM_DATA_TYPE_ID);
                 if (ItemMng_GetItemNum_Direct(vari._s32) == 0)
                 {
@@ -1377,6 +1374,7 @@ void MI_Decide_ItemScrl(union _VARIABLE_UN *pVariable, int id)
                 else
                 {
                     int check = ItemMng_ConsumeItem(vari._s32);
+
                     switch (check)
                     {
                     case 0: s_item_use_check = 0;
@@ -1415,6 +1413,8 @@ void MI_Decide_ItemScrl(union _VARIABLE_UN *pVariable, int id)
                 }
             }
         }
+
+
 
         break;
     }
@@ -2719,86 +2719,86 @@ void GetPacketBuf(unsigned int **lpPacket1, unsigned int **lpPacket2) /* derived
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* Derived names: the image has no copy of these two. */
+#define MEMOCA_DECIDE_PROC(Ret, now_mode)                                                          \
+    {                                                                                              \
+        Ret = MemoryCardProc();                                                                    \
+        if (Ret)                                                                                   \
+        {                                                                                          \
+            MemocaMng.checking_on = 0;                                                             \
+            Menu_SetMemocaPortState();                                                             \
+            if (!(s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__SAVE_FORMAT_OK_CHECK_MC_IN || \
+                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__SAVE_FORMAT_OK_CHECK_MC ||    \
+                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__END_SAVE_SAVE_MC_IN ||        \
+                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__END_SAVE_SAVE_MC ||           \
+                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__PLAY_LOAD_IN ||               \
+                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__PLAY_LOAD ||                  \
+                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__LOAD_LISTLOAD_CHECK_MC_IN ||  \
+                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__LOAD_LISTLOAD_CHECK_MC ||     \
+                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__LOAD_LOAD_MC_IN ||            \
+                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__LOAD_LOAD_MC ||               \
+                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__SAVE_LISTLOAD_CHECK_MC_IN ||  \
+                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__SAVE_LISTLOAD_CHECK_MC ||     \
+                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__SAVE_SAVE_MC_IN ||            \
+                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__SAVE_SAVE_MC))                \
+            {                                                                                      \
+                if (MEMOCA_IS_EXTRACTED() &&                                                       \
+                    !(s_memoca_decide_state ==                                                     \
+                          MENU_MEMOCA_DECIDE_STATE__SAVELOAD_ADVANCE_IMPOSSIBLE_US_IN ||           \
+                      s_memoca_decide_state ==                                                     \
+                          MENU_MEMOCA_DECIDE_STATE__SAVELOAD_ADVANCE_IMPOSSIBLE_US))               \
+                    s_memoca_decide_state =                                                        \
+                        MENU_MEMOCA_DECIDE_STATE__SAVELOAD_ADVANCE_IMPOSSIBLE_US_IN;               \
+            }                                                                                      \
+            now_mode = MemocaMng.mode_[MemocaMng.checking_port];                                   \
+        }                                                                                          \
+    }
+
+#define MEMOCA_DECIDE_START(Ret)                                                                   \
+    {                                                                                              \
+        switch (s_memoca_decide_state)                                                             \
+        {                                                                                          \
+        case MENU_MEMOCA_DECIDE_STATE__DMY:                                                        \
+        case MENU_MEMOCA_DECIDE_STATE__END_WAIT_IN:                                                \
+        case MENU_MEMOCA_DECIDE_STATE__END_WAIT:                                                   \
+        case MENU_MEMOCA_DECIDE_STATE__END_IN:                                                     \
+        case MENU_MEMOCA_DECIDE_STATE__END:                                                        \
+        case MENU_MEMOCA_DECIDE_STATE__CANCEL_IN:                                                  \
+        case MENU_MEMOCA_DECIDE_STATE__CANCEL:                                                     \
+            break;                                                                                 \
+        case MENU_MEMOCA_DECIDE_STATE__END_SAVE_SAVE_MC_IN:                                        \
+        case MENU_MEMOCA_DECIDE_STATE__END_SAVE_SAVE_MC:                                           \
+        case MENU_MEMOCA_DECIDE_STATE__SAVE_SAVE_MC_IN:                                            \
+        case MENU_MEMOCA_DECIDE_STATE__SAVE_SAVE_MC:                                               \
+        case MENU_MEMOCA_DECIDE_STATE__LOAD_LOAD_MC_IN:                                            \
+        case MENU_MEMOCA_DECIDE_STATE__LOAD_LOAD_MC:                                               \
+        case MENU_MEMOCA_DECIDE_STATE__SAVE_SAVE_END_CHECK_US_IN:                                  \
+        case MENU_MEMOCA_DECIDE_STATE__SAVE_SAVE_END_CHECK_US:                                     \
+        case MENU_MEMOCA_DECIDE_STATE__LOAD_LOAD_END_CHECK_US_IN:                                  \
+        case MENU_MEMOCA_DECIDE_STATE__LOAD_LOAD_END_CHECK_US:                                     \
+        case MENU_MEMOCA_DECIDE_STATE__SAVELOAD_ADVANCE_IMPOSSIBLE_US_IN:                          \
+        case MENU_MEMOCA_DECIDE_STATE__SAVELOAD_ADVANCE_IMPOSSIBLE_US:                             \
+        case MENU_MEMOCA_DECIDE_STATE__SAVELOAD_FAILE_FIXED_MSG_US_IN:                             \
+        case MENU_MEMOCA_DECIDE_STATE__SAVELOAD_FAILE_FIXED_MSG_US:                                \
+        case MENU_MEMOCA_DECIDE_STATE__SAVELOAD_FAILE_US_IN:                                       \
+            if (!s_next_mode)                                                                      \
+                break;                                                                             \
+        case MENU_MEMOCA_DECIDE_STATE__SAVELOAD_FAILE_US:                                          \
+            if (!KnMenuMng_CheckCtrlPlay(KUON_MENU__END_SAVE_MENU, 0) && !s_next_mode)             \
+                break;                                                                             \
+        default:                                                                                   \
+            if (Ret || !MemocaMng.checking_on)                                                     \
+            {                                                                                      \
+                menu_load_ok = 0;                                                                  \
+                if (!MemoryCardStart(s_next_mode, MemocaMng.checking_port, MemocaMng.data_index))  \
+                {                                                                                  \
+                    MemocaMng.mode_[MemocaMng.checking_port] = s_next_mode;                        \
+                    MemocaMng.checking_on = 1;                                                     \
+                    s_next_mode = 0;                                                               \
+                }                                                                                  \
+            }                                                                                      \
+        }                                                                                          \
+    }
 
 void Menu_ClearMemocaMng(void)
 {
@@ -3560,14 +3560,14 @@ static unsigned char aTmpMemocaData[4][5][64] = {0};
 
 
 
-
-
-
-
-
-
-
-
+int stg_str_key;
+int stg_str_vib;
+int stg_str_bgm;
+int stg_str_se;
+int stg_str_voice;
+int stg_str_kido;
+int stg_str_SndMode;
+int stg_str_lang;
 
 void MI_Get_Load(union _VARIABLE_UN *pVariable, int id)
 {
@@ -3707,91 +3707,12 @@ void MI_CntDown_Load(union _VARIABLE_UN *pVariable, int id)
 void MI_Gene1_Load(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Gene2_Load(union _VARIABLE_UN *pVariable, int id) {}
 
-/* Derived names: the image has no copy of these two. */
-#define MEMOCA_DECIDE_PROC(Ret, now_mode)                                                          \
-    {                                                                                              \
-        Ret = MemoryCardProc();                                                                    \
-        if (Ret)                                                                                   \
-        {                                                                                          \
-            MemocaMng.checking_on = 0;                                                             \
-            Menu_SetMemocaPortState();                                                             \
-            if (!(s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__SAVE_FORMAT_OK_CHECK_MC_IN || \
-                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__SAVE_FORMAT_OK_CHECK_MC ||    \
-                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__END_SAVE_SAVE_MC_IN ||        \
-                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__END_SAVE_SAVE_MC ||           \
-                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__PLAY_LOAD_IN ||               \
-                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__PLAY_LOAD ||                  \
-                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__LOAD_LISTLOAD_CHECK_MC_IN ||  \
-                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__LOAD_LISTLOAD_CHECK_MC ||     \
-                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__LOAD_LOAD_MC_IN ||            \
-                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__LOAD_LOAD_MC ||               \
-                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__SAVE_LISTLOAD_CHECK_MC_IN ||  \
-                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__SAVE_LISTLOAD_CHECK_MC ||     \
-                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__SAVE_SAVE_MC_IN ||            \
-                  s_memoca_decide_state == MENU_MEMOCA_DECIDE_STATE__SAVE_SAVE_MC))                \
-            {                                                                                      \
-                if (MEMOCA_IS_EXTRACTED() &&                                                       \
-                    !(s_memoca_decide_state ==                                                     \
-                          MENU_MEMOCA_DECIDE_STATE__SAVELOAD_ADVANCE_IMPOSSIBLE_US_IN ||           \
-                      s_memoca_decide_state ==                                                     \
-                          MENU_MEMOCA_DECIDE_STATE__SAVELOAD_ADVANCE_IMPOSSIBLE_US))               \
-                    s_memoca_decide_state =                                                        \
-                        MENU_MEMOCA_DECIDE_STATE__SAVELOAD_ADVANCE_IMPOSSIBLE_US_IN;               \
-            }                                                                                      \
-            now_mode = MemocaMng.mode_[MemocaMng.checking_port];                                   \
-        }                                                                                          \
-    }
-
-#define MEMOCA_DECIDE_START(Ret)                                                                   \
-    {                                                                                              \
-        switch (s_memoca_decide_state)                                                             \
-        {                                                                                          \
-        case MENU_MEMOCA_DECIDE_STATE__DMY:                                                        \
-        case MENU_MEMOCA_DECIDE_STATE__END_WAIT_IN:                                                \
-        case MENU_MEMOCA_DECIDE_STATE__END_WAIT:                                                   \
-        case MENU_MEMOCA_DECIDE_STATE__END_IN:                                                     \
-        case MENU_MEMOCA_DECIDE_STATE__END:                                                        \
-        case MENU_MEMOCA_DECIDE_STATE__CANCEL_IN:                                                  \
-        case MENU_MEMOCA_DECIDE_STATE__CANCEL:                                                     \
-            break;                                                                                 \
-        case MENU_MEMOCA_DECIDE_STATE__END_SAVE_SAVE_MC_IN:                                        \
-        case MENU_MEMOCA_DECIDE_STATE__END_SAVE_SAVE_MC:                                           \
-        case MENU_MEMOCA_DECIDE_STATE__SAVE_SAVE_MC_IN:                                            \
-        case MENU_MEMOCA_DECIDE_STATE__SAVE_SAVE_MC:                                               \
-        case MENU_MEMOCA_DECIDE_STATE__LOAD_LOAD_MC_IN:                                            \
-        case MENU_MEMOCA_DECIDE_STATE__LOAD_LOAD_MC:                                               \
-        case MENU_MEMOCA_DECIDE_STATE__SAVE_SAVE_END_CHECK_US_IN:                                  \
-        case MENU_MEMOCA_DECIDE_STATE__SAVE_SAVE_END_CHECK_US:                                     \
-        case MENU_MEMOCA_DECIDE_STATE__LOAD_LOAD_END_CHECK_US_IN:                                  \
-        case MENU_MEMOCA_DECIDE_STATE__LOAD_LOAD_END_CHECK_US:                                     \
-        case MENU_MEMOCA_DECIDE_STATE__SAVELOAD_ADVANCE_IMPOSSIBLE_US_IN:                          \
-        case MENU_MEMOCA_DECIDE_STATE__SAVELOAD_ADVANCE_IMPOSSIBLE_US:                             \
-        case MENU_MEMOCA_DECIDE_STATE__SAVELOAD_FAILE_FIXED_MSG_US_IN:                             \
-        case MENU_MEMOCA_DECIDE_STATE__SAVELOAD_FAILE_FIXED_MSG_US:                                \
-        case MENU_MEMOCA_DECIDE_STATE__SAVELOAD_FAILE_US_IN:                                       \
-            if (!s_next_mode)                                                                      \
-                break;                                                                             \
-        case MENU_MEMOCA_DECIDE_STATE__SAVELOAD_FAILE_US:                                          \
-            if (!KnMenuMng_CheckCtrlPlay(KUON_MENU__END_SAVE_MENU, 0) && !s_next_mode)             \
-                break;                                                                             \
-        default:                                                                                   \
-            if (Ret || !MemocaMng.checking_on)                                                     \
-            {                                                                                      \
-                menu_load_ok = 0;                                                                  \
-                if (!MemoryCardStart(s_next_mode, MemocaMng.checking_port, MemocaMng.data_index))  \
-                {                                                                                  \
-                    MemocaMng.mode_[MemocaMng.checking_port] = s_next_mode;                        \
-                    MemocaMng.checking_on = 1;                                                     \
-                    s_next_mode = 0;                                                               \
-                }                                                                                  \
-            }                                                                                      \
-        }                                                                                          \
-    }
-
 void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
 {
     int cur;
+
     int old_checking_on = MemocaMng.checking_on;
+
     if (KnMenuMng_CheckCtrlPlay(KUON_MENU__SAVE_MENU, 1))
     {
         cur = KnMenuMng_GetCursorId(KUON_MENU__SAVE_MENU, 1);
@@ -3804,6 +3725,7 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
             break;
         }
     }
+
     if (KnMenuMng_CheckCtrlPlay(KUON_MENU__LOAD_MENU, 1))
     {
         cur = KnMenuMng_GetCursorId(KUON_MENU__LOAD_MENU, 1);
@@ -3816,7 +3738,85 @@ void MI_Evrfrm_Load(union _VARIABLE_UN *pVariable, int id)
             break;
         }
     }
+
     MI_Get_Load(pVariable, id % 100);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -4805,14 +4805,9 @@ void MI_Evrfrm_SL_Scrl(union _VARIABLE_UN *pVariable, int id)
 void MI_Init_SL_Scrl(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Check_SL_Scrl(union _VARIABLE_UN *pVariable, int id) { pVariable->_s32 = 0; }
 
-int stg_str_key;
-int stg_str_vib;
-int stg_str_bgm;
-int stg_str_se;
-int stg_str_voice;
-int stg_str_kido;
-int stg_str_SndMode;
-int stg_str_lang;
+
+
+
 
 void Menu_SettingStore(void)
 {
@@ -4839,12 +4834,15 @@ void Menu_SettingStore(void)
 }
 void MI_Get_Setting(union _VARIABLE_UN *pVariable, int id)
 {
+
     Menu_SettingStore();
 }
 void MI_Set_Setting(union _VARIABLE_UN *pVariable, int id)
 {
+
     Menu_SettingRestore();
 }
+
 void MI_Decide_Setting(union _VARIABLE_UN *pVariable, int id)
 {
     KnMenuWindMng_SetTopWindRate();
@@ -4853,6 +4851,7 @@ void MI_CntUp_Setting(union _VARIABLE_UN *pVariable, int id) {}
 void MI_CntDown_Setting(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Gene1_Setting(union _VARIABLE_UN *pVariable, int id)
 {
+
     GameSt.KeyConfType = 0;
     GameSt.PadVib = 1;
     SetVagMasterVolume(0, 16383);
@@ -4864,6 +4863,7 @@ void MI_Gene1_Setting(union _VARIABLE_UN *pVariable, int id)
 }
 void MI_Gene2_Setting(union _VARIABLE_UN *pVariable, int id)
 {
+
     Menu_SettingStore();
 }
 void MI_Evrfrm_Setting(union _VARIABLE_UN *pVariable, int id) {}
@@ -6199,20 +6199,20 @@ static void ClearTmpMsgDlgStr(void) /* derived name */
 {
     MsgStrCpy((unsigned short *)s_aTmpMsgDlgStr, (const unsigned short *)"");
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* The stick moves the cursor once per push.  Derived name. */
+#define SET_STICK_UDLR(type)                                                                       \
+    if (s_stick_udlr_old != (type) || !s_stick_cursol_on)                                          \
+    {                                                                                              \
+        s_stick_udlr = (type);                                                                     \
+        s_stick_cursol_on = 10;                                                                    \
+    }
+/* A key counts only while no message is open.  Derived names. */
+#define KEY_ON(key)                                                                                \
+    if ((key) && !Menu_IsDialogUse() && !Menu_TD_IsPlay())                                         \
+    return 1
+#define KEY_ON_DIALOG(key)                                                                         \
+    if ((key) && !Menu_TD_IsPlay())                                                                \
+    return 1
 void MI_Get_MsgDlg(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Set_MsgDlg(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Decide_MsgDlg(union _VARIABLE_UN *pVariable, int id) {}
@@ -6317,26 +6317,9 @@ int GetMenuFuncId(unsigned char *pItemName)
     }
     return 0;
 }
-
 static int s_stick_cursol_on = 0;
 static int s_stick_udlr = 0;
 static int s_stick_udlr_old = 0;
-
-/* The stick moves the cursor once per push.  Derived name. */
-#define SET_STICK_UDLR(type)                                                                       \
-    if (s_stick_udlr_old != (type) || !s_stick_cursol_on)                                          \
-    {                                                                                              \
-        s_stick_udlr = (type);                                                                     \
-        s_stick_cursol_on = 10;                                                                    \
-    }
-/* A key counts only while no message is open.  Derived names. */
-#define KEY_ON(key)                                                                                \
-    if ((key) && !Menu_IsDialogUse() && !Menu_TD_IsPlay())                                         \
-    return 1
-#define KEY_ON_DIALOG(key)                                                                         \
-    if ((key) && !Menu_TD_IsPlay())                                                                \
-    return 1
-
 int GetKeyState(enum _MENU__KEY_TYPE_EN key_type)
 {
     PADDATA *lpPad = lpPadData[GameSt.padport];
@@ -6412,14 +6395,28 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
         break;
     case KUON_MENU__START_MENU:
         break;
+
+
+
+
+
+
+
+
+
+
+
+
     case KUON_MENU__ITEM_MENU:
         switch (s_ctrl_func_ctrl_id)
         {
         case 0:
+
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
                 KnMenuModelMng_ReMakeMdl(0);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_ITEM, 1);
+
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_ITEM);
             }
             break;
@@ -6428,16 +6425,19 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
             {
                 KnMenuModelMng_ReMakeMdl(0);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_DOC, 1);
+
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_DOC);
                 book_doc_page = 0;
             }
             break;
         }
+
         break;
     case KUON_MENU__MAIN_MENU:
         switch (s_ctrl_func_ctrl_id)
         {
         case 0:
+
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
                 KnMenuModelMng_ReMakeMdl(0);
@@ -7076,19 +7076,19 @@ void Menu_DialogUpdate(void)
 
 static int s_nokoribi = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+int Menu_GetDialogResult(enum _MENU_DIALOG_RESULT_ID id)
+{
+    return s_aDialogResult[id];
+}
+void Menu_ResetDialog(enum _MENU_DIALOG_RESULT_ID id)
+{
+    s_now_dialog_id = id;
+    s_DialogUseCounter = 0;
+}
+int Menu_IsDialogUse(void)
+{
+    return s_DialogUseCounter;
+}
 void Menu_DialogDraw(void)
 {
     unsigned char alpha = 127.0f * ((10 - s_DialogUseCounter) / 9.0f);
@@ -7193,13 +7193,11 @@ void Menu_SetDialogMsg(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr, i
 {
     Menu_SetDialogMsgStr(id, pMsgStr, arg, type, -1);
 }
-
 /* Derived names: the image has no copy of these functions. */
 void Menu_SetDialogMsgStr(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr, int arg,
                           enum _MENU_DIALOG_CALL_TYPE_EN type, int iSndId)
 {
     unsigned char aTmpStr[1000];
-
     s_now_dialog_id = id;
     if (!pMsgStr)
     {
@@ -7218,27 +7216,11 @@ void Menu_SetDialogMsgStr(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr
             s_no_pad_check = 1;
     }
 }
-
-int Menu_GetDialogResult(enum _MENU_DIALOG_RESULT_ID id)
-{
-    return s_aDialogResult[id];
-}
-
-void Menu_ResetDialog(enum _MENU_DIALOG_RESULT_ID id)
-{
-    s_now_dialog_id = id;
-    s_DialogUseCounter = 0;
-}
-
-int Menu_IsDialogUse(void)
-{
-    return s_DialogUseCounter;
-}
-
 void Menu_UtilUpdate(void)
 {
     if (s_stick_cursol_on > 0) s_stick_cursol_on--;
     if (s_stick_udlr) s_stick_udlr_old = s_stick_udlr;
+
     s_stick_udlr = 0;
 }
 static int no_snd_counter = 0;
@@ -7259,6 +7241,7 @@ int Menu_SND_Play2D(int iSndId, short sVol, short sPitch)
     return 0;
 }
 static enum _MENU__KEY_TYPE_EN s_menu_break_key_type = MENU__KEY_TTPE__DUMMY;
+
 void Menu_SetMenuBreakKeyType(enum _MENU__KEY_TYPE_EN key_type)
 {
     s_menu_break_key_type = key_type;

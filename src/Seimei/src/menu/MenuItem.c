@@ -36,6 +36,163 @@ struct _MENU_ITEM_MNG_ST g_MenuItemMng;
     }                                                                                              \
     pMenuItemMng->state = tmp_next;
 
+/* derived names */
+#define LERP_ARRANGE(out, from, to, ratio)                                                         \
+    out.pos_x = (float)from.pos_x * (1.0f - ratio) + (float)to.pos_x * ratio + 0.5f;               \
+    out.pos_y = (float)from.pos_y * (1.0f - ratio) + (float)to.pos_y * ratio + 0.5f;               \
+    out.size_w = (float)from.size_w * (1.0f - ratio) + (float)to.size_w * ratio + 0.5f;            \
+    out.size_h = (float)from.size_h * (1.0f - ratio) + (float)to.size_h * ratio + 0.5f;            \
+    out.col_r = (float)from.col_r * (1.0f - ratio) + (float)to.col_r * ratio + 0.5f;               \
+    out.col_g = (float)from.col_g * (1.0f - ratio) + (float)to.col_g * ratio + 0.5f;               \
+    out.col_b = (float)from.col_b * (1.0f - ratio) + (float)to.col_b * ratio + 0.5f;               \
+    out.col_a = (float)from.col_a * (1.0f - ratio) + (float)to.col_a * ratio + 0.5f;
+
+/* derived names */
+#define LERP_ARRANGE_2(out, from, to, ratio)                                                       \
+    out.pos_x = (float)to.pos_x * ratio + (float)from.pos_x * (1.0f - ratio) + 0.5f;               \
+    out.pos_y = (float)to.pos_y * ratio + (float)from.pos_y * (1.0f - ratio) + 0.5f;               \
+    out.size_w = (float)to.size_w * ratio + (float)from.size_w * (1.0f - ratio) + 0.5f;            \
+    out.size_h = (float)to.size_h * ratio + (float)from.size_h * (1.0f - ratio) + 0.5f;            \
+    out.col_r = (float)to.col_r * ratio + (float)from.col_r * (1.0f - ratio) + 0.5f;               \
+    out.col_g = (float)to.col_g * ratio + (float)from.col_g * (1.0f - ratio) + 0.5f;               \
+    out.col_b = (float)to.col_b * ratio + (float)from.col_b * (1.0f - ratio) + 0.5f;               \
+    out.col_a = (float)to.col_a * ratio + (float)from.col_a * (1.0f - ratio) + 0.5f;
+
+/* derived names: where the font draws a point of the screen */
+#define FONT_POS_X(x) (256.0f + (0.5f + (512.0f * ((x) - 256.0f)) / 640.0f) - 70.0f)
+#define FONT_POS_Y(y) (224.0f + (0.5f + (448.0f * ((y) - 224.0f)) / 448.0f))
+
+
+
+
+
+
+
+
+
+
+
+
+int MenuItemMng_Initialize(struct _MENU_ITEM_MNG_ST *pMenuItemMng)
+{
+    pMenuItemMng->pMenuItemParam = 0;
+    pMenuItemMng->pParentPosX = 0;
+    pMenuItemMng->pParentPosY = 0;
+    pMenuItemMng->pAnimNum = 0;
+    pMenuItemMng->pAnimList = 0;
+    pMenuItemMng->pTexIdList = 0;
+
+    return 1;
+}
+
+
+int MenuItemMng_Init(struct _MENU_ITEM_MNG_ST *pMenuItemMng,
+                     struct _MENU_ITEM_PARAM_ST *pMenuItemParam, int *pParentPosX, int *pParentPosY,
+                     int *pAnimNum, struct _MENU_ITEM_ANIM_ST *pAnimList, int *pTexIdList)
+{
+
+    if (!pMenuItemMng) { return 0; }
+
+
+
+
+
+    MngState_Init(&pMenuItemMng->mng_state);
+    pMenuItemMng->pMenuItemParam = pMenuItemParam;
+    pMenuItemMng->state_order = MENU_ITEM_MNG__MENU_ITEM_STATE__NONE;
+    pMenuItemMng->pParentPosX = pParentPosX;
+    pMenuItemMng->pParentPosY = pParentPosY;
+    pMenuItemMng->pAnimNum = pAnimNum;
+    pMenuItemMng->pAnimList = pAnimList;
+    pMenuItemMng->pTexIdList = pTexIdList;
+    pMenuItemMng->state = MENU_ITEM_MNG__MENU_ITEM_STATE__NONE;
+    pMenuItemMng->state_order = MENU_ITEM_MNG__MENU_ITEM_STATE__NONE;
+    pMenuItemMng->goto_id = 0;
+    pMenuItemMng->old_draw_pos[0] = 0.0f;
+    pMenuItemMng->old_draw_pos[1] = 0.0f;
+    pMenuItemMng->old_draw_pos[2] = 0.0f;
+    pMenuItemMng->old_draw_pos[3] = 1.0f;
+
+    memset(&pMenuItemMng->wait_flag, 0, sizeof(unsigned int));
+
+
+    if (!pMenuItemMng)
+    {
+        MenuItemMng_Delete(pMenuItemMng);
+
+        return 0;
+    }
+
+
+    pMenuItemMng->MenuItemData.anim_arrange = pMenuItemMng->pMenuItemParam->anim_arrange;
+    pMenuItemMng->MenuItemData.now_frame = 0;
+    pMenuItemMng->MenuItemData.now_anim_id = -1;
+    pMenuItemMng->MenuItemData.now_tex_anim_counter = 0;
+    pMenuItemMng->MenuItemData.anim_play_counter = 0;
+    pMenuItemMng->MenuItemData.func_id = GetMenuFuncId(pMenuItemParam->item_name);
+
+    switch (pMenuItemMng->pMenuItemParam->data_type) { case 1:
+        pMenuItemMng->MenuItemData.variable._s8 = 0;
+        break; case 2: pMenuItemMng->MenuItemData.variable._s16 = 0;
+        break; case 3: pMenuItemMng->MenuItemData.variable._s32 = 0;
+        break; case 4: pMenuItemMng->MenuItemData.variable._s64 = 0;
+        break; case 5: pMenuItemMng->MenuItemData.variable._u8 = 0;
+        break; case 6: pMenuItemMng->MenuItemData.variable._u16 = 0;
+        break; case 7: pMenuItemMng->MenuItemData.variable._u32 = 0;
+        break; case 8: pMenuItemMng->MenuItemData.variable._u64 = 0;
+        break; case 9: pMenuItemMng->MenuItemData.variable._f32 = 0;
+        break; case 10: pMenuItemMng->MenuItemData.variable._u128 = 0;
+        break; case 12: pMenuItemMng->MenuItemData.variable._p8 = 0;
+        break;
+    case 13: pMenuItemMng->MenuItemData.variable._pv = 0;
+        break;
+    }
+    pMenuItemMng->MenuItemData.force_anim_id = -1;
+    pMenuItemMng->MenuItemData.force_anim_ratio = 0.0f;
+
+
+    pMenuItemMng->mng_state.state = 2;
+
+    return 1;
+
+}
+
+/* derived names */
+static void SetItemAnim(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int anim_id, int play_num)
+{
+    if (play_num - 1 < 0)
+    {
+        anim_id = -1;
+    }
+    pMenuItemMng->MenuItemData.anim_play_counter = play_num - 1;
+    pMenuItemMng->MenuItemData.now_anim_id = anim_id;
+    if (pMenuItemMng->MenuItemData.now_anim_id != -1)
+    {
+        pMenuItemMng->MenuItemData.now_frame = 0;
+    }
+}
+
+static void LerpArrange(struct _MENU_ITEM_ANIM_ARRANGE_ST *pOut,
+                        struct _MENU_ITEM_ANIM_ARRANGE_ST *pParamA,
+                        struct _MENU_ITEM_ANIM_ARRANGE_ST *pParamB, float ratio)
+{
+    pOut->pos_x = (float)pParamA->pos_x * (1.0f - ratio) + (float)pParamB->pos_x * ratio + 0.5f;
+    pOut->pos_y = (float)pParamA->pos_y * (1.0f - ratio) + (float)pParamB->pos_y * ratio + 0.5f;
+    pOut->size_w = (float)pParamA->size_w * (1.0f - ratio) + (float)pParamB->size_w * ratio + 0.5f;
+    pOut->size_h = (float)pParamA->size_h * (1.0f - ratio) + (float)pParamB->size_h * ratio + 0.5f;
+    pOut->col_r = (float)pParamA->col_r * (1.0f - ratio) + (float)pParamB->col_r * ratio + 0.5f;
+    pOut->col_g = (float)pParamA->col_g * (1.0f - ratio) + (float)pParamB->col_g * ratio + 0.5f;
+    pOut->col_b = (float)pParamA->col_b * (1.0f - ratio) + (float)pParamB->col_b * ratio + 0.5f;
+    pOut->col_a = (float)pParamA->col_a * (1.0f - ratio) + (float)pParamB->col_a * ratio + 0.5f;
+}
+
+static int MenuItemMng_RelativeData_Add(struct _MENU_ITEM_ANIM_ARRANGE_ST *pOut,
+                                        struct _MENU_ITEM_ANIM_ARRANGE_ST *pParamA,
+                                        struct _MENU_ITEM_ANIM_ARRANGE_ST *pParamB,
+                                        unsigned int relative_flag_set);
+
+
+
 /* derived name: what the item does by its kind and by the function's number */
 #define EXE_ITEM_FUNC(func)                                                                        \
     {                                                                                              \
@@ -115,28 +272,6 @@ struct _MENU_ITEM_MNG_ST g_MenuItemMng;
             }                                                                                      \
         }                                                                                          \
     }
-
-/* derived names */
-#define LERP_ARRANGE(out, from, to, ratio)                                                         \
-    out.pos_x = (float)from.pos_x * (1.0f - ratio) + (float)to.pos_x * ratio + 0.5f;               \
-    out.pos_y = (float)from.pos_y * (1.0f - ratio) + (float)to.pos_y * ratio + 0.5f;               \
-    out.size_w = (float)from.size_w * (1.0f - ratio) + (float)to.size_w * ratio + 0.5f;            \
-    out.size_h = (float)from.size_h * (1.0f - ratio) + (float)to.size_h * ratio + 0.5f;            \
-    out.col_r = (float)from.col_r * (1.0f - ratio) + (float)to.col_r * ratio + 0.5f;               \
-    out.col_g = (float)from.col_g * (1.0f - ratio) + (float)to.col_g * ratio + 0.5f;               \
-    out.col_b = (float)from.col_b * (1.0f - ratio) + (float)to.col_b * ratio + 0.5f;               \
-    out.col_a = (float)from.col_a * (1.0f - ratio) + (float)to.col_a * ratio + 0.5f;
-
-/* derived names */
-#define LERP_ARRANGE_2(out, from, to, ratio)                                                       \
-    out.pos_x = (float)to.pos_x * ratio + (float)from.pos_x * (1.0f - ratio) + 0.5f;               \
-    out.pos_y = (float)to.pos_y * ratio + (float)from.pos_y * (1.0f - ratio) + 0.5f;               \
-    out.size_w = (float)to.size_w * ratio + (float)from.size_w * (1.0f - ratio) + 0.5f;            \
-    out.size_h = (float)to.size_h * ratio + (float)from.size_h * (1.0f - ratio) + 0.5f;            \
-    out.col_r = (float)to.col_r * ratio + (float)from.col_r * (1.0f - ratio) + 0.5f;               \
-    out.col_g = (float)to.col_g * ratio + (float)from.col_g * (1.0f - ratio) + 0.5f;               \
-    out.col_b = (float)to.col_b * ratio + (float)from.col_b * (1.0f - ratio) + 0.5f;               \
-    out.col_a = (float)to.col_a * ratio + (float)from.col_a * (1.0f - ratio) + 0.5f;
 
 /* derived name: one frame of the animation being played */
 #define UPDATE_ITEM_ANIM()                                                                         \
@@ -243,141 +378,6 @@ struct _MENU_ITEM_MNG_ST g_MenuItemMng;
             break;                                                                                 \
         }                                                                                          \
     }
-
-/* derived names: where the font draws a point of the screen */
-#define FONT_POS_X(x) (256.0f + (0.5f + (512.0f * ((x) - 256.0f)) / 640.0f) - 70.0f)
-#define FONT_POS_Y(y) (224.0f + (0.5f + (448.0f * ((y) - 224.0f)) / 448.0f))
-
-int MenuItemMng_Initialize(struct _MENU_ITEM_MNG_ST *pMenuItemMng)
-{
-    pMenuItemMng->pMenuItemParam = 0;
-    pMenuItemMng->pParentPosX = 0;
-    pMenuItemMng->pParentPosY = 0;
-    pMenuItemMng->pAnimNum = 0;
-    pMenuItemMng->pAnimList = 0;
-    pMenuItemMng->pTexIdList = 0;
-    return 1;
-}
-int MenuItemMng_Init(struct _MENU_ITEM_MNG_ST *pMenuItemMng,
-                     struct _MENU_ITEM_PARAM_ST *pMenuItemParam, int *pParentPosX, int *pParentPosY,
-                     int *pAnimNum, struct _MENU_ITEM_ANIM_ST *pAnimList, int *pTexIdList)
-{
-    if (!pMenuItemMng) { return 0; }
-    MngState_Init(&pMenuItemMng->mng_state);
-    pMenuItemMng->pMenuItemParam = pMenuItemParam;
-    pMenuItemMng->state_order = MENU_ITEM_MNG__MENU_ITEM_STATE__NONE;
-    pMenuItemMng->pParentPosX = pParentPosX;
-    pMenuItemMng->pParentPosY = pParentPosY;
-    pMenuItemMng->pAnimNum = pAnimNum;
-    pMenuItemMng->pAnimList = pAnimList;
-    pMenuItemMng->pTexIdList = pTexIdList;
-    pMenuItemMng->state = MENU_ITEM_MNG__MENU_ITEM_STATE__NONE;
-    pMenuItemMng->state_order = MENU_ITEM_MNG__MENU_ITEM_STATE__NONE;
-    pMenuItemMng->goto_id = 0;
-    pMenuItemMng->old_draw_pos[0] = 0.0f;
-    pMenuItemMng->old_draw_pos[1] = 0.0f;
-    pMenuItemMng->old_draw_pos[2] = 0.0f;
-    pMenuItemMng->old_draw_pos[3] = 1.0f;
-    memset(&pMenuItemMng->wait_flag, 0, sizeof(unsigned int));
-    if (!pMenuItemMng)
-    {
-        MenuItemMng_Delete(pMenuItemMng);
-        return 0;
-    }
-    pMenuItemMng->MenuItemData.anim_arrange = pMenuItemMng->pMenuItemParam->anim_arrange;
-    pMenuItemMng->MenuItemData.now_frame = 0;
-    pMenuItemMng->MenuItemData.now_anim_id = -1;
-    pMenuItemMng->MenuItemData.now_tex_anim_counter = 0;
-    pMenuItemMng->MenuItemData.anim_play_counter = 0;
-    pMenuItemMng->MenuItemData.func_id = GetMenuFuncId(pMenuItemParam->item_name);
-    switch (pMenuItemMng->pMenuItemParam->data_type) { case 1:
-        pMenuItemMng->MenuItemData.variable._s8 = 0;
-        break; case 2: pMenuItemMng->MenuItemData.variable._s16 = 0;
-        break; case 3: pMenuItemMng->MenuItemData.variable._s32 = 0;
-        break; case 4: pMenuItemMng->MenuItemData.variable._s64 = 0;
-        break; case 5: pMenuItemMng->MenuItemData.variable._u8 = 0;
-        break; case 6: pMenuItemMng->MenuItemData.variable._u16 = 0;
-        break; case 7: pMenuItemMng->MenuItemData.variable._u32 = 0;
-        break; case 8: pMenuItemMng->MenuItemData.variable._u64 = 0;
-        break; case 9: pMenuItemMng->MenuItemData.variable._f32 = 0;
-        break; case 10: pMenuItemMng->MenuItemData.variable._u128 = 0;
-        break; case 12: pMenuItemMng->MenuItemData.variable._p8 = 0;
-        break;
-    case 13: pMenuItemMng->MenuItemData.variable._pv = 0;
-        break;
-    }
-    pMenuItemMng->MenuItemData.force_anim_id = -1;
-    pMenuItemMng->MenuItemData.force_anim_ratio = 0.0f;
-    pMenuItemMng->mng_state.state = 2;
-    return 1;
-}
-
-/* derived names */
-static void SetItemAnim(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int anim_id, int play_num)
-{
-    if (play_num - 1 < 0)
-    {
-        anim_id = -1;
-    }
-    pMenuItemMng->MenuItemData.anim_play_counter = play_num - 1;
-    pMenuItemMng->MenuItemData.now_anim_id = anim_id;
-    if (pMenuItemMng->MenuItemData.now_anim_id != -1)
-    {
-        pMenuItemMng->MenuItemData.now_frame = 0;
-    }
-}
-
-static void LerpArrange(struct _MENU_ITEM_ANIM_ARRANGE_ST *pOut,
-                        struct _MENU_ITEM_ANIM_ARRANGE_ST *pParamA,
-                        struct _MENU_ITEM_ANIM_ARRANGE_ST *pParamB, float ratio)
-{
-    pOut->pos_x = (float)pParamA->pos_x * (1.0f - ratio) + (float)pParamB->pos_x * ratio + 0.5f;
-    pOut->pos_y = (float)pParamA->pos_y * (1.0f - ratio) + (float)pParamB->pos_y * ratio + 0.5f;
-    pOut->size_w = (float)pParamA->size_w * (1.0f - ratio) + (float)pParamB->size_w * ratio + 0.5f;
-    pOut->size_h = (float)pParamA->size_h * (1.0f - ratio) + (float)pParamB->size_h * ratio + 0.5f;
-    pOut->col_r = (float)pParamA->col_r * (1.0f - ratio) + (float)pParamB->col_r * ratio + 0.5f;
-    pOut->col_g = (float)pParamA->col_g * (1.0f - ratio) + (float)pParamB->col_g * ratio + 0.5f;
-    pOut->col_b = (float)pParamA->col_b * (1.0f - ratio) + (float)pParamB->col_b * ratio + 0.5f;
-    pOut->col_a = (float)pParamA->col_a * (1.0f - ratio) + (float)pParamB->col_a * ratio + 0.5f;
-}
-
-static int MenuItemMng_RelativeData_Add(struct _MENU_ITEM_ANIM_ARRANGE_ST *pOut,
-                                        struct _MENU_ITEM_ANIM_ARRANGE_ST *pParamA,
-                                        struct _MENU_ITEM_ANIM_ARRANGE_ST *pParamB,
-                                        unsigned int relative_flag_set);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 int MenuItemMng_Update(struct _MENU_ITEM_MNG_ST *pMenuItemMng,
                        struct _MENU_ITEM_GET_SET_DATA_ST *pItemGS)

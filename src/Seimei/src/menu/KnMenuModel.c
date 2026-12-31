@@ -49,58 +49,6 @@ struct _KN_MENU_MODEL_MNG_ST {
     struct _KMM_DATA_ST KMM_Data[MENU_MODEL_NUM]; /* 36 */
 };
 
-struct menu_map_icon_data_header_st {
-    unsigned int dmy : 32; /* 0 */
-};
-
-struct _MENU_MAP_ICON_DATA_HEADER_ST {
-    unsigned long magic_code;                       /* 0 */
-    unsigned long file_size;                        /* 8 */
-    unsigned short version_id;                      /* 16 */
-    unsigned short dmy1;                            /* 18 */
-    unsigned int info_num;                          /* 20 */
-    unsigned int data_num;                          /* 24 */
-    struct menu_map_icon_data_header_st mmidh_flag; /* 28 */
-    unsigned char aFilename[32];                    /* 32 */
-};
-
-struct menu_map_icon_info_st {
-    unsigned int dmy : 1; /* 0 */
-};
-
-struct _MENU_MAP_ICON_INFO_ST {
-    int id;                                 /* 0 */
-    struct menu_map_icon_info_st mmii_flag; /* 4 */
-    int tex_size_x;                         /* 8 */
-    int tex_size_y;                         /* 12 */
-    int pos_x;                              /* 16 */
-    int pos_y;                              /* 20 */
-    int size_x;                             /* 24 */
-    int size_y;                             /* 28 */
-    unsigned char aTexName[32];             /* 32 */
-};
-
-struct menu_map_icon_data_st {
-    unsigned int tex_to_world : 1;      /* 0 */
-    unsigned int no_use : 1;            /* 0 */
-    unsigned int ignore_event_flag : 1; /* 0 */
-    unsigned int dmy : 29;              /* 0 */
-};
-
-struct _MENU_MAP_ICON_DATA_ST {
-    int id;                                 /* 0 */
-    int icon_info_id;                       /* 4 */
-    int map_id;                             /* 8 */
-    int event_flag;                         /* 12 */
-    float pos_x;                            /* 16 */
-    float pos_y;                            /* 20 */
-    float ang;                              /* 24 */
-    struct menu_map_icon_data_st mmid_flag; /* 28 */
-    int icon_data_id[3];                    /* 32 */
-    short icon_data_id_icon_offset_x;       /* 44 */
-    short icon_data_id_icon_offset_y;       /* 46 */
-};
-
 extern sceVu0FMATRIX g_UnitMat; /* String.c */
 
 static struct _KN_MENU_MODEL_MNG_ST s_KnMenuModelMng;
@@ -122,22 +70,53 @@ void *s_GetItemBG = 0;
 
 static void KnMenuMedelDrawMap(void);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int KnMenuModelMng_Init(void)
 {
     int i;
     if (pKnMenuModelMng == 0) { return 0; }
+
+
+
+
+
+
+
+
     MngState_Init(&pKnMenuModelMng->mng_state);
     for (i = 0; i < MENU_MODEL_NUM; i++)
     {
         pKnMenuModelMng->KMM_Data[i].draw_on = 0;
     }
+
+
     if (pKnMenuModelMng == 0)
     {
         if (pKnMenuModelMng != 0) { pKnMenuModelMng->mng_state.state = 0; }
+
         return 0;
     }
+
+
+
     pKnMenuModelMng->mng_state.state = 2;
+
     return 1;
+
 }
 
 static unsigned int s_ctrler_state_counter = 2;
@@ -158,65 +137,8 @@ static int s_ctrler_state_init_on = 1;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void KnMenuModelMng_ResetCtrlerAnim(void)
-{
-    struct _mdlmng *pMdlMng = &MdlMng[MENU_MODEL_MNG + 14];
-    s_ctrler_state_init_on = 1;
-    switch (GameSt.KeyConfType)
-    {
-    case 0:
-
-        s_ctrler_state = MSSDT_DOWN;
-        ChangeAnimParam(pMdlMng, 5, 0.0f);
-        fsvu0_CopyVectorF(pMdlMng->Pos, MenuModelDefPos[14]);
-        fsvu0_CopyVectorF(pMdlMng->Ang, g_ZeroVec);
-        CsMngRtaSetMat((unsigned int)pMdlMng, g_UnitMat, RTA_MNG__SET_MAT_TYPE__INIT);
-        break;
-    case 1:
-
-        s_ctrler_state = MSSDT_UP;
-        ChangeAnimParam(pMdlMng, 5, 0.0f);
-        fsvu0_CopyVectorF(pMdlMng->Pos, MenuModelDefPos[14]);
-        fsvu0_CopyVectorF(pMdlMng->Ang, g_ZeroVec);
-        pMdlMng->Ang[1] = 0.682954967f;
-        break;
-    }
-}
 sceVu0FVECTOR s_mm_cam_pos = {0};
 sceVu0FVECTOR s_mm_cam_target_pos = {0};
-int Menu_CheckMapMove(void) { return 0; }
-static int s_MoveMentHelpId = 100384;
-int Menu_GetMovementHelpId(void) { return s_MoveMentHelpId; }
 
 /* derived name: move the point the map's camera goes to, and keep it on the map */
 static void AddMmCamTargetPos(float x, float y)
@@ -245,6 +167,57 @@ static void AddMmCamTargetPos(float x, float y)
     }
 }
 
+/* derived name: move a row of the main menu towards its place */
+#define MOVE_MODEL(id)                                                                             \
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 3)                             \
+    {                                                                                              \
+        for (j = 0; j < 12; j++)                                                                   \
+        {                                                                                          \
+            MdlMng[MENU_MODEL_MNG + (id)].Pos[0] +=                                                \
+                0.1f *                                                                             \
+                (MenuModelDefPos[id][0] + MenuModelTargetPosOffset[MenuModelPosState[id]][0] -     \
+                 MdlMng[MENU_MODEL_MNG + (id)].Pos[0]);                                            \
+            MdlMng[MENU_MODEL_MNG + (id)].Pos[1] +=                                                \
+                0.1f *                                                                             \
+                (MenuModelDefPos[id][1] + MenuModelTargetPosOffset[MenuModelPosState[id]][1] -     \
+                 MdlMng[MENU_MODEL_MNG + (id)].Pos[1]);                                            \
+            MdlMng[MENU_MODEL_MNG + (id)].Pos[2] +=                                                \
+                0.1f *                                                                             \
+                (MenuModelDefPos[id][2] + MenuModelTargetPosOffset[MenuModelPosState[id]][2] -     \
+                 MdlMng[MENU_MODEL_MNG + (id)].Pos[2]);                                            \
+        }                                                                                          \
+    }
+
+void KnMenuModelMng_ResetCtrlerAnim(void)
+{
+    struct _mdlmng *pMdlMng = &MdlMng[MENU_MODEL_MNG + 14];
+    s_ctrler_state_init_on = 1;
+    switch (GameSt.KeyConfType)
+    {
+    case 0:
+
+        s_ctrler_state = MSSDT_DOWN;
+        ChangeAnimParam(pMdlMng, 5, 0.0f);
+        fsvu0_CopyVectorF(pMdlMng->Pos, MenuModelDefPos[14]);
+        fsvu0_CopyVectorF(pMdlMng->Ang, g_ZeroVec);
+        CsMngRtaSetMat((unsigned int)pMdlMng, g_UnitMat, RTA_MNG__SET_MAT_TYPE__INIT);
+        break;
+    case 1:
+
+        s_ctrler_state = MSSDT_UP;
+        ChangeAnimParam(pMdlMng, 5, 0.0f);
+        fsvu0_CopyVectorF(pMdlMng->Pos, MenuModelDefPos[14]);
+        fsvu0_CopyVectorF(pMdlMng->Ang, g_ZeroVec);
+        pMdlMng->Ang[1] = 0.682954967f;
+        break;
+    }
+}
+int Menu_CheckMapMove(void)
+{
+    return 0; }
+static int s_MoveMentHelpId = 100384;
+int Menu_GetMovementHelpId(void) { return s_MoveMentHelpId; }
+
 void Menu_SetMmCamPos(int pos_tex_id, int target_tex_id, int cursol_pos_on)
 {
     if (pos_tex_id >= 0)
@@ -258,9 +231,16 @@ void Menu_SetMmCamPos(int pos_tex_id, int target_tex_id, int cursol_pos_on)
     if (cursol_pos_on > 0)
     {
         sceVu0FVECTOR my_pos;
+
         fsvu0_CopyVectorF(my_pos, MdlMng[160].Pos);
         if (GameSt.sceneNo >= 51 && GameSt.sceneNo < 60)
         {
+
+
+
+
+
+
             my_pos[0] -= -3.00372028f;
             my_pos[1] -= 0.59543699f;
             my_pos[2] -= -43.0023041f;
@@ -275,16 +255,36 @@ void Menu_SetMmCamPos(int pos_tex_id, int target_tex_id, int cursol_pos_on)
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
 enum _MENU_SETTING_STICK_DATA_TYPE_EN KnMenuModelMng_GetCtrlerState(void)
 {
     return s_ctrler_state;
 }
+
+
 int KnMenuModelMng_Update(void)
 { int i;
     int on_off;
     struct _mdlmng *pMdlMng;
     if (pKnMenuModelMng == 0) { return 0; }
+
     if (MngState_UpdateExeCheck(&pKnMenuModelMng->mng_state) != 1) { return 0; }
+
+
+
+
+
 
 
 
@@ -915,57 +915,57 @@ void *s_pIconTexList = 0;
 
 
 
+struct menu_map_icon_data_header_st {
+    unsigned int dmy : 32; /* 0 */
+};
 
+struct _MENU_MAP_ICON_DATA_HEADER_ST {
+    unsigned long magic_code;                       /* 0 */
+    unsigned long file_size;                        /* 8 */
+    unsigned short version_id;                      /* 16 */
+    unsigned short dmy1;                            /* 18 */
+    unsigned int info_num;                          /* 20 */
+    unsigned int data_num;                          /* 24 */
+    struct menu_map_icon_data_header_st mmidh_flag; /* 28 */
+    unsigned char aFilename[32];                    /* 32 */
+};
 
+struct menu_map_icon_info_st {
+    unsigned int dmy : 1; /* 0 */
+};
 
+struct _MENU_MAP_ICON_INFO_ST {
+    int id;                                 /* 0 */
+    struct menu_map_icon_info_st mmii_flag; /* 4 */
+    int tex_size_x;                         /* 8 */
+    int tex_size_y;                         /* 12 */
+    int pos_x;                              /* 16 */
+    int pos_y;                              /* 20 */
+    int size_x;                             /* 24 */
+    int size_y;                             /* 28 */
+    unsigned char aTexName[32];             /* 32 */
+};
 
+struct menu_map_icon_data_st {
+    unsigned int tex_to_world : 1;      /* 0 */
+    unsigned int no_use : 1;            /* 0 */
+    unsigned int ignore_event_flag : 1; /* 0 */
+    unsigned int dmy : 29;              /* 0 */
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+struct _MENU_MAP_ICON_DATA_ST {
+    int id;                                 /* 0 */
+    int icon_info_id;                       /* 4 */
+    int map_id;                             /* 8 */
+    int event_flag;                         /* 12 */
+    float pos_x;                            /* 16 */
+    float pos_y;                            /* 20 */
+    float ang;                              /* 24 */
+    struct menu_map_icon_data_st mmid_flag; /* 28 */
+    int icon_data_id[3];                    /* 32 */
+    short icon_data_id_icon_offset_x;       /* 44 */
+    short icon_data_id_icon_offset_y;       /* 46 */
+};
 
 int Menu_ReLoadFile_MapIconData(int flag)
 {
@@ -1301,23 +1301,23 @@ int KnMenuModelMng_Delete(void)
 
 
 
+/* derived name: place a model of the menus and hide it */
+#define SET_MODEL_DEF_POS(id, x, y, z, rate)                                                       \
+    if (pMdlMng[id].bUse)                                                                          \
+    {                                                                                              \
+        MenuModelDefPos[id][0] = x;                                                                \
+        MenuModelDefPos[id][1] = y;                                                                \
+        MenuModelDefPos[id][2] = z;                                                                \
+        MenuModelDefPos[id][2] *= rate;                                                            \
+        MenuModelDefPos[id][3] = 1.0f;                                                             \
+        fsvu0_CopyVectorF(pMdlMng[id].Pos, MenuModelDefPos[id]);                                   \
+        pMdlMng[id].bErase = 1;                                                                    \
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* derived name: make a model that wears cloth */
+#define MAKE_CLOTH_MODEL(id, data)                                                                 \
+    SetMdlMng(&pMdlMng[id], &MdlData[data]);                                                       \
+    CsMngMakeRtaData((unsigned int)&pMdlMng[id]);
 
 int KnMenuModelMng_ReLoadMdl(enum _KUON_MENU__RELOAD_FLAG_EN load_flag, int async_wait_on)
 {
@@ -1516,29 +1516,29 @@ int KnMenuModelMng_ReLoadMdl(enum _KUON_MENU__RELOAD_FLAG_EN load_flag, int asyn
 
 }
 
-/* derived name: place a model of the menus and hide it */
-#define SET_MODEL_DEF_POS(id, x, y, z, rate)                                                       \
-    if (pMdlMng[id].bUse)                                                                          \
-    {                                                                                              \
-        MenuModelDefPos[id][0] = x;                                                                \
-        MenuModelDefPos[id][1] = y;                                                                \
-        MenuModelDefPos[id][2] = z;                                                                \
-        MenuModelDefPos[id][2] *= rate;                                                            \
-        MenuModelDefPos[id][3] = 1.0f;                                                             \
-        fsvu0_CopyVectorF(pMdlMng[id].Pos, MenuModelDefPos[id]);                                   \
-        pMdlMng[id].bErase = 1;                                                                    \
-    }
 
-/* derived name: make a model that wears cloth */
-#define MAKE_CLOTH_MODEL(id, data)                                                                 \
-    SetMdlMng(&pMdlMng[id], &MdlData[data]);                                                       \
-    CsMngMakeRtaData((unsigned int)&pMdlMng[id]);
+
+
+
+
+
+
 
 int KnMenuModelMng_ReMakeMdl(enum _KUON_MENU__RELOAD_FLAG_EN load_flag)
 {
     int i;
     struct _mdlmng *pMdlMng;
+
+
+
+
     if (MngState_DrawExeCheck(&pKnMenuModelMng->mng_state) != 1) { return 1; }
+
+
+
+
+
+
 
 
     FlushCache(0);
@@ -1690,26 +1690,8 @@ void Menu_SetModelState(int menu_id, int ctrl_id, int state, union _VARIABLE_UN 
     if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 6) { MenuModelPosState[6] = 0; }
     if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 6) { MenuModelPosState[7] = 0; }
 
-/* derived name: move a row of the main menu towards its place */
-#define MOVE_MODEL(id)                                                                             \
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 3)                             \
-    {                                                                                              \
-        for (j = 0; j < 12; j++)                                                                   \
-        {                                                                                          \
-            MdlMng[MENU_MODEL_MNG + (id)].Pos[0] +=                                                \
-                0.1f *                                                                             \
-                (MenuModelDefPos[id][0] + MenuModelTargetPosOffset[MenuModelPosState[id]][0] -     \
-                 MdlMng[MENU_MODEL_MNG + (id)].Pos[0]);                                            \
-            MdlMng[MENU_MODEL_MNG + (id)].Pos[1] +=                                                \
-                0.1f *                                                                             \
-                (MenuModelDefPos[id][1] + MenuModelTargetPosOffset[MenuModelPosState[id]][1] -     \
-                 MdlMng[MENU_MODEL_MNG + (id)].Pos[1]);                                            \
-            MdlMng[MENU_MODEL_MNG + (id)].Pos[2] +=                                                \
-                0.1f *                                                                             \
-                (MenuModelDefPos[id][2] + MenuModelTargetPosOffset[MenuModelPosState[id]][2] -     \
-                 MdlMng[MENU_MODEL_MNG + (id)].Pos[2]);                                            \
-        }                                                                                          \
-    }
+
+
 
     MOVE_MODEL(2);
     MOVE_MODEL(3);
@@ -1717,4 +1699,6 @@ void Menu_SetModelState(int menu_id, int ctrl_id, int state, union _VARIABLE_UN 
     MOVE_MODEL(5);
     MOVE_MODEL(6);
     MOVE_MODEL(7);
+
+
 }
