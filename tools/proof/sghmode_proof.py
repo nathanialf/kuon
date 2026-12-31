@@ -30,7 +30,7 @@ import line_check  # noqa: E402
 import ptclmng_proof as pp  # noqa: E402
 
 DOC = ip.ROOT / "docs/SGHMODE_PROOF.md"
-SRC = "src/Seimei/src/MiniGame/sgh/sghMode.c"
+SRC = "Seimei/src/MiniGame/sgh/sghMode.c"
 FN = "__sghMode_OrderPlayerEnd"
 B52 = "mwcps2-3.0b52-030722"
 Row = ip.Row
@@ -204,7 +204,7 @@ def part_image():
     """What .symtab, .line and .debug say."""
     base = ip.Base.get()
     lo, words, _ = base.file(SRC)[FN]
-    unit = next(u for p, u in base.dump.files.items() if p.replace("\\", "/").endswith(SRC.removeprefix("src")))
+    unit = next(u for p, u in base.dump.files.items() if p.replace("\\", "/").endswith("/" + SRC))
     die, lines = next((d, n) for d, n in dd.functions(base.dump, unit) if d.name() == FN)
     at = collections.OrderedDict()
     for n, a in lines:

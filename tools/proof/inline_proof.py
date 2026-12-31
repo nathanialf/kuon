@@ -67,7 +67,7 @@ def row_of(src):
     return word, [f for f in shlex.split(flags) if f != "-g"]
 
 
-GAME_ROW = row_of("src/Seimei/x")
+GAME_ROW = row_of("Seimei/x")
 ROW = GAME_ROW[1]
 CC = ROOT / "tools/cc"
 PARTS = ("image", "binary", "pragmas", "keywords", "options", "structures", "builds", "linker", "files", "alpha", "minimal")
@@ -715,7 +715,7 @@ def part_linker():
 GAME = {"SfxFormat.c": "sfx/", "SfxMng.c": "sfx/", "SfxCommon.c": "sfx/", "SfxDraw.c": "sfx/", "SfxFlicker.c": "sfx/",
         "SfxDomanString.c": "sfx/", "PtclMng.c": "sfx/", "SfxCommon.h": "sfx/", "SfxFormat.h": "sfx/", "Rta.c": "", "Rta.h": "",
         "DrawOT.c": "", "SfxTracer.c": "sfx/"}
-HEADER = "src/Seimei/src/sfx/SfxCommon.h"
+HEADER = "Seimei/src/sfx/SfxCommon.h"
 SFX = ["SfxMng.c", "SfxCommon.c", "SfxDraw.c", "SfxFlicker.c", "SfxDomanString.c", "PtclMng.c"]
 
 
@@ -726,7 +726,7 @@ def landed():
 
 
 def where(name):
-    return f"src/Seimei/src/{GAME[name]}{name}"
+    return f"Seimei/src/{GAME[name]}{name}"
 
 
 class Base:
@@ -746,7 +746,7 @@ class Base:
         self.bind = {(n, lo): b for n, k, b, lo, _ in image_symbols() if k == "FUNC"}
 
     def unit(self, src):
-        tail = "/" + src.removeprefix("src/")
+        tail = "/" + src
         return next(u for p, u in self.dump.files.items() if p.replace("\\", "/").endswith(tail))
 
     def file(self, src):
@@ -791,9 +791,10 @@ class Tree:
             for c, text in self.over.items():
                 if os.path.dirname(c) == rel:
                     (t / c).write_text(text, encoding="latin-1")
+        view("Seimei")
         view("src")
         r = subprocess.run([str(CC / "wibo"), str(exe or CC / B38 / "mwccps2.exe"), "-c", *ROW, *extra, "-I-", "-cwd", "source", "-ir",
-                            "src/Seimei", "-i", "src/include", "-i", f"build/{kuon_version.SLUG if hasattr(kuon_version, 'SLUG') else 'aug2'}/inc",
+                            "Seimei", "-i", "src/include", "-i", f"build/{kuon_version.SLUG if hasattr(kuon_version, 'SLUG') else 'aug2'}/inc",
                             "-o", "o.o", src], cwd=t, capture_output=True, text=True, errors="replace",
                            env={**os.environ, "MWCIncludes": "src/include"})
         o = t / "o.o"
@@ -868,7 +869,7 @@ def users_of(src):
     if not src.endswith(".h"):
         return [src]
     inc = lambda p: {m.lower() for m in re.findall(r'(?m)^\s*#\s*include\s+"(?:[^"]*/)?([^"/]+)"', p.read_text(encoding="latin-1"))}  # noqa: E731
-    reach, near = {os.path.basename(src).lower()}, {h.name.lower(): inc(h) for h in (ROOT / "src/Seimei").rglob("*.h")}
+    reach, near = {os.path.basename(src).lower()}, {h.name.lower(): inc(h) for h in (ROOT / "Seimei").rglob("*.h")}
     while more := {h for h, i in near.items() if i & reach} - reach:
         reach |= more
     return [s for s in landed() if inc(ROOT / s) & reach]
@@ -1053,7 +1054,7 @@ def part_files():
     t = tree.text(where("DrawOT.c"))
     rows.append(Row("DrawOT.c", "its own product", "no keyword and no pragma in the file" if not re.search(r"\binline\b|inline_max", t) else "keyword",
                     "equal" if not known["DrawOT.c"] else "breaks"))
-    headers = {str(h.relative_to(ROOT)) for h in (ROOT / "src/Seimei").rglob("*.h")}
+    headers = {str(h.relative_to(ROOT)) for h in (ROOT / "Seimei").rglob("*.h")}
     kw = [s for s in {*landed(), *headers} if KEYWORD.search(strip(tree.text(s) or ""))]
     rows.append(Row("every game source and header", "search for the keyword", ", ".join(sorted(os.path.basename(k) for k in kw)), "listed below"))
     return rows

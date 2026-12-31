@@ -66,8 +66,9 @@ own `README.md`. Details: `docs/BUILDING.md`.
 
 ## Layout
 
-- `src/Seimei/`: the game, in the developer's own directories
-  (`C:\cs4\Seimei\` in the debug information).
+- `Seimei/`: the game, in the developer's own directories
+  (`C:\cs4\Seimei\` in the debug information; the root of the repository
+  stands for `C:\cs4`).
 - `src/fslib/`: FromSoftware's libraries that carry no debug information in
   the base.
 - `src/sce/`: Sony's SDK libraries and the C runtime, written from the bytes.

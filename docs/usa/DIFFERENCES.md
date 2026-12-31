@@ -35,8 +35,10 @@ locals of `main` are derived; the ELF is stripped.
 
 `SetScreenPointLight`, `KnMenuModelMng_Draw` and `MenuItemMng_Update` have no
 block. They come out as each ELF has them from the state of the compiler's
-process: for `aug2` it had compiled `sghKoma.c` before the rest, for `usa` it
-compiled that file once more at the end (`docs/DECISIONS.md`, "The developer's
+process. In `usa` they are what one run of the compiler over the files in link
+order gives. In `aug2` they are what it gives when it has compiled `sghKoma.c`
+before. `usa` too needs that file a second time, at the end, but for
+`__sghKoma_AnimeMove` alone, which is equal in the two (`docs/DECISIONS.md`, "The developer's
 compiler process"; `compiled_before` and `compiled_again` in
 `tools/kuon_version.py`).
 

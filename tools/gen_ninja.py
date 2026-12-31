@@ -8,7 +8,7 @@ of config/link_order.<slug>.txt is compiled on its own, with the compiler
 prefix (the longest matching prefix; flags are per prefix, never per file or
 function). mwldps2 links the objects in that file's order with the tracked
 command file config/link.<slug>.lcf, and the gate (tools/check_elf.py) is the
-last step. A tracked .c under src/ that the link order does not list is an
+last step. A tracked .c under Seimei/ or src/ that the link order does not list is an
 error: nothing sits in the tree that the link does not hold. The initialisers config/data.<slug>.txt
 names are written before the source that includes them is compiled
 (tools/gen_data_inc.py); a row whose source does not include its file, or is
@@ -78,7 +78,8 @@ def main() -> int:
     slug = p["slug"]
     sources = read_link_order()
     flags = read_flags(p["flags"])
-    on_disk = set(subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "src/*.c", "src/*.s", "src/*.dsm", "src/*.vsm"],
+    on_disk = set(subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard",
+                              *(f"{d}/*.{e}" for d in ("Seimei", "src") for e in ("c", "s", "dsm", "vsm"))],
                                  cwd=ROOT, capture_output=True, text=True).stdout.split())
     patch_sources = [f"{KPATCH_DIR}/{f}" for _, _, files in KPATCH for f in files]
     absent = sorted(s for s in sources if not (ROOT / s).exists())
@@ -160,7 +161,7 @@ def main() -> int:
         h = f"{b}/kpatch/{name}.h"
         patch_headers.append(h)
         out += [f"build {h}: kpatch {' '.join(po)} | tools/link_kpatch.py", f"  name = {name}", f"  addr = {addr:#x}"]
-    headers = patch_headers + sorted(str(h.relative_to(ROOT)) for h in (ROOT / "src").rglob("*.h"))
+    headers = patch_headers + sorted(str(h.relative_to(ROOT)) for d in ("Seimei", "src") for h in (ROOT / d).rglob("*.h"))
     game = {}
     for s in sources:
         o = str(obj_path(p["build"], s).relative_to(ROOT))

@@ -126,8 +126,8 @@ def read(source, slug):
 def target_tree(slug, game):
     """build/<slug>/tree/, holding the directory of the game's sources under
     its own name: its files by symbolic links, and in the place of those with
-    version blocks the target's own text. The directories beside it (the
-    libraries, which hold no block) are links. What is as it was is not touched."""
+    version blocks the target's own text. src/ beside it (the libraries, which
+    hold no block) is a link. What is as it was is not touched."""
     top = ROOT / game
     tree = ROOT / "build" / slug / "tree" / top.name
     want = {}
@@ -149,10 +149,9 @@ def target_tree(slug, game):
                 put(at, tree.parent.parent, lambda t: Path(t).write_bytes(view))  # noqa: B023
         elif not at.is_symlink() or os.readlink(at) != str(path):
             put(at, tree.parent.parent, lambda t: os.symlink(path, t))  # noqa: B023
-    for path in top.parent.iterdir():
-        at = tree.parent / path.name
-        if path.is_dir() and path != top and path.name[0] != "." and not at.is_symlink():
-            put(at, tree.parent.parent, lambda t: os.symlink(path, t))  # noqa: B023
+    beside = tree.parent / "src"  # three sources of the game include a header of src/fslib/ by a relative path
+    if not beside.is_symlink():
+        put(beside, tree.parent.parent, lambda t: os.symlink(ROOT / "src", t))
     return tree.parent
 
 

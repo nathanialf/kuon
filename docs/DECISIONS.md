@@ -36,7 +36,7 @@ it.
 | Variables the link removed | "Stripped data is a finishing matter" (2026-12-31) | |
 | Alignment on a typedef | "Alignment written on a type's typedef" (2026-12-31) | |
 | Derived text without bytes | "Rulings by the heuristic", 4 and 5; "The sound author's compiled-out debug message" and "The sound files landed"; "FontReplaceUnicode landed"; "PtclMng.c landed"; "The prototype has every function from source" (2026-12-31) | the earlier records on `PtclMng.c`; "Three one-function holds" |
-| Planned | `src/Seimei/` to `Seimei/`, not done | |
+| Where the sources stand | "`Seimei/` stands at the root" (2026-12-31) | "Planned: `src/Seimei/` moves to `Seimei/`" |
 | Open | D3b on libkernl's assembler | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
 
 ## D1 The game's compiler: Metrowerks mwccps2 3.0 build 38, `-O4,p`
@@ -440,6 +440,8 @@ preview build dated 2004-08-02 (`SLUS_210.07`, 5678284 bytes, SHA-1
 `7124b436f61ebbe5944e4b50b7d4c04475711c11`, `VER = 1.00`; slug `aug2`).
 The USA retail ELF (slug `usa`) is on the branch `usa`, one branch per
 version, to be joined as `VERSION_<SLUG>` blocks (`docs/FINISHING.md` F12).
+
+> Superseded 2026-12-31 by "`usa` on `main`, from the shared sources": it has joined.
 
 Measured 2026-12-30 (`readelf`, `tools/survey_elf.py`):
 
@@ -845,6 +847,8 @@ No cause is known. The files are held.
 The maintainer agreed to move the game's tree to the root of the repository
 (supervisor's ticket). It is not done: `src/Seimei/` is where the files are,
 and the ticket is F18 of `docs/FINISHING.md` (commit be87f48).
+
+> Superseded 2026-12-31 by "`Seimei/` stands at the root" below: the move is done.
 
 ### Stripped data is a finishing matter (maintainer, 2026-12-31)
 
@@ -1816,7 +1820,15 @@ sources. What was settled on the way:
 - **Blocks are taken out before the compiler.** `aug2`'s lines are a witness
   (`.line`), so a block for `usa` may not move them. Each target is compiled
   from its own text in `build/<slug>/tree/` (`tools/version_text.py`); `aug2`'s
-  whole file is the same, byte for byte, with and without that step.
+  whole file is the same, byte for byte, with and without that step. The blocks
+  are written as in ICO, whose compiler gets them as they are, with
+  `-DVERSION_<SLUG>`. Measured here for `aug2` with plain blocks and
+  `-d VERSION_AUG2`: every allocated section is equal, and 3944 of the 4318
+  `.line` rows of the five sources with blocks move, in 354 of their 405
+  functions (`Main.c` 17 of 17, `Blast.c` 3 of 5, `KuonMenu.c` 26 of 36,
+  `MenuTD.c` 5 of 18, `menu_util.c` 303 of 329, there by up to 289 lines). A
+  `#line` with a number behind each directive moves none, but writes the
+  numbers of `aug2`'s lines into the sources, to be redone at every edit; not taken.
 - **The game's row on `usa` is `aug2`'s** without `-g`, which the stripped ELF
   cannot show. This replaces `-O4,p -str readonly`, which D1 and D8 record for
   branch `usa`. Measured on the whole link, one setting taken out of the two
@@ -1842,7 +1854,13 @@ sources. What was settled on the way:
   `docs/TARGETS.md` have them.
 - **The compiler's process** is as "The developer's compiler process" says:
   nothing before the game, `sghKoma.c` once more at its end. Without the second
-  one function differs, in `src/MiniGame/sgh/`.
+  one function differs, `__sghKoma_AnimeMove`: measured with the
+  209 files given once each, in link order, to one new compiler. For `aug2` the
+  same run leaves four unlike (`SetScreenPointLight`, `KnMenuModelMng_Draw`,
+  `MenuItemMng_Update`, `__sghKoma_AnimeMove`). That a file is given to the
+  compiler twice is our stand-in for a compiler that stayed loaded between two
+  builds. No single build of a project does it, and that the developers' did is
+  an inference.
 - **The linker's flags** are `-keeplocal off` without `-g`. With `-g`, or with
   neither, the segment's functions are equal and the file has 1985284 or
   1985268 bytes for 1409200: the symbols are in it.
@@ -1853,3 +1871,24 @@ sources. What was settled on the way:
 - **The disc check** (`src/sce/ck01/`) is compiled by ee-gcc 2.9 at the end of the link. It
   is kept under `src/sce/` for its compiler; whose code it is, Sony's or the
   publisher's, is unverified.
+
+### `Seimei/` stands at the root (2026-12-31)
+
+`src/Seimei/` is now `Seimei/` (F18). The base's `.debug` names 209 source
+files and every one is under `C:\cs4\Seimei\`: `src` with its five
+subdirectories, `fslib\lib` and `lib` (`tu_map.txt`, written by
+`tools/build.sh debug`); the labels of the VU1 programs name
+`C:\cs4\Seimei\vu1\`. So the root of the repository stands for `C:\cs4`, and
+`tools/compile_game.py` shows it to the compiler there.
+
+`src/fslib/`, `src/sce/` and `src/include/` stay. No path in the base's
+strings lies outside `C:\cs4\Seimei\` (searched for drive letters, `/usr/`
+and `../`), so nothing says where the developer kept Sony's files or the five
+FromSoftware libraries without debug information (`fscconv`, `fsmfstrm`,
+`fsmmo`, `fsmpg`, `fssdivag`). `Seimei/fslib/` is the developer's directory
+and holds only `lib`, whose files `.debug` names; putting the five beside it
+would claim a place nothing attests. `src/` therefore means: placed by us.
+
+Three `#include` lines cross between the two trees and changed with the move:
+`Movie.c`, `VagStm.c` and `fssdivag.c`. Their relative paths are ours, as they
+were before; the image records no header path.

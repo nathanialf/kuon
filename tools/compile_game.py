@@ -46,7 +46,7 @@ from kuon_elf import obj_path  # noqa: E402
 from version_text import target_tree  # noqa: E402
 
 ROOT = kuon_version.ROOT
-GAME = "src/Seimei/"
+GAME = "Seimei/"
 
 
 def compiled_before(slug):
@@ -102,8 +102,7 @@ def compile_sources(p, objects, flags, *extra, include=(), compiler="mwcc", agai
         def path(s):
             if not s.startswith(GAME):
                 return s
-            at = f"{home}/{os.path.basename(GAME[:-1])}/{s.removeprefix(GAME)}"
-            return at.replace("/", "\\") if enter else at
+            return f"{home}/{s}".replace("/", "\\") if enter else f"{home}/{s}"
 
         r = subprocess.run(
             [*enter, p["wibo"], mwcc, "-c", *flags, *extra, "-I-", "-cwd", "source",

@@ -16,7 +16,7 @@
 #      Kuon_PAL.*, Kuon_JPN.*, Kuon_KOR.*) or a Korean dump carries (Guwon*.*)
 #      and the ELF read from them (baserom/<slug>/baseelf.elf), whatever the
 #      extension.
-#   3. Any tracked file > 256 KiB (C sources under src/: 8 MiB), except the
+#   3. Any tracked file > 256 KiB (C sources under Seimei/ and src/: 8 MiB), except the
 #      named text files below.
 #   4. ELF magic (\x7fELF) sniff regardless of extension.
 #   5. Raw byte-array initializers in tracked C.
@@ -89,8 +89,8 @@ done
 
 # --- 3. size cap ---
 # Non-source files keep a 256 KiB cap (catches a stray binary or asset
-# dump). Tracked C under src/ gets 8 MiB; its content is still read by rule 5.
-src_large_re='^src/.*\.(c|h|inc)$'
+# dump). Tracked C under Seimei/ and src/ gets 8 MiB; its content is still read by rule 5.
+src_large_re='^(Seimei|src)/.*\.(c|h|inc)$'
 for f in "${files[@]}"; do
     [[ -z "$f" ]] && continue
     [[ ! -f "$f" ]] && continue
@@ -132,7 +132,7 @@ for f in "${files[@]}"; do
     [[ -z "$f" ]] && continue
     [[ ! -f "$f" ]] && continue
     case "$f" in
-        src/*.c|src/*.h|src/*.inc) ;;
+        Seimei/*.c|Seimei/*.h|Seimei/*.inc|src/*.c|src/*.h|src/*.inc) ;;
         *) continue ;;
     esac
     if grep -nE "${raw_byte_re}" "$f" >/dev/null 2>&1; then

@@ -59,7 +59,7 @@ it there are only the symbol table's names.
 | C runtime (libc, libm, libgcc) | `ee-gcc` 2.96-ee-001003-1, `-G 0 -O2 -g -fno-builtin` | decompme/compilers `ee-gcc2.96`; D3a |
 | `src/fslib/fscconv/` | `ee-gcc` 2.96-ee-001003-1, `-G 0 -O2` | `config/flags.aug2.txt` |
 | `crt0.s` | `asm_r5900_elf.exe`, `-gnu -nodebug` | the game's CodeWarrior archive; D3 |
-| `src/Seimei/vu1/`, the VU1 programs | `dvp-as` 2.45.1, `-no-abicalls -mabi=64` | https://github.com/ps2dev/binutils-gdb, the commit pinned in `tools/setup.sh`; `docs/MATCH_VU.md` |
+| `Seimei/vu1/`, the VU1 programs | `dvp-as` 2.45.1, `-no-abicalls -mabi=64` | https://github.com/ps2dev/binutils-gdb, the commit pinned in `tools/setup.sh`; `docs/MATCH_VU.md` |
 
 `tools/setup.sh` puts all of it into `tools/cc/` (untracked;
 `docs/BUILDING.md`, "The toolchain").

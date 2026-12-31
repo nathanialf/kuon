@@ -29,7 +29,8 @@ none of them is a configured target here (`tools/kuon_version.py`).
 - `mips-linux-gnu-objdump` (Debian/Ubuntu: `binutils-mips-linux-gnu`) for
   `tools/quick_diff.py`'s listings; the build itself does not use it.
 - Your own image of the preview build, as an ISO 9660 image with 2048-byte
-  sectors (what `tools/extract_elf.py` reads).
+  sectors (what `tools/extract_elf.py` reads). For `usa` that image and one of the
+  USA retail disc.
 
 ## Steps
 
@@ -59,8 +60,9 @@ VERSION=usa ./build.sh
 ```
 
 `VERSION=usa` before any command picks it; `tools/build.sh gate-all` builds both.
-It needs the preview build's image too: this ELF is stripped, and the types and
-names of the content tables are read from `aug2`'s. The values are this ELF's.
+**It needs both discs** (accepted by the ruling of 2026-12-31): this ELF is
+stripped, and the types and names of the content tables are read from `aug2`'s
+ELF (`described_by` in `tools/kuon_version.py`). The values are this ELF's.
 The gate is the whole file's SHA-1:
 
 ```
@@ -102,7 +104,7 @@ before the build when a tool is missing, and name it.
    of `config/flags.aug2.txt` for all its sources together, and one per other
    source of `config/link_order.aug2.txt`, with the compiler and flags
    `config/flags.aug2.txt` gives its path prefix. It refuses a `.c`, `.s` or
-   `.dsm` under `src/` that the link order does not list (the kernel patch
+   `.dsm` under `Seimei/` or `src/` that the link order does not list (the kernel patch
    sources of step 3 are listed in the tool), and a `.vsm` that no `.dsm`
    includes.
 2. `tools/gen_data_inc.py` writes, from your own base ELF, the initialisers
@@ -141,7 +143,7 @@ ninja does not rewrite `build.ninja`: after adding a file, or editing a row
 of `config/link_order.aug2.txt`, `config/data.aug2.txt` or
 `config/flags.aug2.txt`, run `tools/build.sh regen`. After pulling run
 `tools/build.sh gate-all`, which starts from a clean build directory. Every
-source is recompiled when any header under `src/` changes.
+source is recompiled when any header under `Seimei/` or `src/` changes.
 
 ### The compiler words
 
@@ -156,7 +158,7 @@ The second column of `config/flags.aug2.txt` names the program
 | `eegcc`, `eegcc_as210`, `eegcc296` | ee-gcc 2.9-991111, the same with the 2.10 assembler, ee-gcc 2.96 | the SDK, the C runtime, `src/fslib/fscconv/` |
 | `dvpas` | `dvp-as` | the VU1 programs |
 
-`src/Seimei/vu1/Vu1Prog.dsm` is the one VU1 unit. It includes the `.vsm` texts,
+`Seimei/vu1/Vu1Prog.dsm` is the one VU1 unit. It includes the `.vsm` texts,
 one per program, and a changed `.vsm` rebuilds it.
 
 ### The warnings a clean build prints
@@ -202,10 +204,11 @@ of it changes a byte of the loaded segment.
 base's are `C:\cs4\Seimei\src\...`. `tools/compile_game.py` gives the sources by
 those paths. wibo takes `C:\` for the root of the file system, so the compiler
 runs in a user and mount namespace of its own (`unshare`, from util-linux)
-whose root is the host's with `src/` added as `/cs4`. Nothing is written
-outside the build directory and no privilege is needed. `src/Seimei/` has the
-developer's layout below `C:\cs4\Seimei`, and stands for it from any place in
-the repository. On a system that forbids unprivileged user namespaces (some
+whose root is the host's with the repository added as `/cs4`. Nothing is written
+outside the build directory and no privilege is needed. `Seimei/` is
+the developer's `C:\cs4\Seimei` with the layout below it. `src/` holds what the
+base's debug information does not place (`docs/DECISIONS.md`, "`Seimei/` stands
+at the root"). On a system that forbids unprivileged user namespaces (some
 distributions restrict them, and most containers do) the tool prints a note
 and compiles by the paths of this machine: the loaded segment and the gate are
 the same, the names in `.debug` are not.
@@ -242,8 +245,8 @@ decoded from at build time; the numbers themselves are never tracked:
 
 ```sh
 tools/build.sh debug                        # once: the base's debug information, as text, untracked
-$EDITOR src/Seimei/src/Pad.c
-.venv/bin/python -I tools/quick_diff.py src/Seimei/src/Pad.c
+$EDITOR Seimei/src/Pad.c
+.venv/bin/python -I tools/quick_diff.py Seimei/src/Pad.c
 .venv/bin/ninja                             # link and gate
 # after adding a file: its line in config/link_order.aug2.txt, then tools/build.sh regen
 ```
@@ -256,9 +259,9 @@ Equal bytes do not show that the text is the developer's. Two reports show
 some of what is still different. Neither is part of the gate:
 
 ```sh
-tools/build.sh lines src/Seimei/src/Pad.c     # one file, the detail on the terminal
+tools/build.sh lines Seimei/src/Pad.c     # one file, the detail on the terminal
 tools/build.sh lines                          # every landed game file: a summary, and build/aug2/line_check.txt
-tools/build.sh counters src/Seimei/src/Pad.c  # the same for the numbers in local symbol names
+tools/build.sh counters Seimei/src/Pad.c  # the same for the numbers in local symbol names
 tools/build.sh counters                       # and build/aug2/counter_check.txt
 tools/build.sh fidelity                       # both over every landed game file: one table per directory
 ```
@@ -310,6 +313,6 @@ fails; the other two need 3.0b52 beside the game's. None is part of the gate.
 
 `tools/install_hooks.sh` (run by `setup.sh`) installs a pre-commit hook and a
 pre-push hook. Pre-commit runs `check_no_rom.sh`, `check_dev_native.py`,
-`check_content.py` and `format.sh --check` on staged C, then, when a staged path is under `src/`,
+`check_content.py` and `format.sh --check` on staged C, then, when a staged path is under `Seimei/`, `src/`,
 `config/` or `tools/` or is `build.sh`, `tools/build.sh gate-all` and
 `progress-all`. Pre-push runs the gate on the pushed tip.

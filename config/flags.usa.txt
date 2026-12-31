@@ -7,7 +7,7 @@
 # The rows are those of config/flags.aug2.txt without `-g` on the game's: this
 # ELF is stripped, so whether its objects had debug information is not known.
 src/ mwcc -pragma "cats off" -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min
-src/Seimei/ mwcc -pragma "cats off" -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min
+Seimei/ mwcc -pragma "cats off" -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min
 src/sce/ eegcc -G 0 -O2
 src/sce/libc/ eegcc296 -G 0 -O2 -g -fno-builtin
 src/sce/libm/ eegcc296 -G 0 -O2 -g -fno-builtin
@@ -19,6 +19,6 @@ src/sce/libcdvd/ eegcc_as210 -G 0 -O2
 src/sce/libdev/ eegcc_as210 -G 0 -O2
 src/fslib/fscconv/ eegcc296 -G 0 -O2
 src/sce/crt0/ mwas -gnu -nodebug
-src/Seimei/vu1/ dvpas -no-abicalls -mabi=64
+Seimei/vu1/ dvpas -no-abicalls -mabi=64
 src/sce/libkernl/kpatch/ eegcc_as210 -G 0 -O2
 src/fslib/fsmmo/ mwcc52 -pragma "cats off" -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min

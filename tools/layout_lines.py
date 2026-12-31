@@ -80,7 +80,7 @@ from gen_ninja import read_flags  # noqa: E402
 from kuon_elf import base_image, read_link_order  # noqa: E402
 
 ROOT = kuon_version.ROOT
-GAME = "src/Seimei/"
+GAME = "Seimei/"
 # Sources of the game that clang-format still formats.
 NOT_YET = ()
 ALLMAN = ("{BasedOnStyle: InheritParentConfig, BreakBeforeBraces: Custom, BraceWrapping: "

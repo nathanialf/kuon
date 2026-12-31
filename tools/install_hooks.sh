@@ -25,13 +25,13 @@ if [[ -f tools/check_content.py ]]; then  # a branch from before it has none
     $PY tools/check_content.py
 fi
 
-STAGED_C=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^src/.*\.(c|h)$' || true)
+STAGED_C=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^(Seimei|src)/.*\.(c|h)$' || true)
 if [[ -n "$STAGED_C" ]]; then
     # shellcheck disable=SC2086
     tools/format.sh --check $STAGED_C
 fi
 
-if ! git diff --cached --name-only | grep -qE '^(src/|config/|tools/|build\.sh)'; then
+if ! git diff --cached --name-only | grep -qE '^(Seimei/|src/|config/|tools/|build\.sh)'; then
     exit 0
 fi
 echo "pre-commit: tools/build.sh gate-all ..."
@@ -52,7 +52,7 @@ cd "$ROOT"
 failed=0
 while read -r local_ref local_sha remote_ref remote_sha; do
     [[ "$local_sha" =~ ^0+$ ]] && continue
-    if [[ "$(git rev-parse HEAD)" != "$local_sha" ]] || ! git diff --quiet HEAD -- src config tools; then
+    if [[ "$(git rev-parse HEAD)" != "$local_sha" ]] || ! git diff --quiet HEAD -- Seimei src config tools; then
         echo "pre-push: the working tree is not the tip being pushed ($local_ref); check it out clean first." >&2
         failed=1
         continue

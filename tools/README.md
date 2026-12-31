@@ -24,9 +24,9 @@
 | `fidelity.py` | a report, not a gate: runs the two above over every landed game source and prints one table per directory |
 | `progress.py` | `docs/<slug>/progress.json` and `PROGRESS.md` from the link map, only on a tree that passes the gate: the functions, and for each part of the segment the bytes of the objects, of the linker (alignment, command file) and of the content tables |
 | `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `lines`, `layout`, `counters`, `fidelity`, `report`, `tools`, `missing`, `clean` |
-| `format.sh` | the formatter over `src/` (`--check` in the hook): `layout_lines.py` for the game's sources it owns, clang-format for the rest |
+| `format.sh` | the formatter over `Seimei/` and `src/` (`--check` in the hook): `layout_lines.py` for the game's sources it owns, clang-format for the rest |
 | `check_no_rom.sh` | IP-safety scan of staged or tracked files |
-| `check_dev_native.py` | refuses compiler-steering constructs in `src/`, and the `inline` keyword outside `src/sce/` and `src/include/`; ruled exceptions in `dev_native_allow.txt`, one row per site |
+| `check_dev_native.py` | refuses compiler-steering constructs in `Seimei/` and `src/`, and the `inline` keyword outside `src/sce/` and `src/include/`; ruled exceptions in `dev_native_allow.txt`, one row per site |
 | `proof/inline_proof.py` | the proof behind the 30 `inline` definitions: every option, pragma, keyword, structure and build of the compiler tried in their place, then the landed game sources with other texts; `--check` against `docs/INLINE_PROOF.md` |
 | `proof/ptclmng_proof.py` | the proof behind the integer conversion at five uses in `PtclMng.c`: the image, the compiler's makers of temporaries, the texts tried, the file with other texts; `--check` against `docs/PTCLMNG_PROOF.md` |
 | `proof/sghmode_proof.py` | the proof behind the emptied `switch` in `sghMode.c`: the image, the compiler's passes, the kinds of text tried, the landed switch with each part taken out; `--check` against `docs/SGHMODE_PROOF.md` |
@@ -89,7 +89,7 @@ static float s_acosf_table[2001] = {
 and `config/data.aug2.txt` has one row for it, which holds names only:
 
 ```
-src/Seimei/src/rta_util.c s_acosf_table
+Seimei/src/rta_util.c s_acosf_table
 ```
 
 The path is `<source's base name>/<symbol>.inc`. The type, the record layout,
@@ -148,7 +148,7 @@ know when the gate fails after a change:
 | file | what it holds |
 |---|---|
 | `sha1sums.aug2.txt` | the whole base ELF's SHA-1, which identifies the input; never edited |
-| `link_order.aug2.txt` | the sources in link order, one per line; a source under `src/` that is not listed is an error |
+| `link_order.aug2.txt` | the sources in link order, one per line; a source under `Seimei/` or `src/` that is not listed is an error |
 | `link.aug2.lcf` | the linker command file |
 | `functions.aug2.txt` | `<address> <size>`: the function list from `survey_elf.py` |
 | `data.aug2.txt` | `<source> <symbol> [options]`: the definitions whose values are written at build time |
