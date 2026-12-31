@@ -110,6 +110,17 @@ struct _RHR_FILE_HEADER_ST {
     struct rhr_param_offset_tag param_offset[12];
 };
 
+/* The shapes of an RHR file. */
+struct _RHR_PARAM_ST { /* derived name, and those of its members */
+    unsigned int type;
+    unsigned int obj_id;
+    unsigned int dmy[2];
+    float pos[4];
+    unsigned char dmy2[16];
+    float radius;
+    float rebound;
+};
+
 enum _RTA_MNG__SET_MAT_TYPE_EN { RTA_MNG__SET_MAT_TYPE__NOW, RTA_MNG__SET_MAT_TYPE__INIT };
 
 extern int g_RtaNoUpdate;

@@ -80,8 +80,8 @@ from kuon_elf import base_image, read_link_order  # noqa: E402
 
 ROOT = kuon_version.ROOT
 GAME = "src/Seimei/"
-# Not laid out yet: clang-format is their formatter until they are.
-NOT_YET = ("src/Seimei/src/Rta.c",)
+# Sources of the game that clang-format still formats.
+NOT_YET = ()
 ALLMAN = ("{BasedOnStyle: InheritParentConfig, BreakBeforeBraces: Custom, BraceWrapping: "
           "{AfterFunction: true, AfterControlStatement: Always, BeforeElse: true, AfterCaseLabel: true}}")
 ASSIGN = {"=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>="}
