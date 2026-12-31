@@ -81,7 +81,7 @@ static void _DrawFlicker(void)
     unsigned short aIndex[(FLICKER_VERT_V - 1) * FLICKER_VERT_H * 2];
     unsigned short count = 0;
     unsigned int color;
-    u_long128 state;
+    u_long128 sb;
 
     for (i = 0; i < FLICKER_VERT_V; i++) {
         for (j = 0; j < FLICKER_VERT_H; j++) {
@@ -117,7 +117,7 @@ static void _DrawFlicker(void)
 
     color = 0x80808000 + (unsigned int)(128.0f * s_setting.flicker.transparency);
 
-    state = SfxDraw_GetRenderStateBlock();
+    sb = SfxDraw_GetRenderStateBlock();
 
     SfxDraw_SetPrimitiveType(4);
     SfxDraw_UseTexture(1);
@@ -127,5 +127,5 @@ static void _DrawFlicker(void)
     SfxDraw_SetTexture_FrameBuff(9, 9, 0);
     SfxDraw_DrawIndexedPrimitive(aVert[0], aST[0], aIndex, 440);
 
-    SfxDraw_SetRenderStateBlock(state);
+    SfxDraw_SetRenderStateBlock(sb);
 }

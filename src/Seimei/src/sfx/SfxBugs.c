@@ -62,6 +62,12 @@ int SfxBugs_Initialize(void)
     return s_pBugObjList != 0;
 }
 
+/* The pattern as an angle: an eighth of a turn to either side. */
+static float PtnToAngle(unsigned int ptn) /* derived name */
+{
+    return SFX_PI / 2.0f * (ptn / 4294967296.0f) - SFX_PI / 4.0f;
+}
+
 int SfxBugs_Action(unsigned short hMng_, float dt_)
 {
     struct MNG_OBJ_ST_ *pMng = SList_GetElemPtr(s_pMngObjList, hMng_);
@@ -70,12 +76,10 @@ int SfxBugs_Action(unsigned short hMng_, float dt_)
     unsigned short *phBug;
     struct BUG_OBJ_ST_ *pBug;
     unsigned short hNextLink;
-    unsigned int ptn; /* derived name */
     float spd;
     float move;
     float ang;
-    float sin; /* derived name */
-    float cos; /* derived name */
+    float vDir[4]; /* derived name */
 
     pMng->time += dt_;
 
@@ -84,20 +88,18 @@ int SfxBugs_Action(unsigned short hMng_, float dt_)
         pBug = SList_GetElemPtr(s_pBugObjList, *phBug);
         hNextLink = SList_GetNextElem(pMng->pBugLinkList, hLink);
 
-        ptn = pBug->move_ptn;
-        spd = pMng->speed + ((ptn & 0xFF) / 255.0f - 0.5f) * pMng->rnd_range;
-        spd *= 0.25f * ((ptn >> shift) & 3);
+        spd = pMng->speed + ((pBug->move_ptn & 0xFF) / 255.0f - 0.5f) * pMng->rnd_range;
+        spd *= 0.25f * ((pBug->move_ptn >> shift) & 3);
         move = spd * dt_;
 
-        ang =
-            Math_VectorToAngle(pBug->pos_x - MdlMng[160].Pos[0], pBug->pos_z - MdlMng[160].Pos[2]) +
-            (SFX_PI / 2.0f * (ptn / 4294967296.0f) - SFX_PI / 4.0f);
+        ang = PtnToAngle(pBug->move_ptn) + Math_VectorToAngle(pBug->pos_x - MdlMng[160].Pos[0],
+                                                              pBug->pos_z - MdlMng[160].Pos[2]);
 
-        sin = SfxCalc_Sin(ang);
-        cos = SfxCalc_Cos(ang);
+        vDir[0] = SfxCalc_Sin(ang);
+        vDir[2] = SfxCalc_Cos(ang);
 
-        pBug->pos_x += sin * move;
-        pBug->pos_z += cos * move;
+        pBug->pos_x += vDir[0] * move;
+        pBug->pos_z += vDir[2] * move;
 
         pBug->life_curr -= dt_;
         if (pBug->life_curr < 0.0f) {
@@ -275,8 +277,8 @@ static void _InitMng(struct MNG_OBJ_ST_ *pMng_, struct SFXBUGS_CREATEPRM_ST_ *pP
 
         if (hElem != SFXBUGS_NONE) {
             struct BUG_OBJ_ST_ *pBug = SList_GetElemPtr(s_pBugObjList, hElem);
-            float azim = 2.0f * SFX_PI * Rand01(); /* derived names */
-            float elev = 2.0f * SFX_PI * Rand01();
+            float azim = RandScale(2.0f * SFX_PI); /* derived names */
+            float elev = RandScale(2.0f * SFX_PI);
             float ratio = Rand01();
 
             switch (pParam_->form) {

@@ -16,6 +16,7 @@ int SfxMdl_SetMatrix(unsigned short hSfxMdl_, sceVu0FMATRIX mrx_);
 int SfxMdl_SetColor(unsigned short hSfxMdl_, float red_, float green_, float blue_);
 int SfxMdl_SetAlpha(unsigned short hSfxMdl_, float alpha_);
 int SfxMdl_SetTexScroll(unsigned short hSfxMdl_, float s_, float t_);
+int SfxMdl_GetTexScroll(unsigned short hSfxMdl_, float *pS_, float *pT_); /* derived name */
 int SfxMdl_SetZOffset(unsigned short hSfxMdl_, float z_offset_);
 int SfxMdl_GetTexScroll_ByPtr(void *pMdlMgr_, float *pS_, float *pT_);
 int SfxMdl_SetMatrix_LEGACY(unsigned short hSfxMdl_, sceVu0FMATRIX mrx_);

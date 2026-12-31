@@ -24,8 +24,8 @@ typedef struct {
     SPU_MEM_LIST info;
 } SPU_MEM_MNG; /* derived name */
 
-SPU_MEM_INFO s_SMemInfo[FSSPUMMNG_INFO_MAX];
-SPU_MEM_MNG s_SMemMng;
+static SPU_MEM_INFO s_SMemInfo[FSSPUMMNG_INFO_MAX];
+static SPU_MEM_MNG s_SMemMng;
 
 /* takes a record off the list of the unused ones */
 static int _GetInfo(void) /* derived name */

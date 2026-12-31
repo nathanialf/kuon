@@ -181,7 +181,7 @@ static void _SetDrawCondition(void);
 static FSFONT_SYSINFO *s_pSysInfo = NULL;
 static struct _FS_FONT_ST *sCurrentP = NULL;
 static int s_send_tex_flag = 0;
-float BugPath[300][64][2];
+static float BugPath[300][64][2];
 
 /* makes the latest packet the chain's end or its return; derived name */
 static void _CloseDmaPacket(void)

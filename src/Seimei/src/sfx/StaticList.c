@@ -80,7 +80,7 @@ unsigned short SList_PushFront(void *pSList_, void *pData_)
 
     hElem = pHeader->free_top;
 
-    pHeader->free_top = pHeader->aList[hElem].next;
+    pHeader->free_top = pHeader->aList[pHeader->free_top].next;
     if (pHeader->free_top != SLIST_NONE)
         pHeader->aList[pHeader->free_top].prev = SLIST_NONE;
 
@@ -132,11 +132,12 @@ void SList_DeleteAll(void *pSList_)
 
 void *SList_GetElemPtr(void *pSList_, unsigned short hElem_)
 {
-    struct SLIST_HEADER_ *pHeader = pSList_;
+    struct SLIST_HEADER_ *pHeader;
 
     if (hElem_ == SLIST_NONE)
         return 0;
 
+    pHeader = pSList_;
     return (unsigned char *)pHeader->pBuff + hElem_ * pHeader->single_data_byte;
 }
 

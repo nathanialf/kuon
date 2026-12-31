@@ -66,14 +66,14 @@ typedef struct {
     unsigned char Reg[SCR_REG_MAX];
 } SCR_WORK; /* derived name */
 
-int ScrSize;
-unsigned char *SCRP;
-SCR_WORK *ScrWk;
+static int ScrSize;
+static unsigned char *SCRP;
+static SCR_WORK *ScrWk;
 
-unsigned char ScrStaticMem[SCR_STATIC_MAX];
-SCR_WORK SCR[SCR_MAX];
-void *SCR_GValue[SCR_GVALUE_MAX];
-void (*ScriptFunc[SCR_FUNC_MAX])(SCR_FIFO *);
+static unsigned char ScrStaticMem[SCR_STATIC_MAX];
+static SCR_WORK SCR[SCR_MAX];
+static void *SCR_GValue[SCR_GVALUE_MAX];
+static void (*ScriptFunc[SCR_FUNC_MAX])(SCR_FIFO *);
 
 static int SettingScript(SCR_WORK *Sp);
 static unsigned int *SCR_IfCheck(SCR_WORK *Sp, unsigned int *now);
@@ -502,10 +502,10 @@ static unsigned int *CalculateProc(SCR_WORK *Sp, unsigned int *now)
     SCR_VALUE rv;
     SCR_VALUE wkv;
     float resF;
-    int gg; /* derived name */
+    SCR_VALUE dst; /* derived name */
 
     now++;
-    gg = now[0];
+    dst.kind = now[0];
     dd = now[1];
     GetValueData(Sp, now, &rv);
     now += 2;
@@ -594,8 +594,8 @@ static unsigned int *CalculateProc(SCR_WORK *Sp, unsigned int *now)
 
     rv.val = zzz == 0 ? result : *(int *)&resF;
 
-    nn = SCR_GET_SUB(gg);
-    switch (SCR_GET_KIND(gg)) {
+    nn = SCR_GET_SUB(dst.kind);
+    switch (SCR_GET_KIND(dst.kind)) {
     case SCR_KIND_GAME:
         SetGameValue(&rv, nn, dd);
         break;
