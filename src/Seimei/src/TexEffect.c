@@ -369,8 +369,10 @@ unsigned int *MakeCrackWall(unsigned int *lpCurDMA)
     TEX_MNG *lpAlphaTexMng;
 
     lpSrcTexMng = GetTexMngByName(NULL, "s0080_016.tm2");
-    lpAlphaTexMng = TexEffectMng.CrackState ? GetTexMngByName(NULL, "s0080_020.tm2")
-                                            : GetTexMngByName(NULL, "s0080_019.tm2");
+    if (TexEffectMng.CrackState)
+        lpAlphaTexMng = GetTexMngByName(NULL, "s0080_020.tm2");
+    else
+        lpAlphaTexMng = GetTexMngByName(NULL, "s0080_019.tm2");
 
     lpCurDMA = MakeCrackTexture(lpCurDMA, lpSrcTexMng, lpAlphaTexMng, TexEffectMng.CrackCenter[0],
                                 TexEffectMng.CrackCenter[1], TexEffectMng.CrackScale);

@@ -59,7 +59,6 @@ static void UpdateMyTimer(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 static void MyPadUpdate(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 static unsigned int CheckMyEquipSet(struct _mdlmng *lpMy, int button, int type, int id);
 static void SetMyEquipDirect(struct _mdlmng *lpMy, int button, int type, int id);
-static short GetMyEquipNum(int type, int id);
 static void FreeMyEquip(int button, int bFreeMdlData);
 static void ReadMySpirit(MY_EQUIP *lpEquip, int button);
 static void UpdateMyHeartBeat(struct _mdlmng *lpMy);
@@ -546,19 +545,16 @@ static unsigned int CheckMyEquipSet(struct _mdlmng *lpMy, int button, int type, 
     return 0;
 }
 
-/* How many there are to use. Derived name: expanded where it is called. */
-static short GetMyEquipNum(int type, int id)
-{
-    if (type == 1)
-        return GetSpiritNum(id);
-    return 1;
-}
-
 /* Puts a thing on a button at the start of a game. Derived name: expanded where it is called. */
 static void SetMyEquipDirect(struct _mdlmng *lpMy, int button, int type, int id)
 {
     MY_EQUIP *lpEquip = GetMyEquip(lpMy, button);
-    short num = GetMyEquipNum(type, id);
+    short num;
+
+    if (type == 1)
+        num = GetSpiritNum(id);
+    else
+        num = 1;
 
     if (num == 0)
         return;

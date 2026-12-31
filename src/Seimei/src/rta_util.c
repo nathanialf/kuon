@@ -10,8 +10,8 @@ static float s_acosf_table[2001] = {
 
 float Rta_Acosf(float _arg)
 {
-    float arg = -_arg;
     float ratio;
+    float arg = -_arg;
 
     arg += 1.0f;
     arg *= 1000.0f;
