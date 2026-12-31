@@ -217,14 +217,18 @@ void UpdateFadeMng(void)
                     FadeMng.Alpha = 128.0f;
                     FadeMng.AlphaStep = 128.0f / FadeMng.StartIn;
                 }
-                if (FadeMng.Timer == FadeMng.OutEnd + 1 && FadeMng.lpMidFunc)
-                    FadeMng.lpMidFunc();
+                if (FadeMng.Timer == FadeMng.OutEnd + 1) {
+                    if (FadeMng.lpMidFunc)
+                        FadeMng.lpMidFunc();
+                }
             }
             break;
         }
     }
-    if (FadeMng.Timer == 0 && FadeMng.lpEndFunc)
-        FadeMng.lpEndFunc();
+    if (FadeMng.Timer == 0) {
+        if (FadeMng.lpEndFunc)
+            FadeMng.lpEndFunc();
+    }
 }
 
 void SetFadeDrama(int DramaId)

@@ -13,7 +13,7 @@ static void StmReadErrCallBack(int StmIndex, int Error);
 void InitMultiStm(void)
 {
     int i;
-    CdRMode Mode = {0};
+    CdRMode CdRMode = {0};
 
     memset(StmMng, 0, sizeof(StmMng));
 
@@ -34,11 +34,11 @@ void InitMultiStm(void)
 
         fsmfstrm_SetReloadSize(StmMng[i].InfoIndex, 32 * 1024);
 
-        fsmfstrm_SetCdRMode(StmMng[i].InfoIndex, &Mode);
+        fsmfstrm_SetCdRMode(StmMng[i].InfoIndex, &CdRMode);
     }
 
-    Mode.spindlctrl = 1;
-    fsmfstrm_SetCdRMode(StmMng[0].InfoIndex, &Mode);
+    CdRMode.spindlctrl = 1;
+    fsmfstrm_SetCdRMode(StmMng[0].InfoIndex, &CdRMode);
     fsmfstrm_SetReloadSize(StmMng[0].InfoIndex, 64 * 1024);
 }
 

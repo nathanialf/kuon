@@ -210,7 +210,6 @@ restart:
         case MSG_MNG__MSG_STATE__EXEC_INIT:
             if (pNowMsgData->counter > 0) {
                 int j;
-                PADDATA *lpPad;
 
                 MsgStrCpy(pMsgMng->pWorkStr, pMsgMng->pFileStr);
                 MSG_MNG__MsgWorkingCallBack(
@@ -262,13 +261,16 @@ restart:
                     }
                 }
 
-                lpPad = lpPadData[GameSt.padport];
-                if (((GameSt.GameMode == 0 || GameSt.GameMode == 3) && !GameSt.Pause &&
-                     (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown)) ||
-                    pMsgMng->msg_clear_counter > 0) {
-                    pNowMsgData->counter = 0;
-                    pNowMsgData->print_msg_len = 100000;
-                    pNowMsgData->counter2 = 3;
+                {
+                    PADDATA *lpPad = lpPadData[GameSt.padport];
+
+                    if (((GameSt.GameMode == 0 || GameSt.GameMode == 3) && !GameSt.Pause &&
+                         (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown)) ||
+                        pMsgMng->msg_clear_counter > 0) {
+                        pNowMsgData->counter = 0;
+                        pNowMsgData->print_msg_len = 100000;
+                        pNowMsgData->counter2 = 3;
+                    }
                 }
                 break;
             }
@@ -289,10 +291,12 @@ restart:
 
                 pMsgMng->select_num = 0;
                 for (k = 0; k < pMsgMng->str_max_length; k++) {
-                    if (pMsgMng->pDrawStr && pMsgMng->pDrawStr[k] == 64) {
-                        pMsgMng->aSelectPtr[pMsgMng->select_num] = &pMsgMng->pDrawStr[k + 1];
-                        pMsgMng->pDrawStr[k] = 0;
-                        pMsgMng->select_num++;
+                    if (pMsgMng->pDrawStr) {
+                        if (pMsgMng->pDrawStr[k] == 64) {
+                            pMsgMng->aSelectPtr[pMsgMng->select_num] = &pMsgMng->pDrawStr[k + 1];
+                            pMsgMng->pDrawStr[k] = 0;
+                            pMsgMng->select_num++;
+                        }
                     }
                     if (pMsgMng->select_num == 64)
                         break;
@@ -425,9 +429,9 @@ int MsgMng_Draw(struct _MSG_MNG_ST *pMsgMng)
 
         if (pMsgMng->select_num) {
             SPRITE SpTest;
-            int col[4] = {0, 0, 0, 128};
+            int col[4] = {GameSt.Brightness + 128, GameSt.Brightness + 128, GameSt.Brightness + 128,
+                          128};
 
-            col[2] = col[1] = col[0] = GameSt.Brightness + 128;
             SetSprite(&SpTest,
                       32.0f +
                           (pMsgMng->draw_pos[0] + separate_x * pMsgMng->select - 32.0f - 320.0f),
@@ -489,8 +493,10 @@ int MsgMng_SendMsg(struct _MSG_MNG_ST *pMsgMng, struct _MSG_DATA_ST msg_data)
     if (flicked == 1 && pMsgMng->now_draw_msg.priority == msg_data.priority) {
         if (msg_data.msg_data_flag.overwrite == 1) {
             MsgMng_MsgClearCounterUp(pMsgMng);
-        } else if (pMsgMng->now_draw_msg.priority == 0) {
-            MsgMng_MsgClearCounterUp(pMsgMng);
+        } else {
+            if (pMsgMng->now_draw_msg.priority == 0) {
+                MsgMng_MsgClearCounterUp(pMsgMng);
+            }
         }
     }
 

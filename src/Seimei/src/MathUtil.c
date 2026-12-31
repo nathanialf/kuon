@@ -36,10 +36,12 @@ float Math_VectorToAngle(float xx, float zz)
             else
                 Angle += PI;
         }
-    } else if (xx > 0.0f)
-        Angle = -PI / 2.0f;
-    else
-        Angle = PI / 2.0f;
+    } else {
+        if (xx > 0.0f)
+            Angle = -PI / 2.0f;
+        else
+            Angle = PI / 2.0f;
+    }
 
     return NORM_ANGLE(-Angle);
 }
@@ -151,17 +153,18 @@ float Math_GetAngleDist(float ang1, float ang2)
 
 unsigned int Math_GotoVectorXZ(float *now, float *end, float add)
 {
-    float dx, dy, dz, dd;
+    float Vec[4];
+    float dd;
     float addxz;
     float rx, ry;
-    float oldx, oldz;
+    float Old[4];
 
-    dx = now[0] - end[0];
-    dz = now[2] - end[2];
+    Vec[0] = now[0] - end[0];
+    Vec[2] = now[2] - end[2];
 
-    if (dx == 0.0f && dy == 0.0f && dz == 0.0f)
+    if (Vec[0] == 0.0f && Vec[1] == 0.0f && Vec[2] == 0.0f)
         return 2;
-    dd = sqrtf(dx * dx + dz * dz);
+    dd = sqrtf(Vec[0] * Vec[0] + Vec[2] * Vec[2]);
     if (dd <= add) {
         now[0] = end[0];
         now[2] = end[2];
@@ -169,35 +172,36 @@ unsigned int Math_GotoVectorXZ(float *now, float *end, float add)
     }
 
     rx = atan2f(0.0f, dd);
-    ry = atan2f(dx, dz);
+    ry = atan2f(Vec[0], Vec[2]);
 
-    oldx = now[0];
-    oldz = now[2];
+    Old[0] = now[0];
+    Old[2] = now[2];
 
     addxz = add * cosf(rx);
     now[0] -= addxz * sinf(ry);
     now[2] -= addxz * cosf(ry);
 
-    CLAMP_STEP(now[0], oldx, end[0]);
-    CLAMP_STEP(now[2], oldz, end[2]);
+    CLAMP_STEP(now[0], Old[0], end[0]);
+    CLAMP_STEP(now[2], Old[2], end[2]);
 
     return 0;
 }
 
 unsigned int Math_GotoVector(float *now, float *end, float add)
 {
-    float dx, dy, dz, dd;
+    float Vec[4];
+    float dd;
     float addxz;
     float rx, ry;
-    float oldx, oldy, oldz;
+    float Old[4];
 
-    dx = now[0] - end[0];
-    dy = now[1] - end[1];
-    dz = now[2] - end[2];
+    Vec[0] = now[0] - end[0];
+    Vec[1] = now[1] - end[1];
+    Vec[2] = now[2] - end[2];
 
-    if (dx == 0.0f && dz == 0.0f)
+    if (Vec[0] == 0.0f && Vec[2] == 0.0f)
         return 2;
-    dd = sqrtf(dx * dx + dy * dy + dz * dz);
+    dd = sqrtf(Vec[0] * Vec[0] + Vec[1] * Vec[1] + Vec[2] * Vec[2]);
     if (dd <= add) {
         now[0] = end[0];
         now[1] = end[1];
@@ -205,39 +209,40 @@ unsigned int Math_GotoVector(float *now, float *end, float add)
         return 1;
     }
 
-    rx = atan2f(dy, sqrtf(dx * dx + dz * dz));
-    ry = atan2f(dx, dz);
+    rx = atan2f(Vec[1], sqrtf(Vec[0] * Vec[0] + Vec[2] * Vec[2]));
+    ry = atan2f(Vec[0], Vec[2]);
 
-    oldx = now[0];
-    oldy = now[1];
-    oldz = now[2];
+    Old[0] = now[0];
+    Old[1] = now[1];
+    Old[2] = now[2];
 
     addxz = add * cosf(rx);
     now[0] -= addxz * sinf(ry);
     now[2] -= addxz * cosf(ry);
     now[1] -= add * sinf(rx);
 
-    CLAMP_STEP(now[0], oldx, end[0]);
-    CLAMP_STEP(now[1], oldy, end[1]);
-    CLAMP_STEP(now[2], oldz, end[2]);
+    CLAMP_STEP(now[0], Old[0], end[0]);
+    CLAMP_STEP(now[1], Old[1], end[1]);
+    CLAMP_STEP(now[2], Old[2], end[2]);
 
     return 0;
 }
 
 unsigned int Math_GotoVector2(float *now, float *end, float per, float min, float max)
 {
-    float dx, dy, dz, dd;
+    float Vec[4];
+    float dd;
     float add, addxz;
     float rx, ry;
-    float oldx, oldy, oldz;
+    float Old[4];
 
-    dx = now[0] - end[0];
-    dy = now[1] - end[1];
-    dz = now[2] - end[2];
+    Vec[0] = now[0] - end[0];
+    Vec[1] = now[1] - end[1];
+    Vec[2] = now[2] - end[2];
 
-    if (dx == 0.0f && dy == 0.0f && dz == 0.0f)
+    if (Vec[0] == 0.0f && Vec[1] == 0.0f && Vec[2] == 0.0f)
         return 2;
-    dd = sqrtf(dx * dx + dy * dy + dz * dz);
+    dd = sqrtf(Vec[0] * Vec[0] + Vec[1] * Vec[1] + Vec[2] * Vec[2]);
     if (dd <= min) {
         now[0] = end[0];
         now[1] = end[1];
@@ -251,33 +256,38 @@ unsigned int Math_GotoVector2(float *now, float *end, float per, float min, floa
     if (add > max)
         add = max;
 
-    rx = atan2f(dy, sqrtf(dx * dx + dz * dz));
-    ry = atan2f(dx, dz);
+    rx = atan2f(Vec[1], sqrtf(Vec[0] * Vec[0] + Vec[2] * Vec[2]));
+    ry = atan2f(Vec[0], Vec[2]);
 
-    oldx = now[0];
-    oldy = now[1];
-    oldz = now[2];
+    Old[0] = now[0];
+    Old[1] = now[1];
+    Old[2] = now[2];
 
     addxz = add * cosf(rx);
     now[0] -= addxz * sinf(ry);
     now[2] -= addxz * cosf(ry);
     now[1] -= add * sinf(rx);
 
-    CLAMP_STEP(now[0], oldx, end[0]);
-    CLAMP_STEP(now[1], oldy, end[1]);
-    CLAMP_STEP(now[2], oldz, end[2]);
+    CLAMP_STEP(now[0], Old[0], end[0]);
+    CLAMP_STEP(now[1], Old[1], end[1]);
+    CLAMP_STEP(now[2], Old[2], end[2]);
 
     return 0;
 }
 
-float Math_GetPosToAngle(float *pos1, float *pos2)
+/* Brings an angle back into -PI to PI.
+   Derived name: the image has no copy of this function. */
+static float NormalizeAngle(float ang)
 {
-    float ang = atan2f(pos2[0] - pos1[0], pos2[2] - pos1[2]);
-
     if (ang > PI)
         ang -= PI * 2.0f * (int)((PI + ang) / (PI * 2.0f));
     if (ang <= -PI)
         ang += PI * 2.0f * (int)((PI - ang) / (PI * 2.0f));
 
     return ang;
+}
+
+float Math_GetPosToAngle(float *pos1, float *pos2)
+{
+    return NormalizeAngle(atan2f(pos2[0] - pos1[0], pos2[2] - pos1[2]));
 }

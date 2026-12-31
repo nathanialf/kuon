@@ -34,8 +34,10 @@ void MSG_MNG__StartCallBack(int msg_id, unsigned int user_data, unsigned int sys
         TmpMenuMng_SetUDBlackDraw(&g_TmpMenuMng, TMP_MENU__UDDRAW_ORDER__ON);
     }
 
-    if ((user_data & 2) && MdlMng[gene_id1].bUse && gene_id1 >= 0 && gene_id2 >= 0) {
-        ChangeAnimParam(&MdlMng[gene_id1], gene_id2, 0.0f);
+    if (user_data & 2) {
+        if (MdlMng[gene_id1].bUse && gene_id1 >= 0 && gene_id2 >= 0) {
+            ChangeAnimParam(&MdlMng[gene_id1], gene_id2, 0.0f);
+        }
     }
 
     if (user_data & 0x10) {
@@ -57,8 +59,10 @@ void MSG_MNG__EndCallBack(int msg_id, unsigned int user_data, unsigned int sys_d
         TmpMenuMng_SetUDBlackDraw(&g_TmpMenuMng, TMP_MENU__UDDRAW_ORDER__OFF);
     }
 
-    if ((user_data & 4) && MdlMng[gene_id1].bUse && gene_id1 >= 0 && gene_id2 >= 0) {
-        ChangeAnimParam(&MdlMng[gene_id1], gene_id2, 0.0f);
+    if (user_data & 4) {
+        if (MdlMng[gene_id1].bUse && gene_id1 >= 0 && gene_id2 >= 0) {
+            ChangeAnimParam(&MdlMng[gene_id1], gene_id2, 0.0f);
+        }
     }
 
     if (user_data & 0x10) {
@@ -83,12 +87,11 @@ void MSG_MNG__MsgWorkingCallBack(unsigned char *pMsg, unsigned int user_data, un
 void Msg_DrawPageIcon(int pos_x, int pos_y)
 {
     SPRITE pSprite;
-    int col[4] = {0, 0, 0, 128};
+    int col[4] = {GameSt.Brightness + 128, GameSt.Brightness + 128, GameSt.Brightness + 128, 128};
     TEX_MNG *pTex;
     int texW, texH;
     int posx, posy;
 
-    col[2] = col[1] = col[0] = GameSt.Brightness + 128;
     pTex = GetTexMngByName(NULL, "fe_me_0023.tm2");
     if (pTex != NULL) {
         SetSprite(&pSprite, (float)(pos_x - 268), (float)(pos_y - 236), 24, 24, col, pTex->id, 0);

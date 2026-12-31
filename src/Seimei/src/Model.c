@@ -315,23 +315,19 @@ void ResetMdlPacketMem(void)
     lpMdlPacketMem = MDL_PACKET_HALF(MdlPacketMemID);
 }
 
-/* Ends a chain of packets.  Derived name: the image has no copy of this function. */
-static void SetEndTag(unsigned int *lpPacket)
-{
-    lpPacket[0] = 0x70000000;
-    lpPacket[1] = 0;
-    lpPacket[2] = 0;
-    lpPacket[3] = 0;
-}
-
 void KickMdlPacket(void)
 {
     unsigned int *lpDMA;
+    unsigned int *lpPacket;
 
     if (lpMdlPacketMem) {
         lpDMA = MDL_PACKET_HALF(MdlPacketMemID);
 
-        SetEndTag(lpMdlPacketMem);
+        lpPacket = lpMdlPacketMem;
+        lpPacket[0] = 0x70000000;
+        lpPacket[1] = 0;
+        lpPacket[2] = 0;
+        lpPacket[3] = 0;
 
         FlushCache(0);
 
@@ -512,10 +508,12 @@ void SetDummyPolyData(MDL_DATA *lpMdlData)
                     lpNormal = &lpPrimHead->lpNormal[k * 3];
                     lpColor = &lpPrimHead->lpColor[k * 3];
 
-                    if (lpColor->Color[0] == 255)
+                    if (lpColor->Color[0] == 255) {
                         lpDmyPoly->Type = 0;
-                    else if (lpColor->Color[0] == 0)
-                        lpDmyPoly->Type = 1;
+                    } else {
+                        if (lpColor->Color[0] == 0)
+                            lpDmyPoly->Type = 1;
+                    }
 
                     lpDmyPoly->Id = lpColor->Color[2];
 
