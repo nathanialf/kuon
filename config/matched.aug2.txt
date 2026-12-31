@@ -345,3 +345,7 @@
 00210740 00210e94 .text src/Seimei/src/Event0033.c
 0020fbf0 00210304 .text src/Seimei/src/Event0035.c
 00210ea0 002113e4 .text src/Seimei/src/Event0040.c
+002500a0 002500c0 .data src/Seimei/src/Event0051.c
+00250340 002503a0 .data src/Seimei/src/Event0010.c
+002113f0 00212404 .text src/Seimei/src/Event0010.c
+00207300 00207e0c .text src/Seimei/src/Event0051.c
