@@ -173,14 +173,15 @@ void SetBloodDripScroll(int Mode, int Index)
 }
 
 /*
- * Derived. The link removed this function: nothing refers to it. .debug names lpMdlPacketMem, which
- * nothing left here uses, between the variables of MakeCircleTexture and those of
- * SetBloodDripScroll; lines 208 to 256 are free. That it passes the packet memory on to the
- * function behind it is a guess.
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information lists lpMdlPacketMem, which nothing left here uses, as used between the variables of
+ * MakeCircleTexture and those of SetBloodDripScroll. Lines 208 to 256 are free. Each of these has
+ * the one use that lists it; the form of the uses and the name are derived, and what the function
+ * did is not known.
  */
-void SetCircleTexture(unsigned char *FileName, float Scale) /* derived name */
+unsigned int *SetCircleTexture(void) /* derived name */
 {
-    lpMdlPacketMem = MakeCircleTexture(lpMdlPacketMem, FileName, Scale);
+    return lpMdlPacketMem;
 }
 
 unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName, float Scale)

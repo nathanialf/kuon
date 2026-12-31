@@ -166,20 +166,13 @@ void SND_InitReverb(void)
 }
 
 /*
- * Derived. The link removed this function: nothing refers to it. .debug names s_Mng before
- * g_pSndMng, which only a last function that ends on s_Mng gives, and has the type SND_REVERB,
- * which nothing left here has a variable of. That it undoes SND_InitReverb is a guess.
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information lists s_Mng as used before g_pSndMng, which only a last function that uses s_Mng
+ * gives, and has the type SND_REVERB, which nothing left here has a variable of. Each of these has
+ * the one use that lists it; the form of the uses and the name are derived, and what the function
+ * did is not known.
  */
-void SND_QuitReverb(void) /* derived name */
+void SND_QuitReverb(SND_REVERB i) /* derived name */
 {
-    SND_REVERB i;
-
-    for (i = SND_REVERB_SQSONG; i < SND_REVERB_HANDLE_MAX; i++) {
-        if (REVERB_IS_ID(g_pSndMng->rid[i])) {
-            fssdsynthRemoveReverb(g_pSndMng->rid[i]);
-            g_pSndMng->rid[i] = -1;
-        }
-    }
-
-    memset(&s_Mng, 0, sizeof(s_Mng));
+    s_Mng.Current.ucVolume = i;
 }

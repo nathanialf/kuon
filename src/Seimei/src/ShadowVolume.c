@@ -7,13 +7,11 @@
 #include "Shadow.h"
 #include "Vmd.h"
 #include "Vu1.h"
-#include "sce/libvu0.h"
 
 /* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
 static unsigned int ShadowTextureBuffer[229376];
 
 static unsigned int *MakePresetPrimListPacket(unsigned int *, struct _vmdprimhead *);
-static unsigned int *DrawShadowVolumeModel(unsigned int *lpCurDMA, struct _mdlmng *lpMdlMng);
 
 void SetSdlData(int Index, void *lpMdlLink)
 {
@@ -106,65 +104,18 @@ static unsigned int *MakePresetPrimListPacket(unsigned int *lpCurDMA,
 }
 
 /*
- * Derived. The link removed the two functions below, which drew the shadow volumes: nothing refers
- * to them. .debug names lpDrawMng, Vu1ProgMCShadowMake, gShadowDir, lpMdlPacketMem, MdlMng and
- * GameSt, in this order, before the variable of SetSdlData. Nothing left here uses them, and only
- * functions behind the last one give that order. They follow Shadow.c, which draws the same models
- * from the same variables.
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information lists lpDrawMng, Vu1ProgMCShadowMake, gShadowDir, lpMdlPacketMem, MdlMng and GameSt
+ * as used, in this order, before the variable of SetSdlData, which only a function behind the last
+ * one gives, and nothing left here uses them. Each of these has the one use that lists it; the
+ * form of the uses and the name are derived, and what the function did is not known.
  */
-void DrawShadowVolume(void) /* derived name */
+DRAWMNG *DrawShadowVolume(void) /* derived name */
 {
-    struct _mdlmng *lpMdlMng;
-    unsigned int *lpCurDMA = lpMdlPacketMem;
-
-    if (!GameSt.ShadowTest) {
-        return;
-    }
-
-    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
-        if (lpMdlMng->bUse && lpMdlMng->lpMdlData->lpSmdHead) {
-            lpCurDMA = DrawShadowVolumeModel(lpCurDMA, lpMdlMng);
-        }
-    }
-
-    lpMdlPacketMem = lpCurDMA;
-}
-
-static unsigned int *DrawShadowVolumeModel(unsigned int *lpCurDMA,
-                                           struct _mdlmng *lpMdlMng) /* derived name */
-{
-    *lpCurDMA++ = DMA_CNT(1);
-    *lpCurDMA++ = 0;
-
-    *lpCurDMA++ = 0;
-    *lpCurDMA++ = VIF_UNPACK(V4_32, 1, 29);
-
-    sceVu0CopyVector(*((sceVu0FVECTOR *)lpCurDMA)++, gShadowDir);
-
-    *lpCurDMA++ = DMA_CNT(0);
-    *lpCurDMA++ = 0;
-
-    *lpCurDMA++ = 0;
-    *lpCurDMA++ = VIF_MSCALF(GetMicroCodeMPG(Vu1ProgMCShadowMake));
-
-    *lpCurDMA++ = DMA_CALL(0);
-    *lpCurDMA++ = (unsigned int)((VMDHEAD *)lpMdlMng->lpMdlData->lpSmdHead)->lpObject->lpObjParam;
-    *lpCurDMA++ = 0;
-    *lpCurDMA++ = 0;
-
-    *lpCurDMA++ = DMA_CNT(2);
-    *lpCurDMA++ = 0;
-
-    *lpCurDMA++ = 0;
-    *lpCurDMA++ = VIF_DIRECT(2);
-
-    *lpCurDMA++ = GIF_EOP(1);
-    *lpCurDMA++ = 0x10000000;
-    *lpCurDMA++ = 14;
-    *lpCurDMA++ = 0;
-
-    *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpDrawMng->dbBuf.draw0.zbuf1;
-    *((unsigned long *)lpCurDMA)++ = GS_ZBUF_1;
-
-    return lpCurDMA;
+    GameSt.ShadowTest = 0;
+    MdlMng[0].bUse = 0;
+    lpMdlPacketMem = 0;
+    gShadowDir[0] = 0.0f;
+    GetMicroCodeMPG(Vu1ProgMCShadowMake);
+    return lpDrawMng;
 }

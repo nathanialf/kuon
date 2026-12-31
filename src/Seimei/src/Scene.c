@@ -129,19 +129,18 @@ void FreeSceneData(void)
 }
 
 /*
- * Derived. The link removed this function: nothing refers to it. .debug names MdlMng, which nothing
- * left here uses, behind GameSt, and has one more char[128] than there are variables of that type.
- * The compiler's numbers miss 75 between SetMapMdlFile and LoadSceneData, where lines 233 to 249
- * are free. That it reads a model's file, as ReadMyMdl of My.c does, is a guess.
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information lists MdlMng, which nothing left here uses, behind GameSt, so both were used here,
+ * and has one more char[128] than there are variables of that type. Lines 233 to 249 are free.
+ * Each of these has the one use that lists it; the form of the uses and the name are derived, and
+ * what the function did is not known.
  */
-void ReadSceneMdl(void) /* derived name */
+GAME_ST *ReadSceneMdl(void) /* derived name */
 {
-    char fname[128];
+    char fname[128] = {0};
 
-    if (!MdlMng[0].bUse) {
-        sprintf(fname, "player/c%03d.bnd", GameSt.PlayerId + 1);
-        ReadMdlBndFile(fname, 0, 0);
-    }
+    MdlMng[0].bUse = 0;
+    return &GameSt;
 }
 
 void SetSceneBndFile(void)

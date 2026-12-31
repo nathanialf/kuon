@@ -712,33 +712,24 @@ static void UpdateVolumePack(void)
 }
 
 /*
- * Derived. The link removed this function: nothing refers to it. .debug names lpPadData, GameSt and
- * Snd.c's four counters, the last of them first, ahead of the variables of UpdateVagStm3D. Nothing
- * left here uses them, and only a function that stood behind UpdateVolumePack, where 167 lines are
- * free, gives that order. The arrays are the debug information's too: types no variable has.
- * s_strVagFiles and s_CurFile have no other user either: a test of the streams. The words of the
- * seven states are not in the image; the formats, the button and what it does are guesses.
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information lists lpPadData, GameSt and Snd.c's four counters, the last of them first, as used
+ * ahead of the variables of UpdateVagStm3D, so behind UpdateVolumePack, where 167 lines are free,
+ * and nothing left here uses them. The arrays are types it has that no variable has. s_strVagFiles
+ * and s_CurFile have no other user. Each of these has the one use that lists it; the form of the
+ * uses and the name are derived, and what the function did is not known.
  */
-void TestVagStm(void) /* derived name */
+PADDATA *TestVagStm(void) /* derived name */
 {
     char *StateStr[7] = {0};
-    char FileName[20];
-    char Str[128];
-    unsigned int i;
+    char FileName[20] = {0};
+    char Str[128] = {0};
 
-    for (i = 0; i < VAGSTM_MAX; i++) {
-        strncpy(FileName, (char *)VagStmMng[i].FileName, sizeof(FileName));
-        sprintf(Str, "%s %s\n", FileName, StateStr[VagStmMng[i].State]);
-        printf(Str);
-    }
-    printf("%d %d %d %d\n", g_SndProcCounter, g_SndProcCounterMax, g_SndProcDcacheMiss,
-           g_SndProcDcacheMissMax);
-
-    if (lpPadData[GameSt.padport]->edge.bit.Rright) {
-        if (SetUpVagStm(s_strVagFiles[s_CurFile], VAGSTM_TRACK_GENERAL, 6))
-            ReservePlay(VAGSTM_TRACK_GENERAL);
-        s_CurFile++;
-    }
+    g_SndProcCounter = 0;
+    g_SndProcCounterMax = 0;
+    g_SndProcDcacheMiss = 0;
+    g_SndProcDcacheMissMax = 0;
+    return lpPadData[GameSt.padport];
 }
 
 int CheckVagStmState(unsigned char track)

@@ -299,23 +299,14 @@ unsigned int *MakeSpritePacketUseSpr(SPRITE *lpSp, unsigned int *lpPacket)
 }
 
 /*
- * Derived. The link removed this function: nothing refers to it. .debug names lpDrawMng, which
- * nothing left here uses. The image does not say where the function stood; lines 350 to 371 are
- * free. It fills the scratchpad buffers of the drawing manager because the two functions above are
- * named for the scratchpad and nothing passes them one; what it does with them is a guess.
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information lists lpDrawMng as used, and nothing left here uses it. The image does not say where
+ * the function stood; lines 350 to 371 are free. Each of these has the one use that lists it; the
+ * form of the uses and the name are derived, and what the function did is not known.
  */
-void MakeSpritePacket(SPRITE *lpSp) /* derived name */
+DRAWMNG *MakeSpritePacket(void) /* derived name */
 {
-    unsigned int *lpPacket = lpDrawMng->sprBuf[lpDrawMng->sprBufID];
-
-    lpPacket = MakeSpritePacketUseSpr(lpSp, lpPacket);
-
-    *lpPacket++ = DMA_END(0);
-    *lpPacket++ = 0;
-    *lpPacket++ = 0;
-    *lpPacket++ = 0;
-
-    lpDrawMng->sprBufID = !lpDrawMng->sprBufID;
+    return lpDrawMng;
 }
 
 void MakeAndKickSpritePacket(SPRITE *lpSp)

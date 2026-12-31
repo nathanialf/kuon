@@ -1,9 +1,5 @@
 #include "SandEffect.h"
-#include "Draw.h"
 #include "Model.h"
-#include "Tex.h"
-#include "sce/eestruct.h"
-#include "sce/stdio.h"
 
 typedef struct {
     struct _mdlmng *lpMdlMng;
@@ -23,34 +19,19 @@ void InitSandEffect(void) {}
 void FreeSandEffect(void) {}
 
 /*
- * Derived. The link removed this function: nothing refers to it. .debug names the file's variables
- * in the order SandEffectMng, RandomTableX, RandomTableY, SandClutBuf, with lpMdlPacketMem before
- * the last, which only uses give, and nothing left here uses any of them. The array of 16
- * characters is a type of the debug information that no variable has. What the function does with
- * them, a texture of sand worn away at random places, is a guess from their names and types.
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information lists SandEffectMng, RandomTableX, RandomTableY, lpMdlPacketMem and SandClutBuf as
+ * used, in this order, and nothing left here uses them. The array of 16 characters is a type it
+ * has that no variable has. Each of these has the one use that lists it; the form of the uses and
+ * the name are derived, and what the function did is not known.
  */
 void UpdateSandEffect(void) /* derived name */
 {
-    char TexName[16];
-    SANDEFFECT_MNG *lpSandMng;
-    int x;
-    int y;
+    char TexName[16] = {0};
 
-    lpMdlPacketMem =
-        LoadImage(0x2A00, 1, PSMCT32, 0, 0, 8, 2, SandClutBuf, sizeof(SandClutBuf), lpMdlPacketMem);
-
-    for (lpSandMng = SandEffectMng; lpSandMng < &SandEffectMng[8]; lpSandMng++) {
-        if (lpSandMng->lpMdlMng) {
-            for (y = 0; y < 256; y++) {
-                for (x = 0; x < 256; x++) {
-                    if (RandomTableX[x] + RandomTableY[y] < lpSandMng->Counter)
-                        lpSandMng->lpSandTexBuf[y * 256 + x] = 0;
-                }
-            }
-            lpSandMng->Counter++;
-
-            sprintf(TexName, "%d", lpSandMng - SandEffectMng);
-            SetMdlShiftTexPacket(lpSandMng->lpMdlMng, 0, TexName);
-        }
-    }
+    SandClutBuf[0] = 0;
+    lpMdlPacketMem = 0;
+    RandomTableY[0] = 0;
+    RandomTableX[0] = 0;
+    SandEffectMng[0].Counter = 0;
 }

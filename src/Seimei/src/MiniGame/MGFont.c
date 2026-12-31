@@ -13,36 +13,15 @@ void MGFontDrawEnd(void)
 }
 
 /*
- * Derived, with MGFontPrintXYSclCol. The link removed both: nothing refers to them. .debug has two
- * char[512] more than there are variables of that type, and lines 37 to 114 are free. The bodies
- * are the one of MGFontPrintXYSclColShadow; what they leave out is a guess from its name.
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information has two char[512] more than there are variables of that type, one or two functions'
+ * (the ones left have one each). Lines 37 to 114 are free. Each of these has the one use that
+ * lists it; the form of the uses and the name are derived, and what the function did is not known.
  */
-void MGFontPrintXY(float x, float y, char *lpFormat, ...) /* derived name */
+void MGFontPrintXY(void) /* derived name */
 {
-    va_list vlist;
-    char tmp[512];
-
-    if (lpFormat != 0) {
-        va_start(vlist, lpFormat);
-        FsFontReplaceText(tmp, lpFormat, vlist);
-        FontPrintXY(x, y, tmp);
-    }
-}
-
-void MGFontPrintXYSclCol(float x, float y, float scl_x, float scl_y, FONT_COLOR col, char *lpFormat,
-                         ...) /* derived name */
-{
-    va_list vlist;
-    char tmp[512];
-
-    if (lpFormat != 0) {
-        va_start(vlist, lpFormat);
-        FsFontReplaceText(tmp, lpFormat, vlist);
-        SetFontColor(col);
-        FsFontSetScale(scl_x, scl_y);
-        FontPrintXY(x, y, tmp);
-        SetLastFontColor();
-    }
+    char tmp[512] = {0};
+    char str[512] = {0};
 }
 
 void MGFontPrintXYSclColShadow(float x, float y, float scl_x, float scl_y, FONT_COLOR col,
