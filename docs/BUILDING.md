@@ -1,11 +1,11 @@
 # Building
 
-Branch `main` has two targets: `aug2`, the preview build of 2004-08-02, and
-`usa`, the USA retail ELF. The steps below are written for `aug2`; what `usa`
-has of its own is under "The target `usa`". The PAL, Japanese and
-Korean ELFs (`pal`, `jpn`, `kor`) have a branch each in the same way, with no
-source yet. Their `config/sha1sums.<slug>.txt` is not on `main`, so
-none of them is a configured target here (`tools/kuon_version.py`).
+Branch `main` has four targets: `aug2`, the preview build of 2004-08-02,
+`usa`, the USA retail ELF, `pal`, the European one, and `kor`, the Korean one.
+The steps below are written for `aug2`; what the other three have of their own is
+under "The targets `usa`, `pal` and `kor`". The Japanese ELF (`jpn`) has a branch
+with no source yet. Its `config/sha1sums.jpn.txt` is not on `main`, so it is no
+configured target here (`tools/kuon_version.py`).
 
 ## Requirements
 
@@ -30,7 +30,8 @@ none of them is a configured target here (`tools/kuon_version.py`).
   `tools/quick_diff.py`'s listings; the build itself does not use it.
 - Your own image of the preview build, as an ISO 9660 image with 2048-byte
   sectors (what `tools/extract_elf.py` reads). For `usa` that image and one of the
-  USA retail disc.
+  USA retail disc; for `pal` and `kor` that image and one of the European or the
+  Korean disc.
 
 ## Steps
 
@@ -52,25 +53,29 @@ gate: OK [aug2] build/aug2/kuon.elf loaded segment SHA-1 294a1d49a96589c9caf6883
 That SHA-1 is the loaded segment's. The one in `config/sha1sums.aug2.txt` is
 the whole base ELF's, and identifies your input.
 
-### The target `usa`
+### The targets `usa`, `pal` and `kor`
 
 ```sh
 ln -s "/path/to/your/USA retail image" baserom/Kuon_USA.iso
 VERSION=usa ./build.sh
+ln -s "/path/to/your/European image" baserom/Kuon_PAL.iso
+VERSION=pal ./build.sh
+ln -s "/path/to/your/Korean image" baserom/Kuon_KOR.iso
+VERSION=kor ./build.sh
 ```
 
-`VERSION=usa` before any command picks it; `tools/build.sh gate-all` builds both.
-**It needs both discs** (accepted by the ruling of 2026-12-31): this ELF is
+`VERSION=<slug>` before any command picks the target; `tools/build.sh gate-all`
+builds all four. **Each of the three needs `aug2`'s disc as well** (accepted for
+`usa` by the ruling of 2026-12-31): their ELFs are
 stripped, and the types and names of the content tables are read from `aug2`'s
-ELF (`described_by` in `tools/kuon_version.py`). The values are this ELF's.
+ELF (`described_by` in `tools/kuon_version.py`). The values are the target's own.
 The gate is the whole file's SHA-1:
 
 ```
-gate: OK [usa] build/usa/kuon.elf SHA-1 daaee74780e8294dd27f06c8649a1d08a141734b (1409200 bytes); from the base: .reginfo register-masks
+gate: OK [usa] build/usa/kuon.elf SHA-1 daaee74780e8294dd27f06c8649a1d08a141734b (1409200 bytes)
+gate: OK [pal] build/pal/kuon.elf SHA-1 bd495fc0bb5b905b2459ac2441622d19c33bad42 (1434928 bytes)
+gate: OK [kor] build/kor/kuon.elf SHA-1 681ff3bb7e34d5c147d1d99aea4a01cf01a223e8 (1404592 bytes)
 ```
-
-The last words name what `tools/gen_stubs.py` takes from your ELF besides
-(`config/stubs.usa.txt`).
 
 A difference between the targets is a block in the shared source: `#ifdef
 VERSION_USA`, `#ifndef`, or `#if defined(VERSION_A) || defined(VERSION_B)`, with
@@ -92,10 +97,20 @@ wibo and the linker. `tools/build.sh missing` lists those that are not there.
 | `mwcps2-3.0b38-030307`, `mwcps2-3.0b52-030722` | https://github.com/decompme/compilers, release `compilers` |
 | `ee-gcc2.9-991111`, `ee-gcc2.96` | the same |
 | `dvp-as` | built from https://github.com/ps2dev/binutils-gdb at a pinned commit |
+| `gcc-2.96-20000731` | 11 files of https://github.com/gcc-mirror/gcc, `gcc/`, at commit 6ead1e9971df (its `version.c`: 2.96 20000731) |
 
 Each archive has its SHA-256 in the script and is refused with any other. A
 tool the flags file names and the script has no pin for is an error: a new
-compiler needs its line in `PINS`. `./build.sh` and `tools/build.sh gate` stop
+compiler needs its line in `PINS`.
+
+The last row is source text, not a tool: `src/sce/libgcc/_eh.c` includes its
+`libgcc2.c`, which is where libgcc's member `_eh.o` comes from. It is under the
+GPL with libgcc's exception, each file has its SHA-256 in the script
+(`GCC_PINS`), and none of it is ever committed (`docs/LEGAL.md`;
+`tools/check_no_rom.sh` refuses it). Without it the build stops and names the
+file; nothing stands in for it, so the first build needs the network.
+
+`./build.sh` and `tools/build.sh gate` stop
 before the build when a tool is missing, and name it.
 
 ## What the build does

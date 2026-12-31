@@ -52,6 +52,14 @@ at=     the address in the target's own ELF, where nothing names the object
         and the array by its offset from the stack pointer:
         from=<first address>-<end address>/<offset>:<load>/<store>:<stride>.
 
+count=  the length of the array in this target, where it is not the describing
+        ELF's.
+place=  for an object whose contents are not the describing ELF's and whose
+        neighbours are no longer at one distance, since a size changed.
+        `before`: it lies at the distance the nearest object in front of it
+        has. `next`: it lies behind the object of the row above, at the next
+        multiple of 16. The gate proves the place.
+
 A pointer is written as the symbol its relocation names, or as the literal
 when that is a string constant, cast where the declared type is not a pointer
 to char or void (`(unsigned char *)"..."`); a float as the shortest decimal that reads
@@ -68,7 +76,9 @@ they are read from the ELF of the target `described_by` of
 tools/kuon_version.py names (`aug2`), which the user needs as well, and the
 values from the target's own. A row's object is found in the target by its
 contents there: the bytes of the describing ELF, every relocated field left
-open, have to occur once, or once at the distance the objects around it have.
+open, have to occur once, or once at the distance the objects around it have. An
+object with other contents is at that distance too, when the nearest objects on
+both sides agree on it.
 A row whose object is not found that way is refused, never guessed; an object
 only this version has is named by at=.
 
@@ -90,7 +100,7 @@ import debug_dump as dd  # noqa: E402
 import kuon_version  # noqa: E402
 from kuon_elf import base_image, base_symbols  # noqa: E402
 
-OPTIONS = ("type", "image", "hex", "text", "expr", "from", "at")
+OPTIONS = ("type", "image", "hex", "text", "expr", "from", "at", "count", "place")
 LOADS = {"lb": 0x20, "lh": 0x21, "lw": 0x23, "lbu": 0x24, "lhu": 0x25, "ld": 0x37}
 STORES = {"sb": (0x28, 1), "sh": (0x29, 2), "sw": (0x2B, 4), "sd": (0x3F, 8)}  # opcode, bytes
 SP = 29
@@ -191,6 +201,8 @@ def row_numbers(words, load, store, stride, offset, slots):
 class Writer:
     described = None  # (address, bytes) of the ELF that describes a stripped target
     direct = (0, 0)  # [lo, hi) of the at= object being read: addresses of the target itself
+    place = None  # the row's place=
+    end = 0  # of the object located last
 
     def __init__(self, p):
         self.slug = p["slug"]
@@ -329,10 +341,16 @@ class Writer:
                 k = bisect.bisect_left(around, (addr, 0))
                 sides = [next((c[0] - a for a, size in side if a != addr and len(c := self.candidates(a, size)) == 1), None)
                          for side in (reversed(around[max(0, k - 40):k]), around[k:k + 40])]
-                found = [a for a in found if sides[0] == sides[1] == a - addr]
+                if self.place == "next":
+                    found = [self.end + 15 & ~15]
+                elif sides[0] is not None and (sides[0] == sides[1] or self.place == "before"):
+                    found = [a for a in found if a - addr == sides[0]] or [addr + sides[0]] * (not found)
+                else:
+                    found = []
             if len(found) != 1:
                 raise Refused(f"the target does not hold the {n} bytes {addr:#x} has in the ELF that describes it")
             self.at[addr, n] = found[0]
+            self.end = found[0] + n
         return self.at[addr, n]
 
     # ---- values ----------------------------------------------------------
@@ -348,7 +366,8 @@ class Writer:
 
     def bytes(self, addr, n):
         if self.described and addr and not self.is_direct(addr):
-            addr = next((new + addr - old for (old, size), new in self.at.items() if old <= addr and addr + n <= old + size), -1)
+            addr = max(((old, new + addr - old) for (old, size), new in self.at.items() if old <= addr and addr + n <= old + size),
+                       default=(0, -1))[1]
         at = addr - self.base
         if not addr or at < 0 or at + n > len(self.image):
             raise Refused("address 0: the developer's link stripped it, its values are not in the image" if not addr
@@ -549,7 +568,7 @@ class Writer:
         numbers = row_numbers(words, load, store, stride, offset, [frame + n * step + at for n in range(t[1])])
         return {(path, addr + n * step + at): template.replace("{k}", str(k)) for n, k in enumerate(numbers)}
 
-    def place(self, source, symbol, opts):
+    def find(self, source, symbol, opts):
         """resolve(), and at= of a C source: the object is there in the target."""
         self.direct = (0, 0)
         if "at" not in opts:
@@ -575,9 +594,16 @@ class Writer:
                 raise Refused(f"{addr:#x} is not in the file's loaded bytes")
             raw = self.image[addr - self.base:][:size]
             return addr, "\n".join([MARK, *("\t.byte\t" + ",".join(map(str, raw[i:i + 16])) for i in range(0, size, 16))]) + "\n"
-        addr, t = self.place(source, symbol, opts)
+        addr, t = self.find(source, symbol, opts)
         self.hex, self.text = (frozenset(opts.get(o, "").split(",")) - {""} for o in ("hex", "text"))
         t = self.strip(t)
+        if "count" in opts:
+            if t[0] != "array" or not self.described:
+                raise Refused("count= is for an array of a target another ELF describes")
+            t = ("array", int(opts["count"]), t[2])
+        self.place = opts.get("place")
+        if self.place not in (None, "before", "next"):
+            raise Refused("place=: want before or next")
         if addr and not self.is_direct(addr):
             self.locate(addr, self.dump.size(t))
         self.run_time = {}
@@ -638,8 +664,9 @@ def extents(slug):
             addr = int(opts["at"], 16)
             out.append((addr, addr + int(re.search(r"\d+", opts["type"])[0])))
             continue
-        addr, t = writer.place(src, symbol, opts)
-        size = writer.dump.size(writer.strip(t))
+        addr, t = writer.find(src, symbol, opts)
+        t, writer.place = writer.strip(t), opts.get("place")
+        size = writer.dump.size(("array", int(opts["count"]), t[2]) if "count" in opts else t)
         addr = addr if "at" in opts else writer.locate(addr, size)
         out.append((addr, addr + size))
     return sorted(out)

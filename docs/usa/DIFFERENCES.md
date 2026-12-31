@@ -3,7 +3,9 @@
 The USA retail ELF (2004-09-01) against the preview build (2004-08-02), both
 built from the sources of `main`. Sources: `tools/build.sh gate-all`,
 `docs/aug2/progress.json` and `docs/usa/progress.json` (sizes), the classes of
-`tools/relay_symbols.py usa`, and the `VERSION_USA` blocks of the files named.
+`tools/relay_symbols.py usa`, and the `VERSION_USA` blocks of the files named. Every
+one of those blocks names `pal` too, which has the same text there
+(`docs/pal/DIFFERENCES.md`).
 The relay pairs 3853 functions: 3834 are equal but for relocated operands, 16
 have another text, and three come out differently from the same text.
 
@@ -51,8 +53,9 @@ compiler process"; `compiled_before` and `compiled_again` in
   0x250880, `src/sce/ck01/ck01_irx.s`). It is compiled by ee-gcc 2.9 and linked
   behind the game. The module is not written out in the tree: its bytes are
   read from the user's ELF at build time. Its own name is `ck01` and it imports
-  `cdvdman`. The function's name is derived. `pal` holds the module too (its
-  bytes, found by search); `aug2`, `kor` and `jpn` do not.
+  `cdvdman`. The function's name is derived. `pal` has the function and the module
+  too, from the same source; `aug2`, `kor` and `jpn` do not (searched by the
+  module's bytes).
 
 ## Data
 
@@ -66,8 +69,7 @@ compiler process"; `compiled_before` and `compiled_again` in
 ## The file
 
 The gate is the whole file. Its section names, symbol table and `.debug` are
-empty or absent, by the linker's `-keeplocal off` in place of `-g`. One thing
-comes from the user's ELF: the register masks of `.reginfo`
-(`config/stubs.usa.txt`). Our objects give FPU mask 07ffffff, the ELF has
-ffffffff, a difference of one byte at offset 0x157f63. `aug2` has the same open
-difference (`docs/DECISIONS.md`, "Rulings on the whole file", 2).
+empty or absent, by the linker's `-keeplocal off` in place of `-g`. Nothing of it
+comes from the user's ELF: the register masks of `.reginfo` are those of the
+objects, libgcc's `_eh.o` among them (`docs/DECISIONS.md`, "libgcc's `_eh.o`
+lands from GCC's text").

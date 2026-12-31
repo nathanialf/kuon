@@ -19,7 +19,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | `.debug` | differs: 3083441 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 208 files with the base's types and variables, 21 in its order; functions: 0 differ in names or types, 0 in order, 0 in places |
 | `.line` | equal; of 2653 tables 2653 equal, 0 up to one offset |
 | `.comment` | equal |
-| `.reginfo` | differs: 24 bytes, want 24; FPU mask 07ffffff, want ffffffff |
+| `.reginfo` | equal |
 
 ## By source file (209)
 

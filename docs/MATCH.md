@@ -9,7 +9,7 @@ and nothing else.
 
 The proof of the bytes is `tools/check_elf.py --gate`: the tracked sources
 are compiled and linked by Metrowerks' linker, and the rebuilt ELF's loaded segment equals the base's in address, size and every
-byte. For `usa` the gate is the whole file's SHA-1. This document is
+byte. For `usa`, `pal` and `kor` the gate is the whole file's SHA-1. This document is
 the method, carried over from the ICO and The Last Guardian projects'
 matching campaigns and adapted to this target. `docs/DECISIONS.md` holds the
 standard it serves; where the two differ, the later ruling there wins.

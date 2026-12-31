@@ -235,7 +235,11 @@ static void MGTopMenuText(void)
     MGFontPrintXYSclColShadow(480.0f - Width, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
                               (FONT_COLOR){0, 0, 0, 127}, (char *)lpMsg);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(350.0f, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
+#else
     MGFontPrintXYSclColShadow(330.0f, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
+#endif
                               (FONT_COLOR){0, 0, 0, 127}, (char *)KnMsgMng_GetMsgStr(100551));
 #endif
 
@@ -325,7 +329,11 @@ static void MGMainMenuText(void)
     MGFontPrintXYSclColShadow(480.0f - Width, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
                               (FONT_COLOR){0, 0, 0, 127}, (char *)lpMsg);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(350.0f, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
+#else
     MGFontPrintXYSclColShadow(330.0f, 30.0f, 0.8f, 0.8f, (FONT_COLOR){127, 127, 127, 127},
+#endif
                               (FONT_COLOR){0, 0, 0, 127}, (char *)KnMsgMng_GetMsgStr(100551));
 #endif
 
@@ -394,7 +402,11 @@ static void MGOrderPlayerText0(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[0][1]);
 #endif
 
@@ -464,7 +476,11 @@ static void MGOrderPlayerText1(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[0][1]);
 #endif
 
@@ -538,7 +554,11 @@ static void MGOrderPlayerText2(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[0][1]);
 #endif
 
@@ -604,7 +624,11 @@ static void MGOrderPlayerText3(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[0][1]);
 #endif
 
@@ -688,7 +712,11 @@ static void MGOrderCPUText1(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[0][1]);
 #endif
 
@@ -764,7 +792,11 @@ static void MGOrderCPUText2(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[0][1]);
 #endif
 
@@ -839,7 +871,11 @@ static void MGOrderCPUText3(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[0][1]);
 #endif
 
@@ -912,7 +948,11 @@ static void MGOrderLastView(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[0][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(408.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(395.0f, 105.0f, 0.6f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[0][1]);
 #endif
 
@@ -1370,7 +1410,11 @@ void MGComplsionText(void)
     MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsGameEndMsg[0]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(146.0f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(156.0f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsGameEndMsg[0]);
 #endif
 
@@ -1387,7 +1431,11 @@ void MGComplsionText(void)
         MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 220.0f, 0.8f, 0.8f, YesCol, ShadowCol,
                                   (char *)gsGameEndMsg[1]);
 #else
+#ifdef VERSION_KOR
+        MGFontPrintXYSclColShadow(244.0f, 220.0f, 0.8f, 0.8f, YesCol, ShadowCol,
+#else
         MGFontPrintXYSclColShadow(236.0f, 220.0f, 0.8f, 0.8f, YesCol, ShadowCol,
+#endif
                                   (char *)gsGameEndMsg[1]);
 #endif
 
@@ -1402,7 +1450,11 @@ void MGComplsionText(void)
         MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)gsGameEndMsg[2]);
 #else
+#ifdef VERSION_KOR
+        MGFontPrintXYSclColShadow(229.0f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
+#else
         MGFontPrintXYSclColShadow(240.0f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
+#endif
                                   (char *)gsGameEndMsg[2]);
 #endif
 
@@ -1419,7 +1471,11 @@ void MGComplsionText(void)
         MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 220.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)gsGameEndMsg[1]);
 #else
+#ifdef VERSION_KOR
+        MGFontPrintXYSclColShadow(244.0f, 220.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
+#else
         MGFontPrintXYSclColShadow(236.0f, 220.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
+#endif
                                   (char *)gsGameEndMsg[1]);
 #endif
 
@@ -1434,7 +1490,11 @@ void MGComplsionText(void)
         MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 245.0f, 0.8f, 0.8f, NoCol, ShadowCol,
                                   (char *)gsGameEndMsg[2]);
 #else
+#ifdef VERSION_KOR
+        MGFontPrintXYSclColShadow(229.0f, 245.0f, 0.8f, 0.8f, NoCol, ShadowCol,
+#else
         MGFontPrintXYSclColShadow(240.0f, 245.0f, 0.8f, 0.8f, NoCol, ShadowCol,
+#endif
                                   (char *)gsGameEndMsg[2]);
 #endif
 
@@ -1515,6 +1575,18 @@ static void MGTutorialText2View(void)
     MGFontPrintXYSclColShadow(64.0f, 104.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300327));
     MGFontPrintXYSclColShadow(64.0f, 132.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300328));
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(64.0f, 188.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300329));
+    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300330));
+    MGFontPrintXYSclColShadow(64.0f, 244.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300331));
+    MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300332));
+    MGFontPrintXYSclColShadow(64.0f, 300.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300333));
+#else
     MGFontPrintXYSclColShadow(64.0f, 160.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300329));
 
@@ -1540,6 +1612,7 @@ static void MGTutorialText2View(void)
                               (char *)KnMsgMng_GetMsgStr(300333));
     MGFontPrintXYSclColShadow(64.0f, 328.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300334));
+#endif
 }
 
 
@@ -1555,6 +1628,20 @@ static void MGTutorialText3View(void)
     MGFontPrintXYSclColShadow(64.0f, 76.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300335));
     MGFontPrintXYSclColShadow(64.0f, 104.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300336));
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(64.0f, 132.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300337));
+    MGFontPrintXYSclColShadow(64.0f, 188.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300338));
+    MGFontPrintXYSclColShadow(64.0f, 216.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300339));
+    MGFontPrintXYSclColShadow(64.0f, 272.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300340));
+    MGFontPrintXYSclColShadow(64.0f, 300.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300341));
+    MGFontPrintXYSclColShadow(64.0f, 356.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+                              (char *)KnMsgMng_GetMsgStr(300342));
+#else
 #ifdef VERSION_PAL
     if (GameSt.TextLanguage != TEXT_ENGLISH)
     {
@@ -1574,6 +1661,7 @@ static void MGTutorialText3View(void)
     MGFontPrintXYSclColShadow(64.0f, 244.0f, 0.8f, 0.8f, FontCol, ShadowCol, (char *)KnMsgMng_GetMsgStr(300341));
     MGFontPrintXYSclColShadow(64.0f, 300.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)KnMsgMng_GetMsgStr(300342));
+#endif
 
 
 
@@ -1699,7 +1787,11 @@ static void MGTutorialOnmoreText(void)
     MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)lpMsg);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(86.0f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(168.0f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)KnMsgMng_GetMsgStr(300363));
 #endif
 
@@ -1723,7 +1815,11 @@ static void MGTutorialOnmoreText(void)
         MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 220.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
                                   (char *)lpMsg);
 #else
+#ifdef VERSION_KOR
+        MGFontPrintXYSclColShadow(214.0f, 220.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
+#else
         MGFontPrintXYSclColShadow(194.0f, 220.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
+#endif
                                   (char *)KnMsgMng_GetMsgStr(300364));
 #endif
 
@@ -1741,7 +1837,11 @@ static void MGTutorialOnmoreText(void)
         MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)lpMsg);
 #else
+#ifdef VERSION_KOR
+        MGFontPrintXYSclColShadow(169.0f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
+#else
         MGFontPrintXYSclColShadow(180.0f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
+#endif
                                   (char *)KnMsgMng_GetMsgStr(300365));
 #endif
 
@@ -1760,7 +1860,11 @@ static void MGTutorialOnmoreText(void)
         MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 220.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
                                   (char *)lpMsg);
 #else
+#ifdef VERSION_KOR
+        MGFontPrintXYSclColShadow(214.0f, 220.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
+#else
         MGFontPrintXYSclColShadow(194.0f, 220.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
+#endif
                                   (char *)KnMsgMng_GetMsgStr(300366));
 #endif
 
@@ -1778,7 +1882,11 @@ static void MGTutorialOnmoreText(void)
         MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 245.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
                                   (char *)lpMsg);
 #else
+#ifdef VERSION_KOR
+        MGFontPrintXYSclColShadow(169.0f, 245.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
+#else
         MGFontPrintXYSclColShadow(180.0f, 245.0f, 0.8f, 0.8f, ChoiceCol, ShadowCol,
+#endif
                                   (char *)KnMsgMng_GetMsgStr(300367));
 #endif
 
@@ -1956,7 +2064,11 @@ static void MG2PModeOrderPlayerText0(void)
     MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][0]);
 #endif
 
@@ -1972,7 +2084,11 @@ static void MG2PModeOrderPlayerText0(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][1]);
 #endif
 
@@ -2022,7 +2138,11 @@ static void MG2PMode1POrderPlayerText1(void)
     MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][0]);
 #endif
 
@@ -2038,7 +2158,11 @@ static void MG2PMode1POrderPlayerText1(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][1]);
 #endif
 
@@ -2092,7 +2216,11 @@ static void MG2PMode1POrderPlayerText2(void)
     MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][0]);
 #endif
 
@@ -2108,7 +2236,11 @@ static void MG2PMode1POrderPlayerText2(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][1]);
 #endif
 
@@ -2154,7 +2286,11 @@ static void MG2PMode1POrderPlayerText3(void)
     MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][0]);
 #endif
 
@@ -2170,7 +2306,11 @@ static void MG2PMode1POrderPlayerText3(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][1]);
 #endif
 
@@ -2237,7 +2377,11 @@ static void MG2PMode2POrderPlayerText1(void)
     MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][0]);
 #endif
 
@@ -2253,7 +2397,11 @@ static void MG2PMode2POrderPlayerText1(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][1]);
 #endif
 
@@ -2317,7 +2465,11 @@ static void MG2PMode2POrderPlayerText2(void)
     MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][0]);
 #endif
 
@@ -2333,7 +2485,11 @@ static void MG2PMode2POrderPlayerText2(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][1]);
 #endif
 
@@ -2388,7 +2544,11 @@ static void MG2PMode2POrderPlayerText3(void)
     MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][0]);
 #endif
 
@@ -2404,7 +2564,11 @@ static void MG2PMode2POrderPlayerText3(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][1]);
 #endif
 
@@ -2456,7 +2620,11 @@ static void MG2PModeOrderLastView(void)
     MGFontPrintXYSclColShadow(74.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][0]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(64.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(52.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][0]);
 #endif
 
@@ -2472,7 +2640,11 @@ static void MG2PModeOrderLastView(void)
     MGFontPrintXYSclColShadow(426.0f - Width * 0.5f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
                               (char *)gsHdPlayerName[1][1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(416.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#else
     MGFontPrintXYSclColShadow(402.0f, 105.0f, 0.8f, 0.8f, FontCol, ShadowCol,
+#endif
                               (char *)gsHdPlayerName[1][1]);
 #endif
 

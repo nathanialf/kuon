@@ -642,7 +642,9 @@ static void InitGameSt(int argc, char **argv)
 
 
 
+#ifndef VERSION_KOR
     GameSt.VoiceLanguage = GameSt.LastLanguage = 1;
+#endif
 #ifdef VERSION_PAL
     GameSt.TextLanguage = TEXT_ENGLISH;
     GameSt.Pal50Hz = 1;

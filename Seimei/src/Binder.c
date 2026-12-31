@@ -9,6 +9,8 @@
 
 #ifdef VERSION_PAL
 #define ALLBIND_MAX 3216 /* derived name */
+#elif defined(VERSION_KOR)
+#define ALLBIND_MAX 2240 /* derived name */
 #else
 #define ALLBIND_MAX 3200 /* derived name */
 #endif

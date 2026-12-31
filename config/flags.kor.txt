@@ -1,0 +1,24 @@
+# config/flags.kor.txt: compiler and flags by source path prefix (longest prefix wins).
+#   <prefix> <compiler> <flags>
+# mwcc is Metrowerks mwccps2 (the game, docs/DECISIONS.md D1); eegcc is
+# ee-gcc 2.9-991111 (SCE's prebuilt SDK archives, D3). Per prefix only, never
+# per file or function; a change is a decision in docs/DECISIONS.md,
+# justified over the region.
+# The rows are those of config/flags.aug2.txt without `-g` on the game's: this
+# ELF is stripped, so whether its objects had debug information is not known.
+src/ mwcc -pragma "cats off" -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min
+Seimei/ mwcc -pragma "cats off" -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min
+src/sce/ eegcc -G 0 -O2
+src/sce/libc/ eegcc296 -G 0 -O2 -g -fno-builtin
+src/sce/libm/ eegcc296 -G 0 -O2 -g -fno-builtin
+src/sce/libgcc/ eegcc296 -G 0 -O2 -g -fno-builtin
+src/sce/libgraph/ eegcc_as210 -G 0 -O2
+src/sce/libmpeg/ eegcc_as210 -G 0 -O2
+src/sce/libdma/ eegcc_as210 -G 0 -O2
+src/sce/libcdvd/ eegcc_as210 -G 0 -O2
+src/sce/libdev/ eegcc_as210 -G 0 -O2
+src/fslib/fscconv/ eegcc296 -G 0 -O2
+src/sce/crt0/ mwas -gnu -nodebug
+Seimei/vu1/ dvpas -no-abicalls -mabi=64
+src/sce/libkernl/kpatch/ eegcc_as210 -G 0 -O2
+src/fslib/fsmmo/ mwcc52 -pragma "cats off" -Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min

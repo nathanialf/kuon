@@ -404,18 +404,18 @@
                 aria-label="USA retail (SLUS-21007)" title="USA retail, SLUS-21007 (branch main)">
           <span>USA retail</span>
         </button>
-        <!-- These are shown only when the deploy published their data (the branch exists). -->
-        <button type="button" class="seg-btn" role="radio" data-v="pal" aria-checked="false" tabindex="-1" hidden
-                aria-label="PAL retail (SLES-53411), not started" title="PAL retail, SLES-53411 (branch pal), not started">
+        <button type="button" class="seg-btn" role="radio" data-v="pal" aria-checked="false" tabindex="-1"
+                aria-label="PAL retail (SLES-53411)" title="PAL retail, SLES-53411 (branch main)">
           <span>PAL retail</span>
         </button>
+        <button type="button" class="seg-btn" role="radio" data-v="kor" aria-checked="false" tabindex="-1"
+                aria-label="Korean retail (SLKA-25171)" title="Korean retail, SLKA-25171 (branch main)">
+          <span>Korean retail</span>
+        </button>
+        <!-- Shown only when the deploy published its data (the branch exists). -->
         <button type="button" class="seg-btn" role="radio" data-v="jpn" aria-checked="false" tabindex="-1" hidden
                 aria-label="Japanese retail (SLPS-25329), not started" title="Japanese retail, SLPS-25329 (branch jpn), not started">
           <span>Japanese retail</span>
-        </button>
-        <button type="button" class="seg-btn" role="radio" data-v="kor" aria-checked="false" tabindex="-1" hidden
-                aria-label="Korean retail (SLKA-25171), not started" title="Korean retail, SLKA-25171 (branch kor), not started">
-          <span>Korean retail</span>
         </button>
       </div>
     </div>
@@ -603,12 +603,12 @@ document.getElementById("expand").addEventListener("change", e=>{
     .forEach(n=> setOpen(n, e.target.checked));
 });
 
-// On branch `main` the preview build of 2004-08-02 (slug `aug2`) and the USA
-// retail disc (`usa`), and on branches of their own names the European (`pal`), the Japanese (`jpn`) and the Korean disc (`kor`), the last
-// three not started.
+// On branch `main` the preview build of 2004-08-02 (slug `aug2`), the USA retail
+// disc (`usa`), the European (`pal`) and the Korean disc (`kor`), and on a branch of
+// its own name the Japanese (`jpn`), not started.
 const VLABEL = { aug2: "Preview build of 2004-08-02", usa: "USA retail (SLUS-21007)", pal: "PAL retail (SLES-53411)",
                  jpn: "Japanese retail (SLPS-25329)", kor: "Korean retail (SLKA-25171)" };
-const VBRANCH = { aug2: "main", usa: "main", pal: "pal", jpn: "jpn", kor: "kor" };
+const VBRANCH = { aug2: "main", usa: "main", pal: "main", jpn: "jpn", kor: "main" };
 const VGROUP = { aug2: "directory", usa: "directory", pal: "directory", jpn: "directory", kor: "directory" };
 const VDEFAULT = "aug2";
 

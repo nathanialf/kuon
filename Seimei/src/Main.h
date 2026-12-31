@@ -42,6 +42,7 @@ typedef struct {
     float AmbRate;
     unsigned char ClearCount[3];
     unsigned char ExtraClear;
+#ifndef VERSION_KOR
     unsigned char VoiceLanguage;
     unsigned char LastLanguage;
 #ifdef VERSION_PAL
@@ -49,6 +50,7 @@ typedef struct {
     unsigned char Pal50Hz;      /* derived name */
 #else
     unsigned char unused[2];
+#endif
 #endif
 } GAME_ST; /* derived name */
 

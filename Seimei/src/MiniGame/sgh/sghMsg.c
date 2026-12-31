@@ -324,8 +324,13 @@ static void __sghMsg_OrderPlayer(void)
     nameposXtbl[pMGProcsts->sgmodeID][1] = 426.0f - Width * 0.5f;
 #else
     float nameposXtbl[2][2] = {
+#ifdef VERSION_KOR
+        {56.0f, 408.0f},
+        {64.0f, 416.0f},
+#else
         {56.0f, 395.0f},
         {52.0f, 402.0f},
+#endif
     };
 #endif
 
@@ -349,7 +354,11 @@ static void __sghMsg_OrderPlayer(void)
 
 
 
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(nameposXtbl[pMGProcsts->sgmodeID][1], 105.0f, 0.8f, 0.8f, clFont,
+#else
     MGFontPrintXYSclColShadow(nameposXtbl[pMGProcsts->sgmodeID][1], 105.0f, 0.6f, 0.8f, clFont,
+#endif
                               clFontSdw, (char *)gsHdPlayerName[pMGProcsts->sgmodeID][1]);
 
 
@@ -617,7 +626,11 @@ static void PrintPause(void) /* derived name */
     MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 175.0f, 0.8f, 0.8f, clFont, clFontSdw,
                               (char *)gsGameEndMsg[0]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(146.0f, 175.0f, 0.8f, 0.8f, clFont, clFontSdw,
+#else
     MGFontPrintXYSclColShadow(156.0f, 175.0f, 0.8f, 0.8f, clFont, clFontSdw,
+#endif
                               (char *)gsGameEndMsg[0]);
 #endif
 
@@ -638,7 +651,11 @@ static void PrintPause(void) /* derived name */
     MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 220.0f, 0.8f, 0.8f, clAgain, clFontSdw,
                               (char *)gsGameEndMsg[1]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(244.0f, 220.0f, 0.8f, 0.8f, clAgain, clFontSdw,
+#else
     MGFontPrintXYSclColShadow(236.0f, 220.0f, 0.8f, 0.8f, clAgain, clFontSdw,
+#endif
                               (char *)gsGameEndMsg[1]);
 #endif
 #ifdef VERSION_PAL
@@ -647,7 +664,11 @@ static void PrintPause(void) /* derived name */
     MGFontPrintXYSclColShadow(240.0f - Width * 0.5f, 245.0f, 0.8f, 0.8f, clExit, clFontSdw,
                               (char *)gsGameEndMsg[2]);
 #else
+#ifdef VERSION_KOR
+    MGFontPrintXYSclColShadow(229.0f, 245.0f, 0.8f, 0.8f, clExit, clFontSdw,
+#else
     MGFontPrintXYSclColShadow(240.0f, 245.0f, 0.8f, 0.8f, clExit, clFontSdw,
+#endif
                               (char *)gsGameEndMsg[2]);
 #endif
 }

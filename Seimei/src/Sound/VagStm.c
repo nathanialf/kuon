@@ -827,9 +827,11 @@ void PlayBgmVagStm(int sceneNo, int id)
 
 
 
+#ifndef VERSION_KOR
     if (GameSt.VoiceLanguage == 1 && sceneNo == 0 && id == 10)
         sprintf(filename, "vag/a%02d%02de.adx", sceneNo, id);
     else
+#endif
         sprintf(filename, "vag/a%02d%02d.adx", sceneNo, id);
 
 
@@ -859,10 +861,14 @@ int PlayVoiceVagStm(int id)
     int Track;
 
 
+#ifdef VERSION_KOR
+    sprintf(filename, "vag/v%06d.adx", id);
+#else
     if (GameSt.VoiceLanguage == 0)
         sprintf(filename, "vag/v%06d.adx", id);
     else
         sprintf(filename, "vag/v%06de.adx", id);
+#endif
 
 
 

@@ -17,6 +17,8 @@
 #include "sce/string.h"
 #ifdef VERSION_PAL
 #define SAVE_NAME "BESLES-53411-KUON" /* derived name */
+#elif defined(VERSION_KOR)
+#define SAVE_NAME "BKSLKA-25171-KUON" /* derived name */
 #else
 #define SAVE_NAME "BASLUS-21007-KUON" /* derived name */
 #endif
@@ -1054,7 +1056,9 @@ static void CopyLoadData(int Index)
     SND_SetVol(SND_VOLKIND_SE, SaveSys.SEVolume);
     g_pSndMng->SndMode = SaveSys.SndMode;
 
+#ifndef VERSION_KOR
     GameSt.VoiceLanguage = SaveSys.VoiceLanguage;
+#endif
 
 
 
@@ -1097,7 +1101,9 @@ static void MakeSaveData(int Index)
     SaveSys.SEVolume = SND_GetVol(SND_VOLKIND_SE);
     SaveSys.SndMode = g_pSndMng->SndMode;
 
+#ifndef VERSION_KOR
     SaveSys.VoiceLanguage = GameSt.VoiceLanguage;
+#endif
 
 
 

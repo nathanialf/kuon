@@ -296,9 +296,15 @@ restart:
 
             pNowMsgData->counter = pMsgMng->str_max_length;
 
+#ifndef VERSION_KOR
             pNowMsgData->print_msg_len = 0;
+#endif
 
+#ifdef VERSION_KOR
+            pNowMsgData->counter2 = 3;
+#else
             pNowMsgData->counter2 = 2;
+#endif
 
 
 
@@ -371,7 +377,9 @@ restart:
                 {
                     pNowMsgData->counter--;
 
+#ifndef VERSION_KOR
                     pNowMsgData->print_msg_len++;
+#endif
 
 
 
@@ -387,9 +395,15 @@ restart:
 
 
 
+#ifdef VERSION_KOR
+                    pNowMsgData->counter2 = 3;
+                }
+                pMsgMng->pDrawStr[pMsgMng->str_max_length - pNowMsgData->counter] = 0;
+#else
                     pNowMsgData->counter2 = 2;
                 }
 
+#endif
 
 
 
@@ -398,7 +412,9 @@ restart:
                 {
                     pNowMsgData->counter = 0;
 
+#ifndef VERSION_KOR
                     pNowMsgData->print_msg_len = 100000;
+#endif
 
                 }
 
@@ -425,7 +441,9 @@ restart:
                     {
                         pNowMsgData->counter = 0;
 
+#ifndef VERSION_KOR
                         pNowMsgData->print_msg_len = 100000;
+#endif
 
                         pNowMsgData->counter2 = 3;
                     }
@@ -435,7 +453,9 @@ restart:
             }
             pNowMsgData->counter = pMsgMng->str_max_length;
 
+#ifndef VERSION_KOR
             pNowMsgData->print_msg_len = 100000;
+#endif
 
 
             pNowMsgData->state = MSG_MNG__MSG_STATE__EXEC_WAIT;
@@ -510,10 +530,17 @@ restart:
                 {
                     pNowMsgData->counter = 0;
 
+#ifndef VERSION_KOR
                     pNowMsgData->print_msg_len = 100000;
+#endif
 
+#ifdef VERSION_KOR
+                    pNowMsgData->counter2 = 3;
+                    pMsgMng->msg_clear_counter--;
+#else
                     pNowMsgData->counter2 = 2;
                     pMsgMng->msg_clear_counter--;
+#endif
                 }
 
 
@@ -527,7 +554,9 @@ restart:
 
                         pNowMsgData->counter = 0;
 
+#ifndef VERSION_KOR
                         pNowMsgData->print_msg_len = 100000;
+#endif
 
                         if (!GameSt.Pause && lpPad->edge.bit.Rdown)
                         {
@@ -678,12 +707,16 @@ int MsgMng_Draw(struct _MSG_MNG_ST *pMsgMng)
 
 
 
+#ifndef VERSION_KOR
         FsFontSetMaxChar(0.5f + pMsgMng->now_draw_msg.print_msg_len);
+#endif
 
 
         FontPrintXY(pMsgMng->draw_pos[0] - 70.0f, pMsgMng->draw_pos[1] + height - 8.0f,
                     (char *)pMsgMng->pDrawStr);
+#ifndef VERSION_KOR
         FsFontSetMaxChar(100000.0f);
+#endif
 
 
 

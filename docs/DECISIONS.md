@@ -1872,6 +1872,59 @@ sources. What was settled on the way:
   is kept under `src/sce/` for its compiler; whose code it is, Sony's or the
   publisher's, is unverified.
 
+### `kor` on `main`, from the shared sources (2026-12-31)
+
+`VERSION=kor tools/build.sh gate` gives the Korean file's SHA-1 from `main`'s
+sources, by the way "`usa` on `main`" set. What is its own:
+
+- **The game's row is `aug2`'s**, without `-g`, and the build is 3.0b38.
+  Measured on the whole link, one setting changed at a time; "functions" are
+  those of 3833 paired by name that no longer equal the base's with address and
+  constant fields masked:
+
+  | changed | gate | functions |
+  |---|---|---:|
+  | nothing | OK | 0 |
+  | without `-Op` | fails | 1769 |
+  | without `-opt level=4` | fails | 2873 |
+  | without `-str readonly` | fails | 59 |
+  | without `-inline auto,deferred,bottomup` | fails | 599 |
+  | without `auto` | fails | 581 |
+  | without `deferred` | fails | 244 |
+  | without `bottomup` | fails | 74 of 3824 |
+  | without `-enum min` | fails | 164 |
+  | without `-pragma "cats off"` | OK | 0 |
+  | `-g` added to the game | OK | 0 |
+  | the game with 3.0b52 | fails | 126 |
+  | `src/fslib/fsmmo/` with 3.0b38 | fails | 10 |
+
+  So `cats off` and `-g` have their evidence in `aug2` alone, here too.
+- **The compiler's process** is `aug2`'s, as "The developer's compiler process"
+  derived: `compiled_before` `sghKoma.c`. One new process leaves four functions
+  unlike, `usa`'s way (`sghKoma.c` again at the end) three.
+- **The linker** has `usa`'s `-keeplocal off`; with `-g`, or with neither, the
+  file has 1977308 or 1977292 bytes for 1404592.
+- **One stub**, `usa`'s: the register masks of `.reginfo`
+  (`config/stubs.kor.txt`).
+- **Four content tables have other values** than `aug2`'s, and one another
+  length. `tools/gen_data_inc.py` finds a table by its contents in `aug2`; it
+  now also takes one whose neighbours on both sides moved by the same distance,
+  and two columns say the rest: `count=` and `place=`
+  (`config/data.kor.txt`). The gate proves the places.
+- **`CursorInfo` is a row of `config/data.kor.txt`.** `Title.c` types this small
+  table for the other two. With `kor`'s rows typed beside them
+  `tools/check_content.py` counts 56 numbers for one name (its limit is 48, and
+  each target alone is under it) and refuses. Its two ways out are a row in
+  `tools/content_allow.txt` and the values from the ELF; the second needs no
+  exception and was taken for `kor`. Open for a ruling: to type it, by an
+  exception or by counting each target's text.
+- **A block is where the text differs.** The bit order of `PADBIT` is one block
+  in `Pad.h` for the 60 functions it changes. No block names two targets: where
+  `usa` has another text than `aug2`, `kor` has `aug2`'s.
+- **Removed functions keep `aug2`'s text.** `FontPrint` and `FontGetSize`
+  (`Font.c`) are in no image; their `char[768]` is `aug2`'s debug information's.
+  Whether they had 512 in `kor`, as the two that are left, nothing shows.
+
 ### `Seimei/` stands at the root (2026-12-31)
 
 `src/Seimei/` is now `Seimei/` (F18). The base's `.debug` names 209 source
@@ -1927,3 +1980,89 @@ were before; the image records no header path.
    f31, in an archive or on its own, makes `.reginfo` equal and changes no
    other section (linked both ways). `setjmp` of libc.a is the likely one,
    unverified, and by "Rulings on the whole file", 2, it is not added.
+
+### The FPU mask names libgcc's `_eh.o` (2026-12-31)
+
+This replaces the guess at `setjmp` in item 5 above. The `.reginfo` of all five
+images has the general mask f7fffffe, the FPU mask ffffffff and zero for the
+other coprocessors. Ours lacks f27 to f31 and nothing else.
+
+1. **The linker's rule.** `mwldps2` joins the mask of every member of every
+   archive it is given, called or not. Two archives of one-register probe
+   members that nothing refers to set exactly their bits, by path and by `-l`,
+   with builds 2.4, 3.0b38, b50, b52 and 3.0.1b103.
+   A caller adds nothing, no probe leaves a symbol, and only `.reginfo`
+   changes. So the bits need no reference from a removed function: they
+   follow from which archives were on the command line.
+2. **The archive.** The image has 27 members of libgcc.a, in the order of
+   GCC's own list (`LIB2FUNCS`, `FPBIT_FUNCS`, `DPBIT_FUNCS` in
+   `gcc/Makefile.in`), with those nothing calls left out. The same Makefile
+   puts `_eh` (`LIB2FUNCS_EH`) into every libgcc.a.
+3. **The member.** `_eh.o` holds `__throw` and `__rethrow`. Both call
+   `__builtin_unwind_init`, for which ee-gcc 2.96 saves every register a
+   function must preserve, f20 to f31. That part of `libgcc2.c` is under
+   `DWARF2_UNWIND_INFO`; this compiler writes `.eh_frame`, so it is on
+   (inferred). GCC's public text (gcc-mirror/gcc at 6ead1e9971df, 2.96
+   20000731), compiled by our ee-gcc 2.96 with four sets of flags, has the FPU
+   mask fff00000 each time.
+4. **The link.** With that object, loose or in an archive, and without the
+   stub, `usa` has the disc's SHA-1 (`daaee747...`), and `aug2`'s `.reginfo`
+   is equal with no other section changed.
+5. **Other candidates.** Of newlib 1.10.0's libm and libc 387 C members compile
+   with ee-gcc 2.96 and none names a register above f26; 17 did not compile
+   here. Of the 33 other parts of `libgcc2.c`, 27 compile and none does; the
+   six 64-bit conversions did not, and all but `_fixsfdi` are in the image.
+   The rest of `fp-bit.c` and `frame-dwarf2.c` were not compiled.
+   `setjmp.S` of the 2.9-ee-991111 toolchain's published newlib
+   (`newlib/libc/machine/r5900`, github.com/ethteck/gcc-kh1) saves no FPU
+   register. The text of 2.96's is not known. No image holds `setjmp`: the one
+   run that saves f20 to f31 is in `DrawSetViewScreenClipMatrix`, a CodeWarrior
+   function, and those objects carry no masks.
+
+What is shown: `_eh.o` was in the developer's link and is enough for the whole
+difference. What is not: that it is the only member with those bits. SDK
+members the game does not call are unmeasured, since the SDK is no input here
+(`docs/LEGAL.md`), and so is 2.96's `setjmp.o`.
+
+Not landed at first; the next record is the ruling. No byte of the image attests the member's text, so a version
+written here could only be fitted to the mask, and a short function that calls
+`__builtin_unwind_init` would be a crutch. The only known text is GCC's, under
+the GPL with the libgcc exception; this repository is MIT and pastes no
+other project's code (`docs/LEGAL.md`). The stub of `usa` stays until the
+maintainer rules on one of these: GCC's text tracked under its own licence, or
+fetched at a pinned commit by `tools/setup.sh`, as the source of `dvp-as` is,
+and compiled at build time.
+
+### libgcc's `_eh.o` lands from GCC's text (ruling, 2026-12-31)
+
+The member is built from GCC's own 2.96-era source, which `tools/setup.sh`
+fetches at a pinned commit with a pinned SHA-256 per file, as it does with the
+source of `dvp-as`. Nothing of GCC's text is tracked.
+
+The reasoning: the developer gave the linker libgcc.a whole. The image's 27
+members in the Makefile's order attest the archive, the Makefile puts `_eh` in
+every libgcc.a, and the linker joins every member's mask. So the member belongs
+in the link as the developer's toolchain made it, and a text of our own for it
+would be fitting.
+
+- `src/sce/libgcc/_eh.c` defines `L_eh` and includes `libgcc2.c`, as the
+  archive's Makefile compiles it. `src/include/sce/tconfig.h` has the target's
+  settings, which GCC's build generates. `sce/stddef.h` gained `size_t` and
+  `ptrdiff_t`, which that text needs; both gates hold with it.
+- It stands after the `LIB2FUNCS` members and before `fp-bit.c`'s, where GCC's
+  `mklibgcc.in` lists it, in the link order of each target. Its compiler and
+  flags are the row `src/sce/libgcc/`, `-G 0 -O2 -g -fno-builtin`.
+- The flags are not fitted. The FPU mask is fff00000 under that row, and was
+  under the four sets tried before it: `-O2`, `-O2 -fexceptions`,
+  `-O2 -g -fexceptions -fno-builtin` and `-O0 -fexceptions`. GCC's Makefile
+  compiles the member with `-fexceptions`; the row has no such flag, and the
+  mask is the same.
+- The stubs of `usa` and `kor`, their `config/stubs.<slug>.txt` and
+  `tools/gen_stubs.py` are gone. Both whole files are built from source, and
+  `aug2`'s `.reginfo` is equal (`docs/aug2/WHOLE_FILE.md`). `jpn` and `pal` need
+  the one line in their link order.
+- A build without the fetched files stops and names them; there is no stand-in.
+- What is not proven stays on the audit list (`docs/FINISHING.md`, F21).
+
+This supersedes "Rulings on the whole file", 2, and "One stub" in "`usa` on
+`main`, from the shared sources" and in the record of `kor`.

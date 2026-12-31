@@ -5,8 +5,8 @@ USA retail disc SLUS-21007 (on both discs SYSTEM.CNF names the boot ELF
 `SLUS_210.07`), `pal`, the European disc SLES-53411 (`SLES_534.11`), `jpn`, the
 Japanese disc SLPS-25329 (`SLPS_253.29`), and `kor`, the Korean disc SLKA-25171
 (`SLKA_251.71`). A target is configured when config/sha1sums.<slug>.txt exists:
-`aug2` and `usa` on branch `main`, from the same sources (VERSION_<SLUG> blocks,
-tools/version_text.py). `pal`, `jpn` and `kor` have a branch and no source yet (docs/DECISIONS.md D7, docs/TARGETS.md).
+`aug2`, `usa`, `pal` and `kor` on branch `main`, from the same sources (VERSION_<SLUG>
+blocks, tools/version_text.py). `jpn` has a branch and no source yet (docs/DECISIONS.md D7, docs/TARGETS.md).
 `VERSION=<slug>` picks one, otherwise the first configured in VERSIONS order.
 Another target (another region, the disc's IRX modules) joins by adding its
 slug here and its config files, with its differences inline in the shared
@@ -62,7 +62,7 @@ DISCS = {
         "region": "PAL retail",
         "product": "SLES-53411",
         "image": "Kuon_PAL.iso",
-        # Not the build of the other two: the bytes of 60 functions say so
+        # Not the build of the others: the bytes of 60 functions say so
         # (docs/TARGETS.md, "The PAL ELF").
         "compiler": "mwcps2-3.0b52-030722",
         "text": (0x100000, 0x22140C),
@@ -85,6 +85,10 @@ DISCS = {
         "product": "SLKA-25171",
         "image": "Kuon_KOR.iso",
         "text": (0x100000, 0x21BA64),
+        "described_by": "aug2",
+        # The process of `aug2` (the same record: four functions show it).
+        "compiled_before": ("Seimei/src/MiniGame/sgh/sghKoma.c",),
+        "ldflags": "-keeplocal off",
     },
 }
 
@@ -121,7 +125,6 @@ def paths(slug: str | None = None) -> dict[str, Path]:
         "link_order": ROOT / "config" / f"link_order.{s}.txt",
         "lcf": ROOT / "config" / f"link.{s}.lcf",
         "functions": ROOT / "config" / f"functions.{s}.txt",
-        "stubs": ROOT / "config" / f"stubs.{s}.txt",
         "flags": ROOT / "config" / f"flags.{s}.txt",
         "build": ROOT / "build" / s,
         "elf": ROOT / "build" / s / "kuon.elf",
