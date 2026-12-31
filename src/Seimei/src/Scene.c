@@ -66,7 +66,7 @@ typedef struct {
 
 static SCENE_LOAD SceneLoad;
 SCENE_LOAD *lpSceneLoad = &SceneLoad;
-static unsigned char *lpSceneFile;
+unsigned char *lpSceneFile;
 static unsigned short LoadCamReserve = 0xFFFF;
 
 static void SetMapMdlFile(void *lpMapFileBuf);

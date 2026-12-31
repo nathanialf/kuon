@@ -44,11 +44,11 @@ typedef struct {
 } PADVIBPLAN; /* derived name */
 
 PADDATA *lpPadData[2];
-int PadState[2];
-int PadReqState[2];
+static int PadState[2];
+static int PadReqState[2];
 
-PADVIB PadVib[2];
-PADVIBPLAN PadVibPlan[8];
+static PADVIB PadVib[2];
+static PADVIBPLAN PadVibPlan[8];
 
 static void UpdatePadVib(int port);
 static void UpdatePadVibPlan(void);
