@@ -1542,3 +1542,18 @@ not yet read: `OptimizeNonRegAccesses` 0x537810, `CommonSubs`
 written down with a rerunnable driver; it is an exception with rows in
 `tools/dev_native_allow.txt`, at the five uses only, and F21 audits it
 as a crutch. Its spelling is not attested and is listed as derived.
+
+### fslibsd.c landed: `volatile` leaves no record but leaves bytes (2026-12-31)
+
+`IopToEeRpcDispatch`'s `addu a1,v1,zero` comes from `g_ucErrBuf` being
+`volatile`: the compiler folds `x + 0` (0x51ac0a) only when neither
+operand names a volatile object (0x4fc0a0); `.debug` does not record
+the qualifier. A second witness was used for the first time: the
+library's IOP half (`FSSD.IRX` on the disc) is not stripped, and its
+`EeToIopRpcDispatch` is this function's twin (if/else on the module
+number; the copy helper's name `MemCopy`). Names read there are facts
+from the user's disc like the prototype's symbol table: they inform
+the source and the module is never tracked. Rule of thumb recorded:
+where an address plus zero survives in the bytes, look for a volatile
+object. `__sghMode_OrderPlayerEnd` stays held: all five images have
+the same 72 words, so history gives no tail.
