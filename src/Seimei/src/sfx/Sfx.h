@@ -51,7 +51,7 @@ int SFX_Create_OnDir_Attach2(unsigned short sfx_idx_, float *vPos_, float *vDir_
 int SFX_Create_OnAng_Attach(unsigned short sfx_idx_, float *vPos_, float *vAng_,
                             struct _mdlmng *pMdlMng_, unsigned short parts_id_,
                             unsigned char dmg_id_, unsigned char atk_no_);
-int SFX_Delete(int hSfx_);
+int SFX_Delete(int hSfx_, int); /* the callers pass a second argument, which Sfx.c does not use */
 void SFX_DeleteAll(int bImmediately_);
 int SFX_AttachMdlMng(int hSfx_, struct _mdlmng *pMdlMng_, unsigned short parts_id_);
 int SFX_EnableDraw(int hSfx_, int bEnable_, unsigned short ctrl_);
