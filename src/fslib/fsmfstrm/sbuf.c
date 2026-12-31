@@ -11,7 +11,7 @@ typedef struct {
     short sUsed;
     short sUsedNum;
     unsigned int bInit : 1;
-} STRMBUFFMNG;
+} STRMBUFFMNG __attribute__((aligned(16)));
 
 static STRMBUFFINFO s_StrmBuffInfo[SBUF_MAX];
 static int s_SemaID[SBUF_MAX];
