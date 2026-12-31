@@ -1,5 +1,6 @@
 /* srcfile: the kernel's alarm calls on timer 3, linked at 0x80076000; the
-   handlers run in user mode (usercall.s) */
+   handlers run in user mode (usercall.s). The routine is linked into the image as bytes without symbols:
+   its functions, variables, types and macros have derived names. */
 #include "kpatch.h"
 
 #define INTC_STAT ((volatile int *)0x1000F000)

@@ -5,12 +5,12 @@
 #include <libkernl_internal.h>
 
 /* T3_MODE's compare interrupt enable */
-#define T_MODE_CMPE 0x100
+#define T_MODE_CMPE 0x100 /* derived name */
 
 /* where the kernel code of srcfile and the user code of eenull are linked and
    copied to */
-#define SRCFILE_ADDR ((void *)0x80076000)
-#define EENULL_ADDR ((void *)0x00082000)
+#define SRCFILE_ADDR ((void *)0x80076000) /* derived name */
+#define EENULL_ADDR ((void *)0x00082000)  /* derived name */
 
 static int kCopy(unsigned int *dest, unsigned int *src, unsigned int size);
 

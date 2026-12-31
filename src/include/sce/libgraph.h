@@ -14,7 +14,7 @@
    the offsets sceGsResetGraph writes; graph003, graph004, graph005, graph009
    and graph011 read it.  graph005 and graph009 test two of its shorts in one
    doubleword load, which shows its alignment. */
-typedef struct {
+typedef struct {   /* field names derived */
     short inter;   /* 0x0 */
     short omode;   /* 0x2 */
     short ffmd;    /* 0x4 */
@@ -83,7 +83,7 @@ typedef struct {
 } sceGsDispEnv;
 
 /* Four (register-address, data) pairs: TEXFLUSH-or-NOP, TEX1_1, TEX0_1, CLAMP_1. */
-typedef struct {
+typedef struct {             /* field names derived */
     long long texflush;      /* 0x00 */
     long long texflush_addr; /* 0x08 */
     long long tex1;          /* 0x10 */

@@ -5,13 +5,14 @@
 #ifndef FSFONTRECT_H
 #define FSFONTRECT_H
 
-typedef struct _FS_FONT_RECT_ST {
+struct _FS_FONT_RECT_ST {
     float left;
     float top;
     float right;
     float bottom;
-} FS_FONT_RECT; /* derived name */
+};
 
-void FsFontSetRect(FS_FONT_RECT *pRect, float left, float top, float right, float bottom);
+void FsFontSetRect(struct _FS_FONT_RECT_ST *pRect, float left, float top, float right,
+                   float bottom);
 
 #endif /* FSFONTRECT_H */

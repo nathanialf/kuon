@@ -6,9 +6,9 @@
 #include "sce/libvu0.h"
 #include "sce/string.h"
 
-#define FOG_MODEL_NUM 3
-#define FOG_SETTING_NUM 128
-#define SFXMDL_NONE 0xFFFF
+#define FOG_MODEL_NUM 3     /* derived name */
+#define FOG_SETTING_NUM 128 /* derived name */
+#define SFXMDL_NONE 0xFFFF  /* derived name */
 
 struct FOGSETTING_ST_ {
     unsigned short scene_id; /* 0 */

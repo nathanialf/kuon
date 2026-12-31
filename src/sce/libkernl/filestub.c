@@ -250,7 +250,7 @@ static union { /* field names derived */
     FsMountReq mt;
     FsLseek64Req ls64;
     FsDevctlReq dc;
-} _send_data __attribute__((aligned(64))); /* derived name */
+} _send_data __attribute__((aligned(64)));
 
 static int _rcv_data_rpc[16] __attribute__((aligned(64)));
 
@@ -717,7 +717,7 @@ int sceClose(unsigned int fd)
 /* whether a descriptor was opened with the no-wait flag (0x8000, SCE_NOWAIT
    in the public SDK naming), read from the open-mode half of the
    descriptor's in-use word.  The name is ours. */
-static inline int isNowait(unsigned short mode)
+static inline int isNowait(unsigned short mode) /* derived name */
 {
     return mode & 0x8000;
 }

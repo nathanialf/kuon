@@ -1,7 +1,7 @@
 /*
  * mstrm.c: the table of streams, each with its IOP stream and its buffer, and the
  * thread that reads the next block of every stream.
- * The image has no debug record of this file: its name, its types and its macros are derived.
+ * The image has no debug record of this file: its name, its types, their members and its macros are derived.
  */
 #include "mstrm.h"
 #include "fsmfstrm.h"

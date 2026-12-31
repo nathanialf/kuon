@@ -20,12 +20,13 @@
 #define DMA_ID_REF 3
 
 /* a source chain tag: the address, the tag's id and the quadword count */
-static void _setTag(long *tag, int index, unsigned long addr, unsigned int id, unsigned int qwc)
+static void _setTag(long *tag, int index, unsigned long addr, unsigned int id,
+                    unsigned int qwc) /* derived name */
 {
     tag[index * 2] = (addr << 32) | ((long)id << 28) | qwc;
 }
 
-static void _setD3Chcr(unsigned int val)
+static void _setD3Chcr(unsigned int val) /* derived name */
 {
     DIntr();
     *D_ENABLEW = *D_ENABLER | 0x10000;
@@ -34,7 +35,7 @@ static void _setD3Chcr(unsigned int val)
     EIntr();
 }
 
-static void _setD4Chcr(unsigned int val)
+static void _setD4Chcr(unsigned int val) /* derived name */
 {
     DIntr();
     *D_ENABLEW = *D_ENABLER | 0x10000;
@@ -45,7 +46,7 @@ static void _setD4Chcr(unsigned int val)
 
 /* the sector a DMA address is in; the end of the chain is the start of the
    ring */
-static int getSector(ViBuf *f, unsigned int madr)
+static int getSector(ViBuf *f, unsigned int madr) /* derived name */
 {
     if (madr == PHYS(f->tag + (f->n + 1) * 2)) {
         return 0;
@@ -54,13 +55,13 @@ static int getSector(ViBuf *f, unsigned int madr)
 }
 
 /* the address of a sector of the ring */
-static unsigned int getMadr(ViBuf *f, int sector)
+static unsigned int getMadr(ViBuf *f, int sector) /* derived name */
 {
     return (unsigned int)f->data + sector * VIBUF_SECTOR;
 }
 
 /* whether a position of the ring is among the bytes a stamp covers */
-static int isCovered(int pos, TimeStamp *ts, int size)
+static int isCovered(int pos, TimeStamp *ts, int size) /* derived name */
 {
     return (pos + size - ts->pos) % size < ts->len;
 }

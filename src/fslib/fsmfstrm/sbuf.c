@@ -1,6 +1,6 @@
 /*
  * sbuf.c: the ring buffers the streams are read into, one block in flight each.
- * The image has no debug record of this file: its name, its types and its macros are derived.
+ * The image has no debug record of this file: its name, its types, their members and its macros are derived.
  */
 #include "sbuf.h"
 #include "sce/eekernel.h"

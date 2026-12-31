@@ -28,17 +28,17 @@
 #include "sghMain.h"
 #include "sce/libvu0.h"
 
-#define MDL_NUM 770
-#define MDL_TOP 48    /* the first model the minigame moves and draws */
-#define MDL_PIECE 161 /* the first of the thirty pieces */
-#define MDL_DICE 211  /* the first of the two dice */
-#define PIECE_NUM 30
-#define DICE_NUM 2
+#define MDL_NUM 770   /* derived name */
+#define MDL_TOP 48    /* derived name: the first model the minigame moves and draws */
+#define MDL_PIECE 161 /* derived name: the first of the thirty pieces */
+#define MDL_DICE 211  /* derived name: the first of the two dice */
+#define PIECE_NUM 30  /* derived name */
+#define DICE_NUM 2    /* derived name */
 
 /* MGPRCSTATUS.ctrlID */
-#define CTRL_MENU 0
-#define CTRL_TMK 1
-#define CTRL_SGH 2
+#define CTRL_MENU 0 /* derived name */
+#define CTRL_TMK 1  /* derived name */
+#define CTRL_SGH 2  /* derived name */
 
 static MG_SPRITE_DRAW g_stSpriteDraw;
 static MGPIECETBL g_PieceTable[24];

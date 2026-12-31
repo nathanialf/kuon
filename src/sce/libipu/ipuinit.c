@@ -16,10 +16,10 @@ static void setD4_CHCR(int chcr)
     }
 }
 
-typedef unsigned int u128_ipu __attribute__((mode(TI)));
+typedef unsigned int u128_ipu __attribute__((mode(TI))); /* derived name */
 
 /* The command FIFO takes whole quadwords. */
-#define IPU_FIFO ((volatile u128_ipu *)IPU_in_FIFO) /* volatile: hardware FIFO */
+#define IPU_FIFO ((volatile u128_ipu *)IPU_in_FIFO) /* derived name: volatile: hardware FIFO */
 
 /* libipu.a's build stamp, exactly sixteen characters with no terminator,
    the first object in ipuinit.o's .data. */

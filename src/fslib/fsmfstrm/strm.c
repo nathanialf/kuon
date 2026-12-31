@@ -1,6 +1,6 @@
 /*
  * strm.c: one stream: a sector range of the disc read block by block into a buffer.
- * The image has no debug record of this file: its name, its types and its macros are derived.
+ * The image has no debug record of this file: its name, its types, their members and its macros are derived.
  */
 #include "strm.h"
 #include "fsmfstrm.h"

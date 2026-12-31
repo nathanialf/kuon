@@ -40,7 +40,9 @@ supervisor harvests, gates and commits.
    function, variable and source file (D7 as amended). A name derived from
    context carries `/* derived name */` on its definition line; a record whose
    fields are named from their use carries one `/* field names derived */` on
-   its opening line. Sony's public API keeps its public names.
+   its opening line. Sony's public API keeps its public names. Locals and
+   parameters the compiler kept nowhere are derived too and are counted, not
+   marked one by one (`docs/NAMES.md`).
 4. Field names. The debug information gives the members of the game's records;
    use them. Where it gives none (the SDK, `src/fslib/`), a field named after
    its offset (`unknown0x68`, `word830`) is a placeholder of the same class as
@@ -264,10 +266,11 @@ read from the tree on 2026-12-31: done, partly or open.
     `sfx/SfxModel.c` `SfxMdl_GetTexScroll`.
 - **F13 Names.** The last pass over every `FUN_`, `D_` and derived name: each
   either attested, or derived and marked, with the evidence in the report.
-  Partly: on `main` the first two are left only where no image has a name
-  (kernel-side code, D6: 16 `FUN_` and two `D_`, all in
-  `src/sce/libkernl/kpatch/osdsrc.c`). The pass over the derived names is not
-  done.
+  Done (2026-12-31): `docs/NAMES.md` has the inventory, per kind and directory,
+  with the reason a name stays derived; `tools/names_report.py --check` finds
+  a derived name without a mark, and a mark on a name the base has. The 16
+  `FUN_` and two `D_` left are in `src/sce/libkernl/kpatch/osdsrc.c`: addresses
+  in the console's kernel (D6). Run the tool again when a target joins.
 - **F14 Retire the matching scaffolding.** Partly: the stub writer is gone and
   the command file is tracked. Left:
   `build/<slug>/quick/` and `tools/quick_diff.py`, the
@@ -311,13 +314,12 @@ read from the tree on 2026-12-31: done, partly or open.
 - **F19 Stripped data** (maintainer, 2026-12-31: "stripped data gets named
   during finishing"). A variable the developer's link removed has a
   `.debug` entry (name, type, size, address 0) and no contents in the
-  image. Until this ticket the source declares it with the name and type
-  `.debug` gives and no initialiser, under a comment saying its contents
-  are not in the image, and the file lands. The ticket is the last pass
-  over every such declaration: names, types and what can be said of the
-  contents. Partly: they are declared, 70 variables in 29 files of the game by
-  the symbols of our objects that the base's table lacks. `grep -rn F19 Seimei`
-  lists the 22 files whose comments say so. The last pass is not done.
+  image. The source declares it with the name and type `.debug` gives, under a
+  comment that says so. Done (2026-12-31): 71 variables in 30 files, listed in
+  `docs/NAMES.md`, "Variables the link removed". Their names and types equal the
+  base's in the rebuilt `.debug`. 53 had an initialiser by their place in it and
+  are written with one; its value is in no image and stands as zero, except for
+  the three whose value the code or the types give.
 - **F15 Review.** A code review of `Seimei/` and `src/` on the newest opus-tier model at
   high effort, fixes applied under the gate, once, after every other
   ticket. Open.

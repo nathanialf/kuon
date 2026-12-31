@@ -208,7 +208,7 @@ static MMO_DATA sMmoData;
         ;
 
 static void *SetGifTag(void *p, int nloop, int eop, int pre, int prim, int flg, int nreg,
-                       unsigned long regs)
+                       unsigned long regs) /* derived name */
 {
     GIF_TAG *pTag = (GIF_TAG *)p;
 
@@ -223,7 +223,7 @@ static void *SetGifTag(void *p, int nloop, int eop, int pre, int prim, int flg, 
     return (char *)p + 16;
 }
 
-static void *SetAD(void *p, unsigned long addr, unsigned long data)
+static void *SetAD(void *p, unsigned long addr, unsigned long data) /* derived name */
 {
     unsigned long *pl = (unsigned long *)p;
 
@@ -232,7 +232,8 @@ static void *SetAD(void *p, unsigned long addr, unsigned long data)
     return pl;
 }
 
-static void *SetWord(void *p, unsigned int x, unsigned int y, unsigned int z, unsigned int w)
+static void *SetWord(void *p, unsigned int x, unsigned int y, unsigned int z,
+                     unsigned int w) /* derived name */
 {
     unsigned int *pu = (unsigned int *)p;
 
@@ -436,7 +437,7 @@ static void CalcText(RESOURCE *pRes);
 static void DrawResTexture(RESOURCE *pRes);
 static void DrawResText(RESOURCE *pRes);
 
-static RESOURCE *CreateResource(ENTRY *pEntry)
+static RESOURCE *CreateResource(ENTRY *pEntry) /* derived name */
 {
     RESOURCE *pRes = (RESOURCE *)(((int)sMmoData.pWork + 15) / 16 * 16);
 
@@ -448,7 +449,7 @@ static RESOURCE *CreateResource(ENTRY *pEntry)
     return pRes;
 }
 
-static void AddResource(RESOURCE *pRes)
+static void AddResource(RESOURCE *pRes) /* derived name */
 {
     RESOURCE *p = sMmoData.pTop;
     RESOURCE *pNext;
@@ -510,7 +511,7 @@ static int Analyze(void)
 
 int fsmmo_Calc(unsigned int time, ENTRY *pEntry, VERTEX *pVertex);
 
-static void SetColor(COLOR *pColor, unsigned int *pSrc)
+static void SetColor(COLOR *pColor, unsigned int *pSrc) /* derived name */
 {
     pColor->r = *pSrc;
     pColor->g = *pSrc >> 8;
@@ -663,7 +664,7 @@ static PRM_FUNC GetSplinePrm[] = {GetLinearPrm, GetEaseInPrm, GetEaseOutPrm, Get
 
 static void Calc_Screen(unsigned int time, SCREEN_KEY *pKey, VERTEX *pVertex, unsigned char align);
 
-static COLOR CalcColor(void *lpKey, unsigned int time)
+static COLOR CalcColor(void *lpKey, unsigned int time) /* derived name */
 {
     COLOR_KEY *pKey = (COLOR_KEY *)lpKey;
     unsigned char c[4];
@@ -719,7 +720,7 @@ int fsmmo_Calc(unsigned int time, ENTRY *pEntry, VERTEX *pVertex)
     return 1;
 }
 
-static RECT CalcRect(void *lpKey, unsigned int time)
+static RECT CalcRect(void *lpKey, unsigned int time) /* derived name */
 {
     SCREEN_KEY *pKey = (SCREEN_KEY *)lpKey;
     float v[4];
@@ -736,7 +737,7 @@ static RECT CalcRect(void *lpKey, unsigned int time)
     return *(RECT *)v;
 }
 
-static void AlignRect(float *r, unsigned char align)
+static void AlignRect(float *r, unsigned char align) /* derived name */
 {
     switch (align & 0xF) {
     default:
@@ -775,7 +776,7 @@ static void Calc_Screen(unsigned int time, SCREEN_KEY *pKey, VERTEX *pVertex, un
 }
 
 /* how far the time is between a key and the next, 0 to 1 */
-static float GetRate(void *pKey, unsigned int time)
+static float GetRate(void *pKey, unsigned int time) /* derived name */
 {
     SCREEN_KEY *p = (SCREEN_KEY *)pKey;
     float length = p[1].time - p[0].time;

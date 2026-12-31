@@ -6,10 +6,10 @@
 #include "sgh.h"
 #include "sghMap.h"
 
-#define DICE_NUM 2
-#define DICE_BOUND_NUM 3
-#define SPOTS_NONE 255
-#define DICE_MDLMNG_TOP 211 /* the first MdlMng of the dice */
+#define DICE_NUM 2          /* derived name */
+#define DICE_BOUND_NUM 3    /* derived name */
+#define SPOTS_NONE 255      /* derived name */
+#define DICE_MDLMNG_TOP 211 /* derived name: the first MdlMng of the dice */
 
 typedef struct {
     sceVu0FVECTOR s_pos;                 /* 0 */

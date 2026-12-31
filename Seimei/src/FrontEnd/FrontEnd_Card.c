@@ -44,23 +44,23 @@ enum { FADE_STATE_OFF, FADE_STATE_OUT, FADE_STATE_IN, FADE_STATE_ON };
 #define FADE_ALPHA                                                                                 \
     (s_aFade[FADE_GAME].alpha * s_aFade[FADE_PULSE].alpha * s_aFade[FADE_USER].alpha) /* derived */
 
-typedef struct CARD_FUNCS_ST_ {
-    void (*pActFunc)(CARD_WINDOW_ST *);
-    void (*pDrawFunc)(CARD_WINDOW_ST *);
-} CARD_FUNCS_ST; /* derived name */
+struct CARD_FUNCS_ST_ {
+    void (*pActFunc)(struct CARD_WINDOW_ST_ *);
+    void (*pDrawFunc)(struct CARD_WINDOW_ST_ *);
+};
 
-static void _Action(CARD_WINDOW_ST *pWnd_, float dt_);
-static void _Draw(CARD_WINDOW_ST *pWnd_);
-static void _CardFuncs_Act_Stable(CARD_WINDOW_ST *pWnd_);
-static void _CardFuncs_Act_Blood(CARD_WINDOW_ST *pWnd_);
-static void _CardFuncs_Act_Vanish(CARD_WINDOW_ST *pWnd_);
-static void _CardFuncs_Act_Reload(CARD_WINDOW_ST *pWnd_);
-static void _CardFuncs_Act_CrossFade(CARD_WINDOW_ST *pWnd_);
-static void _CardFuncs_Draw_Stable(CARD_WINDOW_ST *pWnd_);
-static void _CardFuncs_Draw_Blood(CARD_WINDOW_ST *pWnd_);
-static void _CardFuncs_Draw_Vanish(CARD_WINDOW_ST *pWnd_);
-static void _CardFuncs_Draw_Reload(CARD_WINDOW_ST *pWnd_);
-static void _CardFuncs_Draw_CrossFade(CARD_WINDOW_ST *pWnd_);
+static void _Action(struct CARD_WINDOW_ST_ *pWnd_, float dt_);
+static void _Draw(struct CARD_WINDOW_ST_ *pWnd_);
+static void _CardFuncs_Act_Stable(struct CARD_WINDOW_ST_ *pWnd_);
+static void _CardFuncs_Act_Blood(struct CARD_WINDOW_ST_ *pWnd_);
+static void _CardFuncs_Act_Vanish(struct CARD_WINDOW_ST_ *pWnd_);
+static void _CardFuncs_Act_Reload(struct CARD_WINDOW_ST_ *pWnd_);
+static void _CardFuncs_Act_CrossFade(struct CARD_WINDOW_ST_ *pWnd_);
+static void _CardFuncs_Draw_Stable(struct CARD_WINDOW_ST_ *pWnd_);
+static void _CardFuncs_Draw_Blood(struct CARD_WINDOW_ST_ *pWnd_);
+static void _CardFuncs_Draw_Vanish(struct CARD_WINDOW_ST_ *pWnd_);
+static void _CardFuncs_Draw_Reload(struct CARD_WINDOW_ST_ *pWnd_);
+static void _CardFuncs_Draw_CrossFade(struct CARD_WINDOW_ST_ *pWnd_);
 static void _DrawFont(float x_, float y_, unsigned int color_, char *szFormat, ...);
 static unsigned short _GetEquipButton(unsigned short btn_);
 static int _GetEquipCard(unsigned short btn_);
@@ -85,18 +85,18 @@ static const unsigned short s_aNumAnimV[ANIM_MAX] = {
 static const unsigned short s_aAnimTime[ANIM_MAX] = {
 #include "FrontEnd_Card/s_aAnimTime.inc"
 };
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static float s_aScale[2] = {0.0f};
-static CARD_FUNCS_ST s_aCardFuncs[CARD_STATE_MAX] = {
+static struct CARD_FUNCS_ST_ s_aCardFuncs[CARD_STATE_MAX] = {
     {_CardFuncs_Act_Stable, _CardFuncs_Draw_Stable},
     {_CardFuncs_Act_Blood, _CardFuncs_Draw_Blood},
     {_CardFuncs_Act_Vanish, _CardFuncs_Draw_Vanish},
     {_CardFuncs_Act_Reload, _CardFuncs_Draw_Reload},
     {_CardFuncs_Act_CrossFade, _CardFuncs_Draw_CrossFade},
 };
-static CARD_WINDOW_ST s_aCardWnd[CARD_WINDOW_MAX];
-static FADEMNG_ST s_aFade[FADE_MAX];
+static struct CARD_WINDOW_ST_ s_aCardWnd[CARD_WINDOW_MAX];
+static struct FADEMNG_ST_ s_aFade[FADE_MAX];
 static TEX_MNG *s_apButtonTex[CARD_WINDOW_MAX];
 static TEX_MNG *s_pReloadTex;
 static TEX_MNG *s_apBurnTex[2];
@@ -335,7 +335,7 @@ void FECard_Draw(void)
 
 
 
-static void _Action(CARD_WINDOW_ST *pWnd_, float dt_)
+static void _Action(struct CARD_WINDOW_ST_ *pWnd_, float dt_)
 {
     unsigned short item_id;
     unsigned short item_num;
@@ -440,7 +440,7 @@ static unsigned short _GetEquipButton(unsigned short btn_)
 
 
 
-static void _Draw(CARD_WINDOW_ST *pWnd_)
+static void _Draw(struct CARD_WINDOW_ST_ *pWnd_)
 {
 
     s_aCardFuncs[pWnd_->state].pDrawFunc(pWnd_);
@@ -583,12 +583,12 @@ void FECard_SetFade(unsigned char fade_, int bAppear_)
 
 
 
-static void _CardFuncs_Act_Stable(CARD_WINDOW_ST *pWnd_) {}
+static void _CardFuncs_Act_Stable(struct CARD_WINDOW_ST_ *pWnd_) {}
 
 
 
 
-static void _CardFuncs_Act_Blood(CARD_WINDOW_ST *pWnd_)
+static void _CardFuncs_Act_Blood(struct CARD_WINDOW_ST_ *pWnd_)
 {
 
     struct _mdlmng *lpEne = _GetEne(pWnd_->btn);
@@ -627,7 +627,7 @@ static void _CardFuncs_Act_Blood(CARD_WINDOW_ST *pWnd_)
 
 
 
-static void _CardFuncs_Act_Vanish(CARD_WINDOW_ST *pWnd_)
+static void _CardFuncs_Act_Vanish(struct CARD_WINDOW_ST_ *pWnd_)
 {
     if (_GetAnimTime(ANIM_VANISH) <= pWnd_->frame_phase)
     {
@@ -657,7 +657,7 @@ static void _CardFuncs_Act_Vanish(CARD_WINDOW_ST *pWnd_)
 
 
 
-static void _CardFuncs_Act_Reload(CARD_WINDOW_ST *pWnd_)
+static void _CardFuncs_Act_Reload(struct CARD_WINDOW_ST_ *pWnd_)
 {
     if (_GetAnimTime(ANIM_RELOAD) <= pWnd_->frame_phase)
     {
@@ -669,7 +669,7 @@ static void _CardFuncs_Act_Reload(CARD_WINDOW_ST *pWnd_)
 
 
 
-static void _CardFuncs_Act_CrossFade(CARD_WINDOW_ST *pWnd_)
+static void _CardFuncs_Act_CrossFade(struct CARD_WINDOW_ST_ *pWnd_)
 {
     if (CARD_CROSSFADE_TIME <= pWnd_->frame_phase)
     {
@@ -684,7 +684,7 @@ static void _CardFuncs_Act_CrossFade(CARD_WINDOW_ST *pWnd_)
 
 
 
-static void _CardFuncs_Draw_Stable(CARD_WINDOW_ST *pWnd_)
+static void _CardFuncs_Draw_Stable(struct CARD_WINDOW_ST_ *pWnd_)
 {
     u_long128 sb = SfxDraw_GetRenderStateBlock();
 
@@ -715,7 +715,7 @@ static void _CardFuncs_Draw_Stable(CARD_WINDOW_ST *pWnd_)
 
 
 
-static void _CardFuncs_Draw_Blood(CARD_WINDOW_ST *pWnd_)
+static void _CardFuncs_Draw_Blood(struct CARD_WINDOW_ST_ *pWnd_)
 {
     u_long128 sb = SfxDraw_GetRenderStateBlock();
 
@@ -753,7 +753,7 @@ static void _CardFuncs_Draw_Blood(CARD_WINDOW_ST *pWnd_)
 
 
 
-static void _CardFuncs_Draw_Vanish(CARD_WINDOW_ST *pWnd_)
+static void _CardFuncs_Draw_Vanish(struct CARD_WINDOW_ST_ *pWnd_)
 {
 
     u_long128 sb = SfxDraw_GetRenderStateBlock();
@@ -839,7 +839,7 @@ static void _CardFuncs_Draw_Vanish(CARD_WINDOW_ST *pWnd_)
 
 
 
-static void _CardFuncs_Draw_Reload(CARD_WINDOW_ST *pWnd_)
+static void _CardFuncs_Draw_Reload(struct CARD_WINDOW_ST_ *pWnd_)
 {
 
     u_long128 sb = SfxDraw_GetRenderStateBlock();
@@ -882,7 +882,7 @@ static void _CardFuncs_Draw_Reload(CARD_WINDOW_ST *pWnd_)
 
 
 
-static void _CardFuncs_Draw_CrossFade(CARD_WINDOW_ST *pWnd_)
+static void _CardFuncs_Draw_CrossFade(struct CARD_WINDOW_ST_ *pWnd_)
 {
     u_long128 sb = SfxDraw_GetRenderStateBlock();
 

@@ -28,8 +28,8 @@
 
 static unsigned char LoadingTm2Buffer[2][263200] __attribute__((aligned(16)));
 static char LoadingFileName[32];
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static int LoadMenuIndex = 0;
 
 static TM2_PICTURE *lpLoading1Tm2 = (TM2_PICTURE *)LoadingTm2Buffer[0];
@@ -42,8 +42,8 @@ static int LoadSceneAndCamera[3][2] = {
     {87, 0},
 };
 
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static int LoadDefaultCamera[100] = {0};
 
 static void DrawLoading(void);

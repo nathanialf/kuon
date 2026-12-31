@@ -27,11 +27,11 @@ static float AutoPosY;
 static int CurrentFont = 0;
 static unsigned int FontColor = 0x7f7f7f7f;
 static unsigned int FontColorLast = 0x7f7f7f7f;
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static int bUseFontColor = 0;
 
 static unsigned int *MakeFontTexPacket(unsigned int *lpCurDMA);
-
-
 
 
 

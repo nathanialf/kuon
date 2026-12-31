@@ -1,7 +1,7 @@
 /*
  * fsmfstrm.c: the EE side of the IOP multi-file stream driver: its RPC client, the
  * thread that serves the driver's calls back, and the entry points the game calls.
- * The image has no debug record of this file: its name, its types and its macros are derived.
+ * The image has no debug record of this file: its name, its types, their members and its macros are derived.
  */
 #include "fsmfstrm.h"
 #include "mstrm.h"
@@ -29,8 +29,9 @@ static sceSifServeData s_sdIopToEeRpc;
 static int s_iInited;
 static int s_iRpcThrdID = -1;
 
-/* derived name: every call is expanded in place */
-static int _WaitRpc(void)
+/* The driver's IOP half (FSMFSTRM.IRX, not stripped) has the same static function under this name.
+   Every call is expanded in place. */
+static int _CallRpcSyncWait(void)
 {
     int iCount = RPC_WAIT_COUNT;
 
@@ -100,7 +101,7 @@ int fsmfstrm_CallRpcStruct(int iCmd, int iIsBlock, int iSend, int iRecv, void *p
 {
     int i;
 
-    if (!_WaitRpc()) {
+    if (!_CallRpcSyncWait()) {
         return -1;
     }
     if (pStruct) {
@@ -120,7 +121,7 @@ int fsmfstrm_CallRpc(int iCmd, int iIsBlock, ...)
     va_list vl;
     int i;
 
-    if (!_WaitRpc()) {
+    if (!_CallRpcSyncWait()) {
         return -1;
     }
     va_start(vl, iCmd);
@@ -163,7 +164,7 @@ int fsmfstrm_ThreadInit(void *pStack, int iStackSize, int iPriority)
 
 void fsmfstrm_DmaInit(void)
 {
-    if (!_WaitRpc()) {
+    if (!_CallRpcSyncWait()) {
         return;
     }
     _CallRpc(0x400, 1, 0, 0);

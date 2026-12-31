@@ -51,12 +51,12 @@ typedef struct _sif_client_data {
 
 /* the request sceSifGetOtherData makes: the IOP copies size bytes from its
    src to the EE's dest */
-typedef struct {
+typedef struct {               /* field names derived */
     struct _sif_rpc_data rpcd; /* 0x00 */
     void *src;                 /* 0x10 */
     void *dest;                /* 0x14 */
     int size;                  /* 0x18 */
-} sceSifReceiveData;           /* derived name */
+} sceSifReceiveData;
 
 /* an EE RPC server, registered on a queue; the fields from client on are the
    request the IOP's call packet fills in */
@@ -88,7 +88,7 @@ typedef struct _sif_queue_data {
     struct _sif_serve_data *start; /* 0x0C, the pending requests */
     struct _sif_serve_data *end;   /* 0x10 */
     struct _sif_queue_data *next;  /* 0x14 */
-} sceSifQueueData;                 /* derived name */
+} sceSifQueueData;
 
 extern char __ps2_klibinfo__[]; /* klib.s's library stamp; bytes 12..15 are the version */
 int sceSifAllocIopHeap(int size);

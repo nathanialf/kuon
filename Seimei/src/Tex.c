@@ -7,18 +7,18 @@
 #include "sce/string.h"
 
 /* Pixel storage modes of the GS. */
-enum { PSMCT32 = 0, PSMT8 = 19, PSMT4 = 20, PSMT8H = 27, PSMT4HL = 36, PSMT4HH = 44 };
+enum {
+    PSMCT32 = 0,
+    PSMT8 = 19,
+    PSMT4 = 20,
+    PSMT8H = 27,
+    PSMT4HL = 36,
+    PSMT4HH = 44
+}; /* derived names */
 
 TEX_MNG TexMngSt[512];
 unsigned int MapTexPacket[4][32768];
 static unsigned char *lpMapTexFile[4];
-
-
-
-
-
-
-
 
 
 

@@ -2,7 +2,7 @@
 #include "Model.h"
 #include "Remap.h"
 
-/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name and type are .debug's (docs/FINISHING.md, F19). */
 MORPH_MNG MorphMng[32];
 
 

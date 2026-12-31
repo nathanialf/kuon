@@ -16,7 +16,7 @@ struct sceSifDmaData;
    length; the packet is 16-byte aligned. */
 /* the command id has its own type.  Only the zero member is known; the
    developers' list of command ids is not recoverable from this member. */
-typedef enum { SIF_CMD_DIAG = 0 } SifCmdId;
+typedef enum { SIF_CMD_DIAG = 0 } SifCmdId; /* derived name */
 
 typedef struct { /* field names derived */
     unsigned int psize : 8;

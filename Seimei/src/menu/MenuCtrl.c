@@ -13,7 +13,7 @@
 #include "sce/stdio.h"
 #include "sce/string.h"
 
-/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name and type are .debug's (docs/FINISHING.md, F19). */
 struct _MENU_CTRL_MNG_ST g_MenuCtrlMng;
 
 /* derived name: a key pressed while the control takes keys */

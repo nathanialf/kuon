@@ -58,7 +58,8 @@ union RENDER_STATE_ {
 
 extern unsigned int *lpMdlPacketMem;
 
-/* The developer's link removed these two: the values are those the code was compiled with. */
+/* The link removed these variables: their names and types are .debug's, their values those the code was
+   compiled with (docs/FINISHING.md, F19). */
 const unsigned short HALF_SCREEN_W = 256;
 const unsigned short HALF_SCREEN_H = 224;
 
@@ -80,7 +81,6 @@ static float IntoAngle_PI(float rad);
 static int CalcFog(float z);
 static void MakeWSMatrix(sceVu0FMATRIX mrx, float *pos, float z_offset);
 static void WldToScr(float *scr, float *pos, float z_offset);
-
 
 
 
@@ -866,7 +866,7 @@ static int CalcFog(float z) /* derived names */
 
 /* derived name: one register or value of an A+D packet */
 #define PUT64(p, value) *((unsigned long *)(p))++ = (value)
-#define PUT128(p, value) *((u_long128 *)(p))++ = *(u_long128 *)(value)
+#define PUT128(p, value) *((u_long128 *)(p))++ = *(u_long128 *)(value) /* derived name */
 
 static void _SetSprite(SPRITE_PACKET *pSpr_, float *pos_2d_, float *scale_, float rot_,
                        float *tex_pos_)

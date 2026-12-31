@@ -211,7 +211,7 @@ struct _FS_CCM_GLYPH_ST *MmoFontFindGlyph(unsigned short code)
     return NULL;
 }
 
-int MmoFsFontSetColor(unsigned int color)
+int MmoFsFontSetColor(unsigned int color) /* derived name */
 {
     sCurrentP->color[0] = color;
     sCurrentP->color[1] = color;
@@ -229,7 +229,7 @@ int MmoFsFontSetBaseColor(unsigned int color)
     return FSFONT_OK;
 }
 
-int MmoFsFontSetScale(float x, float y)
+int MmoFsFontSetScale(float x, float y) /* derived name */
 {
     sCurrentP->scaleX[0] = x;
     sCurrentP->scaleY[0] = y;

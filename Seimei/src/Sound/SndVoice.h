@@ -38,10 +38,10 @@ typedef struct {
     int flm;
 } SND_VOICE; /* derived name */
 
-typedef struct _tagSND_VOICE_FADE_ST {
+struct _tagSND_VOICE_FADE_ST {
     int type;
     float scale;
-} SND_VOICE_FADE_ST; /* derived name */
+};
 
 extern SND_ROLLOFF g_RollOffType;
 extern float g_fSndScaleFactor;

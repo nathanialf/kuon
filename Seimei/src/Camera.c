@@ -50,7 +50,7 @@ typedef struct {
     int type;         /* 16 */
 } CAM_VIB_ACT;        /* derived name */
 
-/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name and type are .debug's (docs/FINISHING.md, F19). */
 static float s_aVibrationActDat[2];
 
 /* The seconds of a frame. */

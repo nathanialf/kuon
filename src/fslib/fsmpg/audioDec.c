@@ -21,15 +21,15 @@
 
 #define SD_ADDR(x) ((x) & 0x00ffffff)
 
-#define UNIT_SIZE 1024
-#define ZERO_SIZE 2048
+#define UNIT_SIZE 1024 /* derived name */
+#define ZERO_SIZE 2048 /* derived name */
 
 static int _sendToIOP2area(char *pd0, int d0, char *pd1, int d1, char *ps0, int s0, char *ps1,
                            int s1);
 static int _sendToIOP2areaAC3(AudioDec *ad, char *pd0, int d0, char *pd1, int d1, char *ps0, int s0,
                               char *ps1, int s1);
 
-static void _sendToIOP(char *dst, char *src, int size)
+static void _sendToIOP(char *dst, char *src, int size) /* derived name */
 {
     sceSifDmaData dma;
     int id;

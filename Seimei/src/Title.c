@@ -194,8 +194,8 @@ typedef struct {
     float WinkRate;
 } TITLE_MNG; /* derived name */
 
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static int EasyTitleIndex = 0;
 #ifdef VERSION_PAL
 /* The lines of the story by GameSt.TextLanguage. */

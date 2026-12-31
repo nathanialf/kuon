@@ -5,14 +5,14 @@
 #include "sgh.h"
 #include "sghMap.h"
 
-#define KOMA_NUM 32
-#define KOMA_MDLMNG_TOP 161 /* the first MdlMng of the pieces: the second player's */
-#define KOMA_PLAYER_NUM 15
-#define MAP_NUM 25
-#define MOVE_FRAME 25
-#define KOMA_HIGH 0.027f /* a piece on another piece */
-#define KOMA_WIDTH 0.1f  /* a piece before another piece */
-#define KOMA_STACK 4     /* the pieces side by side */
+#define KOMA_NUM 32         /* derived name */
+#define KOMA_MDLMNG_TOP 161 /* derived name: the first MdlMng of the pieces: the second player's */
+#define KOMA_PLAYER_NUM 15  /* derived name */
+#define MAP_NUM 25          /* derived name */
+#define MOVE_FRAME 25       /* derived name */
+#define KOMA_HIGH 0.027f    /* derived name: a piece on another piece */
+#define KOMA_WIDTH 0.1f     /* derived name: a piece before another piece */
+#define KOMA_STACK 4        /* derived name: the pieces side by side */
 
 typedef struct {
     sceVu0FVECTOR s_pos;   /* 0 */

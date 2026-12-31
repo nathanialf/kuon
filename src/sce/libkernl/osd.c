@@ -4,7 +4,7 @@
 #include <libkernl_internal.h>
 
 /* where the kernel code of osdsrc is linked and copied to */
-#define OSDSRC_ADDR ((void *)0x80074000)
+#define OSDSRC_ADDR ((void *)0x80074000) /* derived name */
 
 /* the word the kernel keeps of the console's settings; a kernel without
    later calls leaves the version field zero whatever is stored */
@@ -17,7 +17,7 @@ typedef struct { /* field names derived */
     unsigned int version : 3;
     unsigned int language : 5;
     unsigned int timezone : 11;
-} OsdConfig;
+} OsdConfig; /* derived name */
 
 static int kCopy(unsigned int *dest, unsigned int *src, unsigned int size);
 

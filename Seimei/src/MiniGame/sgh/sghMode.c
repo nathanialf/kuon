@@ -12,15 +12,15 @@
 #include "sghPad.h"
 #include "sghTime.h"
 
-#define SPOTS_NONE 255
-#define POS_NONE 255
-#define DICE_MDLMNG_TOP 211 /* the first MdlMng of the dice */
-#define KOMA_MDLMNG_TOP 161 /* the first MdlMng of the pieces */
-#define KOMA_NUM 30
-#define DICE_ALPHA_OFF 0.3f /* a die that is not chosen */
-#define WIN_NUM_MAX 99
+#define SPOTS_NONE 255      /* derived name */
+#define POS_NONE 255        /* derived name */
+#define DICE_MDLMNG_TOP 211 /* derived name: the first MdlMng of the dice */
+#define KOMA_MDLMNG_TOP 161 /* derived name: the first MdlMng of the pieces */
+#define KOMA_NUM 30         /* derived name */
+#define DICE_ALPHA_OFF 0.3f /* derived name: a die that is not chosen */
+#define WIN_NUM_MAX 99      /* derived name */
 
-#define CLAMP(x, min, max) (((max) < (x)) ? (max) : ((x) < (min)) ? (min) : (x))
+#define CLAMP(x, min, max) (((max) < (x)) ? (max) : ((x) < (min)) ? (min) : (x)) /* derived name */
 
 static void __sghMode_Init(void);
 static void __sghMode_SelectEnemy(void);
@@ -40,7 +40,7 @@ static void __sghMode_GameResult(void);
 static void __sghMode_GameScore(void);
 static void __sghMode_TutorialInit(void);
 
-/* The developer's link removed this one: its contents are not in the image (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name and type are .debug's (docs/FINISHING.md, F19). */
 enum { X, Y, Z, W } XYZ_ENUM;
 
 /* By SGHINFO.modeID. */

@@ -5,7 +5,6 @@
  * join the frame's packets.
  */
 #include "Filter.h"
-
 #include "Debug.h"
 #include "Draw.h"
 #include "Ene.h"
@@ -93,6 +92,7 @@ typedef struct {
     int Height;
 } TV_SWITCH; /* derived name */
 static unsigned char FrameBuffer[2][128 * 112 * 3];
+/* The link removed this variable: its name and type are .debug's (docs/FINISHING.md, F19). */
 MODEL_BLUR_MNG ModelBlurMng[4];
 static DARK_FILTER_MNG DarkFilterMng;
 static TV_EFFECT_MNG TVEffectMng;

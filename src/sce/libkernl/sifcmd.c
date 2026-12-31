@@ -42,7 +42,7 @@ typedef struct {   /* field names derived */
     int *sreg;
 } SifCmdData; /* derived name */
 
-typedef int quad __attribute__((mode(TI)));
+typedef int quad __attribute__((mode(TI))); /* derived name */
 
 static int _sceSifCmdIntrHdlr(int channel);
 
@@ -180,7 +180,7 @@ SifCmdEntry *sceSifSetSysCmdBuffer(SifCmdEntry *tbl, int n)
 }
 
 /* a negative id is a system command's */
-#define SYSTEM_CMD 0x80000000
+#define SYSTEM_CMD 0x80000000 /* derived name */
 
 void sceSifAddCmdHandler(int cid, void (*fn)(), void *data)
 {

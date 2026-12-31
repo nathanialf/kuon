@@ -1,7 +1,7 @@
 #include "StaticList.h"
 #include "sce/string.h"
 
-#define SLIST_NONE 0xFFFF
+#define SLIST_NONE 0xFFFF /* derived name */
 
 struct USING_LIST_ {
     unsigned short prev; /* 0 */

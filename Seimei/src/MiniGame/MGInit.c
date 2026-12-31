@@ -17,8 +17,8 @@
 #include "TMKSpriteInit.h"
 #include "sce/stdlib.h"
 
-#define TABLE_NUM 24
-#define PIECE_NUM 30
+#define TABLE_NUM 24 /* derived name */
+#define PIECE_NUM 30 /* derived name */
 
 static void MGInitGameStart(void);
 static void MGInitTopPageMainFade(void);

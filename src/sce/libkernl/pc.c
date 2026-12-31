@@ -2,9 +2,9 @@
 #include <eekernel.h>
 
 /* COP0 Status ($12) */
-#define STATUS_EXL 0x2 /* derived name */
-#define STATUS_ERL 0x4 /* derived name */
-#define STATUS_EIE 0x10000
+#define STATUS_EXL 0x2     /* derived name */
+#define STATUS_ERL 0x4     /* derived name */
+#define STATUS_EIE 0x10000 /* derived name */
 
 /* PCCR's counter enable */
 #define PCCR_CTE 0x80000000 /* derived name */

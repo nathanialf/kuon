@@ -41,7 +41,7 @@ static void RemapAniChunk(MDL_DATA *lpMdlData, ANI_CHUNK_HEAD *lpChunkHead)
     }
 }
 
-static void MakeAniChunk(MDL_DATA *lpMdlData, ANI_CHUNK_HEAD *lpChunkHead)
+static void MakeAniChunk(MDL_DATA *lpMdlData, ANI_CHUNK_HEAD *lpChunkHead) /* derived name */
 {
     unsigned int i;
     REMAP_INFO *lpInfo = RemapInfo;

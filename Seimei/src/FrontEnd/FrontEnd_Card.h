@@ -9,16 +9,16 @@
 #include "Tex.h"
 
 /* a value that fades between two limits */
-typedef struct FADEMNG_ST_ {
+struct FADEMNG_ST_ {
     float alpha;
     float alpha_min;
     float alpha_max;
     float alpha_spd;
     unsigned char state;
-} FADEMNG_ST; /* derived name */
+};
 
 /* a card */
-typedef struct CARD_WINDOW_ST_ {
+struct CARD_WINDOW_ST_ {
     sceVu0FVECTOR pos;
     unsigned short frame;
     unsigned short frame_phase;
@@ -31,7 +31,7 @@ typedef struct CARD_WINDOW_ST_ {
     int card_id;
     int next_card_id;
     unsigned char dmy[26];
-} CARD_WINDOW_ST; /* derived name */
+};
 
 void FECard_Enable_Draw(int bEnable_);
 int FECard_Initialize(void);

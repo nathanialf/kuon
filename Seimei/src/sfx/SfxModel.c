@@ -4,10 +4,10 @@
 #include "StaticList.h"
 #include "sce/string.h"
 
-#define SFXMODEL_NUM 128
-#define SFXMODEL_NONE 0xFFFF
-#define SFX_MDLMNG_TOP 239  /* the first MdlMng of the effects' models */
-#define SFX_MDLDATA_TOP 140 /* the first MdlData of the effects' models */
+#define SFXMODEL_NUM 128     /* derived name */
+#define SFXMODEL_NONE 0xFFFF /* derived name */
+#define SFX_MDLMNG_TOP 239   /* derived name: the first MdlMng of the effects' models */
+#define SFX_MDLDATA_TOP 140  /* derived name: the first MdlData of the effects' models */
 
 struct SFXMODEL_ST_ {
     float st[2]; /* 0 */
