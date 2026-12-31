@@ -98,6 +98,7 @@ typedef struct sceSifQueueData {
 
 extern char __ps2_klibinfo__[];   /* klib.s's library stamp; bytes 12..15 are the version */
 int sceSifAllocIopHeap(int size); /* definition in sce/ */
+int sceSifAllocSysMemory(int type, int size, int addr);
 int sceSifBindRpc(struct sceSifRpcClientData *cd, unsigned int sid, int mode);
 
 int sceSifCallRpc(struct sceSifRpcClientData *cd, unsigned int rpc_number, unsigned int mode,
