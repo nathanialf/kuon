@@ -4,8 +4,12 @@
 # in a game function whose coprocessor-2 instructions the base's .line table
 # gives one source line each. The reason names the function and those lines.
 src/Seimei/fslib/lib/fslibvu0.c 8 `asm("` fsvu0_CopyVectorF, .line 50-51; fsvu0_MulMatrix, .line 499-526; fsvu0_ApplyMatrix, .line 544-553; fsvu0_AddVector, .line 666-669; fsvu0_SubVector, .line 706-709; fsvu0_ScaleVector, .line 747-750; fsvu0_OuterProduct, .line 789-793; fsvu0_Normalize, .line 840-850 (the last store is in the return's delay slot)
-src/Seimei/src/sfx/SfxCommon.h 2 `asm("` SFX_ApplyMatrix, SFX_OuterProduct (derived names), fslibvu0.c's text; each expansion in the effect files is one .line row (docs/DECISIONS.md)
+src/Seimei/src/sfx/SfxCommon.h 3 `asm("` SFX_ApplyMatrix, SFX_OuterProduct, SFX_MUL_MATRIX (derived names), fslibvu0.c's text; each expansion in the effect files is one .line row (docs/DECISIONS.md)
 src/Seimei/src/MathUtil.c 1 `    __asm__ __volatile__("` Math_GetDist, .line 133-142
+# docs/DECISIONS.md, "Rulings by the heuristic", 1: the `inline` keyword, on 29
+# definitions and no other. The proof is docs/INLINE_PROOF.md. The 21 functions
+# SfxFormat.c makes with three macros have the keyword once a macro.
+src/Seimei/src/sfx/SfxCommon.h 1 `inline void SFX_MUL_MATRIX(sceVu0FMATRIX m0, const sceVu0FMATRIX m1, const sceVu0FMATRIX m2)` the matrix product: 32 units, over the automatic limit, expanded at 63 sites of the effect files (docs/INLINE_PROOF.md, case C)
 # docs/DECISIONS.md D6, "SDK objects with the marker": inline assembly in a
 # src/sce member whose object in the base carries gcc2_compiled., so Sony's
 # source for it was C; the bytes hold what ee-gcc makes from no C.

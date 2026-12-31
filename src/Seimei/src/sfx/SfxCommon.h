@@ -22,11 +22,7 @@
         SfxDbg_SetDebugMsg(level, msg, szFile, line);                                              \
     }
 
-#define SFX_SET_VECTOR(dst, x, y, z, w)                                                            \
-    {                                                                                              \
-        sceVu0FVECTOR vec = {x, y, z, w};                                                          \
-        sceVu0CopyVector(dst, vec);                                                                \
-    }
+#define SFX_SET_VECTOR(dst, x, y, z, w) sceVu0CopyVector(dst, (sceVu0FVECTOR){x, y, z, w})
 
 /*
  * Derived names: the products the effect files expand in place, one source line each. The text
@@ -57,6 +53,41 @@ static void SFX_OuterProduct(float *op, const float *v0, const float *v1)
         vopmsub.xyz $vf16, $vf17, $vf16
         sqc2 $vf16, 0x00(%0)
         " : : "r"(op), "r"(v0), "r"(v1));
+}
+
+/* derived name: the matrix product (m0 = m1 * m2) the effect files expand in place */
+inline void SFX_MUL_MATRIX(sceVu0FMATRIX m0, const sceVu0FMATRIX m1, const sceVu0FMATRIX m2)
+{
+    asm("
+        lqc2 $vf1, 0x00(%1)
+        lqc2 $vf2, 0x10(%1)
+        lqc2 $vf3, 0x20(%1)
+        lqc2 $vf4, 0x30(%1)
+        lqc2 $vf22, 0x00(%2)
+        lqc2 $vf23, 0x10(%2)
+        lqc2 $vf24, 0x20(%2)
+        lqc2 $vf25, 0x30(%2)
+        vmulax.xyzw ACC, $vf1, $vf22x
+        vmadday.xyzw ACC, $vf2, $vf22y
+        vmaddaz.xyzw ACC, $vf3, $vf22z
+        vmaddw.xyzw $vf22, $vf4, $vf22w
+        vmulax.xyzw ACC, $vf1, $vf23x
+        vmadday.xyzw ACC, $vf2, $vf23y
+        vmaddaz.xyzw ACC, $vf3, $vf23z
+        vmaddw.xyzw $vf23, $vf4, $vf23w
+        vmulax.xyzw ACC, $vf1, $vf24x
+        vmadday.xyzw ACC, $vf2, $vf24y
+        vmaddaz.xyzw ACC, $vf3, $vf24z
+        vmaddw.xyzw $vf24, $vf4, $vf24w
+        vmulax.xyzw ACC, $vf1, $vf25x
+        vmadday.xyzw ACC, $vf2, $vf25y
+        vmaddaz.xyzw ACC, $vf3, $vf25z
+        vmaddw.xyzw $vf25, $vf4, $vf25w
+        sqc2 $vf22, 0x00(%0)
+        sqc2 $vf23, 0x10(%0)
+        sqc2 $vf24, 0x20(%0)
+        sqc2 $vf25, 0x30(%0)
+        " : : "r"(m0), "r"(m1), "r"(m2));
 }
 
 unsigned long SfxDbg_GetDebugFlag(void);
