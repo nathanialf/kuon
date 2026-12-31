@@ -1,8 +1,61 @@
-/* the VU1 device functions' member, the rest: VU1's state, its control and its
- * registers. Control register 28 of VU0 is FBRST, 29 VPU_STAT, 31 CMSAR1. */
+/* libdev's VU1 device functions: whether either VU runs, VU0's memory, and
+ * VU1's state, its control and its registers. Control register 28 of VU0 is
+ * FBRST, 29 VPU_STAT, 31 CMSAR1. */
 #include <libdev_internal.h>
 
 static int sceDevVu1Sync(void);
+
+/* whether VU0 or VU1 runs */
+static int sceVuCheckBusy(void)
+{
+    int stat;
+
+    __asm__ __volatile__("cfc2 %0, $29" : "=r"(stat));
+    if ((stat & 0xF) == 1) {
+        return 1;
+    }
+    if ((stat & 0xF00) == 0x100) {
+        return 1;
+    }
+    return 0;
+}
+
+/* the store to quadword addr of VU0 memory; the vi1 and vf1 it uses are put
+   back */
+static void sceVu0MemWriteQ(unsigned short addr, VuQword val)
+{
+    int vi;
+    u_long128 vf;
+
+    __asm__ __volatile__("cfc2 %0, $vi1\n"
+                         "qmfc2 %1, $vf1\n"
+                         "qmtc2 %3, $vf1\n"
+                         "ctc2 %2, $vi1\n"
+                         "vsqi.xyzw $vf1, ($vi1++)\n"
+                         "ctc2 %0, $vi1\n"
+                         "qmtc2 %1, $vf1"
+                         : "=&r"(vi), "=&r"(vf)
+                         : "r"(addr), "r"(val.q));
+}
+
+/* the load of quadword addr of VU0 memory, the same way */
+static VuQword sceVu0MemReadQ(unsigned short addr)
+{
+    VuQword val;
+    int vi;
+    u_long128 vf;
+
+    __asm__ __volatile__("cfc2 %1, $vi1\n"
+                         "qmfc2 %2, $vf1\n"
+                         "ctc2 %3, $vi1\n"
+                         "vlqi.xyzw $vf1, ($vi1++)\n"
+                         "qmfc2 %0, $vf1\n"
+                         "ctc2 %1, $vi1\n"
+                         "qmtc2 %2, $vf1"
+                         : "=&r"(val.q), "=&r"(vi), "=&r"(vf)
+                         : "r"(addr));
+    return val;
+}
 
 void sceDevVu1Reset(void)
 {
