@@ -1161,3 +1161,26 @@ attributes, header and macro structures, every build that accepts the
 row) enumerated, tested and recorded, so that the proof can be rerun.
 Until such a proof exists and the maintainer grants the exception, the
 files concerned stay held.
+
+### The compiler process carries state from file to file (2026-12-31)
+
+Measured by a worker, not rerun by the supervisor: within one `mwccps2`
+invocation the register given to a temporary such as the divisor of
+`rand() % 100` depends on which runtime helpers the process has already
+emitted (none: a0; a one-integer-argument helper: a1; a two-argument
+helper such as `dpmul`: a2), and that state survives from one source
+file to the next (`mwccps2 -c a.c b.c` against `b.c` alone). The base
+has a2 at three such sites. Inference: the developer's build compiled
+many files in one process, as the CodeWarrior IDE does. Our build runs
+one process per file. Three held functions are equal in that state
+(`MenuItemMng_Update`, `KnMenuModelMng_Draw`, `__sghKoma_AnimeMove`);
+none of 178 landed sources changes under it. A study of the state and of
+the developer's file order is under way; the build is to follow what it
+finds, as a property of the build and not a per-file switch.
+
+Initialisers found by search: `sghKoma_UpdatePos` goes from 141 differing
+words to equal when four of its scalars are declared `= 0` (one subset
+of 31, unique). A declaration with `= 0` is ordinary C and here the fit
+is unique, so it is accepted for that function as derived text. Where
+several subsets fit equally (`__sghEneThk_GetGoalByAddSai`,
+`sghMarker_SetTgtPos`) nothing is adopted.
