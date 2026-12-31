@@ -280,23 +280,11 @@ unsigned int CheckPosOutOfSight(float *Pos)
 /*
  * The link stripped this function: nothing calls it and the image has no code of it. The debug
  * information of the file has an array of eight vectors that no function left in it declares, and
- * 256 lines are free here. That the eight are the corners of a box, tested as CheckPosOutOfSight
- * tests a point, is inference.
+ * 256 lines are free here. The name is a guess from the eight corners of a box; its text is not known.
  */
-unsigned int CheckBoxOutOfSight(float *Min, float *Max) /* derived name */
+void CheckBoxOutOfSight(void) /* derived name */
 {
     sceVu0FVECTOR Vert[8];
-    int i;
-
-    for (i = 0; i < 8; i++) {
-        Vert[i][0] = (i & 1) ? Max[0] : Min[0];
-        Vert[i][1] = (i & 2) ? Max[1] : Min[1];
-        Vert[i][2] = (i & 4) ? Max[2] : Min[2];
-        Vert[i][3] = 1.0f;
-        if (!CheckPosOutOfSight(Vert[i]))
-            return 0;
-    }
-    return 1;
 }
 
 /* Never emitted: expanded in UpdateCamera.  Derived name. */
