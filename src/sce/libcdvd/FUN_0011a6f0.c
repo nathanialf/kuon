@@ -5,7 +5,7 @@
 #include <sifcmd.h>
 #include <libcdvd_internal.h>
 
-int FUN_0011a6f0(int priority, void *stack, int stackSize)
+int sceCdInitEeCB(int priority, void *stack, int stackSize)
 {
     int r = 1;
 
@@ -14,7 +14,7 @@ int FUN_0011a6f0(int priority, void *stack, int stackSize)
         ReferThreadStatus(D_00260798, &D_002607a0);
         D_002607d0.stackSize = stackSize;
         D_002607d0.gpReg = 0; /* the loop loads the callback's own */
-        D_002607d0.entry = FUN_0011a620;
+        D_002607d0.entry = _Cdvd_cbLoop;
         D_002607d0.stack = stack;
         D_002607d0.initPriority = priority;
         D_00226454 = CreateThread(&D_002607d0);
@@ -61,7 +61,7 @@ void _sceCd_cd_read_intr(void *pkt)
     _sceCd_cd_callback((void *)&sceCdCbfunc_num);
 }
 
-void FUN_0011a878(void)
+void cmd_sem_init(void)
 {
     struct SemaParam buf;
 
@@ -78,7 +78,7 @@ void FUN_0011a878(void)
     }
 }
 
-void FUN_0011a930(void)
+void cdvd_exit(void)
 {
     int eie;
 

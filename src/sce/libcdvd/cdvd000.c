@@ -43,7 +43,7 @@ volatile int _sceCd_ncmd_semid = -1;
 
 volatile int _sceCd_scmd_semid = -1; /* volatile: as above */
 
-volatile int D_00226470 = -1; /* volatile: as above; the semaphore of FUN_0011b868 */
+volatile int D_00226470 = -1; /* volatile: as above; the semaphore of sceCdDiskReady */
 
 /* volatile: the SIF interrupt and the callback thread clear it */
 volatile int _sceCd_c_cb_sem = 0;
@@ -108,13 +108,13 @@ static int init_sdata __attribute__((aligned(64)));      /* derived name */
 static int diskready_sdata __attribute__((aligned(16))); /* derived name */
 
 /* has the IOP tell the EE of a power-off */
-int FUN_0011aaa8(void)
+int PowerOffCB(void)
 {
     int eie;
 
     poff_busy = 1;
     eie = DIntr();
-    sceSifAddCmdHandler(0x80000012, FUN_0011aa50, 0);
+    sceSifAddCmdHandler(0x80000012, _sceCd_Poff_Intr, 0);
     if (eie) {
         EIntr();
     }
@@ -131,20 +131,20 @@ typedef struct sceCdlFILE {
     unsigned char b[0x24];
 } sceCdlFILE;
 
-int FUN_0011ab20(sceCdlFILE *fp, const char *name, int layer)
+int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)
 {
     char *req;
     int w;
     int i;
     int v;
 
-    FUN_0011a878();
+    cmd_sem_init();
     if (_sceCd_ncmd_semid != PollSema(_sceCd_ncmd_semid)) {
         return 0;
     }
     ncmd_keep_cmd = 1;
     ReferThreadStatus(D_00260798, &D_002607a0);
-    if (FUN_0011b060(1) != 0) {
+    if (sceCdSync(1) != 0) {
         SignalSema(_sceCd_ncmd_semid);
         return 0;
     }
@@ -201,9 +201,9 @@ int FUN_0011ab20(sceCdlFILE *fp, const char *name, int layer)
     return v;
 }
 
-int FUN_0011ae38(sceCdlFILE *fp, const char *name)
+int sceCdSearchFile(sceCdlFILE *fp, const char *name)
 {
-    return FUN_0011ab20(fp, name, 0);
+    return sceCdLayerSearchFile(fp, name, 0);
 }
 
 /* Same bind block and handle accesses as sceCdSearchFile. */
@@ -211,7 +211,7 @@ int _sceCd_ncmd_prechk(int cmd)
 {
     int w;
 
-    FUN_0011a878();
+    cmd_sem_init();
     if (_sceCd_ncmd_semid != PollSema(_sceCd_ncmd_semid)) {
         if (SCE_CD_debug > 0) {
             scePrintf("Ncmd fail sema cur_cmd:%d keep_cmd:%d\n", cmd, ncmd_keep_cmd);
@@ -220,7 +220,7 @@ int _sceCd_ncmd_prechk(int cmd)
     }
     ncmd_keep_cmd = cmd;
     ReferThreadStatus(D_00260798, &D_002607a0);
-    if (FUN_0011b060(1) != 0) {
+    if (sceCdSync(1) != 0) {
         SignalSema(_sceCd_ncmd_semid);
         return 0;
     }
@@ -263,13 +263,13 @@ int sceCdNcmdDiskReady(void)
     return v;
 }
 
-int FUN_0011b060(int mode)
+int sceCdSync(int mode)
 {
     if (!mode) {
         if (SCE_CD_debug > 0)
             scePrintf("N cmd wait\n");
         while (_sceCd_c_cb_sem != 0 || sceSifCheckStatRpc(&_sceCd_cd_ncmd)) {
-            FUN_0010e9c0(4000);
+            DelayThread(4000);
         }
         return 0;
     }
@@ -279,13 +279,13 @@ int FUN_0011b060(int mode)
     return 0;
 }
 
-int FUN_0011b100(int mode)
+int sceCdSyncS(int mode)
 {
     if (!mode) {
         if (SCE_CD_debug > 0)
             scePrintf("S cmd wait\n");
         while (sceSifCheckStatRpc(&_sceCd_cd_scmd)) {
-            FUN_0010e9c0(4000);
+            DelayThread(4000);
         }
         return 0;
     }
@@ -297,7 +297,7 @@ int _sceCd_scmd_prechk(int cmd)
 {
     int w;
 
-    FUN_0011a878();
+    cmd_sem_init();
     if (_sceCd_scmd_semid != PollSema(_sceCd_scmd_semid)) {
         if (SCE_CD_debug > 0) {
             scePrintf("Scmd fail sema cur_cmd:%d keep_cmd:%d\n", cmd, scmd_keep_cmd);
@@ -306,7 +306,7 @@ int _sceCd_scmd_prechk(int cmd)
     }
     scmd_keep_cmd = cmd;
     ReferThreadStatus(D_00260798, &D_002607a0);
-    if (FUN_0011b100(1) != 0) {
+    if (sceCdSyncS(1) != 0) {
         SignalSema(_sceCd_scmd_semid);
         return 0;
     }
@@ -333,7 +333,7 @@ int _sceCd_scmd_prechk(int cmd)
 }
 
 /* answers one of the library's own objects, for the members outside it */
-int FUN_0011b2e0(int which, int *out)
+int _sceCdSC(int which, int *out)
 {
     *out = (which != 0x8001
                 ? (which != 0x8003
@@ -366,7 +366,7 @@ int sceCdInit(int mode)
     int v1;
     int v2;
 
-    if (FUN_0011b100(1) != 0) {
+    if (sceCdSyncS(1) != 0) {
         return 0;
     }
     sceSifInitRpc(0);
@@ -420,7 +420,7 @@ int sceCdInit(int mode)
         if (SCE_CD_debug > 0) {
             scePrintf("Libcdvd Exit\n");
         }
-        FUN_0011a930();
+        cdvd_exit();
         _sceCd_ncmd_semid = -1;
         _sceCd_scmd_semid = -1;
         D_00226460 = -1;
@@ -428,14 +428,14 @@ int sceCdInit(int mode)
     case 0:
     case 1:
     default:
-        FUN_0011a878();
-        FUN_0011aaa8();
+        cmd_sem_init();
+        PowerOffCB();
         break;
     }
     return ver;
 }
 
-int FUN_0011b670(int mode)
+int sceCdDiskReady_old(int mode)
 {
     int v;
     int w;
@@ -443,11 +443,11 @@ int FUN_0011b670(int mode)
     if (SCE_CD_debug > 0) {
         scePrintf("OLD DiskReady Call\n");
     }
-    FUN_0011a878();
+    cmd_sem_init();
     if (_sceCd_scmd_semid != PollSema(_sceCd_scmd_semid)) {
         return 6;
     }
-    if (FUN_0011b100(1) != 0) {
+    if (sceCdSyncS(1) != 0) {
         SignalSema(_sceCd_scmd_semid);
         return (mode != 8) ? 6 : -1;
     }
@@ -484,7 +484,7 @@ int FUN_0011b670(int mode)
     return v;
 }
 
-int FUN_0011b868(int mode)
+int sceCdDiskReady(int mode)
 {
     int v;
     int w;
@@ -493,7 +493,7 @@ int FUN_0011b868(int mode)
     if (SCE_CD_debug > 0) {
         scePrintf("NEW DiskReady Call\n");
     }
-    FUN_0011a878();
+    cmd_sem_init();
     if (D_00226470 != PollSema(D_00226470)) {
         return (mode != 8) ? 6 : -1;
     }
@@ -515,7 +515,7 @@ int FUN_0011b868(int mode)
             }
             if (i > 16) {
                 SignalSema(D_00226470);
-                return FUN_0011b670(mode);
+                return sceCdDiskReady_old(mode);
             }
             w = 0x100000;
             while (w--) {}

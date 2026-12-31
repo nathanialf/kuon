@@ -1,7 +1,7 @@
 #include "unknown.h"
 
-void FUN_00148db0(unsigned char *out, int voice, unsigned char channel, int a, int b, int c, int d,
-                  unsigned short e)
+void sub_SeStreamNoteOn(unsigned char *out, int voice, unsigned char channel, int a, int b, int c,
+                        int d, unsigned short e)
 {
     unsigned int id;
 

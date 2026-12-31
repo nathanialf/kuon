@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_001421f0(int port, int slot, char *path, void *data, int size)
+int fsmc_IconWrite(int port, int slot, char *path, void *data, int size)
 {
     if (D_00782180.request) {
         return 1;

@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00146b00(int port, int slot, unsigned short mask, int delay, int interval)
+void fspad_PadSetRepeat(int port, int slot, unsigned short mask, int delay, int interval)
 {
     int i;
     Unknown00782200 *pad = &D_00782200[port * 4 + slot];

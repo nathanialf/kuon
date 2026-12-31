@@ -6,7 +6,7 @@ int D_00225410 = 0;   /* the allocator's lock waits on it (libc, mlock.o) */
 static int sema1 = 0; /* derived name */
 
 /* creates two semaphores, each free */
-void FUN_00116a10(void)
+void supplement_crt0(void)
 {
     struct SemaParam param0;
     struct SemaParam param1;

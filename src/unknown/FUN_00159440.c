@@ -1,10 +1,10 @@
 #include "unknown.h"
 
-int FUN_00159440(Vector4 *triangle, Vector4 *line, float *out)
+int fsHit_GetHitPolygonLine(Vector4 *triangle, Vector4 *line, float *out)
 {
     float t;
 
-    if (FUN_001596e0(&line[0], &line[1], &triangle[0], &triangle[3], &triangle[4], &t)) {
+    if (GetHitLinePolygon(&line[0], &line[1], &triangle[0], &triangle[3], &triangle[4], &t)) {
         if (out) {
             out[0] = t;
             out[1] = t;

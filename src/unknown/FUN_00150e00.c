@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_00150e00(Unknown006a1450 *obj, int command)
+int CheckDrawMyWrist(Unknown006a1450 *obj, int command)
 {
     Unknown006a1450Work *work = obj->work;
 

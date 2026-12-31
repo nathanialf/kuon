@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_00131470(Unknown00131560 *animation, float step)
+int AddAnimFrame(Unknown00131560 *animation, float step)
 {
     Unknown00131560Frame *frame = animation->header->frame;
 

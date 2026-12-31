@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00141ed0(void)
+void fsmc_Init(void)
 {
     int i;
 

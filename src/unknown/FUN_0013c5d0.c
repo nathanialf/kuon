@@ -1,7 +1,7 @@
 #include "sce/eeregs.h"
 #include "unknown.h"
 
-void FUN_0013c5d0(void)
+void KickMdlPacket(void)
 {
     int *packet = (int *)D_00257eb0;
     int *start;

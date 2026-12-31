@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-Unknown00775ca0 *FUN_0013fb60(unsigned short id)
+Unknown00775ca0 *GetTexMngByID(unsigned short id)
 {
     Unknown00775ca0 *entry;
 

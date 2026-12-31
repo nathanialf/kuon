@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00148480(void *handler, int mask)
+void fssdsynthAssociateSpu2MemBlockIdWithPort(void *handler, int mask)
 {
     int i;
 

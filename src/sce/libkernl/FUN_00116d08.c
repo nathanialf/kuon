@@ -22,27 +22,27 @@ static SyscallEntry patchEntries[3] = {
     {90, FUN_00116cc0}, {91, (void *)0x80074000}, {-15358, 0}}; /* derived name */
 
 /* answers whether the kernel is one that cannot keep a version */
-int FUN_00116d08(void)
+int PatchIsNeeded(void)
 {
     OsdConfig saved;
     OsdConfig config;
 
-    FUN_0010da10(&saved);
+    GetOsdConfigParam(&saved);
     config = saved;
     config.version = 1;
-    FUN_0010da00(&config);
-    FUN_0010da10(&config);
-    FUN_0010da00(&saved);
+    SetOsdConfigParam(&config);
+    GetOsdConfigParam(&config);
+    SetOsdConfigParam(&saved);
     return config.version == 0;
 }
 
 /* on such a kernel, copies the replacement code in and points its calls at
    it */
-void FUN_00116d70(void)
+void InitExecPS2(void)
 {
     unsigned int i;
 
-    if (FUN_00116d08()) {
+    if (PatchIsNeeded()) {
         FUN_00116ca0(patchEntries[0].num, patchEntries[0].func);
         FUN_00116cb0((void *)0x80074000, D_00225418, sizeof(D_00225418));
         FlushCache(0);

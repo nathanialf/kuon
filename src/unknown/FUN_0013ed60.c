@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int *FUN_0013ed60(void *unused, int *packet, int index)
+int *TransMapTexPacket(void *unused, int *packet, int index)
 {
     if (!D_006f5c90[index]) {
         return packet;
@@ -11,7 +11,7 @@ int *FUN_0013ed60(void *unused, int *packet, int index)
     packet[3] = 0;
     packet += 4;
     if (FUN_001a7a20()) {
-        packet = FUN_001a7920(packet);
+        packet = MakeBloodStain(packet);
     }
     return packet;
 }

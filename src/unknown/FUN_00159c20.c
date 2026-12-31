@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_00159c20(Unknown006a1450 *obj, unsigned short *motion)
+int ChangeSfxId(Unknown006a1450 *obj, unsigned short *motion)
 {
     int request = *motion;
     Unknown006a1450Work *work;

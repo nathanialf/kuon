@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0015e940(Unknown006a1450 *obj, Unknown006b2e10Work *work)
+void SetEneNoFloorDead(Unknown006a1450 *obj, Unknown006b2e10Work *work)
 {
     if (obj->locked) {
         return;
@@ -27,6 +27,6 @@ void FUN_0015e940(Unknown006a1450 *obj, Unknown006b2e10Work *work)
         work->pad584 = 1;
         work->pad499 = 1;
         work->damage(obj, work, 40);
-        FUN_0015f660(obj, work);
+        EneDeadProc(obj, work);
     }
 }

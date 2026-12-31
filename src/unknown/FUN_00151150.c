@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00151150(Unknown006a1450 *obj, unsigned char slot)
+void SetMyWeaponId(Unknown006a1450 *obj, unsigned char slot)
 {
     Unknown006a1450Work *work = obj->work;
     Unknown006a1450 *weapon;

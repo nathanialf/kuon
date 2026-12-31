@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_0015f530(Unknown006a1450 *obj)
+int CheckEneStop(Unknown006a1450 *obj)
 {
     Unknown006b2e10Work *work = (Unknown006b2e10Work *)obj->work;
 

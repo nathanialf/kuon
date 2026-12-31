@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_00142370(int port, int slot, char *path, void *data, int size)
+int fsmc_DataWrite(int port, int slot, char *path, void *data, int size)
 {
     if (D_00782180.request) {
         return 1;

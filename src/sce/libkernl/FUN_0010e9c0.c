@@ -8,7 +8,7 @@
 static long delay_wakeup(int id, unsigned long target, unsigned long now, void *arg);
 
 /* puts the calling thread to sleep for usec microseconds */
-int FUN_0010e9c0(unsigned int usec)
+int DelayThread(unsigned int usec)
 {
     struct SemaParam param;
     int st;
@@ -26,7 +26,7 @@ int FUN_0010e9c0(unsigned int usec)
     if (sema < 0) {
         return TIMER_ERROR_NO_SEMA;
     }
-    alarm = FUN_00118618(FUN_00118468(0, usec), delay_wakeup, (void *)sema);
+    alarm = SetTimerAlarm(TimerUSec2BusClock(0, usec), delay_wakeup, (void *)sema);
     if (alarm < 0) {
         DeleteSema(sema);
         return alarm;

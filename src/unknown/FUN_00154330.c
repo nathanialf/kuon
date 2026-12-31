@@ -1,12 +1,12 @@
 #include "unknown.h"
 
-void FUN_00154330(Unknown006a1450 *obj, Unknown006a1450Work *work, unsigned short motion)
+void SetMyDamage(Unknown006a1450 *obj, Unknown006a1450Work *work, unsigned short motion)
 {
     if (work->state == 7) {
-        FUN_00192f50(1, 1);
+        FECard_SetFade(1, 1);
     }
     work->state = 4;
-    FUN_0012f3f0(obj, motion, 0.0f);
+    ChangeAnimParam(obj, motion, 0.0f);
     switch (motion) {
     case 70:
     case 100:

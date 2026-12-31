@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00137730(Unknown006a1450 *obj, float (*matrix)[4])
+void UpdateWorldMatrixNoAnim(Unknown006a1450 *obj, float (*matrix)[4])
 {
     unsigned int i;
     Unknown0013c500Skeleton *skeleton = (Unknown0013c500Skeleton *)obj->model->header;

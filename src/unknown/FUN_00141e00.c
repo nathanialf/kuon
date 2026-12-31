@@ -1,8 +1,8 @@
 #include "unknown.h"
 
-void FUN_00141e00(void)
+void Vu1Init(void)
 {
-    FUN_00103070();
-    FUN_001028a0();
-    FUN_00102998(1);
+    sceDevVif1Reset();
+    sceDevVu1Reset();
+    sceDevVu1PutTBit(1);
 }

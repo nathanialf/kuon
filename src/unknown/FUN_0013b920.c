@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-float FUN_0013b920(Vector4 *a, Vector4 *b)
+float Math_GetDist2(Vector4 *a, Vector4 *b)
 {
     float x = b->x - a->x;
     float y = b->y - a->y;

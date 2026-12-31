@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_00141e50(int port, int slot)
+int fsmc_GetFreeMemory(int port, int slot)
 {
     int free;
 

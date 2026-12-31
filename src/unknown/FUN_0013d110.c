@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0013d110(void)
+void InitMdlMng(void)
 {
     Unknown006a1450 *obj;
 

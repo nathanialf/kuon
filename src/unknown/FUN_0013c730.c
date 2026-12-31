@@ -9,30 +9,30 @@ static inline int Unknown006a1450_Group(Unknown006a1450 *obj)
     return -1;
 }
 
-void FUN_0013c730(Unknown006a1450 *obj)
+void FreeMdlMng(Unknown006a1450 *obj)
 {
     if (obj->kind) {
-        FUN_0014af80(obj->world);
+        MemFree(obj->world);
         obj->world = NULL;
         if (obj->pad20) {
-            FUN_0014af80(obj->pad20);
+            MemFree(obj->pad20);
             obj->pad20 = NULL;
         }
         if (obj->local) {
-            FUN_0014af80(obj->local);
+            MemFree(obj->local);
             obj->local = NULL;
         }
         if (obj->pad396) {
-            FUN_0014af80(obj->pad396);
+            MemFree(obj->pad396);
             obj->pad396 = NULL;
         }
-        FUN_0014af80(obj->animation);
+        MemFree(obj->animation);
         obj->animation = NULL;
         if (obj->model->pad72) {
-            FUN_0015abd0(obj);
+            FreeDss(obj);
         }
         if (Unknown006a1450_Group(obj) > 0) {
-            FUN_001696f0(obj);
+            CsMngFreeRtaData(obj);
         }
         obj->kind = 0;
     }

@@ -13,7 +13,7 @@ static inline Unknown00775ca0 *FindTexture(void *owner, char *name)
     return NULL;
 }
 
-void FUN_0013f4e0(void *list)
+void FreeTexList(void *list)
 {
     Unknown0013f5c0 *entry = (Unknown0013f5c0 *)list;
     Unknown00775ca0 *texture;

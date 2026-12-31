@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00159610(Vector4 *out, Vector4 *a, Vector4 *b)
+void OuterProduct(Vector4 *out, Vector4 *a, Vector4 *b)
 {
     out->x = a->y * b->z - a->z * b->y;
     out->y = a->z * b->x - a->x * b->z;

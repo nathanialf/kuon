@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0013ba90(Vector4 *angle, Vector4 *direction)
+void Math_VectorToAngleXY(Vector4 *angle, Vector4 *direction)
 {
     float length = sqrtf(direction->x * direction->x + direction->z * direction->z);
 

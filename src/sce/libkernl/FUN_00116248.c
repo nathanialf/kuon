@@ -17,7 +17,7 @@ static SyscallEntry tlbEntries[8] = {{90, FUN_001161f0},
                                      {89, 0}}; /* derived name */
 
 /* copies the code in and points the calls at it */
-void FUN_00116248(void)
+void InitTLBFunctions(void)
 {
     unsigned int i;
 

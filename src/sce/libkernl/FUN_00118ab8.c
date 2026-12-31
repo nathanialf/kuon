@@ -3,7 +3,7 @@
 
 /* takes a function out of a table: the library's when bit 31 of the index is
    set, else the program's */
-int FUN_00118ab8(int index)
+int sceSifRemoveRebootNotifyHandler(int index)
 {
     ResetEntry *table;
     unsigned int count;

@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00132610(Unknown00262070Node *obj)
+void SetCamReverb(Unknown00262070Node *obj)
 {
     Unknown00132610Entry *entry = obj->entry;
     int i;
@@ -8,7 +8,7 @@ void FUN_00132610(Unknown00262070Node *obj)
     if (entry) {
         switch (entry->kind) {
         case 4:
-            FUN_001aa5c0(entry->param);
+            SND_SetReverbStudioC(entry->param);
             break;
         case 1:
         case 2:
@@ -20,11 +20,11 @@ void FUN_00132610(Unknown00262070Node *obj)
         case 9:
             break;
         default:
-            FUN_001aa5e0();
+            SND_SetReverbOff();
             break;
         }
         for (i = 0; i < 4; i++) {
-            FUN_001aa640((unsigned char)i, entry->level[i]);
+            SND_SqVolSetValue((unsigned char)i, entry->level[i]);
         }
     }
 }

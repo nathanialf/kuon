@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00134170(Vector4 *target)
+void SetCameraAng(Vector4 *target)
 {
     D_00257b00->target.x = target->x;
     D_00257b00->target.y = target->y;

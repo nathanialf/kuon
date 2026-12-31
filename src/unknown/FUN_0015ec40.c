@@ -13,7 +13,7 @@ static inline void Unknown006a1450_Kill(Unknown006a1450 *obj)
     }
 }
 
-void FUN_0015ec40(void)
+void EneEraseAllFriend(void)
 {
     Unknown006a1450 *obj;
 

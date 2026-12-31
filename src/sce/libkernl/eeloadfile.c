@@ -122,7 +122,7 @@ int _sceSifLoadModuleBuffer(void *addr, int arglen, int args, void *ret)
     return r;
 }
 
-int FUN_00115488(int id, int arglen, int args, void *ret)
+int sceSifStopModule(int id, int arglen, int args, void *ret)
 {
     SceLfRpcBuf *p;
     int r;
@@ -155,7 +155,7 @@ int FUN_00115488(int id, int arglen, int args, void *ret)
     return r;
 }
 
-int FUN_00115690(int arg)
+int sceSifUnloadModule(int arg)
 {
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
@@ -170,7 +170,7 @@ int FUN_00115690(int arg)
     return *(int *)lf_buf;
 }
 
-int FUN_00115720(char *name)
+int sceSifSearchModuleByName(char *name)
 {
     char *buf;
 
@@ -189,7 +189,7 @@ int FUN_00115720(char *name)
     return *(int *)buf;
 }
 
-int FUN_001157c0(int arg)
+int sceSifSearchModuleByAddress(int arg)
 {
     if (_lf_bind() < 0) {
         return 0xFFFF0000;

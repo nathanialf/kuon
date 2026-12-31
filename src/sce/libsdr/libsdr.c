@@ -4,14 +4,14 @@
 #include <libsdr.h>
 
 /* The library's .data in link order: the function a call that does not wait
-   is finished with and the gp it was registered under (FUN_0011a170 sets
-   both, FUN_0011a190 hands them to sceSifCallRpc), then the build stamp. */
+   is finished with and the gp it was registered under (sceSdCallBack sets
+   both, sceSdRemote hands them to sceSifCallRpc), then the build stamp. */
 int D_002263f8 = 0;
 int D_002263fc = 0;
 static char sceSdrVersion[16] = "PsIIlibsdr  2800"; /* derived name */
 
-/* the library's .bss: the transfer record of FUN_0011a0e8, the block
-   FUN_0011a190 sends and receives, and the sdrdrv client record, each on its
+/* the library's .bss: the transfer record of sceSdTransToIOP, the block
+   sceSdRemote sends and receives, and the sdrdrv client record, each on its
    own 64-byte DMA line */
 static sceSifDmaData sdrDma __attribute__((aligned(64)));          /* derived name */
 static int sdrArgs[16] __attribute__((aligned(64)));               /* derived name */
@@ -39,7 +39,7 @@ int sceSdRemoteInit(void)
     return 0;
 }
 
-int FUN_0011a0e8(unsigned int src, unsigned int dest, int size, int block)
+int sceSdTransToIOP(unsigned int src, unsigned int dest, int size, int block)
 {
     int id;
 

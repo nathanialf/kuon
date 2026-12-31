@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void *FUN_0015e7b0(Unknown0015e7a0 *archive, char *name)
+void *GetBindOffsetByName(Unknown0015e7a0 *archive, char *name)
 {
     unsigned int i;
     Unknown0015e7a0Entry *entry;

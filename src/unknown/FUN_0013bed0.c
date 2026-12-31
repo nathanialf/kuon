@@ -1,6 +1,7 @@
 #include "unknown.h"
 
-Unknown0013bed0Node *FUN_0013bed0(Unknown0013bed0 *model, unsigned char group, unsigned char index)
+Unknown0013bed0Node *GetDummyPolyData(Unknown0013bed0 *model, unsigned char group,
+                                      unsigned char index)
 {
     int i;
 

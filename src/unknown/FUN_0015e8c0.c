@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0015e8c0(Unknown0015e7a0 *archive)
+void RemapBinderFile(Unknown0015e7a0 *archive)
 {
     unsigned int i;
     Unknown0015e7a0Entry *entry;

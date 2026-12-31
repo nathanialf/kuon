@@ -5,7 +5,7 @@
 #define ALARM_TIME(p) ((p)->target + (p)->start - (p)->total)
 
 /* puts a counter in the alarm list */
-void FUN_00117780(TimerCounter *counter)
+void InsertAlarm(TimerCounter *counter)
 {
     TimerCounter *p;
     TimerCounter *prev;
@@ -32,7 +32,7 @@ void FUN_00117780(TimerCounter *counter)
 }
 
 /* takes a counter out of the alarm list; answers the one after it */
-TimerCounter *FUN_00117808(TimerCounter *counter)
+TimerCounter *UnlinkAlarm(TimerCounter *counter)
 {
     TimerCounter *next;
 

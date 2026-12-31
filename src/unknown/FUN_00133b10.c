@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_00133b10(int index)
+int CheckDrawMapByCamParam(int index)
 {
     Unknown00262070 *record;
 

@@ -2,5 +2,5 @@
 
 void FUN_00138b90(void)
 {
-    FUN_00182050();
+    InitCdvdRead();
 }

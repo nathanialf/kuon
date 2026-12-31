@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_00149280(int index)
+int fssdsynthRemoveSq(int index)
 {
     Unknown00784b90 *bank = &D_00784950.bank[index];
 

@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0013bca0(Unknown0013bca0 *entry)
+void RemapMdlLink(Unknown0013bca0 *entry)
 {
     while (entry) {
         if (entry->name) {

@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0015ebf0(Unknown006a1450 *obj)
+void EneEraseFriend(Unknown006a1450 *obj)
 {
     Unknown006b2e10Work *work;
 

@@ -1,4 +1,4 @@
-/* libkernl.a: the copy routine FUN_00116248 hands the kernel */
+/* libkernl.a: the copy routine InitTLBFunctions hands the kernel */
 #include <libkernl_internal.h>
 
 /* copies whole words */

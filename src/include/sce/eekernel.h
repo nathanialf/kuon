@@ -91,7 +91,7 @@ int iWakeupThread(int id);
 int CancelWakeupThread(int id);
 int SuspendThread(int id);
 int ResumeThread(int id);
-int FUN_0010e9c0(unsigned int usec); /* the spelling at 1 site */
+int DelayThread(unsigned int usec); /* the spelling at 1 site */
 /* Semaphores. */
 int CreateSema(struct SemaParam *param);
 int DeleteSema(int sema);
@@ -102,15 +102,15 @@ int PollSema(int sema);
 int ReferSemaStatus(int sema, struct SemaParam *info);
 /* Miscellany. */
 void Exit(int status);
-int FUN_0010d5b0(void *entry, void *gp, int argc, char **argv); /* the spelling at 1 site */
-void FUN_0010d580(int status);                                  /* the spelling at 1 site */
-void FUN_0010d5a0(char *name, int argc, char **argv);           /* the spelling at 1 site */
-void FUN_0010dd80(int argc, char **argv);                       /* the spelling at 1 site */
-void FUN_0010da00(void *config);                                /* the spelling at 1 site */
-void FUN_0010da10(void *config);                                /* the spelling at 1 site */
+int _ExecPS2(void *entry, void *gp, int argc, char **argv); /* the spelling at 1 site */
+void _Exit(int status);                                     /* the spelling at 1 site */
+void _LoadExecPS2(char *name, int argc, char **argv);       /* the spelling at 1 site */
+void _ExecOSD(int argc, char **argv);                       /* the spelling at 1 site */
+void SetOsdConfigParam(void *config);                       /* the spelling at 1 site */
+void GetOsdConfigParam(void *config);                       /* the spelling at 1 site */
 void FlushCache(int operation);
-int FUN_0010ddc0(void); /* the spelling at 1 site */
-int FUN_0010ddd0(void); /* the spelling at 1 site */
+int GetMemorySize(void); /* the spelling at 1 site */
+int _InitTLB(void);      /* the spelling at 1 site */
 void SyncDCache(void *start, void *end);
 unsigned int GsGetIMR(void);
 unsigned int GsPutIMR(unsigned int imr);

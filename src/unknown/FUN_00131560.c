@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00131560(Unknown00131560 *animation, float time)
+void SetAnimFrame(Unknown00131560 *animation, float time)
 {
     Unknown00131560Frame *frame = animation->header->frame;
     unsigned int i;

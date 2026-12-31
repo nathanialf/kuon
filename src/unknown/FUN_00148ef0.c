@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_00148ef0(int index)
+int fssdsynthRemoveReverb(int index)
 {
     Unknown00784cd0 *stream;
 

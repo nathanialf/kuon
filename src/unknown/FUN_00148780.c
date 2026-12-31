@@ -1,8 +1,8 @@
 #include "unknown.h"
 
-int FUN_00148780(void)
+int fssdsynthUpdateSeState(void)
 {
-    int result = FUN_00147b50(4, 1, 0, 8, 0x11f00, 0);
+    int result = fssdCallRpcStruct(4, 1, 0, 8, 0x11f00, 0);
     unsigned char *reply = (unsigned char *)FUN_00147b40();
 
     D_00257f38[0] = reply[0];

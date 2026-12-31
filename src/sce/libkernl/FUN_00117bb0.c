@@ -7,7 +7,7 @@
 #define COUNTER_ID(id) ((id) & 0x3FF)
 
 /* allocates a counter and answers its handle */
-int FUN_00117bb0(void)
+int iAllocTimerCounter(void)
 {
     TimerCounter *p;
 
@@ -25,13 +25,13 @@ int FUN_00117bb0(void)
     return ((int)p << 4) | p->id;
 }
 
-int FUN_00117c20(void)
+int AllocTimerCounter(void)
 {
     int eie;
     int id;
 
     eie = DIntr();
-    id = FUN_00117bb0();
+    id = iAllocTimerCounter();
     if (eie) {
         EIntr();
     }
@@ -39,7 +39,7 @@ int FUN_00117c20(void)
 }
 
 /* frees a counter */
-int FUN_00117c68(int id)
+int iFreeTimerCounter(int id)
 {
     TimerCounter *p;
 
@@ -51,7 +51,7 @@ int FUN_00117c68(int id)
         return TIMER_ERROR_BUSY;
     }
     if (p->flags & TIMER_ALARM) {
-        FUN_00117808(p);
+        UnlinkAlarm(p);
     }
     p->id = 0;
     p->flags = 0;
@@ -67,7 +67,7 @@ int FUN_00117d08(int id)
     int ret;
 
     eie = DIntr();
-    ret = FUN_00117c68(id);
+    ret = iFreeTimerCounter(id);
     if (eie) {
         EIntr();
     }
@@ -75,7 +75,7 @@ int FUN_00117d08(int id)
 }
 
 /* answers how many counters are allocated and how many are left */
-int FUN_00117d58(int *used, int *left)
+int iGetTimerUsedUnusedCounters(int *used, int *left)
 {
     if (D_00226388.intcId < 0) {
         return TIMER_ERROR_NOT_INIT;
@@ -89,13 +89,13 @@ int FUN_00117d58(int *used, int *left)
     return 0;
 }
 
-int FUN_00117da8(int *used, int *left)
+int GetTimerUsedUnusedCounters(int *used, int *left)
 {
     int eie;
     int ret;
 
     eie = DIntr();
-    ret = FUN_00117d58(used, left);
+    ret = iGetTimerUsedUnusedCounters(used, left);
     if (eie) {
         EIntr();
     }
@@ -103,7 +103,7 @@ int FUN_00117da8(int *used, int *left)
 }
 
 /* starts a counter; answers 1 if it was running */
-int FUN_00117e08(int id)
+int iStartTimerCounter(int id)
 {
     TimerCounter *p;
     unsigned long now;
@@ -118,12 +118,12 @@ int FUN_00117e08(int id)
     if (p->flags & TIMER_RUNNING) {
         return 1;
     }
-    now = FUN_00117ae0();
+    now = iGetTimerSystemTime();
     p->start = now;
     p->flags |= TIMER_RUNNING;
     if (p->flags & TIMER_ALARM) {
-        FUN_00117780(p);
-        FUN_001175f0(now);
+        InsertAlarm(p);
+        SetNextComp(now);
     }
     return 0;
 }
@@ -134,7 +134,7 @@ int FUN_00117eb8(int id)
     int ret;
 
     eie = DIntr();
-    ret = FUN_00117e08(id);
+    ret = iStartTimerCounter(id);
     if (eie) {
         EIntr();
     }
@@ -142,7 +142,7 @@ int FUN_00117eb8(int id)
 }
 
 /* stops a counter; answers 0 if it was stopped */
-int FUN_00117f08(int id)
+int iStopTimerCounter(int id)
 {
     TimerCounter *p;
     unsigned long now;
@@ -157,12 +157,12 @@ int FUN_00117f08(int id)
     if ((p->flags & TIMER_RUNNING) == 0) {
         return 0;
     }
-    now = FUN_00117ae0();
+    now = iGetTimerSystemTime();
     p->total += now - p->start;
     p->flags &= ~TIMER_RUNNING;
     if (p->flags & TIMER_ALARM) {
-        FUN_00117808(p);
-        FUN_001175f0(now);
+        UnlinkAlarm(p);
+        SetNextComp(now);
     }
     return 1;
 }
@@ -173,7 +173,7 @@ int FUN_00117fd0(int id)
     int ret;
 
     eie = DIntr();
-    ret = FUN_00117f08(id);
+    ret = iStopTimerCounter(id);
     if (eie) {
         EIntr();
     }
@@ -181,7 +181,7 @@ int FUN_00117fd0(int id)
 }
 
 /* sets a counter's count; answers what it was */
-long FUN_00118020(int id, unsigned long total)
+long SetTimerCount(int id, unsigned long total)
 {
     TimerCounter *p;
     unsigned long old;
@@ -198,7 +198,7 @@ long FUN_00118020(int id, unsigned long total)
     }
     old = p->total;
     if (p->flags & TIMER_RUNNING) {
-        now = FUN_00117ae0();
+        now = iGetTimerSystemTime();
         old += now - p->start;
         p->start = now;
         p->total = total;
@@ -212,7 +212,7 @@ long FUN_00118020(int id, unsigned long total)
 }
 
 /* answers the timer's time at a running counter's zero */
-long FUN_001180f0(int id)
+long iGetTimerBaseTime(int id)
 {
     TimerCounter *p;
 
@@ -232,7 +232,7 @@ long FUN_00118138(int id)
     long ret;
 
     eie = DIntr();
-    ret = FUN_001180f0(id);
+    ret = iGetTimerBaseTime(id);
     if (eie) {
         EIntr();
     }
@@ -240,7 +240,7 @@ long FUN_00118138(int id)
 }
 
 /* answers a counter's count */
-long FUN_00118188(int id)
+long iGetTimerCount(int id)
 {
     TimerCounter *p;
     unsigned long count;
@@ -251,7 +251,7 @@ long FUN_00118188(int id)
     }
     count = p->total;
     if (p->flags & TIMER_RUNNING) {
-        count += FUN_00117ae0() - p->start;
+        count += iGetTimerSystemTime() - p->start;
     }
     return count;
 }
@@ -262,7 +262,7 @@ long FUN_001181f8(int id)
     long ret;
 
     eie = DIntr();
-    ret = FUN_00118188(id);
+    ret = iGetTimerCount(id);
     if (eie) {
         EIntr();
     }

@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00140e50(Unknown00140e50 *node, char *base)
+void RemapVmdTree(Unknown00140e50 *node, char *base)
 {
     if (node) {
         if (node->name) {
@@ -19,10 +19,10 @@ void FUN_00140e50(Unknown00140e50 *node, char *base)
             node->extra = base + (int)node->extra;
         }
         if (node->child) {
-            FUN_00140e50(node->child, base);
+            RemapVmdTree(node->child, base);
         }
         if (node->sibling) {
-            FUN_00140e50(node->sibling, base);
+            RemapVmdTree(node->sibling, base);
         }
     }
 }

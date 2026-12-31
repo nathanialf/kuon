@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_00148730(int voice)
+int fssdsynthGetSeState(int voice)
 {
     if (voice < 0 || voice >= 64) {
         return 0;

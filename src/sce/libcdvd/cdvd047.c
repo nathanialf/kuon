@@ -71,7 +71,7 @@ int sceCdStRead(int sectors, void *buf, int mode, int *err)
                         got, n, sectors, e);
                 }
             } else if (n == 0) {
-                FUN_0010e9c0(600);
+                DelayThread(600);
             }
         } while (got != sectors && (e == 0 || n != 0));
         if (SCE_CD_debug > 0) {

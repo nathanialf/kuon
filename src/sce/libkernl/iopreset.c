@@ -16,8 +16,8 @@ int sceSifResetIop(char *arg, int mode)
     int i;
     unsigned int addr;
 
-    FUN_00118b10(0, 0);
-    FUN_00118b10(1, 0);
+    sceSifExecNotifyHandler(0, 0);
+    sceSifExecNotifyHandler(1, 0);
     sceSifStopDma();
     addr = sceSifGetReg(0x80000000);
     resetData.mode = mode;
@@ -55,8 +55,8 @@ int sceSifSyncIop(void)
 {
     if (sceSifGetReg(4) & 0x40000) {
         sceResetttyinit();
-        FUN_00118b10(1, 1);
-        FUN_00118b10(0, 1);
+        sceSifExecNotifyHandler(1, 1);
+        sceSifExecNotifyHandler(0, 1);
         return 1;
     }
     return 0;

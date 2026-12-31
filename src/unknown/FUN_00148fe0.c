@@ -6,7 +6,7 @@ static inline unsigned int Align16(unsigned int size)
     return (size + 15) & ~15;
 }
 
-int FUN_00148fe0(void)
+int fssdsynthSeFlush(void)
 {
     int *used;
     int size;
@@ -28,6 +28,6 @@ int FUN_00148fe0(void)
     }
     while (sceSifDmaStat(id) >= 0) {}
     *used = 0;
-    FUN_00147e80(4, 1, 0x10800);
+    fssdCallRpcVoid(4, 1, 0x10800);
     return 0;
 }

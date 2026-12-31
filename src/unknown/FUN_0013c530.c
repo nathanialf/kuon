@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0013c530(Unknown006a1450 *obj)
+void MdlFadeProc(Unknown006a1450 *obj)
 {
     switch (obj->fadeState) {
     case 0:

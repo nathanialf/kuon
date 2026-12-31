@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_001469f0(int port, int slot, int mode)
+int fspad_PadModeAnalog(int port, int slot, int mode)
 {
     Unknown00782200 *pad = &D_00782200[port * 4 + slot];
 

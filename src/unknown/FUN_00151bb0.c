@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00151bb0(void)
+void CheckMyEquipUpdate(void)
 {
     int i;
     Unknown008fa560 *entry = D_008fa560[0];

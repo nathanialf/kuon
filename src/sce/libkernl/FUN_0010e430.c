@@ -4,7 +4,7 @@
 /* COP0 Status ($12), bit 0 = IE, the interrupt enable */
 #define STATUS_IE 1
 
-int FUN_0010e430(void)
+int QueryIntrContext(void)
 {
     int st;
 

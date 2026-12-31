@@ -112,7 +112,7 @@ int sceMcInit(void)
     return *(int *)mcRdata;
 }
 
-int FUN_0011c5b8(void)
+int sceMcEnd(void)
 {
     if (mcSema >= 0) {
         DeleteSema(mcSema);

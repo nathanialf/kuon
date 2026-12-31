@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0015ea20(void)
+void EneDramaEndFunc(void)
 {
     Unknown006a1450 *obj;
     Unknown006b2e10Work *work;

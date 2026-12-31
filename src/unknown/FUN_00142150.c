@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_00142150(int port, int slot)
+int fsmc_Format(int port, int slot)
 {
     if (D_00782180.request) {
         return 1;

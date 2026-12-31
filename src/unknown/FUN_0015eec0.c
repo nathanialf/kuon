@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0015eec0(Unknown006a1450 *obj, Unknown006b2e10Work *work)
+void EneSetItemId(Unknown006a1450 *obj, Unknown006b2e10Work *work)
 {
     int i;
     Unknown0013c500Parameter *parameter = obj->model->parameter;

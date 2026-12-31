@@ -4,7 +4,7 @@
 #include <libcdvd_internal.h>
 #include <libcdvd.h>
 
-int FUN_0011be18(int arg, int *out)
+int sceCdTrayReq(int arg, int *out)
 {
     int *sd = _sceCd_scmdsdata;
     int *p;

@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_0015ef80(Unknown006a1450 *obj)
+int CheckEneFlick(Unknown006a1450 *obj)
 {
     if (obj->model->kind != 1) {
         return 0;

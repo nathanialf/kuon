@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-Unknown00775ca0 *FUN_0013fa20(void *owner, char *file)
+Unknown00775ca0 *GetTexMngByBaseName(void *owner, char *file)
 {
     Unknown00775ca0 *texture;
 

@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-float FUN_0013b9a0(float from, float to, float step)
+float Math_GotoAngle(float from, float to, float step)
 {
     float difference = to - from;
 

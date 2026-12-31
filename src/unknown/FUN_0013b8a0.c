@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-float FUN_0013b8a0(float angle)
+float Math_GetAngle360(float angle)
 {
     if (angle >= 0.0f) {
         return angle;

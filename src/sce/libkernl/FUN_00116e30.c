@@ -1,4 +1,4 @@
-/* libkernl.a: the copy routine FUN_00116e70 hands the kernel */
+/* libkernl.a: the copy routine SetArg hands the kernel */
 #include <libkernl_internal.h>
 
 /* copies bytes */

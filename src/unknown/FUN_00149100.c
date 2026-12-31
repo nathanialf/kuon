@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_00149100(int index)
+int fssdsynthStopSq(int index)
 {
     Unknown00784b90 *bank;
 
@@ -11,7 +11,7 @@ int FUN_00149100(int index)
     if (!bank->busy) {
         return -1;
     }
-    if (FUN_00147f90(4, 1, 0x20400, bank->address)) {
+    if (fssdCallRpc(4, 1, 0x20400, bank->address)) {
         return -1;
     }
     return 0;

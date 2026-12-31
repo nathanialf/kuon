@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-Unknown0096a1c0 *FUN_0015f400(unsigned char kind, Unknown006a1450 *obj)
+Unknown0096a1c0 *GetEneSave(unsigned char kind, Unknown006a1450 *obj)
 {
     Unknown0096a1c0 *entry;
     int owner;

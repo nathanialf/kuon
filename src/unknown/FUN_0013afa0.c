@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-float FUN_0013afa0(Vector4 *from, Vector4 *to)
+float Math_GetPosToAngle(Vector4 *from, Vector4 *to)
 {
     float angle = atan2f(to->x - from->x, to->z - from->z);
 

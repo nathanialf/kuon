@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_001466a0(int code)
+void _fsmc_OpenErrMess(int code)
 {
     if (code >= 0) {
         D_00782180.result = 0;

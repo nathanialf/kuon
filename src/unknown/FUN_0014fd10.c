@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_0014fd10(void)
+int CheckMyBlastAnimEnable(void)
 {
     Unknown006a1450 *obj = &D_006a1450[160];
     Unknown006a1450Work *work = obj->work;

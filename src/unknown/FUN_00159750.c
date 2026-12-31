@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00159750(Unknown00159750 *file)
+void RemapMi2(Unknown00159750 *file)
 {
     unsigned int i;
     int j;

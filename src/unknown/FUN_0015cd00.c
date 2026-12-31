@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0015cd00(void)
+void InitHitLine(void)
 {
     D_008fc8b0.active = 0;
 }

@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0015abd0(Unknown006a1450 *owner)
+void FreeDss(Unknown006a1450 *owner)
 {
     Unknown008fa750 *entry;
 

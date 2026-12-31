@@ -1,4 +1,4 @@
-/* libkernl.a: the copy routine FUN_00117128 hands the kernel */
+/* libkernl.a: the copy routine InitAlarm hands the kernel */
 #include <libkernl_internal.h>
 
 /* copies whole words */

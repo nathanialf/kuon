@@ -1,11 +1,11 @@
 #include "unknown.h"
 
-void FUN_0013a220(void)
+void LoadPrevTitleLoop(void)
 {
     if (!D_00257e9c) {
-        FUN_00193c80();
-        FUN_001348b0();
-        FUN_001398c0();
+        ReadEneParam();
+        LoadDebugParam();
+        LoadGameTexture();
         D_00257e9c = 1;
     }
 }

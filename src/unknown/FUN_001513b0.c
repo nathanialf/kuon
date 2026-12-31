@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_001513b0(void)
+void SetMyLumpOff(void)
 {
     Unknown006a1450Work *work = D_006a1450[160].work;
 

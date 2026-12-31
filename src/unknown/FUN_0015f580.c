@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0015f580(Unknown006a1450 *obj, Unknown006b2e10Work *work)
+void SetEneDrawByMap(Unknown006a1450 *obj, Unknown006b2e10Work *work)
 {
     Unknown006a1450 *other = obj->pad312;
 
@@ -14,7 +14,7 @@ void FUN_0015f580(Unknown006a1450 *obj, Unknown006b2e10Work *work)
     }
     switch (other->model->kind) {
     case 3:
-        if (FUN_00133b10(other - D_006a1450)) {
+        if (CheckDrawMapByCamParam(other - D_006a1450)) {
             obj->pad3 = 0;
         } else {
             obj->pad3 = 1;

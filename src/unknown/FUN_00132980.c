@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00132980(int from, int to)
+void SetCamDirLockFlag(int from, int to)
 {
     Unknown00262070 *record = &D_00322470;
 

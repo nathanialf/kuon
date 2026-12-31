@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00133a80(Unknown00262070 *record)
+void SetEraseMapData(Unknown00262070 *record)
 {
     Unknown00262070Data *data = record->data;
     Unknown00262070Node *node;

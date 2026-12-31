@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00147600(Unknown00782200 *pad)
+void _fspad_SetRepeatData(Unknown00782200 *pad)
 {
     unsigned short mask;
     Unknown00782200Repeat *repeat;

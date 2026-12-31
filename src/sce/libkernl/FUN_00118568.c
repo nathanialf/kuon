@@ -11,7 +11,7 @@ static AlarmRecord alarmRecords[ALARM_RECORDS] __attribute__((aligned(64))); /* 
 
 static AlarmRecord *alarmFree; /* derived name */
 
-int FUN_00118568(void)
+int _InitAlarm(void)
 {
     int i;
 
@@ -43,7 +43,7 @@ static inline void free_record(AlarmRecord *p) /* derived name */
 
 /* the counters' handler: runs the alarm's, and frees the alarm unless that
    asked to be run again */
-long FUN_001185b8(int id, unsigned long target, unsigned long now, void *arg)
+long AlarmHandler(int id, unsigned long target, unsigned long now, void *arg)
 {
     AlarmRecord *p = arg;
     long ret;
@@ -56,7 +56,7 @@ long FUN_001185b8(int id, unsigned long target, unsigned long now, void *arg)
     return ret;
 }
 
-int FUN_00118618(unsigned long clocks, TimerHandler handler, void *arg)
+int SetTimerAlarm(unsigned long clocks, TimerHandler handler, void *arg)
 {
     AlarmRecord *p;
     int eie;
@@ -73,7 +73,7 @@ int FUN_00118618(unsigned long clocks, TimerHandler handler, void *arg)
         }
         return TIMER_ERROR_NO_FREE;
     }
-    id = FUN_00117c20();
+    id = AllocTimerCounter();
     if (id < 0) {
         free_record(p);
         if (eie) {
@@ -84,7 +84,7 @@ int FUN_00118618(unsigned long clocks, TimerHandler handler, void *arg)
     p->handler = handler;
     p->arg = arg;
     p->id = id;
-    FUN_00118340(id, clocks, FUN_001185b8, p);
+    SetTimerHandler(id, clocks, AlarmHandler, p);
     FUN_00117eb8(id);
     if (eie) {
         EIntr();
@@ -92,7 +92,7 @@ int FUN_00118618(unsigned long clocks, TimerHandler handler, void *arg)
     return ALARM_HANDLE(p, id);
 }
 
-int FUN_00118748(unsigned long clocks, TimerHandler handler, void *arg)
+int iSetTimerAlarm(unsigned long clocks, TimerHandler handler, void *arg)
 {
     AlarmRecord *p;
     int id;
@@ -104,7 +104,7 @@ int FUN_00118748(unsigned long clocks, TimerHandler handler, void *arg)
     if (p == 0) {
         return TIMER_ERROR_NO_FREE;
     }
-    id = FUN_00117bb0();
+    id = iAllocTimerCounter();
     if (id < 0) {
         free_record(p);
         return id;
@@ -112,12 +112,12 @@ int FUN_00118748(unsigned long clocks, TimerHandler handler, void *arg)
     p->handler = handler;
     p->arg = arg;
     p->id = id;
-    FUN_00118248(id, clocks, FUN_001185b8, p);
-    FUN_00117e08(id);
+    iSetTimerHandler(id, clocks, AlarmHandler, p);
+    iStartTimerCounter(id);
     return ALARM_HANDLE(p, id);
 }
 
-int FUN_00118838(int id)
+int ReleaseTimerAlarm(int id)
 {
     AlarmRecord *p;
     int eie;
@@ -138,7 +138,7 @@ int FUN_00118838(int id)
     return 0;
 }
 
-int FUN_001188e0(int id)
+int iReleaseTimerAlarm(int id)
 {
     AlarmRecord *p;
     int ret;
@@ -147,7 +147,7 @@ int FUN_001188e0(int id)
     if (id < 0 || ((id ^ p->id) & 0xFF) != 0) {
         return TIMER_ERROR_BAD_ID;
     }
-    ret = FUN_00117c68(p->id);
+    ret = iFreeTimerCounter(p->id);
     if (ret == 0) {
         free_record(p);
     }

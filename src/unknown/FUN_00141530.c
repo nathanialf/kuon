@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00141530(int size)
+void SetNextVramAddr(int size)
 {
     D_00257b18->current += size;
 }

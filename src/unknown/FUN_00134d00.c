@@ -1,8 +1,8 @@
 #include "unknown.h"
 
-int FUN_00134d00(Unknown006a1450 *obj)
+int CheckDramaDrawModel(Unknown006a1450 *obj)
 {
-    if (FUN_00179800()) {
+    if (GetDramaFreeFlag()) {
         return 0;
     }
     switch (obj->model->kind) {

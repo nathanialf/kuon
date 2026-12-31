@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_00151620(Unknown006a1450 *obj)
+int CheckMyEventStart(Unknown006a1450 *obj)
 {
     Unknown006a1450Work *work = obj->work;
 

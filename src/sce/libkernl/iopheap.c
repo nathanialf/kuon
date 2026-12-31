@@ -56,7 +56,7 @@ int sceSifAllocIopHeap(int size)
     return 0;
 }
 
-int FUN_00114c60(int type, int size, int addr)
+int sceSifAllocSysMemory(int type, int size, int addr)
 {
     if (iopheap_bind < 0)
         return 0;
@@ -124,7 +124,7 @@ int sceSifLoadIopHeap(char *name, void *addr)
     return -1;
 }
 
-unsigned int FUN_00114e68(void)
+unsigned int sceSifQueryMemSize(void)
 {
     if (iopheap_bind < 0)
         return 0;
@@ -133,7 +133,7 @@ unsigned int FUN_00114e68(void)
     return heapRecv;
 }
 
-unsigned int FUN_00114ed8(void)
+unsigned int sceSifQueryMaxFreeMemSize(void)
 {
     if (iopheap_bind < 0)
         return 0;
@@ -142,7 +142,7 @@ unsigned int FUN_00114ed8(void)
     return heapRecv;
 }
 
-unsigned int FUN_00114f48(void)
+unsigned int sceSifQueryTotalFreeMemSize(void)
 {
     if (iopheap_bind < 0)
         return 0;
@@ -151,7 +151,7 @@ unsigned int FUN_00114f48(void)
     return heapRecv;
 }
 
-unsigned int FUN_00114fb8(int addr)
+unsigned int sceSifQueryBlockTopAddress(int addr)
 {
     if (iopheap_bind < 0)
         return 0;
@@ -161,7 +161,7 @@ unsigned int FUN_00114fb8(int addr)
     return heapRecv;
 }
 
-unsigned int FUN_00115038(int addr)
+unsigned int sceSifQueryBlockSize(int addr)
 {
     if (iopheap_bind < 0)
         return 0;

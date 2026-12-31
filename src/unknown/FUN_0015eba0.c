@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0015eba0(void)
+void EneClearAllPauseDamage(void)
 {
     Unknown006a1450 *obj;
 

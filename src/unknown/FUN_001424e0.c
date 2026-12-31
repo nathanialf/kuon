@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_001424e0(int port, int slot)
+int fsmc_GetFileInfo(int port, int slot)
 {
     if (D_00782180.request) {
         return 1;

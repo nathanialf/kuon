@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0013a430(int argc, char **argv)
+void InitGameSt(int argc, char **argv)
 {
     sceCdCLOCK clock;
     int i;
@@ -12,10 +12,10 @@ void FUN_0013a430(int argc, char **argv)
     D_003a6410.pad24 = 1;
     D_003a6410.pad45 = 1;
     D_003a6410.pad44 = 1;
-    FUN_0013dcc0(1);
+    SetPadVibFlag(1);
     for (i = 0; i < argc; i++) {
         if (!strcmp(argv[i], "@padviboff")) {
-            FUN_0013dcc0(0);
+            SetPadVibFlag(0);
         }
     }
     D_003a6410.entry = 0;

@@ -11,8 +11,8 @@
 #ifndef SCE_LIBKERNL_LIBKERNL_INTERNAL_H
 #define SCE_LIBKERNL_LIBKERNL_INTERNAL_H
 
-int FUN_00118b10(int a0, int a1);   /* sceSifResetIop's and sceSifSyncIop's callee */
-int Deci2Call(int req, void *args); /* the spelling at 1 site */
+int sceSifExecNotifyHandler(int a0, int a1); /* sceSifResetIop's and sceSifSyncIop's callee */
+int Deci2Call(int req, void *args);          /* the spelling at 1 site */
 void *EndOfHeap(void);
 void InitAlarm(void);                       /* definition in sce/ */
 int InitThread(void);                       /* definition in sce/ */
@@ -67,7 +67,7 @@ void *FUN_00116228(int num);
 void FUN_00116238(int num, void *func);
 int SetTLBEntry(int index, unsigned int mask, unsigned int hi, unsigned int lo0, unsigned int lo1);
 int FUN_00116a68(void *dest, void *src, unsigned int size);
-unsigned int *FUN_00116af0(unsigned int *start, unsigned int *end, void *value);
+unsigned int *FindAddress(unsigned int *start, unsigned int *end, void *value);
 void FUN_00116c38(int num, void *func);
 void FUN_00116ca0(int num, void *func);
 int FUN_00116cb0(void *dest, void *src, unsigned int size);
@@ -81,29 +81,28 @@ void *FUN_00117118(int num);
 void *SetTLBHandler(void *handler);
 unsigned int SetDebugHandler(int cause, void *handler);
 int FUN_001161f0(unsigned int *dest, unsigned int *src, unsigned int size);
-void FUN_00116248(void);
-int FUN_001163d0(void);
-int FUN_00116410(void);
+void InitTLBFunctions(void);
+int InitTLB(void);
+int InitTLB32MB(void);
 extern int D_00225410;
-void FUN_00116a10(void);
+void supplement_crt0(void);
 int FUN_00116a58(void);
 int FUN_00116a78(unsigned int *dest, unsigned int *src, unsigned int size);
-unsigned int *FUN_00116ab0(unsigned int *start, unsigned int *end, unsigned int value);
-unsigned int FUN_00116b00(int num);
-void FUN_00116b38(void);
-void FUN_00116c48(void);
+unsigned int *kFindAddress(unsigned int *start, unsigned int *end, unsigned int value);
+unsigned int GetSystemCallEntry(int num);
+void InitSystemCallTableAddress(void);
+void _InitSys(void);
 int FUN_00116cc0(unsigned int *dest, unsigned int *src, unsigned int size);
-int FUN_00116d08(void);
-void FUN_00116d70(void);
+int PatchIsNeeded(void);
+void InitExecPS2(void);
 int FUN_00116e30(unsigned char *dest, unsigned char *src, unsigned int size);
-char *FUN_00116e70(char *name, int argc, char **argv);
+char *SetArg(char *name, int argc, char **argv);
 void FUN_00116f88(void);
 int FUN_001170e0(unsigned int *dest, unsigned int *src, unsigned int size);
-void FUN_00117128(void);
-void FUN_00118958(void);
+void sceSifInitRebootNotify(void);
 
 /* the argument area the program loader reads: the words argv points to, then
-   the strings they point to; the kernel's, set by FUN_00116248 */
+   the strings they point to; the kernel's, set by InitTLBFunctions */
 extern char **D_00225120;
 
 /* a function to run when the IOP is reset */

@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_0014fe30(void)
+int CheckMyMenuOpenDisable(void)
 {
     Unknown006a1450 *obj = &D_006a1450[160];
     Unknown006a1450Work *work = obj->work;

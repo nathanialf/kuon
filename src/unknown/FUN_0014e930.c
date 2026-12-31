@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_0014e930(unsigned int index)
+int GetMdlInfoStart(unsigned int index)
 {
     Unknown00257f50 *data = D_00257f50;
 

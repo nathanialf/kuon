@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_00151760(Unknown006a1450 *obj)
+int CheckMyControlOff(Unknown006a1450 *obj)
 {
     Unknown006a1450Work *work = obj->work;
 

@@ -17,7 +17,7 @@ static SyscallEntry alarmEntries[8] = {{90, FUN_001170e0}, {91, (void *)0x800760
 
 /* copies replacement code for the kernel's alarm calls in and points the
    calls at it, unless an alarm is running */
-void FUN_00117128(void)
+void InitAlarm(void)
 {
     unsigned int i;
 

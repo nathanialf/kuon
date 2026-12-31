@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_001484d0(void)
+int fssdsynthCheckSqEosAll(void)
 {
     int handles[4] = {-1, -1, -1, -1};
     Unknown00784b90 *bank = D_00784950.bank;
@@ -14,5 +14,5 @@ int FUN_001484d0(void)
         handle++;
         bank++;
     }
-    return FUN_00147b50(4, 1, 16, 4, 0x20200, handles);
+    return fssdCallRpcStruct(4, 1, 16, 4, 0x20200, handles);
 }

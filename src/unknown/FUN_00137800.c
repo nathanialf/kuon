@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00137800(int *color)
+void DrawSetClearColor(int *color)
 {
     D_00257b00->clearColor0[0] = color[0];
     D_00257b00->clearColor0[1] = color[1];

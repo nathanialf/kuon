@@ -1,7 +1,7 @@
 #include "unknown.h"
 
-void FUN_0013e640(Unknown0013e640 *sprite, Unknown0013e640Tag texture, Unknown0013e640Tag clamp,
-                  int width, int height)
+void SetSpriteTexRegs(Unknown0013e640 *sprite, Unknown0013e640Tag texture, Unknown0013e640Tag clamp,
+                      int width, int height)
 {
     sprite->quad.texture = texture;
     sprite->quad.clamp = clamp;

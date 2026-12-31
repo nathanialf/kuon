@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0013c6b0(void)
+void ResetMdlPacketMem(void)
 {
     D_00257eb4 = 0;
     D_00257eb0 = D_00425c50;

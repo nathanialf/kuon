@@ -70,49 +70,49 @@ typedef struct AlarmRecord {  /* field names derived */
 #define ALARM_RECORDS 64
 
 /* writes a register that must be written with the interrupts held off */
-void FUN_00117200(unsigned int addr, int value);
+void SetT2(unsigned int addr, int value);
 
-void FUN_00117270(int value); /* T2_COUNT */
-void FUN_00117280(int value); /* T2_MODE */
-void FUN_00117290(int value); /* T2_COMP */
-int FUN_001172a0(int clock);
-int FUN_001173f8(void);
-int FUN_001174b0(void);
-int FUN_001174e0(void);
-int FUN_00117570(void);
-void FUN_001175f0(unsigned long now);
-void FUN_00117780(TimerCounter *counter);
-TimerCounter *FUN_00117808(TimerCounter *counter);
-int FUN_00117840(int cause);
-unsigned long FUN_00117ae0(void);
-int FUN_00117bb0(void);
-int FUN_00117c20(void);
-int FUN_00117c68(int id);
+void SetT2_COUNT(int value); /* T2_COUNT */
+void SetT2_MODE(int value);  /* T2_MODE */
+void SetT2_COMP(int value);  /* T2_COMP */
+int InitTimer(int clock);
+int EndTimer(void);
+int GetTimerPreScaleFactor(void);
+int StartTimerSystemTime(void);
+int StopTimerSystemTime(void);
+void SetNextComp(unsigned long now);
+void InsertAlarm(TimerCounter *counter);
+TimerCounter *UnlinkAlarm(TimerCounter *counter);
+int cbTimerHandler(int cause);
+unsigned long iGetTimerSystemTime(void);
+int iAllocTimerCounter(void);
+int AllocTimerCounter(void);
+int iFreeTimerCounter(int id);
 int FUN_00117d08(int id);
-int FUN_00117d58(int *used, int *left);
-int FUN_00117da8(int *used, int *left);
-int FUN_00117e08(int id);
+int iGetTimerUsedUnusedCounters(int *used, int *left);
+int GetTimerUsedUnusedCounters(int *used, int *left);
+int iStartTimerCounter(int id);
 int FUN_00117eb8(int id);
-int FUN_00117f08(int id);
+int iStopTimerCounter(int id);
 int FUN_00117fd0(int id);
-long FUN_00118020(int id, unsigned long total);
-long FUN_001180f0(int id);
+long SetTimerCount(int id, unsigned long total);
+long iGetTimerBaseTime(int id);
 long FUN_00118138(int id);
-long FUN_00118188(int id);
+long iGetTimerCount(int id);
 long FUN_001181f8(int id);
-int FUN_00118248(int id, unsigned long target, TimerHandler handler, void *arg);
-int FUN_00118340(int id, unsigned long target, TimerHandler handler, void *arg);
+int iSetTimerHandler(int id, unsigned long target, TimerHandler handler, void *arg);
+int SetTimerHandler(int id, unsigned long target, TimerHandler handler, void *arg);
 
-void FUN_001183c0(unsigned long clocks, unsigned int *sec, unsigned int *usec);
-unsigned long FUN_00118468(unsigned int sec, unsigned int usec);
-float FUN_001184d8(unsigned long clocks);
-unsigned long FUN_00118530(float hz);
+void TimerBusClock2USec(unsigned long clocks, unsigned int *sec, unsigned int *usec);
+unsigned long TimerUSec2BusClock(unsigned int sec, unsigned int usec);
+float TimerBusClock2Freq(unsigned long clocks);
+unsigned long TimerFreq2BusClock(float hz);
 
-int FUN_00118568(void);
-long FUN_001185b8(int id, unsigned long target, unsigned long now, void *arg);
-int FUN_00118618(unsigned long clocks, TimerHandler handler, void *arg);
-int FUN_00118748(unsigned long clocks, TimerHandler handler, void *arg);
-int FUN_00118838(int id);
-int FUN_001188e0(int id);
+int _InitAlarm(void);
+long AlarmHandler(int id, unsigned long target, unsigned long now, void *arg);
+int SetTimerAlarm(unsigned long clocks, TimerHandler handler, void *arg);
+int iSetTimerAlarm(unsigned long clocks, TimerHandler handler, void *arg);
+int ReleaseTimerAlarm(int id);
+int iReleaseTimerAlarm(int id);
 
 #endif /* SCE_LIBKERNL_LIBKERNL_TIMER_H */

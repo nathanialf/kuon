@@ -38,7 +38,7 @@ void sceDeci2Poll(int s)
     Deci2Call(4, args);
 }
 
-int FUN_0010eb78(unsigned char a0, int a1, int a2)
+int sceDeci2GrpOpen(unsigned char a0, int a1, int a2)
 {
     int args[5];
     args[0] = a0;
@@ -47,7 +47,7 @@ int FUN_0010eb78(unsigned char a0, int a1, int a2)
     return Deci2Call(32, args);
 }
 
-int FUN_0010eba8(int a0)
+int sceDeci2GrpClose(int a0)
 {
     int args[4];
     args[0] = a0;

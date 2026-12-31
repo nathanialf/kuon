@@ -8,7 +8,7 @@ int D_002263ac = 0;
 
 ResetEntry D_002601c8[RESET_ENTRIES];
 
-void FUN_00118958(void)
+void sceSifInitRebootNotify(void)
 {
     D_002263a8 = 0;
     D_002263ac = 0;
@@ -16,7 +16,7 @@ void FUN_00118958(void)
 }
 
 /* gives the program's table; answers the one before */
-ResetEntry *FUN_00118980(ResetEntry *table, int count)
+ResetEntry *sceSifSetRebootNotifyBuffer(ResetEntry *table, int count)
 {
     ResetEntry *old;
     int eie;

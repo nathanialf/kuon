@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00141480(void)
+void ClearZBuffer(void)
 {
     Unknown00257eb0Packet *packet = (Unknown00257eb0Packet *)D_00257eb0;
 

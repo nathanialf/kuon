@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_001328b0(signed char from, signed char to)
+int CheckCamDirLock(signed char from, signed char to)
 {
     Unknown00262070 *record = &D_00322470;
 

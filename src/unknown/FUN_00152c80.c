@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00152c80(Unknown006a1450 *obj, Unknown006a1450Work *work)
+void ClearMyStruggleStick(Unknown006a1450 *obj, Unknown006a1450Work *work)
 {
     int i;
 

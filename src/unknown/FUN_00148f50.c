@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_00148f50(int id, short a, short b, short c, short d, short e, short f, int handle)
+int fssdsynthAddReverb(int id, short a, short b, short c, short d, short e, short f, int handle)
 {
     Unknown00784cd0 *stream = D_00784950.stream;
     int i;

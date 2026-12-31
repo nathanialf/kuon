@@ -1,8 +1,8 @@
 #include "unknown.h"
 
-int FUN_00134c90(Unknown006a1450 *obj)
+int CheckRiddleDrawModel(Unknown006a1450 *obj)
 {
-    if (FUN_001a49c0()) {
+    if (GetRiddleFreeState()) {
         return 0;
     }
     switch (obj->model->kind) {

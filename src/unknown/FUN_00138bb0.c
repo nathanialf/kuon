@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00138bb0(void)
+void ReadRootPath(void)
 {
     memset(D_00325b30, 0, 128);
     memset(D_00325ab0, 0, 128);

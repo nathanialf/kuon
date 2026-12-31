@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_00137870(void)
+void DrawSynch(void)
 {
     D_00257b00->field = sceGsSyncV(0);
     FlushCache(0);

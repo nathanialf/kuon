@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0015ac20(void)
+void DssInit(void)
 {
     Unknown008fa750 *entry;
 

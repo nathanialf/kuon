@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_001599b0(Unknown006a1450 *obj, Unknown006a1450 *other, int check)
+int CheckHitTargetMdl(Unknown006a1450 *obj, Unknown006a1450 *other, int check)
 {
     float x;
     float y;

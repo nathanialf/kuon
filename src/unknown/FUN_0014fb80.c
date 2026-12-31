@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-void FUN_0014fb80(char *path, int upper)
+void StringCorrectPath4Disc(char *path, int upper)
 {
     char *p = path;
     int device = 0;

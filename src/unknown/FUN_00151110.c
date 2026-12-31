@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_00151110(Unknown006a1450 *obj, Unknown006a1450Work *work)
+int CheckMyWeapon(Unknown006a1450 *obj, Unknown006a1450Work *work)
 {
     if (D_003a6410.chapter == 2) {
         return -1;

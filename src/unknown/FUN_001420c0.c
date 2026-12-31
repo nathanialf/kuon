@@ -1,6 +1,6 @@
 #include "unknown.h"
 
-int FUN_001420c0(int port, int slot, char *path)
+int fsmc_MkDir(int port, int slot, char *path)
 {
     if (D_00782180.request) {
         return 1;
