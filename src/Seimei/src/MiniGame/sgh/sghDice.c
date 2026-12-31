@@ -144,7 +144,7 @@ void sghDice_AnimeExecute(struct _mdlmng *lpMdlMng)
     gSGH_DiceAnimeFnc[gDice[id].animeID](lpMdlMng);
 }
 
-void sghDice_CastStart(unsigned char modeID_)
+void sghDice_CastStart(unsigned char modeID_, unsigned char playerID_ /* derived name */)
 {
     sceVu0FVECTOR e_pos;
     float dx;

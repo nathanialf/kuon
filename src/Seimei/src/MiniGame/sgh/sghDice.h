@@ -21,7 +21,7 @@ unsigned char sghDice_EraseSpots(unsigned char spots_);
 unsigned char sghDice_UseSpots(unsigned char spots_);
 void sghDice_SetAnimeInit(unsigned char modeID_);
 void sghDice_AnimeExecute(struct _mdlmng *lpMdlMng);
-void sghDice_CastStart(unsigned char modeID_);
+void sghDice_CastStart(unsigned char modeID_, unsigned char playerID_);
 void sghDice_SetMdlSpots(unsigned char komaID_, unsigned char spots_);
 
 #endif /* SEIMEI_SGHDICE_H */

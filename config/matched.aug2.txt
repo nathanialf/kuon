@@ -342,3 +342,6 @@
 00257b88 00257b8c .sbss src/Seimei/src/sfx/SfxPLight.c
 00a45ab0 00a45eb0 .bss src/Seimei/src/sfx/SfxPLight.c
 001ceb60 001cf76c .text src/Seimei/src/sfx/SfxPLight.c
+00250290 00250300 .data src/Seimei/src/MiniGame/sgh/sghPad.c
+00a5aa70 00a5aab4 .bss src/Seimei/src/MiniGame/sgh/sghPad.c
+0020e9c0 0020f74c .text src/Seimei/src/MiniGame/sgh/sghPad.c
