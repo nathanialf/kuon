@@ -1,4 +1,5 @@
 #include "Sprite.h"
+#include "DrawMng.h"
 #include "Packet.h"
 #include "Tex.h"
 #include "sce/eekernel.h"
@@ -295,6 +296,17 @@ unsigned int *MakeSpritePacketUseSpr(SPRITE *lpSp, unsigned int *lpPacket)
     }
 
     return lpPacket;
+}
+
+/*
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information lists lpDrawMng as used, and nothing left here uses it. The image does not say where
+ * the function stood; lines 350 to 371 are free. Each of these has the one use that lists it; the
+ * form of the uses and the name are derived, and what the function did is not known.
+ */
+DRAWMNG *MakeSpritePacket(void) /* derived name */
+{
+    return lpDrawMng;
 }
 
 void MakeAndKickSpritePacket(SPRITE *lpSp)

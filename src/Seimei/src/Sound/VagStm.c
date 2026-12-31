@@ -5,6 +5,7 @@
 #include "DrawMng.h"
 #include "Main.h"
 #include "Model.h"
+#include "Pad.h"
 #include "Snd.h"
 #include "SndVoice.h"
 #include "String.h"
@@ -708,6 +709,28 @@ static void UpdateVolumePack(void)
     }
 
     fssdivagSetVolumePack(VolSet, pVol - VolSet);
+}
+
+/*
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information lists lpPadData, GameSt and Snd.c's four counters, the last of them first, as used
+ * ahead of the variables of UpdateVagStm3D, so behind UpdateVolumePack, where 167 lines are free,
+ * and nothing left here uses them. The arrays are types it has that no variable has. Each of these
+ * has the one use that lists it; the form of the uses and the name are derived, and what the
+ * function did is not known. s_strVagFiles and s_CurFile, which are listed for their initialisers
+ * alone, may have been its too.
+ */
+PADDATA *TestVagStm(void) /* derived name */
+{
+    char *StateStr[7] = {0};
+    char FileName[20] = {0};
+    char Str[128] = {0};
+
+    g_SndProcCounter = 0;
+    g_SndProcCounterMax = 0;
+    g_SndProcDcacheMiss = 0;
+    g_SndProcDcacheMissMax = 0;
+    return lpPadData[GameSt.padport];
 }
 
 int CheckVagStmState(unsigned char track)

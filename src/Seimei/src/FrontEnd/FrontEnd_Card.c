@@ -8,6 +8,7 @@
 #include "MathUtil.h"
 #include "Model.h"
 #include "My.h"
+#include "Pad.h"
 #include "Param.h"
 #include "SfxDraw.h"
 #include "Tex.h"
@@ -62,7 +63,6 @@ static void _CardFuncs_Draw_Reload(CARD_WINDOW_ST *pWnd_);
 static void _CardFuncs_Draw_CrossFade(CARD_WINDOW_ST *pWnd_);
 static void _DrawFont(float x_, float y_, unsigned int color_, char *szFormat, ...);
 static unsigned short _GetEquipButton(unsigned short btn_);
-static TEX_MNG *_GetButtonTex(unsigned short btn_);
 static int _GetEquipCard(unsigned short btn_);
 static TEX_MNG *_GetCardTex(int card_id_);
 static TEX_MNG *_GetEquipCardTex(unsigned short btn_);
@@ -73,7 +73,6 @@ static float _GetAnimW(int anim_);
 static float _GetAnimH(int anim_);
 static unsigned short _GetTexW(TEX_MNG *pTex_);
 static unsigned short _GetTexH(TEX_MNG *pTex_);
-static struct _mdlmng *_GetEne(unsigned short btn_);
 static int _GetMaxHp(const struct _mdlmng *p_);
 
 static const unsigned short s_aNumAnimH[ANIM_MAX] = {
@@ -104,6 +103,64 @@ static TEX_MNG *s_apButtonTex[CARD_WINDOW_MAX];
 static TEX_MNG *s_pReloadTex;
 static TEX_MNG *s_apBurnTex[2];
 static int s_bEnableDraw;
+
+/* how many frames an animation lasts (derived name) */
+static unsigned short _GetAnimTime(int anim_)
+{
+    return s_aAnimTime[anim_] * (_GetAnimNumH(anim_) * _GetAnimNumV(anim_));
+}
+
+/* how many pictures an animated texture holds each way, and the part of it one takes (derived names) */
+static int _GetAnimNumH(int anim_)
+{
+    return s_aNumAnimH[anim_];
+}
+
+static int _GetAnimNumV(int anim_)
+{
+    return s_aNumAnimV[anim_];
+}
+
+static float _GetAnimW(int anim_)
+{
+    return 1.0f / s_aNumAnimH[anim_];
+}
+
+static float _GetAnimH(int anim_)
+{
+    return 1.0f / s_aNumAnimV[anim_];
+}
+
+/* a texture's size (derived names) */
+static unsigned short _GetTexW(TEX_MNG *pTex_)
+{
+    return 1 << pTex_->lpTm2->tex0.TW;
+}
+
+static unsigned short _GetTexH(TEX_MNG *pTex_)
+{
+    return 1 << pTex_->lpTm2->tex0.TH;
+}
+
+static int _GetMaxHp(const struct _mdlmng *p_)
+{
+    if (p_->bUse)
+        return ((ENEPARAM *)p_->lpMdlData->lpPrm)->hp;
+    return 0;
+}
+
+/*
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information has the records of PADDATA, which nothing left here has a variable of, and not
+ * lpPadData, so a parameter or a local of the function pointed to one. Where it stood is not
+ * known; the compiler's numbers leave room for it only before FECard_Initialize. It has the one
+ * use that lists them; the form of the uses and the name are derived, and what the function did is
+ * not known.
+ */
+unsigned char FECard_GetPad(PADDATA *lpPad) /* derived name */
+{
+    return lpPad->apress[0];
+}
 
 void FECard_Enable_Draw(int bEnable_)
 {
@@ -301,14 +358,14 @@ static void _Draw(CARD_WINDOW_ST *pWnd_)
         {
             sceVu0FVECTOR size = {20.0f, 20.0f, 1.0f, 1.0f};
             sceVu0FVECTOR offset = {-15.0f, -44.8f, 0.0f, 0.0f};
-            TEX_MNG *pTex = _GetButtonTex(pWnd_->btn); /* derived name */
+            TEX_MNG *pTex = s_apButtonTex[pWnd_->btn]; /* derived name */
             sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
             unsigned int font_col;
             char tmp[256];
 
             if (pTex) {
                 sceVu0AddVector(offset, offset, pWnd_->pos);
-                SfxDraw_SetTexture(_GetButtonTex(pWnd_->btn));
+                SfxDraw_SetTexture(s_apButtonTex[pWnd_->btn]);
                 color[0] = color[1] = color[2] = 1.0f + GameSt.Brightness / 128.0f;
                 SfxDraw_DrawSprite_Scr(offset, &size, 0.0f, &color, NULL);
             }
@@ -349,7 +406,7 @@ static void _CardFuncs_Act_Stable(CARD_WINDOW_ST *pWnd_) {}
 
 static void _CardFuncs_Act_Blood(CARD_WINDOW_ST *pWnd_)
 {
-    struct _mdlmng *lpEne = _GetEne(pWnd_->btn);
+    struct _mdlmng *lpEne = &MdlMng[211 + _GetEquipButton(pWnd_->btn)];
     int bCharType = 0;
 
     if (lpEne->bUse) {
@@ -640,61 +697,4 @@ static void _DrawFont(float x_, float y_, unsigned int color_, char *szFormat, .
     FontPrintXY(x_, y_, tmp);
     FontDrawEnd();
     SetLastFontColor();
-}
-
-/* how many frames an animation lasts (derived name) */
-static unsigned short _GetAnimTime(int anim_)
-{
-    return s_aAnimTime[anim_] * (_GetAnimNumH(anim_) * _GetAnimNumV(anim_));
-}
-
-/* how many pictures an animated texture holds each way, and the part of it one takes (derived names) */
-static int _GetAnimNumH(int anim_)
-{
-    return s_aNumAnimH[anim_];
-}
-
-static int _GetAnimNumV(int anim_)
-{
-    return s_aNumAnimV[anim_];
-}
-
-static float _GetAnimW(int anim_)
-{
-    return 1.0f / s_aNumAnimH[anim_];
-}
-
-static float _GetAnimH(int anim_)
-{
-    return 1.0f / s_aNumAnimV[anim_];
-}
-
-/* a texture's size (derived names) */
-static unsigned short _GetTexW(TEX_MNG *pTex_)
-{
-    return 1 << pTex_->lpTm2->tex0.TW;
-}
-
-static unsigned short _GetTexH(TEX_MNG *pTex_)
-{
-    return 1 << pTex_->lpTm2->tex0.TH;
-}
-
-/* the picture of the button a window belongs to (derived name) */
-static TEX_MNG *_GetButtonTex(unsigned short btn_)
-{
-    return s_apButtonTex[btn_];
-}
-
-/* the enemy a button is worked by, and its hit points at full (derived names) */
-static struct _mdlmng *_GetEne(unsigned short btn_)
-{
-    return &MdlMng[211 + _GetEquipButton(btn_)];
-}
-
-static int _GetMaxHp(const struct _mdlmng *p_)
-{
-    if (p_->bUse)
-        return ((ENEPARAM *)p_->lpMdlData->lpPrm)->hp;
-    return 0;
 }

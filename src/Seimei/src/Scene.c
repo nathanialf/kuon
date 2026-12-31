@@ -128,6 +128,21 @@ void FreeSceneData(void)
     GameSt.sceneNo = lpSceneLoad->scene_id;
 }
 
+/*
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information lists MdlMng, which nothing left here uses, behind GameSt, so both were used here,
+ * and has one more char[128] than there are variables of that type. Lines 233 to 249 are free.
+ * Each of these has the one use that lists it; the form of the uses and the name are derived, and
+ * what the function did is not known.
+ */
+GAME_ST *ReadSceneMdl(void) /* derived name */
+{
+    char fname[128] = {0};
+
+    MdlMng[0].bUse = 0;
+    return &GameSt;
+}
+
 void SetSceneBndFile(void)
 {
     unsigned char **lpMapTexListBuf;

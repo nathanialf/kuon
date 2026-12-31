@@ -736,6 +736,29 @@ void MGTopMenuChoise(unsigned int id)
     }
 }
 
+/*
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information has four unsigned int[3], two [6] and two [14] more than there are variables of
+ * those types, one or more functions'. Lines 4418 to 4573 and 4841 to 4922 are free. Each of these
+ * has the one use that lists it; the form of the uses and the name are derived, and what the
+ * function did is not known.
+ */
+unsigned int MGSGHMenuChoise(unsigned int i) /* derived name */
+{
+    unsigned int SpriteDrawShadowList0[3] = {0};
+    unsigned int SpriteUnDrawList0[3] = {0};
+    unsigned int SpriteDrawShadowList1[3] = {0};
+    unsigned int SpriteUnDrawList1[3] = {0};
+    unsigned int SpriteDrawList0[6] = {0};
+    unsigned int SpriteDrawList1[6] = {0};
+    unsigned int SpriteDrawListAll[14] = {0};
+    unsigned int SpriteUnDrawListAll[14] = {0};
+
+    return SpriteDrawShadowList0[i] + SpriteUnDrawList0[i] + SpriteDrawShadowList1[i] +
+           SpriteUnDrawList1[i] + SpriteDrawList0[i] + SpriteDrawList1[i] + SpriteDrawListAll[i] +
+           SpriteUnDrawListAll[i];
+}
+
 void MGTMKMenuChoise(unsigned int id)
 {
     MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();

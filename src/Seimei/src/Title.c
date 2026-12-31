@@ -2315,3 +2315,23 @@ static int CheckStart(void) /* derived name */
 {
     return (lpPadData[GameSt.padport]->edge.set & 0x0008) ? 1 : 0;
 }
+
+/*
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information lists GameSt as used before lpPadData, which only a last function that uses GameSt
+ * gives, and has char[2][4], char[3][8], char[4][8], char *[2], unsigned char[256] and unsigned
+ * short[256], types no variable has. Each of these has the one use that lists it; the form of the
+ * uses and the name are derived, and what the function did is not known. EasyTitleIndex, which is
+ * listed for its initialiser alone, may have been its too.
+ */
+GAME_ST *EasyTitle(void) /* derived name */
+{
+    char OnOffStr[2][4] = {0};
+    char LevelStr[3][8] = {0};
+    char PlayerStr[4][8] = {0};
+    char *LanguageStr[2] = {0};
+    unsigned char Text[256] = {0};
+    unsigned short Msg[256] = {0};
+
+    return &GameSt;
+}

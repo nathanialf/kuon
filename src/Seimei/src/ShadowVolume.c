@@ -1,7 +1,12 @@
 #include "ShadowVolume.h"
+#include "Draw.h"
+#include "DrawMng.h"
+#include "Main.h"
 #include "MdlLink.h"
 #include "Packet.h"
+#include "Shadow.h"
 #include "Vmd.h"
+#include "Vu1.h"
 
 /* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
 static unsigned int ShadowTextureBuffer[229376];
@@ -96,4 +101,21 @@ static unsigned int *MakePresetPrimListPacket(unsigned int *lpCurDMA,
     *lpCurDMA++ = VIF_MSCNT;
 
     return lpCurDMA;
+}
+
+/*
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information lists lpDrawMng, Vu1ProgMCShadowMake, gShadowDir, lpMdlPacketMem, MdlMng and GameSt
+ * as used, in this order, before the variable of SetSdlData, which only a function behind the last
+ * one gives, and nothing left here uses them. Each of these has the one use that lists it; the
+ * form of the uses and the name are derived, and what the function did is not known.
+ */
+DRAWMNG *DrawShadowVolume(void) /* derived name */
+{
+    GameSt.ShadowTest = 0;
+    MdlMng[0].bUse = 0;
+    lpMdlPacketMem = 0;
+    gShadowDir[0] = 0.0f;
+    GetMicroCodeMPG(Vu1ProgMCShadowMake);
+    return lpDrawMng;
 }

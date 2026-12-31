@@ -10,6 +10,8 @@
 #include "Model.h"
 #include "Vmd.h"
 
+extern sceVu0FVECTOR gShadowDir;
+
 void InitShadowMatrix(void);
 unsigned int *MakePresetShadowObjPacket(unsigned int *lpCurDMA, VMDOBJ *lpVmdObj);
 void DrawShadow(void);

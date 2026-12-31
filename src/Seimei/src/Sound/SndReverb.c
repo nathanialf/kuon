@@ -164,3 +164,15 @@ void SND_InitReverb(void)
     _ExecReverb(0);
     _ExecReverb(1);
 }
+
+/*
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information lists s_Mng as used before g_pSndMng, which only a last function that uses s_Mng
+ * gives, and has the type SND_REVERB, which nothing left here has a variable of. Each of these has
+ * the one use that lists it; the form of the uses and the name are derived, and what the function
+ * did is not known.
+ */
+void SND_QuitReverb(SND_REVERB i) /* derived name */
+{
+    s_Mng.Current.ucVolume = i;
+}
