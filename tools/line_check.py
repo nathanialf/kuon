@@ -79,9 +79,10 @@ from elftools.elf.elffile import ELFFile  # noqa: E402
 import debug_dump  # noqa: E402
 import gen_data_inc  # noqa: E402
 import kuon_version  # noqa: E402
+from compile_game import compile_sources  # noqa: E402
 from gen_link import base_image, obj_path, read_matched  # noqa: E402
 from gen_ninja import read_flags  # noqa: E402
-from quick_diff import KEEP, mwcc_command  # noqa: E402
+from quick_diff import KEEP  # noqa: E402
 
 ROOT = kuon_version.ROOT
 VERDICTS = ("equal", "rows", "format", "unclear", "text", "unproven")
@@ -120,14 +121,12 @@ def compile_g(p, src, flags, text=None, kind="g", extra=("-g",)):
     out.parent.mkdir(parents=True, exist_ok=True)
     obj = out.with_suffix(".o")
     obj.unlink(missing_ok=True)
-    cmd = mwcc_command(p, src, obj, flags, *extra)
+    include = ()
     if text is not None:
         out.write_text(text, encoding="latin-1")
-        cmd[-1] = os.path.relpath(out, ROOT)
-        after = cmd.index("src/Seimei") + 1
-        cmd[after:after] = ["-i", os.path.dirname(src)]
-    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, errors="replace",
-                       env={**os.environ, "MWCIncludes": "src/include"})
+        include = (os.path.dirname(src),)
+        src = os.path.relpath(out, ROOT)
+    r = compile_sources(p, {src: obj}, flags.split(), *extra, include=include)
     if r.returncode or not obj.exists():
         raise RuntimeError(f"does not compile ({kind}): " + " ".join((r.stdout + r.stderr).split())[:300])
     return obj

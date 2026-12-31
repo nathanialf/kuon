@@ -31,6 +31,10 @@ DISCS = {
         "image": "Kuon_Aug2.bin",
         "text": (0x100000, 0x21C634),
         "gate": "segment", "publish_unmatched_names": True,
+        # The developer's compiler process had compiled this file before it
+        # compiled the rest (tools/compile_game.py; docs/DECISIONS.md, "The
+        # developer's compiler process").
+        "compiled_before": ("src/Seimei/src/MiniGame/sgh/sghKoma.c",),
     },
     "usa": {
         "region": "USA retail",

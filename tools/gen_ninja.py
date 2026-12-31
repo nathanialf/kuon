@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """gen_ninja.py: write build.ninja for the configured target.
 
-Compiles every source named in config/matched.<slug>.txt with the compiler
-(Metrowerks' under wibo, or ee-gcc) and flags config/flags.<slug>.txt gives its path
+The game's sources are one edge: one mwccps2 process compiles them all, in
+link order, as the developer's did (tools/compile_game.py). Every other source
+named in config/matched.<slug>.txt is compiled on its own, with the compiler
+(ee-gcc, or Metrowerks' assembler under wibo) and flags config/flags.<slug>.txt gives its path
 prefix (the longest matching prefix; flags are per prefix, never per file or
 function), writes the stubs and the linker command file (tools/gen_link.py),
 links with mwldps2, and runs the gate (tools/check_elf.py) as the last step.
@@ -20,6 +22,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kuon_version  # noqa: E402
+from compile_game import compiled_before  # noqa: E402
 from gen_data_inc import include_name, read_schema, schema_path  # noqa: E402
 from gen_link import obj_path, read_matched  # noqa: E402
 
@@ -91,12 +94,14 @@ def main() -> int:
         f"# Written by tools/gen_ninja.py for target {slug}. Do not edit.",
         f"builddir = {b}",
         "wibo = tools/cc/wibo",
-        f"mwcc = tools/cc/{kuon_version.COMPILER}/mwccps2.exe",
         f"mwld = tools/cc/{kuon_version.COMPILER}/mwldps2.exe",
         "",
         "rule mwcc",
-        f"  command = MWCIncludes=src/include $wibo $mwcc -c $flags -I- -cwd source -ir src/Seimei -i src/include -i {b}/inc -o $out $in",
-        "  description = MWCC $in",
+        f"  command = VERSION={slug} {py} tools/compile_game.py $rsp $flags",
+        "  rspfile = $rsp",
+        "  rspfile_content = $in",
+        "  description = MWCC $count sources in one process",
+        "  restat = 1",
         *(line for name, driver in EEGCC.items() for line in (
             f"rule {name}",
             f"  command = {driver} $flags -o $out $in" if name == "mwas" else f"  command = {driver} -c $flags -nostdinc -Isrc/include/sce -Ibuild/{slug}/kpatch -o $out $in",
@@ -135,6 +140,7 @@ def main() -> int:
         patch_headers.append(h)
         out += [f"build {h}: kpatch {' '.join(po)} | tools/link_kpatch.py", f"  name = {name}", f"  addr = {addr:#x}"]
     headers = patch_headers + sorted(str(h.relative_to(ROOT)) for h in (ROOT / "src").rglob("*.h"))
+    game = {}
     for s in sources:
         o = str(obj_path(p["build"], s).relative_to(ROOT))
         fl = next((f for pre, f in flags if s.startswith(pre)), None)
@@ -142,7 +148,22 @@ def main() -> int:
             print(f"gen_ninja: no row of {p['flags'].name} covers {s}", file=sys.stderr)
             return 1
         objs.append(o)
+        if fl[0] == "mwcc":
+            game.setdefault(fl[1], []).append(s)
+            continue
         out += [f"build {o}: {fl[0]} {s} | {' '.join(headers + incs.get(s, []))}".rstrip(" |"), f"  flags = {fl[1]}"]
+    text = {}
+    for lo, _, section, s in rows:
+        if section.startswith(".text"):
+            text[s] = min(lo, text.get(s, lo))
+    for n, (fl, group) in enumerate(game.items()):
+        group.sort(key=lambda s: text.get(s, 1 << 32))
+        o = " ".join(str(obj_path(p["build"], s).relative_to(ROOT)) for s in group)
+        needs = headers + [i for s in group for i in incs.get(s, [])] + ["tools/compile_game.py", "tools/kuon_version.py"]
+        out += [f"build {o}: mwcc {' '.join(group)} | {' '.join(needs)}", f"  flags = {fl}", f"  count = {len(group)}", f"  rsp = {b}/game{n}.rsp"]
+    for s in compiled_before(slug)[1]:
+        print(f"gen_ninja: note: {s} is not in the tree; the game is compiled without it before the rest "
+              "(tools/compile_game.py)")
     deps = " ".join(objs + [str(p["matched"].relative_to(ROOT)), "tools/gen_link.py"]
                     + ([str(p["symbols"].relative_to(ROOT))] if p["symbols"].exists() else []))
     if incs:
