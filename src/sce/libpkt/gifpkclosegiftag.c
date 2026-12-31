@@ -1,7 +1,7 @@
 /* libpkt.a: sceGifPkCloseGifTag */
 #include <libpkt.h>
 
-void sceGifPkCloseGifTag(sceGifPacket *pkt) /* derived name */
+void sceGifPkCloseGifTag(sceGifPacket *pkt)
 {
     unsigned long long tag;
     unsigned int *p;
