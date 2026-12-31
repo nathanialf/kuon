@@ -118,7 +118,7 @@ struct SFX_DATA_ST_ {
     unsigned char prog_no; /* 127 */
 };
 
-struct SFX_MNG_ST_ {
+typedef struct SFX_MNG_ST_ {
     int num_max;                       /* 0 */
     int num;                           /* 4 */
     int param_max;                     /* 8 */
@@ -136,7 +136,7 @@ struct SFX_MNG_ST_ {
     } work_mng;                           /* 36 */
 
     struct SfxObjHeaderSt *p_param_table[PARAM_NUM_MAX]; /* 48 */
-};
+} SFX_MNG __attribute__((aligned(64)));                  /* derived name */
 
 struct SFX_FUNCTABLE_ST_ {
     int (*initfunc)(struct SFX_DATA_ST_ *p_sfx); /* 0 */
@@ -454,8 +454,8 @@ static int __SFXMNG_DmyPolyHoming_Act(struct SFX_DATA_ST_ *p_sfx);
 static int __SFXMNG_DmyPolyHoming_End(struct SFX_DATA_ST_ *p_sfx);
 static int __SFXMNG_Bugs_Init(struct SFX_DATA_ST_ *p_sfx);
 
-static struct SFX_MNG_ST_ s_SfxMng;
-static struct SFX_MNG_ST_ *s_pSfxMng = NULL;
+static SFX_MNG s_SfxMng;
+static SFX_MNG *s_pSfxMng = NULL;
 static struct SFX_FIREATTACHDATA_ST_ s_fire_attach;
 
 static struct SFX_FUNCTABLE_ST_ s_FuncTable[PROG_NUM] = {
@@ -676,7 +676,7 @@ void SfxMng_InitSystem(void *p_sfx_data, int num_max_, int allocate, int num_fil
 
     s_pSfxMng = &s_SfxMng;
     if (allocate)
-        memset(s_pSfxMng, 0, sizeof(struct SFX_MNG_ST_));
+        memset(s_pSfxMng, 0, sizeof(SFX_MNG));
     s_pSfxMng->frame = 0;
     s_pSfxMng->num = 0;
     s_pSfxMng->num_max = num_max_;
