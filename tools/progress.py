@@ -11,6 +11,7 @@ docs/index.html (the GitHub Pages dashboard) reads.
 from __future__ import annotations
 
 import hashlib
+from elftools.elf.elffile import ELFFile
 import json
 import os
 import sys
@@ -44,16 +45,46 @@ def main() -> int:
     funcs = [(int(a, 16), int(n, 16)) for a, n in
              (l.split() for l in p["functions"].read_text().splitlines() if l and l[0] != "#")]
 
+    # The preview build names its functions and their source files itself:
+    # the names come from the base's symbol table, the files from the debug
+    # information (baserom/<slug>/debug/tu_map.txt, `tools/build.sh debug`).
+    # A stripped base has neither and its functions are FUN_<address>.
+    names, tu_of = {}, {}
+    with open(p["baseelf"], "rb") as f:
+        tab = ELFFile(f).get_section_by_name(".symtab")
+        for sym in (tab.iter_symbols() if tab else ()):
+            if sym["st_info"]["type"] == "STT_FUNC" and sym.name:
+                names.setdefault(sym["st_value"], sym.name)
+    tu_map = p["baseelf"].parent / "debug" / "tu_map.txt"
+    if tu_map.exists():
+        cur = None
+        for line in tu_map.read_text().splitlines():
+            if line and not line[0].isspace():
+                path = line.split("  ")[0]
+                cur = "src/Seimei/" + path.split("/Seimei/", 1)[1] if "/Seimei/" in path else None
+            elif cur and line.split():
+                try:
+                    tu_of[int(line.split()[0], 16)] = cur
+                except ValueError:
+                    pass
+
+    # What no source claims yet is published by name and file only when the
+    # target says so (docs/DECISIONS.md D7: the symbol table is not tracked).
+    if not kuon_version.DISCS[slug].get("publish_unmatched_names"):
+        claimed = [(r[0], r[1]) for r in read_matched(p["matched"]) if r[2] == ".text"]
+        names = {a: n for a, n in names.items() if any(lo <= a < hi for lo, hi in claimed)}
+        tu_of = {}
+
     def owner(addr):
         return next((r[3] for r in rows if r[0] <= addr < r[1] and r[2] == ".text"), None)
 
     by_src, loose = {}, {}
     for addr, size in funcs:
         src = owner(addr)
-        f = {"name": f"FUN_{addr:08x}", "addr": f"0x{addr:08X}", "size": size, "section": ".text",
+        f = {"name": names.get(addr, f"FUN_{addr:08x}"), "addr": f"0x{addr:08X}", "size": size, "section": ".text",
              "matched": src is not None}
-        if src:
-            by_src.setdefault(src, []).append(f)
+        if src or addr in tu_of:
+            by_src.setdefault(src or tu_of[addr], []).append(f)
         else:
             loose.setdefault(addr & ~0xFFFF, []).append(f)
     groups = {}
