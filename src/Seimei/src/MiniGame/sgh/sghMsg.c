@@ -2,6 +2,7 @@
 #include "FsFont.h"
 #include "KuonMsg.h"
 #include "MGFont.h"
+#include "MGMsg.h"
 #include "MiniGame.h"
 #include "sgh.h"
 #include "sghDice.h"
@@ -23,9 +24,6 @@ static void __sghMsg_KomaMoveInit(void);
 static void __sghMsg_TurnRest(void);
 static void __sghMsg_GameEnd(void);
 static void PrintPause(void);
-
-static const FONT_COLOR CL_CHOICE = {255, 153, 0, 128};
-static const FONT_COLOR CL_UNCHOICE = {255, 255, 255, 48};
 
 /* By SGHINFO.modeID. */
 static void (*gSGH_MsgFnc[28])(void) = {

@@ -730,3 +730,7 @@
 0024f290 0025001c .data src/Seimei/src/MiniGame/TMKSpriteInit.c
 00257810 00257830 .sdata src/Seimei/src/MiniGame/TMKSpriteInit.c
 00201900 002043e8 .text src/Seimei/src/MiniGame/TMKSpriteInit.c
+00249de0 00249f14 .data src/Seimei/src/MiniGame/GameFunc.c
+0025768c 00257808 .sdata src/Seimei/src/MiniGame/GameFunc.c
+002570a8 0025726c .rodata src/Seimei/src/MiniGame/GameFunc.c
+001f1ae0 001f5534 .text src/Seimei/src/MiniGame/GameFunc.c
