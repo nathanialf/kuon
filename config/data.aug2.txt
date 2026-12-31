@@ -58,3 +58,5 @@ src/Seimei/src/MiniGame/sgh/sghMsg.c __sghMsg_OrderPlayer.nameposXtbl image=@760
 src/Seimei/src/MiniGame/sgh/sghSprite.c sghSprite_Frontend.aWinBgSprite
 src/Seimei/src/MiniGame/sgh/sghSprite.c sghSprite_Frontend.aWinFeSprite
 src/Seimei/src/MiniGame/sgh/sghSprite.c sghSprite_Frontend.aWinBlSprite
+src/Seimei/src/MemoryCard.c IconSys
+src/Seimei/src/Load.c LoadSceneAndCamera
