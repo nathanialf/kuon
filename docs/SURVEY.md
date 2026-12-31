@@ -1,18 +1,18 @@
-# Survey of the base ELF (aug2)
+# Survey of the base ELF (jpn)
 
 Written by `tools/survey_elf.py --md` from the user's own base ELF. Every
 number here is that tool's output; nothing is copied from the disc.
 
 | | |
 |---|---|
-| file size | 5678284 bytes |
-| loaded segment | 0x100000 to 0x257880 in the file, to 0xa63380 in memory |
-| `_gp` (`.reginfo`) | 0x25f4f0 |
-| code | 0x100000 to 0x21c634 |
-| functions (symbol table) | 3853 |
-| code bytes in functions | 1144544 |
-| distinct `jal` targets | 2450 |
-| functions of 16 instructions or fewer | 1301 |
+| file size | 1394992 bytes |
+| loaded segment | 0x100000 to 0x254700 in the file, to 0xa3e100 in memory |
+| `_gp` (`.reginfo`) | 0x25c2f0 |
+| code | 0x100000 to 0x219994 |
+| functions (scan) | 3842 |
+| code bytes in functions | 1133924 |
+| distinct `jal` targets | 2449 |
+| functions of 16 instructions or fewer | 1298 |
 
 ## SDK archives named in the image
 
@@ -39,6 +39,6 @@ number here is that tool's output; nothing is copied from the disc.
 
 The ELF has one loaded section (the linker's `main` segment, `docs/DECISIONS.md`
 D2), so the original objects' sections are not delimited. Known cuts: code
-ends at 0x21c634; the file's data ends at 0x257880; from there to
-0xa63380 is zero-initialised (`.sbss` first: the gp-relative loads the
+ends at 0x219994; the file's data ends at 0x254700; from there to
+0xa3e100 is zero-initialised (`.sbss` first: the gp-relative loads the
 matched functions make land just past the file's data).

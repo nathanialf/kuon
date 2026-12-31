@@ -1,11 +1,10 @@
 # Building
 
-This is branch `main`, target `aug2`: the preview build of 2004-08-02. The
-USA retail ELF (`usa`) is built from branch `usa`, with that branch's own
-copy of this file. The PAL, Japanese and
-Korean ELFs (`pal`, `jpn`, `kor`) have a branch each in the same way, with no
-source yet. No other target's `config/sha1sums.<slug>.txt` is on `main`, so
-none of them is a configured target here (`tools/kuon_version.py`).
+This is branch `jpn`, target `jpn`: the Japanese disc, SLPS-25329. No source
+is on it yet, so its build has only steps 1, 5, 6 and 7 below. The rest of
+this file is `main`'s, for target `aug2`; it applies here from the first
+source on, with `jpn` for `aug2`, except where it reads names, types or lines
+from the ELF: this one is stripped.
 
 ## Requirements
 
@@ -13,14 +12,14 @@ none of them is a configured target here (`tools/kuon_version.py`).
 - `python3` with `venv`, `curl`, `git`.
 - `mips-linux-gnu-objdump` (Debian/Ubuntu: `binutils-mips-linux-gnu`) for
   `tools/quick_diff.py`'s listings; the build itself does not use it.
-- Your own image of the preview build, as an ISO 9660 image with 2048-byte
+- Your own image of the Japanese disc, as an ISO 9660 image with 2048-byte
   sectors (what `tools/extract_elf.py` reads).
 
 ## Steps
 
 ```sh
 mkdir -p baserom
-ln -s "/path/to/your/preview-build image" baserom/Kuon_Aug2.bin
+ln -s "/path/to/your/Japanese disc image" baserom/Kuon_JPN.iso
 ./build.sh
 ```
 
@@ -28,15 +27,14 @@ ln -s "/path/to/your/preview-build image" baserom/Kuon_Aug2.bin
 wibo from decompals/wibo; Metrowerks CodeWarrior for PlayStation 2 and
 ee-gcc 2.9-991111 and 2.96 from decompme/compilers, into `tools/cc/`),
 `tools/extract_elf.py` when the boot ELF has not been extracted (it checks
-the ELF's SHA-1 against `config/sha1sums.aug2.txt`), then `tools/build.sh
+the ELF's SHA-1 against `config/sha1sums.jpn.txt`), then `tools/build.sh
 gate`. The last line is the gate's:
 
 ```
-gate: OK [aug2] build/aug2/kuon.elf loaded segment SHA-1 294a1d49a96589c9caf68837b8d914b7a1ba2ce1 (1407104 bytes at 0x100000)
+gate: OK [jpn] build/jpn/kuon.elf SHA-1 da035f4d0075fa441ebb2a202e1d7785f40b5769 (1394992 bytes)
 ```
 
-That SHA-1 is the loaded segment's. The one in `config/sha1sums.aug2.txt` is
-the whole base ELF's, and identifies your input.
+That is the whole file's SHA-1, the one in `config/sha1sums.jpn.txt`.
 
 ## What the build does
 

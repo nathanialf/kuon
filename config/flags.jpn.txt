@@ -1,0 +1,20 @@
+# config/flags.jpn.txt: compiler and flags by source path prefix (longest prefix wins).
+#   <prefix> <compiler> <flags>
+# The rows are those of target aug2 (branch main), carried over as the
+# starting point. No flag was varied for this ELF. The compiler words mean what
+# tools/gen_ninja.py says; mwcc is aug2's build, 3.0b38, which this ELF's code
+# shows too (docs/TARGETS.md, "The Japanese and Korean ELFs"). Per prefix only,
+# never per file or function.
+src/ mwcc -O4,p -opt nointrinsics -str readonly -inline auto,deferred,bottomup -enum min
+src/sce/ eegcc -G 0 -O2
+src/sce/libc/ eegcc296 -G 0 -O2 -g -fno-builtin
+src/sce/libm/ eegcc296 -G 0 -O2 -g -fno-builtin
+src/sce/libgcc/ eegcc296 -G 0 -O2 -g -fno-builtin
+src/sce/libgraph/ eegcc_as210 -G 0 -O2
+src/sce/libmpeg/ eegcc_as210 -G 0 -O2
+src/sce/libdma/ eegcc_as210 -G 0 -O2
+src/sce/libcdvd/ eegcc_as210 -G 0 -O2
+src/sce/libdev/ eegcc_as210 -G 0 -O2
+src/fslib/fscconv/ eegcc296 -G 0 -O2
+src/sce/crt0/ mwas -gnu
+src/sce/libkernl/kpatch/ eegcc_as210 -G 0 -O2
