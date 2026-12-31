@@ -17,7 +17,8 @@ static void *UNCACHED(int addr)
     return (void *)((addr & 0x0fffffff) | 0x20000000);
 }
 
-static int copy2area(char *pd0, int d0, char *pd1, int d1, char *ps0, int s0, char *ps1, int s1)
+static unsigned int copy2area(char *pd0, int d0, char *pd1, int d1, char *ps0, int s0, char *ps1,
+                              int s1)
 {
     if (d0 + d1 < s0 + s1) {
         return 0;
