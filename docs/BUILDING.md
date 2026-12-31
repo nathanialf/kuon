@@ -31,14 +31,17 @@ gate: OK [usa] build/aug2/kuon.elf SHA-1 daaee74780e8294dd27f06c8649a1d08a141734
 1. `tools/gen_ninja.py` writes `build.ninja`: one compile per source named
    in `config/matched.aug2.txt`, with the flags `config/flags.aug2.txt` gives
    its path prefix.
-2. `mwccps2.exe` compiles each source under wibo to
+2. `tools/gen_data_inc.py` writes, from your own base ELF, the initialisers
+   no tracked source holds (`config/data.aug2.txt` names them) to
+   `build/aug2/inc/`; the sources include them.
+3. `mwccps2.exe` compiles each source under wibo to
    `build/aug2/obj/<path with / as __>.o`.
-3. `tools/gen_link.py` writes, from your own base ELF, one stub object per
+4. `tools/gen_link.py` writes, from your own base ELF, one stub object per
    address range no row claims (`build/aug2/stubs/gap_<addr>.o`), with the
    symbols the compiled objects need, and the linker command file
    `build/aug2/kuon.lcf` placing sources and stubs in address order.
-4. `mwldps2.exe` links `build/aug2/kuon.elf`.
-5. `tools/check_elf.py --gate` compares its SHA-1 with the base's and, on
+5. `mwldps2.exe` links `build/aug2/kuon.elf`.
+6. `tools/check_elf.py --gate` compares its SHA-1 with the base's and, on
    a mismatch, names the first differing addresses and the source that
    owns them.
 

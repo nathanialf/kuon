@@ -1,0 +1,5 @@
+# config/data.aug2.txt: the initialisers written from the user's own ELF at build time.
+#   <source> <symbol> [type=<type>] [image=@<n>] [hex=<member>,...] [text=<member>,...]
+# One row per `#include "<source's base name>/<symbol>.inc"` of a tracked
+# source: names and types only, never a value (docs/LEGAL.md). The columns
+# are described in tools/gen_data_inc.py.

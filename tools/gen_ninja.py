@@ -7,7 +7,10 @@ prefix (the longest matching prefix; flags are per prefix, never per file or
 function), writes the stubs and the linker command file (tools/gen_link.py),
 links with mwldps2, and runs the gate (tools/check_elf.py) as the last step.
 A tracked .c under src/ that no row names is an error: nothing sits in the
-tree that the link does not hold.
+tree that the link does not hold. The initialisers config/data.<slug>.txt
+names are written before the source that includes them is compiled
+(tools/gen_data_inc.py); a row whose source does not include its file, or is
+not in the link, is an error too.
 """
 from __future__ import annotations
 
@@ -17,6 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kuon_version  # noqa: E402
+from gen_data_inc import include_name, read_schema, schema_path  # noqa: E402
 from gen_link import obj_path, read_matched  # noqa: E402
 
 ROOT = kuon_version.ROOT
@@ -59,6 +63,15 @@ def main() -> int:
             print(f"gen_ninja: {p['matched'].name} names {s}, which does not exist", file=sys.stderr)
         return 1
     b = f"build/{slug}"
+    incs = {}
+    for s, symbol, _ in read_schema(slug):
+        name = include_name(s, symbol)
+        if s not in sources or f'#include "{name}"' not in (ROOT / s).read_text(errors="replace"):
+            print(f"gen_ninja: {schema_path(slug).name} has a row for {s} {symbol}, "
+                  + (f'which does not #include "{name}"' if s in sources else "which no matched row names"),
+                  file=sys.stderr)
+            return 1
+        incs.setdefault(s, []).append(f"{b}/inc/{name}")
     py = ".venv/bin/python -I"
     out = [
         f"# Written by tools/gen_ninja.py for target {slug}. Do not edit.",
@@ -68,12 +81,16 @@ def main() -> int:
         f"mwld = tools/cc/{kuon_version.COMPILER}/mwldps2.exe",
         "",
         "rule mwcc",
-        "  command = MWCIncludes=src/include $wibo $mwcc -c $flags -I- -cwd source -ir src/Seimei -i src/include -o $out $in",
+        f"  command = MWCIncludes=src/include $wibo $mwcc -c $flags -I- -cwd source -ir src/Seimei -i src/include -i {b}/inc -o $out $in",
         "  description = MWCC $in",
         *(line for name, driver in EEGCC.items() for line in (
             f"rule {name}",
             f"  command = {driver} -c $flags -nostdinc -Isrc/include/sce -o $out $in",
             f"  description = {name.upper()} $in")),
+        "rule geninc",
+        f"  command = VERSION={slug} {py} tools/gen_data_inc.py",
+        "  description = DATA INC",
+        "  restat = 1",
         "rule genlink",
         f"  command = VERSION={slug} {py} tools/gen_link.py",
         "  description = STUBS + LCF",
@@ -96,9 +113,13 @@ def main() -> int:
             print(f"gen_ninja: no row of {p['flags'].name} covers {s}", file=sys.stderr)
             return 1
         objs.append(o)
-        out += [f"build {o}: {fl[0]} {s} | {' '.join(headers)}".rstrip(" |"), f"  flags = {fl[1]}"]
+        out += [f"build {o}: {fl[0]} {s} | {' '.join(headers + incs.get(s, []))}".rstrip(" |"), f"  flags = {fl[1]}"]
     deps = " ".join(objs + [str(p["matched"].relative_to(ROOT)), "tools/gen_link.py"]
                     + ([str(p["symbols"].relative_to(ROOT))] if p["symbols"].exists() else []))
+    if incs:
+        out.append(f"build {' '.join(i for v in incs.values() for i in v)}: geninc | "
+                   f"{schema_path(slug).relative_to(ROOT)} {p['baseelf'].relative_to(ROOT)} "
+                   "tools/gen_data_inc.py tools/debug_dump.py")
     out += [
         f"build {b}/kuon.lcf {b}/link.rsp: genlink {deps}",
         f"build {b}/kuon.elf: ld {b}/kuon.lcf {b}/link.rsp",

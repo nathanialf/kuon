@@ -58,7 +58,8 @@ The game's content (tables, strings in bulk, VU microcode, the IOP modules
 embedded in the image's data) is never committed in any form. Where a
 data-only range has to come from somewhere, it is generated at build time
 from the user's own ELF, as the sibling ICO project does, with only types,
-counts and names committed. A count or size derived from a table is an
+counts and names committed (`config/data.aug2.txt`,
+`tools/gen_data_inc.py`, into `build/`). A count or size derived from a table is an
 ordinary fact about it.
 
 ## The SDK libraries in the ELF

@@ -6,7 +6,10 @@ The inner loop of docs/MATCH.md. Compiles the file with its prefix's flags
 then, for every function named FUN_<addr> (or named in
 config/symbol_addrs.<slug>.txt), compares its instructions with the base
 ELF's at that address. A word a relocation fills is compared outside the
-relocated field (the link resolves it; the gate proves it). Prints, per
+relocated field (the link resolves it; the gate proves it). A variable the
+file initialises is compared the same way where the base's symbol table
+gives its name one address; the initialisers the file includes from
+build/<slug>/inc/ are written first (tools/gen_data_inc.py). Prints, per
 function, `ok` or the first differing instruction with context, and for a
 file whose functions are all equal the rows to add to
 config/matched.<slug>.txt. An isolated object can pass here and still fail
@@ -23,6 +26,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from elftools.elf.elffile import ELFFile  # noqa: E402
 
+import gen_data_inc  # noqa: E402
 import kuon_version  # noqa: E402
 from gen_link import ADDR_NAME, all_symbols, base_image  # noqa: E402
 from gen_ninja import EEGCC, read_flags  # noqa: E402
@@ -54,9 +58,11 @@ def main() -> int:
     quick.mkdir(parents=True, exist_ok=True)
     obj = quick / "tu.o"
     obj.unlink(missing_ok=True)
+    generated = gen_data_inc.generate(src)
     compiler, flags = flags
     if compiler == "mwcc":
-        cmd = [str(p["wibo"]), str(p["mwcc"]), "-c", *flags.split(), "-I-", "-cwd", "source", "-ir", "src/Seimei", "-i", "src/include", "-o", str(obj), src]
+        cmd = [str(p["wibo"]), str(p["mwcc"]), "-c", *flags.split(), "-I-", "-cwd", "source", "-ir", "src/Seimei", "-i", "src/include",
+               "-i", os.path.relpath(p["build"] / "inc", kuon_version.ROOT), "-o", str(obj), src]
     else:
         cmd = [*EEGCC[compiler].split(), "-c", *flags.split(), "-nostdinc", "-Isrc/include/sce", "-o", str(obj), src]
     r = subprocess.run(cmd, cwd=kuon_version.ROOT, capture_output=True, text=True,
@@ -68,7 +74,9 @@ def main() -> int:
         print(r.stdout.strip())
     vaddr, image, _, _ = base_image(p["baseelf"])
     named = all_symbols(p)
-    rows, bad, others = [], 0, []
+    # A static several files name: the file's own, where its initialiser is generated.
+    named.update({symbol: addr for (_, symbol), addr in generated.items() if "." not in symbol})
+    rows, bad, others = [], 0, {}
     with open(obj, "rb") as f:
         e = ELFFile(f)
         secs = list(e.iter_sections())
@@ -82,6 +90,19 @@ def main() -> int:
         for sym in e.get_section_by_name(".symtab").iter_symbols():
             if not isinstance(sym["st_shndx"], int) or not sym.name:
                 continue
+            # (`@1381` and `name$1118` carry the compiler's own numbering.)
+            if sym["st_info"]["type"] == "STT_OBJECT" and sym.name in named and not set("@$") & set(sym.name):
+                sec, at, size = secs[sym["st_shndx"]], sym["st_value"], sym["st_size"]
+                off = named[sym.name] - vaddr
+                if sec["sh_type"] != "SHT_NOBITS" and 0 <= off <= len(image) - size:
+                    rel = rels.get(sym["st_shndx"], {})
+                    diff = next((i for i in range(size) if (at + i & ~3) not in rel
+                                 and sec.data()[at + i] != image[off + i]), None)
+                    if diff is not None:
+                        bad += 1
+                    print(f"{sym.name}: " + (f"ok ({size} bytes of {sec.name})" if diff is None else
+                                             f"differs at byte {diff:#x} of {size:#x} ({named[sym.name] + diff:#010x})"))
+                    continue
             # A static function is compared when the base's own table places
             # its name at one address (the preview build's does).
             if sym["st_info"]["bind"] == "STB_LOCAL" and (sym["st_info"]["type"] != "STT_FUNC"
@@ -121,9 +142,11 @@ def main() -> int:
                 print(f"  {mark} {a:<44}{b}")
         for s in secs:
             if s["sh_flags"] & 2 and s["sh_size"] and not s.name.startswith(".text"):
-                others.append(f"{s.name} ({s['sh_size']} bytes)")
+                others.setdefault(s.name, []).append(s["sh_size"])
     if others:
-        print("data sections this object also emits (each needs its own row, placed by hand): " + ", ".join(others))
+        print("data sections this object also emits (each needs its own row, placed by hand): " + ", ".join(
+            f"{name} ({sum(sizes)} bytes" + (f" in {len(sizes)} sections)" if len(sizes) > 1 else ")")
+            for name, sizes in others.items()))
     if not bad and rows:
         print(f"rows for {p['matched'].name}:")
         for lo, hi, sec, s in sorted(rows):
