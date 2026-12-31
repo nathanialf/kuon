@@ -9,18 +9,9 @@
 #include "PointLight.h"
 #include "Vu1.h"
 #include "fslibhit.h"
+#include "fslibvu0.h"
 #include "sce/libvu0.h"
 #include "sce/math.h"
-
-/* Defined in libvu0. */
-void sceVu0ApplyMatrix(sceVu0FVECTOR v0, sceVu0FMATRIX m0, sceVu0FVECTOR v1);
-void sceVu0CopyMatrix(sceVu0FMATRIX dst, sceVu0FMATRIX src);
-void sceVu0AddVector(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b);
-void sceVu0ScaleVectorXYZ(sceVu0FVECTOR dst, sceVu0FVECTOR src, float scale);
-
-/* Defined in fslib/lib/fslibvu0.c. */
-void fsvu0_ScaleVector(float *v0, float *v1, float s);
-void fsvu0_MulMatrix(float (*m0)[4], float (*m1)[4], float (*m2)[4]);
 
 extern unsigned int Vu1ProgMCShadowMake[];
 extern unsigned int Vu1ProgMCShadowDraw[];

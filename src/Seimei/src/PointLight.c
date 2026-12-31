@@ -4,8 +4,6 @@
 
 /* Defined in other sources. */
 void UpdateMyLump(void);
-void sceVu0ApplyMatrix(sceVu0FVECTOR v0, sceVu0FMATRIX m0, sceVu0FVECTOR v1);
-void sceVu0ScaleVectorXYZ(sceVu0FVECTOR v0, sceVu0FVECTOR v1, float t);
 
 POINTLIGHTMNG PointLightMng[16];
 static POINTLIGHTMNG DummyPointLightMng;
