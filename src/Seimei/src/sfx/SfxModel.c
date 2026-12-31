@@ -16,9 +16,14 @@ struct SFXMODEL_ST_ {
 static char s_data_buff[1024];
 static void *s_pObjList;
 
+static int GetMdlMngIdx(int hSfxMdl_) /* derived name */
+{
+    return SFX_MDLMNG_TOP + (unsigned short)hSfxMdl_;
+}
+
 static struct _mdlmng *GetMdlMng(int hSfxMdl_) /* derived name */
 {
-    return &MdlMng[SFX_MDLMNG_TOP + (unsigned short)hSfxMdl_];
+    return &MdlMng[GetMdlMngIdx(hSfxMdl_)];
 }
 
 void SfxMdl_InitMgr(void)
@@ -40,7 +45,7 @@ unsigned short SfxMdl_Alloc(unsigned short model_id_, int bEnableReflectDraw_)
     }
 
     SList_GetElemPtr(s_pObjList, hElem);
-    pMdlMng = GetMdlMng(hElem);
+    pMdlMng = &MdlMng[GetMdlMngIdx(hElem)];
 
     bOk = SetMdlMng(pMdlMng, &MdlData[SFX_MDLDATA_TOP + model_id_]);
     if (!bOk) {
@@ -80,7 +85,7 @@ int SfxMdl_SetMatrix(unsigned short hSfxMdl_, sceVu0FMATRIX mrx_)
     }
 
     SList_GetElemPtr(s_pObjList, hSfxMdl_);
-    pMdlMng = GetMdlMng(hSfxMdl_);
+    pMdlMng = &MdlMng[GetMdlMngIdx(hSfxMdl_)];
 
     SetModelWorldMatrix(pMdlMng, mrx_);
     sceVu0CopyVector(pMdlMng->Pos, mrx_[3]);
@@ -98,7 +103,7 @@ int SfxMdl_SetColor(unsigned short hSfxMdl_, float red_, float green_, float blu
     }
 
     SList_GetElemPtr(s_pObjList, hSfxMdl_);
-    pMdlMng = GetMdlMng(hSfxMdl_);
+    pMdlMng = &MdlMng[GetMdlMngIdx(hSfxMdl_)];
 
     GetAmbientColor(&amb_map);
 
@@ -137,6 +142,27 @@ int SfxMdl_SetTexScroll(unsigned short hSfxMdl_, float s_, float t_)
     return 1;
 }
 
+/* The link removed this function: SfxMdl_GetTexScroll_ByPtr expands it on one line, and its neighbours
+ * leave room for it here. */
+int SfxMdl_GetTexScroll(unsigned short hSfxMdl_, float *pS_, float *pT_) /* derived name */
+{
+    struct SFXMODEL_ST_ *pObj;
+
+    if (hSfxMdl_ == SFXMODEL_NONE) {
+        return 0;
+    }
+
+    pObj = SList_GetElemPtr(s_pObjList, hSfxMdl_);
+    if (pS_ != 0) {
+        *pS_ = pObj->st[0];
+    }
+    if (pT_ != 0) {
+        *pT_ = pObj->st[1];
+    }
+
+    return 1;
+}
+
 int SfxMdl_SetZOffset(unsigned short hSfxMdl_, float z_offset_)
 {
     if (hSfxMdl_ == SFXMODEL_NONE) {
@@ -153,24 +179,12 @@ int SfxMdl_GetTexScroll_ByPtr(void *pMdlMgr_, float *pS_, float *pT_)
 {
     unsigned int idx =
         ((unsigned int)pMdlMgr_ - (unsigned int)&MdlMng[SFX_MDLMNG_TOP]) / sizeof(struct _mdlmng);
-    struct SFXMODEL_ST_ *pObj;
 
     if (idx > SFXMODEL_NUM) {
         return 0;
     }
-    if ((unsigned short)idx == SFXMODEL_NONE) {
-        return 0;
-    }
 
-    pObj = SList_GetElemPtr(s_pObjList, idx);
-    if (pS_ != 0) {
-        *pS_ = pObj->st[0];
-    }
-    if (pT_ != 0) {
-        *pT_ = pObj->st[1];
-    }
-
-    return 1;
+    return SfxMdl_GetTexScroll(idx, pS_, pT_);
 }
 
 int SfxMdl_SetMatrix_LEGACY(unsigned short hSfxMdl_, sceVu0FMATRIX mrx_)
@@ -185,7 +199,7 @@ int SfxMdl_SetMatrix_LEGACY(unsigned short hSfxMdl_, sceVu0FMATRIX mrx_)
     }
 
     SList_GetElemPtr(s_pObjList, hSfxMdl_);
-    pMdlMng = GetMdlMng(hSfxMdl_);
+    pMdlMng = &MdlMng[GetMdlMngIdx(hSfxMdl_)];
 
     SfxCalc_PYRfromRotMatrix_LEGACY(mrx_, &pitch, &yaw, &roll);
 

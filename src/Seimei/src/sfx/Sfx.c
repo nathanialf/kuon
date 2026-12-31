@@ -121,13 +121,20 @@ int SFX_Initialize_LoadFinish_CallBack(void)
     return 1;
 }
 
+/* An effect attached to a model is drawn while the model is. */
+static int IsVisible(struct _mdlmng *pMdlMng) /* derived name */
+{
+    return !(pMdlMng->bErase || 0.0f == pMdlMng->Alpha || pMdlMng->bEraseByMapDraw ||
+             (GameSt.GameMode == 1 && !CheckDramaDrawModel(pMdlMng)));
+}
+
 void SFX_Action(float sec_)
 {
     unsigned int start_time;
     unsigned short hElem;
     struct SFX_MDLLINK_ *pElem;
     unsigned short hNextElem;
-    int bEnable; /* derived name */
+    int bEnable; /* derived name: an expanded function gives its value */
 
     start_time = GetTime();
 
@@ -144,9 +151,7 @@ void SFX_Action(float sec_)
                 SfxMng_Kill(pElem->hSfx);
                 SList_Delete(s_pAddDataList, hElem);
             } else {
-                bEnable = !(pElem->pMdlMng->bErase || 0.0f == pElem->pMdlMng->Alpha ||
-                            pElem->pMdlMng->bEraseByMapDraw ||
-                            (GameSt.GameMode == 1 && !CheckDramaDrawModel(pElem->pMdlMng)));
+                bEnable = IsVisible(pElem->pMdlMng);
                 SfxMng_EnableDraw(pElem->hSfx, bEnable, 0, 0);
                 if (pElem->pMdlMng->lpMdlData->MdlType != 2) {
                     SfxMng_EnableAction(pElem->hSfx, bEnable, 0, 0);
