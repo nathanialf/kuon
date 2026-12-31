@@ -7,7 +7,20 @@
 #ifndef SEIMEI_SFXTRACER_H
 #define SEIMEI_SFXTRACER_H
 
-struct SFXTRACER_CREATE_PARAMS_ST_;
+#include "Tex.h"
+
+struct SFXTRACER_CREATE_PARAMS_ST_ {
+    unsigned short type; /* 0 */
+    TEX_MNG *pTex;       /* 4 */
+    float size;          /* 8 */
+    float length;        /* 12 */
+    float life;          /* 16 */
+    float split;         /* 20 */
+    unsigned short divH; /* 24 */
+    unsigned short divV; /* 26 */
+    float cut;           /* 28 */
+    float alpha;         /* 32 */
+};
 
 int SfxTracer_Initialize(void);
 int SfxTracer_Action(unsigned short hTracer_, float sec_);
