@@ -1,4 +1,5 @@
 #include "Scene.h"
+#include "Binder.h"
 #include "Camera.h"
 #include "Fade.h"
 #include "File.h"
@@ -15,7 +16,6 @@
 #include "sce/string.h"
 
 /* Defined in other sources. */
-unsigned int GetBindOffsetByName(void *lpBindHead, char *fname);
 void FECard_CancelVannishAll(void);
 int SND_SecLoadMap(int id);
 int SND_SecRemoveMap(void);
@@ -182,7 +182,7 @@ void SetSceneBndFile(void)
 
     for (i = 0; i < 4; i++) {
         lpMapTexListBuf = GetMapTexListBuf(i);
-        *lpMapTexListBuf = (unsigned char *)GetBindOffsetByIndex(lpSceneFile, i + 2);
+        *lpMapTexListBuf = (unsigned char *)GetBindOffsetByIndex((BINDHEAD *)lpSceneFile, i + 2);
         if (*lpMapTexListBuf) {
             if (i < 3) {
                 AfterFileReadFunc(*lpMapTexListBuf, i, 8, 0);
@@ -192,11 +192,11 @@ void SetSceneBndFile(void)
         }
     }
 
-    *lpMapFileBuf = (unsigned char *)GetBindOffsetByIndex(lpSceneFile, 1);
+    *lpMapFileBuf = (unsigned char *)GetBindOffsetByIndex((BINDHEAD *)lpSceneFile, 1);
     RemapMapFile(*lpMapFileBuf);
     SetMapMdlFile(*lpMapFileBuf);
 
-    lpCamInfo->lpCamData = (unsigned char *)GetBindOffsetByIndex(lpSceneFile, 0);
+    lpCamInfo->lpCamData = (unsigned char *)GetBindOffsetByIndex((BINDHEAD *)lpSceneFile, 0);
     AfterFileReadFunc(lpCamInfo->lpCamData, 0, 1, 0);
 }
 
@@ -216,7 +216,7 @@ static void SetMapMdlFile(void *lpMapFileBuf)
         lpStr = SearchFileName(lpMdlInfo->FileName);
         ChangeExtension(BndFile, lpStr, ".bnd");
         lpMdlData = &MdlData[i + 28];
-        lpMdlData->lpBndFile = (void *)GetBindOffsetByName(lpSceneFile, BndFile);
+        lpMdlData->lpBndFile = (void *)GetBindOffsetByName((BINDHEAD *)lpSceneFile, BndFile);
         AfterFileReadFunc(lpMdlData->lpBndFile, i + 28, 0, 0);
     }
 
@@ -227,7 +227,7 @@ static void SetMapMdlFile(void *lpMapFileBuf)
         lpStr = SearchFileName(lpMdlInfo->FileName);
         ChangeExtension(BndFile, lpStr, ".bnd");
         lpMdlData = &MdlData[i + 76];
-        lpMdlData->lpBndFile = (void *)GetBindOffsetByName(lpSceneFile, BndFile);
+        lpMdlData->lpBndFile = (void *)GetBindOffsetByName((BINDHEAD *)lpSceneFile, BndFile);
         AfterFileReadFunc(lpMdlData->lpBndFile, i + 76, 0, 0);
     }
 
@@ -238,7 +238,7 @@ static void SetMapMdlFile(void *lpMapFileBuf)
         lpStr = SearchFileName(lpMdlInfo->FileName);
         ChangeExtension(BndFile, lpStr, ".bnd");
         lpMdlData = &MdlData[i + 4];
-        lpMdlData->lpBndFile = (void *)GetBindOffsetByName(lpSceneFile, BndFile);
+        lpMdlData->lpBndFile = (void *)GetBindOffsetByName((BINDHEAD *)lpSceneFile, BndFile);
         AfterFileReadFunc(lpMdlData->lpBndFile, i + 4, 0, 0);
     }
 
@@ -249,7 +249,7 @@ static void SetMapMdlFile(void *lpMapFileBuf)
         lpStr = SearchFileName(lpMdlInfo->FileName);
         ChangeExtension(BndFile, lpStr, ".bnd");
         lpMdlData = &MdlData[i + 288];
-        lpMdlData->lpBndFile = (void *)GetBindOffsetByName(lpSceneFile, BndFile);
+        lpMdlData->lpBndFile = (void *)GetBindOffsetByName((BINDHEAD *)lpSceneFile, BndFile);
         AfterFileReadFunc(lpMdlData->lpBndFile, i + 288, 0, 0);
     }
 }

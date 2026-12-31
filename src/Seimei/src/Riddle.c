@@ -1,6 +1,7 @@
 #include "Riddle.h"
 #include "menu/MenuTD.h"
 #include "Anim.h"
+#include "Binder.h"
 #include "Camera.h"
 #include "Draw.h"
 #include "DrawMng.h"
@@ -326,7 +327,7 @@ static void InitRiddle001(void)
     RemapBinderFile(RiddleMng.lpRiddleBuf);
 
     for (i = 0; i < 4; i++) {
-        lpMdlData->lpBndFile = (void *)GetBindOffsetByIndex(RiddleMng.lpRiddleBuf, i);
+        lpMdlData->lpBndFile = (void *)GetBindOffsetByIndex((BINDHEAD *)RiddleMng.lpRiddleBuf, i);
         RemapBinderFile(lpMdlData->lpBndFile);
         SetMdlBndFile(i + MDLDATA_RIDDLE);
         SetMdlMng(lpMdlMng, lpMdlData);
@@ -597,7 +598,7 @@ static void InitRiddle002(void)
     RemapBinderFile(RiddleMng.lpRiddleBuf);
 
     for (i = 0; i < 4; i++) {
-        lpMdlData->lpBndFile = (void *)GetBindOffsetByIndex(RiddleMng.lpRiddleBuf, i);
+        lpMdlData->lpBndFile = (void *)GetBindOffsetByIndex((BINDHEAD *)RiddleMng.lpRiddleBuf, i);
         RemapBinderFile(lpMdlData->lpBndFile);
         SetMdlBndFile(i + MDLDATA_RIDDLE);
         SetMdlMng(lpMdlMng, lpMdlData);
@@ -837,7 +838,7 @@ static void InitRiddle003(void)
 
     lpMdlData = &MdlData[MDLDATA_RIDDLE];
     for (i = 0; i < 14; i++, lpMdlData++) {
-        lpMdlData->lpBndFile = (void *)GetBindOffsetByIndex(RiddleMng.lpRiddleBuf, i);
+        lpMdlData->lpBndFile = (void *)GetBindOffsetByIndex((BINDHEAD *)RiddleMng.lpRiddleBuf, i);
         RemapBinderFile(lpMdlData->lpBndFile);
         SetMdlBndFile(i + MDLDATA_RIDDLE);
     }
