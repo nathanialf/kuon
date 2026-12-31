@@ -41,3 +41,10 @@ src/sce/libmpeg/pack.c 1 `__asm__ __volatile__("move %0, $28" : "=r"(tbl[i].gp) 
 src/sce/libmpeg/mpeg.c 1 `__asm__ __volatile__("move %0, $28" : "=r"(p->cb[type].gp) : : "memory");` sceMpegAddCallback's store of gp, SDK marked object
 src/sce/libmpeg/mpeg.c 1 `__asm__ __volatile__("move %0, $28\n\tmove $28, %1"` _dispatchMpegCallback's switch to the callback's gp, SDK marked object
 src/sce/libmpeg/mpeg.c 1 `__asm__ __volatile__("move $28, %0" : : "r"(old) : "memory");` _dispatchMpegCallback's switch back, SDK marked object
+src/sce/libvu0/libvu0.c 10 `__asm__ __volatile__("lqc2 $vf4, 0x00(%1)\n"` the VU0 macro-mode statements of ApplyMatrix, OuterProduct, Normalize, the Add, Sub and MulVector, the FTOI and ITOF functions, SDK marked object
+src/sce/libvu0/libvu0.c 19 `__asm__ __volatile__(".set noreorder\n"` the VU0 macro-mode statements whose branches or register moves are ordered by hand, one a function; their labels are in the base's table, SDK marked object
+src/sce/libvu0/libvu0.c 1 `__asm__ __volatile__("lq $8, 0x00(%1)\n"` TransposeMatrix, the 128-bit integer unit, SDK marked object
+src/sce/libvu0/libvu0.c 1 `__asm__ __volatile__("lqc2 $vf4, 0x00(%2)\n"` TransMatrix, VU0 macro mode, SDK marked object
+src/sce/libvu0/libvu0.c 2 `__asm__ __volatile__("lq $6, 0x00(%1)\n"` CopyVector and CopyMatrix, 128-bit moves, SDK marked object
+src/sce/libvu0/libvu0.c 1 `__asm__ __volatile__("vsub.xyzw $vf4, $vf0, $vf0\n"` UnitMatrix, VU0 macro mode, SDK marked object
+src/sce/libvu0/libvu0.c 1 `__asm__ __volatile__("cfc2 $8, $vi28\n\tori $8, $8, 0x2\n\tctc2 $8, $vi28\n\tsync.p"` sceVpu0Reset's reset of VU0; the clobber of t0 is what the allocation needs, SDK marked object
