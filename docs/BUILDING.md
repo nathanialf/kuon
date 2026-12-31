@@ -40,8 +40,9 @@ the whole base ELF's, and identifies your input.
 
 ## What the build does
 
-1. `tools/gen_ninja.py` writes `build.ninja`: one compile per source named
-   in `config/matched.aug2.txt`, with the compiler and flags
+1. `tools/gen_ninja.py` writes `build.ninja`: one compile for all the game's
+   sources together and one per other source named in
+   `config/matched.aug2.txt`, with the compiler and flags
    `config/flags.aug2.txt` gives its path prefix. It refuses a `.c` or `.s`
    under `src/` that no row names (the kernel patch sources of step 3 are
    listed in the tool).
@@ -53,7 +54,8 @@ the whole base ELF's, and identifies your input.
    `tools/link_kpatch.py` into headers under `build/aug2/kpatch/`
    (`docs/DECISIONS.md` D6).
 4. Each source is compiled to `build/aug2/obj/<path with / as __>.o`: the
-   game by `mwccps2.exe` under wibo, the SDK and the C runtime by ee-gcc,
+   game by one `mwccps2.exe` process under wibo ("One process for the game"
+   below), the SDK and the C runtime by ee-gcc,
    `crt0.s` by CodeWarrior's assembler.
 5. `tools/gen_link.py` writes, from your own base ELF, one stub object per
    address range no row claims (`build/aug2/stubs/gap_<addr>.o`), with the
@@ -71,6 +73,25 @@ of `config/matched.aug2.txt`, `config/data.aug2.txt` or
 `config/flags.aug2.txt`, run `tools/build.sh regen`. After pulling run
 `tools/build.sh gate-all`, which starts from a clean build directory. Every
 source is recompiled when any header under `src/` changes.
+
+### One process for the game
+
+`mwccps2` keeps one thing from a source file to the next, and the bytes show
+that the developer compiled the target in one process in link order
+(`docs/DECISIONS.md`, "The developer's compiler process"). So
+`tools/compile_game.py` gives all the game's sources to one process in that
+order, behind `MiniGame/sgh/sghKoma.c`, which that process had compiled before
+(`compiled_before` in `tools/kuon_version.py`). Each source still gives one
+object, and an object that comes out unchanged is not touched, so the link is
+skipped when nothing changed.
+
+The cost: an edit of one game source recompiles all of them, about 7 seconds
+for 188 files on the maintainer's machine, and a compile error stops the whole
+group. The inner loop does not pay it: `quick_diff.py`, `line_check.py` and
+`counter_check.py` compile the one file behind the same `compiled_before`,
+which gives the same object. While `sghKoma.c` is not in the tree,
+`gen_ninja.py` and `quick_diff.py` say so in a note: four functions of the
+image come out with other registers without it, none of a landed file.
 
 ### Constants are typed, a bulk content table is refused
 

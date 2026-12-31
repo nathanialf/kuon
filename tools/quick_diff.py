@@ -2,7 +2,8 @@
 """quick_diff.py <source.c>: compile one TU and compare it with the base.
 
 The inner loop of docs/MATCH.md. Compiles the file with its prefix's flags
-(config/flags.<slug>.txt) into the scratch directory build/<slug>/quick/,
+(config/flags.<slug>.txt) into the scratch directory build/<slug>/quick/, a
+game file in the compiler state of the whole build (tools/compile_game.py),
 then, for every function named FUN_<addr> (or named in
 config/symbol_addrs.<slug>.txt), compares its instructions with the base
 ELF's at that address. A relocated field is compared with what the link
@@ -35,6 +36,7 @@ from elftools.elf.elffile import ELFFile  # noqa: E402
 
 import gen_data_inc  # noqa: E402
 import kuon_version  # noqa: E402
+from compile_game import compile_sources, compiled_before  # noqa: E402
 from gen_link import ADDR_NAME, all_symbols, base_image, base_symbol_sets, read_symbols  # noqa: E402
 from gen_ninja import EEGCC, read_flags  # noqa: E402
 
@@ -224,12 +226,6 @@ def disasm(words, addr):
     return [l.split("\t", 2)[-1].replace("\t", " ") for l in r.stdout.splitlines() if l.startswith("  ")]
 
 
-def mwcc_command(p, src, obj, flags, *extra):
-    """The game compile of build.ninja (tools/gen_ninja.py), into another object."""
-    return [str(p["wibo"]), str(p["mwcc"]), "-c", *flags.split(), *extra, "-I-", "-cwd", "source", "-ir", "src/Seimei",
-            "-i", "src/include", "-i", os.path.relpath(p["build"] / "inc", kuon_version.ROOT), "-o", str(obj), src]
-
-
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
@@ -247,11 +243,12 @@ def main() -> int:
     generated = gen_data_inc.generate(src)
     compiler, flags = flags
     if compiler == "mwcc":
-        cmd = mwcc_command(p, src, obj, flags)
+        for f in compiled_before(p["slug"])[1]:
+            print(f"note: {f} is not in the tree, so the compiler's state is not the developer's (tools/compile_game.py)")
+        r = compile_sources(p, {src: obj}, flags.split())
     else:
         cmd = [*EEGCC[compiler].split(), "-c", *flags.split(), "-nostdinc", "-Isrc/include/sce", "-o", str(obj), src]
-    r = subprocess.run(cmd, cwd=kuon_version.ROOT, capture_output=True, text=True,
-                       env={**os.environ, "MWCIncludes": "src/include"})
+        r = subprocess.run(cmd, cwd=kuon_version.ROOT, capture_output=True, text=True)
     if not obj.exists():
         print(r.stdout + r.stderr)
         return 1

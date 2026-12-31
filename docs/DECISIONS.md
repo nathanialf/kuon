@@ -17,6 +17,7 @@ it.
 | Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa` on its branch, gate on the whole file; `pal`, `jpn` and `kor` known, not started, each on its branch ("`pal` is known" and "`jpn` and `kor` are known" under the records of 2026-12-31) | D2 "the gate is the whole file": `usa` only |
 | Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere; the table untracked except the names in the progress data | D4 "named by address": `usa` only. Its rule on other projects stands |
 | Game compiler and flags | D8, "Status of D1 and D8", "the measured table" and `-opt nointrinsics`: inferred, 3.0b38, the row of `config/flags.aug2.txt` | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup` |
+| Compiler process | "The developer's compiler process" (2026-12-31, last section): one process in link order, which had compiled `sghKoma.c` before | "The compiler process carries state from file to file": its open study is this record |
 | Link | D2; under D8 "D2, link" (`.rodata` on 8, stripped symbols) and "D2 link fact, `.sbss`" (on 4) | |
 | SDK compilers | D3, D3a, D3b; the rows of libdev, fscconv and kpatch under "Records added 2026-12-31" | D3 "Open"; D3a "Open", the `multu` members: accepted in D6 |
 | `crt0` | "D3, `crt0` settled": CodeWarrior's assembler | "D3, open: `crt0`" |
@@ -1181,6 +1182,7 @@ one process per file. Three held functions are equal in that state
 none of 178 landed sources changes under it. A study of the state and of
 the developer's file order is under way; the build is to follow what it
 finds, as a property of the build and not a per-file switch.
+> Superseded 2026-12-31 by "The developer's compiler process" below: the study is done, four functions depend on the state, and the build runs one process.
 
 Initialisers found by search: `sghKoma_UpdatePos` goes from 141 differing
 words to equal when four of its scalars are declared `= 0` (one subset
@@ -1214,3 +1216,69 @@ writes them: 115 stubs instead of 434, with 743 ranges claimed.
 - One stub breaks the alignment of its kind: the word at 0x224a54, which is
   the rest of `glue.c`'s `.data` (`heap_ptr.39`, not claimed). What stays
   while stubs exist is listed in `docs/FINISHING.md`.
+
+### The developer's compiler process (2026-12-31)
+
+Measured by a worker with build 3.0b38 and the game row, in a scratch tree
+that holds all 209 game sources (188 landed, the rest held); the retail ELFs
+are the maintainer's. Not rerun by the supervisor.
+
+**What passes from file to file.** One number: how many integer argument
+registers the runtime helpers called so far take (0, 1 or 2), a maximum that
+never falls. `fptodp` and the conversions from `float` count 0; `dptofp`,
+`litodp`, `dptoli` and the conversions from 64 bits 1; double arithmetic and
+comparison, 64-bit multiply and divide 2. Ordinary calls, structure copies and
+single-precision code do nothing.
+
+Nothing else was found to pass. 188 landed files in one process, forward or
+reversed, give the objects of 188 processes, numbered local names included (so
+the counter starts again in each file and says nothing about the order). Of 221
+on/off pragmas, 216 could be set in one file and read in the next: none passes.
+Neither do `inline_max_auto_size`, `inline_max_size`, `inline_max_total_size`,
+`inline_depth`, `always_inline`, `dont_inline`, `auto_inline`, or a `push`
+left open. No function of the 209 files is expanded or called differently in
+any order. So the thirteen functions the base calls, the functions expanded
+over the limit and the `inline` traces are NOT explained by the process.
+
+**What the images show.** In the 209 files four functions depend on the state;
+their other words are equal in all five images but for `jpn`'s two below, so the
+registers tell the state each was compiled in (0, 1 and 2 as above; `AnimeMove` separates only 2 from less):
+
+| function, in `aug2`'s link order | `aug2` | `pal` | `kor` | `usa` | `jpn` | one new process in link order |
+|---|---|---|---|---|---|---|
+| `SetScreenPointLight` (Title.c) | 2 | 2 | 2 | 0 | 0 | 0 |
+| `KnMenuModelMng_Draw` | 2 | 2 | 2 | 1 | 1 | 1 |
+| `MenuItemMng_Update` | 2 | 2 | 2 | 1 | 1 | 1 |
+| `__sghKoma_AnimeMove` | 2 | 2 | 2 | 2 | below 2 | below 2 |
+
+(In `jpn` 1 word of the first and 41 of the second differ outside the state.)
+
+- `jpn` fits one new process in link order (`aug2`'s order used): 4 of 4. A process per file is
+  refuted by it and by `usa`: `KnMenuModelMng_Draw` and the first site of
+  `MenuItemMng_Update` would be at 0. The reversed order is refuted too.
+- `usa` is the same with `sghKoma.c` compiled again later in the process,
+  or (not excluded) with a two-argument helper in a stripped function between.
+- `aug2`, `pal` and `kor` are at 2 from the first site on. In the whole image
+  only `__sghKoma_AnimeMove` calls a two-argument helper (`dpmul`), and its own
+  registers show 2 before it. So the process had compiled `sghKoma.c` (or a
+  file or function that left no trace) before: 4 of 4 functions, where a new
+  process gives 0 of 4 forward and 3 of 4 reversed.
+
+Inference: the CodeWarrior IDE, whose compiler stays loaded from one build to
+the next; a second build in one session gives state 2 everywhere, a first one
+`jpn`'s. That the IDE behaves so is not verified here.
+
+**The build.** `tools/compile_game.py` compiles the game's sources in one
+process in link order, behind `sghKoma.c` (`compiled_before` in
+`tools/kuon_version.py`). This is a property of the target, not of a file.
+A whole second pass gives the same objects. Measured: every landed object is
+byte-equal with the one-process-per-file build; a scratch gate with
+`sghKoma.c` landed passes, and fails without `compiled_before`. For the other
+branches, derived from the table and not yet built: `pal` and `kor` as `aug2`;
+`jpn` nothing before; `usa` nothing before, and `sghKoma.c` once more at the
+end.
+
+All functions equal under it (`tools/quick_diff.py`): the held `sghKoma.c`,
+`KnMenuModel.c` and `MenuItem.c` as they are, and `Title.c` with `FsFont.h`
+included, the third parameter of `KnMenuMng_CallMenu` in `KuonMenu.h` and two
+rows in `config/data.aug2.txt`. No other held function changes.
