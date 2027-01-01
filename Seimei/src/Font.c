@@ -5,6 +5,7 @@
 #include "Game.h"
 #include "Main.h"
 #include "Memory.h"
+#include "Packet.h"
 #include "Tex.h"
 #include "Vram.h"
 #include "sce/eekernel.h"
@@ -32,7 +33,6 @@ static unsigned int FontColorLast = 0x7f7f7f7f;
 static int bUseFontColor = 0;
 
 static unsigned int *MakeFontTexPacket(unsigned int *lpCurDMA);
-
 
 
 
@@ -240,7 +240,7 @@ static unsigned int *MakeFontTexPacket(unsigned int *lpCurDMA)
     }
 
 
-    *lpCurDMA++ = 0x60000000;
+    *lpCurDMA++ = DMA_RET(0);
     *lpCurDMA++ = 0;
     *lpCurDMA++ = 0;
     *lpCurDMA++ = 0;
@@ -338,13 +338,13 @@ void FontDrawEnd(void)
 
 
 
-        *lpCurDMA++ = 0x50000000;
+        *lpCurDMA++ = DMA_CALL(0);
         *lpCurDMA++ = (unsigned int)lpFontDmaBuf[CurrentFont][FontDmaID[CurrentFont]];
         *lpCurDMA++ = 0;
         *lpCurDMA++ = 0;
 
 
-        *lpCurDMA++ = 0x70000000;
+        *lpCurDMA++ = DMA_END(0);
         *lpCurDMA++ = 0;
         *lpCurDMA++ = 0;
         *lpCurDMA++ = 0;
@@ -357,7 +357,7 @@ void FontDrawEnd(void)
         *D1_QWC = 0;
         *D1_MADR = 0;
         *D1_TADR = (int)DMABuf;
-        *D1_CHCR = 325;
+        *D1_CHCR = 0x145;
         while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100))
             ;
     } }
@@ -492,22 +492,15 @@ void FontPrintXY(float x, float y, char *lpFormat, ...)
         if (lpFormat != NULL)
         {
 #ifdef VERSION_JPN
-            vsnprintf(tmp, 512, lpFormat, vlist);
-            tmp[511] = 0;
-#elif defined(VERSION_KOR)
-            FsFontReplaceText(tmp, lpFormat, vlist);
-            tmp[511] = 0;
-
-
-
-            tmp[510] = 0;
+            vsnprintf(tmp, sizeof(tmp), lpFormat, vlist);
+            tmp[sizeof(tmp) - 1] = 0;
 #else
             FsFontReplaceText(tmp, lpFormat, vlist);
-            tmp[767] = 0;
+            tmp[sizeof(tmp) - 1] = 0;
 
 
 
-            tmp[766] = 0;
+            tmp[sizeof(tmp) - 2] = 0;
 #endif
         }
         else tmp[0] = 0;
@@ -538,19 +531,11 @@ void FontPrintInRect(float left, float top, float right, float bottom, char *lpF
         if (lpFormat != NULL)
         {
             FsFontReplaceText(tmp, lpFormat, vlist);
-#ifdef VERSION_KOR
-            tmp[511] = 0;
-#else
-            tmp[767] = 0;
-#endif
+            tmp[sizeof(tmp) - 1] = 0;
 
 
 
-#ifdef VERSION_KOR
-            tmp[510] = 0;
-#else
-            tmp[766] = 0;
-#endif
+            tmp[sizeof(tmp) - 2] = 0;
         }
         else tmp[0] = 0;
 
@@ -594,10 +579,10 @@ void TransFontTex(void)
     static unsigned int DMABuf[8] __attribute__((aligned(16)));
     unsigned int *lpCurDMA = DMABuf;
 
-    *lpCurDMA++ = 0x50000000; *lpCurDMA++ = (unsigned int)FontTexPacket[CurrentFont]; *lpCurDMA++ = 0; *lpCurDMA++ = 0;
+    *lpCurDMA++ = DMA_CALL(0); *lpCurDMA++ = (unsigned int)FontTexPacket[CurrentFont]; *lpCurDMA++ = 0; *lpCurDMA++ = 0;
 
 
-    *lpCurDMA++ = 0x70000000;
+    *lpCurDMA++ = DMA_END(0);
     *lpCurDMA++ = 0;
     *lpCurDMA++ = 0;
     *lpCurDMA++ = 0;
@@ -610,7 +595,7 @@ void TransFontTex(void)
     *D1_QWC = 0;
     *D1_MADR = 0;
     *D1_TADR = (int)DMABuf;
-    *D1_CHCR = 325;
+    *D1_CHCR = 0x145;
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100))
         ;
 }

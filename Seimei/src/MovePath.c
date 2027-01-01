@@ -1,10 +1,10 @@
 #include "MovePath.h"
-#include "sce/libvu0.h"
-#include "sce/stddef.h"
-#include "sce/string.h"
 #include "Anim.h"
 #include "Hmd.h"
 #include "MathUtil.h"
+#include "sce/libvu0.h"
+#include "sce/stddef.h"
+#include "sce/string.h"
 
 static PATH_MNG PathMng[16];
 

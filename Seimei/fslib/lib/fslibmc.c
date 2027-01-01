@@ -157,7 +157,7 @@ static int _fsmc_InfoErrMess(int result)
 
 
 
-            return __MCMNG.type[port][slot] == MC_TYPE_PDA ? 1 : 3;
+            return __MCMNG.type[port][slot] == MC_TYPE_PDA ? 1 : MC_MSG_NO_FORMAT;
 
 
 
@@ -186,7 +186,7 @@ static int _fsmc_InfoErrMess(int result)
 
 
 
-        return __MCMNG.type[port][slot] == MC_TYPE_PDA ? 1 : 2;
+        return __MCMNG.type[port][slot] == MC_TYPE_PDA ? 1 : MC_MSG_CHANGED;
     }
 
 
@@ -199,7 +199,7 @@ static int _fsmc_InfoErrMess(int result)
 
 
 
-        return __MCMNG.type[port][slot] == MC_TYPE_PDA ? 1 : 4;
+        return __MCMNG.type[port][slot] == MC_TYPE_PDA ? 1 : MC_MSG_NO_FORMAT_2;
     }
 
 
@@ -227,9 +227,9 @@ static int _fsmc_InfoErrMess(int result)
 static void _fsmc_OpenErrMess(int result)
 {
     if (result >= 0)
-        __MCMNG.messno = 0;
+        __MCMNG.messno = MC_MSG_NONE;
     else if (result == -2)
-        __MCMNG.messno = 3;
+        __MCMNG.messno = MC_MSG_NO_FORMAT;
     else if (result == -3)
         __MCMNG.messno = 30;
     else if (result == -4)
@@ -529,7 +529,7 @@ static int fsmc_GetFileInfoFunc(void)
                 __MCMNG.messno = _fsmc_InfoErrMess(result);
 
 
-                return __MCMNG.messno == 0 ? 1 : -10;
+                return __MCMNG.messno == MC_MSG_NONE ? 1 : -10;
 
 
 
@@ -601,7 +601,7 @@ static int fsmc_GetDirFunc(void)
             if (result >= 0)
             {
                 __MCMNG.funcno = MC_FUNC_NONE;
-                __MCMNG.messno = 0;
+                __MCMNG.messno = MC_MSG_NONE;
                 __MCMNG.getdir = result;
                 return 1;
             }
@@ -611,7 +611,7 @@ static int fsmc_GetDirFunc(void)
             if (__MCMNG.count == MC_RETRY_MAX)
             {
                 if (result == -2)
-                    __MCMNG.messno = 3;
+                    __MCMNG.messno = MC_MSG_NO_FORMAT;
 
 
                 else
@@ -680,7 +680,7 @@ static int fsmc_DataWriteFunc(void)
         {
 
             __MCMNG.messno = _fsmc_InfoErrMess(__MCMNG.errorno);
-            if (__MCMNG.messno != 0) {
+            if (__MCMNG.messno != MC_MSG_NONE) {
                 __MCMNG.funcno = MC_FUNC_NONE;
                 return -1;
             }
@@ -733,7 +733,7 @@ static int fsmc_DataWriteFunc(void)
                 if (__MCMNG.count == MC_RETRY_MAX)
                 {
                     if (result == -2)
-                        __MCMNG.messno = 3;
+                        __MCMNG.messno = MC_MSG_NO_FORMAT;
                     else if (result == -4)
                     {
 
@@ -775,7 +775,7 @@ static int fsmc_DataWriteFunc(void)
         if (flchk.FileSizeByte == 0) {
             if (frsize < 3)
             {
-                __MCMNG.messno = 31;
+                __MCMNG.messno = MC_MSG_LACKING;
                 __MCMNG.funcno = MC_FUNC_NONE;
                 return -6;
             }
@@ -813,7 +813,7 @@ static int fsmc_DataWriteFunc(void)
 
         if (frsize - entry < size)
         {
-            __MCMNG.messno = 31;
+            __MCMNG.messno = MC_MSG_LACKING;
             __MCMNG.funcno = MC_FUNC_NONE;
             return -6;
         }
@@ -1198,7 +1198,7 @@ static int fsmc_DataWriteFunc(void)
                 __MCMNG.transno--;
                 break;
             }
-            __MCMNG.messno = 62;
+            __MCMNG.messno = MC_MSG_SAVE_OK;
             return 1;
         }
         break;
@@ -1291,7 +1291,7 @@ static int fsmc_DataReadFunc(void)
         {
 
             __MCMNG.messno = _fsmc_InfoErrMess(__MCMNG.errorno);
-            if (__MCMNG.messno != 0) {
+            if (__MCMNG.messno != MC_MSG_NONE) {
                 __MCMNG.funcno = MC_FUNC_NONE;
                 return -10;
             }
@@ -1537,7 +1537,7 @@ static int fsmc_DataReadFunc(void)
             if (__MCMNG.count == MC_RETRY_MAX)
             {
                 if (result == -2)
-                    __MCMNG.messno = 3;
+                    __MCMNG.messno = MC_MSG_NO_FORMAT;
                 else if (result < -10)
                     __MCMNG.messno = 1;
                 else
@@ -1748,7 +1748,7 @@ static int fsmc_DataReadFunc(void)
                 break;
             }
             __MCMNG.funcno = MC_FUNC_NONE;
-            __MCMNG.messno = 72;
+            __MCMNG.messno = MC_MSG_LOAD_OK;
             return 1;
         }
         break;
@@ -1832,7 +1832,7 @@ static int fsmc_IconWriteFunc(void)
         {
 
             __MCMNG.messno = _fsmc_InfoErrMess(__MCMNG.errorno);
-            if (__MCMNG.messno != 0)
+            if (__MCMNG.messno != MC_MSG_NONE)
             {
                 if (__MCMNG.messno == 100)
                     __MCMNG.messno = 61;
@@ -1880,7 +1880,7 @@ static int fsmc_IconWriteFunc(void)
                 if (__MCMNG.count == MC_RETRY_MAX)
                 {
                     if (result == -2)
-                        __MCMNG.messno = 3;
+                        __MCMNG.messno = MC_MSG_NO_FORMAT;
                     else if (result == -4)
                     {
 
@@ -1921,7 +1921,7 @@ static int fsmc_IconWriteFunc(void)
         if (flchk.FileSizeByte == 0) {
             if (frsize < 3)
             {
-                __MCMNG.messno = 31;
+                __MCMNG.messno = MC_MSG_LACKING;
                 __MCMNG.funcno = MC_FUNC_NONE;
                 return -6;
             }
@@ -2081,7 +2081,7 @@ static int fsmc_IconWriteFunc(void)
                 __MCMNG.transno--;
                 break;
             }
-            __MCMNG.messno = 62;
+            __MCMNG.messno = MC_MSG_SAVE_OK;
             return 1;
         }
         break;
@@ -2172,7 +2172,7 @@ static int fsmc_IconWriteFileFunc(void)
         {
 
             __MCMNG.messno = _fsmc_InfoErrMess(__MCMNG.errorno);
-            if (__MCMNG.messno != 0)
+            if (__MCMNG.messno != MC_MSG_NONE)
             {
                 __MCMNG.funcno = MC_FUNC_NONE;
                 return -10;
@@ -2216,7 +2216,7 @@ static int fsmc_IconWriteFileFunc(void)
                 if (__MCMNG.count == MC_RETRY_MAX)
                 {
                     if (result == -2)
-                        __MCMNG.messno = 3;
+                        __MCMNG.messno = MC_MSG_NO_FORMAT;
                     else if (result == -4)
                     {
 
@@ -2258,7 +2258,7 @@ static int fsmc_IconWriteFileFunc(void)
         if (flchk.FileSizeByte == 0) {
             if (frsize < 3)
             {
-                __MCMNG.messno = 31;
+                __MCMNG.messno = MC_MSG_LACKING;
                 __MCMNG.funcno = MC_FUNC_NONE;
                 return -6;
             }
@@ -2440,7 +2440,7 @@ static int fsmc_IconWriteFileFunc(void)
                 break;
             }
             __MCMNG.funcno = MC_FUNC_NONE;
-            __MCMNG.messno = 62;
+            __MCMNG.messno = MC_MSG_SAVE_OK;
             return 1;
         }
         break;
@@ -2525,7 +2525,7 @@ static int fsmc_IconReadFunc(void)
         {
 
             __MCMNG.messno = _fsmc_InfoErrMess(__MCMNG.errorno);
-            if (__MCMNG.messno != 0) {
+            if (__MCMNG.messno != MC_MSG_NONE) {
                 __MCMNG.funcno = MC_FUNC_NONE;
                 return -10;
             }
@@ -2713,7 +2713,7 @@ static int fsmc_IconReadFunc(void)
                 __MCMNG.transno--;
                 break;
             }
-            __MCMNG.messno = 72;
+            __MCMNG.messno = MC_MSG_LOAD_OK;
             return 1;
         }
         break;
@@ -2794,7 +2794,7 @@ static int fsmc_FormatFunc(void)
         if (sceMcSync(1, 0, &result)) {
             if (result == 0) {
                 __MCMNG.funcno = MC_FUNC_NONE;
-                __MCMNG.messno = 52;
+                __MCMNG.messno = MC_MSG_FORMAT_OK;
                 return 1;
             }
 
@@ -2918,7 +2918,7 @@ static int fsmc_ChDirFunc(void)
             if (result == 0)
             {
                 __MCMNG.funcno = MC_FUNC_NONE;
-                __MCMNG.messno = 0;
+                __MCMNG.messno = MC_MSG_NONE;
                 return 1;
             }
 
@@ -2929,7 +2929,7 @@ static int fsmc_ChDirFunc(void)
                 switch (result)
                 {
                 case -2:
-                    __MCMNG.messno = 3;
+                    __MCMNG.messno = MC_MSG_NO_FORMAT;
                     break;
 
                 default:
@@ -2989,7 +2989,7 @@ static int fsmc_MkDirFunc(void)
         if (sceMcSync(1, 0, &result)) {
             if (result == 0)
             {
-                __MCMNG.messno = 0;
+                __MCMNG.messno = MC_MSG_NONE;
                 __MCMNG.funcno = MC_FUNC_NONE;
                 return 1;
             }
@@ -3057,7 +3057,7 @@ static int fsmc_FileChkFunc(void)
                 if (__MCMNG.count == MC_RETRY_MAX)
                 {
                     if (result == -2)
-                        __MCMNG.messno = 3;
+                        __MCMNG.messno = MC_MSG_NO_FORMAT;
 
 
                     else
@@ -3779,7 +3779,7 @@ int fsmc_GetFreeMemory(int port, int slot)
         __MCMNG.messno = 30;
         remain = 0;
     }
-    __MCMNG.messno = 0;
+    __MCMNG.messno = MC_MSG_NONE;
     return remain;
 }
 

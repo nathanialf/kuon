@@ -244,9 +244,9 @@ int RtaMngDeleteRtaData(unsigned int data_id)
 }
 
 /*
- * Never emitted: the four are expanded in RtaMngUpdate_CalcRta, SetMdlObjWMat in RtaMngSetMat too.
- * Open: the locals lpMdlMng and lpBlast add struct _mdlmng and BLAST_MNG to .debug, which lists
- * neither for this file.
+ * A world matrix of an object of a model: buf_id says which.
+ * The typed locals of this function and of GetWindVec are a ruling in docs/DECISIONS.md, "Rta.c: two
+ * helpers stay typed and open".
  */
 static void SetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id, unsigned int buf_id,
                           sceVu0FMATRIX mat) /* derived name */
@@ -457,11 +457,11 @@ static void GetWindVec(float *wind_vec, float *pos, int id) /* derived name */
     wind_vec[1] = 0.0f;
     wind_vec[2] = 0.0f;
     wind_vec[3] = 1.01f;
-    if (GameSt.GameMode == 2)
+    if (GameSt.GameMode == GAME_MODE_MENU)
     {
         KnMenuWindMng_GetWindVec(wind_vec, pos, id);
     }
-    if (GameSt.GameMode == 0 || GameSt.GameMode == 1)
+    if (GameSt.GameMode == GAME_MODE_GAME || GameSt.GameMode == GAME_MODE_DRAMA)
     {
         lpBlast = GetFirstBlastDir();
         if (lpBlast)
@@ -501,7 +501,7 @@ static void GetWindVec(float *wind_vec, float *pos, int id) /* derived name */
 static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST *pRtaTable,
                                 struct _RTA_TABLE_ST *pRtaTable_parent,
                                 struct _RTA_DATA_ST *pRtaData_root)
-{ struct _RTA_FILE_HEADER_ST *pRtaFileHeader; struct _RTA_TABLE_ST *pRtaTable_child; struct _RTA_TABLE_ST *pRtaTable_sibling; struct _RTA_DATA_ST *pRtaData; struct _RTA_TABLE_ST *pRtaTable_A; struct _RTA_TABLE_ST *pRtaTable_B; sceVu0FMATRIX old_mat;
+{ struct _RTA_FILE_HEADER_ST *pRtaFileHeader; struct _RTA_TABLE_ST *pRtaTable_child, *pRtaTable_sibling; struct _RTA_DATA_ST *pRtaData; struct _RTA_TABLE_ST *pRtaTable_A, *pRtaTable_B; sceVu0FMATRIX old_mat;
     unsigned int check_hit;
     if (pRtaFileBuf == NULL) { return 0; }
     if (pRtaTable == NULL) return 0;
@@ -578,7 +578,7 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
 
                 {
                     sceVu0FVECTOR gravity = {0.0f, pRtaTable->rta_param.gravity, 0.0f, 1.0f};
-                    sceVu0FVECTOR move_vec = {0.0f, 0.0f, 0.0f, 1.0f}; sceVu0FVECTOR air_move_vec; sceVu0FVECTOR wind_vec; sceVu0FVECTOR new_pos; sceVu0FVECTOR new_vec; sceVu0FVECTOR rot_axis; float rad; sceVu0FMATRIX rot;
+                    sceVu0FVECTOR move_vec = {0.0f, 0.0f, 0.0f, 1.0f}; sceVu0FVECTOR air_move_vec, wind_vec, new_pos, new_vec, rot_axis; float rad; sceVu0FMATRIX rot;
                     sceVu0FVECTOR tmp_oya_to_new_fp_vec;
                     fsvu0_AddVector(move_vec, move_vec, pRtaData->vec);
                     fsvu0_AddVector(move_vec, move_vec, gravity);
@@ -881,7 +881,7 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
                 }
 
                 {
-                    sceVu0FVECTOR gravity = {0.0f, pRtaTable->rta_param.gravity, 0.0f, 1.0f}; sceVu0FVECTOR air_move_vec; sceVu0FVECTOR wind_vec; sceVu0FVECTOR new_pos; sceVu0FVECTOR new_vec; sceVu0FVECTOR rot_axis; float rad; sceVu0FMATRIX rot; sceVu0FVECTOR tmp_oya_to_new_fp_vec;
+                    sceVu0FVECTOR gravity = {0.0f, pRtaTable->rta_param.gravity, 0.0f, 1.0f}; sceVu0FVECTOR air_move_vec, wind_vec, new_pos, new_vec, rot_axis; float rad; sceVu0FMATRIX rot; sceVu0FVECTOR tmp_oya_to_new_fp_vec;
                     gravity[0] = 0.0f;
                     gravity[1] = pRtaTable->rta_param.gravity;
                     gravity[2] = 0.0f;
@@ -1059,7 +1059,7 @@ static int RtaMngUpdate_CalcRta(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST
 static int RtaMngSetMat(unsigned char *pRtaFileBuf, struct _RTA_TABLE_ST *pRtaTable,
                         struct _RTA_TABLE_ST *pRtaTable_parent, struct _RTA_DATA_ST *pRtaData_root,
                         sceVu0FMATRIX mat, enum _RTA_MNG__SET_MAT_TYPE_EN set_mat_type)
-{ struct _RTA_TABLE_ST *pRtaTable_child; struct _RTA_TABLE_ST *pRtaTable_sibling; struct _RTA_DATA_ST *pRtaData;
+{ struct _RTA_TABLE_ST *pRtaTable_child, *pRtaTable_sibling; struct _RTA_DATA_ST *pRtaData;
     sceVu0FMATRIX old_mat;
     if (pRtaFileBuf == NULL) return 0;
     if (pRtaTable == NULL) return 0;
@@ -1197,7 +1197,7 @@ struct _RTA_TABLE_ST *RtaMng_GetRtaParamFromObjectId(unsigned int data_id, unsig
 struct _RTA_TABLE_ST *RtaMng_GetRtaParamFromObjectId_R(unsigned char *pRtaFileBuf,
                                                        struct _RTA_TABLE_ST *pRtaTable,
                                                        unsigned int obj_id)
-{ struct _RTA_TABLE_ST *pRtaTable_child; struct _RTA_TABLE_ST *pRtaTable_sibling;
+{ struct _RTA_TABLE_ST *pRtaTable_child, *pRtaTable_sibling;
     struct _RTA_TABLE_ST *pRtaTable_tmp;
     if (pRtaFileBuf == NULL) return NULL;
     if (pRtaTable == NULL) { return NULL; }
@@ -1425,7 +1425,7 @@ void RhrGetIntPos(float *pos) /* derived name */
 unsigned int RhrCheckHit(struct _RTA_MNG_ST *pRtaMng, unsigned int rhr_file_id, float *new_pos,
                          float *new_vec, float *_old_pos, float *_move_vec, float rebound_k,
                          unsigned int mdl_handle, unsigned int check_type_flag)
-{ unsigned int check_hit; unsigned int i; sceVu0FVECTOR old_pos;
+{ unsigned int check_hit, i; sceVu0FVECTOR old_pos;
     struct _RHR_FILE_HEADER_ST *pRhrFileHeader;
     unsigned char *pRhrParam;
     unsigned int j;

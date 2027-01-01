@@ -36,6 +36,7 @@
 #include "sce/eekernel.h"
 #include "sce/eeregs.h"
 #include "sce/libcdvd.h"
+#include "sce/libdev.h"
 #include "sce/libdma.h"
 #include "sce/sifrpc.h"
 #include "sce/stddef.h"
@@ -44,15 +45,14 @@
 #include "sce/string.h"
 #include "sfx/Sfx.h"
 
-/* libdev.h, as far as this file uses it. */
-int sceDevVif0Reset(void);
+
 
 GAME_ST GameSt;
 static int gTime;
 static int GoToTitleFlag = 0;
 static int GoToEndingFlag = 0;
 
-static void Timer0Handler();
+static void Timer0Handler(void);
 static void SifLoadModule(void);
 static void LoadModule(char *lpName);
 static void RebootIop(void);
@@ -352,7 +352,7 @@ int main(int argc, char **argv)
 
         while (1)
         {
-            if (GameSt.GameMode == 4)
+            if (GameSt.GameMode == GAME_MODE_MINIGAME)
             {
 
 
@@ -503,10 +503,10 @@ int main(int argc, char **argv)
 /* Derived name: the image has no copy of this function. */
 static void InitTimer0(void)
 {
-    *T0_MODE = 449;
+    *T0_MODE = 0x1C1;
     *T0_COMP = 60000;
-    AddIntcHandler(9, (int (*)(int))Timer0Handler, -1);
-    EnableIntc(9);
+    AddIntcHandler(INTC_TIM0, (int (*)(int))Timer0Handler, -1);
+    EnableIntc(INTC_TIM0);
     gTime = 0;
 }
 
@@ -529,7 +529,7 @@ static void InitTimer0(void)
 
 
 
-static void Timer0Handler()
+static void Timer0Handler(void)
 {
     gTime++;
     *T0_MODE |= 0x400;
@@ -655,7 +655,7 @@ static void InitGameSt(int argc, char **argv)
 
 
 #if !defined(VERSION_JPN) && !defined(VERSION_KOR)
-    GameSt.VoiceLanguage = GameSt.LastLanguage = 1;
+    GameSt.VoiceLanguage = GameSt.LastLanguage = VOICE_ENGLISH;
 #ifdef VERSION_PAL
     GameSt.TextLanguage = TEXT_ENGLISH;
     GameSt.Pal50Hz = 1;
@@ -733,7 +733,7 @@ int CheckGoToTitleFlag(void)
 
 void SetGoToTitleFade(void)
 {
-    SetFadeMng(10, (int[4]){0, 0, 0, 0}, 30, NULL, SetGoToTitleFlag, 0, 0);
+    SetFadeMng(FADE_TITLE, (int[4]){0, 0, 0, 0}, 30, NULL, SetGoToTitleFlag, 0, 0);
     GameSt.Pause = 0;
     SND_RemoveSound();
 }
@@ -775,7 +775,7 @@ int CheckGoToEndingFlag(void)
 
 void SetGoToEndingFade(void)
 {
-    SetFadeMng(1, (int[4]){0, 0, 0, 0}, 30, NULL, SetGoToEndingFlag, 0, 0);
+    SetFadeMng(FADE_OUT, (int[4]){0, 0, 0, 0}, 30, NULL, SetGoToEndingFlag, 0, 0);
     SND_RemoveSound();
 }
 

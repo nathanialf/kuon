@@ -9,6 +9,7 @@
 #include "String.h"
 #include "VagStm.h"
 #include "Vu1.h"
+#include "../../src/fslib/fsmmo/fsmmo.h"
 #include "../../src/fslib/fsmpg/fsmpg.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
@@ -113,39 +114,33 @@ static unsigned char *MovieMessagePath[2][3][5] = {
 #elif defined(VERSION_JPN)
 static char MovieFilePath[5][128] = {
     "opening.pss", "ending00.pss", "ending01.pss", "ending02.pss", "mid.pss",
-#elif defined(VERSION_KOR)
-static unsigned char *MovieFilePath[5] = {
-    (unsigned char *)"opening.pss",  (unsigned char *)"ending00.pss",
-    (unsigned char *)"ending01.pss", (unsigned char *)"ending02.pss",
-    (unsigned char *)"mid.pss",
-};
-
-
-static unsigned char *MovieMessagePath[5] = {
-    (unsigned char *)"",
-    (unsigned char *)"mso/kr/ending00.mso",
-    (unsigned char *)"mso/kr/ending01.mso",
-    (unsigned char *)"mso/kr/ending02.mso",
-    (unsigned char *)"mso/kr/mid.mso",
 #else
 static unsigned char *MovieFilePath[5] = {
     (unsigned char *)"opening.pss",  (unsigned char *)"ending00.pss",
     (unsigned char *)"ending01.pss", (unsigned char *)"ending02.pss",
     (unsigned char *)"mid.pss",
 };
-
+#ifndef VERSION_KOR
 static unsigned char *MovieFilePathEnglish[5] = {
     (unsigned char *)"opening.pss",  (unsigned char *)"ending0e.pss",
     (unsigned char *)"ending1e.pss", (unsigned char *)"ending2e.pss",
     (unsigned char *)"mide.pss",
 };
+#endif
 
 static unsigned char *MovieMessagePath[5] = {
     (unsigned char *)"",
+#ifdef VERSION_KOR
+    (unsigned char *)"mso/kr/ending00.mso",
+    (unsigned char *)"mso/kr/ending01.mso",
+    (unsigned char *)"mso/kr/ending02.mso",
+    (unsigned char *)"mso/kr/mid.mso",
+#else
     (unsigned char *)"mso/us/ending00.mso",
     (unsigned char *)"mso/us/ending01.mso",
     (unsigned char *)"mso/us/ending02.mso",
     (unsigned char *)"mso/us/mid.mso",
+#endif
 #endif
 };
 static unsigned char s_MovieMessageEndFlag = 0;
@@ -171,7 +166,7 @@ static void LoadMovieMessage(int MovieId);
 static void SetMovieMessageMovie(void);
 static void ClearMovieMessage(void);
 #endif
-static void _MovieMessage(int);
+static void _MovieMessage(int frame);
 
 #ifdef VERSION_PAL
 /* The type of the movie library's streams: 3 at 50 Hz.  Derived name: the image has no copy of this function. */
@@ -431,55 +426,21 @@ static int PlayMovie(unsigned char *lpPath)
 
 int SetKuonMovie(int MovieId)
 {
-#ifdef VERSION_PAL
-
-    int MovieMessage = MovieId != 0 && MovieId != 5;
-    int Play;
-
-
-
-
-    if (MovieMessage) {
-        LoadMovieMessage(MovieId);
-        SetMovieMessageMovie();
-    }
-
-
-    Play = PlayMovie(MovieFilePath[GameSt.Pal50Hz][GameSt.VoiceLanguage][MovieId]);
-
-    if (MovieMessage)
-        ClearMovieMessage();
-
-
-    if (Play) {
-
-#elif defined(VERSION_JPN)
+#ifdef VERSION_JPN
     if (PlayMovie((unsigned char *)MovieFilePath[MovieId])) {
-#elif defined(VERSION_KOR)
-
-    int MovieMessage = MovieId != 0;
-    int Play;
-
-
-
-
-    if (MovieMessage) {
-        LoadMovieMessage(MovieId);
-        SetMovieMessageMovie();
+        TransFontTex();
+        ResetDraw();
+        Vu1SendProg();
+        return 1;
     }
-
-
-    Play = PlayMovie(MovieFilePath[MovieId]);
-
-    if (MovieMessage)
-        ClearMovieMessage();
-
-
-    if (Play) {
-
+    return 0;
 #else
 
+#ifdef VERSION_PAL
+    int MovieMessage = MovieId != 0 && MovieId != 5;
+#else
     int MovieMessage = MovieId != 0;
+#endif
     int Play;
 
 
@@ -491,11 +452,17 @@ int SetKuonMovie(int MovieId)
     }
 
 
-    if (GameSt.VoiceLanguage == 1)
+#ifdef VERSION_PAL
+    Play = PlayMovie(MovieFilePath[GameSt.Pal50Hz][GameSt.VoiceLanguage][MovieId]);
+#elif defined(VERSION_KOR)
+    Play = PlayMovie(MovieFilePath[MovieId]);
+#else
+    if (GameSt.VoiceLanguage == VOICE_ENGLISH)
         Play = PlayMovie(MovieFilePathEnglish[MovieId]);
 
     else
         Play = PlayMovie(MovieFilePath[MovieId]);
+#endif
 
     if (MovieMessage)
         ClearMovieMessage();
@@ -503,20 +470,11 @@ int SetKuonMovie(int MovieId)
 
     if (Play) {
 
-#endif
         TransFontTex();
-#ifndef VERSION_JPN
 
-#endif
         ResetDraw();
         Vu1SendProg();
-#ifdef VERSION_JPN
-        return 1;
-#endif
     }
-#ifdef VERSION_JPN
-    return 0;
-#else
 
     return Play;
 #endif
@@ -527,7 +485,7 @@ int SetKuonMovie(int MovieId)
 
 
 
-static void _MovieMessage(int)
+static void _MovieMessage(int frame)
 {
 
 

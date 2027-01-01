@@ -814,6 +814,7 @@ static void DrawSelectString(unsigned char *lpString, float Y);
 
 
 
+
 #ifdef VERSION_PAL
 /* The places of the pictures that are not the same in French and German. */
 static void SetTitleLanguage(unsigned char Language) /* derived name */
@@ -821,9 +822,7 @@ static void SetTitleLanguage(unsigned char Language) /* derived name */
     TEXPOS *lpTexPosInfo;
     CURSOR_INFO *lpCursorInfo;
     int i;
-#endif
 
-#ifdef VERSION_PAL
     if (Language != TEXT_ENGLISH) {
         lpTexPosInfo = &TexPosInfo[10];
         lpTexPosInfo->x = 428;
@@ -1098,7 +1097,7 @@ void TitleLoop(int AfterClear)
     else if (AfterClear) {
 
         KnMenuMng_CallMenu(KUON_MENU__END_SAVE_MENU, NULL, 0);
-        GameSt.GameMode = 2;
+        GameSt.GameMode = GAME_MODE_MENU;
         TitleMng.State = TITLE_END_SAVE_MENU;
 
         GameSt.ClearCount[GameSt.PlayerId] = 1;
@@ -1108,7 +1107,7 @@ void TitleLoop(int AfterClear)
     }
 
     else {
-        SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+        SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
         TitleMng.State = TITLE_IN;
         TitleMng.BGMStart = 0;
         TitleMng.LogoAlpha = 128;
@@ -1237,9 +1236,9 @@ void TitleLoop(int AfterClear)
 
 
     if (TitleMng.Select != 3) {
-        GameSt.GameMode = 0; }
+        GameSt.GameMode = GAME_MODE_GAME; }
     else {
-        GameSt.GameMode = 4;
+        GameSt.GameMode = GAME_MODE_MINIGAME;
         BrightnessBK = GameSt.Brightness;
         MiniGameReturn = 1;
         GameSt.Brightness = 0;
@@ -1274,7 +1273,7 @@ static void TitleControl(void)
         break;
     case TITLE_LOGO1:
         if (++TitleMng.Counter >= 180) {
-            SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_OUT, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
             TitleMng.State = TITLE_LOGO1_OUT;
         }
         else if (CheckSkip()) {
@@ -1285,7 +1284,7 @@ static void TitleControl(void)
         if (CheckFadeEnd()) {
         LOGO1_END: /* derived name */
 
-            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
 #ifdef VERSION_JPN
             TitleMng.State = TITLE_LOGO3_IN;
 #else
@@ -1315,7 +1314,7 @@ static void TitleControl(void)
         break;
     case TITLE_LOGO2:
         if (++TitleMng.Counter >= 180) {
-            SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_OUT, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
             TitleMng.State = TITLE_LOGO2_OUT;
         }
         else if (CheckSkip()) {
@@ -1326,7 +1325,7 @@ static void TitleControl(void)
         if (CheckFadeEnd()) {
         LOGO2_END: /* derived name */
 
-            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
             TitleMng.State = TITLE_IN;
             TitleMng.BGMStart = 0;
             TitleMng.LogoAlpha = 128;
@@ -1361,7 +1360,7 @@ static void TitleControl(void)
         break;
     case TITLE_LOGO3:
         if (++TitleMng.Counter >= 180 || CheckSkip()) {
-            SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_OUT, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
             TitleMng.State = TITLE_LOGO3_OUT;
         }
         break;
@@ -1387,7 +1386,7 @@ static void TitleControl(void)
 
     case TITLE_LOGO3_OUT:
         if (CheckFadeEnd()) {
-            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
             TitleMng.State = TITLE_IN;
             TitleMng.BGMStart = 0;
             TitleMng.LogoAlpha = 128;
@@ -1620,12 +1619,12 @@ static void TitleControl(void)
             if (TitleMng.NextState == TITLE_END || TitleMng.NextState == 0) {
                 if (TitleMng.BGMStart == 1) {
 
-                    SetVagStmFade(0, 1, 60);
+                    SetVagStmFade(VAGSTM_TRACK_BGM, VAGSTM_FADE_STOP, 60);
                 }
                 TitleMng.BGMStart = 2;
             }
 
-            SetFadeMng(5, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_OUT_KEEP, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
             TitleMng.State = TITLE_SELECT_OUT;
         }
         break;
@@ -1656,7 +1655,7 @@ static void TitleControl(void)
     case TITLE_LOAD_MENU:
     case TITLE_OPTION_MENU:
         KnMenuMng_Update(0);
-        if (GameSt.GameMode != 2) {
+        if (GameSt.GameMode != GAME_MODE_MENU) {
 
             if (Menu_IsLoaded()) {
 
@@ -1671,7 +1670,7 @@ static void TitleControl(void)
                 if (TitleMng.BGMStart == 1) {
 
 
-                    StopVagStm(0);
+                    StopVagStm(VAGSTM_TRACK_BGM);
                 }
                 TitleMng.BGMStart = 2;
 
@@ -1681,7 +1680,7 @@ static void TitleControl(void)
 
 
             else {
-                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+                SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
                 TitleMng.State = TITLE_SELECT_IN;
                 TitleMng.SelectFlag = 0;
                 TitleMng.SelectRate = 0.0f;
@@ -1694,7 +1693,7 @@ static void TitleControl(void)
 
     case TITLE_END_SAVE_MENU:
         KnMenuMng_Update(0);
-        if (GameSt.GameMode == 0) {
+        if (GameSt.GameMode == GAME_MODE_GAME) {
 
 
 
@@ -1703,11 +1702,11 @@ static void TitleControl(void)
 
 
             if (GameSt.PlayerId == 2) {
-                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+                SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
                 TitleMng.State = TITLE_LOGO1_IN;
             }
             else {
-                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+                SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
                 TitleMng.State = TITLE_SAVED_IN;
             }
 
@@ -1725,14 +1724,14 @@ static void TitleControl(void)
 
             if (TitleMng.NextState == TITLE_LOAD_MENU) {
                 KnMenuMng_CallMenu(KUON_MENU__LOAD_MENU, NULL, 0);
-                GameSt.GameMode = 2;
+                GameSt.GameMode = GAME_MODE_MENU;
             }
             else if (TitleMng.NextState == TITLE_OPTION_MENU) {
                 KnMenuMng_CallMenu(KUON_MENU__SET_MENU, NULL, 0);
-                GameSt.GameMode = 2;
+                GameSt.GameMode = GAME_MODE_MENU;
             }
             else
-                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+                SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
             TitleMng.State = TitleMng.NextState;
         }
         break;
@@ -1752,7 +1751,7 @@ static void TitleControl(void)
 
         if (CheckDecide()) {
             SND_Play2D(11, 100, 0);
-            SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_OUT, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
 
             TitleMng.NextState = TITLE_MODE_IN;
             TitleMng.State = TITLE_CHAPTER_OUT;
@@ -1766,7 +1765,7 @@ static void TitleControl(void)
         }
         else if (CheckCancel()) {
             SND_Play2D(19, 100, 0);
-            SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_OUT, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
             TitleMng.NextState = TITLE_SELECT_IN;
 
             TitleMng.State = TITLE_CHAPTER_OUT;
@@ -1792,7 +1791,7 @@ static void TitleControl(void)
     case TITLE_CHAPTER_OUT:
         UpdateChapterCursor();
         if (CheckFadeEnd()) {
-            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
             TitleMng.State = TitleMng.NextState;
             TitleMng.SelectFlag = 0;
             TitleMng.SelectRate = 0.0f;
@@ -1876,7 +1875,7 @@ static void TitleControl(void)
                 }
             } else if (CheckCancel()) {
                 SND_Play2D(19, 100, 0);
-                SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+                SetFadeMng(FADE_OUT, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
                 TitleMng.NextState = TITLE_CHAPTER_IN;
                 TitleMng.State = TITLE_MODE_OUT;
             }
@@ -2009,7 +2008,7 @@ static void TitleControl(void)
 
                 if (TitleMng.BGMStart == 1) {
 
-                    SetVagStmFade(0, 1, 60);
+                    SetVagStmFade(VAGSTM_TRACK_BGM, VAGSTM_FADE_STOP, 60);
                 }
                 TitleMng.BGMStart = 2;
 
@@ -2018,7 +2017,7 @@ static void TitleControl(void)
                 case 1: SetSceneLoad(90, 0); break;
                 case 2: SetSceneLoad(87, 0);
                     break; }
-                SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+                SetFadeMng(FADE_OUT, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
                 if (BrightnessSet == 0)
                     BrightnessSet = 1;
                 if (GameSt.PlayerId == 0)
@@ -2040,7 +2039,7 @@ static void TitleControl(void)
 
     case TITLE_MODE_OUT:
         if (CheckFadeEnd()) {
-            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
             if (BrightnessSet == 1) {
                 TitleMng.State = TITLE_BRIGHTNESS_IN;
                 BrightnessSet = 2;
@@ -2107,7 +2106,7 @@ static void TitleControl(void)
         if (CheckDecide()) {
             SND_Play2D(11, 100, 0);
             TitleMng.State = TITLE_BRIGHTNESS_OUT;
-            SetFadeMng(5, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_OUT_KEEP, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
             SetPadDefaultRepeat();
         }
         else if (CheckCancel()) {
@@ -2120,7 +2119,7 @@ static void TitleControl(void)
 
             TitleMng.State = TitleMng.NextState;
             if (TitleMng.NextState == TITLE_STORY_IN)
-                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+                SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
         }
         break;
 
@@ -2156,7 +2155,7 @@ static void TitleControl(void)
         if (CheckFadeEnd()) {
 
 
-            StopVagStm(0);
+            StopVagStm(VAGSTM_TRACK_BGM);
 
             PlayBgmVagStm(0, 13);
 
@@ -2174,15 +2173,15 @@ static void TitleControl(void)
         if (TitleMng.Counter > 2666) {
 #endif
         STORY_END: /* derived name */
-            SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_OUT, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
             TitleMng.State = TITLE_STORY_OUT;
 
 
-            SetVagStmFade(0, 1, 60);
+            SetVagStmFade(VAGSTM_TRACK_BGM, VAGSTM_FADE_STOP, 60);
 
         }
 
-        else if (CheckSkip() && CheckVagStmState(0) == 4) {
+        else if (CheckSkip() && CheckVagStmState(VAGSTM_TRACK_BGM) == VAGSTM_STATE_PLAY) {
 
 
 
@@ -2201,7 +2200,7 @@ static void TitleControl(void)
     case TITLE_STORY_OUT:
         TitleMng.Counter++;
         if (CheckFadeEnd()) {
-            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
             TitleMng.State = TITLE_END;
         }
         break;
@@ -2214,13 +2213,13 @@ static void TitleControl(void)
         break;
     case TITLE_SAVED:
         if (CheckSkip()) {
-            SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_OUT, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
             TitleMng.State = TITLE_SAVED_OUT;
         }
         break;
     case TITLE_SAVED_OUT:
         if (CheckFadeEnd()) {
-            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
 
             TitleMng.State = TITLE_CLEAR_CHECK;
             TitleMng.Port = 0;
@@ -2331,7 +2330,7 @@ static void TitleControl(void)
 
 
 
-                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+                SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
                 TitleMng.State = TITLE_LOGO1_IN;
             }
 
@@ -2417,7 +2416,7 @@ static void TitleControl(void)
                     TitleMng.MaxLevel[1] = 4;
                 if (GameSt.ClearCount[2])
                     TitleMng.MaxLevel[2] = 4;
-                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+                SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
                 TitleMng.State = TITLE_CHAPTER_IN;
                 if (!GameSt.ClearCount[0])
                     GameSt.PlayerId = 0;
@@ -2530,7 +2529,7 @@ static void TitleControl(void)
     case TITLE_FILE_WAIT:
         if (!FileCheckAsyncBusy()) {
             TitleMng.State = TitleMng.NextState;
-            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
         }
         break;
     }
@@ -2541,7 +2540,7 @@ static void TitleControl(void)
 
 
 
-        StopVagStm(0);
+        StopVagStm(VAGSTM_TRACK_BGM);
 
         PlayBgmVagStm(0, 0);
 
@@ -2571,7 +2570,7 @@ static void CheckMCResult(void)
     }
 
     else if (TitleMng.Select == 2) {
-        SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+        SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
         TitleMng.State = TITLE_LOGO1_IN;
     }
 
@@ -2589,7 +2588,7 @@ static void CheckMCResult(void)
                 break; }
         }
         if (Result & 16) {
-            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
             TitleMng.State = TITLE_LOGO1_IN;
         }
         else {
@@ -2763,7 +2762,7 @@ static void TitleDraw(void)
         *((unsigned long *)lpPacket)++ = GS_CLAMP_1;
     }
     else {
-        *((unsigned long *)lpPacket)++ = 5;
+        *((unsigned long *)lpPacket)++ = GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
         *((unsigned long *)lpPacket)++ = GS_CLAMP_1;
     }
 
@@ -3837,8 +3836,8 @@ static void TitleDraw(void)
 
 
 
-            unsigned char Alpha[5] = {0, 48, 128, 48, 0}; int Cursor; int i;
-            int j;
+            unsigned char Alpha[5] = {0, 48, 128, 48, 0};
+            int Cursor, i, j;
             FONT_COLOR Color = {127, 127, 127, 127};
 
 
@@ -4580,8 +4579,8 @@ static void LoadTitleModel(void)
 
     FileReadControl(0);
 
-    lpMdlMng = &MdlMng[222];
-    lpMdlData = &MdlData[127];
+    lpMdlMng = &MdlMng[MDLMNG_DRAMA + 3];
+    lpMdlData = &MdlData[MDLDATA_DRAMA + 3];
 
     if (lpMdlData->lpVmdHead) {
 
@@ -4591,8 +4590,8 @@ static void LoadTitleModel(void)
         lpMdlMng->Pos[2] = 23.18f;
     }
 
-    lpMdlMng = &MdlMng[219];
-    lpMdlData = &MdlData[124];
+    lpMdlMng = &MdlMng[MDLMNG_DRAMA];
+    lpMdlData = &MdlData[MDLDATA_DRAMA];
     for (i = 0; i < 3; i++, lpMdlMng++, lpMdlData++) {
         if (lpMdlData->lpVmdHead)
 
@@ -4623,7 +4622,7 @@ static void LoadTitleModel(void)
 
 static void SetCharaPos(int Mode)
 {
-    struct _mdlmng *lpMdlMng = &MdlMng[219];
+    struct _mdlmng *lpMdlMng = &MdlMng[MDLMNG_DRAMA];
     int i;
     float Pos[3];
 
@@ -4683,11 +4682,11 @@ static void FreeTitleModel(void) /* derived name */
     MDL_DATA *lpMdlData;
     int i;
 
-    lpMdlMng = &MdlMng[219];
+    lpMdlMng = &MdlMng[MDLMNG_DRAMA];
     for (i = 0; i < 4; i++, lpMdlMng++) {
         FreeMdlMng(lpMdlMng);
     }
-    lpMdlData = &MdlData[124];
+    lpMdlData = &MdlData[MDLDATA_DRAMA];
     for (i = 0; i < 4; i++, lpMdlData++) {
         if (lpMdlData->lpVmdHead) {
             FreeMdlData(lpMdlData, 1);
@@ -4710,7 +4709,7 @@ static void DrawTitleModel(void)
     struct _mdlmng *lpMdlMng;
     int i;
 
-    GameSt.GameMode = 2;
+    GameSt.GameMode = GAME_MODE_MENU;
 
 
     KnMenuWindMng_Update();
@@ -4723,7 +4722,7 @@ static void DrawTitleModel(void)
     SetPointLight(0);
 
 
-    lpMdlMng = &MdlMng[222];
+    lpMdlMng = &MdlMng[MDLMNG_DRAMA + 3];
 
     if (lpMdlMng->bUse) {
 
@@ -4737,7 +4736,7 @@ static void DrawTitleModel(void)
     SetPointLight(1);
 
 
-    lpMdlMng = &MdlMng[219];
+    lpMdlMng = &MdlMng[MDLMNG_DRAMA];
     for (i = 0; i < 3; i++, lpMdlMng++) {
         if (lpMdlMng->bUse)
 
@@ -4749,7 +4748,7 @@ static void DrawTitleModel(void)
                 DrawModel(lpMdlMng); }
     }
 
-    GameSt.GameMode = 0;
+    GameSt.GameMode = GAME_MODE_GAME;
 }
 
 

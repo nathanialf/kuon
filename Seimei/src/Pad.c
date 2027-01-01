@@ -293,7 +293,7 @@ static void UpdatePadVibPlan(void)
 
 
 
-/* The two below are derived: the line table gives their expansions one source line each. */
+/* The motors of a port off, and a vibration in waiting dropped. */
 static void ClearPadLargeVib(int port) /* derived name */
 {
     PADVIB *lpPadVib = &PadVib[port];
@@ -423,7 +423,7 @@ static void ClearPadVibPlan(int no) /* derived name */
 
 
 
-/* Derived: the line table gives its expansion one source line. */
+/* The start button stops the game and lets it go on. */
 static void PadPause(void) /* derived name */
 {
     PADDATA *lpPad = lpPadData[GameSt.padport];
@@ -436,11 +436,12 @@ static void PadPause(void) /* derived name */
             GameSt.Pause = !GameSt.Pause;
         else if (!GameSt.Pause && fspad_PadGetState(GameSt.padport, 0) == scePadStateDiscon)
             GameSt.Pause = 1;
+    }
 #else
     if (CheckPauseEnable() && lpPad->edge.bit.start) {
         GameSt.Pause = !GameSt.Pause;
-#endif
     }
+#endif
 }
 
 
@@ -651,8 +652,8 @@ int CheckResetPad(void)
 
 int CheckPadEnable(unsigned char port)
 {
-    if (PadState[port] != 2 && PadState[port] != 6) return 0;
-    if (PadReqState[port] != 0) { return 0; }
+    if (PadState[port] != scePadStateFindCTP1 && PadState[port] != scePadStateStable) return 0;
+    if (PadReqState[port] != scePadReqStateComplete) { return 0; }
     return 1;
 }
 

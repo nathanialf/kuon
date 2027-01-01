@@ -7,6 +7,8 @@
 
 #include "Snd.h"
 
+#define SND_NO_VOICE 81 /* what the play functions return on failure; derived name */
+
 typedef enum {
     SND_ROLLOFF_LINEAR,
     SND_ROLLOFF_MINDISTANCE,

@@ -97,28 +97,28 @@ static unsigned char GetSavePointID(unsigned char SceneNo)
     return 200;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* What a procedure of the card does now: a request, then the wait for its end.  Derived names. */
+#define MC_STATE_IDLE 0
+#define MC_STATE_INFO 1
+#define MC_STATE_INFO_WAIT 2
+#define MC_STATE_DIR 4
+#define MC_STATE_DIR_WAIT 5
+#define MC_STATE_LOAD_SYS 6
+#define MC_STATE_LOAD_SYS_WAIT 7
+#define MC_STATE_LOAD_DATA 8
+#define MC_STATE_LOAD_DATA_WAIT 9
+#define MC_STATE_MKDIR 10
+#define MC_STATE_MKDIR_WAIT 11
+#define MC_STATE_SAVE_SYS 12
+#define MC_STATE_SAVE_SYS_WAIT 13
+#define MC_STATE_SAVE_DATA 14
+#define MC_STATE_SAVE_DATA_WAIT 15
+#define MC_STATE_SAVE_ICON 16
+#define MC_STATE_SAVE_ICON_WAIT 17
+#define MC_STATE_SAVE_ICON_SYS 18
+#define MC_STATE_SAVE_ICON_SYS_WAIT 19
+#define MC_STATE_FORMAT 20
+#define MC_STATE_FORMAT_WAIT 21
 
 
 
@@ -210,7 +210,7 @@ int MemoryCardStart(unsigned char Mode, unsigned char Port, unsigned char Data)
 
 
 
-    if (lpMCMng->State != 0)
+    if (lpMCMng->State != MC_STATE_IDLE)
         return -1;
 
     lpMCMng->Mode = Mode;
@@ -219,47 +219,47 @@ int MemoryCardStart(unsigned char Mode, unsigned char Port, unsigned char Data)
     lpMCMng->Data = Data;
     lpMCMng->Retry = 0;
     switch (Mode) {
-    case 0:
-        lpMCMng->State = 1;
+    case MC_MODE_CHECK:
+        lpMCMng->State = MC_STATE_INFO;
         lpMCMng->Function = MCProcCheck;
 
 
 
 
 
-        lpMCMng->Message[Port] = 0;
+        lpMCMng->Message[Port] = MC_MSG_NONE;
 
         break;
-    case 6:
-        lpMCMng->State = 1;
+    case MC_MODE_EASY_CHECK:
+        lpMCMng->State = MC_STATE_INFO;
         lpMCMng->Function = MCProcEasyCheck;
-        lpMCMng->Message[Port] = 0;
+        lpMCMng->Message[Port] = MC_MSG_NONE;
         break;
-    case 1:
-        lpMCMng->State = 1;
+    case MC_MODE_LOAD_LIST:
+        lpMCMng->State = MC_STATE_INFO;
         lpMCMng->Function = MCProcLoadList;
-        lpMCMng->Message[Port] = 0;
+        lpMCMng->Message[Port] = MC_MSG_NONE;
         break;
-    case 2:
-        lpMCMng->State = 1;
+    case MC_MODE_LOAD_DATA:
+        lpMCMng->State = MC_STATE_INFO;
         lpMCMng->Function = MCProcLoadData;
-        lpMCMng->Message[Port] = 0;
+        lpMCMng->Message[Port] = MC_MSG_NONE;
         break;
-    case 3:
-        lpMCMng->State = 1;
+    case MC_MODE_SAVE_DATA:
+        lpMCMng->State = MC_STATE_INFO;
         lpMCMng->Function = MCProcSaveData;
-        lpMCMng->Message[Port] = 0;
+        lpMCMng->Message[Port] = MC_MSG_NONE;
         break;
-    case 4:
-        lpMCMng->State = 1;
+    case MC_MODE_SAVE_HEADER:
+        lpMCMng->State = MC_STATE_INFO;
 
         lpMCMng->Function = MCProcLoadList;
-        lpMCMng->Message[Port] = 0;
+        lpMCMng->Message[Port] = MC_MSG_NONE;
         break;
-    case 5:
-        lpMCMng->State = 1;
+    case MC_MODE_FORMAT:
+        lpMCMng->State = MC_STATE_INFO;
         lpMCMng->Function = MCProcFormat;
-        lpMCMng->Message[Port] = 0;
+        lpMCMng->Message[Port] = MC_MSG_NONE;
         break;
     }
 
@@ -275,20 +275,20 @@ int MemoryCardProc(void)
 {
     int Ret;
 
-    if (lpMCMng->State == 0)
+    if (lpMCMng->State == MC_STATE_IDLE)
         return 0;
 
     Ret = lpMCMng->Function();
 
 
     if (Ret != 0) {
-        if (Ret > 0 && lpMCMng->Mode == 4 && lpMCMng->Function == MCProcLoadList) {
-            lpMCMng->State = 1;
+        if (Ret > 0 && lpMCMng->Mode == MC_MODE_SAVE_HEADER && lpMCMng->Function == MCProcLoadList) {
+            lpMCMng->State = MC_STATE_INFO;
             lpMCMng->Function = MCProcSaveHeader;
             Ret = 0;
         }
         else {
-            lpMCMng->State = 0;
+            lpMCMng->State = MC_STATE_IDLE;
         }
     }
 
@@ -306,7 +306,7 @@ static int MCProcCheck(void)
 
     switch (lpMCMng->State)
     {
-    case 1:
+    case MC_STATE_INFO:
         Ret = fsmc_GetFileInfo(lpMCMng->Port, lpMCMng->Slot);
         if (Ret != 0)
         {
@@ -314,10 +314,10 @@ static int MCProcCheck(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 2;
+        lpMCMng->State = MC_STATE_INFO_WAIT;
         lpMCMng->Retry = 0;
 
-    case 2:
+    case MC_STATE_INFO_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
@@ -330,14 +330,14 @@ static int MCProcCheck(void)
 
 
 
-        if (lpMCMng->Message[lpMCMng->Port] != 0 && lpMCMng->Message[lpMCMng->Port] != 2)
-
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_NONE &&
+            lpMCMng->Message[lpMCMng->Port] != MC_MSG_CHANGED)
             return -1;
 
 
-        lpMCMng->State = 4;
+        lpMCMng->State = MC_STATE_DIR;
 
-    case 4:
+    case MC_STATE_DIR:
         Ret = fsmc_GetDir(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME, 0, 8, MCLoadList);
         if (Ret != 0)
         {
@@ -345,10 +345,10 @@ static int MCProcCheck(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 5;
+        lpMCMng->State = MC_STATE_DIR_WAIT;
         lpMCMng->Retry = 0;
 
-    case 5:
+    case MC_STATE_DIR_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         MCLoadListNum = fsmc_GetDirPoints();
@@ -368,10 +368,10 @@ static int MCProcCheck(void)
 #ifdef VERSION_JPN
         if (MCLoadListNum == 0) {
 #else
-        if (MCLoadListNum == 0 && lpMCMng->Message[lpMCMng->Port] != 2) {
+        if (MCLoadListNum == 0 && lpMCMng->Message[lpMCMng->Port] != MC_MSG_CHANGED) {
 #endif
             if (GetNeedCluster(0) > fsmc_GetFreeMemory(lpMCMng->Port, lpMCMng->Slot)) {
-                lpMCMng->Message[lpMCMng->Port] = 31;
+                lpMCMng->Message[lpMCMng->Port] = MC_MSG_LACKING;
                 return -1;
             }
         }
@@ -393,7 +393,7 @@ static int MCProcEasyCheck(void)
 
     switch (lpMCMng->State)
     {
-    case 1:
+    case MC_STATE_INFO:
         Ret = fsmc_GetFileInfo(lpMCMng->Port, lpMCMng->Slot);
         if (Ret != 0)
         {
@@ -401,10 +401,10 @@ static int MCProcEasyCheck(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 2;
+        lpMCMng->State = MC_STATE_INFO_WAIT;
         lpMCMng->Retry = 0;
 
-    case 2:
+    case MC_STATE_INFO_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
@@ -417,8 +417,8 @@ static int MCProcEasyCheck(void)
 
 
 
-        if (lpMCMng->Message[lpMCMng->Port] != 0 && lpMCMng->Message[lpMCMng->Port] != 2)
-
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_NONE &&
+            lpMCMng->Message[lpMCMng->Port] != MC_MSG_CHANGED)
             return -1;
 
         return 1;
@@ -438,7 +438,7 @@ static int MCProcLoadList(void)
 
     switch (lpMCMng->State)
     {
-    case 1:
+    case MC_STATE_INFO:
         Ret = fsmc_GetFileInfo(lpMCMng->Port, lpMCMng->Slot);
         if (Ret != 0)
         {
@@ -446,17 +446,17 @@ static int MCProcLoadList(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 2;
+        lpMCMng->State = MC_STATE_INFO_WAIT;
         lpMCMng->Retry = 0;
 
-    case 2:
+    case MC_STATE_INFO_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] == 3 || lpMCMng->Message[lpMCMng->Port] == 4)
+        if (lpMCMng->Message[lpMCMng->Port] == MC_MSG_NO_FORMAT || lpMCMng->Message[lpMCMng->Port] == MC_MSG_NO_FORMAT_2)
         {
-            lpMCMng->Message[lpMCMng->Port] = 0;
+            lpMCMng->Message[lpMCMng->Port] = MC_MSG_NONE;
             MCLoadListNum = 0;
 
             memset(&SaveSys, 0, sizeof(SaveSys));
@@ -466,13 +466,13 @@ static int MCProcLoadList(void)
             return 1;
         }
 
-        if (lpMCMng->Message[lpMCMng->Port] != 0 && lpMCMng->Message[lpMCMng->Port] != 2)
-
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_NONE &&
+            lpMCMng->Message[lpMCMng->Port] != MC_MSG_CHANGED)
             return -1;
 
-        lpMCMng->State = 4;
+        lpMCMng->State = MC_STATE_DIR;
 
-    case 4:
+    case MC_STATE_DIR:
         Ret = fsmc_GetDir(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME, 0, 8, MCLoadList);
         if (Ret != 0)
         {
@@ -480,16 +480,16 @@ static int MCProcLoadList(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 5;
+        lpMCMng->State = MC_STATE_DIR_WAIT;
         lpMCMng->Retry = 0;
 
-    case 5:
+    case MC_STATE_DIR_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         MCLoadListNum = fsmc_GetDirPoints();
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] != 0)
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_NONE)
             return -1;
 
         if (MCLoadListNum == 0)
@@ -500,10 +500,10 @@ static int MCProcLoadList(void)
 
             return 1;
         }
-        lpMCMng->State = 6;
+        lpMCMng->State = MC_STATE_LOAD_SYS;
 
 
-    case 6:
+    case MC_STATE_LOAD_SYS:
         Ret = fsmc_DataRead(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/" SAVE_NAME, &SaveSys,
                             sizeof(SaveSys));
 
@@ -514,15 +514,15 @@ static int MCProcLoadList(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 7;
+        lpMCMng->State = MC_STATE_LOAD_SYS_WAIT;
         lpMCMng->Retry = 0;
 
-    case 7:
+    case MC_STATE_LOAD_SYS_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] != 72)
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_LOAD_OK)
             return -1;
 
         return 1;
@@ -542,7 +542,7 @@ static int MCProcLoadData(void)
 
     switch (lpMCMng->State)
     {
-    case 1:
+    case MC_STATE_INFO:
         Ret = fsmc_GetFileInfo(lpMCMng->Port, lpMCMng->Slot);
         if (Ret != 0)
         {
@@ -550,20 +550,20 @@ static int MCProcLoadData(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 2;
+        lpMCMng->State = MC_STATE_INFO_WAIT;
         lpMCMng->Retry = 0;
 
-    case 2:
+    case MC_STATE_INFO_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] != 0) {
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_NONE) {
             return -1;
         }
-        lpMCMng->State = 8;
+        lpMCMng->State = MC_STATE_LOAD_DATA;
 
-    case 8:
+    case MC_STATE_LOAD_DATA:
         sprintf((char *)FileName, "/" SAVE_NAME "/" SAVE_NAME "%02d", lpMCMng->Data);
         Ret = fsmc_DataRead(lpMCMng->Port, lpMCMng->Slot, (char *)FileName, &SaveData, sizeof(SaveData));
         if (Ret != 0)
@@ -572,15 +572,15 @@ static int MCProcLoadData(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 9;
+        lpMCMng->State = MC_STATE_LOAD_DATA_WAIT;
         lpMCMng->Retry = 0;
 
-    case 9:
+    case MC_STATE_LOAD_DATA_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] != 72)
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_LOAD_OK)
             return -1;
 
         CopyLoadData(lpMCMng->Data);
@@ -604,7 +604,7 @@ static int MCProcSaveData(void)
 
     switch (lpMCMng->State)
     {
-    case 1:
+    case MC_STATE_INFO:
         Ret = fsmc_GetFileInfo(lpMCMng->Port, lpMCMng->Slot);
         if (Ret != 0)
         {
@@ -612,15 +612,15 @@ static int MCProcSaveData(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 2;
+        lpMCMng->State = MC_STATE_INFO_WAIT;
         lpMCMng->Retry = 0;
 
-    case 2:
+    case MC_STATE_INFO_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] != 0) {
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_NONE) {
             return -1;
         }
 
@@ -628,14 +628,14 @@ static int MCProcSaveData(void)
         {
             if (SaveSys.SaveDataHeader[lpMCMng->Data].Use == 0 && fsmc_GetFreeMemory(lpMCMng->Port, lpMCMng->Slot) < 2)
             {
-                lpMCMng->Message[lpMCMng->Port] = 31;
+                lpMCMng->Message[lpMCMng->Port] = MC_MSG_LACKING;
                 return -1;
             }
             goto save;
         }
-        lpMCMng->State = 10;
+        lpMCMng->State = MC_STATE_MKDIR;
 
-    case 10:
+    case MC_STATE_MKDIR:
         Ret = fsmc_MkDir(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME);
         if (Ret != 0)
         {
@@ -643,10 +643,10 @@ static int MCProcSaveData(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 11;
+        lpMCMng->State = MC_STATE_MKDIR_WAIT;
         lpMCMng->Retry = 0;
 
-    case 11:
+    case MC_STATE_MKDIR_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
 
@@ -658,9 +658,9 @@ static int MCProcSaveData(void)
 
     save:
         MakeSaveData(lpMCMng->Data);
-        lpMCMng->State = 14;
+        lpMCMng->State = MC_STATE_SAVE_DATA;
 
-    case 14:
+    case MC_STATE_SAVE_DATA:
         sprintf((char *)FileName, "/" SAVE_NAME "/" SAVE_NAME "%02d", lpMCMng->Data);
         Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, (char *)FileName, &SaveData, sizeof(SaveData));
         if (Ret != 0)
@@ -669,21 +669,21 @@ static int MCProcSaveData(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 15;
+        lpMCMng->State = MC_STATE_SAVE_DATA_WAIT;
         lpMCMng->Retry = 0;
 
-    case 15:
+    case MC_STATE_SAVE_DATA_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] != 62)
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_SAVE_OK)
             return -1;
 
-        lpMCMng->State = 12;
+        lpMCMng->State = MC_STATE_SAVE_SYS;
 
 
-    case 12:
+    case MC_STATE_SAVE_SYS:
         Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/" SAVE_NAME, &SaveSys,
                              sizeof(SaveSys));
 
@@ -694,23 +694,23 @@ static int MCProcSaveData(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 13;
+        lpMCMng->State = MC_STATE_SAVE_SYS_WAIT;
         lpMCMng->Retry = 0;
 
-    case 13:
+    case MC_STATE_SAVE_SYS_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] != 62)
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_SAVE_OK)
             return -1;
 
 
         if (MCLoadListNum != 0)
             return 1;
-        lpMCMng->State = 16;
+        lpMCMng->State = MC_STATE_SAVE_ICON;
 
-    case 16:
+    case MC_STATE_SAVE_ICON:
         Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/view.ico", lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
         if (Ret != 0)
         {
@@ -718,20 +718,20 @@ static int MCProcSaveData(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 17;
+        lpMCMng->State = MC_STATE_SAVE_ICON_WAIT;
         lpMCMng->Retry = 0;
 
-    case 17:
+    case MC_STATE_SAVE_ICON_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] != 62)
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_SAVE_OK)
             return -1;
 
-        lpMCMng->State = 18;
+        lpMCMng->State = MC_STATE_SAVE_ICON_SYS;
 
-    case 18:
+    case MC_STATE_SAVE_ICON_SYS:
         Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/icon.sys", lpMCMng->lpIconSys, sizeof(ICON_SYS));
         if (Ret != 0)
         {
@@ -739,15 +739,15 @@ static int MCProcSaveData(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 19;
+        lpMCMng->State = MC_STATE_SAVE_ICON_SYS_WAIT;
         lpMCMng->Retry = 0;
 
-    case 19:
+    case MC_STATE_SAVE_ICON_SYS_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] != 62)
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_SAVE_OK)
             return -1;
 
 
@@ -769,7 +769,7 @@ static int MCProcSaveHeader(void)
 
     switch (lpMCMng->State)
     {
-    case 1:
+    case MC_STATE_INFO:
         Ret = fsmc_GetFileInfo(lpMCMng->Port, lpMCMng->Slot);
         if (Ret != 0)
         {
@@ -777,23 +777,23 @@ static int MCProcSaveHeader(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 2;
+        lpMCMng->State = MC_STATE_INFO_WAIT;
         lpMCMng->Retry = 0;
 
-    case 2:
+    case MC_STATE_INFO_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] != 0) {
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_NONE) {
             return -1;
         }
 
         if (MCLoadListNum != 0)
             goto save;
-        lpMCMng->State = 10;
+        lpMCMng->State = MC_STATE_MKDIR;
 
-    case 10:
+    case MC_STATE_MKDIR:
         Ret = fsmc_MkDir(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME);
         if (Ret != 0)
         {
@@ -801,10 +801,10 @@ static int MCProcSaveHeader(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 11;
+        lpMCMng->State = MC_STATE_MKDIR_WAIT;
         lpMCMng->Retry = 0;
 
-    case 11:
+    case MC_STATE_MKDIR_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
 
@@ -816,10 +816,10 @@ static int MCProcSaveHeader(void)
 
     save:
         SetSaveClear();
-        lpMCMng->State = 12;
+        lpMCMng->State = MC_STATE_SAVE_SYS;
 
 
-    case 12:
+    case MC_STATE_SAVE_SYS:
         Ret = fsmc_DataWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/" SAVE_NAME, &SaveSys,
                              sizeof(SaveSys));
 
@@ -830,23 +830,23 @@ static int MCProcSaveHeader(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 13;
+        lpMCMng->State = MC_STATE_SAVE_SYS_WAIT;
         lpMCMng->Retry = 0;
 
-    case 13:
+    case MC_STATE_SAVE_SYS_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] != 62)
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_SAVE_OK)
             return -1;
 
 
         if (MCLoadListNum != 0)
             return 1;
-        lpMCMng->State = 16;
+        lpMCMng->State = MC_STATE_SAVE_ICON;
 
-    case 16:
+    case MC_STATE_SAVE_ICON:
         Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/view.ico", lpMCMng->lpIconData[0], lpMCMng->IconSize[0]);
         if (Ret != 0)
         {
@@ -854,20 +854,20 @@ static int MCProcSaveHeader(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 17;
+        lpMCMng->State = MC_STATE_SAVE_ICON_WAIT;
         lpMCMng->Retry = 0;
 
-    case 17:
+    case MC_STATE_SAVE_ICON_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] != 62)
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_SAVE_OK)
             return -1;
 
-        lpMCMng->State = 18;
+        lpMCMng->State = MC_STATE_SAVE_ICON_SYS;
 
-    case 18:
+    case MC_STATE_SAVE_ICON_SYS:
         Ret = fsmc_IconWrite(lpMCMng->Port, lpMCMng->Slot, "/" SAVE_NAME "/icon.sys", lpMCMng->lpIconSys, sizeof(ICON_SYS));
         if (Ret != 0)
         {
@@ -875,15 +875,15 @@ static int MCProcSaveHeader(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 19;
+        lpMCMng->State = MC_STATE_SAVE_ICON_SYS_WAIT;
         lpMCMng->Retry = 0;
 
-    case 19:
+    case MC_STATE_SAVE_ICON_SYS_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] != 62)
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_SAVE_OK)
             return -1;
 
 
@@ -905,7 +905,7 @@ static int MCProcFormat(void)
 
     switch (lpMCMng->State)
     {
-    case 1:
+    case MC_STATE_INFO:
         Ret = fsmc_GetFileInfo(lpMCMng->Port, lpMCMng->Slot);
         if (Ret != 0)
         {
@@ -913,22 +913,22 @@ static int MCProcFormat(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 2;
+        lpMCMng->State = MC_STATE_INFO_WAIT;
         lpMCMng->Retry = 0;
 
-    case 2:
+    case MC_STATE_INFO_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] != 0 && lpMCMng->Message[lpMCMng->Port] != 3 &&
-            lpMCMng->Message[lpMCMng->Port] != 4)
-
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_NONE &&
+            lpMCMng->Message[lpMCMng->Port] != MC_MSG_NO_FORMAT &&
+            lpMCMng->Message[lpMCMng->Port] != MC_MSG_NO_FORMAT_2)
             return -1;
 
-        lpMCMng->State = 20;
+        lpMCMng->State = MC_STATE_FORMAT;
 
-    case 20:
+    case MC_STATE_FORMAT:
         Ret = fsmc_Format(lpMCMng->Port, lpMCMng->Slot);
         if (Ret != 0)
         {
@@ -936,15 +936,15 @@ static int MCProcFormat(void)
             if (++lpMCMng->Retry >= 10) return -1;
             break;
         }
-        lpMCMng->State = 21;
+        lpMCMng->State = MC_STATE_FORMAT_WAIT;
         lpMCMng->Retry = 0;
 
-    case 21:
+    case MC_STATE_FORMAT_WAIT:
         if (fsmc_FuncCheck() > 0)
             break;
         lpMCMng->Message[lpMCMng->Port] = fsmc_MessageCheck();
 
-        if (lpMCMng->Message[lpMCMng->Port] != 52)
+        if (lpMCMng->Message[lpMCMng->Port] != MC_MSG_FORMAT_OK)
             return -1;
 
         return 1;
@@ -1132,7 +1132,7 @@ static void MakeSaveData(int Index)
     SaveData.PlayerInfo.CameraNo = GetCurCamID();
 
 
-    lpMy = &MdlMng[160];
+    lpMy = &MdlMng[MDLMNG_MY];
     lpMyCtrl = lpMy->lpCtrlSt;
     lpEquip = GetMyEquip(lpMy, 0);
 

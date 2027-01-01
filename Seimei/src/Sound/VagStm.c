@@ -268,19 +268,19 @@ int SetUpVagStm(char *fname, unsigned char track, int stream)
 
 
     switch (track) {
-    case 0:
+    case VAGSTM_TRACK_BGM:
         lpVagMng->MaxVol = BgmVol;
         lpVagMng->Vol = BgmVol;
         break;
-    case 5:
+    case VAGSTM_TRACK_GENERAL:
         lpVagMng->MaxVol = BgmVol;
         lpVagMng->Vol = BgmVol;
         lpVagMng->Channel = 2;
         break;
-    case 1:
-    case 2:
-    case 3:
-    case 4:
+    case VAGSTM_TRACK_VOICE:
+    case VAGSTM_TRACK_VOICE + 1:
+    case VAGSTM_TRACK_VOICE + 2:
+    case VAGSTM_TRACK_VOICE + 3:
         lpVagMng->MaxVol = VoiceVol;
         lpVagMng->Vol = VoiceVol;
         break;
@@ -757,12 +757,12 @@ void SetVagMasterVolume(unsigned char Type, unsigned short Vol)
     if (Type == 0) BgmVol = Vol;
     else if (Type == 1) VoiceVol = Vol;
 
-    VagStmMng[0].MaxVol = BgmVol;
-    VagStmMng[5].MaxVol = BgmVol;
-    VagStmMng[1].MaxVol = VoiceVol;
-    VagStmMng[2].MaxVol = VoiceVol;
-    VagStmMng[3].MaxVol = VoiceVol;
-    VagStmMng[4].MaxVol = VoiceVol;
+    VagStmMng[VAGSTM_TRACK_BGM].MaxVol = BgmVol;
+    VagStmMng[VAGSTM_TRACK_GENERAL].MaxVol = BgmVol;
+    VagStmMng[VAGSTM_TRACK_VOICE].MaxVol = VoiceVol;
+    VagStmMng[VAGSTM_TRACK_VOICE + 1].MaxVol = VoiceVol;
+    VagStmMng[VAGSTM_TRACK_VOICE + 2].MaxVol = VoiceVol;
+    VagStmMng[VAGSTM_TRACK_VOICE + 3].MaxVol = VoiceVol;
     for (i = 0; i < VAGSTM_MAX; i++)
     {
         VagStmMng[i].Vol = VagStmMng[i].MaxVol;
@@ -828,7 +828,7 @@ void PlayBgmVagStm(int sceneNo, int id)
 
 
 #if !defined(VERSION_KOR) && !defined(VERSION_JPN)
-    if (GameSt.VoiceLanguage == 1 && sceneNo == 0 && id == 10)
+    if (GameSt.VoiceLanguage == VOICE_ENGLISH && sceneNo == 0 && id == 10)
         sprintf(filename, "vag/a%02d%02de.adx", sceneNo, id);
     else
 #endif
@@ -856,7 +856,7 @@ void PlayBgmVagStm(int sceneNo, int id)
 int PlayVoiceVagStm(int id)
 {
     char filename[128];
-    VAGSTMMNG *lpVagMng = &VagStmMng[UseVoiceTrack + 1];
+    VAGSTMMNG *lpVagMng = &VagStmMng[VAGSTM_TRACK_VOICE + UseVoiceTrack];
     int track;
     int Track;
 
@@ -864,7 +864,7 @@ int PlayVoiceVagStm(int id)
 #if defined(VERSION_KOR) || defined(VERSION_JPN)
     sprintf(filename, "vag/v%06d.adx", id);
 #else
-    if (GameSt.VoiceLanguage == 0)
+    if (GameSt.VoiceLanguage == VOICE_JAPANESE)
         sprintf(filename, "vag/v%06d.adx", id);
     else
         sprintf(filename, "vag/v%06de.adx", id);
@@ -877,7 +877,7 @@ int PlayVoiceVagStm(int id)
     if (lpVagMng->State != VAGSTM_STATE_NONE)
     {
         for (Track = 0; Track < VAGSTM_VOICE_MAX; Track++) {
-            lpVagMng = &VagStmMng[Track + 1];
+            lpVagMng = &VagStmMng[VAGSTM_TRACK_VOICE + Track];
             if (lpVagMng->State == VAGSTM_STATE_NONE) {
                 UseVoiceTrack = Track;
                 break;
@@ -886,7 +886,7 @@ int PlayVoiceVagStm(int id)
     }
 
 
-    track = UseVoiceTrack + 1;
+    track = VAGSTM_TRACK_VOICE + UseVoiceTrack;
 
 
 
