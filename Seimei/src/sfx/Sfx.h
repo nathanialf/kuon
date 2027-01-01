@@ -1,8 +1,8 @@
 /*
  * Sfx.h
  *
- * The effects' entry points for the rest of the game. The image does not name its headers: this one's name is
- * derived from the source it declares for (Sfx.c).
+ * The effects' entry points for the rest of the game. The image does not name its headers: this
+ * one's name is derived from the source it declares for (Sfx.c).
  */
 #ifndef SEIMEI_SFX_H
 #define SEIMEI_SFX_H

@@ -63,8 +63,6 @@ typedef struct {
 } VAGSTMMNG; /* derived name */
 
 extern VAGSTMMNG VagStmMng[VAGSTM_MAX];
-extern int VoiceVol;
-extern int BgmVol;
 
 void InitVagStm(void);
 int SetUpVagStm(char *fname, unsigned char track, int stream);

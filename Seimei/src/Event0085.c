@@ -60,7 +60,7 @@ static void InitS0085Event000(EVENT_MNG_ST *lpEvent)
         lpEvent->State[0] = 0;
         lpEvent->State[1] = 0;
 
-        lpEvent->lpMdl[0] = &MdlMng[GetMdlMngIndexByCtrlId(1, 1) + MDLMNG_OBJ];
+        lpEvent->lpMdl[0] = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_OBJ, 1) + MDLMNG_OBJ];
         ChangeAnimParam(lpEvent->lpMdl[0], 30, 0.0f);
     }
     else

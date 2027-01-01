@@ -1,8 +1,7 @@
 /* libgraph.a member graph016.o */
 #include <eestruct.h>
+#include <eetypes.h>
 #include <libgraph.h>
-
-typedef unsigned int u128 __attribute__((mode(TI))); /* derived name */
 
 int sceGsSetDefStoreImage(sceGsStoreImage *di, short sbp, short sbw, short spsm, short ssax,
                           short ssay, short rrw, short rrh)
@@ -11,7 +10,7 @@ int sceGsSetDefStoreImage(sceGsStoreImage *di, short sbp, short sbw, short spsm,
     di->vifcode[1] = 0x06008000;
     di->vifcode[2] = 0x13000000;
     di->vifcode[3] = 0x50000006;
-    *(u128 *)&di->giftag = 0;
+    *(u_long128 *)&di->giftag = 0;
     di->giftag.NLOOP = 5;
     di->giftag.EOP = 1;
     di->giftag.NREG = 1;

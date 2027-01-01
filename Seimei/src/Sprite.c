@@ -166,7 +166,7 @@ unsigned int *MakeStripPacketUseSpr(SPRITE *lpSp, unsigned int *lpPacket)
 
 
 
-        *lpPacket++ = 0x8000 | 4;
+        *lpPacket++ = GIF_EOP(4);
         *lpPacket++ = GIF_PRIM(2, 76);
         *lpPacket++ = 0x41;
         *lpPacket++ = 0;
@@ -207,7 +207,7 @@ unsigned int *MakeStripPacketUseSpr(SPRITE *lpSp, unsigned int *lpPacket)
         if (!lpSp->Fst) {
 
 
-            *lpPacket++ = 0x8000 | 4;
+            *lpPacket++ = GIF_EOP(4);
             *lpPacket++ = GIF_PRIM(3, 348);
             *lpPacket++ = 0x413;
             *lpPacket++ = 0;
@@ -221,7 +221,7 @@ unsigned int *MakeStripPacketUseSpr(SPRITE *lpSp, unsigned int *lpPacket)
 
 
 
-            *lpPacket++ = 0x8000 | 4;
+            *lpPacket++ = GIF_EOP(4);
             *lpPacket++ = GIF_PRIM(3, 92);
             *lpPacket++ = 0x412;
             *lpPacket++ = 0;
@@ -272,7 +272,7 @@ unsigned int *MakeSpritePacketUseSpr(SPRITE *lpSp, unsigned int *lpPacket)
 
 
 
-        *lpPacket++ = 0x8000 | 2;
+        *lpPacket++ = GIF_EOP(2);
         *lpPacket++ = GIF_PRIM(2, 78);
         *lpPacket++ = 0x41;
         *lpPacket++ = 0;
@@ -314,7 +314,7 @@ unsigned int *MakeSpritePacketUseSpr(SPRITE *lpSp, unsigned int *lpPacket)
         if (!lpSp->Fst) {
 
 
-            *lpPacket++ = 0x8000 | 2;
+            *lpPacket++ = GIF_EOP(2);
             *lpPacket++ = GIF_PRIM(3, 350);
             *lpPacket++ = 0x413;
             *lpPacket++ = 0;
@@ -330,7 +330,7 @@ unsigned int *MakeSpritePacketUseSpr(SPRITE *lpSp, unsigned int *lpPacket)
 
 
 
-            *lpPacket++ = 0x8000 | 2;
+            *lpPacket++ = GIF_EOP(2);
             *lpPacket++ = GIF_PRIM(3, 94);
             *lpPacket++ = 0x412;
             *lpPacket++ = 0;

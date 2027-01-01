@@ -1,8 +1,8 @@
 /*
  * SfxMng.h
  *
- * The running effects: their creation from the effect data, their steps and their end. The image does not name its headers: this one's name is
- * derived from the source it declares for (SfxMng.c).
+ * The running effects: their creation from the effect data, their steps and their end. The image
+ * does not name its headers: this one's name is derived from the source it declares for (SfxMng.c).
  */
 #ifndef SEIMEI_SFXMNG_H
 #define SEIMEI_SFXMNG_H

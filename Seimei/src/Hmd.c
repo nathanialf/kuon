@@ -3,9 +3,9 @@
 #include "MathUtil.h"
 #include "MdlLink.h"
 #include "Model.h"
+#include "Packet.h"
 #include "Remap.h"
 #include "fslibhit.h"
-#include "sce/libpkt.h"
 #include "sce/libvu0.h"
 #include "sce/math.h"
 #include "sce/stddef.h"
@@ -234,7 +234,7 @@ unsigned int CheckHitMap(struct _mdlmng *lpMdlMng)
 
     gHitMdlMng = NULL;
 
-    for (i = 0; i < 144; i++, lpMapMdlMng++) {
+    for (i = 0; i < MDLMNG_ITEM; i++, lpMapMdlMng++) {
         if (!lpMapMdlMng->bUse) continue;
         if (!lpMapMdlMng->lpMdlData->lpHmdHead) continue;
         if (lpMapMdlMng->HitOff) continue;
@@ -561,15 +561,15 @@ static unsigned int CheckHitFloor(struct __fshit_polygon_st *lpMapHit, PLAYER_HI
             case 201: return 0x2000;
             case 202: return 0x4000;
             case 203: return 0x8000;
-            case 204: Ret = 2;
-                break; case 205: Ret = 4;
-                break; case 206: Ret = 8;
-                break; case 207: Ret = 16;
-                break; case 208: Ret = 32;
-                break; case 210: Ret = 64;
-                break; case 220: Ret = 128;
+            case 204: Ret = 0x2;
+                break; case 205: Ret = 0x4;
+                break; case 206: Ret = 0x8;
+                break; case 207: Ret = 0x10;
+                break; case 208: Ret = 0x20;
+                break; case 210: Ret = 0x40;
+                break; case 220: Ret = 0x80;
                 break;
-            case 230: Ret = 256;
+            case 230: Ret = 0x100;
                 break; }
 
             lpPlayerHit->P[1] = h;
@@ -633,12 +633,12 @@ float CheckHitMapLine(sceVu0FVECTOR *lpPos, sceVu0FVECTOR *lpVec)
     sceVu0FVECTOR Normal;
     sceVu0AddVector(WkPos, *lpPos, *lpVec);
 
-    for (i = 0; i < 144; i++, lpMapMdlMng++) {
+    for (i = 0; i < MDLMNG_ITEM; i++, lpMapMdlMng++) {
         if (!lpMapMdlMng->bUse) continue;
         if (!lpMapMdlMng->lpMdlData->lpHmdHead)
             continue;
 
-        if (i >= 48 && lpMapMdlMng->HitOff)
+        if (i >= MDLMNG_OBJ && lpMapMdlMng->HitOff)
             continue;
         MAKE_MATRIX(w_mat, lpMapMdlMng->Pos, lpMapMdlMng->Ang, lpMapMdlMng->Scl);
 
@@ -713,31 +713,31 @@ float CheckHitMapLine(sceVu0FVECTOR *lpPos, sceVu0FVECTOR *lpVec)
                                     gHitLine.lpHitResult->Hit = 0x8000;
                                     break;
                                 case 204:
-                                    gHitLine.lpHitResult->Hit = 3;
+                                    gHitLine.lpHitResult->Hit = 0x3;
                                     break;
                                 case 205:
-                                    gHitLine.lpHitResult->Hit = 5;
+                                    gHitLine.lpHitResult->Hit = 0x5;
                                     break;
                                 case 206:
-                                    gHitLine.lpHitResult->Hit = 9;
+                                    gHitLine.lpHitResult->Hit = 0x9;
                                     break;
                                 case 207:
-                                    gHitLine.lpHitResult->Hit = 17;
+                                    gHitLine.lpHitResult->Hit = 0x11;
                                     break;
                                 case 208:
-                                    gHitLine.lpHitResult->Hit = 33;
+                                    gHitLine.lpHitResult->Hit = 0x21;
                                     break;
                                 case 210:
-                                    gHitLine.lpHitResult->Hit = 65;
+                                    gHitLine.lpHitResult->Hit = 0x41;
                                     break;
                                 case 220:
-                                    gHitLine.lpHitResult->Hit = 129;
+                                    gHitLine.lpHitResult->Hit = 0x81;
                                     break;
                                 case 230:
-                                    gHitLine.lpHitResult->Hit = 257;
+                                    gHitLine.lpHitResult->Hit = 0x101;
                                     break;
                                 case 255:
-                                    gHitLine.lpHitResult->Hit = 1;
+                                    gHitLine.lpHitResult->Hit = 0x1;
                                     break;
                                 }
                                 break;
@@ -761,7 +761,7 @@ float CheckHitLineHmdPrimList(struct _HMD_PRIMLIST_ST *lpHmdPrimList,
 {
     float Rate;
     float Ret = 1.0f; struct _HMD_PRIM_ST *lpHmdPrim; int i; struct __fshit_polygon_st MapHit; struct __fshit_hit_line_st HitReturn __attribute__((aligned(16)));
-    struct _HMD_COLOR_ST *lpColor; /* derived name: the optimiser left no trace of the variable */
+    struct _HMD_COLOR_ST *lpColor; /* derived name */
     if (lpHmdPrimList->Box.Max.x >= lpLineBox->Min.x &&
         lpHmdPrimList->Box.Min.x <= lpLineBox->Max.x &&
         lpHmdPrimList->Box.Max.z >= lpLineBox->Min.z &&
@@ -1014,11 +1014,11 @@ static unsigned int *MakePolygonPacket(sceVu0IVECTOR *lpVertex0, sceVu0IVECTOR *
     if (Mode == 2) qwc = 9;
 
 
-    *lpPacket++ = 0x10000000 | qwc;
+    *lpPacket++ = DMA_CNT(qwc);
     *lpPacket++ = 0;
 
     *lpPacket++ = 0;
-    *lpPacket++ = 0x50000000 | qwc;
+    *lpPacket++ = VIF_DIRECT(qwc);
 
     *lpPacket++ = 1;
     *lpPacket++ = 0x10000000;
@@ -1026,7 +1026,7 @@ static unsigned int *MakePolygonPacket(sceVu0IVECTOR *lpVertex0, sceVu0IVECTOR *
     *lpPacket++ = 0;
 
     *((unsigned long *)lpPacket)++ = 0x70000;
-    *((unsigned long *)lpPacket)++ = 0x47;
+    *((unsigned long *)lpPacket)++ = GS_TEST_1;
 
     *lpPacket++ = 1;
     *lpPacket++ = 0x10000000;
@@ -1036,12 +1036,12 @@ static unsigned int *MakePolygonPacket(sceVu0IVECTOR *lpVertex0, sceVu0IVECTOR *
     *((u_long128 *)lpPacket)++ = *(u_long128 *)lpColor;
 
     if (Mode == 2) {
-        *lpPacket++ = 0x8004;
-        *lpPacket++ = 0x10054000;
+        *lpPacket++ = GIF_EOP(4);
+        *lpPacket++ = GIF_PRIM(1, 10);
     } else {
 
-        *lpPacket++ = 0x8003;
-        *lpPacket++ = 0x1005c000;
+        *lpPacket++ = GIF_EOP(3);
+        *lpPacket++ = GIF_PRIM(1, 11);
     }
     *lpPacket++ = 4;
     *lpPacket++ = 0;

@@ -28,17 +28,17 @@
 #include "sghMain.h"
 #include "sce/libvu0.h"
 
-#define MDL_NUM 770   /* derived name */
-#define MDL_TOP 48    /* derived name: the first model the minigame moves and draws */
-#define MDL_PIECE 161 /* derived name: the first of the thirty pieces */
-#define MDL_DICE 211  /* derived name: the first of the two dice */
-#define PIECE_NUM 30  /* derived name */
-#define DICE_NUM 2    /* derived name */
 
-/* MGPRCSTATUS.ctrlID */
-#define CTRL_MENU 0 /* derived name */
-#define CTRL_TMK 1  /* derived name */
-#define CTRL_SGH 2  /* derived name */
+
+
+
+
+
+
+
+
+
+
 
 static MG_SPRITE_DRAW g_stSpriteDraw;
 static MGPIECETBL g_PieceTable[24];
@@ -562,7 +562,7 @@ static void TMKFunc(void)
         DrawBackSprite(&g_stSpriteDraw);
 
 
-        for (lpMdlMng = &MdlMng[MDL_TOP]; lpMdlMng != &MdlMng[MDL_NUM]; lpMdlMng++)
+        for (lpMdlMng = &MdlMng[BOARD_MDLMNG]; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++)
         {
             if (!lpMdlMng->bUse)
             {
@@ -603,7 +603,7 @@ static void TMKFunc(void)
 
 
 
-            MGDrawShadow(&MdlMng[MDL_PIECE + count]);
+            MGDrawShadow(&MdlMng[PIECE_MDLMNG_TOP + count]);
 
         }
 
@@ -611,7 +611,7 @@ static void TMKFunc(void)
         for (count = 0; count < DICE_NUM; count++)
         {
 
-            MGDrawShadow(&MdlMng[MDL_DICE + count]);
+            MGDrawShadow(&MdlMng[DICE_MDLMNG_TOP + count]);
         }
 
 

@@ -81,7 +81,7 @@ int strFileOpen(StrFile *file, char *filename)
         file->lsn = file->fp.lsn;
         mode.trycount = 0;
         mode.spindlctrl = 0;
-        mode.datapattern = 0;
+        mode.datapattern = SCECdSecS2048;
         sceCdStStart(file->fp.lsn, &mode);
     } else {
         if (!file->isInit) {
@@ -136,7 +136,7 @@ static void _waitDisk(StrFile *file)
         if (!g_mpg_oddeven) {
             mpg_ChangeDrawEnv(g_mpg_vblankCount >> 1);
         }
-    } while (sceCdDiskReady(1) == 6);
+    } while (sceCdDiskReady(1) == SCECdNotReady);
     while (!sceCdStSeekF(file->lsn)) {}
 }
 
@@ -154,27 +154,27 @@ int strFileRead(StrFile *file, void *buff, int size)
             count = sceCdStRead(sectors, buff, 1, &err);
             if (err) {
                 switch (err) {
-                case 0x20:
+                case SCECdErIPI:
                     err = 0;
                     count = 0;
                     break;
-                case 0x31:
+                case SCECdErTRMOPN:
                     _waitDisk(file);
                     break;
-                case 0xfd:
-                case 0xfe:
+                case SCECdErREADCF:
+                case SCECdErREADCFR:
                     traychk = 0;
-                    sceCdTrayReq(2, &traychk);
+                    sceCdTrayReq(SCECdTrayCheck, &traychk);
                     if (traychk) {
                         _waitDisk(file);
                     }
                     break;
                 default:
-                    if (err == 1) {
+                    if (err == SCECdErABRT) {
                         while (!sceCdStStop()) {}
                         mode.trycount = 0;
                         mode.spindlctrl = 0;
-                        mode.datapattern = 0;
+                        mode.datapattern = SCECdSecS2048;
                         while (!sceCdStStart(file->lsn, &mode)) {}
                     } else {
                         sceCdDiskReady(1);

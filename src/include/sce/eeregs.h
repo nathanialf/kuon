@@ -1,26 +1,26 @@
 /*
  * sce/eeregs.h
  *
- * The EE's memory-mapped I/O registers, each defined once as the volatile
- * pointer the tree's accesses use, so `*D4_CHCR = 0x101;` is the same store
- * the literal cast was.  A site that reads a register with a different type
- * (unsigned, 64-bit, or without the qualifier) keeps that cast on the name.
- * The three quadword FIFOs are untyped: each TU names its own 128-bit type
- * (u_long128, u128, u128_ipu) and casts the FIFO to it.
+ * The EE's memory-mapped I/O registers, each a volatile pointer, under the
+ * public name of the header for them; nothing is copied from an SDK header.
+ * A site that reads a register with another type casts the name.  The three
+ * quadword FIFOs are untyped.
  *
- * The header is this project's own.  Its file name follows the public naming
- * of the PS2 SDK header for these registers; nothing is copied from an SDK
- * header.  Names the disc prints or links are unflagged: D1_CHCR, D1_MADR,
- * D1_QWC, D1_TADR, D2_CHCR, D2_MADR, D2_QWC, D2_TADR, VIF1_STAT and GIF_STAT
- * are the labels of graph012.c's register dump, and D3_CHCR and D4_CHCR are
- * named by libmpeg's setD3_CHCR and setD4_CHCR.  Every other name is the public EE hardware
- * map's name for that address, marked per block.
- *
- * It lives in libkernl because the SDK archives are its heaviest users and
- * this directory is on every TU's include path, game and SDK alike.
+ * Names the disc prints or links are unflagged: D1_CHCR, D1_MADR, D1_QWC,
+ * D1_TADR, D2_CHCR, D2_MADR, D2_QWC, D2_TADR, VIF1_STAT and GIF_STAT are the
+ * labels of graph012.c's register dump, and D3_CHCR and D4_CHCR are named by
+ * libmpeg's setD3_CHCR and setD4_CHCR.  Every other name is the public EE
+ * hardware map's name for that address, marked per block.
  */
 #ifndef SCE_LIBKERNL_EEREGS_H
 #define SCE_LIBKERNL_EEREGS_H
+
+/* COP0 Status ($12).  IE and EIE together enable the interrupts; DIntr and
+   EIntr switch EIE. */
+#define STATUS_IE 0x1      /* derived name */
+#define STATUS_EXL 0x2     /* derived name */
+#define STATUS_ERL 0x4     /* derived name */
+#define STATUS_EIE 0x10000 /* derived name */
 
 /* Timers. */ /* derived name */
 #define T0_COUNT ((volatile int *)0x10000000)

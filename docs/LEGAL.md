@@ -195,7 +195,8 @@ each, the build reads two files of the user's own image
 (`tools/extract_elf.py`): `SYSTEM.CNF`, to find the boot file, and the boot
 ELF it names (`SLUS_210.07` for `aug2` and `usa`, `SLES_534.11` for `pal`, `SLPS_253.29` for `jpn`, `SLKA_251.71` for `kor`), which it hashes, writes under gitignored
 `baserom/<slug>/` and compares the rebuilt ELF against. The build reads no other
-file of the disc. By hand, the symbol tables of the game's own IOP drivers,
+file of the disc. `tools/irx_survey.py`, which no build runs, reads the game's own four
+IOP modules and prints sizes, counts and hashes (`docs/IRX.md`). By hand, the symbol tables of the game's own IOP drivers,
 which three of the discs carry, were read for the names of a few functions
 (`docs/NAMES.md`); no table and no module is tracked.
 

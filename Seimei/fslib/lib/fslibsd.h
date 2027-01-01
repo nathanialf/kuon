@@ -1,6 +1,6 @@
 /*
- * fslibsd.h: declarations of fslibsd.c. The image does not name the header; its name is derived from
- * the source file's.
+ * fslibsd.h: declarations of fslibsd.c. The image does not name the header; its name is derived
+ * from the source file's.
  */
 #ifndef FSLIBSD_H
 #define FSLIBSD_H

@@ -3,8 +3,7 @@
 #include <string.h>
 #include <reent.h>
 #include <libc_internal.h>
-
-#define SEEK_END 2
+#include <stdio.h>
 
 int __sread(void *cookie, char *buf, int n)
 {

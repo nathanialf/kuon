@@ -7,9 +7,6 @@
 #ifndef SEIMEI_SGHDRAW_H
 #define SEIMEI_SGHDRAW_H
 
-#include "Anim.h"
-#include "Model.h"
-
 void sghDraw(void);
 
 #endif /* SEIMEI_SGHDRAW_H */

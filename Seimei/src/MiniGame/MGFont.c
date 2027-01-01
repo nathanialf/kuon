@@ -39,8 +39,8 @@ void MGFontDrawEnd(void)
 /*
  * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
  * information has two char[512] more than there are variables of that type, one or two functions'
- * (the ones left have one each). Lines 37 to 114 are free. Each of these has the one use that
- * lists it; the form of the uses and the name are derived, and what the function did is not known.
+ * (the ones left have one each). Each of these has the one use that lists it; the form of the uses
+ * and the name are derived, and what the function did is not known.
  */
 void MGFontPrintXY(void) /* derived name */
 {

@@ -10,6 +10,7 @@
 #include "../Memory.h"
 #include "../Model.h"
 #include "../Sound/SndVoice.h"
+#include "../Vmd.h"
 #include "PtclMng.h"
 #include "Sfx.h"
 #include "SfxBugs.h"
@@ -25,17 +26,15 @@
 #include "sce/string.h"
 /* derived names, to the end of the macros */
 #define SFX_SEC 0.0166666f /* one step */
-#define SFX_PI 3.1415927f
-#define ANGLE_PI 3.14159f
-#define LIFE_ENDLESS 0x7FFFFFFF
 #define PROG_NUM 18
+#define PROG_SE 7
+#define PROG_PLIGHT 8
 #define PARAM_NUM_MAX 1024
 #define WORK_NUM 1024
 #define CALL_ENDLESS 0xFFFF
-#define PLIGHT_NONE 0xFFFF
-#define MODEL_NONE 0xFFFF
 #define SND_NONE 80
-#define PARTS_ALL ((u_long128) - 1)
+#define DEG_TO_RAD(deg) (0.01745f * (deg))
+#define PARTS_ALL ((u_long128)(-1))
 #define PARTS_LO(parts) (((unsigned long *)&(parts))[0])
 #define PARTS_HI(parts) (((unsigned long *)&(parts))[1])
 #define STATE_FREE 0
@@ -43,23 +42,12 @@
 #define STATE_ROOT 2
 #define STATE_CHILD 3
 #define STATE_DELETE 4
-#define SEQ_FLOAT 6
-#define SEQ_U_CHAR 1
-#define DEG_TO_RAD(deg) (0.01745f * (deg))
-#define TURN_TO_RAD(turn) 2.0f * SFX_PI *(float)(turn) /* derived name */
 #define RAND_RANGE(range) ((range)[0] + (range)[1] * (Rand01() - 0.5f))
-#define SEQ_KEY(p_sfx, no) ((struct SeqQmdVecIPHeadSt *)(p_sfx)->p_seq_param[no].pKeyTop)
 #define INTO_ANGLE_VECTOR(ang)                                                                     \
     {                                                                                              \
         (ang)[0] = IntoAngle((ang)[0]);                                                            \
         (ang)[1] = IntoAngle((ang)[1]);                                                            \
         (ang)[2] = IntoAngle((ang)[2]);                                                            \
-    }
-#define SFX_ADD_SCALED(dst, base, vec, scale)                                                      \
-    {                                                                                              \
-        sceVu0FVECTOR vt;                                                                          \
-        sceVu0ScaleVector(vt, vec, scale);                                                         \
-        sceVu0AddVector(dst, vt, base);                                                            \
     }
 struct SFX_STATE_ST_ {
     unsigned char state;      /* 0 */
@@ -127,7 +115,8 @@ struct SFX_FUNCTABLE_ST_ {
     int (*actfunc)(struct SFX_DATA_ST_ *p_sfx);  /* 4 */
     int (*endfunc)(struct SFX_DATA_ST_ *p_sfx);  /* 8 */
 };
-/* What burns on a model: per character, two effects and the parts they are set on. */ struct SFX_FIREATTACHDATA_ST_ {
+/* What burns on a model: per character, two effects and the parts they are set on. */
+struct SFX_FIREATTACHDATA_ST_ {
     unsigned short num_data;    /* 0 */
     unsigned short default_sfx; /* 2 */
     short default_skip;         /* 4 */
@@ -140,7 +129,10 @@ struct SFX_FUNCTABLE_ST_ {
         } aAttach[2];               /* 16 */
     } aData[64];                    /* 16 */
 };
-static struct SFX_DATA_ST_ * __SFXMNG_SfxCreateFromData(struct SfxObjHeaderSt *p_sfx_data, float *loc, float *ang, float *scale, sceVu0FMATRIX *p_matrix, void *argp, struct SFX_DATA_ST_ *p_parent, unsigned char dmg_char_id_, unsigned char atk_no_);
+static struct SFX_DATA_ST_ *
+__SFXMNG_SfxCreateFromData(struct SfxObjHeaderSt *p_sfx_data, float *loc, float *ang, float *scale,
+                           sceVu0FMATRIX *p_matrix, void *argp, struct SFX_DATA_ST_ *p_parent,
+                           unsigned char dmg_char_id_, unsigned char atk_no_);
 static void __SFXMNG_ProcOne(struct SFX_DATA_ST_ *p_sfx, float sec_);
 static int __SFXMNG_SfxDelete(struct SFX_DATA_ST_ *p_sfx, int bNotWait_);
 static void __SFXMNG_HitObject_EneHit_CallBack(void *pData_, struct _mdlmng *pTarget_);
@@ -229,7 +221,8 @@ static struct SFX_FUNCTABLE_ST_ s_FuncTable[PROG_NUM] = {
 {
     return &s_pSfxMng->p_sfx_state[index];
 }
-/* derived name: the handle of the effect at a place of the buffer */ static int MakeHandle(int index)
+/* derived name: the handle of the effect at a place of the buffer */ static int
+MakeHandle(int index)
 {
     return (index & 0xFFF) | (s_pSfxMng->p_sfx_state[index].cframe << 12);
 }
@@ -239,7 +232,8 @@ static struct SFX_FUNCTABLE_ST_ s_FuncTable[PROG_NUM] = {
         return -1;
     return MakeHandle(GetIndex(p_sfx));
 }
-/* derived name: whether the effect a handle was given for still runs */ static int CheckHandle(int handle, int index)
+/* derived name: whether the effect a handle was given for still runs */ static int
+CheckHandle(int handle, int index)
 {
     return ((handle >> 12) & 0xFFFFF) == s_pSfxMng->p_sfx_state[index].cframe;
 }
@@ -257,7 +251,8 @@ static struct SFX_FUNCTABLE_ST_ s_FuncTable[PROG_NUM] = {
         return SfxCalc_IntoAngle_0_2PI(rad) - 2.0f * ANGLE_PI;
     return rad;
 }
-/* derived name: the middle of a character's height */ static void GetCharCenter(float *center, struct _mdlmng *pChar)
+/* derived name: the middle of a character's height */ static void
+GetCharCenter(float *center, struct _mdlmng *pChar)
 {
     sceVu0SubVector(center, pChar->Pos, (sceVu0FVECTOR){0.0f, 0.5f * pChar->HitHigh, 0.0f, 0.0f});
 }
@@ -290,6 +285,11 @@ static int IsActive(struct SFX_DATA_ST_ *p_sfx)
 {
     return !(p_sfx->flags.f_disable_act || p_sfx->flags.f_disable_act_by_map);
 }
+
+
+
+
+
 void SfxMng_InitSystem(void *p_sfx_data, int num_max_, int allocate, int num_file_)
 { struct SFX_DATA_ST_ *ptr; struct SFX_DATA_ST_ *prev_ptr; int i;
     s_pSfxMng = &s_SfxMng;
@@ -1389,7 +1389,7 @@ int SfxMng_EnableDraw(int hSfx_, int bEnable_, int bApplySibling_, unsigned shor
     }
 
 
-    if (p_sfx->prog_no == 8)
+    if (p_sfx->prog_no == PROG_PLIGHT)
     {
 
 
@@ -1508,7 +1508,7 @@ int SfxMng_EnableAction(int hSfx_, int bEnable_, int bApplySibling_, unsigned sh
 
 
 
-    if (p_sfx->prog_no == 7)
+    if (p_sfx->prog_no == PROG_SE)
     {
 
         if (s_FuncTable[p_sfx->p_sfx_data->ProgramId].actfunc)
@@ -1540,7 +1540,7 @@ int SfxMng_EnableAction(int hSfx_, int bEnable_, int bApplySibling_, unsigned sh
     return 1;
 }
 
-/* derived name: the state of the effect a handle was given for; the line table gives the call one line */
+/* derived name: the state of the effect a handle was given for */
 static unsigned char StateOf(int handle, unsigned short index)
 {
     if (((handle >> 12) & 0xFFFFF) != s_pSfxMng->p_sfx_state[index].cframe)
@@ -3231,7 +3231,7 @@ static int __SFXMNG_Spirit_Act(struct SFX_DATA_ST_ *p_sfx)
         index = GetIndex(p_sfx);
         s_pSfxMng->p_sfx_state[index].state = STATE_DELETE;
 
-        MdlMng[160].Hp += 0.25f * p_sfx_data->recover;
+        MdlMng[MDLMNG_MY].Hp += 0.25f * p_sfx_data->recover;
 
 
         return 1;
@@ -3500,7 +3500,7 @@ static int __SFXMNG_PLight_Act(struct SFX_DATA_ST_ *p_sfx)
 
     struct SFX_DATA_PLIGHT_ST_ *p_sfx_data = (struct SFX_DATA_PLIGHT_ST_ *)p_sfx->p_data;
 
-    if (p_sfx_data->hPLight != PLIGHT_NONE) {
+    if (p_sfx_data->hPLight != SFXPLIGHT_NONE) {
         int life_cnt = p_sfx->cnt;
         float radius;
         unsigned char rgb[3];
@@ -3561,7 +3561,7 @@ static int __SFXMNG_PLight_End(struct SFX_DATA_ST_ *p_sfx)
         struct SFX_FPARAM_PLIGHT_ST_ *p_fix_param =
             (struct SFX_FPARAM_PLIGHT_ST_ *)p_sfx->p_fix_param;
 
-        if (((struct SFX_DATA_PLIGHT_ST_ *)p_sfx->p_data)->hPLight != PLIGHT_NONE)
+        if (((struct SFX_DATA_PLIGHT_ST_ *)p_sfx->p_data)->hPLight != SFXPLIGHT_NONE)
         {
             SfxPLight_Delete(((struct SFX_DATA_PLIGHT_ST_ *)p_sfx->p_data)->hPLight,
                              SFX_SEC * p_fix_param->fadeout);
@@ -3635,7 +3635,7 @@ static int __SFXMNG_Karyu_Init(struct SFX_DATA_ST_ *p_sfx)
     if (p_fix_param->bFirst) p_sfx_data->phase = 0;
     else p_sfx_data->phase = 1;
 
-    /* The base passes the fourth row where the matrix belongs. */
+    /* this copies from the fourth row of the parent's matrix on, not the matrix */
     sceVu0CopyMatrix(*p_sfx->p_matrix, &(*p_sfx->p_parent_matrix)[3]);
 
 
@@ -4561,7 +4561,7 @@ static int __SFXMNG_Plume_Init(struct SFX_DATA_ST_ *p_sfx)
 
 
     p_sfx_data->hModel = SfxMdl_Alloc(p_fix_param->model_id, SFX_ConfirmReflect(p_sfx->p_sfx_data->CommonParam.sfx_idx, 0));
-    if (p_sfx_data->hModel == MODEL_NONE) SFXDBG_SET_MSG(0, "3D\xD3\xC3\xDE\xD9\x8A\x84\x82\xE8\x93\x96\x82\xC4\x8E\xB8\x94s", 4564);
+    if (p_sfx_data->hModel == SFXMDL_NONE) SFXDBG_SET_MSG(0, "3D\xD3\xC3\xDE\xD9\x8A\x84\x82\xE8\x93\x96\x82\xC4\x8E\xB8\x94s", 4564);
 
 
 
@@ -4605,7 +4605,7 @@ static int __SFXMNG_Plume_End(struct SFX_DATA_ST_ *p_sfx)
 
 
 
-        if (((struct SFX_DATA_PLUME_ST_ *)p_sfx->p_data)->hModel != MODEL_NONE)
+        if (((struct SFX_DATA_PLUME_ST_ *)p_sfx->p_data)->hModel != SFXMDL_NONE)
         {
             SfxMdl_Free(((struct SFX_DATA_PLUME_ST_ *)p_sfx->p_data)->hModel);
 
@@ -4699,9 +4699,9 @@ static int __SFXMNG_DmyPolyHoming_Act(struct SFX_DATA_ST_ *p_sfx)
 
 
     if (GameSt.GameMode == 1)
-        pTgtMdlMng = &MdlMng[219 + p_fix_param->tgt_char];
+        pTgtMdlMng = &MdlMng[MDLMNG_DRAMA + p_fix_param->tgt_char];
     else
-        pTgtMdlMng = &MdlMng[160];
+        pTgtMdlMng = &MdlMng[MDLMNG_MY];
     if (!pTgtMdlMng->bUse) return 1;
 
 
@@ -4834,7 +4834,7 @@ int SfxMng_BurnModel(struct _mdlmng *pMdl_)
 
 
 
-    nPartsNum = ((unsigned short *)pMdl_->lpMdlData->lpVmdHead)[8];
+    nPartsNum = ((VMDHEAD *)pMdl_->lpMdlData->lpVmdHead)->ObjectNum;
     model_no = *(unsigned short *)pMdl_->lpMdlData->lpPrm;
 
 
@@ -4853,7 +4853,7 @@ int SfxMng_BurnModel(struct _mdlmng *pMdl_)
 
                     if (s_fire_attach.aData[i].aAttach[j].sfx_idx == 0)
                         continue;
-                    /* The base tests the lower half twice, and below picks the half by j. */
+                    /* both tests are on the lower half of the parts */
                     if (PARTS_LO(s_fire_attach.aData[i].aAttach[j].fParts) == -1UL &&
                         PARTS_LO(s_fire_attach.aData[i].aAttach[j].fParts) == -1UL)
                     {

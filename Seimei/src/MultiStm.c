@@ -104,21 +104,21 @@ static void StmReadErrCallBack(int StmIndex, int Error)
     {
         if (Error == SCECdErTRMOPN)
         {
-            SetVagStmFade(0, 5, 10);
-            SetVagStmFade(1, 5, 10);
-            SetVagStmFade(2, 5, 10);
-            SetVagStmFade(3, 5, 10);
-            SetVagStmFade(4, 5, 10);
-            SetVagStmFade(5, 5, 10);
+            SetVagStmFade(0, VAGSTM_FADE_OUT, 10);
+            SetVagStmFade(1, VAGSTM_FADE_OUT, 10);
+            SetVagStmFade(2, VAGSTM_FADE_OUT, 10);
+            SetVagStmFade(3, VAGSTM_FADE_OUT, 10);
+            SetVagStmFade(4, VAGSTM_FADE_OUT, 10);
+            SetVagStmFade(5, VAGSTM_FADE_OUT, 10);
         }
         else
         {
-            SetVagStmFade(0, 4, 60);
-            SetVagStmFade(1, 4, 60);
-            SetVagStmFade(2, 4, 60);
-            SetVagStmFade(3, 4, 60);
-            SetVagStmFade(4, 4, 60);
-            SetVagStmFade(5, 4, 60);
+            SetVagStmFade(0, VAGSTM_FADE_PLAY, 60);
+            SetVagStmFade(1, VAGSTM_FADE_PLAY, 60);
+            SetVagStmFade(2, VAGSTM_FADE_PLAY, 60);
+            SetVagStmFade(3, VAGSTM_FADE_PLAY, 60);
+            SetVagStmFade(4, VAGSTM_FADE_PLAY, 60);
+            SetVagStmFade(5, VAGSTM_FADE_PLAY, 60);
         }
     }
 }

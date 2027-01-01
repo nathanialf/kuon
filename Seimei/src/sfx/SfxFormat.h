@@ -7,6 +7,13 @@
 #ifndef SEIMEI_SFXFORMAT_H
 #define SEIMEI_SFXFORMAT_H
 
+/* the types of a sequence's values (derived names) */
+#define SEQ_U_CHAR 1
+#define SEQ_FLOAT 6
+
+/* derived name: the keys of a sequence of an effect or an emitter */
+#define SEQ_KEY(p_sfx, no) ((struct SeqQmdVecIPHeadSt *)(p_sfx)->p_seq_param[no].pKeyTop)
+
 struct SfxSeqCmdSt {
     unsigned short CommandId;   /* 0 */
     unsigned short CommandSize; /* 2 */

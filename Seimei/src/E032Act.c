@@ -129,7 +129,7 @@ static void SetE032Dead(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short A
 /* Never emitted: expanded in SetE032Dead. */
 static void SetE032SpiritDead(void)
 {
-    struct _mdlmng *lpSpirit = &MdlMng[166];
+    struct _mdlmng *lpSpirit = &MdlMng[MDLMNG_ENE + 5];
     int i;
 
     for (i = 0; i < 1; i++, lpSpirit++) {

@@ -7,12 +7,6 @@
 #ifndef SEIMEI_SGHMAIN_H
 #define SEIMEI_SGHMAIN_H
 
-#include "sce/libvu0.h"
-#include "DrawMng.h"
-#include "Main.h"
-#include "Model.h"
-#include "Snd.h"
-
 int sghMainLoop(void);
 
 #endif /* SEIMEI_SGHMAIN_H */

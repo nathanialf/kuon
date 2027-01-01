@@ -9,36 +9,20 @@
 #include "SfxCommon.h"
 #include "SfxDraw.h"
 #include "Tex.h"
+#include "TexEffect.h"
 #include "sce/libvu0.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
 
-/* TexEffect.c */
-unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName, float Scale);
 
 /* derived names */
 #define TEX_FILE "ito.tm2"
 #define HIT_CHAR_NUM 3
-#define CHAR_TOP 160 /* MdlMng's first character and the end of them */
-#define CHAR_END 219
-
-/*
- * derived names. PLATE_SIZE is a typed constant, not a macro: the sums SfxDomanString_Draw makes
- * with it show the type, and CENTER below is one too (it stands in .rodata).
- */
+/* derived names */
 static const float PLATE_SIZE = 4.55f; /* half the side of the plate */
 static const float CIRCLE_SIZE = 4.0f; /* the circle's radius at the end */
 
 enum { PHASE_EXPAND, PHASE_FADE }; /* derived names */
-
-/* derived: the line table gives each expansion one source line */
-#define SFX_SCALE_MATRIX(mrx, scale)                                                               \
-    {                                                                                              \
-        sceVu0UnitMatrix(mrx);                                                                     \
-        (mrx)[0][0] = scale;                                                                       \
-        (mrx)[1][1] = scale;                                                                       \
-        (mrx)[2][2] = scale;                                                                       \
-    }
 
 /* derived name */
 #define SET_ST(vert, s, t)                                                                         \
@@ -47,18 +31,13 @@ enum { PHASE_EXPAND, PHASE_FADE }; /* derived names */
         (vert).stq[1] = t;                                                                         \
     }
 
-struct VERT_ST_ {
-    float stq[3];      /* 0 */
-    unsigned int rgba; /* 12 */
-    sceVu0FVECTOR pos; /* 16 */
-};
 
 static struct VERT_ST_ s_stage_mdl[4];
 static sceVu0FVECTOR s_pos;
 static MDLMNG *s_apHitChar[HIT_CHAR_NUM];
 static const sceVu0FVECTOR CENTER = {-195.007f, -1.0f, -226.995f, 1.0f};
 static unsigned short s_aIdx[4] = {0, 1, 2, 3};
-static unsigned short s_fvf = 11;
+static unsigned short s_fvf = FVF_COLOR | FVF_TEX | FVF_POS;
 static float s_azim;
 static unsigned short s_dmg_id;
 static float s_max_time;
@@ -67,6 +46,27 @@ static int s_bAct;
 static int s_phase;
 
 static void _SetPlateVert(struct VERT_ST_ *aVert_);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -147,7 +147,7 @@ void SfxDomanString_Act(float dt_)
 
 
 
-        for (pChar = &MdlMng[CHAR_TOP]; pChar != &MdlMng[CHAR_END]; pChar++)
+        for (pChar = &MdlMng[MDLMNG_MY]; pChar != &MdlMng[MDLMNG_DRAMA]; pChar++)
         {
             bHit = 0;
 
@@ -287,7 +287,7 @@ void SfxDomanString_Draw(void)
         /* The circle's place on the plate gives the texture coordinates. */
         sceVu0RotMatrixY(mPC, MRX1, NORMALIZE_ANGLE(s_azim));
         sceVu0CopyVector(mPC[3], s_pos);
-        SFX_SCALE_MATRIX(mScl, size);
+        SFX_SCALE_MATRIX(mScl, size, size, size);
         SFX_MUL_MATRIX(mPC, mPC, mScl);
         sceVu0InversMatrix(mInvPC, mPC);
 
@@ -363,9 +363,9 @@ void SfxDomanString_Draw(void)
 
 
     sb = SfxDraw_GetRenderStateBlock();
-    SfxDraw_SetPrimitiveType(4);
+    SfxDraw_SetPrimitiveType(PRIM_TRISTRIP);
 
-    SfxDraw_SetBlendType(1);
+    SfxDraw_SetBlendType(BLEND_ADD);
     SfxDraw_SetTexWrapMode(1);
     SfxDraw_UseST(1);
 

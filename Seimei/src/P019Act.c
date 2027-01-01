@@ -125,14 +125,14 @@ static void SetP019Dead(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short A
 
     if (lpCtrl->SfxHdl[1] != -1) { SFX_Delete(lpCtrl->SfxHdl[1], 1); }
 
-    if (lpCtrl->SeHdl[0] != 81) {
+    if (lpCtrl->SeHdl[0] != SND_NO_VOICE) {
         SND_FadeStop(lpCtrl->SeHdl[0]);
-        lpCtrl->SeHdl[0] = 81;
+        lpCtrl->SeHdl[0] = SND_NO_VOICE;
     }
 
-    if (lpCtrl->SeHdl[1] != 81) {
+    if (lpCtrl->SeHdl[1] != SND_NO_VOICE) {
         SND_FadeStop(lpCtrl->SeHdl[1]);
-        lpCtrl->SeHdl[1] = 81;
+        lpCtrl->SeHdl[1] = SND_NO_VOICE;
     }
 
     lpCtrl->stayTimer = 0;
@@ -146,16 +146,16 @@ static void SetP019Dead(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short A
 static void P019DramaStart(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
 
-    if (lpCtrl->SeHdl[0] != 81) {
+    if (lpCtrl->SeHdl[0] != SND_NO_VOICE) {
         SND_FadeStop(lpCtrl->SeHdl[0]);
-        lpCtrl->SeHdl[0] = 81;
+        lpCtrl->SeHdl[0] = SND_NO_VOICE;
 
         lpEne->State[0] = 1;
     }
 
-    if (lpCtrl->SeHdl[1] != 81) {
+    if (lpCtrl->SeHdl[1] != SND_NO_VOICE) {
         SND_FadeStop(lpCtrl->SeHdl[1]);
-        lpCtrl->SeHdl[1] = 81;
+        lpCtrl->SeHdl[1] = SND_NO_VOICE;
 
         lpEne->State[1] = 1;
     }

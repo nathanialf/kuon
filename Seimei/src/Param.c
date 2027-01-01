@@ -47,7 +47,7 @@ void ReadEneParam(void)
 
 ENEPARAM *GetEneParam(int EneID, unsigned char TeamNo)
 {
-    if (lpEneParamBuf == 0) { return 0; }
+    if (lpEneParamBuf == NULL) { return NULL; }
 
     if (TeamNo == 1) {
         return (ENEPARAM *)GetBindOffsetByIndex((BINDHEAD *)lpEneParamBuf, EneID);
