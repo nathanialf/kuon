@@ -117,7 +117,7 @@ The items for which every test that compiled breaks the counter and nothing else
 - `allow`, 0: none.
 - `texts`, 9: SND_CHECK(SeData.uiBdSize != 0) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:574); SND_CHECK(SeData.uiHdSize != 0) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:572); SND_CHECK(SeKind < SE_KIND_MAX) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:561); SND_CHECK(g_pSndMng != NULL) in SND_GetVol (src/Sound/Snd.c:472); SND_CHECK(g_pSndMng->Handle[SeKind] == -1) in SND_LoadSecFromFile (src/Sound/Snd.c:515); SND_CHECK(g_pSndMng->Handle[SeKind] >= 0) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:581); SND_CHECK(pFileName != NULL) in SND_LoadSecFromFile (src/Sound/Snd.c:511); SND_CHECK(pHd != NULL) in MakeBankInfo (src/Sound/Snd.c:628); SND_CHECK(pSec != NULL) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:560).
 - `removed`, 0: none.
-- `helpers`, 36: CheckCancel (src/Title.c:3957); CheckDecide (src/Title.c:3952); CheckMyControl (src/My.c:1155); CheckStart (src/Title.c:3962); Clamp (src/sfx/SfxDraw.c:711); ClearMovieMessage (src/Movie.c:103); CountUpIconFlick (src/msg_util.c:165); EnePadProc (src/Ene.c:892); FreePtcl (src/sfx/PtclMng.c:589); FreeSfx (src/sfx/SfxMng.c:541); GetState (src/sfx/SfxMng.c:228); IntoAngle_PI (src/sfx/SfxDraw.c:699); IsActive (src/sfx/SfxMng.c:289); IsMBTrail (src/Msg.c:174); IsPlay (src/sfx/SfxMng.c:3313); IsProg96To100 (src/sfx/PtclMng.c:1778); IsProgInFog (src/sfx/PtclMng.c:1788); KnMenuMng_EndSound (src/menu/KuonMenu.c:944); KnMenuMng_Restore (src/menu/KuonMenu.c:748); ListMng_ExchangeNode (src/List.c:428); ListMng_Free (src/List.c:119); LoadMovieMessage (src/Movie.c:75); Menu_MemocaCheckStart (src/menu/menu_util.c:2663); Menu_SetMemocaPortState (src/menu/menu_util.c:2674); PtnToAngle (src/sfx/SfxBugs.c:428); RandSpread (src/sfx/PtclMng.c:302); RtaMngReadBnd (src/Rta.c:63); SetDarkFilterOff (src/Filter.c:757); SetDarkFilterOn (src/Filter.c:750); SetMyMoveParam (src/MyThk.c:388); SetTVFlash (src/Filter.c:2717); SetTVNoise (src/Filter.c:2709); SetTVSwitch (src/Filter.c:2699); StartMovie (src/Movie.c:217); _GetEquipCardTex (src/FrontEnd/FrontEnd_Card.c:411); _IsHeartItem (src/ItemMng.c:93).
+- `helpers`, 36: CheckCancel (src/Title.c:3957); CheckDecide (src/Title.c:3952); CheckMyControl (src/My.c:1155); CheckStart (src/Title.c:3962); Clamp (src/sfx/SfxDraw.c:711); ClearMovieMessage (src/Movie.c:103); CountUpIconFlick (src/msg_util.c:165); EnePadProc (src/Ene.c:892); FreePtcl (src/sfx/PtclMng.c:589); FreeSfx (src/sfx/SfxMng.c:541); GetState (src/sfx/SfxMng.c:228); IntoAngle_PI (src/sfx/SfxDraw.c:699); IsActive (src/sfx/SfxMng.c:289); IsMBTrail (src/Msg.c:174); IsPlay (src/sfx/SfxMng.c:3313); IsProg96To100 (src/sfx/PtclMng.c:1778); IsProgInFog (src/sfx/PtclMng.c:1788); KnMenuMng_EndSound (src/menu/KuonMenu.c:944); KnMenuMng_Restore (src/menu/KuonMenu.c:748); ListMng_ExchangeNode (src/List.c:428); ListMng_Free (src/List.c:119); LoadMovieMessage (src/Movie.c:75); Menu_MemocaCheckStart (src/menu/menu_util.c:2663); Menu_SetMemocaPortState (src/menu/menu_util.c:2674); PtnToAngle (src/sfx/SfxBugs.c:428); RandSpread (src/sfx/PtclMng.c:304); RtaMngReadBnd (src/Rta.c:63); SetDarkFilterOff (src/Filter.c:757); SetDarkFilterOn (src/Filter.c:750); SetMyMoveParam (src/MyThk.c:388); SetTVFlash (src/Filter.c:2717); SetTVNoise (src/Filter.c:2709); SetTVSwitch (src/Filter.c:2699); StartMovie (src/Movie.c:217); _GetEquipCardTex (src/FrontEnd/FrontEnd_Card.c:411); _IsHeartItem (src/ItemMng.c:93).
 <!-- /counter -->
 
 ## Flags
@@ -540,21 +540,21 @@ names itself.
 | sce/libkernl/alarm.c:28 setup: syscall; names $3 | taken out | bytes: first at _start+0x208; symbols: 749 with another value, size or binding | breaks |
 | sce/libkernl/alarm.c:34 Copy: syscall; names $3 | taken out | bytes: first at _start+0x208; symbols: 748 with another value, size or binding | breaks |
 | sce/libkernl/alarm.c:51 GetEntryAddress: syscall; names $3 | taken out | bytes: first at _start+0x208; symbols: 746 with another value, size or binding | breaks |
-| sce/libkernl/kpatch/srcfile.c:106 iSetAlarm: names $28 | taken out | bytes: first at srcfile+0x168; .debug: differs | breaks |
-| sce/libkernl/kpatch/srcfile.c:188 AlarmHandler: names $28 | taken out | bytes: first at srcfile+0x4b6; .debug: differs | breaks |
-| sce/libkernl/kpatch/srcfile.c:189 AlarmHandler: names $28 | taken out | bytes: first at srcfile+0x514; .debug: differs | breaks |
-| sce/libkernl/kpatch/srcfile.c:192 AlarmHandler: names $28 | taken out | bytes: first at srcfile+0x488; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:57 kPutTLBEntry: tlbwr | taken out | bytes: first at tlbsrc+0x6c; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:59 kPutTLBEntry: tlbp | taken out | bytes: first at tlbsrc+0x6c; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:104 kProbeTLBEntry: tlbp | taken out | bytes: first at tlbsrc+0x160; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:76 kSetTLBEntry: tlbwi | taken out | bytes: first at tlbsrc+0xcc; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:153 kExpandScratchPad: tlbwi | taken out | bytes: first at tlbsrc+0x1d8; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:167 kExpandScratchPad: tlbwi | taken out | bytes: first at tlbsrc+0x1d8; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:89 kGetTLBEntry: tlbr | taken out | bytes: first at tlbsrc+0x124; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:110 kProbeTLBEntry: tlbr | taken out | bytes: first at tlbsrc+0x174; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:148 kExpandScratchPad: mtc0 | taken out | bytes: first at tlbsrc+0x1d8; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:150 kExpandScratchPad: mtc0 | taken out | bytes: first at tlbsrc+0x1d8; .debug: differs | breaks |
+| sce/libkernl/kpatch/srcfile.c:107 iSetAlarm: names $28 | taken out | bytes: first at srcfile+0x168; .debug: differs | breaks |
+| sce/libkernl/kpatch/srcfile.c:189 AlarmHandler: names $28 | taken out | bytes: first at srcfile+0x4b6; .debug: differs | breaks |
+| sce/libkernl/kpatch/srcfile.c:190 AlarmHandler: names $28 | taken out | bytes: first at srcfile+0x514; .debug: differs | breaks |
+| sce/libkernl/kpatch/srcfile.c:193 AlarmHandler: names $28 | taken out | bytes: first at srcfile+0x488; .debug: differs | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:58 kPutTLBEntry: tlbwr | taken out | bytes: first at tlbsrc+0x6c; .debug: differs | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:60 kPutTLBEntry: tlbp | taken out | bytes: first at tlbsrc+0x6c; .debug: differs | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:105 kProbeTLBEntry: tlbp | taken out | bytes: first at tlbsrc+0x160; .debug: differs | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:77 kSetTLBEntry: tlbwi | taken out | bytes: first at tlbsrc+0xcc; .debug: differs | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:154 kExpandScratchPad: tlbwi | taken out | bytes: first at tlbsrc+0x1d8; .debug: differs | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:168 kExpandScratchPad: tlbwi | taken out | bytes: first at tlbsrc+0x1d8; .debug: differs | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:90 kGetTLBEntry: tlbr | taken out | bytes: first at tlbsrc+0x124; .debug: differs | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:111 kProbeTLBEntry: tlbr | taken out | bytes: first at tlbsrc+0x174; .debug: differs | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:149 kExpandScratchPad: mtc0 | taken out | bytes: first at tlbsrc+0x1d8; .debug: differs | breaks |
 | sce/libkernl/kpatch/tlbsrc.c:151 kExpandScratchPad: mtc0 | taken out | bytes: first at tlbsrc+0x1d8; .debug: differs | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:152 kExpandScratchPad: mtc0 | taken out | bytes: first at tlbsrc+0x1d8; .debug: differs | breaks |
 | sce/libkernl/osd.c:32 setup: syscall; names $3 | taken out | bytes: first at _start+0x208; symbols: 770 with another value, size or binding | breaks |
 | sce/libkernl/osd.c:38 Copy: syscall; names $3 | taken out | bytes: first at _start+0x208; symbols: 769 with another value, size or binding | breaks |
 | sce/libkernl/osd.c:55 GetEntryAddress: syscall; names $3 | taken out | bytes: first at _start+0x208; symbols: 767 with another value, size or binding | breaks |
@@ -1000,7 +1000,7 @@ The items of F21, each at its line.
 | the initialiser of high in FontFindGlyph (fslib/lib/FsFont.c:387) | a statement behind the declarations | nothing | TIES |
 | the initialiser of cur in FontFindGlyph (fslib/lib/FsFont.c:388) | taken out | nothing | TIES |
 | the initialiser of cur in FontFindGlyph (fslib/lib/FsFont.c:388) | a statement behind the declarations | nothing | TIES |
-| the local buf of clearGsMem (src/fslib/fsmpg/disp.c:72) | the parameter in its place | bytes: first at clearGsMem+0x26 | breaks |
+| the local buf of clearGsMem (src/fslib/fsmpg/disp.c:74) | the parameter in its place | bytes: first at clearGsMem+0x26 | breaks |
 | the cursor uiAddr of _TransTexture (src/fslib/fsmmo/MmoFsFontDraw.c:651) | the parameter in its place | bytes: first at _TransTexture+0x2e | breaks |
 | the alignment of s_aFadeInfo (src/Sound/SndVoice.c:62) | none | bytes: first at _GetFreeVoice+0x8 | breaks |
 | the alignment of s_aFadeInfo (src/Sound/SndVoice.c:62) | 16 | bytes: first at _GetFreeVoice+0x8 | breaks |
@@ -1167,7 +1167,7 @@ the rows that do not break a witness are listed; the count is of all.
 | EnePullInProc (src/Ene.c:1136) | a macro | nothing | TIES |
 | EnePullInProc (src/Ene.c:1136) | a macro with a local for each argument | nothing | TIES |
 | CheckClothStop (src/ClothSimulator.c:9) | a macro | nothing | TIES |
-| RtaMngReadBnd (src/Rta.c:63) | a macro | counter: 0 equal intervals lost, 0 won; off by 168, as landed 169 | COUNTER ONLY |
+| RtaMngReadBnd (src/Rta.c:63) | a macro | counter: 0 equal intervals lost, 0 won; off by 162, as landed 163 | COUNTER ONLY |
 | IsScript (fslib/lib/fslibscr.c:118) | a macro | nothing | TIES |
 | ReplaceText (fslib/lib/FsFont.c:66) | a macro | compile: illegal implicit conversion from 'unsigned short[512]' to | no macro |
 | BeginText (fslib/lib/FsFont.c:84) | a macro | nothing | TIES |
@@ -1191,7 +1191,7 @@ the rows that do not break a witness are listed; the count is of all.
 | SetTVFlash (src/Filter.c:2717) | a macro | counter: 1 equal intervals lost, 0 won; off by 106, as landed 103 | COUNTER ONLY |
 | CountUpIconFlick (src/msg_util.c:165) | a macro | counter: 0 equal intervals lost, 0 won; off by 4, as landed 1 | COUNTER ONLY |
 | _IsItem (src/ItemMng.c:86) | a macro with a local for each argument | nothing | TIES |
-| _IsHeartItem (src/ItemMng.c:93) | a macro | counter: 0 equal intervals lost, 0 won; off by 91, as landed 95 | COUNTER ONLY |
+| _IsHeartItem (src/ItemMng.c:93) | a macro | counter: 0 equal intervals lost, 0 won; off by 89, as landed 93 | COUNTER ONLY |
 | _InitItemData (src/ItemMng.c:759) | a macro | compile: a preprocessor line in the body | no macro |
 | CheckDecide (src/Title.c:3952) | a macro | counter: 0 equal intervals lost, 0 won; off by 222, as landed 214 | COUNTER ONLY |
 | CheckCancel (src/Title.c:3957) | a macro | counter: 0 equal intervals lost, 0 won; off by 222, as landed 214 | COUNTER ONLY |
@@ -1214,9 +1214,9 @@ the rows that do not break a witness are listed; the count is of all.
 | _RemoveReverb (src/Sound/SndReverb.c:275) | a macro with a local for each argument | nothing | TIES |
 | _GetBankParam (src/Sound/SndVoice.c:884) | a macro | nothing | TIES |
 | _GetBankParam (src/Sound/SndVoice.c:884) | a macro with a local for each argument | nothing | TIES |
-| RandSpread (src/sfx/PtclMng.c:302) | a macro | counter: 0 equal intervals lost, 0 won; off by 420, as landed 332 | COUNTER ONLY |
-| RandSpread (src/sfx/PtclMng.c:302) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 376, as landed 332 | COUNTER ONLY |
-| RAND_RANGE (src/sfx/PtclMng.c:308) | a macro | counter: 0 equal intervals lost, 0 won; off by 372, as landed 332 | COUNTER ONLY |
+| RandSpread (src/sfx/PtclMng.c:304) | a macro | counter: 0 equal intervals lost, 0 won; off by 420, as landed 332 | COUNTER ONLY |
+| RandSpread (src/sfx/PtclMng.c:304) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 376, as landed 332 | COUNTER ONLY |
+| RAND_RANGE (src/sfx/PtclMng.c:310) | a macro | counter: 0 equal intervals lost, 0 won; off by 372, as landed 332 | COUNTER ONLY |
 | IntoAngle (src/sfx/PtclMng.c:333) | a macro | compile: no three free lines ahead of its first call | no macro |
 | FreePtcl (src/sfx/PtclMng.c:589) | a macro | counter: 0 equal intervals lost, 0 won; off by 334, as landed 332 | COUNTER ONLY |
 | FreePtcl (src/sfx/PtclMng.c:589) | a macro with a local for each argument | counter: 0 equal intervals lost, 0 won; off by 321, as landed 332 | COUNTER ONLY |
