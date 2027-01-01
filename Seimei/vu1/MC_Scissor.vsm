@@ -1,0 +1,257 @@
+/* derived name */
+; MC_Scissor.vsm: as MC_ClipJointFogLight, the triangles on the border cut, not dropped
+;
+; Written by hand: no label of VCL's, and the instructions wait for each other in
+; place. The subroutines are in MC_Matrix.vsm and MC_ScissorTriangle.vsm.
+;
+; vf01-vf04  object to screen matrix of the vertex; vf05-vf07 light directions;
+; vf08-vf11  object to clip
+; vf12-vf14  colours of the lights      vf15  ambient colour, alpha of the model
+; vf16  fog: scale, offset, 0, 4080
+; vf17 position, vf18 normal, vf19 st, vf20 colour of the vertex
+; vf23-vf25  clip positions of the last three vertices
+; vi04 vertex, vi03 output, vi02 the vertices' packet, vi14 the stack, down from 903
+; vi11 Adc bit, vi12 End bit, vi13 the mask of MatrixId, which counts quadwords
+; vi06 Adc, vi07 End, vi08 MatrixId of the vertex
+
+; How many matrices the object has, where they are, and the scale of the model.
+; Entered by MSCALF, once for each object.
+	nop                                 ilw.x   vi04, 28(vi00)
+	nop                                 iaddiu  vi02, vi00, 32
+	nop                                 lq.xyzw vf01, 29(vi00)
+
+; For each matrix of the object: the object-to-screen matrix, the light
+; directions in object space and the object-to-clip matrix.
+MC_S_CalcMatrix:
+	nop                                 iaddiu  vi01, vi00, 4
+	nop                                 bal     vi15, MC_MulMatrix
+	nop                                 iaddiu  vi03, vi02, 68
+	nop                                 iaddiu  vi01, vi00, 12
+	nop                                 bal     vi15, MC_MulMatrixNoTrans
+	nop                                 iaddiu  vi03, vi02, 136
+	nop                                 iaddiu  vi01, vi00, 8
+	nop                                 bal     vi15, MC_MulMatrix
+	nop                                 iaddiu  vi03, vi02, 204
+	nop                                 iaddi   vi04, vi04, -1
+	nop                                 iaddi   vi02, vi02, 4
+	nop                                 ibgtz   vi04, MC_S_CalcMatrix
+	nop                                 nop
+
+; The constants of the object. The end bit gives the VIF the unit back; MSCNT goes
+; on at the next label with the first list.
+	nop                                 lq.xyzw vf12, 16(vi00)
+	nop                                 lq.xyzw vf13, 17(vi00)
+	nop                                 lq.xyzw vf14, 18(vi00)
+	nop                                 lq.xyzw vf15, 19(vi00)
+	nop                                 lq.xyzw vf16, 0(vi00)
+	nop                                 iaddiu  vi12, vi00, 16384
+	nop                                 iaddiu  vi11, vi12, 16384
+	nop                                 iaddiu  vi13, vi00, 4092
+	nop[e]                              iaddiu  vi14, vi00, 903
+	addw.z       vf19, vf00, vf00w      loi     255.0
+
+; A list of vertices. The tag at 16 is the one of the cut polygons. Kick the
+; registers of the material and start the vertices' packet at 173.
+MC_S_NextPrimList:
+	nop                                 xtop    vi01
+	nop                                 lq.xyzw vf30, 15(vi01)
+	nop                                 iaddiu  vi04, vi01, 17
+	nop                                 iaddiu  vi02, vi01, 0  ; the material
+	nop                                 iaddiu  vi03, vi01, 173
+	nop                                 sqi.xyzw vf30, (vi03++)
+	nop                                 iaddi   vi05, vi00, 1
+	nop                                 fcset   0x0
+	nop                                 move.xyzw vf24, vf00
+	nop                                 move.xyzw vf25, vf00
+	nop                                 xgkick  vi02
+	nop                                 nop
+	nop                                 iaddiu  vi02, vi02, 173
+	nop                                 isw.x   vi00, 31(vi00) ; which of the two polygon buffers
+
+; One vertex: load it.
+MC_S_NextPrimNode:
+	nop                                 ilw.w   vi05, 0(vi04)
+	nop                                 lq.xyzw vf17, 0(vi04)
+	nop                                 lq.xyzw vf18, 1(vi04)
+	nop                                 lq.xy   vf19, 2(vi04)
+	nop                                 lq.xyzw vf20, 3(vi04)
+	nop                                 iaddiu  vi04, vi04, 4
+	nop                                 iand    vi06, vi05, vi11 ; Adc
+	nop                                 iand    vi07, vi05, vi12 ; End
+	nop                                 iand    vi08, vi05, vi13 ; MatrixId
+
+; Integers to floats, and the matrices of the vertex.
+	itof0.xyz    vf17, vf17             nop
+	itof0.xyz    vf18, vf18             nop
+	itof12.xy    vf19, vf19             nop
+	itof0.xyzw   vf20, vf20             nop
+	nop                                 lq.xyzw vf01, 100(vi08)
+	nop                                 lq.xyzw vf02, 101(vi08)
+	nop                                 lq.xyzw vf03, 102(vi08)
+	nop                                 lq.xyzw vf04, 103(vi08)
+	nop                                 lq.xyzw vf05, 168(vi08)
+	nop                                 lq.xyzw vf06, 169(vi08)
+	nop                                 lq.xyzw vf07, 170(vi08)
+	nop                                 lq.xyzw vf08, 236(vi08)
+	nop                                 lq.xyzw vf09, 237(vi08)
+	nop                                 lq.xyzw vf10, 238(vi08)
+	nop                                 lq.xyzw vf11, 239(vi08)
+
+; Its screen position.
+	mulax.xyzw   acc, vf01, vf17x       nop
+	madday.xyzw  acc, vf02, vf17y       nop
+	maddaz.xyzw  acc, vf03, vf17z       nop
+	maddw.xyzw   vf27, vf04, vf00w      nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 div     q, vf00w, vf27w ; 1 / w
+	nop                                 move.z  vf31, vf27     ; z before the division
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	mulq.xyz     vf27, vf27, q          nop                    ; position / w
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	ftoi4.xyz    vf27, vf27             nop                    ; to 12.4 fixed point
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 sq.xyz  vf27, 2(vi03)
+
+; Its fog.
+	suby.z       vf31, vf31, vf16y      nop                    ; z - offset
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	mulx.z       vf31, vf31, vf16x      nop                    ; * scale
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	maxz.z       vf31, vf31, vf16z      nop                    ; not below 0
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	miniw.z      vf31, vf31, vf16w      nop                    ; not above 4080
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	ftoi0.z      vf31, vf31             nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 mtir    vi09, vf31z
+
+; Its clip position, and the clip flags of the last three.
+	nop                                 move.xyzw vf23, vf24
+	nop                                 move.xyzw vf24, vf25
+	mulax.xyzw   acc, vf08, vf17x       nop
+	madday.xyzw  acc, vf09, vf17y       nop
+	maddaz.xyzw  acc, vf10, vf17z       nop
+	maddw.xyzw   vf25, vf11, vf00w      nop
+	nop                                 nop
+	clipw.xyz    vf23, vf23w            nop
+	clipw.xyz    vf24, vf24w            nop
+	clipw.xyz    vf25, vf25w            nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+
+; The no-draw bit if one of the three is outside, with Adc and the fog.
+	nop                                 fcand   vi01, 0x3ffff  ; is one of the three outside?
+	nop                                 iaddiu  vi01, vi01, 32767 ; then 0x8000
+	nop                                 ior     vi15, vi06, vi01
+	nop                                 iand    vi15, vi15, vi11
+	nop                                 ior     vi15, vi15, vi09
+	nop                                 isw.w   vi15, 2(vi03)
+
+; Its st.
+	mulq.xyz     vf29, vf19, q          nop                    ; st / w, and q
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 sq.xyzw vf29, 0(vi03)
+
+; Its cosines, not below 0, and its colour.
+	mulax.xyzw   acc, vf05, vf18x       nop
+	madday.xyzw  acc, vf06, vf18y       nop
+	maddz.xyzw   vf18, vf07, vf18z      nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	maxx.xyzw    vf18, vf18, vf00x      nop                    ; not below 0
+	nop                                 nop
+	nop                                 nop
+	mulw.w       vf28, vf00, vf15w      nop                    ; alpha of the model
+	mulax.xyz    acc, vf12, vf18x       nop                    ; light colours * cosines
+	madday.xyz   acc, vf13, vf18y       nop
+	maddaz.xyz   acc, vf14, vf18z       nop
+	maddw.xyz    vf28, vf15, vf00w      nop                    ; + ambient
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	mul.xyzw     vf28, vf28, vf20       nop                    ; * colour of the vertex
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	minii.xyzw   vf28, vf28, i          nop                    ; not above 255
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	ftoi0.xyzw   vf28, vf28             nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 sq.xyzw vf28, 1(vi03)
+
+; A triangle that is not drawn, or has no vertex outside, needs no more.
+	nop                                 ibne    vi06, vi00, MC_S_ScissorEnd
+	nop                                 fcand   vi01, 0x3ffff
+	nop                                 ibeq    vi01, vi00, MC_S_ScissorEnd
+	nop                                 nop
+
+; Nor has one whose three vertices are all outside one plane: each mask leaves
+; out the three flags of a plane.
+	nop                                 fcor    vi01, 0xfdf7df ; -z
+	nop                                 ior     vi06, vi06, vi01
+	nop                                 fcor    vi01, 0xfefbef ; +z
+	nop                                 ior     vi06, vi06, vi01
+	nop                                 fcor    vi01, 0xff7df7 ; -y
+	nop                                 ior     vi06, vi06, vi01
+	nop                                 fcor    vi01, 0xffbefb ; +y
+	nop                                 ior     vi06, vi06, vi01
+	nop                                 fcor    vi01, 0xffdf7d ; -x
+	nop                                 ior     vi06, vi06, vi01
+	nop                                 fcor    vi01, 0xffefbe ; +x
+	nop                                 ior     vi06, vi06, vi01
+	nop                                 nop
+	nop                                 ibne    vi06, vi00, MC_S_ScissorEnd
+	nop                                 nop
+
+; Cut the triangle: the vertices are read again, the colours from the output.
+	nop                                 bal     vi15, MC_PushStackIFRegs
+	nop                                 nop
+	nop                                 lq.xyzw vf17, -10(vi04) ; st of the three
+	nop                                 lq.xyzw vf18, -6(vi04)
+	nop                                 lq.xyzw vf19, -2(vi04)
+	nop                                 lq.xyzw vf20, -5(vi03) ; colours of the three
+	nop                                 lq.xyzw vf21, -2(vi03)
+	nop                                 lq.xyzw vf22, 1(vi03)
+	nop                                 bal     vi15, MC_ScissorTriangle
+	nop                                 nop
+	nop                                 bal     vi15, MC_PopStackIFRegs
+	nop                                 nop
+
+; The next vertex, or the end of the list: kick the vertices.
+MC_S_ScissorEnd:
+	nop                                 ibeq    vi07, vi00, MC_S_NextPrimNode
+	nop                                 iaddiu  vi03, vi03, 3
+	nop                                 xgkick  vi02
+	nop                                 nop
+	nop[e]                              nop
+	nop                                 nop
+	nop                                 b       MC_S_NextPrimList
+	nop                                 nop

@@ -1,0 +1,251 @@
+; MC_ScrollClipJointFogLight.vsm: as MC_ClipJointFogLight, with a texture that scrolls
+;
+; The assembler text Sony's VCL made of
+; C:\cs4\Seimei\vu1\MC_ScrollClipJointFogLight.GSP, the file its labels name; the
+; extension of this one is derived. The schedule and the registers are VCL's. A line's
+; comment names one step of one vertex; steps of the vertices before and after it
+; stand between.
+;
+; vf01  fog: scale, offset, 0, 4080     vf02  scroll of s and t (in z the fog on its way)
+; vf03-vf05  colours of the lights      vf06  ambient colour, alpha of the model
+; vi05 vertex, vi08 output, vi06 material, vi07 second material, vi09 KickMaterial
+; vi03 Adc bit, vi02 End bit, vi04 the mask of MatrixId, which counts quadwords
+
+; How many matrices the object has, where they are, and the scale of the model.
+; Entered by MSCALF, once for each object.
+__v_C__cs4_Seimei_vu1_MC_ScrollClipJointFogLight_GSP_4:
+	nop                                 ilw.x   vi01, 28(vi00)
+	nop                                 iaddiu  vi02, vi00, 32
+	nop                                 lq.xy   vf01, 29(vi00)
+
+; For each matrix of the object: the object-to-screen matrix, the light
+; directions in object space and the object-to-clip matrix.
+MC_SCJFL_CalcMatrix:
+	nop                                 iaddiu  vi03, vi00, 4
+	nop                                 bal     vi05, _MC_SCJFL_MulMatrix
+	nop                                 iaddiu  vi04, vi02, 68
+	nop                                 iaddiu  vi03, vi00, 12
+	nop                                 bal     vi05, _MC_SCJFL_MulMatrixNoTrans
+	nop                                 iaddiu  vi04, vi02, 136
+	nop                                 iaddiu  vi03, vi00, 8
+	nop                                 bal     vi05, _MC_SCJFL_MulMatrix
+	nop                                 iaddiu  vi04, vi02, 204
+	nop                                 iaddi   vi01, vi01, -1
+	nop                                 nop
+	nop                                 ibgtz   vi01, MC_SCJFL_CalcMatrix
+	nop                                 iaddi   vi02, vi02, 4
+
+; The constants of the object. The end bit gives the VIF the unit back; MSCNT goes
+; on at the next label with the first list.
+	nop                                 lq.xyzw vf01, 0(vi00)
+	nop                                 lq.xy   vf02, 1(vi00)
+	nop                                 iaddiu  vi02, vi00, 16384
+	nop                                 lq.xyz  vf03, 16(vi00)
+	nop                                 lq.xyz  vf04, 17(vi00)
+	nop                                 lq.xyz  vf05, 18(vi00)
+	nop                                 lq.xyzw vf06, 19(vi00)
+	nop                                 iaddiu  vi03, vi02, 16384
+	nop[e]                              iaddiu  vi04, vi00, 4092
+	addw.z       vf07, vf00, vf00w      loi     255.0
+
+; A list of vertices: the GIF tag first, then the first vertices on the way into
+; the loop, whose steps overlap.
+MC_SCJFL_NextPrimList:
+	nop                                 xtop    vi07
+	nop                                 lq.xyzw vf08, 15(vi07)
+	nop                                 iaddiu  vi08, vi07, 212
+	nop                                 iaddiu  vi05, vi07, 16
+	nop                                 ilw.w   vi10, 0(vi05)  ; End, Adc and matrix of the vertex
+	nop                                 sqi.xyzw vf08, (vi08++)
+	nop                                 lq.xy   vf08, 2(vi05)  ; load st
+	nop                                 lq.xyz  vf11, 0(vi05)  ; load position
+	itof12.xy    vf07, vf08             iand    vi11, vi10, vi04 ; st from 4.12 fixed point
+	itof0.xyz    vf11, vf11             lq.xyzw vf08, 100(vi11) ; object-to-screen matrix of the vertex
+	nop                                 lq.xyzw vf17, 101(vi11)
+	nop                                 lq.xyz  vf12, 1(vi05)  ; load normal
+	mulax.xyzw   acc, vf08, vf11x       lq.xyzw vf14, 102(vi11) ; screen position = position * object-to-screen matrix
+	madday.xyzw  acc, vf17, vf11y       lq.xyzw vf17, 103(vi11)
+	itof0.xyz    vf12, vf12             lq.xyz  vf13, 168(vi11) ; light direction matrix of the vertex
+	add.xy       vf07, vf07, vf02       lq.xyz  vf18, 169(vi11) ; + scroll
+	maddaz.xyzw  acc, vf14, vf11z       lq.xyz  vf15, 170(vi11)
+	maddw.xyzw   vf17, vf17, vf00w      lq.xyzw vf16, 236(vi11) ; object-to-clip matrix of the vertex
+	mulax.xyz    acc, vf13, vf12x       nop                    ; normal * light direction matrix: a cosine per light
+	madday.xyz   acc, vf18, vf12y       lq.xyzw vf08, 237(vi11)
+	maddz.xyz    vf12, vf15, vf12z      lq.xyzw vf09, 238(vi11)
+	mulax.xyzw   acc, vf16, vf11x       lq.xyzw vf14, 239(vi11) ; clip position = position * object-to-clip matrix
+	suby.z       vf02, vf17, vf01y      lq.xyzw vf10, 3(vi05)  ; fog = (z - offset) * scale; load colour
+	madday.xyzw  acc, vf08, vf11y       div     q, vf00w, vf17w ; 1 / w
+	maddaz.xyzw  acc, vf09, vf11z       nop
+	maddw.xyzw   vf16, vf14, vf00w      ilw.x   vi09, 14(vi07)
+	itof0.xyzw   vf10, vf10             iaddi   vi01, vi00, 1
+	maxx.xyz     vf08, vf12, vf00x      iaddiu  vi06, vi07, 0  ; cosines, not below 0
+	mulx.z       vf02, vf02, vf01x      fcset   0x0
+	clipw.xyz    vf16, vf16w            iaddiu  vi07, vi07, 6  ; clip test of this vertex
+	mulq.xyz     vf11, vf07, q          iaddiu  vi05, vi05, 4  ; st / w, and q
+	mulq.xyz     vf12, vf17, q          lq.xyz  vf14, 1(vi05)  ; screen position / w; load normal
+	mulax.xyz    acc, vf03, vf08x       iand    vi09, vi09, vi01 ; light colours * cosines
+	maxz.z       vf02, vf02, vf01z      ilw.w   vi11, 0(vi05)  ; fog, not below 0; End, Adc and matrix of the vertex
+	madday.xyz   acc, vf04, vf08y       lq.xyz  vf16, 0(vi05)  ; load position
+	itof0.xyz    vf09, vf14             lq.xy   vf07, 2(vi05)  ; load st
+	ftoi4.xyz    vf12, vf12             iand    vi10, vi10, vi03 ; screen position to 12.4 fixed point
+	maddaz.xyz   acc, vf05, vf08z       iand    vi01, vi11, vi04
+	itof0.xyz    vf16, vf16             iaddiu  vi08, vi08, 3
+	itof12.xy    vf07, vf07             lq.xyzw vf14, 100(vi01) ; st from 4.12 fixed point; object-to-screen matrix of the vertex
+	miniw.z      vf02, vf02, vf01w      lq.xyzw vf18, 101(vi01) ; fog, not above 4080
+	maddw.xyz    vf17, vf06, vf00w      lq.xyz  vf15, 168(vi01) ; + ambient; light direction matrix of the vertex
+	mulw.w       vf17, vf00, vf06w      lq.xyzw vf13, 236(vi01) ; alpha of the model; object-to-clip matrix of the vertex
+	mulax.xyzw   acc, vf14, vf16x       lq.xyz  vf20, 169(vi01) ; screen position = position * object-to-screen matrix
+	madday.xyzw  acc, vf18, vf16y       lq.xyzw vf22, 102(vi01)
+	ftoi0.z      vf02, vf02             lq.xyzw vf08, 3(vi05)  ; load colour
+	mul.xyzw     vf10, vf17, vf10       lq.xyzw vf19, 103(vi01)
+	add.xy       vf07, vf07, vf02       lq.xyz  vf21, 170(vi01) ; + scroll
+	maddaz.xyzw  acc, vf22, vf16z       lq.xyzw vf14, 237(vi01)
+	itof0.xyzw   vf08, vf08             lq.xyzw vf18, 238(vi01)
+	maddw.xyzw   vf19, vf19, vf00w      sq.xyz  vf11, -3(vi08) ; store st
+	mulax.xyz    acc, vf15, vf09x       lq.xyzw vf17, 239(vi01) ; normal * light direction matrix: a cosine per light
+	madday.xyz   acc, vf20, vf09y       fcand   vi01, 0x3ffff  ; is it or one of the two before it outside?
+	maddz.xyz    vf09, vf21, vf09z      iaddiu  vi01, vi01, 32767 ; then the no-draw bit, 0x8000
+	mulax.xyzw   acc, vf13, vf16x       div     q, vf00w, vf19w ; clip position = position * object-to-clip matrix; 1 / w
+	madday.xyzw  acc, vf14, vf16y       ior     vi12, vi10, vi01
+	suby.z       vf02, vf19, vf01y      mtir    vi01, vf02z    ; fog = (z - offset) * scale
+	maddaz.xyzw  acc, vf18, vf16z       iaddiu  vi05, vi05, 4
+	maddw.xyzw   vf11, vf17, vf00w      sq.xyz  vf12, -1(vi08) ; store screen position
+	maxx.xyz     vf12, vf09, vf00x      iand    vi10, vi11, vi03 ; cosines, not below 0
+	mulx.z       vf02, vf02, vf01x      iand    vi11, vi12, vi03
+	mulq.xyz     vf16, vf19, q          ior     vi11, vi11, vi01 ; screen position / w
+	mulq.xyz     vf09, vf07, q          isw.w   vi11, -1(vi08) ; st / w, and q; store fog and the no-draw bit
+	mulax.xyz    acc, vf03, vf12x       iaddiu  vi08, vi08, 3  ; light colours * cosines
+
+; One vertex a turn, until the End bit.
+EXPL_C__cs4_Seimei_vu1_MC_ScrollClipJointFogLight_GSP_MC_SCJFL_NextPrimNode__MAIN_LOOP:
+	clipw.xyz    vf11, vf11w            ilw.w   vi12, 0(vi05)  ; clip test of this vertex; End, Adc and matrix of the vertex
+	maxz.z       vf02, vf02, vf01z      lq.xyz  vf19, 0(vi05)  ; fog, not below 0; load position
+	madday.xyz   acc, vf04, vf12y       lq.xyz  vf18, 1(vi05)  ; load normal
+	ftoi4.xyz    vf11, vf16             lq.xy   vf20, 2(vi05)  ; screen position to 12.4 fixed point; load st
+	maddaz.xyz   acc, vf05, vf12z       lq.xyzw vf16, 3(vi05)  ; load colour
+	itof0.xyz    vf12, vf19             iand    vi11, vi12, vi02
+	itof0.xyz    vf13, vf18             iand    vi01, vi12, vi04
+	itof12.xy    vf07, vf20             lq.xyzw vf18, 100(vi01) ; st from 4.12 fixed point; object-to-screen matrix of the vertex
+	minii.xyzw   vf20, vf10, i          lq.xyz  vf17, 168(vi01) ; colour, not above 255; light direction matrix of the vertex
+	miniw.z      vf02, vf02, vf01w      lq.xyzw vf14, 236(vi01) ; fog, not above 4080; object-to-clip matrix of the vertex
+	maddw.xyz    vf10, vf06, vf00w      lq.xyzw vf19, 101(vi01) ; + ambient
+	mulax.xyzw   acc, vf18, vf12x       lq.xyz  vf21, 169(vi01) ; screen position = position * object-to-screen matrix
+	mulw.w       vf10, vf00, vf06w      lq.xyzw vf15, 237(vi01) ; alpha of the model
+	ftoi0.z      vf02, vf02             lq.xyzw vf18, 102(vi01)
+	madday.xyzw  acc, vf19, vf12y       lq.xyz  vf22, 170(vi01)
+	add.xy       vf07, vf07, vf02       lq.xyzw vf19, 238(vi01) ; + scroll
+	mul.xyzw     vf10, vf10, vf08       lq.xyzw vf23, 103(vi01)
+	maddaz.xyzw  acc, vf18, vf12z       lq.xyzw vf18, 239(vi01)
+	itof0.xyzw   vf08, vf16             fcand   vi01, 0x3ffff  ; is it or one of the two before it outside?
+	ftoi0.xyzw   vf20, vf20             iaddiu  vi05, vi05, 4
+	maddw.xyzw   vf16, vf23, vf00w      iaddiu  vi01, vi01, 32767 ; then the no-draw bit, 0x8000
+	mulax.xyz    acc, vf17, vf13x       ior     vi13, vi10, vi01 ; normal * light direction matrix: a cosine per light
+	madday.xyz   acc, vf21, vf13y       mtir    vi01, vf02z
+	maddz.xyz    vf13, vf22, vf13z      iand    vi10, vi12, vi03
+	mulax.xyzw   acc, vf14, vf12x       div     q, vf00w, vf16w ; clip position = position * object-to-clip matrix; 1 / w
+	suby.z       vf02, vf16, vf01y      iand    vi12, vi13, vi03 ; fog = (z - offset) * scale
+	madday.xyzw  acc, vf15, vf12y       ior     vi12, vi12, vi01
+	maddaz.xyzw  acc, vf19, vf12z       sq.xyz  vf11, -1(vi08) ; store screen position
+	maxx.xyz     vf12, vf13, vf00x      isw.w   vi12, -1(vi08) ; cosines, not below 0; store fog and the no-draw bit
+	maddw.xyzw   vf11, vf18, vf00w      sq.xyz  vf09, -3(vi08) ; store st
+	mulx.z       vf02, vf02, vf01x      sq.xyzw vf20, -5(vi08) ; store colour
+	mulq.xyz     vf16, vf16, q          iaddiu  vi08, vi08, 3  ; screen position / w
+	mulq.xyz     vf09, vf07, q          ibeq    vi11, vi00, EXPL_C__cs4_Seimei_vu1_MC_ScrollClipJointFogLight_GSP_MC_SCJFL_NextPrimNode__MAIN_LOOP ; st / w, and q
+	mulax.xyz    acc, vf03, vf12x       nop                    ; light colours * cosines
+
+; The steps the last vertices still need.
+	maxz.z       vf02, vf02, vf01z      nop                    ; fog, not below 0
+	madday.xyz   acc, vf04, vf12y       nop
+	maddaz.xyz   acc, vf05, vf12z       nop
+	maddw.xyz    vf12, vf06, vf00w      nop                    ; + ambient
+	mulw.w       vf12, vf00, vf06w      nop                    ; alpha of the model
+	clipw.xyz    vf11, vf11w            nop                    ; clip test of this vertex
+	minii.xyzw   vf10, vf10, i          nop                    ; colour, not above 255
+	miniw.z      vf02, vf02, vf01w      nop                    ; fog, not above 4080
+	mul.xyzw     vf08, vf12, vf08       nop
+	ftoi4.xyz    vf16, vf16             sq.xyz  vf09, -3(vi08) ; screen position to 12.4 fixed point; store st
+	ftoi0.xyzw   vf10, vf10             fcand   vi01, 0x3ffff  ; is it or one of the two before it outside?
+	ftoi0.z      vf02, vf02             iaddiu  vi01, vi01, 32767 ; then the no-draw bit, 0x8000
+	minii.xyzw   vf08, vf08, i          ior     vi01, vi10, vi01 ; colour, not above 255
+	nop                                 iand    vi01, vi01, vi03
+	nop                                 sq.xyz  vf16, -1(vi08) ; store screen position
+	nop                                 sq.xyzw vf10, -5(vi08) ; store colour
+	ftoi0.xyzw   vf08, vf08             mtir    vi10, vf02z
+	nop                                 ior     vi10, vi01, vi10
+	nop                                 isw.w   vi10, -1(vi08) ; store fog and the no-draw bit
+	nop                                 iaddiu  vi01, vi06, 212
+	nop                                 sq.xyzw vf08, -2(vi08) ; store colour
+
+; Kick the material's registers and the vertices; with KickMaterial also the
+; registers of the second material, and the same vertices again.
+	nop                                 xgkick  vi06
+	nop                                 ibeq    vi09, vi00, MC_SCJFL_SetMaterialEnd
+	nop                                 xgkick  vi01
+	nop                                 xgkick  vi07
+	nop                                 xgkick  vi01
+
+; End. MSCNT goes on behind it, with the next list.
+MC_SCJFL_SetMaterialEnd:
+	nop[e]                              nop
+	nop                                 nop
+	nop                                 b       MC_SCJFL_NextPrimList
+	nop                                 nop
+
+; vi04[0..3] = vi02[0..3] * vi03[0..3]: an object matrix O, scaled by vf01.x, times M.
+; vi05 is the return address.
+_MC_SCJFL_MulMatrix:
+	nop                                 lq.xyzw vf03, 0(vi03)  ; M, row 0
+	nop                                 lq.xyzw vf08, 0(vi02)  ; O, rows 0 to 3
+	nop                                 lq.xyzw vf04, 1(vi02)
+	nop                                 lq.xyzw vf02, 2(vi02)
+	nop                                 lq.xyzw vf09, 3(vi02)
+	mulx.xyz     vf08, vf08, vf01x      lq.xyzw vf07, 1(vi03)  ; O scaled: positions are integers
+	mulx.xyz     vf04, vf04, vf01x      lq.xyzw vf06, 2(vi03)
+	mulx.xyz     vf02, vf02, vf01x      lq.xyzw vf05, 3(vi03)
+	mulax.xyzw   acc, vf03, vf09x       nop                    ; row 3 of O * M
+	madday.xyzw  acc, vf07, vf09y       nop
+	maddaz.xyzw  acc, vf06, vf09z       nop
+	maddw.xyzw   vf09, vf05, vf09w      nop
+	mulax.xyzw   acc, vf03, vf08x       nop                    ; row 0
+	madday.xyzw  acc, vf07, vf08y       nop
+	maddaz.xyzw  acc, vf06, vf08z       nop
+	maddw.xyzw   vf08, vf05, vf08w      nop
+	mulax.xyzw   acc, vf03, vf04x       nop                    ; row 1
+	madday.xyzw  acc, vf07, vf04y       nop
+	maddaz.xyzw  acc, vf06, vf04z       nop
+	maddw.xyzw   vf04, vf05, vf04w      sq.xyzw vf08, 0(vi04)
+	mulax.xyzw   acc, vf03, vf02x       nop                    ; row 2
+	madday.xyzw  acc, vf07, vf02y       nop
+	maddaz.xyzw  acc, vf06, vf02z       nop
+	maddw.xyzw   vf03, vf05, vf02w      sq.xyzw vf09, 3(vi04)
+	nop                                 sq.xyzw vf04, 1(vi04)
+	nop                                 jr      vi05
+	nop                                 sq.xyzw vf03, 2(vi04)
+
+; vi04[0..3] = vi02[0..2] * vi03[0..3]: an object matrix O, scaled by vf01.y and
+; without its translation, times M.
+_MC_SCJFL_MulMatrixNoTrans:
+	nop                                 lq.xyzw vf08, 0(vi02)  ; O, rows 0 to 2
+	nop                                 lq.xyzw vf03, 1(vi02)
+	nop                                 lq.xyzw vf02, 2(vi02)
+	muly.xyz     vf08, vf08, vf01y      lq.xyzw vf07, 0(vi03)  ; O scaled: normals are signed bytes; M, row 0
+	max.xyzw     vf09, vf00, vf00       lq.xyzw vf06, 1(vi03)  ; row 3 of the product: 0, 0, 0, 1
+	muly.xyz     vf03, vf03, vf01y      lq.xyzw vf05, 2(vi03)
+	muly.xyz     vf02, vf02, vf01y      lq.xyzw vf04, 3(vi03)
+	mulax.xyzw   acc, vf07, vf08x       nop                    ; row 0
+	madday.xyzw  acc, vf06, vf08y       nop
+	maddaz.xyzw  acc, vf05, vf08z       nop
+	maddw.xyzw   vf08, vf04, vf08w      nop
+	mulax.xyzw   acc, vf07, vf03x       nop                    ; row 1
+	madday.xyzw  acc, vf06, vf03y       nop
+	maddaz.xyzw  acc, vf05, vf03z       nop
+	maddw.xyzw   vf03, vf04, vf03w      sq.xyzw vf08, 0(vi04)
+	mulax.xyzw   acc, vf07, vf02x       nop                    ; row 2
+	madday.xyzw  acc, vf06, vf02y       nop
+	maddaz.xyzw  acc, vf05, vf02z       nop
+	maddw.xyzw   vf02, vf04, vf02w      sq.xyzw vf09, 3(vi04)
+	nop                                 sq.xyzw vf03, 1(vi04)
+	nop                                 jr      vi05
+	nop                                 sq.xyzw vf02, 2(vi04)
+
+	.align 4

@@ -1,2 +1,0 @@
-# config/matched.jpn.txt: <lo> <hi> <section> <source>, the ranges tracked source produces
-# (tools/gen_link.py). No source yet: every range is a stub written from the user's own ELF.

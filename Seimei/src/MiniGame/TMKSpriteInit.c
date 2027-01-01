@@ -1,0 +1,5174 @@
+#include "TMKSpriteInit.h"
+#include "MGInit.h"
+#include "MiniGame.h"
+
+
+
+static void MGInitSpriteForTopMenu(void);
+static void MGInitSpriteForTMKMenu(void);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static void MGSetSpriteZPos(unsigned int id)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+    switch (id)
+    {
+    case 0:
+    {
+
+        unsigned char before_sw[SPRITE_NUM] = {
+            0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,
+            0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        for (i = 0; i < SPRITE_NUM; i++)
+        {
+            lpSprite->a_sprite[i].before_sw = before_sw[i];
+        }
+
+        break; }
+    case 1:
+    {
+
+        unsigned char before_sw[SPRITE_NUM] = {
+            0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,
+            0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        for (i = 0; i < SPRITE_NUM; i++)
+        {
+            lpSprite->a_sprite[i].before_sw = before_sw[i];
+        }
+        break;
+    }
+    }
+}
+
+
+
+
+
+
+
+void MGInitTopMenu(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+    }
+
+
+    MGSetSpriteZPos(0);
+
+}
+
+
+void MGDrawSetMenuHelpWnd(unsigned char flag)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    if (flag == 0)
+    {
+        lpSprite->a_sprite[3].draw_sw = 0;
+    }
+    else
+    {
+        lpSprite->a_sprite[3].draw_sw = 1;
+    }
+}
+
+
+
+
+
+
+
+
+
+void MGInitSGHGameMemu(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+    }
+
+
+    MGSetSpriteZPos(0);
+
+}
+
+
+
+
+
+
+
+void MGInitTMKGameMenu(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,
+        0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+    }
+
+
+    MGSetSpriteZPos(0);
+
+}
+
+
+
+
+
+
+
+void MGInitOrderPlay(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+    }
+
+
+    MGSetSpriteZPos(0);
+
+}
+
+
+
+
+
+
+
+
+void MGInitMainPlay(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+    }
+
+
+    MGSetSpriteZPos(0);
+
+}
+
+
+
+
+
+
+
+
+void MGInitComplsion(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+    }
+
+
+    MGSetSpriteZPos(0);
+
+}
+
+
+
+
+
+
+
+void MGInitTutorialTextView(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+    }
+
+
+    MGSetSpriteZPos(0);
+}
+
+
+
+
+
+
+
+void MGInitTutorialView(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+    }
+
+
+    MGSetSpriteZPos(0);
+}
+
+
+
+
+
+
+
+void MGInitSGHMenuFromTopMenuFade(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
+        7, 7, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 0, 0, 0, 0, 2, 2, 0, 0, 2, 2, 0, 0,
+        2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        if (draw_sw[i] == 7)
+        {
+            if (lpSprite->a_sprite[i].draw_sw == 1 || lpSprite->a_sprite[i].draw_sw == 4)
+            {
+                draw_sw[i] = 3;
+            }
+            else
+            {
+                draw_sw[i] = 0;
+            }
+        }
+
+        if (draw_sw[i] == 5)
+        {
+            continue;
+        }
+
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+            if (lpSprite->a_sprite[i].anime_col[3] > 127) lpSprite->a_sprite[i].anime_col[3] = 127;
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(0);
+}
+
+
+
+
+
+
+
+void MGInitTMKMenuFromTopMenuFade(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
+        7, 7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 0, 0, 0, 0, 2, 2, 0, 0, 2, 2, 0, 0,
+        2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        if (draw_sw[i] == 7)
+        {
+            if (lpSprite->a_sprite[i].draw_sw == 1 || lpSprite->a_sprite[i].draw_sw == 4)
+            {
+                draw_sw[i] = 3;
+            }
+            else
+            {
+                draw_sw[i] = 0;
+            }
+        }
+
+        if (draw_sw[i] == 5)
+        {
+            continue;
+        }
+
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+            if (lpSprite->a_sprite[i].anime_col[3] > 127) lpSprite->a_sprite[i].anime_col[3] = 127;
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(0);
+
+}
+
+
+
+
+
+
+
+
+void MGInitTopMenuFromGameMenuFade(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 2, 0, 2,
+        2, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+        7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        if (draw_sw[i] == 7)
+        {
+            if (lpSprite->a_sprite[i].draw_sw == 1 || lpSprite->a_sprite[i].draw_sw == 4)
+            {
+                draw_sw[i] = 3;
+            }
+            else
+            {
+                draw_sw[i] = 0;
+            }
+        }
+
+        if (draw_sw[i] == 5)
+        {
+            continue;
+        }
+
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+            if (lpSprite->a_sprite[i].anime_col[3] > 127) lpSprite->a_sprite[i].anime_col[3] = 127;
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(0);
+
+}
+
+
+
+
+
+
+
+
+
+void MGInitTopMenuMainFade(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+        7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        if (draw_sw[i] == 7)
+        {
+            if (lpSprite->a_sprite[i].draw_sw == 1 || lpSprite->a_sprite[i].draw_sw == 4)
+            {
+                draw_sw[i] = 3;
+            }
+            else
+            {
+                draw_sw[i] = 0;
+            }
+        }
+
+        if (draw_sw[i] == 5)
+        {
+            continue;
+        }
+
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+            if (lpSprite->a_sprite[i].anime_col[3] > 127) lpSprite->a_sprite[i].anime_col[3] = 127;
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(0);
+}
+
+
+
+
+
+
+
+void MGInitMovePieceFade(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 0, 1, 3, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(0);
+}
+
+
+
+
+
+
+
+void MGInitTopMenuTutorialFade(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 3, 2, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+        7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        if (draw_sw[i] == 7)
+        {
+            if (lpSprite->a_sprite[i].draw_sw == 1 || lpSprite->a_sprite[i].draw_sw == 4)
+            {
+                draw_sw[i] = 3;
+            }
+            else
+            {
+                draw_sw[i] = 0;
+            }
+        }
+
+        if (draw_sw[i] == 5)
+        {
+            continue;
+        }
+
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+            if (lpSprite->a_sprite[i].anime_col[3] > 127) lpSprite->a_sprite[i].anime_col[3] = 127;
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(0);
+}
+
+
+
+
+
+
+
+void MGInitReturnTopMenuMainFade(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 2, 3, 0, 0, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 0, 0, 0, 0, 2, 2, 0, 0, 2, 2, 0, 0,
+        2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        if (draw_sw[i] == 7)
+        {
+            if (lpSprite->a_sprite[i].draw_sw == 1 || lpSprite->a_sprite[i].draw_sw == 4)
+            {
+                draw_sw[i] = 3;
+            }
+            else
+            {
+                draw_sw[i] = 0;
+            }
+        }
+
+        if (draw_sw[i] == 5)
+        {
+            continue;
+        }
+
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+            if (lpSprite->a_sprite[i].anime_col[3] > 127) lpSprite->a_sprite[i].anime_col[3] = 127;
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(0);
+}
+
+
+
+
+
+
+
+void MGInitResultWinTexAniFade(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    unsigned char WinFlag = GetWinFlag();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(1);
+
+}
+
+
+
+
+
+
+
+void MGInitResultLoseTexAniFade(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    unsigned char WinFlag = GetWinFlag();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(1);
+
+}
+
+
+
+
+
+
+void MGInitResultWinTexAniFade2(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    unsigned char WinFlag = GetWinFlag();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 0, 1, 0, 0, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(1);
+
+}
+
+
+
+
+
+
+
+void MGInitResultLoseTexAniFade2(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    unsigned char WinFlag = GetWinFlag();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 0, 1, 0, 0, 2, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(1);
+
+}
+
+
+
+
+
+
+
+void MGInit2PModeResultWinTexAniFade(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    unsigned char WinFlag = GetWinFlag();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(1);
+
+}
+
+
+
+
+
+
+
+void MGInit2PModeResultLoseTexAniFade(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    unsigned char WinFlag = GetWinFlag();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(1);
+
+}
+
+
+
+
+
+
+void MGInit2PModeResultWinTexAniFade2(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    unsigned char WinFlag = GetWinFlag();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 0, 1, 0, 0, 2, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(1);
+
+}
+
+
+
+
+
+
+
+void MGInit2PModeResultLoseTexAniFade2(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    unsigned char WinFlag = GetWinFlag();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 0, 1, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(1);
+
+}
+
+
+
+
+
+
+
+
+void MGInitGoTitleFade(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7,
+        7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        if (draw_sw[i] == 7)
+        {
+            if (lpSprite->a_sprite[i].draw_sw == 1 || lpSprite->a_sprite[i].draw_sw == 4)
+            {
+                draw_sw[i] = 3;
+            }
+            else
+            {
+                draw_sw[i] = 0;
+            }
+        }
+
+        if (draw_sw[i] == 5)
+        {
+            continue;
+        }
+
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+            if (lpSprite->a_sprite[i].anime_col[3] > 127) lpSprite->a_sprite[i].anime_col[3] = 127;
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(1);
+
+}
+
+
+
+
+
+
+
+void MGTopMenuChoise(unsigned int id)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    unsigned int i;
+
+
+    MGInitSpriteForTopMenu();
+
+
+    switch (id)
+    {
+    case 0:
+    {
+
+        unsigned int SpriteDrawShadowList[1] = {22};
+
+
+
+
+
+
+
+
+        unsigned int SpriteDrawList[2] = {24, 26};
+
+
+
+
+
+
+
+
+
+
+        unsigned int SpriteUnDrawList[1] = {28};
+
+
+
+
+
+
+
+
+        for (i = 0; i < 1; i++)
+        {
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].height = lpSprite->a_sprite[SpriteDrawList[i]].bk_height + 8;
+            lpSprite->a_sprite[SpriteDrawShadowList[i]].col[3] = 128;
+        }
+
+
+        for (i = 0; i < 2; i++)
+        {
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].height = lpSprite->a_sprite[SpriteDrawList[i]].bk_height + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].col[3] = 128;
+            lpSprite->a_sprite[SpriteDrawList[i]].draw_sw = 4;
+        }
+
+
+        for (i = 0; i < 1; i++)
+        {
+            lpSprite->a_sprite[SpriteUnDrawList[i]].draw_sw = 0;
+        }
+
+        break; }
+    case 1:
+    {
+
+        unsigned int SpriteDrawShadowList[1] = {21};
+
+
+
+
+
+
+
+
+        unsigned int SpriteDrawList[2] = {23, 25};
+
+
+
+
+
+
+
+
+
+
+        unsigned int SpriteUnDrawList[1] = {27};
+
+
+
+
+
+
+
+
+        for (i = 0; i < 1; i++)
+        {
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].height = lpSprite->a_sprite[SpriteDrawList[i]].bk_height + 8;
+            lpSprite->a_sprite[SpriteDrawShadowList[i]].col[3] = 128;
+        }
+
+
+        for (i = 0; i < 2; i++)
+        {
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].height = lpSprite->a_sprite[SpriteDrawList[i]].bk_height + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].col[3] = 128;
+            lpSprite->a_sprite[SpriteDrawList[i]].draw_sw = 4;
+        }
+
+
+        for (i = 0; i < 1; i++)
+        {
+            lpSprite->a_sprite[SpriteUnDrawList[i]].draw_sw = 0;
+        }
+        break;
+    }
+    }
+}
+
+/*
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information has four unsigned int[3], two [6] and two [14] more than there are variables of
+ * those types, one or more functions'. Lines 4418 to 4573 and 4841 to 4922 are free. Each of these
+ * has the one use that lists it; the form of the uses and the name are derived, and what the
+ * function did is not known.
+ */
+unsigned int MGSGHMenuChoise(unsigned int i) /* derived name */
+{
+    unsigned int SpriteDrawShadowList0[3] = {0};
+    unsigned int SpriteUnDrawList0[3] = {0};
+    unsigned int SpriteDrawShadowList1[3] = {0};
+    unsigned int SpriteUnDrawList1[3] = {0};
+    unsigned int SpriteDrawList0[6] = {0};
+    unsigned int SpriteDrawList1[6] = {0};
+    unsigned int SpriteDrawListAll[14] = {0};
+    unsigned int SpriteUnDrawListAll[14] = {0};
+
+    return SpriteDrawShadowList0[i] + SpriteUnDrawList0[i] + SpriteDrawShadowList1[i] +
+           SpriteUnDrawList1[i] + SpriteDrawList0[i] + SpriteDrawList1[i] + SpriteDrawListAll[i] +
+           SpriteUnDrawListAll[i];
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void MGTMKMenuChoise(unsigned int id)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    unsigned int i;
+
+
+    MGInitSpriteForTMKMenu();
+
+
+    switch (id)
+    {
+    case 0:
+    {
+
+        unsigned int SpriteDrawShadowList[2] = {34, 35};
+
+
+
+
+
+
+
+
+
+        unsigned int SpriteDrawList[4] = {40, 41, 46, 47};
+
+
+
+
+
+
+
+
+
+
+
+
+        unsigned int SpriteUnDrawList[2] = {52, 53};
+
+
+
+
+
+
+
+
+
+        for (i = 0; i < 2; i++)
+        {
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].height = lpSprite->a_sprite[SpriteDrawList[i]].bk_height + 8;
+            lpSprite->a_sprite[SpriteDrawShadowList[i]].col[3] = 128;
+        }
+
+
+        for (i = 0; i < 4; i++)
+        {
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].height = lpSprite->a_sprite[SpriteDrawList[i]].bk_height + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].col[3] = 128;
+            lpSprite->a_sprite[SpriteDrawList[i]].draw_sw = 4;
+        }
+
+
+        for (i = 0; i < 2; i++)
+        {
+            lpSprite->a_sprite[SpriteUnDrawList[i]].draw_sw = 0;
+        }
+
+        break; }
+    case 2:
+    {
+
+        unsigned int SpriteDrawShadowList[2] = {32, 33};
+
+
+
+
+
+
+
+
+
+        unsigned int SpriteDrawList[4] = {38, 39, 44, 45};
+
+
+
+
+
+
+
+
+
+
+
+
+        unsigned int SpriteUnDrawList[2] = {50, 51};
+
+
+
+
+
+
+
+
+
+        for (i = 0; i < 2; i++)
+        {
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].height = lpSprite->a_sprite[SpriteDrawList[i]].bk_height + 8;
+            lpSprite->a_sprite[SpriteDrawShadowList[i]].col[3] = 128;
+        }
+
+
+        for (i = 0; i < 4; i++)
+        {
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].height = lpSprite->a_sprite[SpriteDrawList[i]].bk_height + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].col[3] = 128;
+            lpSprite->a_sprite[SpriteDrawList[i]].draw_sw = 4;
+        }
+
+
+        for (i = 0; i < 2; i++)
+        {
+            lpSprite->a_sprite[SpriteUnDrawList[i]].draw_sw = 0;
+        }
+
+        break; }
+    case 1:
+    {
+
+        unsigned int SpriteDrawShadowList[2] = {36, 37};
+
+
+
+
+
+
+
+
+
+        unsigned int SpriteDrawList[4] = {42, 43, 48, 49};
+
+
+
+
+
+
+
+
+
+
+
+
+        unsigned int SpriteUnDrawList[2] = {54, 55};
+
+
+
+
+
+
+
+
+
+        for (i = 0; i < 2; i++)
+        {
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].height = lpSprite->a_sprite[SpriteDrawList[i]].bk_height + 8;
+            lpSprite->a_sprite[SpriteDrawShadowList[i]].col[3] = 128;
+        }
+
+
+        for (i = 0; i < 4; i++)
+        {
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
+            lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].height = lpSprite->a_sprite[SpriteDrawList[i]].bk_height + 8;
+            lpSprite->a_sprite[SpriteDrawList[i]].col[3] = 128;
+            lpSprite->a_sprite[SpriteDrawList[i]].draw_sw = 4;
+        }
+
+
+        for (i = 0; i < 2; i++)
+        {
+            lpSprite->a_sprite[SpriteUnDrawList[i]].draw_sw = 0;
+        }
+
+        break;
+    }
+    }
+}
+
+
+
+
+
+
+
+
+
+static void MGInitSpriteForTopMenu(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    unsigned int i;
+
+
+    unsigned int SpriteDrawList[4] = {21, 22, 27, 28};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    unsigned int SpriteUnDrawList[4] = {23, 24, 25, 26};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < 4; i++)
+    {
+        lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x;
+        lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y;
+        lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width;
+        lpSprite->a_sprite[SpriteDrawList[i]].height = lpSprite->a_sprite[SpriteDrawList[i]].bk_height;
+        lpSprite->a_sprite[SpriteDrawList[i]].draw_sw = 1;
+        lpSprite->a_sprite[SpriteDrawList[i]].col[3] = 64;
+    }
+
+
+    for (i = 0; i < 4; i++)
+    {
+        lpSprite->a_sprite[SpriteUnDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x;
+        lpSprite->a_sprite[SpriteUnDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y;
+        lpSprite->a_sprite[SpriteUnDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width;
+        lpSprite->a_sprite[SpriteUnDrawList[i]].height = lpSprite->a_sprite[SpriteDrawList[i]].bk_height;
+        lpSprite->a_sprite[SpriteUnDrawList[i]].draw_sw = 0;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static void MGInitSpriteForTMKMenu(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    unsigned int i;
+
+
+    unsigned int SpriteDrawList[12] = {32, 33, 34, 35, 36, 37, 50, 51, 52, 53, 54, 55};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    unsigned int SpriteUnDrawList[12] = {38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < 12; i++)
+    {
+        lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x;
+        lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y;
+        lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width;
+        lpSprite->a_sprite[SpriteDrawList[i]].height = lpSprite->a_sprite[SpriteDrawList[i]].bk_height;
+        lpSprite->a_sprite[SpriteDrawList[i]].draw_sw = 1;
+        lpSprite->a_sprite[SpriteDrawList[i]].col[3] = 64;
+    }
+
+
+    for (i = 0; i < 12; i++)
+    {
+        lpSprite->a_sprite[SpriteUnDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x;
+        lpSprite->a_sprite[SpriteUnDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y;
+        lpSprite->a_sprite[SpriteUnDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width;
+        lpSprite->a_sprite[SpriteUnDrawList[i]].height = lpSprite->a_sprite[SpriteDrawList[i]].bk_height;
+        lpSprite->a_sprite[SpriteUnDrawList[i]].draw_sw = 0;
+    }
+}
+
+
+
+
+
+
+
+
+void MGInitReturnSGHMenuFade(void)
+{
+    MG_SPRITE_DRAW *lpSprite = GetSpriteDraw();
+    int i;
+
+
+    unsigned char draw_sw[SPRITE_NUM] = {
+        0, 2, 3, 0, 0, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 0, 0, 0, 0, 2, 2, 0, 0, 2, 2, 0, 0,
+        2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < SPRITE_NUM; i++)
+    {
+        if (draw_sw[i] == 7)
+        {
+            if (lpSprite->a_sprite[i].draw_sw == 1 || lpSprite->a_sprite[i].draw_sw == 4)
+            {
+                draw_sw[i] = 3;
+            }
+            else
+            {
+                draw_sw[i] = 0;
+            }
+        }
+
+        if (draw_sw[i] == 5)
+        {
+            continue;
+        }
+
+        lpSprite->a_sprite[i].draw_sw = draw_sw[i];
+        if (lpSprite->a_sprite[i].draw_sw == 3)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = lpSprite->a_sprite[i].col[3];
+            if (lpSprite->a_sprite[i].anime_col[3] > 127) lpSprite->a_sprite[i].anime_col[3] = 127;
+        }
+        else if (lpSprite->a_sprite[i].draw_sw == 2)
+        {
+            lpSprite->a_sprite[i].anime_col[3] = 0;
+        }
+    }
+
+
+    MGSetSpriteZPos(0);
+}

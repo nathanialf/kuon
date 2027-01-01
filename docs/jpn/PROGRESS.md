@@ -4,14 +4,21 @@ Written by `tools/progress.py` on a tree that passes the gate (`build/jpn/kuon.e
 
 | | matched | total | |
 |---|---:|---:|---:|
-| functions | 0 | 3842 | 0.00 % |
-| code bytes in functions | 0 | 1133924 | 0.00 % |
-| code range from source | 0 | 1153428 | 0.00 % |
-| data range from source | 0 | 241004 | 0.00 % |
-| bss range from source | 0 | 8296960 | 0.00 % |
+| functions | 3842 | 3842 | 100.00 % |
+| code bytes in functions | 1133924 | 1133924 | 100.00 % |
 
-The function table is a scan of the stripped ELF (`tools/survey_elf.py`), so the totals are that scan's. Everything not from source is written from the user's own ELF at build time.
+The function table is a scan of the stripped ELF (`tools/survey_elf.py`), so the totals are that scan's.
+
+| bytes of the segment | objects | linker | content tables | total |
+|---|---:|---:|---:|---:|
+| code | 1135168 | 18260 | 0 | 1153428 |
+| data | 92107 | 5299 | 143598 | 241004 |
+| bss | 8295555 | 1405 | 0 | 8296960 |
+
+`objects`: compiled from tracked source. `linker`: the alignment between the objects and the words `config/link.jpn.lcf` writes. `content tables`: compiled from source whose values are read from the user's own ELF at build time (`config/data.jpn.txt`; the strings such a table points to are counted under objects). Nothing else of the segment comes from that ELF.
 
 | directory | functions | bytes |
 |---|---:|---:|
-| unassigned | 0 / 3842 | 0 / 1133924 |
+| Seimei | 2638 / 2638 | 881748 / 881748 |
+| fslib | 248 / 248 | 63744 / 63744 |
+| sce | 956 / 956 | 188432 / 188432 |

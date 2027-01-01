@@ -1,2 +1,0 @@
-# config/symbol_addrs.jpn.txt: <name> <address> for names that are not FUN_<addr> or D_<addr>.
-_start 00100008 # the ELF header's entry point
