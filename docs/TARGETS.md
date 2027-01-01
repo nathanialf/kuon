@@ -1,16 +1,16 @@
 # Targets
 
-| slug | branch | disc | boot ELF | size | SHA-1 of the file |
+| slug | branches | disc | boot ELF | size | SHA-1 of the file |
 |---|---|---|---|---:|---|
-| `aug2` | `main` | preview build of 2004-08-02, `VER = 1.00` | `SLUS_210.07` | 5678284 | `7124b436f61ebbe5944e4b50b7d4c04475711c11` |
-| `usa` | `main` | USA retail, SLUS-21007, `VER = 1.02` | `SLUS_210.07` | 1409200 | `daaee74780e8294dd27f06c8649a1d08a141734b` |
-| `pal` | `main` | PAL retail, SLES-53411, `VER = 1.01` | `SLES_534.11` | 1434928 | `bd495fc0bb5b905b2459ac2441622d19c33bad42` |
-| `jpn` | `main` | Japanese retail, SLPS-25329, `VER = 1.10` | `SLPS_253.29` | 1394992 | `da035f4d0075fa441ebb2a202e1d7785f40b5769` |
-| `kor` | `main` | Korean retail, SLKA-25171, `VER = 1.01` | `SLKA_251.71` | 1404592 | `681ff3bb7e34d5c147d1d99aea4a01cf01a223e8` |
+| `aug2` | `main`, `aug2` | preview build of 2004-08-02, `VER = 1.00` | `SLUS_210.07` | 5678284 | `7124b436f61ebbe5944e4b50b7d4c04475711c11` |
+| `usa` | `main`, `usa` | USA retail, SLUS-21007, `VER = 1.02` | `SLUS_210.07` | 1409200 | `daaee74780e8294dd27f06c8649a1d08a141734b` |
+| `pal` | `main`, `pal` | PAL retail, SLES-53411, `VER = 1.01` | `SLES_534.11` | 1434928 | `bd495fc0bb5b905b2459ac2441622d19c33bad42` |
+| `jpn` | `main`, `jpn` | Japanese retail, SLPS-25329, `VER = 1.10` | `SLPS_253.29` | 1394992 | `da035f4d0075fa441ebb2a202e1d7785f40b5769` |
+| `kor` | `main`, `kor` | Korean retail, SLKA-25171, `VER = 1.01` | `SLKA_251.71` | 1404592 | `681ff3bb7e34d5c147d1d99aea4a01cf01a223e8` |
 
 `main` rebuilds the preview build by the maintainer's ruling of 2026-12-30
-(`docs/DECISIONS.md` D7), and `usa`, `pal`, `jpn` and `kor` from the same sources (F12). Branch `usa`
-has the earlier single-target tree. The `SYSTEM.CNF` of `aug2` and `usa` reads `BOOT2 =
+(`docs/DECISIONS.md` D7), and `usa`, `pal`, `jpn` and `kor` from the same sources (F12). Each target
+also has a branch that builds it alone (`README.md`, "Targets and branches"). The `SYSTEM.CNF` of `aug2` and `usa` reads `BOOT2 =
 cdrom0:\SLUS_210.07;1` (read by `tools/extract_elf.py`). The retail disc's
 volume date is 2004-09-21.
 
@@ -290,7 +290,7 @@ No function or object is paired twice and none is out of its file's order. The
 check of calls is independent for the class `a` rows of 6 instructions or more,
 placed by their own text alone; the others are partly placed by those calls. On `usa` the relay can be
 held against names found without it (byte equality with a build of known
-source): of 577 rows of `config/symbol_addrs.usa.txt` (branch `usa`) 568 agree, 6 differ and 3
+source): of 577 rows of `config/symbol_addrs.usa.txt` (branch `usa` at `12c67cd`) 568 agree, 6 differ and 3
 have no counterpart.
 
 The equal functions (`a` and `b`) are the ones whose `aug2` source should carry

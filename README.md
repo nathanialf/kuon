@@ -5,15 +5,16 @@ source that, compiled and linked with the developer's own tools, gives the
 game's boot ELF.
 
 There are five targets. `main` builds all of them from
-one set of sources (`docs/DECISIONS.md` D7):
+one set of sources (`docs/DECISIONS.md` D7); each also has a branch of its own
+("Targets and branches", below):
 
-| slug | branch | base ELF | what every commit proves |
-|---|---|---|---|
-| `aug2` | `main` | the preview build of 2004-08-02 | the loaded segment is equal: address, size, every byte; so is the rest of the file but for four named rows (`config/open.aug2.txt`) |
-| `usa` | `main` | the USA retail disc, SLUS-21007 | the whole file has the disc's SHA-1 |
-| `pal` | `main` | the European disc, SLES-53411 | the same |
-| `kor` | `main` | the Korean disc, SLKA-25171 | the same |
-| `jpn` | `main` | the Japanese disc, SLPS-25329 | the same |
+| slug | base ELF | what every commit proves |
+|---|---|---|
+| `aug2` | the preview build of 2004-08-02 | the loaded segment is equal: address, size, every byte; so is the rest of the file but for four named rows (`config/open.aug2.txt`) |
+| `usa` | the USA retail disc, SLUS-21007 | the whole file has the disc's SHA-1 |
+| `pal` | the European disc, SLES-53411 | the same |
+| `kor` | the Korean disc, SLKA-25171 | the same |
+| `jpn` | the Japanese disc, SLPS-25329 | the same |
 
 Every known release, preview and promotional disc, held or not, is listed in
 `docs/TARGETS.md`, "Known versions".
@@ -75,6 +76,34 @@ For the USA retail ELF link your image of that disc as
   the base.
 - `src/sce/`: Sony's SDK libraries and the C runtime, written from the bytes.
 - `src/include/`: the headers of `src/sce/`.
+
+## Targets and branches
+
+A target is a slug: `aug2` (the preview build of 2004-08-02), `usa`, `pal`, `jpn`
+or `kor` (the retail discs). A tree builds the targets that have a
+`config/sha1sums.<slug>.txt`; `VERSION=<slug>` picks one. Each has its own
+`config/*.<slug>.*`, `baserom/<slug>/`, `build/<slug>/` and `docs/<slug>/`; its source
+differences are the `VERSION_<SLUG>` blocks of the shared files.
+
+| branch | targets | |
+|---|---|---|
+| `main` | `aug2` (`SLUS_210.07`, preview), `usa` (SLUS-21007, `SLUS_210.07`), `pal` (SLES-53411, `SLES_534.11`), `jpn` (SLPS-25329, `SLPS_253.29`), `kor` (SLKA-25171, `SLKA_251.71`) | this document; all five gate here |
+| `aug2` | `aug2` | the single-target tree as it was at `3abbbc8`, the last commit of `main` before a second target joined, with all 3853 functions from source; then the corrections `main` made to this target's text, and main's shared layer |
+| `usa` | `usa` | no complete single-target tree ever existed: the branch's own matching stopped at `12c67cd` with 805 of 3856 functions. The rest was done on `main` (`6e5d8d8`), and the branch ends in main's text for this target |
+| `pal` | `pal` | the same: the branch held the disc's configuration and no source (`75a28bd`); every function was first built from source on `main` (`8c704bb`) |
+| `jpn` | `jpn` | the same (`cffcb7d`; on `main` `ebb3893`) |
+| `kor` | `kor` | the same (`b5ebbad`; on `main` `ee2531d`) |
+
+"Main's text for this target" is the shared sources with the version blocks
+resolved, which is what the compiler gets on `main`; a branch has no such blocks.
+No release is tagged yet. Until `<slug>-v1.0.0` is, a branch takes what `main`
+corrects; from then on it is history: new work lands on `main`, and a fix to
+its target is ported to it as a hotfix release. No branch is merged into `main`
+(nor `main` into one). Each carries the shared build layer, file for file:
+`tools/` without its two lists of allowed sites, `build.sh`, `.github/`,
+`docs/index.html`, `.clang-format` and `.gitignore`. `tools/check_shared_layer.sh`
+checks it against `main`, and `tools/carry_to_branch.sh` brings it over
+(`docs/BUILDING.md`, "The target branches").
 
 ## How it is done
 
