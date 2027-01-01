@@ -8,6 +8,8 @@
 
 #include "sce/libvu0.h"
 
+#define MDLMNG_NUM 770 /* derived name */
+
 typedef struct {
     sceVu0FVECTOR Pos;
     sceVu0FVECTOR Nrm;
@@ -150,7 +152,7 @@ typedef struct _mdlmng {
 } MDLMNG __attribute__((aligned(16))); /* derived name */
 
 extern unsigned int *lpMdlPacketMem;
-extern struct _mdlmng MdlMng[770];
+extern struct _mdlmng MdlMng[MDLMNG_NUM];
 extern MDL_DATA MdlData[304];
 
 void InitMdlMng(void);

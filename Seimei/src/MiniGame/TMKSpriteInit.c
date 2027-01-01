@@ -4700,12 +4700,12 @@ void MGTopMenuChoise(unsigned int id)
     }
 }
 
+
 /*
  * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
  * information has four unsigned int[3], two [6] and two [14] more than there are variables of
- * those types, one or more functions'. Lines 4418 to 4573 and 4841 to 4922 are free. Each of these
- * has the one use that lists it; the form of the uses and the name are derived, and what the
- * function did is not known.
+ * those types, one or more functions'. Each of these has the one use that lists it; the form of the
+ * uses and the name are derived, and what the function did is not known.
  */
 unsigned int MGSGHMenuChoise(unsigned int i) /* derived name */
 {
@@ -4925,18 +4925,17 @@ void MGTMKMenuChoise(unsigned int id)
 #ifdef VERSION_PAL
         Num = 4;
         if (GameSt.TextLanguage != TEXT_GERMAN)
+        {
+            Num -= 1;
+        }
+        for (i = 0; i < Num; i++)
 #elif defined(VERSION_JPN)
         for (i = 0; i < 2; i++)
 #else
         for (i = 0; i < 3; i++)
 #endif
         {
-#ifdef VERSION_PAL
-            Num -= 1;
-        }
-        for (i = 0; i < Num; i++)
-        {
-#else
+#ifndef VERSION_PAL
             lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
             lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
             lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
@@ -5131,18 +5130,17 @@ void MGTMKMenuChoise(unsigned int id)
 #ifdef VERSION_PAL
         Num = 4;
         if (GameSt.TextLanguage != TEXT_GERMAN)
+        {
+            Num -= 1;
+        }
+        for (i = 0; i < Num; i++)
 #elif defined(VERSION_JPN)
         for (i = 0; i < 2; i++)
 #else
         for (i = 0; i < 3; i++)
 #endif
         {
-#ifdef VERSION_PAL
-            Num -= 1;
-        }
-        for (i = 0; i < Num; i++)
-        {
-#else
+#ifndef VERSION_PAL
             lpSprite->a_sprite[SpriteDrawList[i]].pos_x = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_x - 4;
             lpSprite->a_sprite[SpriteDrawList[i]].pos_y = lpSprite->a_sprite[SpriteDrawList[i]].bk_pos_y - 4;
             lpSprite->a_sprite[SpriteDrawList[i]].width = lpSprite->a_sprite[SpriteDrawList[i]].bk_width + 8;
@@ -5462,6 +5460,10 @@ static void MGInitSpriteForTMKMenu(void)
 #ifdef VERSION_PAL
     Num = 26;
     if (GameSt.TextLanguage == TEXT_GERMAN)
+    {
+        Num -= 4;
+    }
+    for (i = 0; i < Num; i++)
 #elif defined(VERSION_JPN)
     for (i = 0; i < 12; i++)
 #else
@@ -5469,10 +5471,6 @@ static void MGInitSpriteForTMKMenu(void)
 #endif
     {
 #ifdef VERSION_PAL
-        Num -= 4;
-    }
-    for (i = 0; i < Num; i++)
-    {
         lpSprite->a_sprite[SpriteUnDrawList[i]].pos_x = lpSprite->a_sprite[SpriteUnDrawList[i]].bk_pos_x;
         lpSprite->a_sprite[SpriteUnDrawList[i]].pos_y = lpSprite->a_sprite[SpriteUnDrawList[i]].bk_pos_y;
         lpSprite->a_sprite[SpriteUnDrawList[i]].width = lpSprite->a_sprite[SpriteUnDrawList[i]].bk_width;
