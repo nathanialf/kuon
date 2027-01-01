@@ -179,7 +179,7 @@ SGHKNUMLIST sghMap_Eval(SGHKNUM *map_, unsigned char ktgt_, unsigned char spots_
     map0.knum[arrival]++;
 
 
-    switch (map1.knum[25 - arrival])
+    switch (map1.knum[MAP_NUM - arrival])
     {
     case 0:
         break;
@@ -188,7 +188,7 @@ SGHKNUMLIST sghMap_Eval(SGHKNUM *map_, unsigned char ktgt_, unsigned char spots_
     case 1:
         /* A lone piece is sent back off the board. */
         SND_Play2D(5010, 127, 0);
-        map1.knum[25 - arrival]--;
+        map1.knum[MAP_NUM - arrival]--;
         map1.knum[0]++;
         break;
     }

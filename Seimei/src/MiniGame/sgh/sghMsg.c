@@ -9,7 +9,7 @@
 #include "sghPad.h"
 #include "stdarg.h"
 
-#define SPOTS_NONE 255 /* derived name */
+
 
 static void __sghMsg_PrintHeader(char *lpFormat, ...);
 static void __sghMsg_PrintHelpWindow(char *lpFormat, ...);
@@ -137,7 +137,7 @@ void sghMsg_Execute(void)
 
 
 
-    if (pGmInfo->ctrlID == 1)
+    if (pGmInfo->ctrlID == SGH_CTRL_PAUSE)
     {
         PrintPause();
         FontDrawEnd();

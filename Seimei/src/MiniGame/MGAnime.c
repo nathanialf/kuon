@@ -1,6 +1,7 @@
 #include "MGAnime.h"
 #include "../Anim.h"
 #include "../Main.h"
+#include "../MathUtil.h"
 #include "../Model.h"
 #include "MGInit.h"
 #include "MGPad.h"
@@ -9,17 +10,16 @@
 #include "sce/math.h"
 #include "sce/stdlib.h"
 
-#define PI 3.14159265f                         /* derived name */
-#define DEG2RAD(deg) (0.01745f * (float)(deg)) /* derived name */
-#define DICE_MDLMNG_TOP 211                    /* the first MdlMng of the dice (derived name) */
-#define PIECE_MDLMNG_TOP 161                   /* the first MdlMng of the pieces (derived name) */
-#define PIECE_ANIME_NUM 30                     /* derived name */
-#define GOAL_PIECE_NUM 15                      /* derived name */
 
-/* An angle brought into -PI..PI. */
-#define NORM_ANGLE(ang) /* derived name */                                                         \
-    ((PI + (ang) >= 0.0f) ? (ang) - PI * 2.0f * (int)((PI + (ang)) / (PI * 2.0f))                  \
-                          : PI * 2.0f + ((ang) - PI * 2.0f * (int)((PI + (ang)) / (PI * 2.0f))))
+
+
+
+
+
+
+
+
+
 
 typedef struct {
     void (*AnimeFunc)(struct _mdlmng *lpMdlMng, unsigned int AniID);
@@ -339,8 +339,8 @@ static void MGDieAnimeMain(struct _mdlmng *lpMdlMng, unsigned int AniID)
 
 
                 lpMdlMng = &MdlMng[DICE_MDLMNG_TOP];
-                lpMdlMng[0].Alpha = 0.3f;
-                lpMdlMng[1].Alpha = 0.3f;
+                lpMdlMng[0].Alpha = DICE_ALPHA_OFF;
+                lpMdlMng[1].Alpha = DICE_ALPHA_OFF;
 
                 pDieNum[0] = g_dice_anime[0].num;
                 pDieNum[1] = g_dice_anime[1].num;
@@ -365,8 +365,8 @@ static void MGDieAnimeMain(struct _mdlmng *lpMdlMng, unsigned int AniID)
             {
 
                 lpMdlMng = &MdlMng[DICE_MDLMNG_TOP];
-                lpMdlMng[0].Alpha = 0.3f;
-                lpMdlMng[1].Alpha = 0.3f;
+                lpMdlMng[0].Alpha = DICE_ALPHA_OFF;
+                lpMdlMng[1].Alpha = DICE_ALPHA_OFF;
 
                 pDieNum[0] = g_dice_anime[0].num;
                 pDieNum[1] = g_dice_anime[1].num;
@@ -386,8 +386,8 @@ static void MGDieAnimeMain(struct _mdlmng *lpMdlMng, unsigned int AniID)
 
 
                 lpMdlMng = &MdlMng[DICE_MDLMNG_TOP];
-                lpMdlMng[0].Alpha = 0.3f;
-                lpMdlMng[1].Alpha = 0.3f;
+                lpMdlMng[0].Alpha = DICE_ALPHA_OFF;
+                lpMdlMng[1].Alpha = DICE_ALPHA_OFF;
 
                 pDieNum[0] = g_dice_anime[0].num;
                 pDieNum[1] = g_dice_anime[1].num;
@@ -433,8 +433,8 @@ static void MGDieAnimeMain(struct _mdlmng *lpMdlMng, unsigned int AniID)
 
 
                 lpMdlMng = &MdlMng[DICE_MDLMNG_TOP];
-                lpMdlMng[0].Alpha = 0.3f;
-                lpMdlMng[1].Alpha = 0.3f;
+                lpMdlMng[0].Alpha = DICE_ALPHA_OFF;
+                lpMdlMng[1].Alpha = DICE_ALPHA_OFF;
 
                 pDieNum[0] = g_dice_anime[0].num;
                 pDieNum[1] = g_dice_anime[1].num;
@@ -466,8 +466,8 @@ static void MGDieAnimeMain(struct _mdlmng *lpMdlMng, unsigned int AniID)
 
 
                 lpMdlMng = &MdlMng[DICE_MDLMNG_TOP];
-                lpMdlMng[0].Alpha = 0.3f;
-                lpMdlMng[1].Alpha = 0.3f;
+                lpMdlMng[0].Alpha = DICE_ALPHA_OFF;
+                lpMdlMng[1].Alpha = DICE_ALPHA_OFF;
 
                 pDieNum[0] = g_dice_anime[0].num;
                 pDieNum[1] = g_dice_anime[1].num;
@@ -751,7 +751,7 @@ void MGPieceAnimeMain(struct _mdlmng *lpMdlMng)
         }
 
         AniID++;
-    } while (AniID < PIECE_ANIME_NUM);
+    } while (AniID < PIECE_NUM);
 }
 
 
@@ -933,8 +933,8 @@ static void MGPieceMoveAnime(struct _mdlmng *lpMdlMng, unsigned int AniID)
             unsigned char *pChoisePiece = GetChoisePiecePos();
             struct _mdlmng *pMdlMngDie = &MdlMng[DICE_MDLMNG_TOP + *pChoiseDie];
             MGPIECETBL *pTable = GetPieceTable();
-            struct _mdlmng *pMdlMngPieceMove0 = &MdlMng[191];
-            struct _mdlmng *pMdlMngPieceMove1 = &MdlMng[192];
+            struct _mdlmng *pMdlMngPieceMove0 = &MdlMng[MARKER_MDLMNG_TOP];
+            struct _mdlmng *pMdlMngPieceMove1 = &MdlMng[MARKER_MDLMNG_TOP + 1];
 
 
             if (*pChoisePiece == 11 || *pChoisePiece == 23)
@@ -949,12 +949,12 @@ static void MGPieceMoveAnime(struct _mdlmng *lpMdlMng, unsigned int AniID)
             }
 
 
-            if (pTable[11].PieceNum == GOAL_PIECE_NUM || pTable[23].PieceNum == GOAL_PIECE_NUM)
+            if (pTable[11].PieceNum == PLAYER_PIECE_NUM || pTable[23].PieceNum == PLAYER_PIECE_NUM)
             {
 
                 if (GameSt.sceneNo == 20 || GameSt.sceneNo == 25)
                 {
-                    if (pTable[11].PieceNum == GOAL_PIECE_NUM)
+                    if (pTable[11].PieceNum == PLAYER_PIECE_NUM)
                     {
 
                         SND_Play2D(5007, 127, 0);
@@ -987,7 +987,7 @@ static void MGPieceMoveAnime(struct _mdlmng *lpMdlMng, unsigned int AniID)
 
                     SND_Play2D(5006, 127, 0);
 
-                    if (pTable[11].PieceNum == GOAL_PIECE_NUM)
+                    if (pTable[11].PieceNum == PLAYER_PIECE_NUM)
                     {
 
                         SetWinNumAdd(1);

@@ -12,13 +12,13 @@
 #include "sghPad.h"
 #include "sghTime.h"
 
-#define SPOTS_NONE 255      /* derived name */
-#define POS_NONE 255        /* derived name */
-#define DICE_MDLMNG_TOP 211 /* derived name: the first MdlMng of the dice */
-#define KOMA_MDLMNG_TOP 161 /* derived name: the first MdlMng of the pieces */
-#define KOMA_NUM 30         /* derived name */
-#define DICE_ALPHA_OFF 0.3f /* derived name: a die that is not chosen */
-#define WIN_NUM_MAX 99      /* derived name */
+#define WIN_NUM_MAX 99 /* derived name */
+
+
+
+
+
+
 
 #define CLAMP(x, min, max) (((max) < (x)) ? (max) : ((x) < (min)) ? (min) : (x)) /* derived name */
 
@@ -156,7 +156,7 @@ void sghMode_Execute(void)
     if (time > 0)
     {
 
-        if (pGmInfo->ctrlID != 1)
+        if (pGmInfo->ctrlID != SGH_CTRL_PAUSE)
         {
             sghTime_SetWait(--time);
         }
@@ -210,7 +210,7 @@ static void __sghMode_Init(void)
     sghKoma_Init();
 
 
-    for (i = 0, lpMdlMng = &MdlMng[KOMA_MDLMNG_TOP]; i < KOMA_NUM; i++)
+    for (i = 0, lpMdlMng = &MdlMng[PIECE_MDLMNG_TOP]; i < PIECE_NUM; i++)
     {
         lpMdlMng->bErase = 0;
         lpMdlMng->Ang[0] = 0.0f;
@@ -220,12 +220,12 @@ static void __sghMode_Init(void)
         lpMdlMng++;
     }
 
-    MdlMng[191].bErase = 1;
-    MdlMng[192].bErase = 1;
+    MdlMng[MARKER_MDLMNG_TOP].bErase = 1;
+    MdlMng[MARKER_MDLMNG_TOP + 1].bErase = 1;
 
 
-    MdlMng[213].bErase = 1;
-    MdlMng[214].bErase = 1;
+    MdlMng[FAN_MDLMNG_TOP].bErase = 1;
+    MdlMng[FAN_MDLMNG_TOP + 1].bErase = 1;
 
 
     MdlMng[DICE_MDLMNG_TOP].bErase = 1;
@@ -238,14 +238,14 @@ static void __sghMode_Init(void)
     {
 
     case 0:
-        pGmInfo->aPlayerType[0] = 0;
-        pGmInfo->aPlayerType[1] = 1;
+        pGmInfo->aPlayerType[0] = SGH_TYPE_USER;
+        pGmInfo->aPlayerType[1] = SGH_TYPE_CPU;
         break;
 
 
     case 1:
-        pGmInfo->aPlayerType[0] = 0;
-        pGmInfo->aPlayerType[1] = 0;
+        pGmInfo->aPlayerType[0] = SGH_TYPE_USER;
+        pGmInfo->aPlayerType[1] = SGH_TYPE_USER;
         break;
 
 
@@ -316,7 +316,7 @@ static void __sghMode_OrderPlayerInit(void)
         sghDice_SetAnimeInit(0, 0);
 
 
-        if (pGmInfo->aPlayerType[pGmInfo->nowPlayerID] == 1)
+        if (pGmInfo->aPlayerType[pGmInfo->nowPlayerID] == SGH_TYPE_CPU)
         {
             pGmInfo->modeID = 5;
             sghDice_CastStart(0, 0);
@@ -329,7 +329,7 @@ static void __sghMode_OrderPlayerInit(void)
         sghDice_SetAnimeInit(0, 1);
 
 
-        if (pGmInfo->aPlayerType[pGmInfo->nowPlayerID] == 1)
+        if (pGmInfo->aPlayerType[pGmInfo->nowPlayerID] == SGH_TYPE_CPU)
         {
             pGmInfo->modeID = 5;
             sghDice_CastStart(0, 1);
@@ -441,7 +441,7 @@ static void __sghMode_DiceInit(void)
 
     sghDice_SetAnimeInit(1, pGmInfo->nowPlayerID);
 
-    if (pGmInfo->aPlayerType[pGmInfo->nowPlayerID] == 1)
+    if (pGmInfo->aPlayerType[pGmInfo->nowPlayerID] == SGH_TYPE_CPU)
     {
         pGmInfo->modeID = 10;
         sghDice_CastStart(1, pGmInfo->nowPlayerID);
@@ -489,7 +489,7 @@ static void __sghMode_DiceEnd(void)
 
 
 
-    case 0:
+    case SGH_TYPE_USER:
 
         pGmInfo->modeID = 12;
         sghPad_Init();
@@ -498,7 +498,7 @@ static void __sghMode_DiceEnd(void)
 
 
 
-    case 1:
+    case SGH_TYPE_CPU:
 
         pGmInfo->modeID = 16;
 
@@ -544,7 +544,7 @@ static void __sghMode_UserChoiceKomaInit(void)
     {
         int ok_num;
         pPadCurInfo->klist.pos[0] = 0;
-        pPadCurInfo->klist.pos[1] = POS_NONE;
+        pPadCurInfo->klist.pos[1] = POS_END;
         pPadCurInfo->knum = 1;
 
 
@@ -554,9 +554,9 @@ static void __sghMode_UserChoiceKomaInit(void)
 
         ok_num = 0;
         tmplist = sghEneThk_GetActIsPossible(&pPadCurInfo->klist, aSpots.spots[0]);
-        if (tmplist.pos[0] != POS_NONE) ok_num++;
+        if (tmplist.pos[0] != POS_END) ok_num++;
         tmplist = sghEneThk_GetActIsPossible(&pPadCurInfo->klist, aSpots.spots[1]);
-        if (tmplist.pos[0] != POS_NONE) { ok_num++; }
+        if (tmplist.pos[0] != POS_END) { ok_num++; }
 
 
         if (ok_num <= 0)
@@ -602,9 +602,9 @@ static void __sghMode_UserChoiceKomaInit(void)
 
         ok_num = 0;
         tmplist = sghEneThk_GetActIsPossible(&poslist, aSpots.spots[0]);
-        if (tmplist.pos[0] != POS_NONE) { ok_num++; }
+        if (tmplist.pos[0] != POS_END) { ok_num++; }
         tmplist = sghEneThk_GetActIsPossible(&poslist, aSpots.spots[1]);
-        if (tmplist.pos[0] != POS_NONE) { ok_num++; }
+        if (tmplist.pos[0] != POS_END) { ok_num++; }
 
         if (ok_num <= 0)
         {
@@ -622,7 +622,7 @@ static void __sghMode_UserChoiceKomaInit(void)
         pPadCurInfo->klist = poslist;
 
 
-        for (i = 0; poslist.pos[i] != POS_NONE; i++) { }
+        for (i = 0; poslist.pos[i] != POS_END; i++) { }
         pPadCurInfo->knum = i;
 
 
@@ -695,9 +695,9 @@ static void __sghMode_UserChoiceDiceInit(void)
         {
 
             tmplist.pos[0] = komaID;
-            tmplist.pos[1] = POS_NONE;
+            tmplist.pos[1] = POS_END;
             tmplist = sghEneThk_GetActIsPossible(&tmplist, aSpots.spots[i]);
-            if (tmplist.pos[0] != POS_NONE)
+            if (tmplist.pos[0] != POS_END)
             {
                 poslist.pos[dice_num] = i;
                 dice_num++;
@@ -707,7 +707,7 @@ static void __sghMode_UserChoiceDiceInit(void)
     }
 
 
-    poslist.pos[dice_num] = POS_NONE;
+    poslist.pos[dice_num] = POS_END;
     pPadCurInfo->dnum = dice_num;
     pPadCurInfo->dlist = poslist;
 
@@ -943,11 +943,11 @@ static void __sghMode_KomaMoveEnd(void)
     SGHMAP *pMap = sghMap_GetMainTblMap();
     int num = 0;
     int i;
-    for (i = 19; i < 25; i++)
+    for (i = POS_GOAL; i < MAP_NUM; i++)
     {
         num += pMap->knumlist.map[playerID].knum[i];
     }
-    return num == 15;
+    return num == PLAYER_PIECE_NUM;
 }
 static void __sghMode_JudgeGame(void)
 {
@@ -979,7 +979,7 @@ static void __sghMode_JudgeGame(void)
 
         switch (pGmInfo->aPlayerType[pGmInfo->nowPlayerID])
         {
-        case 0:
+        case SGH_TYPE_USER:
 
 
 
@@ -990,7 +990,7 @@ static void __sghMode_JudgeGame(void)
 
 
 
-        case 1:
+        case SGH_TYPE_CPU:
 
             pGmInfo->modeID = 17;
             break;
@@ -1048,11 +1048,11 @@ static void __sghMode_GameResult(void)
 
     if (pMGProcsts->sgmodeID == 0)
     {
-        lpMdlMng = &MdlMng[213 + pGmInfo->nowPlayerID];
+        lpMdlMng = &MdlMng[FAN_MDLMNG_TOP + pGmInfo->nowPlayerID];
     }
     else
     {
-        lpMdlMng = &MdlMng[213];
+        lpMdlMng = &MdlMng[FAN_MDLMNG_TOP];
     }
     lpMdlMng->bErase = 0;
     sghTime_SetWait(80);
@@ -1066,7 +1066,7 @@ static void __sghMode_GameResult(void)
 
 
 
-        for (i = 0, lpMdlMng = &MdlMng[KOMA_MDLMNG_TOP]; i < 32; i++)
+        for (i = 0, lpMdlMng = &MdlMng[PIECE_MDLMNG_TOP]; i < KOMA_NUM; i++)
         {
             lpMdlMng->bErase = 1;
             lpMdlMng++; }
@@ -1096,7 +1096,7 @@ static void __sghMode_GameScore(void)
 
 
 
-    ChangeAnimParam(&MdlMng[213 + pGmInfo->nowPlayerID], 0, 0.0f);
+    ChangeAnimParam(&MdlMng[FAN_MDLMNG_TOP + pGmInfo->nowPlayerID], 0, 0.0f);
 
     sghTime_SetWait(128);
     sghPad_Init();

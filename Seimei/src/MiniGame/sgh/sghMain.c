@@ -12,7 +12,7 @@ static void sghInitGameInfo(void) /* derived name */
 {
     SGHINFO *pInfo = sghGetGameInfo();
 
-    pInfo->ctrlID = 0;
+    pInfo->ctrlID = SGH_CTRL_PLAY;
     pInfo->modeID = 0;
     pInfo->dbgID = 0;
     pInfo->gameID = 0;
@@ -22,7 +22,7 @@ static void sghInitGameInfo(void) /* derived name */
 
 static int sghIsEnd(void) /* derived name */
 {
-    if (sghGetGameInfo()->ctrlID == 2)
+    if (sghGetGameInfo()->ctrlID == SGH_CTRL_END)
     {
         return 1;
     }
