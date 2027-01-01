@@ -22,6 +22,16 @@ compared at the address that lies among the file's other functions, a variable
 of that kind at the one the last link gave it, if the base has one there. An
 isolated object can pass here and still fail the gate (a section that lands
 elsewhere): the gate is the only proof.
+
+VERSION=<slug> picks the target. A stripped ELF (every target but `aug2`) names
+nothing: there the relay table build/relay/symbol_addrs.<slug>.txt places the
+names of `aug2` (tools/relay_symbols.py, run here when the table is missing or
+older than the tool; it needs a built `aug2` and `tools/build.sh debug`). A name of several
+addresses is the row of this source. What the relay does not place, such as a
+function only this target has, is taken where this target's last link put it
+and marked so, if that link passed the gate; if not, it is not compared. A name
+of another file that nothing places is taken from the first field that refers to
+it, and listed.
 """
 from __future__ import annotations
 
@@ -31,14 +41,15 @@ import shlex
 import struct
 import subprocess
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from elftools.elf.elffile import ELFFile  # noqa: E402
 
 import gen_data_inc  # noqa: E402
 import kuon_version  # noqa: E402
-from compile_game import compile_sources, compiled_before  # noqa: E402
-from kuon_elf import ADDR_NAME, Link, base_image, base_symbol_sets, base_symbols, obj_path  # noqa: E402
+from compile_game import GAME, compile_sources, compiled_before  # noqa: E402
+from kuon_elf import ADDR_NAME, Link, base_image, base_symbol_sets, base_symbols, obj_path, read_link_order  # noqa: E402
 from gen_ninja import EEGCC, read_flags  # noqa: E402
 
 # Relocation type -> mask of the bits the linker does not fill.
@@ -60,7 +71,8 @@ class Relocations:
     the first field that refers to it, on the condition that the base holds
     the section's bytes there."""
 
-    def __init__(self, e, vaddr, image, gp, named, statics, own):
+    def __init__(self, e, vaddr, image, gp, named, statics, own, guess=False):
+        self.guess, self.guessed = guess, []  # names outside the object that the first reference placed
         self.secs = list(e.iter_sections())
         self.syms = list(e.get_section_by_name(".symtab").iter_symbols())
         self.vaddr, self.image, self.gp = vaddr, image, gp
@@ -108,7 +120,8 @@ class Relocations:
         if sym["st_info"]["bind"] == "STB_LOCAL" and self.statics and sym.name not in self.own:
             # A static of ours is not another file's global of the same name.
             several = self.statics.get(sym.name, ())
-            return next(iter(several)) if len(several) == 1 else None
+            # The relay table can lack ours and have another file's.
+            return next(iter(several)) if len(several) == 1 and not self.guess else None
         return self.named.get(sym.name)
 
     def address(self, index, addend):
@@ -133,11 +146,15 @@ class Relocations:
         sym = self.syms[index]
         shndx = sym["st_shndx"]
         if not isinstance(shndx, int):
+            if self.guess:  # a stripped base: the first field says where the name is, the others have to agree
+                self.chosen[index] = target - addend
+                self.guessed.append(sym.name)
+                return None
             return "the base's symbol table has no such name" if self.statics else None
         sec = self.secs[shndx]
         base = target - addend - sym["st_value"]
         several = self.statics.get(sym.name, ())
-        if several and sym["st_info"]["type"] != "STT_SECTION" and not set("@$.") & set(sym.name) \
+        if several and not self.guess and sym["st_info"]["type"] != "STT_SECTION" and not set("@$.") & set(sym.name) \
                 and target - addend not in several:
             return "the base has no variable or function of that name there"
         if sec["sh_type"] != "SHT_NOBITS":
@@ -218,6 +235,57 @@ class Relocations:
         return f"{shown} ({ours:#010x}{first}), base {self.base_name(target)} ({target:#010x})"
 
 
+# The runtime helpers by the integer argument registers they take, the one thing the compiler keeps from a file
+# to the next (docs/DECISIONS.md, "The developer's compiler process").
+HELPERS = (("dptofp", "litodp", "ultodp", "dptoli", "dptoul", "fptoll", "fptoull"),
+           ("dpadd", "dpsub", "dpmul", "dpdiv", "dpcmp", "__muldi3", "__divdi3", "__udivdi3", "__moddi3", "__umoddi3"))
+
+
+def process_before(p, src):
+    """What the whole build's one process does besides, as arguments of compile_sources: the first file it compiles
+    before `src` that calls a helper of each kind, and `src` a second time. A process that had compiled a file with
+    both kinds before (`compiled_before`) has nothing to add."""
+    disc = kuon_version.DISCS[p["slug"]]
+    if "compiled_before" in disc:
+        return {}
+    order = [s for s in read_link_order(disc.get("compiled_in_order_of", p["slug"])) if s.startswith(GAME) and s.endswith(".c")]
+    found = {}
+    for s in order[:order.index(src)] if src in order else ():
+        if not obj_path(p["build"], s).exists():
+            print(f"note: {s} is not built, so the compiler's state may not be the whole build's (tools/build.sh gate)")
+            break
+        with open(obj_path(p["build"], s), "rb") as f:
+            calls = {x.name for x in ELFFile(f).get_section_by_name(".symtab").iter_symbols() if x["st_shndx"] == "SHN_UNDEF"}
+        for kind, names in enumerate(HELPERS):
+            if calls & set(names):
+                found.setdefault(kind, s)
+        if len(found) == len(HELPERS):
+            break
+    return {"behind": tuple(dict.fromkeys(found.values())), "again": tuple(s for s in disc.get("compiled_again", ()) if s == src)}
+
+
+def relay_names(slug, src):
+    """(every name's one address, name -> all its addresses, those of `src`'s
+    own names) in a stripped target, from the relay table."""
+    table, tool = kuon_version.ROOT / "build" / "relay" / f"symbol_addrs.{slug}.txt", Path(__file__).with_name("relay_symbols.py")
+    if not table.exists() or table.stat().st_mtime < tool.stat().st_mtime:
+        r = subprocess.run([sys.executable, "-I", str(tool), slug], capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit(f"quick_diff: {table.name} cannot be written: {(r.stderr or r.stdout).strip().splitlines()[-1]}")
+        print(f"note: wrote {table.relative_to(kuon_version.ROOT)}")
+    places, mine = {}, {}
+    for line in table.read_text(encoding="utf-8").splitlines():
+        row, _, about = line.removeprefix("#= ").partition(" # ")
+        if line.startswith("# ") or not about:
+            continue
+        name, addr = row.split()
+        places.setdefault(name, set()).add(int(addr, 16))
+        if about.split()[-1] == src:
+            mine.setdefault(name, set()).add(int(addr, 16))
+    return ({n: next(iter(a)) for n, a in places.items() if len(a) == 1}, places,
+            {n: next(iter(a)) for n, a in mine.items() if len(a) == 1})
+
+
 def disasm(words, addr):
     raw = struct.pack("<%dI" % len(words), *words)
     tmp = kuon_version.paths()["build"] / "quick" / "dis.bin"
@@ -232,10 +300,6 @@ def main() -> int:
         print(__doc__)
         return 2
     p = kuon_version.paths()
-    if not base_symbols(p["baseelf"]):
-        print(f"quick_diff: {p['slug']}'s ELF is stripped, so nothing places a name in it; use tools/build.sh gate, "
-              "which names the file and address of the first difference")
-        return 2
     src = os.path.relpath(os.path.abspath(sys.argv[1]), kuon_version.ROOT)
     flags = next((f for pre, f in read_flags(p["flags"]) if src.startswith(pre)), None)
     if flags is None:
@@ -250,33 +314,52 @@ def main() -> int:
     if compiler in kuon_version.MWCC:
         for f in compiled_before(p["slug"])[1]:
             print(f"note: {f} is not in the tree, so the compiler's state is not the developer's (tools/compile_game.py)")
-        r = compile_sources(p, {src: obj}, shlex.split(flags), compiler=compiler)
+        r = compile_sources(p, {src: obj}, shlex.split(flags), compiler=compiler,
+                            **(process_before(p, src) if compiler == "mwcc" and src.startswith(GAME) else {}))
     else:
-        cmd = [*EEGCC[compiler].split(), "-c", *shlex.split(flags), "-nostdinc", "-Isrc/include/sce", "-o", str(obj), src]
+        cmd = [*EEGCC[compiler].split(), "-c", *shlex.split(flags), "-nostdinc", "-Isrc/include/sce",
+               f"-Ibuild/{p['slug']}/kpatch", "-o", str(obj), src]
         r = subprocess.run(cmd, cwd=kuon_version.ROOT, capture_output=True, text=True)
     if not obj.exists():
         print(r.stdout + r.stderr)
         return 1
     if r.stdout.strip():
         print(r.stdout.strip())
-    vaddr, image, _, reginfo = base_image(p["baseelf"])
+    vaddr, image, end, reginfo = base_image(p["baseelf"])
     gp = struct.unpack("<I", reginfo[20:24])[0]
     named = base_symbols(p["baseelf"])
     table, statics = base_symbol_sets(p["baseelf"])
+    relayed, by_link = {}, set()
+    if not named:
+        named, statics, relayed = relay_names(p["slug"], src)
+        # The linker's own marks: .reginfo has the one, the segment's end is the other.
+        named.update({"_gp": gp, "_end": end, "end": end})
     # A static several files name: the file's own, where its initialiser is
     # generated or the last link placed it.
-    own = {}
+    own, theirs = dict(relayed), set()
     if p["map"].exists():
         mine = obj_path(p["build"], src).name
-        for (o, name), at in Link(p).placed.items():
-            if o == mine and len(at) == 1 and len(statics.get(name, ())) > 1 and at <= statics[name]:
+        stamp = p["build"] / "gate.stamp"
+        passed = stamp.exists() and stamp.stat().st_mtime >= p["elf"].stat().st_mtime
+        placed = Link(p).placed
+        # The base's one static of that name, where the last link has another file's and none of ours: ours
+        # was expanded in every place that calls it, or nothing calls it.
+        theirs = {name for (o, name), at in placed.items() if o != mine and at == set(statics.get(name, ())) and (mine, name) not in placed}
+        for (o, name), at in placed.items():
+            if o != mine or len(at) != 1 or name in own:
+                continue
+            if not table and not set("@$.") & set(name):  # the relay has no row of this source for it
+                by_link.add(name)
+                if passed:
+                    own[name] = next(iter(at))
+            elif len(statics.get(name, ())) > 1 and at <= statics[name]:
                 own[name] = next(iter(at))
     own.update({symbol: addr for (_, symbol), addr in generated.items() if "." not in symbol})
     named.update(own)
     equal, bad, others, left_out = 0, 0, {}, []
     with open(obj, "rb") as f:
         e = ELFFile(f)
-        rel = Relocations(e, vaddr, image, gp, named, statics, own)
+        rel = Relocations(e, vaddr, image, gp, named, statics, own, guess=not table)
         secs, syms = rel.secs, rel.syms
         funcs, variables = [], []
 
@@ -298,7 +381,7 @@ def main() -> int:
         # At the file's edge it is the one that no function of another file
         # separates from them, or, in one .text (ee-gcc), the one at the same
         # distance as in the object.
-        fixed = {i: a for i in funcs if (a := rel.known(i)) is not None}
+        fixed = {i: a for i in funcs if not (static(i) and syms[i].name in theirs) and (a := rel.known(i)) is not None}
         names = {syms[i].name for i in funcs}
         first, last = min(fixed.values(), default=0), max(fixed.values(), default=0)
         at = bisect.bisect_left(rel.addrs, first)
@@ -314,6 +397,9 @@ def main() -> int:
             name = syms[i].name
             if i in fixed:
                 continue
+            if static(i) and name in theirs:
+                stripped.add(i)
+                continue
             among = [a for a in statics.get(name, ()) if fixed and first <= a <= last]
             beside = {a - syms[j]["st_value"] + syms[i]["st_value"] for j, a in fixed.items()
                       if syms[j]["st_shndx"] == syms[i]["st_shndx"]}
@@ -321,12 +407,16 @@ def main() -> int:
                 among = [a for a in statics.get(name, ()) if a in beside] or among
             if len(among) == 1:
                 rel.chosen[i] = among[0]
-            elif name in statics:
+            elif name in statics and not (rel.guess and p["map"].exists() and name not in by_link):
                 reasons[i] = (f"{len(statics[name])} functions of the base have this name ("
                               + ", ".join(f"{a:#010x}" for a in sorted(statics[name]))
                               + f"), {len(among)} of them among this file's others")
-            elif table or statics:
+            elif table:
                 stripped.add(i)
+            elif statics and p["map"].exists() and name not in by_link:
+                stripped.add(i)
+            elif statics:
+                reasons[i] = "the relay table does not place it, and this target has no link that passes the gate"
             else:
                 reasons[i] = "no address (the base has no symbol table and the name is not FUN_<addr>)"
 
@@ -373,6 +463,7 @@ def main() -> int:
             base = struct.unpack_from("<%dI" % n, image, addr - vaddr)
             fields = rel.rels.get(sym["st_shndx"], {})
             diff = why = None
+            link = ", placed by the last link" if sym.name in by_link else ""
             for k in range(n):
                 off = sym["st_value"] + 4 * k
                 keep = KEEP.get(fields[off][0], 0xFFFFFFFF) if off in fields else 0xFFFFFFFF
@@ -384,11 +475,11 @@ def main() -> int:
                 if diff is not None:
                     break
             if diff is None:
-                print(f"{sym.name}: ok ({n} instructions)")
+                print(f"{sym.name}: ok ({n} instructions{link})")
                 equal += 1
                 continue
             bad += 1
-            print(f"{sym.name}: differs at +{4 * diff:#x} ({addr + 4 * diff:#010x}), instruction {diff + 1} of {n}"
+            print(f"{sym.name}: differs at +{4 * diff:#x} ({addr + 4 * diff:#010x}), instruction {diff + 1} of {n}{link}"
                   + (f", in the relocated field: ours {why}" if why else ""))
             lo, hi = max(0, diff - 5), min(n, diff + 6)
             dm, db = disasm(mine[lo:hi], addr + 4 * lo), disasm(base[lo:hi], addr + 4 * lo)
@@ -398,8 +489,9 @@ def main() -> int:
                 print(f"  {mark} {a:<44}{b}")
 
         if stripped:
-            print("not compared, the base's symbol table has no function of this name with this linkage (the link "
-                  "strips one that nothing calls; or the name is wrong): "
+            print(("not compared, the base's symbol table has no function of this name with this linkage" if table else
+                   "not compared, neither the relay table nor the last link has a function of this name")
+                  + " (the link strips one that nothing calls; or the name is wrong): "
                   + ", ".join(syms[i].name for i in sorted(stripped)))
 
         # The sections the functions placed: their own relocated words (a
@@ -418,8 +510,10 @@ def main() -> int:
         print("data sections this object also emits (the gate compares them): " + ", ".join(
             f"{name} ({sum(sizes)} bytes" + (f" in {len(sizes)} sections)" if len(sizes) > 1 else ")")
             for name, sizes in others.items()))
+    if rel.guessed:
+        print("names nothing places, taken from the first reference: " + ", ".join(rel.guessed))
     if left_out:
-        print("initialised variables without one address in the base's symbol table, compared only as far as a "
+        print("initialised variables without one address in the base's names, compared only as far as a "
               "function refers to them: " + ", ".join(left_out))
     if not bad and equal:
         print(f"all equal: {equal} functions")
