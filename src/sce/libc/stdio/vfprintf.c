@@ -6,12 +6,11 @@
 #include <reent.h>
 #include <unistd.h>
 #include <libc_internal.h>
+#include <math.h>
 #include <locale.h>
 
 /* The stdio stream, as this libc lays it out: __sbprintf builds one on its own
    stack so a line-buffered stream is written through a full-size buffer. */
-#define __SNBF 0x0002
-#define __SERR 0x0040
 #define BUFSIZ 1024
 #define EOF (-1)
 
@@ -82,18 +81,7 @@ typedef int wchar_t;
 #define MAXFRACT 39
 #define BUF (MAXEXP + MAXFRACT + 1)
 #define DEFPREC 6
-#define __SLBF 0x0001
-#define __SNBF 0x0002
-#define __SRD 0x0004
-#define __SWR 0x0008
-#define __SRW 0x0010
-#define __SEOF 0x0020
-#define __SERR 0x0040
 #define NULL 0
-
-/* called with a double; math.h and s_isinf.c/s_isnan.c take the bits as a long long */
-extern int isinf(double d);
-extern int isnan(double d);
 
 #define _REENT (_impure_ptr)
 #define CHECK_INIT(fp)                                                                             \

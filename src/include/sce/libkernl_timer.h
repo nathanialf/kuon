@@ -1,8 +1,7 @@
 /*
- * sce/libkernl/libkernl_timer.h  (derived name: the file name is ours)
+ * sce/libkernl_timer.h  (derived name: the file name is ours)
  *
- * libkernl's software timers and alarms on the EE's timer 2 (the members
- * from 0x1172a0 to 0x118958).  A counter is a stopwatch that can carry an
+ * libkernl's software timers and alarms on the EE's timer 2.  A counter is a stopwatch that can carry an
  * alarm; an alarm is a counter with a record of its own.  Times are 64-bit
  * counts of the 147.456 MHz bus clock.  An entry point that DIntr guards has
  * an unguarded twin for interrupt handlers and for its own use.
@@ -11,7 +10,7 @@
 #define SCE_LIBKERNL_LIBKERNL_TIMER_H
 
 /* the bus clock, the unit of every 64-bit time here */
-#define BUSCLK 147456000
+#define BUSCLK 147456000 /* derived name */
 
 /* what the entry points answer with bit 31 set */
 #define TIMER_ERROR_BUSY 0x80000010        /* derived name */
@@ -24,13 +23,14 @@
 #define TIMER_ERROR_ADD_HANDLER 0x80009021 /* derived name */
 
 /* a counter's handler: run at its alarm time, it returns the clocks to the
-   next one, 0 to stop the alarm, or -1 to free the counter */
-typedef long (*TimerHandler)(int id, unsigned long target, unsigned long now,
-                             void *arg); /* derived name */
+   next one, 0 to stop the alarm, or -1 to free the counter; addr is where the
+   interrupt was taken */
+typedef long (*TimerHandler)(int id, unsigned long target, unsigned long now, void *arg,
+                             void *addr); /* derived name */
 
-#define TIMER_COUNTERS 128
-#define TIMER_RUNNING 1 /* TimerCounter.flags, derived name */
-#define TIMER_ALARM 2   /* TimerCounter.flags, derived name */
+#define TIMER_COUNTERS 128 /* derived name */
+#define TIMER_RUNNING 1    /* TimerCounter.flags, derived name */
+#define TIMER_ALARM 2      /* TimerCounter.flags, derived name */
 
 /* one counter, on its own 64-byte line: the handle an entry point is given is
    the record's address << 4 over its 10-bit id */
@@ -48,17 +48,15 @@ typedef struct TimerCounter {  /* field names derived */
 } __attribute__((aligned(64))) TimerCounter; /* derived name */
 
 /* the state of the timer interrupt, all that is shared with its handler */
-typedef struct {             /* field names derived */
-    unsigned long overflows; /* 0x00, of T2_COUNT, 65536 counts each */
-    int intcId;              /* 0x08, the interrupt handler's id, or -1 */
-    volatile int lastId;     /* 0x0C, counts the ids given out; volatile as used */
-    volatile int used;       /* 0x10, counters allocated; volatile: handlers write it */
-    TimerCounter *free;      /* 0x14 */
-    TimerCounter *alarms;    /* 0x18, by time, soonest first */
-    volatile int current;    /* 0x1C, the counter whose handler runs, or -1; volatile as used */
-} TimerControl;              /* derived name */
-
-extern TimerControl D_00226388;
+typedef struct {                      /* field names derived */
+    volatile unsigned long overflows; /* 0x00, of T2_COUNT, 65536 counts each; volatile as used */
+    int intcId;                       /* 0x08, the interrupt handler's id, or -1 */
+    volatile int lastId;              /* 0x0C, counts the ids given out; volatile as used */
+    volatile int used;                /* 0x10, counters allocated; volatile: handlers write it */
+    TimerCounter *free;               /* 0x14 */
+    TimerCounter *alarms;             /* 0x18, by time, soonest first */
+    volatile int current; /* 0x1C, the counter whose handler runs, or -1; volatile as used */
+} TimerControl;           /* derived name */
 
 typedef struct AlarmRecord {  /* field names derived */
     struct AlarmRecord *next; /* 0x00, in the free list */
@@ -67,7 +65,7 @@ typedef struct AlarmRecord {  /* field names derived */
     void *arg;                /* 0x0C */
 } AlarmRecord;                /* derived name */
 
-#define ALARM_RECORDS 64
+#define ALARM_RECORDS 64 /* derived name */
 
 /* writes a register that must be written with the interrupts held off */
 void SetT2(unsigned int addr, int value);
@@ -80,26 +78,22 @@ int EndTimer(void);
 int GetTimerPreScaleFactor(void);
 int StartTimerSystemTime(void);
 int StopTimerSystemTime(void);
-void SetNextComp(unsigned long now);
-void InsertAlarm(TimerCounter *counter);
-TimerCounter *UnlinkAlarm(TimerCounter *counter);
-int cbTimerHandler(int cause);
 unsigned long iGetTimerSystemTime(void);
 int iAllocTimerCounter(void);
 int AllocTimerCounter(void);
 int iFreeTimerCounter(int id);
-int FUN_00117d08(int id);
+int FreeTimerCounter(int id);
 int iGetTimerUsedUnusedCounters(int *used, int *left);
 int GetTimerUsedUnusedCounters(int *used, int *left);
 int iStartTimerCounter(int id);
-int FUN_00117eb8(int id);
+int StartTimerCounter(int id);
 int iStopTimerCounter(int id);
-int FUN_00117fd0(int id);
+int StopTimerCounter(int id);
 long SetTimerCount(int id, unsigned long total);
 long iGetTimerBaseTime(int id);
-long FUN_00118138(int id);
+long GetTimerBaseTime(int id);
 long iGetTimerCount(int id);
-long FUN_001181f8(int id);
+long GetTimerCount(int id);
 int iSetTimerHandler(int id, unsigned long target, TimerHandler handler, void *arg);
 int SetTimerHandler(int id, unsigned long target, TimerHandler handler, void *arg);
 
@@ -109,7 +103,6 @@ float TimerBusClock2Freq(unsigned long clocks);
 unsigned long TimerFreq2BusClock(float hz);
 
 int _InitAlarm(void);
-long AlarmHandler(int id, unsigned long target, unsigned long now, void *arg);
 int SetTimerAlarm(unsigned long clocks, TimerHandler handler, void *arg);
 int iSetTimerAlarm(unsigned long clocks, TimerHandler handler, void *arg);
 int ReleaseTimerAlarm(int id);

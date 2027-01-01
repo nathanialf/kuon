@@ -1,14 +1,12 @@
 /* libgraph.a member graph001.o */
+#include <eestruct.h>
 #include <libgraph.h>
 #include <eeregs.h>
 #include <eekernel.h>
 
-/* the member's .data: its build stamp and the record, interlaced NTSC frame
-   mode until sceGsResetGraph sets it.  The stamp is 16-aligned in Sony's
+/* the archive's build stamp.  It is 16-aligned in Sony's
    object; as the member's first object its alignment is the section's. */
-static char sceGsVersion[16] __attribute__((aligned(16))) = "PsIIlibgraph2800"; /* derived name */
-
-static sceGsGParam gsGParam = {1, 2, 1, 3, 0, 0}; /* derived name */
+static char __ps2_libinfo__[16] __attribute__((aligned(16))) = "PsIIlibgraph2800";
 
 void sceGsResetGraph(short mode, short inter, short omode, short ffmd)
 {
@@ -47,5 +45,8 @@ void sceGsResetGraph(short mode, short inter, short omode, short ffmd)
 
 sceGsGParam *sceGsGetGParam(void)
 {
-    return &gsGParam;
+    /* interlaced NTSC frame mode until sceGsResetGraph sets it */
+    static sceGsGParam gp = {1, 2, 1, 3, 0, 0};
+
+    return &gp;
 }

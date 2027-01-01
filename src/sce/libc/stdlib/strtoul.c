@@ -4,14 +4,10 @@
 #include <reent.h>
 #include <ctype.h>
 
-struct _reent {
-    int _errno; /* 0x00 */
-};
-
 #define ERANGE 34
 #define ULONG_MAX (~0UL)
 
-unsigned long _strtoul_r(struct _reent *rptr, const char *nptr, char **endptr, int base)
+unsigned long _strtoul_r(Reent *rptr, const char *nptr, char **endptr, int base)
 {
     const char *s = nptr;
     unsigned long acc;
@@ -59,7 +55,7 @@ unsigned long _strtoul_r(struct _reent *rptr, const char *nptr, char **endptr, i
     }
     if (any < 0) {
         acc = ULONG_MAX;
-        rptr->_errno = ERANGE;
+        rptr->err = ERANGE;
     } else if (neg) {
         acc = -acc;
     }
@@ -71,5 +67,5 @@ unsigned long _strtoul_r(struct _reent *rptr, const char *nptr, char **endptr, i
 
 unsigned long strtoul(const char *s, char **ptr, int base)
 {
-    return _strtoul_r((struct _reent *)_impure_ptr, s, ptr, base);
+    return _strtoul_r(_impure_ptr, s, ptr, base);
 }

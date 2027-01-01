@@ -1,3 +1,109 @@
 # tools/dev_native_allow.txt: ruled exceptions to tools/check_dev_native.py.
 #   <path> <count> `<line text>` <reason>
-# None.
+# docs/DECISIONS.md D6, "Game code, VU0 blocks": an inline-assembly statement
+# in a game function whose coprocessor-2 instructions the base's .line table
+# gives one source line each. The reason names the function and those lines.
+Seimei/fslib/lib/fslibvu0.c 8 `asm("` fsvu0_CopyVectorF, .line 50-51; fsvu0_MulMatrix, .line 499-526; fsvu0_ApplyMatrix, .line 544-553; fsvu0_AddVector, .line 666-669; fsvu0_SubVector, .line 706-709; fsvu0_ScaleVector, .line 747-750; fsvu0_OuterProduct, .line 789-793; fsvu0_Normalize, .line 840-850 (the last store is in the return's delay slot)
+Seimei/src/sfx/SfxCommon.h 2 `asm("` SFX_OuterProduct, SFX_MUL_MATRIX (derived names), fslibvu0.c's text; each expansion in the effect files is one .line row (docs/DECISIONS.md)
+Seimei/src/sfx/SfxMatrix.h 1 `asm("` SFX_ApplyMatrix (derived name), fslibvu0.c's text; each expansion in PtclMng.c is one .line row (docs/DECISIONS.md)
+Seimei/src/MathUtil.c 1 `    __asm__ __volatile__("` Math_GetDist, .line 133-142
+# docs/DECISIONS.md, "Rulings by the heuristic", 1: the `inline` keyword, on 29
+# definitions, and GetAlpha and RhrCheckHitParam by the same bar. The proof is docs/INLINE_PROOF.md. The 21 functions
+# SfxFormat.c makes with three macros have the keyword once a macro.
+Seimei/src/sfx/SfxCommon.h 1 `inline void SFX_MUL_MATRIX(sceVu0FMATRIX m0, const sceVu0FMATRIX m1, const sceVu0FMATRIX m2)` the matrix product: 32 units, over the automatic limit, expanded at 63 sites of the effect files (docs/INLINE_PROOF.md, case C)
+Seimei/src/sfx/SfxFormat.c 1 `inline void __SFX_GetErpValue_##name(void *param, void *param0, void *param1, int num,         \` 7 functions with symbol binding 13: __SFX_GetErpValue_char, __SFX_GetErpValue_u_char, __SFX_GetErpValue_short, __SFX_GetErpValue_u_short, __SFX_GetErpValue_int, __SFX_GetErpValue_u_int, __SFX_GetErpValue_float (docs/INLINE_PROOF.md, case A)
+Seimei/src/sfx/SfxFormat.c 1 `inline void __SFX_ZeroValue_##name(void *param, int num)                                       \` 7 functions with symbol binding 13: __SFX_ZeroValue_char, __SFX_ZeroValue_u_char, __SFX_ZeroValue_short, __SFX_ZeroValue_u_short, __SFX_ZeroValue_int, __SFX_ZeroValue_u_int, __SFX_ZeroValue_float (docs/INLINE_PROOF.md, case A)
+Seimei/src/sfx/SfxFormat.c 1 `inline void __SFX_GetValue_##name(void *param, void *value, int num, unsigned char diff)       \` 7 functions with symbol binding 13: __SFX_GetValue_char, __SFX_GetValue_u_char, __SFX_GetValue_short, __SFX_GetValue_u_short, __SFX_GetValue_int, __SFX_GetValue_u_int, __SFX_GetValue_float (docs/INLINE_PROOF.md, case A)
+Seimei/src/sfx/SfxFormat.c 1 `inline float erp_linear(float itp)` symbol binding 13 (docs/INLINE_PROOF.md, case A)
+Seimei/src/sfx/SfxFormat.c 1 `inline float erp_none(float itp)` symbol binding 13 (docs/INLINE_PROOF.md, case A)
+Seimei/src/sfx/SfxFormat.c 1 `inline float erp_ei(float itp)` symbol binding 13 (docs/INLINE_PROOF.md, case A)
+Seimei/src/sfx/SfxFormat.c 1 `inline float erp_eo(float itp)` symbol binding 13 (docs/INLINE_PROOF.md, case A)
+Seimei/src/sfx/SfxFormat.c 1 `inline float erp_sei(float itp)` symbol binding 13 (docs/INLINE_PROOF.md, case A)
+Seimei/src/sfx/SfxFormat.c 1 `inline float erp_seo(float itp)` symbol binding 13 (docs/INLINE_PROOF.md, case A)
+Seimei/src/sfx/SfxDraw.c 1 `static inline unsigned long GetAlpha(unsigned int type) /* derived names */` the image lists no type and no local for the message buffer its two users hold (docs/INLINE_PROOF.md, case E)
+Seimei/src/Rta.c 1 `inline void *RtaMemAlloc(unsigned int size)` the symbol @STRING@RtaMemAlloc__FUi, binding 13 (docs/INLINE_PROOF.md, case B)
+Seimei/src/Rta.c 1 `static inline int RhrCheckHitParam(float *new_pos, float *old_pos, struct _RHR_PARAM_ST *pParam,` jpn's RhrCheckHit has it expanded with its two calls standing, and aug2 lists none of its types (docs/INLINE_PROOF.md, case F)
+# docs/DECISIONS.md D6, "SDK objects with the marker": inline assembly in a
+# src/sce member whose object in the base carries gcc2_compiled., so Sony's
+# source for it was C; the bytes hold what ee-gcc makes from no C.
+src/sce/libkernl/filestub.c 1 `__asm__ __volatile__("sw $28, %0" : "=m"(sceCbPoff_Gp));` scePowerOffHandler's store of gp, SDK marked object
+src/sce/libkernl/filestub.c 1 `__asm__ __volatile__("move %0, $28\n\tlw $28, %1" : "=&r"(old) : "m"(sceCbPoff_Gp));` _sceFs_Poff_Intr's switch to the handler's gp, SDK marked object
+src/sce/libkernl/filestub.c 1 `__asm__ __volatile__("move $28, %0" : : "r"(old));` _sceFs_Poff_Intr's switch back, SDK marked object
+src/sce/libkernl/sifcmd.c 1 `__asm__ __volatile__(".set noreorder\n"` sceSifWriteBackDCache (its body keeps the labels loop1, eight, loop8 and last in the base's table), SDK marked object
+src/sce/libdev/vu1.c 1 `__asm__ __volatile__("cfc2 %0, $vi1\n"` sceVu0MemWriteQ's store to VU0 memory, SDK marked object
+src/sce/libdev/vu1.c 1 `__asm__ __volatile__("cfc2 %1, $vi1\n"` sceVu0MemReadQ's load from VU0 memory, SDK marked object
+src/sce/libgraph/graph002.c 1 `__asm__ __volatile__("cfc2 %0, $vi28\n\tori %0, %0, 0x200\n\tctc2 %0, $vi28\n\tsync.p"` sceGsResetPath's reset of VU1, SDK marked object
+src/sce/libgraph/graph003.c 1 `__asm__ __volatile__("li $3, 128\n\tsyscall");` _GetGsDxDyOffset, a system call's thunk, SDK marked object
+src/sce/libkernl/thread.c 2 `__asm__ __volatile__("li $3, -47\n\tsyscall\n\tmove %0, $2" : "=r"(tid));` the thread id iWakeupThread and iSuspendThread ask the kernel for, SDK marked object
+src/sce/libkernl/initsys.c 1 `__asm__ __volatile__("li $3, 90\n\tsyscall");` Copy, a system call's thunk, SDK marked object
+src/sce/libkernl/initsys.c 1 `__asm__ __volatile__("li $3, 131\n\tsyscall");` FindAddress, a system call's thunk, SDK marked object
+src/sce/libkernl/initsys.c 1 `__asm__ __volatile__("li $3, 116\n\tsyscall");` setup, a system call's thunk, SDK marked object
+src/sce/libkernl/exec.c 1 `__asm__ __volatile__("li $3, 90\n\tsyscall");` Copy, a system call's thunk, SDK marked object
+src/sce/libkernl/exec.c 1 `__asm__ __volatile__("li $3, 116\n\tsyscall");` setup, a system call's thunk, SDK marked object
+src/sce/libkernl/diei.c 1 `__asm__ __volatile__("di\n\tsync.p\n\tmfc0 %0, $12" : "=r"(st));` DIntr's loop; the assembler's short-loop padding counts the three as one statement, SDK marked object
+src/sce/libkernl/pc.c 1 `__asm__ __volatile__("di\n\tsync.p\n\tmfc0 %0, $12" : "=r"(st));` scePcStart's loop, as DIntr's, SDK marked object
+src/sce/libkernl/pc.c 1 `__asm__ __volatile__(".set noreorder\n"` scePcStart's start of the counters by eret, SDK marked object
+src/sce/libkernl/pc.c 1 `__asm__ __volatile__("mfps %0, 0" : "=r"(pccr));` scePcStop's read of PCCR, SDK marked object
+src/sce/libkernl/pc.c 1 `__asm__ __volatile__("or %0, %0, %1\n\txor %0, %0, %1\n\tmtps %0, 0"` scePcStop's write; the allocation gives the constant v0 only when the two or/xor are in the statement, SDK marked object
+src/sce/libkernl/timer.c 1 `__asm__ __volatile__("di\n\tsync.p\n\tmfc0 %0, $12" : "=r"(st));` SetT2's loop, as DIntr's, SDK marked object
+src/sce/libkernl/timer.c 2 `__asm__ __volatile__(".set noreorder\n"` SetT2's write and eret; and the read of the timer, whose t0, t1 and t2 are the same where it is inlined, SDK marked object
+src/sce/libkernl/timer.c 1 `__asm__ __volatile__("lw $28, %0" : : "m"(p->gp));` cbTimerHandler loads gp from the counter, SDK marked object
+src/sce/libkernl/timer.c 1 `__asm__ __volatile__("sw $28, %0" : "=m"(p->gp) : : "memory");` iSetTimerHandler stores gp in the counter, SDK marked object
+src/include/sce/gpreg.h 1 `__asm__ __volatile__("move %0, $28" : "=r"(gp) : : "memory");` the read of gp in the members that keep a handler's gp, SDK marked objects
+src/include/sce/gpreg.h 1 `__asm__ __volatile__("move %0, $28\n\tmove $28, %1" : "=&r"(old) : "r"(gp) : "memory");` the switch of gp round a handler; sceSifExecNotifyHandler's allocation shows the two moves in one statement, SDK marked objects
+src/sce/libcdvd/cdvd000.c 1 `__asm__ __volatile__("sw $28, %0" : "=m"(sceCdCb_Gp));` sceCdCallback's store of gp, SDK marked object
+src/sce/libcdvd/cdvd000.c 1 `__asm__ __volatile__("move %0, $28\n\tlw $28, %1" : "=&r"(old) : "m"(sceCdCb_Gp));` _Cdvd_cbLoop's switch to the callback's gp, SDK marked object
+src/sce/libcdvd/cdvd000.c 2 `__asm__ __volatile__("move $28, %0" : : "r"(old));` the switches back in _Cdvd_cbLoop and _sceCd_Poff_Intr, SDK marked object
+src/sce/libcdvd/cdvd000.c 1 `__asm__ __volatile__("sw $28, %0" : "=m"(sceCdCbPoff_Gp));` sceCdPOffCallback's store of gp, SDK marked object
+src/sce/libcdvd/cdvd000.c 1 `__asm__ __volatile__("move %0, $28\n\tlw $28, %1" : "=&r"(old) : "m"(sceCdCbPoff_Gp));` _sceCd_Poff_Intr's switch to the callback's gp, SDK marked object
+src/sce/libmpeg/pack.c 2 `__asm__ __volatile__("move %0, $28\n\tmove $28, %1"` sceMpegDemuxPssRing's switches to the callback's gp, SDK marked object
+src/sce/libmpeg/pack.c 2 `__asm__ __volatile__("move $28, %0" : : "r"(old) : "memory");` sceMpegDemuxPssRing's switches back, SDK marked object
+src/sce/libmpeg/pack.c 1 `__asm__ __volatile__("move %0, $28" : "=r"(tbl[i].gp) : : "memory");` sceMpegAddStrCallback's store of gp, SDK marked object
+src/sce/libmpeg/mpeg.c 1 `__asm__ __volatile__("move %0, $28" : "=r"(p->cb[type].gp) : : "memory");` sceMpegAddCallback's store of gp, SDK marked object
+src/sce/libmpeg/mpeg.c 1 `__asm__ __volatile__("move %0, $28\n\tmove $28, %1"` _dispatchMpegCallback's switch to the callback's gp, SDK marked object
+src/sce/libmpeg/mpeg.c 1 `__asm__ __volatile__("move $28, %0" : : "r"(old) : "memory");` _dispatchMpegCallback's switch back, SDK marked object
+src/sce/libmpeg/mpc.c 18 `__asm__ __volatile__(".set noreorder\n"` the bodies of the 16 prediction copy routines _rix_* and _ri0_*, _copyAddRefImage and _copyRefImage: multimedia instructions, and the constant _maxval between the last body and the compiler's return, SDK marked object
+src/sce/libmpeg/mpc.c 1 `static long long _sprtagdata[64] __attribute__((section(".bss"), aligned(64)));` dmaRefImage's DMA tags: the base's symbol table has _sprtagdata.33 at 0x257f00 as OBJECT, 512 bytes, in .bss; ee-gcc 2.9 gives an uninitialised static neither type nor size unless it names its section (docs/DECISIONS.md, "Rulings on the whole file", 1), SDK marked object
+src/sce/libvu0/libvu0.c 10 `__asm__ __volatile__("lqc2 $vf4, 0x00(%1)\n"` the VU0 macro-mode statements of ApplyMatrix, OuterProduct, Normalize, the Add, Sub and MulVector, the FTOI and ITOF functions, SDK marked object
+src/sce/libvu0/libvu0.c 19 `__asm__ __volatile__(".set noreorder\n"` the VU0 macro-mode statements whose branches or register moves are ordered by hand, one a function; their labels are in the base's table, SDK marked object
+src/sce/libvu0/libvu0.c 1 `__asm__ __volatile__("lq $8, 0x00(%1)\n"` TransposeMatrix, the 128-bit integer unit, SDK marked object
+src/sce/libvu0/libvu0.c 1 `__asm__ __volatile__("lqc2 $vf4, 0x00(%2)\n"` TransMatrix, VU0 macro mode, SDK marked object
+src/sce/libvu0/libvu0.c 2 `__asm__ __volatile__("lq $6, 0x00(%1)\n"` CopyVector and CopyMatrix, 128-bit moves, SDK marked object
+src/sce/libvu0/libvu0.c 1 `__asm__ __volatile__("vsub.xyzw $vf4, $vf0, $vf0\n"` UnitMatrix, VU0 macro mode, SDK marked object
+src/sce/libvu0/libvu0.c 1 `__asm__ __volatile__("cfc2 $8, $vi28\n\tori $8, $8, 0x2\n\tctc2 $8, $vi28\n\tsync.p"` sceVpu0Reset's reset of VU0; the clobber of t0 is what the allocation needs, SDK marked object
+src/sce/libkernl/alarm.c 1 `__asm__ __volatile__("li $3, 116\n\tsyscall");` setup, a system call's thunk, SDK marked object
+src/sce/libkernl/alarm.c 1 `__asm__ __volatile__("li $3, 90\n\tsyscall");` Copy, a system call's thunk, SDK marked object
+src/sce/libkernl/alarm.c 1 `__asm__ __volatile__("li $3, 91\n\tsyscall");` GetEntryAddress, a system call's thunk, SDK marked object
+src/sce/libkernl/kpatch/srcfile.c 2 `__asm__ __volatile__("move %0, $28" : "=r"(gp));` iSetAlarm, AlarmHandler's move of gp for the alarm's handler, kernel code the compiler made (equal from C)
+src/sce/libkernl/kpatch/srcfile.c 1 `__asm__ __volatile__("move $28, %0" : : "r"(a.gp));` AlarmHandler's move of gp for the alarm's handler, kernel code the compiler made (equal from C)
+src/sce/libkernl/kpatch/srcfile.c 1 `__asm__ __volatile__("move $28, %0" : : "r"(gp));` AlarmHandler's move of gp for the alarm's handler, kernel code the compiler made (equal from C)
+src/sce/libkernl/kpatch/tlbsrc.c 1 `__asm__ __volatile__("tlbwr");` kPutTLBEntry, the TLB's instructions and registers, kernel code the compiler made (equal from C)
+src/sce/libkernl/kpatch/tlbsrc.c 2 `__asm__ __volatile__("tlbp");` kPutTLBEntry, kProbeTLBEntry, the TLB's instructions and registers, kernel code the compiler made (equal from C)
+src/sce/libkernl/kpatch/tlbsrc.c 3 `__asm__ __volatile__("tlbwi");` kSetTLBEntry, kExpandScratchPad, the TLB's instructions and registers, kernel code the compiler made (equal from C)
+src/sce/libkernl/kpatch/tlbsrc.c 2 `__asm__ __volatile__("tlbr");` kGetTLBEntry, kProbeTLBEntry, the TLB's instructions and registers, kernel code the compiler made (equal from C)
+src/sce/libkernl/kpatch/tlbsrc.c 1 `__asm__ __volatile__("mtc0 $0, $5");` kExpandScratchPad, the TLB's instructions and registers, kernel code the compiler made (equal from C)
+src/sce/libkernl/kpatch/tlbsrc.c 1 `__asm__ __volatile__("mtc0 $0, $2");` kExpandScratchPad, the TLB's instructions and registers, kernel code the compiler made (equal from C)
+src/sce/libkernl/kpatch/tlbsrc.c 1 `__asm__ __volatile__("mtc0 $0, $3");` kExpandScratchPad, the TLB's instructions and registers, kernel code the compiler made (equal from C)
+src/sce/libkernl/osd.c 1 `__asm__ __volatile__("li $3, 116\n\tsyscall");` setup, a system call's thunk, SDK marked object
+src/sce/libkernl/osd.c 1 `__asm__ __volatile__("li $3, 90\n\tsyscall");` Copy, a system call's thunk, SDK marked object
+src/sce/libkernl/osd.c 1 `__asm__ __volatile__("li $3, 91\n\tsyscall");` GetEntryAddress, a system call's thunk, SDK marked object
+src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("li $3, 90\n\tsyscall");` Copy, a system call's thunk, SDK marked object
+src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("li $3, 91\n\tsyscall");` GetEntryAddress, a system call's thunk, SDK marked object
+src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("li $3, 116\n\tsyscall");` setup, a system call's thunk, SDK marked object
+src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("li $3, 85\n\tsyscall");` PutTLBEntry, a system call's thunk, SDK marked object
+src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("li $3, -85\n\tsyscall");` iPutTLBEntry, a system call's thunk, SDK marked object
+src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("li $3, 86\n\tsyscall");` _SetTLBEntry, a system call's thunk, SDK marked object
+src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("li $3, -86\n\tsyscall");` iSetTLBEntry, a system call's thunk, SDK marked object
+src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("li $3, 87\n\tsyscall");` GetTLBEntry, a system call's thunk, SDK marked object
+src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("li $3, -87\n\tsyscall");` iGetTLBEntry, a system call's thunk, SDK marked object
+src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("li $3, 88\n\tsyscall");` ProbeTLBEntry, a system call's thunk, SDK marked object
+src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("li $3, -88\n\tsyscall");` iProbeTLBEntry, a system call's thunk, SDK marked object
+src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("li $3, 89\n\tsyscall");` ExpandScratchPad, a system call's thunk, SDK marked object
+src/sce/libkernl/tlbfunc.c 1 `register int i __asm__("$25");` InitTLB32MB keeps its index in $25 across its calls, which the compiler never does unasked, SDK marked object
+src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("mtc0 $0, $6\n\tsync.p");` InitTLB32MB, the TLB's instructions and registers, SDK marked object
+src/sce/libkernl/tlbfunc.c 1 `__asm__ __volatile__("mtc0 %0, $6\n\tsync.p" : : "r"(i));` InitTLB32MB, the TLB's instructions and registers, SDK marked object
+# docs/DECISIONS.md, "PtclMng.c: the hoisted address, by the exception bar": no
+# rule refuses an integer cast, so a row would be a stale entry. For the audit:
+# `(sceVu0FVECTOR *)(int)MRX1` in Seimei/src/sfx/PtclMng.c, once in each of
+# __SFX_ActDefault, __SFX_ActSprite, __SFX_ActConnectedSprite,
+# __SFX_ActAnimSprite, __SFX_ActAnimSprite2 (docs/PTCLMNG_PROOF.md).

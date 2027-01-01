@@ -5,7 +5,7 @@
 #include <libc_internal.h>
 #include <stdio.h>
 
-void std(Fil *fp, int flags, int file, Reent *data)
+static void std(Fil *fp, int flags, int file, Reent *data)
 {
     fp->p = 0;
     fp->r = 0;
@@ -23,22 +23,21 @@ void std(Fil *fp, int flags, int file, Reent *data)
     fp->data = data;
 }
 
-void *__sfmoreglue(void *ptr, int n)
+Glue *__sfmoreglue(Reent *d, int n)
 {
-    int sz;
-    char *p;
-    char *body;
-    sz = n * 0x58;
-    p = (char *)_malloc_r(ptr, sz + 0xC);
-    if (p == 0) {
+    Glue *g;
+    Fil *p;
+
+    g = (Glue *)_malloc_r(d, sizeof(Glue) + n * sizeof(Fil));
+    if (g == 0) {
         return 0;
     }
-    body = p + 0xC;
-    *(int *)(p + 0x4) = n;
-    *(int *)(p + 0x0) = 0;
-    *(int *)(p + 0x8) = (int)body;
-    memset(body, 0, sz);
-    return p;
+    p = (Fil *)(g + 1);
+    g->next = 0;
+    g->niobs = n;
+    g->iobs = p;
+    memset(p, 0, n * sizeof(Fil));
+    return g;
 }
 
 #define ENOMEM 12
@@ -60,7 +59,7 @@ Fil *__sfp(Reent *d)
                 goto found;
             }
         }
-        if (g->next == 0 && (g->next = (Glue *)__sfmoreglue(d, NDYNAMIC)) == 0) {
+        if (g->next == 0 && (g->next = __sfmoreglue(d, NDYNAMIC)) == 0) {
             break;
         }
     }

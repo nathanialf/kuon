@@ -1,7 +1,7 @@
 /* libpkt.a: sceGifPkTerminate */
 #include <libpkt.h>
 
-unsigned int *sceGifPkTerminate(sceGifPacket *pkt) /* derived name */
+unsigned int *sceGifPkTerminate(sceGifPacket *pkt)
 {
     unsigned int *p = pkt->cur;
     unsigned int *q = pkt->dmaTag;

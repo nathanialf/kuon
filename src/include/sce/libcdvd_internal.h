@@ -1,11 +1,10 @@
 /*
- * sce/libcdvd/libcdvd_internal.h  (derived name: the file name is ours)
+ * sce/libcdvd_internal.h  (derived name: the file name is ours)
  *
  * libcdvd's declarations that are not public SDK API: cdvd000.o's command
  * state (the semaphores, the RPC buffers and client records' companions, the
  * callback words), the command pre-checks and the callback and delay helpers
- * the other members call.  Each declaration is the definition's in
- * sce/libcdvd, which includes this header.
+ * the other members call.
  */
 #ifndef SCE_LIBCDVD_LIBCDVD_INTERNAL_H
 #define SCE_LIBCDVD_LIBCDVD_INTERNAL_H
@@ -39,18 +38,7 @@ int sceCdNcmdDiskReady(void);
 /* volatile: the SIF interrupt and the callback thread write these two */
 extern volatile int _sceCd_c_cb_sem;
 extern volatile int sceCdCbfunc_number; /* volatile: as above */
-extern int D_00226454;                  /* the callback thread, or 0 */
-extern volatile int D_00226460; /* volatile, as the other handles: the semaphore it waits on */
-extern volatile int D_00226470; /* volatile, as the other handles: sceCdDiskReady's semaphore */
-extern int D_00260780;          /* the user's callback, or 0 */
-extern int D_00260798;          /* the thread that started the callback thread */
-extern struct ThreadParam D_002607a0; /* its status */
-extern struct ThreadParam D_002607d0; /* the callback thread's parameters */
 void _Cdvd_cbLoop(void *arg);
-void cmd_sem_init(void);
-void cdvd_exit(void);
-void _sceCd_Poff_Intr(void);
-int PowerOffCB(void);
 int sceCdSync(int mode);
 int sceCdSyncS(int mode);
 

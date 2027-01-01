@@ -1,0 +1,7 @@
+# tools/content_allow.txt: definitions tools/check_content.py lets hold more typed values than its limits.
+#   <path> <symbol> <count> <reason>    (where targets differ, <count>/<count>)
+src/fslib/fssdivag/fssdivag.c s_SinTable 127 a sine table the sound library computes with; its comment has the formula
+Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenuFromGameMenuFade.draw_sw 76 the display switch of each of the 108 sprites at the start of the fade
+Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenuMainFade.draw_sw 66 the display switch of each of the 108 sprites at the start of the fade
+Seimei/src/MiniGame/TMKSpriteInit.c MGInitTopMenuTutorialFade.draw_sw 67 the display switch of each of the 108 sprites at the start of the fade
+Seimei/src/menu/menu_util.c g_MapFuncTable 28 the program's own table: each menu item's name with its ten callbacks

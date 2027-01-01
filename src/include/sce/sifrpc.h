@@ -1,12 +1,8 @@
 /*
- * sce/libkernl/sifrpc.h
+ * sce/sifrpc.h
  *
- * Declarations of the entry points this tree calls, under the public name
- * of the PS2 SDK and newlib header for them (sifrpc.h).  Each one is
- * the signature of the member that defines the symbol in sce/.  Nothing here
- * is copied from an SDK header.
- *
- * Only what this tree uses is declared.
+ * The library's declarations, under the public name of the header for them
+ * (sifrpc.h).  Nothing here is copied from an SDK header.
  */
 #ifndef SCE_LIBKERNL_SIFRPC_H
 #define SCE_LIBKERNL_SIFRPC_H
@@ -32,105 +28,104 @@ typedef void (*sceSifEndFunc)(void *param); /* derived name */
 
 /* a server function: handed the request number, the receive buffer and its
    length, it returns the reply buffer */
-typedef void *(*sceSifRpcFunc)(int fno, void *buff, int size); /* derived name */
+typedef void *(*sceSifRpcFunc)(unsigned int fno, void *buff, int size); /* derived name */
 
-/* an EE client of an IOP RPC server.  The first three words are the request
-   in flight, which the SIF command callback (sifrpc's _request_end) finishes.
-   buff, cbuff and serve are the IOP's addresses the bind answer carries, held
-   as the numbers the answer's words are: typed as pointers, _request_end's
-   and sceSifCallRpc's accesses to them reorder against the packet words. */
-typedef struct sceSifRpcClientData {
-    void *pkt;             /* 0x00, the packet in flight, cleared by the reply */
-    int pid;               /* 0x04, that packet's id */
-    int sema;              /* 0x08, the semaphore a blocking request waits on, or -1 */
-    unsigned int mode;     /* 0x0C */
-    unsigned int command;  /* 0x10 */
-    unsigned int buff;     /* 0x14, the server's receive buffer */
-    unsigned int cbuff;    /* 0x18 */
-    sceSifEndFunc endFunc; /* 0x1C */
-    void *endParam;        /* 0x20 */
-    unsigned int serve;    /* 0x24, the server record, zero until the bind is answered */
+/* the request in flight, which the SIF command callback (sifrpc's _request_end) finishes */
+typedef struct _sif_rpc_data {
+    void *paddr;       /* 0x00, the packet in flight, cleared by the reply */
+    unsigned int pid;  /* 0x04, that packet's id */
+    int tid;           /* 0x08, the semaphore a blocking request waits on, or -1 */
+    unsigned int mode; /* 0x0C */
+} sceSifRpcData;
+
+/* an EE client of an IOP RPC server.  buff and serve are the IOP's addresses the bind answer carries. */
+typedef struct _sif_client_data {
+    struct _sif_rpc_data rpcd;     /* 0x00 */
+    unsigned int command;          /* 0x10 */
+    void *buff;                    /* 0x14, the server's receive buffer */
+    void *gp;                      /* 0x18, the caller's gp, which func runs under */
+    sceSifEndFunc func;            /* 0x1C */
+    void *para;                    /* 0x20 */
+    struct _sif_serve_data *serve; /* 0x24, the server record, zero until the bind is answered */
 } sceSifRpcClientData;
 
 /* the request sceSifGetOtherData makes: the IOP copies size bytes from its
    src to the EE's dest */
-typedef struct sceSifReceiveData {
-    void *pkt;         /* 0x00, as in the client record */
-    int pid;           /* 0x04 */
-    int sema;          /* 0x08 */
-    unsigned int mode; /* 0x0C */
-    void *src;         /* 0x10 */
-    void *dest;        /* 0x14 */
-    int size;          /* 0x18 */
-} sceSifReceiveData;   /* derived name */
+typedef struct {               /* field names derived */
+    struct _sif_rpc_data rpcd; /* 0x00 */
+    void *src;                 /* 0x10 */
+    void *dest;                /* 0x14 */
+    int size;                  /* 0x18 */
+} sceSifReceiveData;
 
 /* an EE RPC server, registered on a queue; the fields from client on are the
    request the IOP's call packet fills in */
-typedef struct sceSifServeData {
-    unsigned int command;         /* 0x00, the service id */
-    sceSifRpcFunc func;           /* 0x04 */
-    void *buff;                   /* 0x08 */
-    int size;                     /* 0x0C */
-    sceSifRpcFunc cfunc;          /* 0x10 */
-    void *cbuff;                  /* 0x14 */
-    int csize;                    /* 0x18 */
-    sceSifRpcClientData *client;  /* 0x1C, the IOP client's record */
-    void *paddr;                  /* 0x20, the IOP client's packet */
-    unsigned int fno;             /* 0x24 */
-    void *receive;                /* 0x28, the IOP buffer the reply goes to */
-    int rsize;                    /* 0x2C */
-    int rmode;                    /* 0x30, nonzero when the client has an end function */
-    unsigned int rid;             /* 0x34, the client's packet slot << 16 | flags */
-    struct sceSifServeData *link; /* 0x38, the next server on the queue */
-    struct sceSifServeData *next; /* 0x3C, the next pending request */
-    struct sceSifQueueData *base; /* 0x40 */
+typedef struct _sif_serve_data {
+    unsigned int command;            /* 0x00, the service id */
+    sceSifRpcFunc func;              /* 0x04 */
+    void *buff;                      /* 0x08 */
+    int size;                        /* 0x0C */
+    sceSifRpcFunc cfunc;             /* 0x10 */
+    void *cbuff;                     /* 0x14 */
+    int csize;                       /* 0x18 */
+    struct _sif_client_data *client; /* 0x1C, the IOP client's record */
+    void *paddr;                     /* 0x20, the IOP client's packet */
+    unsigned int fno;                /* 0x24 */
+    void *receive;                   /* 0x28, the IOP buffer the reply goes to */
+    int rsize;                       /* 0x2C */
+    int rmode;                       /* 0x30, nonzero when the client has an end function */
+    unsigned int rid;                /* 0x34, the client's packet slot << 16 | flags */
+    struct _sif_serve_data *link;    /* 0x38, the next server on the queue */
+    struct _sif_serve_data *next;    /* 0x3C, the next pending request */
+    struct _sif_queue_data *base;    /* 0x40 */
 } sceSifServeData;
 
 /* a queue of servers one thread serves */
-typedef struct sceSifQueueData {
+typedef struct _sif_queue_data {
     int key;                       /* 0x00, the serving thread */
     int active;                    /* 0x04, set while a request runs */
-    struct sceSifServeData *link;  /* 0x08, the registered servers */
-    struct sceSifServeData *start; /* 0x0C, the pending requests */
-    struct sceSifServeData *end;   /* 0x10 */
-    struct sceSifQueueData *next;  /* 0x14 */
-} sceSifQueueData;                 /* derived name */
+    struct _sif_serve_data *link;  /* 0x08, the registered servers */
+    struct _sif_serve_data *start; /* 0x0C, the pending requests */
+    struct _sif_serve_data *end;   /* 0x10 */
+    struct _sif_queue_data *next;  /* 0x14 */
+} sceSifQueueData;
 
 extern char __ps2_klibinfo__[]; /* klib.s's library stamp; bytes 12..15 are the version */
-int _sceSifLoadElfPart(void *name, int sec, int out, int rpcno);
+int sceSifAllocIopHeap(int size);
+int sceSifAllocSysMemory(int type, int size, int addr);
+int sceSifBindRpc(sceSifRpcClientData *cd, unsigned int sid, int mode);
 
-int _sceSifLoadModule(void *name, int arglen, int args, int ret,
-                      int rpcno); /* returns the module id or a negative error */
-
-int _sceSifLoadModuleBuffer(void *addr, int arglen, int args, void *ret);
-int _sceSifSendCmd(int cid, int mode, void *pkt, int pktsize, void *src, void *dest, int size);
-int sceSifAllocIopHeap(int size); /* definition in sce/ */
-int sceSifBindRpc(struct sceSifRpcClientData *cd, unsigned int sid, int mode);
-
-int sceSifCallRpc(struct sceSifRpcClientData *cd, unsigned int rpc_number, unsigned int mode,
+int sceSifCallRpc(sceSifRpcClientData *cd, unsigned int rpc_number, unsigned int mode,
                   void *sendbuf, int ssize, void *recvbuf, int rsize, void (*end_func)(void *),
                   void *end_param);
 
-int sceSifCheckStatRpc(struct sceSifRpcClientData *cd); /* definition in sce/ */
-int sceSifDmaStat(int h);
-void sceSifExecRequest(struct sceSifServeData *sd);
-void sceSifExitCmd(void);        /* definition in sce/ */
-int sceSifFreeIopHeap(int addr); /* definition in sce/ */
+int sceSifCheckStatRpc(sceSifRpcClientData *cd);
+int sceSifDmaStat(unsigned int h);
+void sceSifExecRequest(struct _sif_serve_data *sd);
+void sceSifExitCmd(void);
+int sceSifFreeIopHeap(int addr);
 
 unsigned int
 sceSifGetReg(unsigned int reg); /* the register number is unsigned, see sceSifResetIop */
 
-int sceSifInitIopHeap(void);                            /* definition in sce/ */
-void sceSifInitRpc(int mode);                           /* definition in sce/ */
-int sceSifLoadFileReset(void);                          /* definition in sce/ */
-int sceSifLoadModule(void *name, int arglen, int args); /* definition in sce/ */
+int sceSifInitIopHeap(void);
+void sceSifInitRpc(int mode);
+int sceSifLoadFileReset(void);
+int sceSifLoadModule(void *name, int arglen, const char *args);
+int sceSifLoadStartModuleBuffer(void *addr, int arglen, int args, void *ret);
 int sceSifRebootIop(const char *img);
 int sceSifSetDma(struct sceSifDmaData *sdd, int len);
 unsigned int sceSifSetReg(int reg, int val); /* returns a value */
-int sceSifSyncIop(void);                     /* definition in sce/ */
+int sceSifSyncIop(void);
 void sceSifWriteBackDCache(void *addr, int len);
-void sceSifExitRpc(void);                /* definition in sce/ */
-void sceSifStopDma(void);                /* the spelling at 1 site */
-int sceSifResetIop(char *arg, int mode); /* definition in sce/ */
+void sceSifExitRpc(void);
+void sceSifStopDma(void);
+void sceSifSetRpcQueue(sceSifQueueData *qd, int key);
+void sceSifRegisterRpc(sceSifServeData *sd, unsigned int sid, sceSifRpcFunc func, void *buff,
+                       sceSifRpcFunc cfunc, void *cbuff, sceSifQueueData *qd);
+sceSifServeData *sceSifRemoveRpc(sceSifServeData *sd, sceSifQueueData *qd);
+sceSifQueueData *sceSifRemoveRpcQueue(sceSifQueueData *qd);
+void sceSifRpcLoop(sceSifQueueData *qd);
+int sceSifResetIop(char *arg, int mode);
 
 #endif /* SCE_LIBKERNL_SIFRPC_H */

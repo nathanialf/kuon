@@ -3,8 +3,6 @@
 #include <stdio.h>
 #include <reent.h>
 
-#define __SWR 0x0008
-#define __SSTR 0x0200 /* the stream is a string */
 #define INT_MAX 0x7fffffff
 
 int _sprintf_r(Reent *ptr, char *str, const char *fmt, ...)

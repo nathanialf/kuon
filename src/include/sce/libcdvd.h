@@ -1,12 +1,8 @@
 /*
- * sce/libcdvd/libcdvd.h
+ * sce/libcdvd.h
  *
- * Declarations of the entry points this tree calls, under the public name
- * of the PS2 SDK and newlib header for them (libcdvd.h).  Each one is
- * the signature of the member that defines the symbol in sce/.  Nothing here
- * is copied from an SDK header.
- *
- * Only what this tree uses is declared.
+ * The library's declarations, under the public name of the header for them
+ * (libcdvd.h).  Nothing here is copied from an SDK header.
  */
 #ifndef SCE_LIBCDVD_LIBCDVD_H
 #define SCE_LIBCDVD_LIBCDVD_H
@@ -19,16 +15,44 @@ typedef struct {
     unsigned char pad;
 } CdRMode; /* derived name */
 
-struct sceCdCLOCK;
+/* a file's place on the disc, as sceCdSearchFile finds it */
+typedef struct {
+    unsigned int lsn;
+    unsigned int size;
+    char name[16];
+    unsigned char date[8];
+    unsigned int flag;
+} sceCdlFILE;
 
-int sceCdMmode(int media);                                                /* definition in sce/ */
-int sceCdRead(int lsn, int sectors, void *buf, CdRMode *mode);            /* definition in sce/ */
-int sceCdReadClock(struct sceCdCLOCK *clock);                             /* definition in sce/ */
-int sceCdStInit(int bufmax, int bankmax, void *buf);                      /* definition in sce/ */
-int sceCdStRead(int sectors, void *buf, int mode, int *err);              /* definition in sce/ */
-int sceCdStStart(int lsn, CdRMode *mode);                                 /* definition in sce/ */
-int sceCdStStat(void);                                                    /* definition in sce/ */
-int sceCdStStop(void);                                                    /* definition in sce/ */
-int sceCdStream(int lsn, int sectors, void *buf, int cmd, CdRMode *mode); /* definition in sce/ */
+/* sceCdGetError's code for a tray opened while reading. */
+#define SCECdErTRMOPN 0x31
+
+/* the real-time clock as sceCdReadClock returns it, the fields in BCD */
+typedef struct {
+    unsigned char stat;
+    unsigned char second;
+    unsigned char minute;
+    unsigned char hour;
+    unsigned char pad;
+    unsigned char day;
+    unsigned char month;
+    unsigned char year;
+} sceCdCLOCK;
+
+int sceCdDiskReady(int mode);
+int sceCdInit(int mode);
+int sceCdMmode(int media);
+int sceCdRead(unsigned int lsn, unsigned int sectors, void *buf, CdRMode *mode);
+int sceCdReadClock(sceCdCLOCK *clock);
+int sceCdSearchFile(sceCdlFILE *fp, const char *name);
+int sceCdStInit(int bufmax, int bankmax, void *buf);
+int sceCdStRead(int sectors, void *buf, int mode, int *err);
+int sceCdStSeekF(int lsn);
+int sceCdStStart(int lsn, CdRMode *mode);
+int sceCdStStat(void);
+int sceCdStStop(void);
+int sceCdStream(int lsn, int sectors, void *buf, int cmd, CdRMode *mode);
+
+int sceCdTrayReq(int param, int *traychk);
 
 #endif /* SCE_LIBCDVD_LIBCDVD_H */

@@ -1,7 +1,7 @@
 /* libpkt.a: sceGifPkOpenGifTag */
 #include <libpkt.h>
 
-void sceGifPkOpenGifTag(sceGifPacket *pkt, u_long128 tag) /* derived name */
+void sceGifPkOpenGifTag(sceGifPacket *pkt, u_long128 tag)
 {
     unsigned int *p = pkt->cur;
 

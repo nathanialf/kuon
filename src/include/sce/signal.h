@@ -1,18 +1,17 @@
 /*
- * sce/libc/signal.h
+ * sce/signal.h
  *
- * PUBLIC NEWLIB NAMING RUNG, as sce/libc/stdio.h: newlib's header of this
- * name declares raise and the reentrant signal layer (signal/signal.c, reent/signalr.c's kill wrapper is libkernl's glue).
- * Each declaration is the definition's in sce/ where that is C, else the
- * spelling its callers carry.  Only what this tree uses is declared.
+ * raise, the reentrant signal calls under it and kill, which libkernl's glue.c
+ * supplies, under the name of newlib's header for them.  Nothing here is copied
+ * from an SDK header.
  */
 #ifndef SCE_LIBC_SIGNAL_H
 #define SCE_LIBC_SIGNAL_H
 
-int raise(int sig);                     /* definition in sce/ */
-int _raise_r(void *ptr, int sig);       /* definition in sce/ */
-int _init_signal_r(void *ptr);          /* definition in sce/ */
-int __sigtramp_r(void *ptr, int signo); /* definition in sce/ */
-int kill(int pid, int sig);             /* definition in sce/ */
+int raise(int sig);
+int _raise_r(void *ptr, int sig);
+int _init_signal_r(void *ptr);
+int __sigtramp_r(void *ptr, int signo);
+int kill(int pid, int sig);
 
 #endif /* SCE_LIBC_SIGNAL_H */

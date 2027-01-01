@@ -10,9 +10,9 @@ to change codegen. ICO's campaigns learned that the rule does not hold as
 prose: register pins, empty asm barriers, `do { } while (0)` wrappers and
 dead stores crept in as "ordinary C" and were retired later at a cost
 larger than matching without them. So the checker is mechanical and runs in
-the pre-commit hook on every staged source under src/.
+the pre-commit hook on every staged source under Seimei/ and src/.
 
-Refused, in the staged (or every tracked) source under src/:
+Refused, in the staged (or every tracked) source under Seimei/ and src/:
   1. inline assembly in any spelling: asm, __asm, __asm__, volatile or not.
      One form is not a crutch and passes: a statement whose whole template
      is a single instruction C cannot spell (MACHINE_ONLY: sync, ei, di),
@@ -22,8 +22,8 @@ Refused, in the staged (or every tracked) source under src/:
      ruling of 2026-12-28, docs/DECISIONS.md D6). A second form passes
      by the same reasoning (D6, 2026-12-30): one instruction C cannot
      spell whose value comes from or goes to a C expression
-     (MACHINE_OPERAND: mfc0, mtc0, cache), with its output and input
-     operands and no clobber list. A clobber list, a second instruction,
+     (MACHINE_OPERAND: mfc0, mtc0, cache, cfc2, ctc2, and libgcc's multu),
+     with its output and input operands and no clobber list. A clobber list, a second instruction,
      an empty template or file-scope assembly is still refused
   2. register pins: `register` storage class, `__asm__("reg")` on a variable
   3. attributes and pragmas that steer codegen: noinline, always_inline,
@@ -50,7 +50,7 @@ Refused, in the staged (or every tracked) source under src/:
      the tokens above is refused where it is defined)
 
 Allowed and not flagged: alignment (`alignas`, `__attribute__((aligned))`),
-`inline`, `static`, `const`, `#pragma once`, `#pragma pack` and
+`static`, `const`, `#pragma once`, `#pragma pack` and
 `#pragma options align` (layout facts, not codegen steers).
 
 Exceptions live in tools/dev_native_allow.txt as
@@ -73,7 +73,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ALLOW = REPO_ROOT / "tools" / "dev_native_allow.txt"
-SRC_RE = re.compile(r"^src/.*\.(c|cc|cpp|h|hpp|inc)$")
+SRC_RE = re.compile(r"^(Seimei|src)/.*\.(c|cc|cpp|h|hpp|inc)$")
 
 RULES = [
     ("inline assembly", re.compile(r"(?<![A-Za-z0-9_])(__asm__|__asm|asm)\s*(volatile\s*|__volatile__\s*)?[\(\{]")),
@@ -94,11 +94,16 @@ RULES = [
     ("hidden forceinline", re.compile(r"(?<![A-Za-z0-9_])__forceinline(?![A-Za-z0-9_])")),
 ]
 # Instructions no C statement produces. Grows only by ruling.
+# Game code only (not SCE's or GCC's own sources under src/sce/): the image
+# records no compiler options, so an `inline` keyword there is a guess about
+# the developer's text that steers the inliner (maintainer, 2026-12-31).
+GAME_INLINE_RE = re.compile(r"(?<![A-Za-z0-9_])(__inline__|__inline|inline)\s+(?!assembly|asm)[A-Za-z_]")
+
 MACHINE_ONLY = ("sync", "sync.l", "sync.p", "ei", "di")
 MACHINE_ONLY_RE = re.compile(r"(?<![A-Za-z0-9_])(__asm__|__asm|asm)\s*(volatile\s*|__volatile__\s*)?\(\s*\"\s*("
                              + "|".join(re.escape(m) for m in MACHINE_ONLY) + r")\s*\"\s*\)\s*;")
 # Instructions no C statement produces that carry a C value: operands, never clobbers.
-MACHINE_OPERAND = ("mfc0", "mtc0", "cache")
+MACHINE_OPERAND = ("mfc0", "mtc0", "cache", "cfc2", "ctc2", "multu", "mfpc", "mtpc")
 MACHINE_OPERAND_RE = re.compile(r"(?<![A-Za-z0-9_])(__asm__|__asm|asm)\s*(volatile\s*|__volatile__\s*)?\(\s*\"\s*("
                                 + "|".join(MACHINE_OPERAND) + r")\s[^\";\\]*\"\s*:[^:;]*(:[^:;]*)?\)\s*;")
 VOLATILE_RE = re.compile(r"(?<![A-Za-z0-9_])volatile(?![A-Za-z0-9_])")
@@ -173,6 +178,8 @@ def check_file(path: Path, rel: str, allow) -> list[str]:
         for name, rx in RULES:
             if rx.search(code):
                 hits.append(name)
+        if not rel.startswith(("src/sce/", "src/include/")) and GAME_INLINE_RE.search(code):
+            hits.append("inline keyword in game code")
         if VOLATILE_RE.search(HW_REGISTER_RE.sub("", code)) and not (had_comment or prev_had_comment):
             hits.append("volatile without a reason in a comment on this line or the line above")
         if hits:
@@ -206,7 +213,7 @@ def staged_or_tracked() -> list[str]:
         staged = []
     if staged:
         return [f for f in staged if SRC_RE.match(f)]
-    tracked = subprocess.run(["git", "ls-files", "--", "src"], cwd=REPO_ROOT,
+    tracked = subprocess.run(["git", "ls-files", "--", "Seimei", "src"], cwd=REPO_ROOT,
                              capture_output=True, text=True, check=True).stdout.split()
     return [f for f in tracked if SRC_RE.match(f)]
 
@@ -236,11 +243,12 @@ def self_test() -> int:
         '#pragma dont_inline on',
         '#pragma push',
         '__declspec(section ".text") void k(void);',
+        'inline int add(int a, int b) { return a + b; }',
+        'static inline int one(void) { return 1; }',
     ]
     good = [
         'struct alignas(16) V { float x[4]; };',
         'typedef float V4 __attribute__((aligned(16)));',
-        'inline int add(int a, int b) { return a + b; }',
         '/* the IOP writes this handle */ volatile int handle;',
         '// written by the audio thread\nvolatile int ready;',
         '#pragma once',

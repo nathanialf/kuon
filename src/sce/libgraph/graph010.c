@@ -1,17 +1,16 @@
 /* libgraph.a member graph010.o */
+#include <eestruct.h>
 #include <libgraph.h>
 
 int sceGsSwapDBuff(void *db, int id)
 {
-    int s0 = id & 1;
     int ret;
-    sceGsPutDispEnv((char *)db + s0 * 0x28);
-    if (!s0)
-        goto zero_path;
-    ret = sceGsPutDrawEnv((char *)db + 0x140);
-    goto done;
-zero_path:
-    ret = sceGsPutDrawEnv((char *)db + 0x50);
-done:
+
+    sceGsPutDispEnv(&((sceGsDBuff *)db)->disp[id & 1]);
+    if (id & 1) {
+        ret = sceGsPutDrawEnv(&((sceGsDBuff *)db)->giftag1);
+    } else {
+        ret = sceGsPutDrawEnv(&((sceGsDBuff *)db)->giftag0);
+    }
     return ret;
 }

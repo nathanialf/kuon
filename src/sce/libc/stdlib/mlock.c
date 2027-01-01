@@ -4,26 +4,26 @@
 #include <reent.h>
 #include <libc_internal.h>
 
-static int lock_owner = -1; /* derived name */
-static int lock_count = 0;  /* derived name */
+static int __malloc_lock_owner = -1;
+static int call_count = 0;
 
 void __malloc_lock(Reent *ptr)
 {
     int id = GetThreadId();
 
-    if (lock_owner == id) {
-        lock_count++;
+    if (__malloc_lock_owner == id) {
+        call_count++;
     } else {
-        WaitSema(D_00225410);
-        lock_owner = id;
-        lock_count++;
+        WaitSema(__sce_sema_id);
+        __malloc_lock_owner = id;
+        call_count++;
     }
 }
 
 void __malloc_unlock(Reent *ptr)
 {
-    if (--lock_count == 0) {
-        lock_owner = -1;
-        SignalSema(D_00225410);
+    if (--call_count == 0) {
+        __malloc_lock_owner = -1;
+        SignalSema(__sce_sema_id);
     }
 }

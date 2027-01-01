@@ -1,6 +1,8 @@
 /* libgraph.a member graph017.o */
 #include <eekernel.h>
 #include <eeregs.h>
+#include <eestruct.h>
+#include <libgraph.h>
 
 int sceGsExecLoadImage(void *pkt, void *img)
 {
@@ -25,7 +27,7 @@ int sceGsExecLoadImage(void *pkt, void *img)
             return -1;
         }
     }
-    *D2_QWC = (int)(*(long *)((char *)pkt + 0x50) & 0x7FFF);
+    *D2_QWC = ((sceGsLoadImage *)pkt)->giftag1.NLOOP;
     if (((unsigned int)img & 0x70000000) == 0x70000000) {
         *D2_MADR = ((unsigned int)img & 0x0FFFFFFF) | 0x80000000;
     } else {

@@ -7,8 +7,6 @@
 
 typedef struct malloc_chunk *mbinptr;
 
-#define PREV_INUSE 0x1
-#define SIZE_BITS 0x3
 /* MALLOC_ALIGNMENT 16 in this build: request2size adds 0x13 and masks 0xFFFFFFF0. */
 #define MALLOC_ALIGNMENT 16
 #define MALLOC_ALIGN 16

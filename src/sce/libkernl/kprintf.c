@@ -2,7 +2,7 @@
 #include <eekernel.h>
 #include <libkernl_internal.h>
 
-int kputchar(int c)
+static int kputchar(int c)
 {
     /* volatile: the EE's serial port status register */
     while (*(volatile unsigned int *)0x1000F130 & 0x8000) {}
@@ -11,48 +11,48 @@ int kputchar(int c)
     return c;
 }
 
-typedef void (*PutcharFn)(int c);
+typedef void (*PutcharFn)(int c); /* derived name */
 
 /* deci2Putchar's line buffer and its fill count; kputs sends a full line. */
-static int deci2_count = 0; /* derived name */
+static int count = 0;
 
-static char deci2_line[128]; /* derived name */
+static char linebuf[128];
 
-void deci2Putchar(int c)
+static void deci2Putchar(int c)
 {
     int n;
 
-    if (deci2_count >= 0x7E) {
-        deci2_count = 0;
-        deci2_line[0x7F] = 0;
-        kputs(deci2_line);
+    if (count >= 126) {
+        count = 0;
+        linebuf[127] = 0;
+        kputs(linebuf);
     }
-    n = deci2_count;
-    if (c == 0xA) {
-        deci2_count = 0;
-        deci2_line[n] = c;
-        deci2_line[n + 1] = 0;
-        kputs(deci2_line);
+    n = count;
+    if (c == '\n') {
+        count = 0;
+        linebuf[n] = c;
+        linebuf[n + 1] = 0;
+        kputs(linebuf);
     } else {
-        deci2_count = n + 1;
-        deci2_line[n] = c;
+        count = n + 1;
+        linebuf[n] = c;
     }
 }
 
-void serialPutchar(int c)
+static void serialPutchar(int c)
 {
-    if (c == 0xA) {
-        kputchar(0xD);
-        kputchar(0xA);
+    if (c == '\n') {
+        kputchar('\r');
+        kputchar('\n');
     } else {
         kputchar(c);
     }
 }
 
 /* the character sink _printf writes through; scePrintf swaps in deci2Putchar */
-static PutcharFn putchar_fn = serialPutchar; /* derived name */
+static PutcharFn _putchar = serialPutchar;
 
-int ftoi(unsigned long long a)
+static int ftoi(unsigned long long a)
 {
     unsigned long long m = a;
     long long e;
@@ -84,7 +84,7 @@ int ftoi(unsigned long long a)
     return (int)m;
 }
 
-void printfloat(double v)
+static void printfloat(double v)
 {
     double zero = 0.0;
     int e = 0;
@@ -92,7 +92,7 @@ void printfloat(double v)
 
     if (v < zero) {
         v = zero - v;
-        putchar_fn('-');
+        _putchar('-');
     }
     if (v < 0.1) {
         while (v < 0.1) {
@@ -208,7 +208,7 @@ void _printf(char *fmt, char *ap)
                     s = pad;
                 }
                 while (*s) {
-                    (*putchar_fn)(*s++);
+                    (*_putchar)(*s++);
                 }
                 break;
             case 'x':
@@ -243,7 +243,7 @@ void _printf(char *fmt, char *ap)
                     s = pad;
                 }
                 while (*s) {
-                    (*putchar_fn)(*s++);
+                    (*_putchar)(*s++);
                 }
                 break;
             case 'd':
@@ -265,7 +265,7 @@ void _printf(char *fmt, char *ap)
                 } else {
                     if (val < 0) {
                         val = -val;
-                        (*putchar_fn)('-');
+                        (*_putchar)('-');
                     }
                     while (val != 0) {
                         *--s = val % 10 + '0';
@@ -277,7 +277,7 @@ void _printf(char *fmt, char *ap)
                     s = pad;
                 }
                 while (*s) {
-                    (*putchar_fn)(*s++);
+                    (*_putchar)(*s++);
                 }
                 break;
             case 'u':
@@ -307,7 +307,7 @@ void _printf(char *fmt, char *ap)
                     s = pad;
                 }
                 while (*s) {
-                    (*putchar_fn)(*s++);
+                    (*_putchar)(*s++);
                 }
                 break;
             case 'e':
@@ -315,7 +315,7 @@ void _printf(char *fmt, char *ap)
                 ap += 8;
                 f = *(double *)(ap - 8);
                 if (f == 0.0f) {
-                    (*putchar_fn)('0');
+                    (*_putchar)('0');
                 } else {
                     printfloat(f);
                 }
@@ -324,16 +324,16 @@ void _printf(char *fmt, char *ap)
                 ap += 8;
                 t = *(char **)(ap - 8);
                 if (*t == 0) {
-                    (*putchar_fn)('(');
-                    (*putchar_fn)('n');
-                    (*putchar_fn)('u');
-                    (*putchar_fn)('l');
-                    (*putchar_fn)('l');
-                    (*putchar_fn)(')');
+                    (*_putchar)('(');
+                    (*_putchar)('n');
+                    (*_putchar)('u');
+                    (*_putchar)('l');
+                    (*_putchar)('l');
+                    (*_putchar)(')');
                 } else {
                     q = t;
                     while (*q) {
-                        (*putchar_fn)(*q);
+                        (*_putchar)(*q);
                         q++;
                     }
                 }
@@ -341,14 +341,14 @@ void _printf(char *fmt, char *ap)
             case 'c':
                 ap += 8;
                 val = *(char *)(ap - 8);
-                (*putchar_fn)(val);
+                (*_putchar)(val);
                 goto skip;
             default:
                 goto skip;
             }
         } else {
             p = s;
-            (*putchar_fn)(c);
+            (*_putchar)(c);
         skip:
             p++;
         }
@@ -361,16 +361,16 @@ void _printf(char *fmt, char *ap)
 
 void kprintf(char *fmt, ...)
 {
-    void *va = (char *)__builtin_next_arg(fmt) - 0x38;
+    void *va = (char *)__builtin_next_arg(fmt) - 56;
     _printf(fmt, va);
 }
 
 void scePrintf(char *fmt, ...)
 {
-    void *va = (char *)__builtin_next_arg(fmt) - 0x38;
-    PutcharFn save = putchar_fn;
+    void *va = (char *)__builtin_next_arg(fmt) - 56;
+    PutcharFn save = _putchar;
 
-    putchar_fn = deci2Putchar;
+    _putchar = deci2Putchar;
     _printf(fmt, va);
-    putchar_fn = save;
+    _putchar = save;
 }

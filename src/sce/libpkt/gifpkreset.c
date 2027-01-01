@@ -1,7 +1,7 @@
 /* libpkt.a: sceGifPkReset */
 #include <libpkt.h>
 
-unsigned int *sceGifPkReset(sceGifPacket *pkt) /* derived name */
+unsigned int *sceGifPkReset(sceGifPacket *pkt)
 {
     unsigned int *p = pkt->base;
 

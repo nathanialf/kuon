@@ -5,8 +5,6 @@
 #include <libc_internal.h>
 
 #define SIZE_SZ (sizeof(INTERNAL_SIZE_T))
-#define PREV_INUSE 0x1
-#define SIZE_BITS 0x3
 /* This build of the allocator is configured with MALLOC_ALIGNMENT 16:
    request2size adds 0x13 and masks with 0xFFFFFFF0, and its small-request arm
    yields 0x10. */

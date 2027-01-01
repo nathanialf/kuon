@@ -6,7 +6,6 @@
 
 #define SIZE_SZ (sizeof(INTERNAL_SIZE_T))
 #define mem2chunk(mem) ((mchunkptr)((char *)(mem) - 2 * SIZE_SZ))
-#define SIZE_BITS 0x3
 #define chunksize(p) ((p)->size & ~(SIZE_BITS))
 #define MALLOC_ZERO(charp, nbytes)                                                                 \
     do {                                                                                           \

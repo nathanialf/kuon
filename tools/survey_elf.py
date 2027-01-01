@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """survey_elf.py: the base ELF's function table and map.
 
-The ELF is stripped, so function boundaries are read from the code: a
-function begins where a `jal` in the text lands, or where the fill after the
+A base with a symbol table (`aug2`) names its functions: the list is every
+function symbol with a size, and the count of `jal` targets is the only thing
+taken from the code. A stripped base (`usa`) has no table, so there the
+function boundaries are read from the code: a function begins where a `jal` in the text lands, or where the fill after the
 previous function ends; it ends at the delay slot of a `jr ra` or an
 unconditional `j`/`b` that no conditional branch seen since the function
 began jumps past. Zero words between functions are the linker's alignment
-fill and belong to no function. This is a scan, not a proof: a boundary the
-scan gets wrong is corrected when the function is matched, since a claimed
-row carries the compiled function's real extent.
+fill and belong to no function. That is a scan, not a proof: a boundary the
+scan gets wrong is corrected when the function is matched, since the compiled
+function has its real extent.
 
     survey_elf.py            write config/functions.<slug>.txt (<addr> <size>)
-    survey_elf.py --md       also write docs/SURVEY.md
+    survey_elf.py --md       also write docs/SURVEY.md (aug2) or docs/<slug>/SURVEY.md
 """
 from __future__ import annotations
 
@@ -22,8 +24,10 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from elftools.elf.elffile import ELFFile  # noqa: E402
+
 import kuon_version  # noqa: E402
-from gen_link import base_image  # noqa: E402
+from kuon_elf import base_image  # noqa: E402
 
 
 def scan(words, vaddr, lo, hi):
@@ -68,8 +72,16 @@ def main() -> int:
     vaddr, image, mem_end, reg = base_image(p["baseelf"])
     words = struct.unpack("<%dI" % (len(image) // 4), image)
     funcs, targets = scan(words, vaddr, lo, hi)
+    with open(p["baseelf"], "rb") as f:
+        tab = ELFFile(f).get_section_by_name(".symtab")
+        table = sorted((s["st_value"], s["st_size"]) for s in (tab.iter_symbols() if tab else ())
+                       if s["st_info"]["type"] == "STT_FUNC" and s["st_size"])
+    if table:
+        # The base names its own functions: its table is the list, not the scan.
+        funcs = table
+    source = "symbol table" if table else "code (a scan; see the tool)"
     out = [f"# config/functions.{p['slug']}.txt: <address> <size>, hex. Written by tools/survey_elf.py",
-           "# from the base ELF's code (a scan; see the tool). Names live in the sources."]
+           f"# from the base ELF's {source}. Names live in the sources."]
     out += [f"{a:08x} {n:x}" for a, n in funcs]
     p["functions"].write_text("\n".join(out) + "\n")
     code = sum(n for _, n in funcs)
@@ -92,7 +104,7 @@ number here is that tool's output; nothing is copied from the disc.
 | loaded segment | {vaddr:#x} to {vaddr + len(image):#x} in the file, to {mem_end:#x} in memory |
 | `_gp` (`.reginfo`) | {gp:#x} |
 | code | {lo:#x} to {hi:#x} |
-| functions (scan) | {len(funcs)} |
+| functions ({'symbol table' if table else 'scan'}) | {len(funcs)} |
 | code bytes in functions | {code} |
 | distinct `jal` targets | {len(targets)} |
 | functions of 16 instructions or fewer | {small} |
@@ -113,7 +125,10 @@ ends at {hi:#x}; the file's data ends at {vaddr + len(image):#x}; from there to
 {mem_end:#x} is zero-initialised (`.sbss` first: the gp-relative loads the
 matched functions make land just past the file's data).
 """
-        (kuon_version.ROOT / "docs" / "SURVEY.md").write_text(md)
+        # The first target's survey is the one the other documents cite.
+        at = p["docs"] if p["slug"] != kuon_version.VERSIONS[0] else kuon_version.ROOT / "docs"
+        at.mkdir(parents=True, exist_ok=True)
+        (at / "SURVEY.md").write_text(md)
     return 0
 
 

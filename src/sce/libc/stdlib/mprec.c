@@ -117,7 +117,7 @@ int _hi0bits(unsigned int x)
     if (!(x & 0x80000000)) {
         n += 1;
         if ((x & 0x40000000) == 0) {
-            return 0x20;
+            return 32;
         }
     }
     return n;
@@ -140,7 +140,7 @@ int _lo0bits(unsigned int *y)
     }
     n = 0;
     if ((v & 0xFFFF) == 0) {
-        n = 0x10;
+        n = 16;
         v >>= 16;
     }
     if ((v & 0xFF) == 0) {
@@ -161,7 +161,7 @@ int _lo0bits(unsigned int *y)
         v >>= 1;
         n += 1;
         if (v == 0) {
-            return 0x20;
+            return 32;
         }
         *y = v;
     }

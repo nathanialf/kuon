@@ -1,0 +1,327 @@
+/* derived name */
+; MC_ScissorTriangle.vsm: cuts a triangle at the six planes of the clip volume
+;
+; Written by hand, as MC_Scissor.vsm, which calls it with the clip positions in
+; vf23-vf25, the st in vf17-vf19 and the colours in vf20-vf22.
+;
+; A polygon is a list of vertices of three quadwords (clip position, st, colour), its
+; first vertex again at the end. Each plane reads one from one buffer (vi08) and
+; writes what is left of it to the other (vi09); the buffers are at 908 and 938.
+; vi10 is the count of vertices, vi11 the count written, vi15 the return address.
+
+; The triangle as a polygon at 908.
+MC_ScissorTriangle:
+	itof12.xy    vf17, vf17             iaddiu  vi08, vi00, 908 ; st from 4.12 fixed point
+	itof12.xy    vf18, vf18             sq.xyzw vf23, 0(vi08)
+	itof12.xy    vf19, vf19             sq.xyzw vf24, 3(vi08)
+	itof0.xyzw   vf20, vf20             sq.xyzw vf25, 6(vi08)  ; colours to floats
+	itof0.xyzw   vf21, vf21             sq.xyzw vf17, 1(vi08)
+	itof0.xyzw   vf22, vf22             sq.xyzw vf18, 4(vi08)
+	nop                                 sq.xyzw vf19, 7(vi08)
+	nop                                 sq.xyzw vf20, 2(vi08)
+	nop                                 sq.xyzw vf21, 5(vi08)
+	nop                                 sq.xyzw vf22, 8(vi08)
+	nop                                 sq.xyzw vf23, 9(vi08)  ; the first vertex again
+	nop                                 sq.xyzw vf17, 10(vi08)
+	nop                                 sq.xyzw vf20, 11(vi08)
+
+; The six planes. vf30.x is the side, vi06 the plane's bit in the clip flags, vi07 its
+; axis: 1 for z, 0 for y, -1 for x. The branch after each call leaves when nothing
+; is left; its delay slot is the first instruction of the next plane.
+MC_ScissorZMinus:
+	subw.x       vf30, vf00, vf00w      iaddiu  vi06, vi00, 32 ; side -1
+	nop                                 iaddi   vi07, vi00, 1  ; z
+	nop                                 iaddiu  vi08, vi00, 908
+	nop                                 iaddiu  vi09, vi00, 938
+	nop                                 bal     vi02, MC_ScissorClipInter
+	nop                                 iaddiu  vi10, vi00, 3
+	nop                                 ibeq    vi11, vi00, MC_ScissorEndAll
+
+MC_ScissorZPlus:
+	addw.x       vf30, vf00, vf00w      iaddiu  vi06, vi00, 16 ; side 1
+	nop                                 iaddiu  vi08, vi00, 938
+	nop                                 iaddiu  vi09, vi00, 908
+	nop                                 bal     vi02, MC_ScissorClipInter
+	nop                                 iadd    vi10, vi00, vi11
+	nop                                 ibeq    vi11, vi00, MC_ScissorEndAll
+
+MC_ScissorYMinus:
+	subw.x       vf30, vf00, vf00w      iaddiu  vi06, vi00, 8  ; side -1
+	nop                                 iaddi   vi07, vi00, 0  ; y
+	nop                                 iaddiu  vi08, vi00, 908
+	nop                                 iaddiu  vi09, vi00, 938
+	nop                                 bal     vi02, MC_ScissorClipInter
+	nop                                 iadd    vi10, vi00, vi11
+	nop                                 ibeq    vi11, vi00, MC_ScissorEndAll
+
+MC_ScissorYPlus:
+	addw.x       vf30, vf00, vf00w      iaddiu  vi06, vi00, 4  ; side 1
+	nop                                 iaddiu  vi08, vi00, 938
+	nop                                 iaddiu  vi09, vi00, 908
+	nop                                 bal     vi02, MC_ScissorClipInter
+	nop                                 iadd    vi10, vi00, vi11
+	nop                                 ibeq    vi11, vi00, MC_ScissorEndAll
+
+MC_ScissorXMinus:
+	subw.x       vf30, vf00, vf00w      iaddiu  vi06, vi00, 2  ; side -1
+	nop                                 iaddi   vi07, vi00, -1 ; x
+	nop                                 iaddiu  vi08, vi00, 908
+	nop                                 iaddiu  vi09, vi00, 938
+	nop                                 bal     vi02, MC_ScissorClipInter
+	nop                                 iadd    vi10, vi00, vi11
+	nop                                 ibeq    vi11, vi00, MC_ScissorEndAll
+
+MC_ScissorXPlus:
+	addw.x       vf30, vf00, vf00w      iaddiu  vi06, vi00, 1  ; side 1
+	nop                                 iaddiu  vi08, vi00, 938
+	nop                                 iaddiu  vi09, vi00, 908
+	nop                                 bal     vi02, MC_ScissorClipInter
+	nop                                 iadd    vi10, vi00, vi11
+	nop                                 ibeq    vi11, vi00, MC_ScissorEndAll
+
+; Draw the polygon. Its packet is at 968 or at 996, by turns: 31.x has the offset of
+; this one.
+	nop                                 ilw.x   vi07, 31(vi00)
+	nop                                 iadd    vi10, vi00, vi11
+	nop                                 iaddiu  vi08, vi00, 908
+	nop                                 bal     vi01, MC_ScissorDrawPolygon
+	nop                                 iaddiu  vi09, vi07, 968 ; 968 + offset
+	nop                                 ibeq    vi07, vi00, MC_ScissorKickToggle
+	nop                                 nop
+	nop                                 b       MC_ScissorKickToggleEnd
+	nop                                 iaddiu  vi07, vi00, 0
+
+MC_ScissorKickToggle:
+	nop                                 iaddiu  vi07, vi00, 28 ; 996 the next time
+
+MC_ScissorKickToggleEnd:
+	nop                                 isw.x   vi07, 31(vi00)
+
+MC_ScissorEndAll:
+	nop                                 jr      vi15
+	nop                                 nop
+
+; One plane: for each edge of the polygon, vf17-vf19 its first vertex, vf20-vf22 its
+; second. vi04 is not 0 if the first is outside, vi05 if the second is.
+MC_ScissorClipInter:
+	mulx.xyzw    vf31, vf00, vf00x      lqi.xyzw vf20, (vi08++)
+	clipw.xyz    vf20, vf20w            lqi.xyzw vf21, (vi08++)
+	nop                                 lqi.xyzw vf22, (vi08++)
+	nop                                 iadd    vi03, vi00, vi09 ; where the first vertex will be written
+	nop                                 iaddiu  vi11, vi00, 0
+	nop                                 fcget   vi01
+	nop                                 iand    vi05, vi01, vi06 ; outside this plane?
+
+MC_ScissorClipInterLoop:
+	add.xyzw     vf17, vf31, vf20       lqi.xyzw vf20, (vi08++)
+	add.xyzw     vf18, vf31, vf21       lqi.xyzw vf21, (vi08++)
+	add.xyzw     vf19, vf31, vf22       iadd    vi04, vi05, vi00 ; the second of the last edge is the first of this
+	nop                                 lqi.xyzw vf22, (vi08++)
+	clipw.xyz    vf20, vf20w            ibne    vi04, vi00, MC_ScissorClip_1stOut
+	nop                                 isubiu  vi10, vi10, 1
+
+; The first is inside: keep it. If the second is outside, the edge is cut.
+MC_ScissorClip_1stIn:
+	nop                                 sqi.xyzw vf17, (vi09++)
+	nop                                 sqi.xyzw vf18, (vi09++)
+	nop                                 fcget   vi01
+	nop                                 iand    vi05, vi01, vi06 ; outside this plane?
+	nop                                 sqi.xyzw vf19, (vi09++)
+	nop                                 ibeq    vi05, vi00, MC_ScissorClipInterEnd
+	nop                                 iaddiu  vi11, vi11, 1
+
+; One in and one out, either way: add the vertex on the plane.
+MC_ScissorClip_1stIn_2ndOut:
+MC_ScissorClip_1stOut_2ndIn:
+	nop                                 bal     vi01, MC_ScissorInterpolate
+	nop                                 nop
+	nop                                 sqi.xyzw vf23, (vi09++)
+	nop                                 sqi.xyzw vf24, (vi09++)
+	nop                                 sqi.xyzw vf25, (vi09++)
+	nop                                 b       MC_ScissorClipInterEnd
+	nop                                 iaddiu  vi11, vi11, 1
+
+; The first is outside. If the second is inside, the edge is cut.
+MC_ScissorClip_1stOut:
+	nop                                 nop
+	nop                                 nop
+	nop                                 fcget   vi01
+	nop                                 iand    vi05, vi01, vi06 ; outside this plane?
+	nop                                 nop
+	nop                                 ibeq    vi05, vi00, MC_ScissorClip_1stIn_2ndOut
+	nop                                 nop
+
+; The next edge. After the last one the first vertex is written again.
+MC_ScissorClipInterEnd:
+MC_ScissorClip_1stIn_2ndIn:
+MC_ScissorClip_1stOut_2ndOut:
+	nop                                 ibne    vi10, vi00, MC_ScissorClipInterLoop
+	nop                                 nop
+	nop                                 lq.xyzw vf20, 0(vi03)
+	nop                                 lq.xyzw vf21, 1(vi03)
+	nop                                 lq.xyzw vf22, 2(vi03)
+	nop                                 sqi.xyzw vf20, (vi09++)
+	nop                                 sqi.xyzw vf21, (vi09++)
+	nop                                 sqi.xyzw vf22, (vi09++)
+	nop                                 jr      vi02
+	nop                                 nop
+
+; The vertex where the edge meets the plane: for the coordinate c of the plane,
+; d = c - side * w of each end. The place on the edge is |d1 / (d2 - d1)|.
+MC_ScissorInterpolate:
+	mulx.w       vf26, vf17, vf30x      nop                    ; side * w
+	mulx.w       vf27, vf20, vf30x      nop
+	subw.xyz     vf26, vf17, vf26w      nop                    ; d1, d2
+	subw.xyz     vf27, vf20, vf27w      nop
+	sub.xyz      vf27, vf27, vf26       nop                    ; d2 - d1
+
+MC_ScissorInterpolateX:
+	nop                                 ibgez   vi07, MC_ScissorInterpolateY
+	nop                                 nop
+	nop                                 b       MC_ScissorInterpolateEnd
+	nop                                 div     q, vf26x, vf27x
+
+MC_ScissorInterpolateY:
+	nop                                 ibne    vi07, vi00, MC_ScissorInterpolateZ
+	nop                                 nop
+	nop                                 b       MC_ScissorInterpolateEnd
+	nop                                 div     q, vf26y, vf27y
+
+MC_ScissorInterpolateZ:
+	nop                                 div     q, vf26z, vf27z
+
+; The three quadwords of the new vertex: first + (second - first) * place.
+MC_ScissorInterpolateEnd:
+	nop                                 waitq
+	addq.x       vf27, vf00, q          nop
+	abs.x        vf27, vf27             nop
+	sub.xyzw     vf23, vf20, vf17       nop
+	sub.xyzw     vf24, vf21, vf18       nop
+	sub.xyzw     vf25, vf22, vf19       nop
+	mulx.xyzw    vf23, vf23, vf27x      nop
+	mulx.xyzw    vf24, vf24, vf27x      nop
+	mulx.xyzw    vf25, vf25, vf27x      nop
+	add.xyzw     vf23, vf23, vf17       nop
+	add.xyzw     vf24, vf24, vf18       nop
+	add.xyzw     vf25, vf25, vf19       nop
+	nop                                 jr      vi01
+	nop                                 nop
+
+; The polygon to the GS, as a fan: the tag from the list, at 16, with the count and
+; EOP in its first word.
+MC_ScissorDrawPolygon:
+	nop                                 xtop    vi04
+	nop                                 lq.xyzw vf31, 16(vi04)
+	nop                                 iadd    vi02, vi00, vi09
+	nop                                 iaddiu  vi11, vi10, 32767 ; the count and 0x8000, EOP
+	nop                                 iaddiu  vi11, vi11, 1
+	nop                                 sq.xyzw vf31, 0(vi02)
+	nop                                 isw.x   vi11, 0(vi02)
+	nop                                 iaddiu  vi09, vi09, 1
+	addw.z       vf18, vf00, vf00w      lq.xyzw vf20, 904(vi00) ; q; the clip-to-screen matrix
+	nop                                 lq.xyzw vf21, 905(vi00)
+	nop                                 lq.xyzw vf22, 906(vi00)
+	nop                                 lq.xyzw vf23, 907(vi00)
+
+; One vertex: to the screen by the matrix at 904, divided by w, with its fog.
+MC_ScissorDrawPolygonLoop:
+	nop                                 lq.xyzw vf17, 0(vi08)
+	nop                                 lq.xy   vf18, 1(vi08)
+	nop                                 lq.xyzw vf19, 2(vi08)
+	nop                                 iaddiu  vi08, vi08, 3
+	mulax.xyzw   acc, vf20, vf17x       nop
+	madday.xyzw  acc, vf21, vf17y       nop
+	maddaz.xyzw  acc, vf22, vf17z       nop
+	maddw.xyzw   vf24, vf23, vf17w      nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	suby.z       vf27, vf24, vf16y      div     q, vf00w, vf24w ; fog = (z - offset) * scale; 1 / w
+	nop                                 nop
+	nop                                 nop
+	nop                                 nop
+	mulx.z       vf27, vf27, vf16x      nop
+	nop                                 nop
+	nop                                 nop
+	mulq.xyzw    vf24, vf24, q          nop
+	maxz.z       vf27, vf27, vf16z      nop                    ; not below 0
+	mulq.xyz     vf26, vf18, q          nop                    ; st / w, and q
+	ftoi0.xyzw   vf19, vf19             nop
+	ftoi4.xyz    vf25, vf24             nop
+	miniz.w      vf27, vf16, vf27z      nop                    ; not above 4080
+	nop                                 sq.xyzw vf26, 0(vi09)
+	nop                                 sq.xyzw vf19, 1(vi09)
+	nop                                 sq.xyzw vf25, 2(vi09)
+	ftoi0.w      vf27, vf27             nop
+	nop                                 nop
+	nop                                 nop
+	nop                                 iaddi   vi10, vi10, -1
+	nop                                 sq.w    vf27, 2(vi09)  ; fog into w of the position
+	nop                                 ibne    vi10, vi00, MC_ScissorDrawPolygonLoop
+	nop                                 iaddiu  vi09, vi09, 3
+	nop                                 xgkick  vi02
+	nop                                 nop
+	nop                                 jr      vi01
+	nop                                 nop
+
+; The registers the scissor uses, onto the stack.
+MC_PushStackIFRegs:
+	nop                                 sqd.xyzw vf17, (--vi14)
+	nop                                 sqd.xyzw vf18, (--vi14)
+	nop                                 sqd.xyzw vf19, (--vi14)
+	nop                                 sqd.xyzw vf20, (--vi14)
+	nop                                 sqd.xyzw vf21, (--vi14)
+	nop                                 sqd.xyzw vf22, (--vi14)
+	nop                                 sqd.xyzw vf23, (--vi14)
+	nop                                 sqd.xyzw vf24, (--vi14)
+	nop                                 sqd.xyzw vf25, (--vi14)
+	nop                                 sqd.xyzw vf26, (--vi14)
+	nop                                 sqd.xyzw vf27, (--vi14)
+	nop                                 sqd.xyzw vf30, (--vi14)
+	nop                                 sqd.xyzw vf31, (--vi14)
+	nop                                 isw.x   vi02, 0(vi14)
+	nop                                 isw.y   vi03, 0(vi14)
+	nop                                 isw.z   vi04, 0(vi14)
+	nop                                 isw.w   vi05, 0(vi14)
+	nop                                 isw.x   vi06, 1(vi14)
+	nop                                 isw.y   vi07, 1(vi14)
+	nop                                 isw.z   vi08, 1(vi14)
+	nop                                 isw.w   vi09, 1(vi14)
+	nop                                 isw.x   vi10, 2(vi14)
+	nop                                 isw.y   vi11, 2(vi14)
+	nop                                 isw.z   vi12, 2(vi14)
+	nop                                 isw.w   vi13, 2(vi14)
+	nop                                 isubiu  vi14, vi14, 3
+	nop                                 jr      vi15
+	nop                                 nop
+
+; And back.
+MC_PopStackIFRegs:
+	nop                                 iaddiu  vi14, vi14, 3
+	nop                                 ilw.w   vi13, 2(vi14)
+	nop                                 ilw.z   vi12, 2(vi14)
+	nop                                 ilw.y   vi11, 2(vi14)
+	nop                                 ilw.x   vi10, 2(vi14)
+	nop                                 ilw.w   vi09, 1(vi14)
+	nop                                 ilw.z   vi08, 1(vi14)
+	nop                                 ilw.y   vi07, 1(vi14)
+	nop                                 ilw.x   vi06, 1(vi14)
+	nop                                 ilw.w   vi05, 0(vi14)
+	nop                                 ilw.z   vi04, 0(vi14)
+	nop                                 ilw.y   vi03, 0(vi14)
+	nop                                 ilw.x   vi02, 0(vi14)
+	nop                                 lqi.xyzw vf31, (vi14++)
+	nop                                 lqi.xyzw vf30, (vi14++)
+	nop                                 lqi.xyzw vf27, (vi14++)
+	nop                                 lqi.xyzw vf26, (vi14++)
+	nop                                 lqi.xyzw vf25, (vi14++)
+	nop                                 lqi.xyzw vf24, (vi14++)
+	nop                                 lqi.xyzw vf23, (vi14++)
+	nop                                 lqi.xyzw vf22, (vi14++)
+	nop                                 lqi.xyzw vf21, (vi14++)
+	nop                                 lqi.xyzw vf20, (vi14++)
+	nop                                 lqi.xyzw vf19, (vi14++)
+	nop                                 lqi.xyzw vf18, (vi14++)
+	nop                                 lqi.xyzw vf17, (vi14++)
+	nop                                 jr      vi15
+	nop                                 nop

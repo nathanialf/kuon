@@ -3,10 +3,6 @@
 #include <libc_internal.h>
 #include <stdio.h>
 
-#define __SLBF 0x0001
-#define __SNBF 0x0002
-#define __SWR 0x0008
-#define __SERR 0x0040
 #define EOF (-1)
 
 int fflush(Fil *fp)

@@ -8,7 +8,7 @@
 
 /* the reset command packet sceSifSendCmd DMAs to the IOP, on its own 64-byte
    line */
-static SifCmdResetData resetData __attribute__((aligned(64))); /* derived name */
+static SifCmdResetData rdata __attribute__((aligned(64)));
 
 int sceSifResetIop(char *arg, int mode)
 {
@@ -20,20 +20,20 @@ int sceSifResetIop(char *arg, int mode)
     sceSifExecNotifyHandler(1, 0);
     sceSifStopDma();
     addr = sceSifGetReg(0x80000000);
-    resetData.mode = mode;
+    rdata.mode = mode;
     for (i = 0; arg[i] != 0; i++) {
-        resetData.arg[i] = arg[i];
+        rdata.arg[i] = arg[i];
     }
-    resetData.arglen = i;
-    resetData.header.dest = 0;
-    resetData.header.cid = 0x80000003;
-    resetData.header.dsize = 0;
-    resetData.header.psize = sizeof(resetData);
-    dma.src = (unsigned int)&resetData;
+    rdata.arglen = i;
+    rdata.header.dest = 0;
+    rdata.header.cid = 0x80000003;
+    rdata.header.dsize = 0;
+    rdata.header.psize = sizeof(rdata);
+    dma.src = (unsigned int)&rdata;
     dma.dest = addr;
-    dma.size = sizeof(resetData);
+    dma.size = sizeof(rdata);
     dma.u.attr = 0x44;
-    sceSifWriteBackDCache(&resetData, sizeof(resetData));
+    sceSifWriteBackDCache(&rdata, sizeof(rdata));
     sceSifSetReg(4, 0x40000);
     if (sceSifSetDma(&dma, 1) != 0) {
         sceSifSetReg(4, 0x10000);

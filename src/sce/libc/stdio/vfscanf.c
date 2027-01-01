@@ -9,10 +9,6 @@
 /* newlib's struct __sbuf / struct __sFILE, laid out from this member's own
    field offsets, with the newlib member names. */
 
-/* newlib's own table: the base a `%i` conversion falls back to, indexed by
-   the base the format asked for (0 becomes 10). */
-static const short basefix[17] = {10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
-
 typedef int wchar_t;
 
 #define LONG 0x01
@@ -54,6 +50,10 @@ int __svfscanf(Fil *fp, const char *fmt0, va_list ap)
     int nread;
     int base = 0;
     int nbytes = 1;
+
+    /* newlib's own table: the base a `%i` conversion falls back to, indexed by
+       the base the format asked for (0 becomes 10) */
+    static const short basefix[17] = {10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
     wchar_t wc;
 
     u_long (*ccfn)() = 0;

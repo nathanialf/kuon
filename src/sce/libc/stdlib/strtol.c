@@ -8,15 +8,11 @@
    newlib's _strtol_r.  _strtoul_r sits in the
    strtoul.o member. */
 
-struct _reent {
-    int _errno; /* 0x00 */
-};
-
 #define ERANGE 34
 #define LONG_MAX 0x7FFFFFFFFFFFFFFFL
 #define LONG_MIN (-LONG_MAX - 1L)
 
-long _strtol_r(struct _reent *rptr, const char *nptr, char **endptr, int base)
+long _strtol_r(Reent *rptr, const char *nptr, char **endptr, int base)
 {
     const char *s = nptr;
     unsigned long acc;
@@ -66,7 +62,7 @@ long _strtol_r(struct _reent *rptr, const char *nptr, char **endptr, int base)
     }
     if (any < 0) {
         acc = neg ? LONG_MIN : LONG_MAX;
-        rptr->_errno = ERANGE;
+        rptr->err = ERANGE;
     } else if (neg) {
         acc = -acc;
     }
@@ -78,5 +74,5 @@ long _strtol_r(struct _reent *rptr, const char *nptr, char **endptr, int base)
 
 long strtol(const char *s, char **ptr, int base)
 {
-    return _strtol_r((struct _reent *)_impure_ptr, s, ptr, base);
+    return _strtol_r(_impure_ptr, s, ptr, base);
 }

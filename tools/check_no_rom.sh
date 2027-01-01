@@ -10,11 +10,13 @@
 # negatives are not):
 #
 #   1. File extensions associated with PS2 disc dumps and extracted assets.
-#   2. PS2 boot-ELF naming patterns (SLUS-/SLES-/SLPS-/SLPM-/SCUS-/...), the
+#   2. PS2 boot-ELF naming patterns (SLUS-/SLES-/SLPS-/SLKA-/SCAJ-/...), the
 #      disc's SYSTEM.CNF, which docs/LEGAL.md keeps out of the tree, and the
-#      name the tools give the user's disc image (Kuon_USA.*) whatever its
+#      names the tools give the user's disc images (Kuon_Aug2.*, Kuon_USA.*,
+#      Kuon_PAL.*, Kuon_JPN.*, Kuon_KOR.*) or a Korean dump carries (Guwon*.*)
+#      and the ELF read from them (baserom/<slug>/baseelf.elf), whatever the
 #      extension.
-#   3. Any tracked file > 256 KiB (C sources under src/: 8 MiB), except the
+#   3. Any tracked file > 256 KiB (C sources under Seimei/ and src/: 8 MiB), except the
 #      named text files below.
 #   4. ELF magic (\x7fELF) sniff regardless of extension.
 #   5. Raw byte-array initializers in tracked C.
@@ -23,6 +25,12 @@
 #   7. Base-ELF bytes typed into a tracked file as assembler data: a run of
 #      four or more hex .word/.half/.byte lines. (The stubs themselves are
 #      objects under build/<slug>/stubs/, caught by 1, 4 and 6.)
+#   8. An initialiser file (.inc): the build writes them from the user's ELF
+#      under build/<slug>/inc/ (tools/gen_data_inc.py); none is ever tracked,
+#      under any name.
+#   9. GCC's text, which tools/setup.sh fetches into tools/cc/ for libgcc's
+#      _eh.o: any path under tools/cc/, and any file with the notice of GCC or of
+#      the Free Software Foundation, wherever it lies (docs/LEGAL.md).
 #
 # Exit non-zero on any hit.
 # =============================================================================
@@ -51,7 +59,7 @@ for f in "${files[@]}"; do
 done
 
 # --- 2. PS2 boot-ELF naming patterns ---
-ps2_boot_re='(^|/)(SLUS|SLES|SLPS|SLPM|SCUS|SCES|SCPS|PBPX)[-_][0-9A-Za-z._]+'
+ps2_boot_re='(^|/)(SLUS|SLES|SLPS|SLPM|SLKA|SCUS|SCES|SCPS|SCAJ|SCKA|PBPX)[-_][0-9A-Za-z._]+'
 for f in "${files[@]}"; do
     [[ -z "$f" ]] && continue
     if [[ "$f" =~ $ps2_boot_re ]]; then
@@ -67,23 +75,30 @@ for f in "${files[@]}"; do
 done
 # The extension rule above already refuses .iso, .bin and .cue; this one
 # also refuses a renamed copy or a cooked cache under another extension.
-disc_image_re='(^|/)KUON_(USA|JPN|PAL|KOR)\.[^/]*$'
+disc_image_re='(^|/)(KUON_(AUG2|USA|JPN|PAL|KOR)\.[^/]*|(KUON|GUWON) \([^/]*)$'
 for f in "${files[@]}"; do
     [[ -z "$f" ]] && continue
     if [[ "${f^^}" =~ $disc_image_re ]]; then
         note "disc image name: $f"
     fi
 done
+base_elf_re='(^|/)BASEELF[^/]*$'
+for f in "${files[@]}"; do
+    [[ -z "$f" ]] && continue
+    if [[ "${f^^}" =~ $base_elf_re ]]; then
+        note "base ELF name: $f"
+    fi
+done
 
 # --- 3. size cap ---
 # Non-source files keep a 256 KiB cap (catches a stray binary or asset
-# dump). Tracked C under src/ gets 8 MiB; its content is still read by rule 5.
-src_large_re='^src/.*\.(c|h|inc)$'
+# dump). Tracked C under Seimei/ and src/ gets 8 MiB; its content is still read by rule 5.
+src_large_re='^(Seimei|src)/.*\.(c|h|inc)$'
 for f in "${files[@]}"; do
     [[ -z "$f" ]] && continue
     [[ ! -f "$f" ]] && continue
-    # The function table, the claimed ranges and the symbol addresses are rows
-    # of addresses and names written by our tools; docs/<slug>/progress.json is
+    # The function table is rows of addresses written by our tools, a branch's
+    # claimed ranges and symbol addresses too; docs/<slug>/progress.json is
     # the dashboard's data (names, addresses, integer counts). No byte data in
     # any of them; rules 5 and 7 still read them.
     case "$f" in config/functions.*.txt|config/matched.*.txt|config/symbol_addrs.*.txt|docs/*/progress.json) continue ;; esac
@@ -120,7 +135,7 @@ for f in "${files[@]}"; do
     [[ -z "$f" ]] && continue
     [[ ! -f "$f" ]] && continue
     case "$f" in
-        src/*.c|src/*.h|src/*.inc) ;;
+        Seimei/*.c|Seimei/*.h|Seimei/*.inc|src/*.c|src/*.h|src/*.inc) ;;
         *) continue ;;
     esac
     if grep -nE "${raw_byte_re}" "$f" >/dev/null 2>&1; then
@@ -143,9 +158,30 @@ done < <(printf "%s\n" "${files[@]}")
 for f in "${files[@]}"; do
     [[ -z "$f" ]] && continue
     [[ ! -f "$f" ]] && continue
-    case "$f" in *.s|*.S|*.c|*.h|*.inc|config/*.txt) ;; *) continue ;; esac
+    case "$f" in *.s|*.S|*.dsm|*.vsm|*.c|*.h|*.inc|config/*.txt) ;; *) continue ;; esac
     if awk '/^[[:space:]]*\.(word|half|byte)[[:space:]]+0x/{if(++c>=4)hit=1;next}{c=0}END{exit !hit}' "$f"; then
         note "run of hex .word/.half/.byte lines (bytes of the base ELF?): $f"
+    fi
+done
+
+# --- 8. generated initialisers ---
+for f in "${files[@]}"; do
+    [[ -z "$f" ]] && continue
+    if [[ "${f,,}" == *.inc ]]; then
+        note "initialiser file (values are written at build time): $f"
+    elif [[ -f "$f" ]] && grep -q '^/\* Written by tools/gen_data_inc\.py' "$f"; then
+        note "output of tools/gen_data_inc.py: $f"
+    fi
+done
+
+# --- 9. text fetched into tools/cc/ ---
+fsf_re='(This file is part of|and this file is part of) GNU C|Copyright.*Free Software[ ]Foundation'
+for f in "${files[@]}"; do
+    [[ -z "$f" ]] && continue
+    if [[ "$f" == tools/cc || "$f" == tools/cc/* ]]; then
+        note "under tools/cc/ (fetched by tools/setup.sh, never committed): $f"
+    elif [[ -f "$f" ]] && grep -qE "$fsf_re" "$f"; then
+        note "GCC's or the FSF's text (fetched by tools/setup.sh, never committed): $f"
     fi
 done
 

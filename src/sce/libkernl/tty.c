@@ -26,33 +26,32 @@ typedef struct {       /* field names derived */
     TtyQueue *q;       /* 0x18 the receive queue */
 } TtyRec;              /* derived name */
 
-/* tty.o's .bss, in link order: the receive queue QueueInit sets up (a
-   16-byte header and a 256-byte ring), the DECI2 socket record, then the send
-   and receive packets (320 bytes each, 64-aligned for the DECI2 transfer). */
-static TtyQueue tty_queue; /* derived name */
+/* the DECI2 socket record, then the send and receive packets (320 bytes each,
+   64-aligned for the DECI2 transfer) */
+static TtyRec tinfo;
 
-static TtyRec tty_rec; /* derived name */
+static char wbuf[320] __attribute__((aligned(64)));
 
-static char tty_sbuf[320] __attribute__((aligned(64))); /* derived name */
+static char rbuf[320] __attribute__((aligned(64)));
 
-static char tty_rbuf[320] __attribute__((aligned(64))); /* derived name */
-
-void *QueueInit(int size)
+static void *QueueInit(int size)
 {
-    tty_queue.size = size;
-    tty_queue.count = 0;
-    tty_queue.wp = tty_queue.buf;
-    tty_queue.rp = tty_queue.buf;
-    return &tty_queue;
+    static TtyQueue q;
+
+    q.size = size;
+    q.count = 0;
+    q.wp = q.buf;
+    q.rp = q.buf;
+    return &q;
 }
 
-void QueuePeekWriteDone(TtyQueue *q)
+static void QueuePeekWriteDone(TtyQueue *q)
 {
     int count = q->count + 1;
     char *wp = q->wp + 1;
     int cap = q->size;
     q->count = count;
-    cap += 0x10;
+    cap += 16;
     {
         char *end = (char *)q + cap;
         q->wp = wp;
@@ -62,16 +61,16 @@ void QueuePeekWriteDone(TtyQueue *q)
     }
 }
 
-void QueuePeekReadDone(TtyQueue *q)
+static void QueuePeekReadDone(TtyQueue *q)
 {
     q->count--;
     q->rp++;
-    if (q->rp == (char *)q + (q->size + 0x10)) {
+    if (q->rp == (char *)q + (q->size + 16)) {
         q->rp = q->buf;
     }
 }
 
-void sceTtyHandler(int event, int param, void *opt)
+static void sceTtyHandler(int event, int param, void *opt)
 {
     TtyRec *tty = opt;
     int n;
@@ -130,14 +129,14 @@ int sceTtyWrite(const char *buf, int len)
     int i = 0;
     int eie;
 
-    if (tty_rec.busy != 0) {
+    if (tinfo.busy != 0) {
         return -1;
     }
     eie = DIntr();
-    tty_rec.busy = 1;
+    tinfo.busy = 1;
     /* the send buffer is addressed through the uncached accelerated window */
-    hdr = (char *)((unsigned int)tty_sbuf | 0x20000000);
-    tty_rec.wbuf = hdr;
+    hdr = (char *)((unsigned int)wbuf | 0x20000000);
+    tinfo.wbuf = hdr;
     out = hdr + 12;
     while (len-- != 0) {
         if (*buf == '\n') {
@@ -157,17 +156,17 @@ int sceTtyWrite(const char *buf, int len)
             break;
         }
     }
-    tty_rec.wlen = n + 12;
-    *(short *)hdr = tty_rec.wlen;
-    if (sceDeci2ReqSend(tty_rec.s, hdr[7]) < 0) {
-        tty_rec.busy = 0;
+    tinfo.wlen = n + 12;
+    *(short *)hdr = tinfo.wlen;
+    if (sceDeci2ReqSend(tinfo.s, hdr[7]) < 0) {
+        tinfo.busy = 0;
         if (eie) {
             EIntr();
         }
         return -1;
     }
-    while (tty_rec.busy != 0) {
-        sceDeci2Poll(tty_rec.s);
+    while (tinfo.busy != 0) {
+        sceDeci2Poll(tinfo.s);
     }
     if (eie) {
         EIntr();
@@ -184,9 +183,9 @@ int sceTtyRead(void *buf, int size)
         p = (char *)buf + i;
         /* the queue's count, which the tty handler raises from interrupt
            level */
-        while (((volatile TtyQueue *)tty_rec.q)->count == 0) {}
-        *p = *tty_rec.q->rp;
-        QueuePeekReadDone(tty_rec.q);
+        while (((volatile TtyQueue *)tinfo.q)->count == 0) {}
+        *p = *tinfo.q->rp;
+        QueuePeekReadDone(tinfo.q);
         if (*p == '\n' || *p == '\r') {
             return i + 1;
         }
@@ -200,22 +199,22 @@ int sceTtyInit(void)
     char *rcv;
 
     FlushCache(0);
-    tty_rec.s = sceDeci2Open(0x210, &tty_rec, sceTtyHandler);
-    if (tty_rec.s < 0) {
+    tinfo.s = sceDeci2Open(0x210, &tinfo, sceTtyHandler);
+    if (tinfo.s < 0) {
         return 0;
     }
-    tty_rec.busy = 0;
-    rcv = (char *)((unsigned int)tty_rbuf | 0x20000000);
-    snd = (char *)((unsigned int)tty_sbuf | 0x20000000);
-    tty_rec.wlen = 0;
-    tty_rec.rlen = 0;
-    tty_rec.rbuf = rcv;
-    tty_rec.wbuf = snd;
+    tinfo.busy = 0;
+    rcv = (char *)((unsigned int)rbuf | 0x20000000);
+    snd = (char *)((unsigned int)wbuf | 0x20000000);
+    tinfo.wlen = 0;
+    tinfo.rlen = 0;
+    tinfo.rbuf = rcv;
+    tinfo.wbuf = snd;
     *(short *)(snd + 4) = 0x210;
     snd[6] = 'E';
     snd[7] = 'H';
     *(short *)(snd + 2) = 0;
     *(int *)(snd + 8) = 0;
-    tty_rec.q = QueueInit(256);
+    tinfo.q = QueueInit(256);
     return 1;
 }

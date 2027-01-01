@@ -1,7 +1,31 @@
 /* libipu.a(libipu.o): the IPU DMA stop and restart handlers and sceIpuSync. */
+#include <eekernel.h>
 #include <eeregs.h>
 #include <libipu.h>
-#include <libipu_internal.h>
+
+static void setD3_CHCR(int chcr)
+{
+    int intr = DIntr();
+
+    *D_ENABLEW = *D_ENABLER | 0x10000;
+    *D3_CHCR = chcr;
+    *D_ENABLEW = *D_ENABLER & 0xFFFEFFFF;
+    if (intr) {
+        EIntr();
+    }
+}
+
+static void setD4_CHCR(int chcr)
+{
+    int intr = DIntr();
+
+    *D_ENABLEW = *D_ENABLER | 0x10000;
+    *D4_CHCR = chcr;
+    *D_ENABLEW = *D_ENABLER & 0xFFFEFFFF;
+    if (intr) {
+        EIntr();
+    }
+}
 
 void sceIpuStopDMA(sceIpuDmaEnv *env)
 {

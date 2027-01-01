@@ -4,7 +4,7 @@
 /* the work area sceDeci2Open hands the kernel, through its uncached alias.
    Each call hands the kernel a block of four argument words, addresses
    included. */
-static char deci2Buffer[36]; /* derived name */
+static char userarea[36];
 
 int sceDeci2Open(unsigned short protocol, void *opt, void *handler)
 {
@@ -12,7 +12,7 @@ int sceDeci2Open(unsigned short protocol, void *opt, void *handler)
     args[0] = protocol;
     args[1] = (int)opt;
     args[2] = (int)handler;
-    args[3] = (int)deci2Buffer | 0x20000000;
+    args[3] = (int)userarea | 0x20000000;
     return Deci2Call(1, args);
 }
 
@@ -98,5 +98,5 @@ void kputs(char *s)
 {
     int args[4];
     args[0] = (int)s;
-    Deci2Call(0x10, args);
+    Deci2Call(16, args);
 }

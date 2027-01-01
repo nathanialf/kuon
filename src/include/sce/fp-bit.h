@@ -1,9 +1,9 @@
 /*
- * sce/libgcc/fp-bit.h
+ * sce/fp-bit.h
  *
  * The unpacked numbers libgcc's software floating point members share, under
  * the public name libgcc uses for this header.  libgcc compiles its fp-bit.c
- * once per entry point, one archive member each, so this tree has one source
+ * once per entry point, one archive member each, so there is one source
  * per member.  The record shapes follow the members' loads and stores;
  * nothing here is copied from an SDK header.
  *
@@ -96,19 +96,19 @@ static __inline__ int iszero_d(fp_number_type_d *x)
 }
 
 /* the NaN the arithmetic hands back for inf - inf, 0 * inf and 0 / 0 */
-extern const fp_number_type_d __thenan_df; /* definition in sce/libgcc/_thenan_df.c */
+extern const fp_number_type_d __thenan_df;
 
 static __inline__ fp_number_type_d *nan_d(void)
 {
     return (fp_number_type_d *)&__thenan_df;
 }
 
-float __pack_f(fp_number_type *src);                                        /* definition in sce/ */
-void __unpack_f(FLO_union_type *src, fp_number_type *dst);                  /* definition in sce/ */
-float __make_fp(int class, int sign, int exp, unsigned int frac);           /* definition in sce/ */
-long long __pack_d(fp_number_type_d *src);                                  /* definition in sce/ */
-void __unpack_d(FLO_union_type_d *src, fp_number_type_d *dst);              /* definition in sce/ */
-long long __make_dp(int class, int sign, int exp, unsigned long long frac); /* definition in sce/ */
-int __fpcmp_parts_d(fp_number_type_d *a, fp_number_type_d *b);              /* definition in sce/ */
+float __pack_f(fp_number_type *src);
+void __unpack_f(FLO_union_type *src, fp_number_type *dst);
+float __make_fp(int class, int sign, int exp, unsigned int frac);
+long long __pack_d(fp_number_type_d *src);
+void __unpack_d(FLO_union_type_d *src, fp_number_type_d *dst);
+long long __make_dp(int class, int sign, int exp, unsigned long long frac);
+int __fpcmp_parts_d(fp_number_type_d *a, fp_number_type_d *b);
 
 #endif /* SCE_LIBGCC_FP_BIT_H */

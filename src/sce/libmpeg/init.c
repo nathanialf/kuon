@@ -6,6 +6,11 @@
 #include <eekernel.h>
 #include <stdio.h>
 
+static void _initRefImages(RefImage *frame0, RefImage *frame1, RefImage *frame2, RefImage *top0,
+                           RefImage *top1, RefImage *top2, RefImage *bot0, RefImage *bot1,
+                           RefImage *bot2, int y, int cb, int cr, int width, int height);
+static void _setDefaultQM(MpegSys *p, int cmd, unsigned char *qm);
+
 void _initSeqAgain(MpegSys *p)
 {
     p->isMpeg2 = 0;
@@ -36,9 +41,9 @@ void _clearOnce(MpegSys *p)
 
     _ipuSetMPEG1(1);
     p->mbcont.rec[0].refBuf = spr;
-    p->mbcont.rec[0].ipuBuf = spr + 0x1800;
-    p->mbcont.rec[1].refBuf = spr + 0x1B00;
-    p->mbcont.rec[1].ipuBuf = spr + 0x3300;
+    p->mbcont.rec[0].ipuBuf = spr + 6144;
+    p->mbcont.rec[1].refBuf = spr + 6912;
+    p->mbcont.rec[1].ipuBuf = spr + 13056;
     p->mbcont.cur = 0;
 }
 
@@ -124,7 +129,7 @@ void _sendDataToIPU(MpegSys *p, int data, int size)
     }
 }
 
-int _RefImageInit(RefImage *img, int width, int height)
+static int _RefImageInit(RefImage *img, int width, int height)
 {
     img->width = width;
     img->height = height;
@@ -218,9 +223,9 @@ static inline int _uncachedAddr(int addr) /* derived name */
     return (addr & 0x0FFFFFFF) | 0x20000000;
 }
 
-void _initRefImages(RefImage *frame0, RefImage *frame1, RefImage *frame2, RefImage *top0,
-                    RefImage *top1, RefImage *top2, RefImage *bot0, RefImage *bot1, RefImage *bot2,
-                    int y, int cb, int cr, int width, int height)
+static void _initRefImages(RefImage *frame0, RefImage *frame1, RefImage *frame2, RefImage *top0,
+                           RefImage *top1, RefImage *top2, RefImage *bot0, RefImage *bot1,
+                           RefImage *bot2, int y, int cb, int cr, int width, int height)
 {
     int size = width * height;
 
@@ -233,4 +238,93 @@ void _initRefImages(RefImage *frame0, RefImage *frame1, RefImage *frame2, RefIma
     bot0->buf = _uncachedAddr(y + size / 512 * 384);
     bot1->buf = _uncachedAddr(cb + size / 512 * 384);
     bot2->buf = _uncachedAddr(cr + size / 512 * 384);
+}
+
+static void _setDefaultQM(MpegSys *p, int cmd, unsigned char *qm)
+{
+    int cbdata[8];
+    int on;
+
+    cbdata[0] = 2;
+    _dispatchMpegCallback(p->mp, cbdata);
+    _waitIpuIdle(p);
+    *IPU_CMD = 0;
+    _waitIpuIdle(p);
+    /* channel 4 (to IPU) sends the four quadwords of the matrix */
+    on = DIntr();
+    *D4_MADR = (int)qm & 0x0FFFFFFF;
+    *D4_QWC = 4;
+    *D4_CHCR = 0x101;
+    if (on) {
+        EIntr();
+    }
+    _sendIpuCommand(p, cmd);
+    _waitIpuIdle(p);
+    cbdata[0] = 3;
+    _dispatchMpegCallback(p->mp, cbdata);
+}
+
+void _sequenceExtension(MpegSys *p)
+{
+    unsigned int v;
+    unsigned int profile;
+    int horiz_ext;
+    int vert_ext;
+    int bit_rate_ext;
+    int vbv_ext;
+
+    p->isMpeg2 = 1;
+    _ipuSetMPEG1(0);
+    v = _nextBit(p, 28);
+    bit_rate_ext = (v >> 1) & 0xFFF;
+    p->chroma_format = (v >> 17) & 3;
+    vert_ext = (v >> 13) & 3;
+    horiz_ext = (v >> 15) & 3;
+    if (p->chroma_format != 1) {
+        _Error(p, "_chroma_format needs to be 1: 420");
+    }
+    p->progressive_sequence = (v >> 19) & 1;
+    profile = v >> 20;
+    v = _nextBit(p, 16);
+    vbv_ext = v >> 8;
+    if (profile != 0x48 && profile != 0x58 && profile != 0x44) {
+        _Error(p, "Unsupported profile/level");
+    }
+    p->horizontal_size = (horiz_ext << 12) | (p->horizontal_size & 0xFFF);
+    p->vertical_size = (vert_ext << 12) | (p->vertical_size & 0xFFF);
+    p->bit_rate_value = p->bit_rate_value + (bit_rate_ext << 18);
+    p->vbv_buffer_size_value = p->vbv_buffer_size_value + (vbv_ext << 10);
+}
+
+void _sequenceDisplayExtension(MpegSys *p)
+{
+    _nextBit(p, 3);
+    if (_nextBit(p, 1) != 0) {
+        _nextBit(p, 8);
+        _nextBit(p, 8);
+        p->matrix_coefficients = _nextBit(p, 8);
+    }
+    p->display_horizontal_size = _nextBit(p, 14);
+    _nextBit(p, 1);
+    p->display_vertical_size = _nextBit(p, 14);
+}
+
+void _sequenceScalableExtension(MpegSys *p)
+{
+    _Error(p, "_sequenceScalableExtension() is not implemented");
+}
+
+void _unknown_extension(MpegSys *p)
+{
+    _Error(p, "Unknown Extension");
+}
+
+void _pictureSpatialScalableExtension(MpegSys *p)
+{
+    _Error(p, "_pictureSpatialScalableExtension is not supported");
+}
+
+void _pictureTemporalScalableExtension(MpegSys *p)
+{
+    _Error(p, "_pictureTemporalScalableExtension is not supported");
 }
