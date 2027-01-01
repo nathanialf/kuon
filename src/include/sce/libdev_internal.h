@@ -7,9 +7,8 @@
 #ifndef SCE_LIBDEV_LIBDEV_INTERNAL_H
 #define SCE_LIBDEV_LIBDEV_INTERNAL_H
 
+#include "eetypes.h"
 #include "libdev.h"
-
-typedef unsigned int u_long128 __attribute__((mode(TI)));
 
 /* a quadword of VU0 memory, by the width it is read at */
 typedef union { /* field names derived */
