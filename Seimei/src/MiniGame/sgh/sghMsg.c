@@ -1,5 +1,6 @@
 #include "sghMsg.h"
 #include "FsFont.h"
+#include "GameFunc.h"
 #include "KuonMsg.h"
 #include "MGFont.h"
 #include "MGMsg.h"
@@ -8,7 +9,6 @@
 #include "sghDice.h"
 #include "sghPad.h"
 #include "stdarg.h"
-
 
 
 static void __sghMsg_PrintHeader(char *lpFormat, ...);

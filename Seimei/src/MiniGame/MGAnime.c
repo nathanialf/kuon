@@ -220,7 +220,7 @@ void MGDieAnimMain(struct _mdlmng *lpMdlMng)
     {
         pAnimeInfo = &g_dice_anime[0];
 
-        if (g_MGDieAnimFuncTbl[g_dice_anime[0].IndexAnim].AnimeFunc == 0)
+        if (g_MGDieAnimFuncTbl[pAnimeInfo->IndexAnim].AnimeFunc == 0)
         {
             return;
         }

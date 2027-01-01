@@ -1,6 +1,7 @@
 #include "sghMode.h"
 #include "../../Anim.h"
 #include "../../Model.h"
+#include "../../Sound/SndVoice.h"
 #include "../MiniGame.h"
 #include "sgh.h"
 #include "sghDice.h"
@@ -11,7 +12,6 @@
 #include "sghMarker.h"
 #include "sghPad.h"
 #include "sghTime.h"
-
 #define WIN_NUM_MAX 99 /* derived name */
 
 

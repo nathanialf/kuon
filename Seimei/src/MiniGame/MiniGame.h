@@ -94,21 +94,4 @@ int MiniGameLoop(void);
 void DrawBackSprite(MG_SPRITE_DRAW *lpSprite);
 void DrawSprite(MG_SPRITE_DRAW *lpSprite);
 
-#ifndef VERSION_JPN
-/* The messages MGInit.c looks up. */
-extern unsigned short **gsHdOrderSerMsg;
-extern unsigned short **gsHdPlayerName[2][2];
-extern unsigned short **gsHdNowPlayerMsg[2][2];
-extern unsigned short **gsOrderEndMsg[2][2];
-extern unsigned short **gsOrderRetryMsg;
-extern unsigned short **gsHelpTurnRestMsg;
-extern unsigned short **gsScoreMsg[2][3];
-extern unsigned short **gsReplayMsg[3];
-extern unsigned short **gsGameEndMsg[3];
-extern unsigned short **gsHelpKakunin;
-extern unsigned short **gsHelpDiceCast;
-extern unsigned short **gsHelpChoiKoma;
-extern unsigned short **gsHelpChoiDice;
-#endif
-
 #endif /* SEIMEI_MINIGAME_H */

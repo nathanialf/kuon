@@ -11,12 +11,12 @@
 #include "../Main.h"
 #include "../KuonMsg.h"
 #include "../Model.h"
+#include "GameFunc.h"
 #include "MGAnime.h"
 #include "MGMsg.h"
 #include "MGPad.h"
 #include "TMKSpriteInit.h"
 #include "sce/stdlib.h"
-
 #define TABLE_NUM 24 /* derived name */
 
 

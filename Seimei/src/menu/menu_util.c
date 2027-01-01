@@ -775,13 +775,14 @@ int GetEquipNum(enum _MENU_CNGTEX_TYPE_EN type)
 
 
 }
-/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
-   value is in no image (docs/FINISHING.md, F19). */ static int s_menu_equip_type = 0;
+/* The link removed s_menu_equip_type, equip_cursor_u and _d, item_cursor_u and _d, book_cursor_u and _d,
+   aItemNameNothingMsg, aItemNoteNothingMsg, book_doc_id and bar_tex: their names, their types and that they
+   had initialisers are .debug's, the values are in no image (docs/FINISHING.md, F19). */
+static int s_menu_equip_type = 0;
 static int equip_offset = 0;
 static int item_offset = 0;
 static int book_offset = 0;
-/* The link removed these variables: their names, their types and that they had initialisers are .debug's,
-   the values are in no image (docs/FINISHING.md, F19). */ static int equip_cursor_u = 0;
+static int equip_cursor_u = 0;
 static int equip_cursor_d = 0;
 static int item_cursor_u = 0;
 static int item_cursor_d = 0;
@@ -790,19 +791,18 @@ static int book_cursor_d = 0;
 static int s_get_item_id = -1;
 static int s_now_doc_id = 0;
 enum _MENU_EQUIP_BUTTON_EN now_equip_button = MENU_EQUIP_BUTTON_SIKAKU;
-/* The link removed these variables: their names, their types and that they had initialisers are .debug's,
-   the values are in no image (docs/FINISHING.md, F19). */ unsigned char aItemNameNothingMsg[64] = "";
+unsigned char aItemNameNothingMsg[64] = "";
 unsigned char aItemNoteNothingMsg[64] = "";
 static unsigned char aTmpItemName[128] = "";
 static unsigned char aTmpItemNote[128] = "";
 static unsigned char aTmpItemName_Left[128] = "";
 static unsigned char aTmpItemDoc[1024] = "";
 static int book_doc_page = 0;
-/* The link removed these variables: their names, their types and that they had initialisers are .debug's,
-   the values are in no image (docs/FINISHING.md, F19). */ static int book_doc_id = 0;
+static int book_doc_id = 0;
 static unsigned short bar_tex = 0;
 static int s_now_get_item_num = 0;
-static union _VARIABLE_UN GetItemData(enum _MENU_CNGTEX_TYPE_EN type, enum _MENU_ITEM_DATA_TYPE_EN data_type)
+static union _VARIABLE_UN GetItemData(enum _MENU_CNGTEX_TYPE_EN type,
+                                      enum _MENU_ITEM_DATA_TYPE_EN data_type)
 {
     int item_type;
     int type_offset;
@@ -1458,7 +1458,7 @@ void MI_Decide_ItemScrl(union _VARIABLE_UN *pVariable, int id)
         break;
     }
 }
-/* which list can scroll up: 1 equipment, 2 items, 3 books (derived name) */ static int Menu_ScrlCheck_up(int id)
+static int Menu_ScrlCheck_up(int id) /* derived name: 1 equipment, 2 items, 3 books can scroll up */
 {
     int scrl_on = 0;
     switch (id)
@@ -1604,8 +1604,8 @@ static int Menu_CheckItemOnCursor(int id, int item_id)
     }
     return ret;
 }
-/* The nearest place with an item, from next back to the cursor's own.  Derived name: the image has no copy. */
-static int Menu_CheckNextCursor(int id, int cur, int next)
+/* The nearest place with an item, from next back to the cursor's own. */
+static int Menu_CheckNextCursor(int id, int cur, int next) /* derived name */
 {
     int ret;
     while (1)
@@ -1747,10 +1747,9 @@ void MI_CntDown_ItemScrl(union _VARIABLE_UN *pVariable, int id)
         case 3: book_offset++;
 #ifdef VERSION_JPN
             break;
-        default: break; }
-#else
-            break; }
+        default:
 #endif
+            break; }
 
 
         s_force_anim_id_u = 5;
@@ -2695,9 +2694,9 @@ int s_next_mode = 0;
 int s_fixed_fail_msg_id = 0;
 enum _MENU_MEMOCA_DECIDE_STATE_EN s_fixed_end_state = MENU_MEMOCA_DECIDE_STATE__DMY;
 
-/* The message of a port.  A card that is not there puts the load list back to its start.
-   Derived name: the image has no copy of this function. */
-static int Menu_GetMemocaMsg(int port)
+
+/* The message of a port.  A card that is not there puts the load list back to its start. */
+static int Menu_GetMemocaMsg(int port) /* derived name */
 {
     int msg = GetMemoryCardMessage(port);
 
@@ -2715,8 +2714,8 @@ static int Menu_GetMemocaMsg(int port)
     (MEMOCA_USE_MSG() == 3 || MEMOCA_USE_MSG() == 4 || MEMOCA_USE_MSG() == 21 ||                   \
      MEMOCA_USE_MSG() == 4)
 
-/* Derived names: the image has no copy of these three functions. */
-static void Menu_MemocaCheckStart(int mode, int port)
+
+static void Menu_MemocaCheckStart(int mode, int port) /* derived name */
 {
     if (!MemoryCardStart(mode, port, 0))
     {
@@ -2748,8 +2747,8 @@ static void Menu_MemocaCheckProc(int mode, int port, int *pRet) /* derived name 
 
 /*
  * The link removed this function: nothing calls it and the image has no code of it. .debug keeps two
- * arrays of 512 unsigned ints that no function left owns. The place is one of 173 free lines; that
- * one function had both, the name and the uses of the arrays are derived.
+ * arrays of 512 unsigned ints that no function left owns. That one function had both, the name and
+ * the uses of the arrays are derived.
  */
 void GetPacketBuf(unsigned int **lpPacket1, unsigned int **lpPacket2) /* derived name */
 {
@@ -2772,7 +2771,7 @@ void GetPacketBuf(unsigned int **lpPacket1, unsigned int **lpPacket2) /* derived
 
 
 
-/* Derived names: the image has no copy of these two. */
+/* Derived names. */
 #define MEMOCA_DECIDE_PROC(Ret, now_mode)                                                          \
     {                                                                                              \
         Ret = MemoryCardProc();                                                                    \
@@ -3193,11 +3192,10 @@ void MI_Get_Memoca(union _VARIABLE_UN *pVariable, int id)
                             Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
 #if defined(VERSION_USA) || defined(VERSION_PAL)
                                               (unsigned char *)KnMsgMng_GetMsgStr(100498), 0, 0, 0);
-                        }
-#elif defined(VERSION_JPN)
-                                              (unsigned char *)KnMsgMng_GetMsgStr(100498), 0, 0);
 #else
                                               (unsigned char *)KnMsgMng_GetMsgStr(100498), 0, 0);
+#endif
+#ifndef VERSION_JPN
                         }
 #endif
 
@@ -3286,11 +3284,10 @@ void MI_Get_Memoca(union _VARIABLE_UN *pVariable, int id)
                             Menu_SetDialogMsg(MENU_DIALOG_RESULT__MEMOCA,
 #if defined(VERSION_USA) || defined(VERSION_PAL)
                                               (unsigned char *)KnMsgMng_GetMsgStr(100498), 0, 0, 0);
-                        }
-#elif defined(VERSION_JPN)
-                                              (unsigned char *)KnMsgMng_GetMsgStr(100498), 0, 0);
 #else
                                               (unsigned char *)KnMsgMng_GetMsgStr(100498), 0, 0);
+#endif
+#ifndef VERSION_JPN
                         }
 #endif
 
@@ -5152,7 +5149,7 @@ void Menu_SettingStore(void)
     stg_str_lang = GameSt.VoiceLanguage;
 #endif
 }
-/* Puts back what Menu_SettingStore kept.  Derived name: the image has no copy of this function. */ void Menu_SettingRestore(void)
+void Menu_SettingRestore(void) /* derived name: puts back what Menu_SettingStore kept */
 {
     GameSt.KeyConfType = stg_str_key;
     GameSt.PadVib = stg_str_vib;
@@ -5658,16 +5655,12 @@ void MI_Evrfrm_HelpStr(union _VARIABLE_UN *pVariable, int id)
                 case 12: msg_id = 100367; break;
                 case 16: msg_id = 100369; break;
                 case 17: msg_id = 100370; break;
-#ifdef VERSION_JPN
-                case 18: msg_id = 100371;
-                    break; }
-#elif defined(VERSION_KOR)
                 case 18: msg_id = 100371; break;
-                }
-#else
-                case 18: msg_id = 100371; break;
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
                 case 72: msg_id = 100368;
                     break; }
+#else
+                }
 #endif
                 break;
             case 1:
@@ -6093,8 +6086,8 @@ int Menu_CheckVisitMap(int tex_id)
     return ret;
 }
 
-/* Derived name: the image has no copy of this function. */
-static int Menu_GetTexIndex(int tex_id)
+
+static int Menu_GetTexIndex(int tex_id) /* derived name */
 {
     int i;
 
@@ -6167,8 +6160,9 @@ struct _MM_TEX_INFO_ST *Menu_GetTexInfo(int tex_id)
     return 0;
 }
 
-/* Derived name: the image has no copy of this function. */
-static int Menu_GetNextTexId(int tex_id, enum _MENU_RELOAD_MAP_CHANGE_TYPE_EN cng_type)
+
+static int Menu_GetNextTexId(int tex_id,
+                             enum _MENU_RELOAD_MAP_CHANGE_TYPE_EN cng_type) /* derived name */
 {
     int index = Menu_GetTexIndex(tex_id);
 
@@ -6191,7 +6185,6 @@ static int Menu_GetNextTexId(int tex_id, enum _MENU_RELOAD_MAP_CHANGE_TYPE_EN cn
     }
     return tex_id;
 }
-
 
 
 
@@ -6583,16 +6576,16 @@ void MI_Check_MapTex(union _VARIABLE_UN *pVariable, int id)
 static unsigned char s_aTmpMsgDlgStr[512] = "";
 
 /*
- * The link stripped this function: nothing calls it and the image has no code of it. That one stood
- * here is read from the pool of literals: "" is numbered between the jump tables of GetKeyState and
- * those of MI_Check_MapTex, and no function left between them has a string. s_aTmpMsgDlgStr is
- * declared here and nothing left in the image uses it. Its other text is not known.
+ * The link stripped this function: nothing calls it and the image has no code of it. The pool of
+ * literals has a "" between what GetKeyState and MI_Check_MapTex have there, and nothing left uses
+ * s_aTmpMsgDlgStr. Its other text is not known.
  */
+
 static void ClearTmpMsgDlgStr(void) /* derived name */
 {
     MsgStrCpy((unsigned short *)s_aTmpMsgDlgStr, (const unsigned short *)"");
 }
-/* The stick moves the cursor once per push.  Derived name. */
+/* The stick moves the cursor once per push. */
 #define SET_STICK_UDLR(type)                                                                       \
     if (s_stick_udlr_old != (type) || !s_stick_cursol_on)                                          \
     {                                                                                              \
@@ -6619,7 +6612,7 @@ void MI_Gene2_MsgDlg(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Evrfrm_MsgDlg(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Init_MsgDlg(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Check_MsgDlg(union _VARIABLE_UN *pVariable, int id) { pVariable->_s32 = 0; }
-struct _MENU_ITEM_FUNC_TABLE_ST g_MapFuncTable[50] = {
+struct _MENU_ITEM_FUNC_TABLE_ST g_MapFuncTable[MENU_FUNC_NUM] = {
     {"Dmy", MI_Get_Dmy, MI_Set_Dmy, MI_Decide_Dmy, MI_CntUp_Dmy, MI_CntDown_Dmy, MI_Gene1_Dmy, MI_Gene2_Dmy, MI_Evrfrm_Dmy, MI_Init_Dmy, MI_Check_Dmy},
     {"M00_C00", MI_Get_Test, MI_Set_Test, MI_Decide_Test, MI_CntUp_Test, MI_CntDown_Test, MI_Gene1_Test, MI_Gene2_Test, MI_Evrfrm_Test, MI_Init_Test, MI_Check_Test},
     {"Dmy1", MI_Get_Dmy, MI_Set_Dmy, MI_Decide_Dmy, MI_CntUp_Dmy, MI_CntDown_Dmy, MI_Gene1_Dmy, MI_Gene2_Dmy, MI_Evrfrm_Dmy, MI_Init_Dmy, MI_Check_Dmy},
@@ -6629,8 +6622,10 @@ struct _MENU_ITEM_FUNC_TABLE_ST g_MapFuncTable[50] = {
     {"Ctrler", MI_Get_Ctrler, MI_Set_Ctrler, MI_Decide_Ctrler, MI_CntUp_Ctrler, MI_CntDown_Ctrler, MI_Gene1_Ctrler, MI_Gene2_Ctrler, MI_Evrfrm_Ctrler, MI_Init_Ctrler, MI_Check_Ctrler},
     {"Load", MI_Get_Load, MI_Set_Load, MI_Decide_Load, MI_CntUp_Load, MI_CntDown_Load, MI_Gene1_Load, MI_Gene2_Load, MI_Evrfrm_Load, MI_Init_Load, MI_Check_Load},
     {"Memoca", MI_Get_Memoca, MI_Set_Memoca, MI_Decide_Memoca, MI_CntUp_Memoca, MI_CntDown_Memoca, MI_Gene1_Memoca, MI_Gene2_Memoca, MI_Evrfrm_Memoca, MI_Init_Memoca, MI_Check_Memoca},
-    {"ItemStr", MI_Get_ItemStr, MI_Set_ItemStr, MI_Decide_ItemStr, MI_CntUp_ItemStr, MI_CntDown_ItemStr, MI_Gene1_ItemStr, MI_Gene2_ItemStr, MI_Evrfrm_ItemStr, MI_Init_ItemStr, MI_Check_ItemStr},
-    {"Num", MI_Get_Num, MI_Set_Num, MI_Decide_Num, MI_CntUp_Num, MI_CntDown_Num, MI_Gene1_Num, MI_Gene2_Num, MI_Evrfrm_Num, MI_Init_Num, MI_Check_Num},
+    {"ItemStr", MI_Get_ItemStr, MI_Set_ItemStr, MI_Decide_ItemStr, MI_CntUp_ItemStr, MI_CntDown_ItemStr, MI_Gene1_ItemStr, MI_Gene2_ItemStr, MI_Evrfrm_ItemStr, MI_Init_ItemStr,
+     MI_Check_ItemStr},
+    {"Num", MI_Get_Num, MI_Set_Num, MI_Decide_Num, MI_CntUp_Num, MI_CntDown_Num, MI_Gene1_Num,
+     MI_Gene2_Num, MI_Evrfrm_Num, MI_Init_Num, MI_Check_Num},
     {"Equip", MI_Get_Equip, MI_Set_Equip, MI_Decide_Equip, MI_CntUp_Equip, MI_CntDown_Equip,
      MI_Gene1_Equip, MI_Gene2_Equip, MI_Evrfrm_Equip, MI_Init_Equip, MI_Check_Equip},
     {"ItemScrl", MI_Get_ItemScrl, MI_Set_ItemScrl, MI_Decide_ItemScrl, MI_CntUp_ItemScrl,
@@ -6678,16 +6673,14 @@ struct _MENU_ITEM_FUNC_TABLE_ST g_MapFuncTable[50] = {
 };
 /*
  * The link removed this function: nothing calls it and the image has no code of it. .debug lists
- * MI_Set_Dmy and MI_Get_Dmy as variables, between lpPadData and s_MapData: a function that stood
- * between Menu_GetMapData and Menu_CallMenu named both, and only g_MapFuncTable does in what is
- * left. What it did with them is not known.
+ * MI_Set_Dmy and MI_Get_Dmy as used by one that stood here. What it did with them is not known.
  */ int IsDmyFunc(int id) /* derived name */
 {
     return g_MapFuncTable[id].GetDataFunc == MI_Get_Dmy && g_MapFuncTable[id].SetDataFunc == MI_Set_Dmy;
 }
 int GetMenuFuncId(unsigned char *pItemName) {
     int i;
-    for (i = 0; i < 50; i++)
+    for (i = 0; i < MENU_FUNC_NUM; i++)
     {
         if (strcmp((char *)g_MapFuncTable[i].item_name, (char *)pItemName) == 0) return i;
     }
@@ -6809,7 +6802,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
 
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_ITEM, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_ITEM);
@@ -6818,7 +6811,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
         case 1:
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_DOC, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_DOC);
@@ -6835,7 +6828,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
 
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_TOP, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_TOP);
@@ -6849,7 +6842,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
         case 1:
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_EQUIP, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_EQUIP);
@@ -6870,7 +6863,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
         case 2:
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_ITEM, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_ITEM);
@@ -6888,7 +6881,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
         case 3:
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_BOOK, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_BOOK);
@@ -6904,7 +6897,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
         case 6:
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_END, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_END);
@@ -6919,7 +6912,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
         case 7:
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_DOC, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_DOC);
@@ -6957,7 +6950,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
 
                 Menu_ReLoadSetTex(MENU_RELOAD_MAP_TYPE__SMAP, MENU_RELOAD_MAP_CHANGE_TYPE_NOW);
 
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_MAP, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_MAP);
@@ -6991,7 +6984,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
 
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_END, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_END);
@@ -7013,7 +7006,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
         case 1:
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_END, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_END);
@@ -7044,7 +7037,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
 
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_END, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_END);
@@ -7065,7 +7058,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
         case 1:
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_END, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_END);
@@ -7097,7 +7090,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
         case 0:
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_END, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_END);
@@ -7126,14 +7119,12 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
 
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_SET, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_SET);
-#if defined(VERSION_JPN) || defined(VERSION_KOR)
             }
-#else
-            }
+#if !defined(VERSION_JPN) && !defined(VERSION_KOR)
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_TERMINATE)
             {
 
@@ -7151,7 +7142,7 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
         case 1:
             if (state_id == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_INIT)
             {
-                KnMenuModelMng_ReMakeMdl(0);
+                KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_NONE);
                 KnMenuModelMng_ReLoadMdl(KUON_MENU_RELOAD_FLAG_MM_SET, 1);
 
                 KnMenuModelMng_ReMakeMdl(KUON_MENU_RELOAD_FLAG_MM_SET);
@@ -7162,16 +7153,16 @@ int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id)
     }
     return 1;
 }
-
-static unsigned char *s_MenuFileList[40] = {
+#define MENU_FILE_NUM 40 /* derived name */
+static unsigned char *s_MenuFileList[MENU_FILE_NUM] = {
 #include "menu_util/s_MenuFileList.inc"
 };
-static unsigned char s_FileType[40] = {
+static unsigned char s_FileType[MENU_FILE_NUM] = {
     0x83, 0x83, 0x83, 0x83, 0x83, 0x83, 0x83, 0x83, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02,
     0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x03, 0x03, 0x03,
     0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x03, 0x03, 0x03, 0x03, 0x03,
 };
-static unsigned char *s_MenuFileBuf[40] = {0};
+static unsigned char *s_MenuFileBuf[MENU_FILE_NUM] = {0};
 static unsigned char *s_MenuFileBndBuf = NULL;
 static enum _KUON_MENU__RELOAD_FLAG_EN s_last_reload_type = KUON_MENU_RELOAD_FLAG_TITLE;
 
@@ -7292,7 +7283,7 @@ int MenuReadFile(unsigned char **pOutputData, char *pFileName)
 {
     int i;
     MEM_FREE(*pOutputData);
-    for (i = 0; i < 40; i++)
+    for (i = 0; i < MENU_FILE_NUM; i++)
     {
         if (strcmp(pFileName, (char *)s_MenuFileList[i]) == 0)
         {
@@ -7322,7 +7313,7 @@ int Menu_FileReadCallBack(enum _KUON_MENU__RELOAD_FLAG_EN _type)
     {
         int i;
 
-        for (i = 0; i < 40; i++)
+        for (i = 0; i < MENU_FILE_NUM; i++)
         {
 
 
@@ -7457,7 +7448,7 @@ int MenuReLoadFile(enum _KUON_MENU__RELOAD_FLAG_EN _type)
 
     case KUON_MENU_RELOAD_FLAG_NONE: {
         int i;
-        for (i = 0; i < 40; i++)
+        for (i = 0; i < MENU_FILE_NUM; i++)
         {
 
             if (s_FileType[i] & 0x80) { FreeTexList(s_MenuFileBuf[i]); }
@@ -7499,12 +7490,11 @@ void Menu_DialogUpdate(void)
     if (s_DialogUseCounter == 1) {
         if (!s_no_pad_check)
         {
+
 #if defined(VERSION_USA) || defined(VERSION_PAL)
             int ok = GetKeyState(MENU__KEY_TYPE__DIALOG_OK);         /* derived name */
             int cancel = GetKeyState(MENU__KEY_TYPE__DIALOG_CANCEL); /* derived name */
-#endif
 
-#if defined(VERSION_USA) || defined(VERSION_PAL)
             if (s_key_swap)
             {
                 int tmp = ok; /* derived name */
@@ -7682,7 +7672,7 @@ void Menu_SetDialogMsg(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr, i
     Menu_SetDialogMsgStr(id, pMsgStr, arg, type, -1);
 #endif
 }
-/* Derived names: the image has no copy of these functions. */
+/* Derived name. */
 void Menu_SetDialogMsgStr(enum _MENU_DIALOG_RESULT_ID id, unsigned char *pMsgStr, int arg,
 #if defined(VERSION_USA) || defined(VERSION_PAL)
                           enum _MENU_DIALOG_CALL_TYPE_EN type, int iSndId, int key_swap)

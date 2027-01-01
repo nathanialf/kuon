@@ -1,15 +1,15 @@
 #include "sghDraw.h"
+#include "../../Anim.h"
+#include "../../Model.h"
 #include "../MiniGame.h"
 #include "sgh.h"
 #include "sghDice.h"
 #include "sghKoma.h"
 #include "sghSprite.h"
-
 static void __sghDraw_Board(void); /* derived name */
 static void __sghDraw_Koma(void);
 static void __sghDraw_Etc(void); /* derived name */
 static void __sghDraw_Dice(void);
-
 
 
 

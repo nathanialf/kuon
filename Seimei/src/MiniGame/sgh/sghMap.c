@@ -1,6 +1,6 @@
 #include "sghMap.h"
+#include "../../Sound/SndVoice.h"
 #include "sgh.h"
-
 static SGHMAP gMainTblMap = {0};
 
 static void __sghMap_MainMapPosTblInit(void);

@@ -7,7 +7,6 @@
 #ifndef SEIMEI_SGHMAP_H
 #define SEIMEI_SGHMAP_H
 
-#include "SndVoice.h"
 #include "sce/libvu0.h"
 
 #define MAP_NUM 25 /* derived name: a player's squares, 0 is off the board */

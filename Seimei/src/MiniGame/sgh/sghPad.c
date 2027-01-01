@@ -1,6 +1,7 @@
 #include "sghPad.h"
 #include "../../Model.h"
 #include "../../Pad.h"
+#include "../../Sound/SndVoice.h"
 #include "../MiniGame.h"
 #include "sgh.h"
 #include "sghDice.h"
@@ -8,7 +9,6 @@
 #include "sghMap.h"
 #include "sghMarker.h"
 #include "sghTime.h"
-
 #define TUTORIAL_LAST 6 /* derived name */
 
 

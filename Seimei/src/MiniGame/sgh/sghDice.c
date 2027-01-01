@@ -1,12 +1,12 @@
 #include "sghDice.h"
 #include "../../MathUtil.h"
 #include "../../Model.h"
+#include "../../Sound/SndVoice.h"
 #include "../MiniGame.h"
 #include "sce/libvu0.h"
 #include "sce/stdlib.h"
 #include "sgh.h"
 #include "sghMap.h"
-
 #define DICE_BOUND_NUM 3 /* derived name */
 
 

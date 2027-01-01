@@ -1,5 +1,7 @@
 #include "sghMain.h"
 #include "Draw.h"
+#include "DrawMng.h"
+#include "Main.h"
 #include "Sound/VagStm.h"
 #include "sce/eekernel.h"
 #include "sgh.h"
@@ -28,8 +30,6 @@ static int sghIsEnd(void) /* derived name */
     }
     return 0;
 }
-
-
 
 
 

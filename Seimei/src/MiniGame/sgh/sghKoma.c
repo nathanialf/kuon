@@ -2,10 +2,10 @@
 #include "Anim.h"
 #include "MiniGame.h"
 #include "Model.h"
+#include "SndVoice.h"
 #include "sce/string.h"
 #include "sgh.h"
 #include "sghMap.h"
-
 #define MOVE_FRAME 25 /* derived name */
 
 
