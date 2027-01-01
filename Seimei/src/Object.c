@@ -12,17 +12,17 @@
 #include "Main.h"
 #include "Map.h"
 #include "MathUtil.h"
-#include "MenuTD.h"
 #include "MovePath.h"
 #include "MyAct.h"
 #include "Param.h"
 #include "PointLight.h"
 #include "Script.h"
-#include "Sfx.h"
-#include "SfxPLight.h"
 #include "sce/libvu0.h"
 #include "sce/math.h"
 #include "sce/stdlib.h"
+#include "menu/MenuTD.h"
+#include "sfx/Sfx.h"
+#include "sfx/SfxPLight.h"
 
 /* Derived names: who moves an object, in CtrlMode. */
 #define OBJ_CTRL_PATH 1
@@ -105,7 +105,7 @@ void InitObjFunc(void)
     struct _mdlmng *lpObj;
     ENEPARAM *lpPrm;
 
-    for (lpObj = &MdlMng[48]; lpObj != &MdlMng[144]; lpObj++) {
+    for (lpObj = &MdlMng[MDLMNG_OBJ]; lpObj != &MdlMng[MDLMNG_ITEM]; lpObj++) {
         if (!lpObj->bUse) continue;
         lpPrm = lpObj->lpMdlData->lpPrm;
         if (lpPrm) {
@@ -125,7 +125,7 @@ void ObjAppear(int ObjDataIndex, struct _mdlmng *lpObj, float *Pos, float *Ang, 
     ENEPARAM *lpPrm;
 
 
-    if (SetMdlMng(lpObj, &MdlData[ObjDataIndex + 76])) {
+    if (SetMdlMng(lpObj, &MdlData[ObjDataIndex + MDLDATA_OBJ])) {
 
         sceVu0CopyVector(lpObj->Pos, Pos);
         lpObj->Pos[3] = 1.0f;
@@ -136,7 +136,7 @@ void ObjAppear(int ObjDataIndex, struct _mdlmng *lpObj, float *Pos, float *Ang, 
         lpObj->hSfxPLight = 0xffff;
 
 
-        lpObj->lpParts = GetMapPartsInfo(1, lpObj - &MdlMng[48]);
+        lpObj->lpParts = GetMapPartsInfo(PARTS_OBJ, lpObj - &MdlMng[MDLMNG_OBJ]);
 
 
         lpPrm = lpObj->lpMdlData->lpPrm;
@@ -170,7 +170,7 @@ void ObjAppear(int ObjDataIndex, struct _mdlmng *lpObj, float *Pos, float *Ang, 
 
         if (GameSt.sceneNo == 10) {
 
-            switch (*(int *)((MAP_PARTS_INFO *)lpObj->lpParts)->MapObjData) {
+            switch (((struct _OBJ_DATA_ST *)((MAP_PARTS_INFO *)lpObj->lpParts)->MapObjData)->CtrlId) {
             case 32:
                 lpObj->bUseMdlLight = 2;
                 lpObj->LightDir[0] = -1.0f;
@@ -186,7 +186,7 @@ void ObjAppear(int ObjDataIndex, struct _mdlmng *lpObj, float *Pos, float *Ang, 
 
         if (GameSt.sceneNo == 51) {
 
-            switch (*(int *)((MAP_PARTS_INFO *)lpObj->lpParts)->MapObjData) {
+            switch (((struct _OBJ_DATA_ST *)((MAP_PARTS_INFO *)lpObj->lpParts)->MapObjData)->CtrlId) {
             case 4:
             case 9:
             case 43:
@@ -204,7 +204,7 @@ void ObjAppear(int ObjDataIndex, struct _mdlmng *lpObj, float *Pos, float *Ang, 
 
         if (GameSt.sceneNo == 53) {
 
-            switch (*(int *)((MAP_PARTS_INFO *)lpObj->lpParts)->MapObjData) {
+            switch (((struct _OBJ_DATA_ST *)((MAP_PARTS_INFO *)lpObj->lpParts)->MapObjData)->CtrlId) {
             case 36:
                 lpObj->Flags |= 4;
                 break; }
@@ -227,13 +227,13 @@ void ObjPlayAll(void)
     if (Menu_TD_IsPlay())
         return;
 
-    for (lpObj = &MdlMng[48]; lpObj != &MdlMng[144]; lpObj++) {
+    for (lpObj = &MdlMng[MDLMNG_OBJ]; lpObj != &MdlMng[MDLMNG_ITEM]; lpObj++) {
         if (lpObj->bUse)
             ObjPlay(lpObj);
     }
 
 
-    for (lpObj = &MdlMng[144]; lpObj != &MdlMng[160]; lpObj++) {
+    for (lpObj = &MdlMng[MDLMNG_ITEM]; lpObj != &MdlMng[MDLMNG_MY]; lpObj++) {
         if (lpObj->bUse)
             ObjPlay(lpObj);
     }
@@ -343,9 +343,9 @@ static void ObjPlay(struct _mdlmng *lpObj)
 void CheckDoorOpen(void *lpEventData, int AnimID)
 {
     struct _EVT_DATA_ST *lpEvent = lpEventData;
-    int DoorObjIndex = GetMdlMngIndexByCtrlId(1, lpEvent->FollowId);
-    struct _mdlmng *lpDoor = &MdlMng[DoorObjIndex + 48];
-    struct _mdlmng *lpMy = &MdlMng[160];
+    int DoorObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpEvent->FollowId);
+    struct _mdlmng *lpDoor = &MdlMng[DoorObjIndex + MDLMNG_OBJ];
+    struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
 
 
 
@@ -361,8 +361,8 @@ void CheckDoorOpen(void *lpEventData, int AnimID)
             lpDoor->Target.lpMdl = NULL;
 
             if (lpEvent->EventData3 > 0) {
-                int BloodObjIndex = GetMdlMngIndexByCtrlId(1, lpEvent->EventData3);
-                struct _mdlmng *lpBlood = &MdlMng[BloodObjIndex + 48];
+                int BloodObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpEvent->EventData3);
+                struct _mdlmng *lpBlood = &MdlMng[BloodObjIndex + MDLMNG_OBJ];
                 if (lpBlood->bUse) {
                     ChangeAnimParam(lpBlood, (unsigned short)AnimID, 0.0f);
 
@@ -378,14 +378,14 @@ void CheckDoorOpen(void *lpEventData, int AnimID)
 
 static void SetDoorProc(struct _mdlmng *lpDoor, unsigned int AnimID, struct _mdlmng *lpChar)
 {
-    ENEPARAM *lpDoorPrm = lpDoor->lpMdlData->lpPrm; sceVu0FVECTOR Pos;
-    sceVu0FVECTOR Ang;
+    ENEPARAM *lpDoorPrm = lpDoor->lpMdlData->lpPrm;
+    sceVu0FVECTOR Pos, Ang;
     float AngY;
     float Dist = 0.35f;
     unsigned short MyAnimID;
     unsigned char DoorType = 0;
-    float CamHigh;
-    float CamAngX;
+    float CamHigh, CamAngX;
+
     SetCamCtrlMode(1);
 
     if (lpDoorPrm && lpDoorPrm->no == 20) {
@@ -508,8 +508,8 @@ static void SetDoorProc(struct _mdlmng *lpDoor, unsigned int AnimID, struct _mdl
 
 void InitFadeObj(int ObjId, int Flag)
 {
-    int ObjIndex = GetMdlMngIndexByCtrlId(1, ObjId);
-    struct _mdlmng *lpObj = &MdlMng[ObjIndex + 48];
+    int ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, ObjId);
+    struct _mdlmng *lpObj = &MdlMng[ObjIndex + MDLMNG_OBJ];
 
     if (CheckEventFlag(Flag)) {
 
@@ -538,8 +538,8 @@ static int CheckDoorSeal(void *lpEventData)
 
     if (lpEvent->EventData1 == 0) return 0;
 
-    SealObjIndex = GetMdlMngIndexByCtrlId(1, lpEvent->EventData2);
-    lpSeal = &MdlMng[SealObjIndex + 48];
+    SealObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpEvent->EventData2);
+    lpSeal = &MdlMng[SealObjIndex + MDLMNG_OBJ];
 
 
     if (lpSeal->State[0]) return 0;
@@ -880,7 +880,7 @@ void SetObjMovePath(struct _mdlmng *lpObj, int PathIndex, unsigned short AnimId,
 
     if (lpObj->bUse) {
 
-        lpPathMng = GetMovePath(3, PathIndex);
+        lpPathMng = GetMovePath(PARTS_PATH, PathIndex);
 
         lpPathMng->EndAnimId = EndAnimId;
         lpPathMng->MoveAnimId = AnimId;
@@ -919,8 +919,8 @@ void FreeObjMovePath(struct _mdlmng *lpObj)
 static void ObjMovePathProc(struct _mdlmng *lpObj)
 {
     PATH_MNG *lpPathMng = lpObj->lpPathMng;
-    struct _mdlmng *lpMy = &MdlMng[160]; float xx; float zz;
-    float angY;
+    struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
+    float xx, zz, angY;
     float dist;
     if (lpObj->lpPathMng == NULL)
         return;
@@ -959,7 +959,7 @@ static void ObjMovePathProc(struct _mdlmng *lpObj)
 
 void SetObjTalkStart(struct _mdlmng *lpObj, int MsgId, int ReStart, int MsgNum)
 {
-    struct _mdlmng *lpMy = &MdlMng[160];
+    struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
     struct _animCtrl *lpAnimCtrl = lpObj->lpAnimCtrl;
     unsigned short MsgFlag;
     int j;
@@ -1033,7 +1033,7 @@ void SetObjTalkEnd(struct _mdlmng *lpObj)
 static void ObjTalkProc(struct _mdlmng *lpObj)
 {
     struct _animCtrl *lpAnimCtrl = lpObj->lpAnimCtrl;
-    struct _mdlmng *lpMy = &MdlMng[160];
+    struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
     unsigned short MsgFlag;
     int j;
     if (lpObj->CtrlMode != OBJ_CTRL_TALK)
@@ -1159,7 +1159,7 @@ static void ObjFollowTargetProc(struct _mdlmng *lpObj)
 /* Derived name: the image has no copy of this function. */
 static void ObjAppearProc(struct _mdlmng *lpObj)
 {
-    struct _mdlmng *lpMy = &MdlMng[160];
+    struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
     struct _animCtrl *lpAnimCtrl = lpObj->lpAnimCtrl;
 
     if (lpObj->CtrlMode == OBJ_CTRL_APPEAR && CheckAnimEndFrame(lpAnimCtrl)) {
@@ -1189,7 +1189,7 @@ void ItemAppear(int ItemDataIndex, struct _mdlmng *lpItem, float *Pos, float *An
     ENEPARAM *lpPrm;
 
 
-    if (SetMdlMng(lpItem, &MdlData[ItemDataIndex + 288])) {
+    if (SetMdlMng(lpItem, &MdlData[ItemDataIndex + MDLDATA_ITEM])) {
 
 
 
@@ -1208,7 +1208,7 @@ void ItemAppear(int ItemDataIndex, struct _mdlmng *lpItem, float *Pos, float *An
         lpItem->hSfxPLight = 0xffff;
 
 
-        lpItem->lpParts = GetMapPartsInfo(7, lpItem - &MdlMng[144]);
+        lpItem->lpParts = GetMapPartsInfo(PARTS_ITEM, lpItem - &MdlMng[MDLMNG_ITEM]);
 
 
         lpPrm = lpItem->lpMdlData->lpPrm;
@@ -1267,8 +1267,8 @@ void ItemAppear(int ItemDataIndex, struct _mdlmng *lpItem, float *Pos, float *An
 
 void InitFadeItem(int ItemId, int Flag)
 {
-    int ItemIndex = GetMdlMngIndexByCtrlId(7, ItemId);
-    struct _mdlmng *lpItem = &MdlMng[ItemIndex + 144];
+    int ItemIndex = GetMdlMngIndexByCtrlId(PARTS_ITEM, ItemId);
+    struct _mdlmng *lpItem = &MdlMng[ItemIndex + MDLMNG_ITEM];
 
     if (CheckEventFlag(Flag)) {
 

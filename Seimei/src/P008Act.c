@@ -2,11 +2,11 @@
 
 static void P008ActAppear(struct _mdlmng *, ENECTRL *);
 
-
-
-
-
-
+/* The player's model. */
+static struct _mdlmng *GetPcMdl(void) /* derived name */
+{
+    return &MdlMng[MDLMNG_MY];
+}
 
 
 
@@ -55,7 +55,7 @@ static void P008ActAppear(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
 
         NM_GetPcHeadPos(head_pos);
-        SfxCalc_PY_To_Dir(0.0f, MdlMng[160].Ang[1] + PI, &dir);
+        SfxCalc_PY_To_Dir(0.0f, MdlMng[MDLMNG_MY].Ang[1] + PI, &dir);
         pTgt = SfxUtil_FindChar_Corn(1, head_pos, dir, 5.0f, PI, 1);
 
         if (pTgt) {
@@ -73,7 +73,7 @@ static void P008ActAppear(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
 
     if (1.0f < lpAnimCtrl->NumFrame && lpAnimCtrl->NumFrame < 60.0f && lpEne->Target.lpMdl) {
-        if (&MdlMng[160] != lpEne->Target.lpMdl) {
+        if (&MdlMng[MDLMNG_MY] != lpEne->Target.lpMdl) {
             sceVu0CopyVector(lpEne->Pos, lpEne->Target.lpMdl->Pos);
         }
     }

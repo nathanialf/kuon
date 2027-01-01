@@ -1,6 +1,7 @@
 #include "MyAct.h"
 #include "Anim.h"
 #include "ClothSimulator.h"
+#include "Dizzy.h"
 #include "Ene.h"
 #include "Fade.h"
 #include "FrontEnd/FrontEnd_Card.h"
@@ -18,30 +19,29 @@
 #include "sfx/SfxCommon.h"
 #include "sfx/SfxPostEffect.h"
 
-/* Dizzy.c's, declared here because Dizzy.h declares a function of FrontEnd_Card.h otherwise. */
-void SetGameOver(void);
-void SetLightDizzy(int Mode);
-
-/* The actions, by the number in MY_FUNC's actID. */
-enum {
-    MYACT_STAY,
-    MYACT_WALK,
-    MYACT_BACK,
-    MYACT_ATTACK,
-    MYACT_DAMAGE,
-    MYACT_DEAD,
-    MYACT_DOOR,
-    MYACT_CONCENTRATE,
-    MYACT_BLAST,
-    MYACT_CROUCH,
-    MYACT_JUMP,
-    MYACT_TOTTER,
-    MYACT_FALL,
-    MYACT_PULLIN,
-}; /* derived names */
-
 /* SetMyDead's AnimIndex when the animation stays as it is. */
 #define ANIM_KEEP 0xFFFF /* derived name */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static void MyActNone(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 static void MyActStay(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
@@ -369,7 +369,7 @@ static void MyActAttack4Utsuki(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 static void MyActAttack4Sakuya(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 {
     struct _animCtrl *lpAnimCtrl = lpMy->lpAnimCtrl;
-    struct _mdlmng *lpWep = &MdlMng[lpCtrl->WepId + 751];
+    struct _mdlmng *lpWep = &MdlMng[lpCtrl->WepId + MDLMNG_WEP];
     unsigned short NextAnim;
 
     switch (lpMy->IndexAnim) {
@@ -678,7 +678,7 @@ static void MyActDoor(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
     float Dist = 1.0f; /* derived name */
 
     if (CheckAnimNumFrame(lpAnimCtrl, 90.0f)) {
-        SetFadeMng(8, (int[4]){0, 0, 0, 0}, 80, 0, 0, 30, 50);
+        SetFadeMng(8, (int[4]){0, 0, 0, 0}, 80, NULL, NULL, 30, 50);
     }
 
     if (CheckAnimEndFrame(lpAnimCtrl)) {
@@ -882,7 +882,7 @@ static void MyActJump(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 
         sceVu0CopyVector(lpMy->Pos, lpMy->Acc);
 
-        lpAnimCtrl->Flag &= ~0x10;
+        lpAnimCtrl->Flag &= ~ANIM_FLAG_NO_MOVE;
     }
 
     if (CheckAnimEndFrame(lpAnimCtrl)) {
@@ -963,7 +963,7 @@ static void MyActFall(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 
             sceVu0CopyVector(lpMy->Pos, lpMy->Acc);
 
-            lpAnimCtrl->Flag &= ~0x10;
+            lpAnimCtrl->Flag &= ~ANIM_FLAG_NO_MOVE;
         }
         if (CheckAnimEndFrame(lpAnimCtrl)) {
             ChangeAnimParam(lpMy, 56, 0.0f);
@@ -1214,7 +1214,7 @@ void SetMyJump(struct _mdlmng *lpMy, unsigned short AnimIndex, float DistAng, fl
 
     lpMy->Target.distXZ = Math_GetDist(lpMy->Pos, OneStepPos);
 
-    lpAnimCtrl->Flag |= 0x10;
+    lpAnimCtrl->Flag |= ANIM_FLAG_NO_MOVE;
 }
 
 
@@ -1244,7 +1244,7 @@ void SetMyFall(struct _mdlmng *lpMy, float DistAng, float *FallPos)
 
     lpMy->Target.distXZ = Math_GetDist(lpMy->Pos, FallPos);
 
-    lpAnimCtrl->Flag |= 0x10;
+    lpAnimCtrl->Flag |= ANIM_FLAG_NO_MOVE;
 
 
 
@@ -1385,7 +1385,7 @@ static void SetMyAttackAction(struct _mdlmng *lpMy, MY_CTRL *lpCtrl, int btn)
 
             else {
                 if (CheckAnimNumFrame(lpAnimCtrl, 1.0f)) {
-                    lpFriend = &MdlMng[btn + 211];
+                    lpFriend = &MdlMng[btn + MDLMNG_EQUIP];
 
                     if (!lpFriend->bUse) {
                         EneAppear(lpEquip->id, lpEquip->dataIndex, lpFriend, lpCtrl->SummonPos,

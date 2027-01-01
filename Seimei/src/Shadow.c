@@ -13,11 +13,8 @@
 #include "sce/libvu0.h"
 #include "sce/math.h"
 
-/* The models a drop shadow falls on: the map's, then the objects'. Derived names. */
-#define MDLMNG_MAP 0
-#define MDLMNG_OBJ 48
-#define MDLMNG_MAP_END 144
-#define MDLMNG_CHAR_END 239
+/* The end of the models that cast a shadow: the riddle's twenty are the last. */
+#define MDLMNG_CHAR_END (MDLMNG_RIDDLE + 20) /* derived name */
 
 /* The cylinder a shadow is cast through, in the space of the model it falls on. */
 typedef struct {
@@ -53,6 +50,9 @@ static int CheckLineInnerCylinder(short (*MinMaxVector)[3], float *Pos, float *V
 static void UpdateShadowMatrixNoAnim(struct _mdlmng *lpMdlMng, sceVu0FMATRIX ParentMat);
 static unsigned int *SetShadowMatrixPacket(unsigned int *lpCurDMA, void *lpSmdHeadSt,
                                            struct _mdlmng *lpMdlMng);
+
+
+
 
 
 
@@ -292,7 +292,7 @@ static unsigned int *MakePresetShadowPrimListPacket(unsigned int *lpCurDMA,
 
 
     *lpCurDMA++ = GIF_EOP(lpPrimHead->PrimNum);
-    *lpCurDMA++ = 0x302E4000;
+    *lpCurDMA++ = GIF_PRIM(3, 0x5C);
     *lpCurDMA++ = 0x412;
     *lpCurDMA++ = 0;
 
@@ -649,7 +649,7 @@ static unsigned int *MakeAndDrawShadowModel(unsigned int *lpCurDMA, struct _mdlm
 
     if (GameSt.GameMode != 4) {
         if (lpMyMdlMng->bUseMdlLight != 2) {
-            for (lpMapMdlMng = &MdlMng[MDLMNG_MAP]; lpMapMdlMng < &MdlMng[MDLMNG_MAP_END]; lpMapMdlMng++) {
+            for (lpMapMdlMng = &MdlMng[MDLMNG_MAP]; lpMapMdlMng < &MdlMng[MDLMNG_ITEM]; lpMapMdlMng++) {
                 if (lpMapMdlMng->bUse)
                     if (lpMapMdlMng->lpMdlData->DropShadow == 1)
                         if (CheckDrawModel(lpMapMdlMng))
@@ -659,7 +659,7 @@ static unsigned int *MakeAndDrawShadowModel(unsigned int *lpCurDMA, struct _mdlm
             }
         } else {
 
-            for (lpMapMdlMng = &MdlMng[MDLMNG_OBJ]; lpMapMdlMng < &MdlMng[MDLMNG_MAP_END]; lpMapMdlMng++) {
+            for (lpMapMdlMng = &MdlMng[MDLMNG_OBJ]; lpMapMdlMng < &MdlMng[MDLMNG_ITEM]; lpMapMdlMng++) {
                 if (lpMapMdlMng->bUse)
                     if (lpMapMdlMng->lpMdlData->DropShadow == 2)
                         if (CheckDrawModel(lpMapMdlMng))
@@ -1899,8 +1899,8 @@ static int CheckInnerShadow(VMDBOUNDBOX *lpBoundBox)
 
 
 static int CheckCylinderInnerSquare(short (*MinMaxVertex)[3], float *Pos, float *Vec)
-{ int Base; int d1; int d2; int i;
-    int j;
+{
+    int Base, d1, d2, i, j;
     float t;
     float p1;
     float p2;

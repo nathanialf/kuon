@@ -34,9 +34,7 @@
 #define RIDDLE_END 8
 #define RIDDLE_FREE 9
 
-/* The first models a riddle owns. Derived names. */
-#define MDLMNG_RIDDLE 219
-#define MDLDATA_RIDDLE 124
+/* The models of the third riddle. Derived names. */
 #define MDLMNG_R003_BUTTON (MDLMNG_RIDDLE + 1)
 #define MDLMNG_R003_BOX (MDLMNG_R003_BUTTON + 7)
 
@@ -124,6 +122,8 @@ static void Riddle003BlockUpdate(void);
 static void Riddle003UpdateAmbient(void);
 static void Riddle003PushButton(GODSHELF *lpGodShelf, unsigned char CurId);
 static int Riddle003CheckComplete(void);
+
+
 
 
 
@@ -390,8 +390,8 @@ static void InitRiddle001(void)
     int i;
     PELORUS *lpPelorus = &RiddleMng.Pelorus;
     struct _mdlmng *lpMdlMng = &MdlMng[MDLMNG_RIDDLE];
-    MDL_DATA *lpMdlData = &MdlData[MDLDATA_RIDDLE]; struct _mdlmng *lpMdlMng1; struct _mdlmng *lpMdlMng2; struct _mdlmng *lpMdlMng3; VMDOBJ *lpVmdObj1; VMDOBJ *lpVmdObj2;
-    VMDOBJ *lpVmdObj3;
+    MDL_DATA *lpMdlData = &MdlData[MDLDATA_RIDDLE]; struct _mdlmng *lpMdlMng1, *lpMdlMng2, *lpMdlMng3;
+    VMDOBJ *lpVmdObj1, *lpVmdObj2, *lpVmdObj3;
     RemapBinderFile(RiddleMng.lpRiddleBuf);
 
     for (i = 0; i < 4; i++) {
