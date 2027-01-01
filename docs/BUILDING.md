@@ -1,12 +1,9 @@
 # Building
 
-Branch `main` has four targets: `aug2`, the preview build of 2004-08-02,
-`usa`, the USA retail ELF, `pal`, the European one, and `kor`, the Korean one.
-The steps below are written for `aug2`; what the other three have of their own is
-under "The targets `usa`, `pal` and `kor`". The text of the Japanese ELF (`jpn`) is in
-the tree, but one function of it is open, so it is held: no configured target
-(`tools/kuon_version.py`). `VERSION=jpn tools/build.sh gate` builds it, from
-`baserom/Kuon_JPN.iso`, and fails.
+Branch `main` has five targets: `aug2`, the preview build of 2004-08-02,
+`usa`, the USA retail ELF, `pal`, the European one, `jpn`, the Japanese one, and
+`kor`, the Korean one. The steps below are written for `aug2`; what the other four
+have of their own is under "The targets `usa`, `pal`, `jpn` and `kor`".
 
 ## Requirements
 
@@ -54,19 +51,21 @@ gate: OK [aug2] build/aug2/kuon.elf loaded segment SHA-1 294a1d49a96589c9caf6883
 That SHA-1 is the loaded segment's. The one in `config/sha1sums.aug2.txt` is
 the whole base ELF's, and identifies your input.
 
-### The targets `usa`, `pal` and `kor`
+### The targets `usa`, `pal`, `jpn` and `kor`
 
 ```sh
 ln -s "/path/to/your/USA retail image" baserom/Kuon_USA.iso
 VERSION=usa ./build.sh
 ln -s "/path/to/your/European image" baserom/Kuon_PAL.iso
 VERSION=pal ./build.sh
+ln -s "/path/to/your/Japanese image" baserom/Kuon_JPN.iso
+VERSION=jpn ./build.sh
 ln -s "/path/to/your/Korean image" baserom/Kuon_KOR.iso
 VERSION=kor ./build.sh
 ```
 
 `VERSION=<slug>` before any command picks the target; `tools/build.sh gate-all`
-builds all four. **Each of the three needs `aug2`'s disc as well** (accepted for
+builds all five. **Each of the four needs `aug2`'s disc as well** (accepted for
 `usa` by the ruling of 2026-12-31): their ELFs are
 stripped, and the types and names of the content tables are read from `aug2`'s
 ELF (`described_by` in `tools/kuon_version.py`). The values are the target's own.
@@ -75,6 +74,7 @@ The gate is the whole file's SHA-1:
 ```
 gate: OK [usa] build/usa/kuon.elf SHA-1 daaee74780e8294dd27f06c8649a1d08a141734b (1409200 bytes)
 gate: OK [pal] build/pal/kuon.elf SHA-1 bd495fc0bb5b905b2459ac2441622d19c33bad42 (1434928 bytes)
+gate: OK [jpn] build/jpn/kuon.elf SHA-1 da035f4d0075fa441ebb2a202e1d7785f40b5769 (1394992 bytes)
 gate: OK [kor] build/kor/kuon.elf SHA-1 681ff3bb7e34d5c147d1d99aea4a01cf01a223e8 (1404592 bytes)
 ```
 
@@ -312,7 +312,7 @@ says what else could give the same bytes. Each study is a program that can be
 run again and a document that holds its tables:
 
 ```sh
-.venv/bin/python -I tools/proof/inline_proof.py --check    # docs/INLINE_PROOF.md: the `inline` keyword, 30 definitions
+.venv/bin/python -I tools/proof/inline_proof.py --check    # docs/INLINE_PROOF.md: the `inline` keyword, 31 definitions
 .venv/bin/python -I tools/proof/ptclmng_proof.py --check   # docs/PTCLMNG_PROOF.md: the conversion in PtclMng.c, 5 uses
 .venv/bin/python -I tools/proof/sghmode_proof.py --check   # docs/SGHMODE_PROOF.md: the emptied `switch` in sghMode.c
 .venv/bin/python -I tools/proof/audit.py --check           # docs/AUDIT.md: every flag, link setting, allowed exception and derived text taken out (runs the three above; 20 to 35 minutes)

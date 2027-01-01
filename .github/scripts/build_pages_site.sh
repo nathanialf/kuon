@@ -4,12 +4,10 @@
 #
 # Run by .github/workflows/pages.yml on a push to main. Layout produced:
 #   _site/index.html          the dashboard page (docs/index.html)
-#   _site/<slug>/progress.json   one target's data, from docs/<slug>/: aug2 (the
-#   _site/<slug>/PROGRESS.md     preview build), usa, pal, kor, jpn
-#                             A target without data has not passed its gate
-#                             (tools/progress.py writes none for it, nor for a
-#                             held one): that leaves a notice and no file, and
-#                             the page then does not offer it
+#   _site/aug2/progress.json  the preview build's data (docs/aug2/, this branch)
+#   _site/aug2/PROGRESS.md
+#   _site/usa/..., pal/..., jpn/..., kor/...
+#                             the same for the USA, European, Japanese and Korean disc
 #   _site/progress.json       a root copy of the default target's data, the
 #   _site/PROGRESS.md         page's fallback when a <slug>/ fetch misses
 #
@@ -20,7 +18,7 @@
 # =============================================================================
 set -euo pipefail
 
-SLUGS="aug2 usa pal kor jpn"
+SLUGS="aug2 usa pal jpn kor"
 DEFAULT_SLUG="aug2"
 DATA_FILES="progress.json PROGRESS.md"
 

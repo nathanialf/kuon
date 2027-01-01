@@ -1,8 +1,7 @@
 # What `jpn` differs from `aug2` in
 
 The Japanese retail ELF (2004-02-13) against the preview build (2004-08-02),
-both built from the sources of `main`. `jpn` is **held**: one function is not
-matched ("What is open"), so it is not in `gate-all`. Sources: the functions of
+both built from the sources of `main`. Sources: the functions of
 the two builds compared by their link maps with relocated fields masked, and the
 `VERSION_JPN` blocks of the files named. `jpn` is the oldest of the five
 (`docs/TARGETS.md`, "In order of time"): most of it is what the developer had
@@ -19,13 +18,12 @@ instructions: 52 of `MGPad.c`, 41 of `GameFunc.c`, 30 each of `menu_util.c` and
 `TMKSpriteInit.c`, 12 of `sghMsg.c`, 10 of `sghPad.c`, 9 of `Title.c`, 8 of
 `Msg.c`, 5 or fewer in each other file.
 
-## What is open
+## `RhrCheckHit`
 
-`RhrCheckHit` (`Rta.c`, 0x169940). On the disc it calls `GetMdlObjWMat` and
-`GetDist_`; the shared text makes the compiler expand both. Its 668 bytes are
-`aug2`'s but for addresses, and so are the two functions it calls. With the two
-calls left standing the whole ELF has the disc's SHA-1, so nothing else is open.
-What was tried is in `docs/DECISIONS.md`, "`jpn` on `main`, held by one function".
+On the disc `RhrCheckHit` (`Rta.c`, 0x169940) calls `GetMdlObjWMat` and `GetDist_`,
+which the file's other functions have expanded. Its 668 bytes are `aug2`'s but for
+addresses. The shared text gives both: its helper `RhrCheckHitParam` has the
+keyword `inline` (`docs/INLINE_PROOF.md`, case F).
 
 ## Text of one and two byte characters
 

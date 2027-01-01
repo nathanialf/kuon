@@ -2,10 +2,11 @@ name: Deploy progress dashboard
 
 # Publish the progress dashboard to GitHub Pages.
 #
-# The targets are the five of docs/TARGETS.md, all on `main`; one that is held
-# (jpn) has no data and is not offered. The site is assembled by
-# .github/scripts/build_pages_site.sh from docs/index.html and
-# docs/<slug>/{progress.json,PROGRESS.md}. It runs on a push to main.
+# `aug2` (the preview build of 2004-08-02), `usa` (USA retail, SLUS-21007),
+# `pal` (PAL retail, SLES-53411), `jpn` (Japanese retail, SLPS-25329) and `kor`
+# (Korean retail, SLKA-25171) are on `main`. The site is assembled by
+# .github/scripts/build_pages_site.sh from main's docs/index.html and
+# docs/{aug2,usa,pal,jpn,kor}/{progress.json,PROGRESS.md}. It runs on a push to main.
 on:
   push:
     branches: [main]

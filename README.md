@@ -4,8 +4,8 @@ A matching decompilation of Kuon (FromSoftware, 2004, PlayStation 2): C
 source that, compiled and linked with the developer's own tools, gives the
 game's boot ELF.
 
-There are five targets. `main` builds `aug2`, `usa`, `pal` and `kor` from
-one set of sources, which holds `jpn`'s text too (`docs/DECISIONS.md` D7):
+There are five targets. `main` builds all of them from
+one set of sources (`docs/DECISIONS.md` D7):
 
 | slug | branch | base ELF | what every commit proves |
 |---|---|---|---|
@@ -13,7 +13,7 @@ one set of sources, which holds `jpn`'s text too (`docs/DECISIONS.md` D7):
 | `usa` | `main` | the USA retail disc, SLUS-21007 | the whole file has the disc's SHA-1 |
 | `pal` | `main` | the European disc, SLES-53411 | the same |
 | `kor` | `main` | the Korean disc, SLKA-25171 | the same |
-| `jpn` | `main` | the Japanese disc, SLPS-25329 | nothing yet: its text is in the tree, one function is open |
+| `jpn` | `main` | the Japanese disc, SLPS-25329 | the same |
 
 Every known release, preview and promotional disc, held or not, is listed in
 `docs/TARGETS.md`, "Known versions".
@@ -28,7 +28,7 @@ from that ELF (`docs/LEGAL.md`) and compares the result with it.
 
 ## State
 
-Every function of the four ELFs comes from source, and the build takes nothing
+Every function of the five ELFs comes from source, and the build takes nothing
 from your ELF but the content tables' values. The figures are in
 `docs/<slug>/PROGRESS.md` and on the dashboard page (`docs/index.html`).
 

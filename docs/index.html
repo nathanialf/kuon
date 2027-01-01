@@ -412,9 +412,8 @@
                 aria-label="Korean retail (SLKA-25171)" title="Korean retail, SLKA-25171 (branch main)">
           <span>Korean retail</span>
         </button>
-        <!-- Shown only when the deploy published its data (the branch exists). -->
-        <button type="button" class="seg-btn" role="radio" data-v="jpn" aria-checked="false" tabindex="-1" hidden
-                aria-label="Japanese retail (SLPS-25329), not started" title="Japanese retail, SLPS-25329 (branch jpn), not started">
+        <button type="button" class="seg-btn" role="radio" data-v="jpn" aria-checked="false" tabindex="-1"
+                aria-label="Japanese retail (SLPS-25329)" title="Japanese retail, SLPS-25329 (branch main)">
           <span>Japanese retail</span>
         </button>
       </div>
@@ -603,8 +602,8 @@ document.getElementById("expand").addEventListener("change", e=>{
     .forEach(n=> setOpen(n, e.target.checked));
 });
 
-// The five targets, all on branch `main`. A held one (`jpn`) has no
-// docs/<slug>/progress.json, and the picker does not offer it.
+// On branch `main` the preview build of 2004-08-02 (slug `aug2`), the USA retail
+// disc (`usa`), the European (`pal`), the Japanese (`jpn`) and the Korean disc (`kor`).
 const VLABEL = { aug2: "Preview build of 2004-08-02", usa: "USA retail (SLUS-21007)", pal: "PAL retail (SLES-53411)",
                  jpn: "Japanese retail (SLPS-25329)", kor: "Korean retail (SLKA-25171)" };
 const VBRANCH = { aug2: "main", usa: "main", pal: "main", jpn: "main", kor: "main" };
@@ -616,19 +615,7 @@ function pickVersion(){
   return (h in VLABEL) ? h : VDEFAULT;
 }
 
-const segAll = [...document.querySelectorAll("#vtabs [data-v]")];
-let segBtns = segAll.filter(b => !b.hidden);
-
-// A target marked `hidden` in the markup joins the picker when its data was
-// published; without it the picker is as if the target did not exist.
-segAll.filter(b => b.hidden).forEach(b =>
-  fetch(`${b.dataset.v}/progress.json`, { method: "HEAD" }).then(r=>{
-    if(!r.ok) return;
-    b.hidden = false;
-    segBtns = segAll.filter(x => !x.hidden);
-    syncSeg(pickVersion());
-  }).catch(()=>{}));
-
+const segBtns = [...document.querySelectorAll("#vtabs [data-v]")];
 function syncSeg(v){
   segBtns.forEach(b=>{
     const on = b.dataset.v === v;
@@ -647,7 +634,7 @@ function syncSeg(v){
 function selectVersion(v){
   if(pickVersion() === v) syncSeg(v); else location.hash = v;
 }
-segAll.forEach(b => b.addEventListener("click", ()=> selectVersion(b.dataset.v)));
+segBtns.forEach(b => b.addEventListener("click", ()=> selectVersion(b.dataset.v)));
 document.getElementById("vtabs").addEventListener("keydown", e=>{
   const i = segBtns.indexOf(document.activeElement);
   if(i < 0 || e.altKey || e.ctrlKey || e.metaKey) return;

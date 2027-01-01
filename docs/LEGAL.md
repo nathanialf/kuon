@@ -15,8 +15,8 @@ Interactive Entertainment Inc., or any of their affiliates. *Kuon* and
 - Build scripts and tooling written for this project.
 - Documentation written for this project.
 - Configuration that describes how the user's own disc image is checked
-  and how the rebuilt ELF is compared. `<slug>` is `aug2`, `usa`, `pal` or
-  `kor` on `main`, and `jpn` there too, held: the SHA-1 of the expected ELF
+  and how the rebuilt ELF is compared. `<slug>` is `aug2`, `usa`, `pal`, `jpn` or
+  `kor`: the SHA-1 of the expected ELF
   (`config/sha1sums.<slug>.txt`), the list of the ELF's functions as address
   and size (`config/functions.<slug>.txt`), the sources in link order and
   the linker command file (`config/link_order.<slug>.txt`,
@@ -189,12 +189,11 @@ so your contributions can be reviewed for provenance.
 
 `main` targets the preview build of 2004-08-02 (`aug2`),
 the USA retail disc, `SLUS-21007`, published by Agetec (`usa`), the European
-disc, `SLES-53411` (`pal`), and the Korean disc, `SLKA-25171`, published by YBM
-Sisa.com (`kor`); it also holds the text of the Japanese
-disc, `SLPS-25329` (`jpn`), not yet built whole. For
+disc, `SLES-53411` (`pal`), the Japanese disc, `SLPS-25329` (`jpn`), and the
+Korean disc, `SLKA-25171`, published by YBM Sisa.com (`kor`). For
 each, the build reads two files of the user's own image
 (`tools/extract_elf.py`): `SYSTEM.CNF`, to find the boot file, and the boot
-ELF it names (`SLUS_210.07` for `aug2` and `usa`, `SLES_534.11` for `pal`, `SLKA_251.71` for `kor`), which it hashes, writes under gitignored
+ELF it names (`SLUS_210.07` for `aug2` and `usa`, `SLES_534.11` for `pal`, `SLPS_253.29` for `jpn`, `SLKA_251.71` for `kor`), which it hashes, writes under gitignored
 `baserom/<slug>/` and compares the rebuilt ELF against. The build reads no other
 file of the disc. By hand, the symbol tables of the game's own IOP drivers,
 which three of the discs carry, were read for the names of a few functions
@@ -202,8 +201,8 @@ which three of the discs carry, were read for the names of a few functions
 
 The preview build's ELF is not stripped. Its symbol table and debug sections
 are read from the user's copy at build time, and names in this tree come from
-them. The retail ELFs are stripped; `usa`, `pal` and `kor` are built from the same
-sources and have their names. On all four, a name invented from context is marked `/* derived name
+them. The retail ELFs are stripped; `usa`, `pal`, `jpn` and `kor` are built from the same
+sources and have their names. On all five, a name invented from context is marked `/* derived name
 */`. No address is copied from any file other than the user's own ELF: every
 address under `config/` was found in it by this tree's tools.
 

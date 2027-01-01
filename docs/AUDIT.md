@@ -70,7 +70,7 @@ listed as a tie below is a named difference from certainty, not a claim.
 - **Allow lists.** Every assembly statement of the SDK sources breaks the image
   when it is taken out. Parts of some do not: clobber lists, `.set noreorder`,
   and the two `mtc0`/`sync.p` pairs of `InitTLB32MB`, which could be two
-  statements each. They stay as they are. All 30 `inline` rows and all content
+  statements each. They stay as they are. All 31 `inline` definitions and all content
   rows are needed.
 - **Link.** 45 of the lines and options can each go alone. The lines stay: they
   are those of the Metrowerks project template the developer's link file came
@@ -144,14 +144,14 @@ a whole.
 | the game: -str readonly | -str reuse | bytes: first at _start+0x11d; symbols: 5292 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: -str readonly | -str readonly,pool | bytes: first at _start+0x11c; symbols: adds @stringBase0; 1473 with another value, size or binding; .debug: differs; .reginfo: differs | breaks |
 | the game: -str readonly | -str readonly,noreuse | bytes: first at _start+0x114; symbols: 3270 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: -inline auto,deferred,bottomup | dropped | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 367 more; 5450 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
-| the game: -inline auto,deferred,bottomup | without auto | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 367 more; 5443 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: -inline auto,deferred,bottomup | dropped | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 364 more; 5450 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
+| the game: -inline auto,deferred,bottomup | without auto | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 364 more; 5443 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: -inline auto,deferred,bottomup | without deferred | bytes: first at _start+0x11d; symbols: adds AddRelation, AllocEmitter, CalcFog and 152 more; 5437 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: -inline auto,deferred,bottomup | without bottomup | bytes: first at _start+0x11c; symbols: lacks CalcMi3ObjectMatrix, CheckE003RollState, CheckE011RollState and 4 more; adds CallRpcSyncWait, CheckMyEquipSet, CheckMyNearEnemy and 19 more; 5350 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: -inline auto,deferred,bottomup | -inline on | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 367 more; 5450 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: -inline auto,deferred,bottomup | -inline smart | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 367 more; 5450 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: -inline auto,deferred,bottomup | -inline off | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 370 more; 5450 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: -inline auto,deferred,bottomup | -inline auto,deferred,bottomup,level=1 | bytes: first at _start+0x11c; symbols: adds AllocEmitter, AllocSfx, CalcFog and 69 more; 5416 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: -inline auto,deferred,bottomup | without bottomup | bytes: first at _start+0x11c; symbols: lacks CalcMi3ObjectMatrix, CheckE003RollState, CheckE011RollState and 4 more; adds CallRpcSyncWait, CheckMyEquipSet, CheckMyNearEnemy and 17 more; 5374 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: -inline auto,deferred,bottomup | -inline on | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 364 more; 5450 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: -inline auto,deferred,bottomup | -inline smart | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 364 more; 5450 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: -inline auto,deferred,bottomup | -inline off | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 368 more; 5450 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: -inline auto,deferred,bottomup | -inline auto,deferred,bottomup,level=1 | bytes: first at _start+0x11d; symbols: adds AllocEmitter, AllocSfx, CalcFog and 68 more; 5415 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: -inline auto,deferred,bottomup | -inline auto,deferred,bottomup,level=4 | nothing | ties |
 | the game: -inline auto,deferred,bottomup | -inline auto,deferred,bottomup,level=8 | nothing | ties |
 | the game: -enum min | dropped | bytes: first at _start+0x11d; symbols: 4601 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
@@ -596,7 +596,7 @@ Each row of `tools/content_allow.txt`:
 
 ## The proofs with a driver of their own
 
-`inline_proof.py minimal` takes the keyword from each of the 30 definitions
+`inline_proof.py minimal` takes the keyword from each of the 31 definitions
 alone; the other two are run whole against their documents.
 
 <!-- drivers -->
@@ -604,7 +604,7 @@ alone; the other two are run whole against their documents.
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
-| inline_proof.py minimal | minimal | 30 rows, 0 untested: 30 needed | OK |
+| inline_proof.py minimal | minimal | 31 rows, 0 untested: 31 needed | OK |
 | ptclmng_proof.py --check | image | 7 rows, 0 untested: 5 AHEAD, 2 IN PLACE | OK |
 | ptclmng_proof.py --check | makers | 29 rows, 0 untested: 27 read, 1 never, 1 one | OK |
 | ptclmng_proof.py --check | classes | 18 rows, 0 untested: 11 no, 2 fits, needs: variable, 1 fits, needs: a counter added to the address, 1 fits, needs: a loop without a call, 1 fits, needs: conversion, 1 fits, needs: variable, helper, switch, 1 fits, needs: variable, type | OK |
@@ -1055,7 +1055,7 @@ Global functions that the image has no symbol of, with `static`:
 | ReadSceneMdl (src/Scene.c:241) | `static`; nothing in its file calls it | nothing | TIES |
 | DrawShadowVolume (src/ShadowVolume.c:330) | `static`; nothing in its file calls it | nothing | TIES |
 | CsMngGetBufType (src/ClothSimulator.c:309) | `static`; nothing in its file calls it | nothing | TIES |
-| RhrGetIntPos (src/Rta.c:1282) | `static`; nothing in its file calls it | nothing | TIES |
+| RhrGetIntPos (src/Rta.c:1267) | `static`; nothing in its file calls it | nothing | TIES |
 | FontPrint (src/Font.c:431) | `static`; nothing in its file calls it | nothing | TIES |
 | FontGetSize (src/Font.c:518) | `static`; nothing in its file calls it | nothing | TIES |
 | UpdateDizzyWorm (src/Dizzy.c:1013) | `static`; nothing in its file calls it | nothing | TIES |
@@ -1143,7 +1143,7 @@ Helpers that the image has no copy of, each as a macro where it is called. Only
 the rows that do not break a witness are listed; the count is of all.
 
 <!-- helpers -->
-638 rows, 0 untested: 499 breaks, 69 COUNTER ONLY, 36 TIES, 34 no macro
+634 rows, 0 untested: 495 breaks, 69 COUNTER ONLY, 36 TIES, 34 no macro
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
@@ -1167,7 +1167,7 @@ the rows that do not break a witness are listed; the count is of all.
 | EnePullInProc (src/Ene.c:1136) | a macro | nothing | TIES |
 | EnePullInProc (src/Ene.c:1136) | a macro with a local for each argument | nothing | TIES |
 | CheckClothStop (src/ClothSimulator.c:9) | a macro | nothing | TIES |
-| RtaMngReadBnd (src/Rta.c:63) | a macro | counter: 0 equal intervals lost, 0 won; off by 162, as landed 163 | COUNTER ONLY |
+| RtaMngReadBnd (src/Rta.c:63) | a macro | counter: 0 equal intervals lost, 0 won; off by 244, as landed 245 | COUNTER ONLY |
 | IsScript (fslib/lib/fslibscr.c:118) | a macro | nothing | TIES |
 | ReplaceText (fslib/lib/FsFont.c:66) | a macro | compile: illegal implicit conversion from 'unsigned short[512]' to | no macro |
 | BeginText (fslib/lib/FsFont.c:84) | a macro | nothing | TIES |

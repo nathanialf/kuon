@@ -41,7 +41,7 @@ ones it kept nowhere.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `Seimei/fslib/lib` | 40 |  |  | 33 |  | 53 | 75 | 21 | 22 | 3 | 2 |
 | `Seimei/lib` | 3 |  |  | 2 |  |  |  | 1 |  |  |  |
-| `Seimei/src` | 171 | 2 | 2 | 189 | 8 | 62 | 311 | 94 | 197 | 149 | 3 |
+| `Seimei/src` | 169 | 2 | 2 | 189 | 8 | 62 | 311 | 94 | 197 | 149 | 3 |
 | `Seimei/src/FrontEnd` | 14 |  |  |  |  | 14 | 11 |  | 7 | 2 |  |
 | `Seimei/src/MiniGame` | 17 |  |  | 22 |  | 30 | 54 | 5 | 103 | 3 |  |
 | `Seimei/src/Sound` | 16 |  |  | 27 |  | 30 | 22 | 14 | 5 | 2 |  |
@@ -64,11 +64,11 @@ ones it kept nowhere.
 | `src/sce/libpad` |  |  | 1 | 2 | 24 |  | 1 |  |  |  | 5 |
 | `src/sce/libsdr` |  |  |  | 1 | 1 |  |  |  |  |  |  |
 | `src/sce/libvu0` |  |  |  | 1 |  |  |  |  |  |  |  |
-| **all** | 490 | 33 | 17 | 433 | 643 | 235 | 794 | 244 | 473 | 599 | 73 |
+| **all** | 488 | 33 | 17 | 433 | 643 | 235 | 794 | 244 | 473 | 599 | 73 |
 
 | Kind | Derived | of these in a version's text | Public | Why it stays |
 |---|---:|---:|---:|---|
-| function | 490 | 3 | 15 | never emitted: its calls are expanded in place and `.symtab` has only what was linked; or a later version's |
+| function | 488 | 3 | 15 | never emitted: its calls are expanded in place and `.symtab` has only what was linked; or a later version's |
 | variable | 33 | 3 | 58 | a later version's own; an array sized at compile time; a kernel patch's, linked as bytes without symbols |
 | record or enumeration tag | 17 | 0 | 23 | in a file without `.debug` (`src/`), or no emitted function used the record |
 | typedef | 433 | 0 | 128 | `.debug` has the record without a name when it had no tag: a typedef's name is not recorded |
