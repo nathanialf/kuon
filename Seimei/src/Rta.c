@@ -457,11 +457,11 @@ static void GetWindVec(float *wind_vec, float *pos, int id) /* derived name */
     wind_vec[1] = 0.0f;
     wind_vec[2] = 0.0f;
     wind_vec[3] = 1.01f;
-    if (GameSt.GameMode == 2)
+    if (GameSt.GameMode == GAME_MODE_MENU)
     {
         KnMenuWindMng_GetWindVec(wind_vec, pos, id);
     }
-    if (GameSt.GameMode == 0 || GameSt.GameMode == 1)
+    if (GameSt.GameMode == GAME_MODE_GAME || GameSt.GameMode == GAME_MODE_DRAMA)
     {
         lpBlast = GetFirstBlastDir();
         if (lpBlast)

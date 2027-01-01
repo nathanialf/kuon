@@ -57,14 +57,14 @@ static void InitS0034Event000(EVENT_MNG_ST *lpEvent)
     if (GameSt.PlayerId == 1) {
 
 
-        struct _mdlmng *lpObj = &MdlMng[GetMdlMngIndexByCtrlId(1, 10) + MDLMNG_OBJ];
+        struct _mdlmng *lpObj = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_OBJ, 10) + MDLMNG_OBJ];
         FreeMdlMng(lpObj);
 
-        lpEvent->lpMdl[0] = &MdlMng[GetMdlMngIndexByCtrlId(1, 2) + MDLMNG_OBJ];
+        lpEvent->lpMdl[0] = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_OBJ, 2) + MDLMNG_OBJ];
 
         if (!CheckEventFlag(1365)) {
             EasyEneAppear(4);
-            lpEvent->lpMdl[1] = &MdlMng[GetMdlMngIndexByCtrlId(2, 4) + MDLMNG_ENE];
+            lpEvent->lpMdl[1] = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_ENE, 4) + MDLMNG_ENE];
         }
 
         if (!CheckEventFlag(1364)) {

@@ -143,7 +143,7 @@ void SetPeepCamera(int PeepNo)
     if (GetCamCtrlMode() == 0) {
         if (PeepNo < sizeof(PeepCameraInfo) / sizeof(PEEP_CAMERA_INFO)) {
 
-            SetCamCtrlMode(2);
+            SetCamCtrlMode(CAM_CTRL_PEEP);
             PeepCamera.lpInfo = &PeepCameraInfo[PeepNo];
             PeepCamera.CamIndex = lpCamInfo->nowIndex;
             PeepCamera.CamLock = PeepNo == 2;
@@ -151,7 +151,7 @@ void SetPeepCamera(int PeepNo)
             PeepCamera.CancelOff = PeepNo == 5;
 
             PeepCamera.Status = PEEP_START;
-            SetFadeMng(1, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_OUT, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
 
 
 
@@ -168,7 +168,7 @@ void SetPeepCamera(int PeepNo)
 int StopPeepCamera(void)
 {
     if (PeepCamera.Status == PEEP_PLAY) {
-        SetFadeMng(1, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+        SetFadeMng(FADE_OUT, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
         PeepCamera.Status = PEEP_END;
         return 1;
     }
@@ -227,7 +227,7 @@ void UpdatePeepCamera(void)
             DrawSetViewRange();
 
             FECard_Enable_Draw(0);
-            SetFadeMng(0, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_IN, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
             if (PeepCamera.Mask) {
                 GameSt.PeepMask = 1;
                 if (CheckEventFlag(120)) PeepCamera.Status++;
@@ -248,13 +248,13 @@ void UpdatePeepCamera(void)
         break;
     case PEEP_PLAY:
         if (ControlPeepCamera()) {
-            SetFadeMng(1, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+            SetFadeMng(FADE_OUT, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
             PeepCamera.Status++;
         }
         else {
             if (PeepCamera.lpInfo->CtrlEventFunc != NULL) {
                 if (PeepCamera.lpInfo->CtrlEventFunc()) {
-                    SetFadeMng(1, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+                    SetFadeMng(FADE_OUT, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
                     PeepCamera.Status++;
                 }
             }
@@ -275,8 +275,8 @@ void UpdatePeepCamera(void)
             SetCamReverb(PeepCamera.lpCamPath);
 
             FECard_Enable_Draw(1);
-            SetFadeMng(0, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
-            SetCamCtrlMode(0);
+            SetFadeMng(FADE_IN, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+            SetCamCtrlMode(CAM_CTRL_PATH);
 
             SetMyDizzy(1);
 

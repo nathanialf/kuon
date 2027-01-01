@@ -35,7 +35,7 @@
 #define RIDDLE_FREE 9
 
 /* The models of the third riddle. Derived names. */
-#define MDLMNG_R003_BUTTON (MDLMNG_RIDDLE + 1)
+#define MDLMNG_R003_BUTTON (MDLMNG_DRAMA + 1)
 #define MDLMNG_R003_BOX (MDLMNG_R003_BUTTON + 7)
 
 typedef struct {
@@ -149,7 +149,7 @@ static int Riddle003CheckComplete(void);
 
 void SetRiddleMode(int RiddleNo)
 {
-    SetFadeMng(5, (int[4]){0, 0, 0, 0}, 30, NULL, StartRiddleModeFunc, 0, 0);
+    SetFadeMng(FADE_OUT_KEEP, (int[4]){0, 0, 0, 0}, 30, NULL, StartRiddleModeFunc, 0, 0);
     RiddleMng.State = RIDDLE_FADEIN;
     RiddleMng.No = RiddleNo;
     RiddleMng.Result = -1;
@@ -199,9 +199,9 @@ void SetRiddleData(void)
     PadUpdate();
 
 
-    GameSt.GameMode = 3;
+    GameSt.GameMode = GAME_MODE_RIDDLE;
 
-    SetCamCtrlMode(1);
+    SetCamCtrlMode(CAM_CTRL_EVENT);
     SetCameraPos((sceVu0FVECTOR){0.0f, 0.0f, 0.0f, 1.0f});
     SetCameraAng((sceVu0FVECTOR){0.0f, 0.0f, 0.0f, 1.0f});
     lpDrawMng->fov = PI / 4.0f;
@@ -209,7 +209,7 @@ void SetRiddleData(void)
 
     DrawCalcView();
 
-    SetFadeMng(0, (int[4]){0, 0, 0, 0}, 50, NULL, NULL, 0, 0);
+    SetFadeMng(FADE_IN, (int[4]){0, 0, 0, 0}, 50, NULL, NULL, 0, 0);
 
     switch (RiddleMng.No) {
     case 1:
@@ -241,7 +241,7 @@ void SetRiddleData(void)
 static void FreeRiddleMdlMng(void)
 {
     int i;
-    struct _mdlmng *lpMdlMng = &MdlMng[MDLMNG_RIDDLE];
+    struct _mdlmng *lpMdlMng = &MdlMng[MDLMNG_DRAMA];
 
     switch (RiddleMng.No) {
     case 1:
@@ -264,7 +264,7 @@ static void FreeRiddleMdlMng(void)
 static void FreeRiddleMdlData(void)
 {
     int i;
-    MDL_DATA *lpMdlData = &MdlData[MDLDATA_RIDDLE];
+    MDL_DATA *lpMdlData = &MdlData[MDLDATA_DRAMA];
 
     switch (RiddleMng.No) {
     case 1:
@@ -293,9 +293,9 @@ void CheckRiddleFree(void)
         FreeRiddleMdlData();
         RiddleMng.State = RIDDLE_NONE;
 
-        GameSt.GameMode = 0;
+        GameSt.GameMode = GAME_MODE_GAME;
 
-        SetCamCtrlMode(0);
+        SetCamCtrlMode(CAM_CTRL_PATH);
 
         FECard_Enable_Draw(1);
     }
@@ -312,7 +312,7 @@ void CheckFreeRiddleData(void)
         FreeRiddleMdlMng();
         FreeRiddleMdlData();
 
-        GameSt.GameMode = 0;
+        GameSt.GameMode = GAME_MODE_GAME;
     }
 }
 
@@ -389,15 +389,15 @@ static void InitRiddle001(void)
 {
     int i;
     PELORUS *lpPelorus = &RiddleMng.Pelorus;
-    struct _mdlmng *lpMdlMng = &MdlMng[MDLMNG_RIDDLE];
-    MDL_DATA *lpMdlData = &MdlData[MDLDATA_RIDDLE]; struct _mdlmng *lpMdlMng1, *lpMdlMng2, *lpMdlMng3;
+    struct _mdlmng *lpMdlMng = &MdlMng[MDLMNG_DRAMA];
+    MDL_DATA *lpMdlData = &MdlData[MDLDATA_DRAMA]; struct _mdlmng *lpMdlMng1, *lpMdlMng2, *lpMdlMng3;
     VMDOBJ *lpVmdObj1, *lpVmdObj2, *lpVmdObj3;
     RemapBinderFile(RiddleMng.lpRiddleBuf);
 
     for (i = 0; i < 4; i++) {
         lpMdlData->lpBndFile = (void *)GetBindOffsetByIndex((BINDHEAD *)RiddleMng.lpRiddleBuf, i);
         RemapBinderFile(lpMdlData->lpBndFile);
-        SetMdlBndFile(i + MDLDATA_RIDDLE);
+        SetMdlBndFile(i + MDLDATA_DRAMA);
         SetMdlMng(lpMdlMng, lpMdlData);
 
         lpMdlMng->Pos[0] = 0.0f;
@@ -417,9 +417,9 @@ static void InitRiddle001(void)
 
 
 
-    lpMdlMng1 = &MdlMng[MDLMNG_RIDDLE + 1];
-    lpMdlMng2 = &MdlMng[MDLMNG_RIDDLE + 2];
-    lpMdlMng3 = &MdlMng[MDLMNG_RIDDLE + 3];
+    lpMdlMng1 = &MdlMng[MDLMNG_DRAMA + 1];
+    lpMdlMng2 = &MdlMng[MDLMNG_DRAMA + 2];
+    lpMdlMng3 = &MdlMng[MDLMNG_DRAMA + 3];
 
 
 
@@ -452,10 +452,10 @@ static void PlayRiddle001(void)
 {
     PELORUS *lpPelorus = &RiddleMng.Pelorus;
     PADDATA *lpPad = lpPadData[GameSt.padport];
-    struct _mdlmng *lpMdlMng0 = &MdlMng[MDLMNG_RIDDLE];
-    struct _mdlmng *lpMdlMng1 = &MdlMng[MDLMNG_RIDDLE + 1];
-    struct _mdlmng *lpMdlMng2 = &MdlMng[MDLMNG_RIDDLE + 2];
-    struct _mdlmng *lpMdlMng3 = &MdlMng[MDLMNG_RIDDLE + 3];
+    struct _mdlmng *lpMdlMng0 = &MdlMng[MDLMNG_DRAMA];
+    struct _mdlmng *lpMdlMng1 = &MdlMng[MDLMNG_DRAMA + 1];
+    struct _mdlmng *lpMdlMng2 = &MdlMng[MDLMNG_DRAMA + 2];
+    struct _mdlmng *lpMdlMng3 = &MdlMng[MDLMNG_DRAMA + 3];
     VMDOBJ *lpVmdObj1;
     VMDOBJ *lpVmdObj2;
     VMDOBJ *lpVmdObj3;
@@ -498,7 +498,7 @@ static void PlayRiddle001(void)
             }
             else if (lpPad->edge.bit.Rdown) {
 
-                SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
+                SetFadeMng(FADE_OUT_IN, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
                 RiddleMng.State = RIDDLE_FADEOUT;
                 RiddleMng.Result = 0;
             }
@@ -622,7 +622,7 @@ static void PlayRiddle001(void)
 
 
                     RiddleMng.Result = 1;
-                    SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
+                    SetFadeMng(FADE_OUT_IN, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
                     RiddleMng.State = RIDDLE_FADEOUT;
                     SND_Play2D(1060, 100, 0);
                     lpMdlMng0->AmbientCol[0] = 0.9f;
@@ -670,15 +670,15 @@ static void InitRiddle002(void)
 {
     int i;
     BUDDHIST *lpBuddhist = &RiddleMng.Buddhist;
-    struct _mdlmng *lpMdlMng = &MdlMng[MDLMNG_RIDDLE];
-    MDL_DATA *lpMdlData = &MdlData[MDLDATA_RIDDLE];
+    struct _mdlmng *lpMdlMng = &MdlMng[MDLMNG_DRAMA];
+    MDL_DATA *lpMdlData = &MdlData[MDLDATA_DRAMA];
 
     RemapBinderFile(RiddleMng.lpRiddleBuf);
 
     for (i = 0; i < 4; i++) {
         lpMdlData->lpBndFile = (void *)GetBindOffsetByIndex((BINDHEAD *)RiddleMng.lpRiddleBuf, i);
         RemapBinderFile(lpMdlData->lpBndFile);
-        SetMdlBndFile(i + MDLDATA_RIDDLE);
+        SetMdlBndFile(i + MDLDATA_DRAMA);
         SetMdlMng(lpMdlMng, lpMdlData);
 
         lpMdlMng->Pos[0] = 0.0f;
@@ -718,7 +718,7 @@ static void PlayRiddle002(void)
 {
     BUDDHIST *lpBuddhist = &RiddleMng.Buddhist;
     PADDATA *lpPad = lpPadData[GameSt.padport];
-    struct _mdlmng *lpBaseMdl = &MdlMng[MDLMNG_RIDDLE];
+    struct _mdlmng *lpBaseMdl = &MdlMng[MDLMNG_DRAMA];
     struct _mdlmng *lpWoodMdl;
     struct _animCtrl *lpWoodAnimCtrl;
     sceVu0FVECTOR CurPos;
@@ -729,16 +729,16 @@ static void PlayRiddle002(void)
         return;
     }
     if (lpBuddhist->WoodBoard[0] == 255) {
-        lpWoodMdl = &MdlMng[MDLMNG_RIDDLE + 1];
+        lpWoodMdl = &MdlMng[MDLMNG_DRAMA + 1];
         lpWoodAnimCtrl = lpWoodMdl->lpAnimCtrl;
     }
     else if (lpBuddhist->WoodBoard[1] == 255) {
-        lpWoodMdl = &MdlMng[MDLMNG_RIDDLE + 2];
+        lpWoodMdl = &MdlMng[MDLMNG_DRAMA + 2];
 
         lpWoodAnimCtrl = lpWoodMdl->lpAnimCtrl;
     }
     else if (lpBuddhist->WoodBoard[2] == 255) {
-        lpWoodMdl = &MdlMng[MDLMNG_RIDDLE + 3];
+        lpWoodMdl = &MdlMng[MDLMNG_DRAMA + 3];
         lpWoodAnimCtrl = lpWoodMdl->lpAnimCtrl;
     } else
         lpWoodMdl = NULL;
@@ -795,7 +795,7 @@ static void PlayRiddle002(void)
                     RiddleMng.Result = 1;
 
                     SND_Play2D(1060, 100, 0);
-                    SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
+                    SetFadeMng(FADE_OUT_IN, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
                     RiddleMng.State = RIDDLE_FADEOUT;
 
                     ItemMng_Add_Direct(14028, -3);
@@ -823,7 +823,7 @@ static void PlayRiddle002(void)
 
     if (RiddleMng.State != RIDDLE_FADEOUT && RiddleMng.Result != 1) {
         if (lpPad->edge.bit.Rdown) {
-            SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
+            SetFadeMng(FADE_OUT_IN, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
             RiddleMng.State = RIDDLE_FADEOUT;
             RiddleMng.Result = 0;
         }
@@ -939,7 +939,7 @@ static int Riddle002CheckMsg(void)
     case 40:
         if (KnMsgMng_CheckMsgNone()) {
 
-            SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
+            SetFadeMng(FADE_OUT_IN, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
             RiddleMng.State = RIDDLE_FADEOUT;
             RiddleMng.Result = 0;
             lpBuddhist->MsgState = 41;
@@ -968,15 +968,15 @@ static void InitRiddle003(void)
 
     RemapBinderFile(RiddleMng.lpRiddleBuf);
 
-    lpMdlData = &MdlData[MDLDATA_RIDDLE];
+    lpMdlData = &MdlData[MDLDATA_DRAMA];
     for (i = 0; i < 14; i++, lpMdlData++) {
         lpMdlData->lpBndFile = (void *)GetBindOffsetByIndex((BINDHEAD *)RiddleMng.lpRiddleBuf, i);
         RemapBinderFile(lpMdlData->lpBndFile);
-        SetMdlBndFile(i + MDLDATA_RIDDLE);
+        SetMdlBndFile(i + MDLDATA_DRAMA);
     }
 
-    lpMdlMng = &MdlMng[MDLMNG_RIDDLE];
-    lpMdlData = &MdlData[MDLDATA_RIDDLE];
+    lpMdlMng = &MdlMng[MDLMNG_DRAMA];
+    lpMdlData = &MdlData[MDLDATA_DRAMA];
 
 
     SetMdlMng(lpMdlMng, lpMdlData);
@@ -1012,7 +1012,7 @@ static void InitRiddle003(void)
         ChangeAnimParam(lpMdlMng, 0, ((struct _animCtrl *)lpMdlMng->lpAnimCtrl)->MaxFrame);
     }
 
-    lpMdlMng = &MdlMng[MDLMNG_RIDDLE];
+    lpMdlMng = &MdlMng[MDLMNG_DRAMA];
     for (i = 0; i < 20; i++, lpMdlMng++) {
         lpMdlMng->bUseMdlAmbient = 1;
         lpMdlMng->AmbientCol[0] = 0.7f;
@@ -1085,13 +1085,13 @@ static void PlayRiddle003(void)
     if (RiddleMng.State != RIDDLE_FADEOUT && RiddleMng.Result != 1) {
         if (lpPad->edge.bit.Rdown) {
 
-            SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
+            SetFadeMng(FADE_OUT_IN, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
             RiddleMng.State = RIDDLE_FADEOUT;
             RiddleMng.Result = 0;
         }
         else if (lpGodShelf->Complete) {
 
-            SetFadeMng(2, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
+            SetFadeMng(FADE_OUT_IN, (int[4]){0, 0, 0, 0}, 80, EndRiddleModeFunc, NULL, 30, 50);
             RiddleMng.State = RIDDLE_FADEOUT;
             lpGodShelf->Complete = 0;
             RiddleMng.Result = 1;

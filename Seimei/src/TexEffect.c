@@ -319,7 +319,7 @@ unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName,
     *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
     *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpAlphaTexMng->lpTm2->tex1;
     *((unsigned long *)lpCurDMA)++ = GS_TEX1_1;
-    *((unsigned long *)lpCurDMA)++ = 5;
+    *((unsigned long *)lpCurDMA)++ = GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
     *((unsigned long *)lpCurDMA)++ = GS_CLAMP_1;
 
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA(2, 0, 2, 1, 128);
@@ -737,7 +737,7 @@ static unsigned int *MakeCrackTexture(unsigned int *lpCurDMA, TEX_MNG *lpSrcTexM
     *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
     *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpAlphaTexMng->lpTm2->tex1;
     *((unsigned long *)lpCurDMA)++ = GS_TEX1_1;
-    *((unsigned long *)lpCurDMA)++ = 5;
+    *((unsigned long *)lpCurDMA)++ = GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
     *((unsigned long *)lpCurDMA)++ = GS_CLAMP_1;
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA(2, 0, 2, 1, 128);
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;

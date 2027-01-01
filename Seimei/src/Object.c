@@ -386,7 +386,7 @@ static void SetDoorProc(struct _mdlmng *lpDoor, unsigned int AnimID, struct _mdl
     unsigned char DoorType = 0;
     float CamHigh, CamAngX;
 
-    SetCamCtrlMode(1);
+    SetCamCtrlMode(CAM_CTRL_EVENT);
 
     if (lpDoorPrm && lpDoorPrm->no == 20) {
 
@@ -584,7 +584,7 @@ static void ObjDoorProc(struct _mdlmng *lpObj)
         case 20:
         case 21:
             if (CheckAnimEndFrame(lpAnimCtrl)) {
-                SetCamCtrlMode(0);
+                SetCamCtrlMode(CAM_CTRL_PATH);
                 ChangeAnimParam(lpObj, 0, 0.0f);
                 if (lpObj->Target.lpMdl) {
                     ChangeAnimParam(lpObj->Target.lpMdl, 0, 0.0f);

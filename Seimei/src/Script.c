@@ -552,7 +552,7 @@ static void SCR_CheckEnterCircle(SCR_FIFO *ss)
     switch (ss->arg[0].val) { case MDLTYPE_MY:
         lpStart = &MdlMng[MDLMNG_MY]; lpEnd = &MdlMng[MDLMNG_MY + 1]; break;
     case MDLTYPE_ENE: lpStart = &MdlMng[MDLMNG_ENE]; lpEnd = &MdlMng[MDLMNG_EQUIP]; break;
-    case MDLTYPE_EQUIP: lpStart = &MdlMng[MDLMNG_EQUIP]; lpEnd = &MdlMng[MDLMNG_RIDDLE]; break;
+    case MDLTYPE_EQUIP: lpStart = &MdlMng[MDLMNG_EQUIP]; lpEnd = &MdlMng[MDLMNG_DRAMA]; break;
     case MDLTYPE_OBJ: lpStart = &MdlMng[MDLMNG_OBJ]; lpEnd = &MdlMng[MDLMNG_ITEM]; break;
     case MDLTYPE_ITEM: lpStart = &MdlMng[MDLMNG_ITEM]; lpEnd = &MdlMng[MDLMNG_MY]; break;
 
@@ -632,7 +632,7 @@ static void SCR_CheckEnterRectangle(SCR_FIFO *ss)
     switch (ss->arg[0].val) {
     case MDLTYPE_MY: lpStart = &MdlMng[MDLMNG_MY]; lpEnd = &MdlMng[MDLMNG_MY + 1]; break;
     case MDLTYPE_ENE: lpStart = &MdlMng[MDLMNG_ENE]; lpEnd = &MdlMng[MDLMNG_EQUIP]; break;
-    case MDLTYPE_EQUIP: lpStart = &MdlMng[MDLMNG_EQUIP]; lpEnd = &MdlMng[MDLMNG_RIDDLE]; break;
+    case MDLTYPE_EQUIP: lpStart = &MdlMng[MDLMNG_EQUIP]; lpEnd = &MdlMng[MDLMNG_DRAMA]; break;
     case MDLTYPE_OBJ: lpStart = &MdlMng[MDLMNG_OBJ]; lpEnd = &MdlMng[MDLMNG_ITEM]; break;
     case MDLTYPE_ITEM: lpStart = &MdlMng[MDLMNG_ITEM]; lpEnd = &MdlMng[MDLMNG_MY]; break;
 
@@ -1428,7 +1428,7 @@ static void SCR_SendMessageVoiceWithMdlAnim(SCR_FIFO *ss)
 
 static void SCR_StartDrama(SCR_FIFO *ss)
 {
-    SetFadeMng(3, (int[4]){0, 0, 0, 0}, 40, NULL, NULL, 0, 0);
+    SetFadeMng(FADE_DRAMA, (int[4]){0, 0, 0, 0}, 40, NULL, NULL, 0, 0);
     SetFadeDrama(ss->arg[1].val);
 
     ss->kind = 0;
@@ -1460,7 +1460,7 @@ static void SCR_CheckDrama(SCR_FIFO *ss)
 
 static void SCR_SetCamModePath(SCR_FIFO *ss)
 {
-    SetCamCtrlMode(0);
+    SetCamCtrlMode(CAM_CTRL_PATH);
 
     ss->kind = 0;
 }
@@ -1475,7 +1475,7 @@ static void SCR_SetCamModeFree(SCR_FIFO *ss)
 {
     sceVu0FVECTOR Pos;
     sceVu0FVECTOR Ang;
-    SetCamCtrlMode(1);
+    SetCamCtrlMode(CAM_CTRL_EVENT);
 
     Pos[0] = SCR_ARG_F(ss, 0);
     Pos[1] = SCR_ARG_F(ss, 1);
@@ -1908,7 +1908,7 @@ static void SCR_FadeInScreen(SCR_FIFO *ss)
     sceVu0IVECTOR Color = {0, 0, 0, 0};
 
     if (ss->arg[1].val == 1) *(FADE_COLOR *)Color = *(FADE_COLOR *)(int[4]){255, 255, 255, 0};
-    SetFadeMng(0, Color, ss->arg[0].val, NULL, NULL, 0, 0);
+    SetFadeMng(FADE_IN, Color, ss->arg[0].val, NULL, NULL, 0, 0);
 
     ss->kind = 0;
 }
@@ -1924,7 +1924,7 @@ static void SCR_FadeOutScreen(SCR_FIFO *ss)
     sceVu0IVECTOR Color = {0, 0, 0, 0};
 
     if (ss->arg[1].val == 1) *(FADE_COLOR *)Color = *(FADE_COLOR *)(int[4]){255, 255, 255, 0};
-    SetFadeMng(1, Color, ss->arg[0].val, NULL, NULL, 0, 0);
+    SetFadeMng(FADE_OUT, Color, ss->arg[0].val, NULL, NULL, 0, 0);
 
     ss->kind = 0;
 }
@@ -1940,7 +1940,7 @@ static void SCR_FadeOutInScreen(SCR_FIFO *ss)
     sceVu0IVECTOR Color = {0, 0, 0, 0};
 
     if (ss->arg[1].val == 3) *(FADE_COLOR *)Color = *(FADE_COLOR *)(int[4]){255, 255, 255, 0};
-    SetFadeMng(2, Color, ss->arg[0].val, NULL, NULL, ss->arg[1].val,
+    SetFadeMng(FADE_OUT_IN, Color, ss->arg[0].val, NULL, NULL, ss->arg[1].val,
                ss->arg[0].val - ss->arg[2].val);
     ss->kind = 0;
 }
@@ -1956,7 +1956,7 @@ static void SCR_FadeOutSceneLoad(SCR_FIFO *ss)
     sceVu0IVECTOR Color = {0, 0, 0, 0};
 
     if (ss->arg[2].val == 1) *(FADE_COLOR *)Color = *(FADE_COLOR *)(int[4]){255, 255, 255, 0};
-    SetFadeMng(6, Color, ss->arg[0].val, NULL, NULL, ss->arg[1].val, 0);
+    SetFadeMng(FADE_SCENE, Color, ss->arg[0].val, NULL, NULL, ss->arg[1].val, 0);
     SetFadeSceneLoad(ss->arg[3].val, ss->arg[4].val);
 
     ss->kind = 0;
@@ -2407,7 +2407,7 @@ static void SCR_SetFrontEndDraw(SCR_FIFO *ss)
 
 static void SCR_SetMovieLoad(SCR_FIFO *ss)
 {
-    SetFadeMng(7, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+    SetFadeMng(FADE_MOVIE, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
     SetFadeMovieLoad(ss->arg[0].val, ss->arg[1].val, ss->arg[2].val);
     ss->kind = 0;
 }

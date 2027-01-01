@@ -14,7 +14,7 @@
 #include "sce/math.h"
 
 /* The end of the models that cast a shadow: the riddle's twenty are the last. */
-#define MDLMNG_CHAR_END (MDLMNG_RIDDLE + 20) /* derived name */
+#define MDLMNG_CHAR_END (MDLMNG_DRAMA + 20) /* derived name */
 
 /* The cylinder a shadow is cast through, in the space of the model it falls on. */
 typedef struct {
@@ -647,7 +647,7 @@ static unsigned int *MakeAndDrawShadowModel(unsigned int *lpCurDMA, struct _mdlm
     if (lpCurDMA == lpCurDMATop) { return lpCurDMA; }
 
 
-    if (GameSt.GameMode != 4) {
+    if (GameSt.GameMode != GAME_MODE_MINIGAME) {
         if (lpMyMdlMng->bUseMdlLight != 2) {
             for (lpMapMdlMng = &MdlMng[MDLMNG_MAP]; lpMapMdlMng < &MdlMng[MDLMNG_ITEM]; lpMapMdlMng++) {
                 if (lpMapMdlMng->bUse)
@@ -712,7 +712,7 @@ static unsigned int *MakeShadowTexture(unsigned int *lpCurDMA, struct _mdlmng *l
 
     VMDHEAD *lpVmdHead = lpMdlMng->lpMdlData->lpVmdHead;
 
-    if (GameSt.GameMode != 4) {
+    if (GameSt.GameMode != GAME_MODE_MINIGAME) {
 
         if (!lpMdlMng->bUseMdlLight) { POINTLIGHTMNG **lpPointLightMng; float Rate;
             if (!CheckPointLightValid(lpMdlMng, NULL, 1)) { return lpCurDMA; }
@@ -903,7 +903,7 @@ static unsigned int *MakeShadowTexture(unsigned int *lpCurDMA, struct _mdlmng *l
 
 
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
-    *((unsigned long *)lpCurDMA)++ = 5;
+    *((unsigned long *)lpCurDMA)++ = GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
     *((unsigned long *)lpCurDMA)++ = GS_CLAMP_1;
     *((unsigned long *)lpCurDMA)++ = 0x60;
     *((unsigned long *)lpCurDMA)++ = GS_TEX1_1;
@@ -946,7 +946,7 @@ static void UpdateShadowMatrix(struct _mdlmng *lpMdlMng, void *lpAnimCtrlSt,
                                sceVu0FMATRIX ParentMat)
 {
     struct _animCtrl *lpAnimCtrl = lpAnimCtrlSt;
-    if (!(lpAnimCtrl->Flag & 8)) {
+    if (!(lpAnimCtrl->Flag & ANIM_FLAG_NO_WORLD)) {
         sceVu0MulMatrix(lpMdlMng->lpShadowMat[lpAnimCtrl->ObjId], ParentMat, lpAnimCtrl->LocalMat);
     }
 
@@ -1817,7 +1817,7 @@ static int CheckInnerShadow(VMDBOUNDBOX *lpBoundBox)
 
 
 
-    if (GameSt.GameMode == 4)
+    if (GameSt.GameMode == GAME_MODE_MINIGAME)
         return 1;
 
     sceVu0ScaleVector(Vec, InnerShadow.Cylinder.N, InnerShadow.Cylinder.H);

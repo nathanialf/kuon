@@ -678,7 +678,7 @@ static void MyActDoor(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
     float Dist = 1.0f; /* derived name */
 
     if (CheckAnimNumFrame(lpAnimCtrl, 90.0f)) {
-        SetFadeMng(8, (int[4]){0, 0, 0, 0}, 80, NULL, NULL, 30, 50);
+        SetFadeMng(FADE_DOOR, (int[4]){0, 0, 0, 0}, 80, NULL, NULL, 30, 50);
     }
 
     if (CheckAnimEndFrame(lpAnimCtrl)) {

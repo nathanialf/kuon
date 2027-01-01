@@ -663,7 +663,7 @@ unsigned int SetMyEquip(struct _mdlmng *lpMy, int button, int type, int id, int 
     }
 
 
-    if (GameSt.GameMode == 2) {
+    if (GameSt.GameMode == GAME_MODE_MENU) {
         unsigned short btn;
 
 
@@ -1444,7 +1444,7 @@ int CheckDrawMyWrist(struct _mdlmng *lpMy, int ObjectId)
 
 
 
-    if (GameSt.GameMode == 4) return 1;
+    if (GameSt.GameMode == GAME_MODE_MINIGAME) return 1;
 
     if (!lpCtrl) return 1;
     if (lpMy->lpMdlData->MdlType) return 1;
@@ -1724,7 +1724,7 @@ void SetMyMukadeMode(int CtrlId)
 
 
 
-            SetCamCtrlMode(1);
+            SetCamCtrlMode(CAM_CTRL_EVENT);
             SetCameraPos(CamPos);
             SetCameraAng(CamAng);
 
@@ -1780,7 +1780,7 @@ void SetMyNormalMode(void)
 
 
 
-    SetCamCtrlMode(0);
+    SetCamCtrlMode(CAM_CTRL_PATH);
 
 
     SetMyPadMode(0);

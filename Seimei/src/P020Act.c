@@ -112,7 +112,7 @@ static void P020SearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl, int bFailed
 
     lpEne->Target.lpMdl = NULL;
 
-    for (lpTarget = &MdlMng[MDLMNG_ENE]; lpTarget != &MdlMng[MDLMNG_RIDDLE]; lpTarget++) {
+    for (lpTarget = &MdlMng[MDLMNG_ENE]; lpTarget != &MdlMng[MDLMNG_DRAMA]; lpTarget++) {
         if (!lpTarget->bUse) continue;
         if (lpTarget->TeamNo == lpEne->TeamNo) continue;
         lpTargetCtrl = lpTarget->lpCtrlSt;

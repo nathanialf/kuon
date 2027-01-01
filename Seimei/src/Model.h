@@ -8,12 +8,15 @@
 
 #include "sce/libvu0.h"
 
-/* The element of MdlMng that each kind of model begins at; the map's parts are the first. */
+/* The element of MdlMng that each kind of model begins at. */
+#define MDLMNG_MAP 0     /* derived name */
 #define MDLMNG_OBJ 48    /* derived name */
 #define MDLMNG_ITEM 144  /* derived name */
 #define MDLMNG_MY 160    /* derived name */
 #define MDLMNG_ENE 161   /* derived name */
 #define MDLMNG_EQUIP 211 /* derived name */
+#define MDLMNG_DRAMA 219 /* derived name: a drama's, a riddle's or the title's */
+#define MDLMNG_WEP 751   /* derived name */
 #define MDLMNG_MAX 770   /* derived name */
 
 /* The element of MdlData that each kind of model begins at; the player's are the first. */
@@ -41,12 +44,6 @@
 #define MDLTYPE_8 8     /* derived name: as MDLDATA_271 */
 #define MDLTYPE_MENU 9  /* derived name */
 #define MDLTYPE_ITEM 10 /* derived name */
-
-/* A riddle's models take the place of a drama's; the weapons' are behind the effects'. */
-#define MDLMNG_MAP 0                 /* derived name */
-#define MDLMNG_RIDDLE 219            /* derived name */
-#define MDLMNG_WEP 751               /* derived name */
-#define MDLDATA_RIDDLE MDLDATA_DRAMA /* derived name */
 
 typedef struct {
     sceVu0FVECTOR Pos;

@@ -136,7 +136,7 @@ void LoadSceneData(int scene_id, int player_id)
 
 
 
-    GameSt.GameMode = 0;
+    GameSt.GameMode = GAME_MODE_GAME;
 
 
 #ifndef VERSION_JPN

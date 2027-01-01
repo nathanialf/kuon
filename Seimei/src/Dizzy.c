@@ -22,7 +22,7 @@
 #define DIZZY_FILTER_NUM 4 /* derived name */
 #define DIZZY_WORM_NUM 50  /* derived name */
 
-#define PI 3.14159265f /* derived name */
+
 
 /* A random number from 0 to 1. */
 #define RAND() ((float)(rand() % 1001) * 0.001f) /* derived name */
@@ -543,7 +543,7 @@ void DrawDizzyFilter(void)
 
         *lpPacket++ = 8;
         *lpPacket++ = GIF_PRIM(1, 0x54);
-        *lpPacket++ = 14;
+        *lpPacket++ = GS_AD;
         *lpPacket++ = 0;
 
         *((unsigned long *)lpPacket)++ = 0;
@@ -563,12 +563,12 @@ void DrawDizzyFilter(void)
             *((unsigned long *)lpPacket)++ = GS_ALPHA(0, 1, 2, 1, lpDizzyMng->Alpha);
 
         *((unsigned long *)lpPacket)++ = GS_ALPHA_1;
-        *((unsigned long *)lpPacket)++ = 0x20;
+        *((unsigned long *)lpPacket)++ = 32;
         *((unsigned long *)lpPacket)++ = GS_TEX1_1;
 
 
         if (lpDizzyMng->Mode == DIZZY_APPEAR)
-            *((unsigned long *)lpPacket)++ = GS_SET_TEX0(0x2A00, 8, PSMCT32, 9, 9, 1, 0);
+            *((unsigned long *)lpPacket)++ = GS_SET_TEX0(BUF_BP, 8, PSMCT32, 9, 9, 1, 0);
 
 
 
@@ -593,7 +593,7 @@ void DrawDizzyFilter(void)
         *((unsigned long *)lpPacket)++ = GS_RGBAQ;
 
         *lpPacket++ = 4;
-        *lpPacket++ = 0x24000000;
+        *lpPacket++ = GIF_REGLIST(2);
         *lpPacket++ = 0x42;
         *lpPacket++ = 0;
 
@@ -622,9 +622,9 @@ void DrawDizzyFilter(void)
                 GS_SET_XYZ(Pos[0][1] + Gap, Pos[1][1] - Gap, 0xFFFFFFFF);
         }
 
-        *lpPacket++ = 0x8000 | 2;
-        *lpPacket++ = 0x10000000;
-        *lpPacket++ = 14;
+        *lpPacket++ = GIF_EOP(2);
+        *lpPacket++ = GIF_PACKED(1);
+        *lpPacket++ = GS_AD;
         *lpPacket++ = 0;
 
         *((unsigned long *)lpPacket)++ = *(unsigned long *)&lpDraw->zbuf1;
@@ -681,14 +681,14 @@ static unsigned int *MakeCircleFrameTexture(unsigned int *lpPacket)
 
 
     *lpPacket++ = 10;
-    *lpPacket++ = 0x10000000;
-    *lpPacket++ = 14;
+    *lpPacket++ = GIF_PACKED(1);
+    *lpPacket++ = GS_AD;
     *lpPacket++ = 0;
 
 
     *((unsigned long *)lpPacket)++ = 0;
     *((unsigned long *)lpPacket)++ = GS_TEXFLUSH;
-    *((unsigned long *)lpPacket)++ = GS_SET_BITBLTBUF(lpDraw->frame1.FBP * 2048 / 64, 8, PSMCT24, 0x2A00, 8, PSMCT24);
+    *((unsigned long *)lpPacket)++ = GS_SET_BITBLTBUF(lpDraw->frame1.FBP * 2048 / 64, 8, PSMCT24, BUF_BP, 8, PSMCT24);
     *((unsigned long *)lpPacket)++ = GS_BITBLTBUF;
     *((unsigned long *)lpPacket)++ = 0;
     *((unsigned long *)lpPacket)++ = GS_TRXPOS;
@@ -696,7 +696,7 @@ static unsigned int *MakeCircleFrameTexture(unsigned int *lpPacket)
     *((unsigned long *)lpPacket)++ = GS_TRXREG;
     *((unsigned long *)lpPacket)++ = 2;
     *((unsigned long *)lpPacket)++ = GS_TRXDIR;
-    *((unsigned long *)lpPacket)++ = GS_SET_FRAME(0x2A00 >> 5, 8, PSMCT32, 0x00FFFFFF);
+    *((unsigned long *)lpPacket)++ = GS_SET_FRAME(BUF_BP >> 5, 8, PSMCT32, 0x00FFFFFF);
     *((unsigned long *)lpPacket)++ = GS_FRAME_1;
     *((unsigned long *)lpPacket)++ = GS_SET_ZBUF(lpDraw->zbuf1.ZBP, lpDraw->zbuf1.PSM, 1);
     *((unsigned long *)lpPacket)++ = GS_ZBUF_1;
@@ -718,7 +718,7 @@ static unsigned int *MakeCircleFrameTexture(unsigned int *lpPacket)
 
         *lpPacket++ = 2;
         *lpPacket++ = GIF_PRIM(1, 0x56);
-        *lpPacket++ = 14;
+        *lpPacket++ = GS_AD;
         *lpPacket++ = 0;
 
         *((unsigned long *)lpPacket)++ = *(unsigned long *)&lpTexMng->lpTm2->tex0;
@@ -727,7 +727,7 @@ static unsigned int *MakeCircleFrameTexture(unsigned int *lpPacket)
         *((unsigned long *)lpPacket)++ = GS_TEX1_1;
 
         *lpPacket++ = 2;
-        *lpPacket++ = 0x24000000;
+        *lpPacket++ = GIF_REGLIST(2);
         *lpPacket++ = 0x42;
         *lpPacket++ = 0;
 
@@ -749,8 +749,8 @@ static unsigned int *MakeCircleFrameTexture(unsigned int *lpPacket)
 
 
     *lpPacket++ = 1;
-    *lpPacket++ = 0x10000000;
-    *lpPacket++ = 14;
+    *lpPacket++ = GIF_PACKED(1);
+    *lpPacket++ = GS_AD;
     *lpPacket++ = 0;
 
     if (lpDrawMng->dbBufID == 0)
@@ -1247,7 +1247,7 @@ void DrawGameOver(void)
 
     *lpPacket++ = 8;
     *lpPacket++ = GIF_PRIM(1, 0x54);
-    *lpPacket++ = 14;
+    *lpPacket++ = GS_AD;
     *lpPacket++ = 0;
 
     *((unsigned long *)lpPacket)++ = 0;
@@ -1258,7 +1258,7 @@ void DrawGameOver(void)
     *((unsigned long *)lpPacket)++ = GS_TEST_1;
     *((unsigned long *)lpPacket)++ = GS_ALPHA(0, 1, 2, 1, lpDizzyMng->Alpha);
     *((unsigned long *)lpPacket)++ = GS_ALPHA_1;
-    *((unsigned long *)lpPacket)++ = 0x20;
+    *((unsigned long *)lpPacket)++ = 32;
     *((unsigned long *)lpPacket)++ = GS_TEX1_1;
     *((unsigned long *)lpPacket)++ =
         GS_SET_TEX0(lpDraw->frame1.FBP * 2048 / 64, 8, PSMCT24, 9, 9, 1, 0);
@@ -1270,7 +1270,7 @@ void DrawGameOver(void)
     *((unsigned long *)lpPacket)++ = GS_RGBAQ;
 
     *lpPacket++ = 4;
-    *lpPacket++ = 0x24000000;
+    *lpPacket++ = GIF_REGLIST(2);
     *lpPacket++ = 0x42;
     *lpPacket++ = 0;
 
@@ -1299,9 +1299,9 @@ void DrawGameOver(void)
     }
 
 
-    *lpPacket++ = 0x8000 | 2;
-    *lpPacket++ = 0x10000000;
-    *lpPacket++ = 14;
+    *lpPacket++ = GIF_EOP(2);
+    *lpPacket++ = GIF_PACKED(1);
+    *lpPacket++ = GS_AD;
     *lpPacket++ = 0;
 
     *((unsigned long *)lpPacket)++ = *(unsigned long *)&lpDraw->zbuf1;
@@ -1337,7 +1337,7 @@ static unsigned int *DrawGameOverTexture(unsigned int *lpPacket, unsigned char A
 
     *lpPacket++ = 6;
     *lpPacket++ = GIF_PRIM(1, 0x56);
-    *lpPacket++ = 14;
+    *lpPacket++ = GS_AD;
     *lpPacket++ = 0;
 
     *((unsigned long *)lpPacket)++ = 0;
@@ -1354,7 +1354,7 @@ static unsigned int *DrawGameOverTexture(unsigned int *lpPacket, unsigned char A
     *((unsigned long *)lpPacket)++ = GS_RGBAQ;
 
     *lpPacket++ = 2;
-    *lpPacket++ = 0x24000000;
+    *lpPacket++ = GIF_REGLIST(2);
     *lpPacket++ = 0x42;
     *lpPacket++ = 0;
 

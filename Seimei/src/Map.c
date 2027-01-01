@@ -60,11 +60,11 @@ typedef struct {
     struct _mdlmng *lpBoat;
 } SAVE_EVENT; /* derived name */
 
-/* What stands in the first element of the table of MdlData a kind of model owns. */
-#define MDLDATA_ENE 4    /* derived name */
-#define MDLDATA_MAP 28   /* derived name */
-#define MDLDATA_OBJ 76   /* derived name */
-#define MDLDATA_ITEM 288 /* derived name */
+
+
+
+
+
 
 static unsigned char *lpMapFile = NULL;
 /* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the

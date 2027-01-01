@@ -121,14 +121,14 @@ static void E022ActJump(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
             sceVu0CopyVector(lpEne->Pos, E022JumpDst[0]);
 
-            lpAnimCtrl->Flag &= ~0x10;
+            lpAnimCtrl->Flag &= ~ANIM_FLAG_NO_MOVE;
             ChangeAnimParam(lpEne, 88, 0.0f);
         }
         break;
     case 88:
         if (CheckAnimEndFrame(lpAnimCtrl)) {
 
-            lpAnimCtrl->Flag &= ~0x20;
+            lpAnimCtrl->Flag &= ~ANIM_FLAG_DIRECT;
             lpCtrl->func.SetActFunc[ENEACT_STAY](lpEne, lpCtrl, 90);
         }
         break;
@@ -162,7 +162,7 @@ static void E022ActJump(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             lpEne->GravOff = 0;
             lpEne->MapHitOff = 0;
 
-            lpAnimCtrl->Flag &= ~0x10;
+            lpAnimCtrl->Flag &= ~ANIM_FLAG_NO_MOVE;
             lpCtrl->func.SetActFunc[ENEACT_STAY](lpEne, lpCtrl, 2);
 
             lpEne->State[1] = 0;
