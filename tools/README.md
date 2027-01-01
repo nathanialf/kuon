@@ -26,7 +26,7 @@
 | `format.sh` | the formatter over `Seimei/` and `src/` (`--check` in the hook): `layout_lines.py` for the game's sources it owns, clang-format for the rest |
 | `check_no_rom.sh` | IP-safety scan of staged or tracked files |
 | `check_dev_native.py` | refuses compiler-steering constructs in `Seimei/` and `src/`, and the `inline` keyword outside `src/sce/` and `src/include/`; ruled exceptions in `dev_native_allow.txt`, one row per site |
-| `proof/inline_proof.py` | the proof behind the 30 `inline` definitions: every option, pragma, keyword, structure and build of the compiler tried in their place, then the landed game sources with other texts; `--check` against `docs/INLINE_PROOF.md` |
+| `proof/inline_proof.py` | the proof behind the 31 `inline` definitions: every option, pragma, keyword, structure and build of the compiler tried in their place, then the landed game sources with other texts; `--check` against `docs/INLINE_PROOF.md`; part `hit` reads `build/jpn/` too |
 | `proof/ptclmng_proof.py` | the proof behind the integer conversion at five uses in `PtclMng.c`: the image, the compiler's makers of temporaries, the texts tried, the file with other texts; `--check` against `docs/PTCLMNG_PROOF.md` |
 | `proof/sghmode_proof.py` | the proof behind the emptied `switch` in `sghMode.c`: the image, the compiler's passes, the kinds of text tried, the landed switch with each part taken out; `--check` against `docs/SGHMODE_PROOF.md` |
 | `proof/audit.py` | the audit of the exceptions (F21): every flag, link setting, allowed exception, assembly statement and derived text taken out or written the plain way, and what then differs; `--check` against `docs/AUDIT.md` |

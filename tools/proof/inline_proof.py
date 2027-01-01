@@ -5,7 +5,7 @@
     inline_proof.py --write        run all and fill the tables of docs/INLINE_PROOF.md
     inline_proof.py --check        run all and fail when the tables of the document differ
 
-Parts: image, binary, pragmas, keywords, options, structures, builds, linker, files, alpha, minimal.
+Parts: image, binary, pragmas, keywords, options, structures, builds, linker, files, alpha, hit, minimal.
 
 Every inventory is read from the compiler (pinned by SHA-1), from its -help or
 from the image, never typed here. What is typed here is how an item with an
@@ -25,6 +25,9 @@ it uses in its file's debug information even when every call is expanded, one
 with the keyword lists none. So a type that a form adds and the image's list
 lacks says the function was not written in that form (`type_witness`). Part
 alpha rests on it alone: the bytes of case E are the same without the keyword.
+
+The image is `aug2`'s, but for part hit (case F), whose bytes are `jpn`'s: that
+part reads both, so it needs build/jpn/ too.
 """
 from __future__ import annotations
 
@@ -71,7 +74,7 @@ def row_of(src):
 GAME_ROW = row_of("Seimei/x")
 ROW = GAME_ROW[1]
 CC = ROOT / "tools/cc"
-PARTS = ("image", "binary", "pragmas", "keywords", "options", "structures", "builds", "linker", "files", "alpha", "minimal")
+PARTS = ("image", "binary", "pragmas", "keywords", "options", "structures", "builds", "linker", "files", "alpha", "hit", "minimal")
 Row = collections.namedtuple("Row", "item test result verdict types", defaults=("",))
 KEYWORD = re.compile(r"(?m)^[^/*#]*\b(?:__)?inline(?:__)?\b")
 
@@ -758,16 +761,21 @@ class Base:
         return dict(sorted(out.items(), key=lambda q: q[1][0]))
 
 
+@functools.lru_cache(None)
+def blocked_headers():
+    return [str(h.relative_to(ROOT)) for h in (ROOT / "Seimei").rglob("*.h") if version_text.NAME.search(h.read_text(encoding="latin-1"))]
+
+
 class Tree:
     """The tree's sources with any changed text laid over them."""
 
-    def __init__(self, changed=()):
-        self.over = dict(changed)
+    def __init__(self, changed=(), slug="aug2"):
+        self.over, self.slug = dict(changed), slug
 
     def text(self, src):
         p = ROOT / src
-        # The image is aug2's: a source with version blocks is read as aug2's own text of it.
-        return self.over.get(src) or (version_text.target_text(p.read_text(encoding="latin-1"), "aug2") if p.exists() else None)
+        # A source with version blocks is read as the target's own text of it.
+        return self.over.get(src) or (version_text.target_text(p.read_text(encoding="latin-1"), self.slug) if p.exists() else None)
 
     def has_keyword(self, src, seen=None):
         """Whether the text, or a header of the game that it includes, defines a function with the keyword."""
@@ -782,6 +790,8 @@ class Tree:
         over = self.over  # shared by the threads: never changed here
         if src not in over and version_text.NAME.search((ROOT / src).read_text(encoding="latin-1")):
             over = {**over, src: self.text(src)}
+        if self.slug != "aug2":  # aug2 is what a header's blocks give without a name defined
+            over = {**{h: self.text(h) for h in blocked_headers()}, **over}
         t = Path(tempfile.mkdtemp(dir=WORK / "tree"))
         (t / "build").symlink_to(ROOT / "build")
 
@@ -799,7 +809,7 @@ class Tree:
         view("Seimei")
         view("src")
         r = subprocess.run([str(CC / "wibo"), str(exe or CC / B38 / "mwccps2.exe"), "-c", *ROW, *extra, "-I-", "-cwd", "source", "-ir",
-                            "Seimei", "-i", "src/include", "-i", f"build/{kuon_version.SLUG if hasattr(kuon_version, 'SLUG') else 'aug2'}/inc",
+                            "Seimei", "-i", "src/include", "-i", f"build/{self.slug}/inc",
                             "-o", "o.o", src], cwd=t, capture_output=True, text=True, errors="replace",
                            env={**os.environ, "MWCIncludes": "src/include"})
         o = t / "o.o"
@@ -891,6 +901,8 @@ def type_witness(src, forms):
     def listed(job):
         text = plain if job[0] is None else forms[job[0]]
         path, msg = Tree({src: quiet(text, plain) if job[2] else text}).compile(job[1], ("-g",))
+        if not path.exists() and job[2] and "Out of memory" in msg:
+            return None  # bottom-up off and every function with the keyword: the expansion does not end
         if not path.exists():
             raise SystemExit(f"inline_proof: {job[1]} does not compile with {job[0]}: {msg[-200:]}")
         dump = Debug(path)
@@ -900,7 +912,7 @@ def type_witness(src, forms):
     base = {u: types_of(Base.get().dump, Base.get().unit(u)) for u in users}
     out = {}
     for k in forms:
-        more = {(u, q): got[k, u, q] - got[None, u, q] for u in users for q in (True, False)}
+        more = {(u, q): (got[k, u, q] or collections.Counter()) - got[None, u, q] for u in users for q in (True, False)}
         no = [u for u in users if any(base[u][t] <= got[None, u, q][t] for q in (True, False) for t in more[u, q])]
         yes = [u for u in users if (more[u, True] or more[u, False]) and u not in no]
         names = ", ".join(os.path.basename(u) for u in no or yes)
@@ -993,7 +1005,7 @@ def part_files():
         t = tree.text(where(n))
         plain = re.sub(r"\binline ", "", t)
         for k, x in (("no keyword", plain), ("no keyword, the limit raised for the file", "#pragma inline_max_auto_size(1000)\n" + plain),
-                     ("`static inline`", re.sub(r"\binline ", "static inline ", t)),
+                     ("`static inline`", re.sub(r"(?<!static )\binline ", "static inline ", t)),
                      ("no keyword, each function a friend in a C++ class, #pragma cplusplus on and off round it", friends(t))):
             d = beyond(Tree({where(n): x}).differs(where(n)), known[n])
             rows.append(Row(n, k, said(d), "equal" if not d else "breaks"))
@@ -1178,6 +1190,97 @@ def part_alpha():
     return rows
 
 
+# ---------------------------------------------------------------- case F
+
+HIT, CALLER = "RhrCheckHitParam", "RhrCheckHit"
+SIZES = (64, 128, 200, 256, 300, 400, 1000)
+
+
+def hit_forms(t):
+    """[(what is written, text of Rta.c, whether the rules refuse it)]: the helper of the hit check spelled otherwise."""
+    m = re.search(rf"(?ms)^static inline (int {HIT}\(.*?\))[^\n)]*\n(\{{\n.*?^\}}\n)", t)
+    call = re.search(rf"hit = {HIT}\(([^;]*)\);", t)
+    if not m or not call:
+        return []
+    sig, body = m[1], m[2]
+    put = lambda x: t[:m.start()] + x + t[m.end():]  # noqa: E731
+    plain = put(f"static {sig}\n{body}")
+
+    def shapes(outer="static", inner="static", start=""):
+        """One function a shape, called from the `switch`, as the tree had it before."""
+        par = "float *new_pos, float *old_pos, struct _RHR_PARAM_ST *pParam, unsigned int mdl_handle, unsigned int buf_id, float rebound_k, int *pHit"
+        fns = []
+
+        def cut(c):
+            fns.append(f"{inner} void Shape{c[1]}({par})\n{{\n{start if 'GetDist_' in c[2] else ''}{re.sub(r'\bhit = 1;', '*pHit = 1;', c[2])}}}\n")
+            return f"    case {c[1]}:\n        Shape{c[1]}(new_pos, old_pos, pParam, mdl_handle, buf_id, rebound_k, &hit);\n        break;\n"
+        b = re.sub(r"(?ms)^    case (\d+):\n    \{\n(.*?)^        break;\n    \}\n", cut, body)
+        return put("".join(fns) + f"{outer} {sig}\n{b}")
+    # The text of the helper in its caller: the parameters are the caller's own names, but for two.
+    written = re.sub(r"\n    return hit;", "", re.sub(r"int hit = 0;", "hit = 0;", body))
+    written = re.sub(r"\bpParam\b", "((struct _RHR_PARAM_ST *)pRhrParam)", re.sub(r"\bbuf_id\b", "s_RtaMng.buf_id", written))
+    macro = put(f"#define {HIT}(hit) " + written.strip().replace("\n", " \\\n") + "\n").replace(call[0], f"{HIT}(hit);")
+    out = [("`static inline`, as landed", t, False), ("`inline` alone", put(f"inline {sig}\n{body}"), False),
+           ("plain `static`", plain, False), ("plain, not static", put(f"{sig}\n{body}"), False),
+           ("written out in the caller", put("").replace(call[0], written), False), ("a macro", macro, False),
+           ("one plain function a shape", shapes(), False), ("one function a shape, the keyword on these", shapes(inner="static inline"), False),
+           ("one plain function a shape, the keyword on the helper", shapes("static inline"), False),
+           ("one function a shape, the keyword on all three", shapes("static inline", "static inline"), False),
+           ("`static inline`, the compiler's last-pass rule off: #pragma inline_bottom_up_once off", ("#pragma inline_bottom_up_once off\n" + t), True)]
+    for k, x in (("one plain function a shape", shapes()), ("plain `static`, inline_max_auto_size(200)", "#pragma inline_max_auto_size(200)\n" + plain)):
+        out += [(f"{k}, #pragma inline_depth({d})", (f"#pragma inline_depth({d})\n" + x), True) for d in range(9)]
+        out += [(f"{k}, #pragma inline_max_size({n})", (f"#pragma inline_max_size({n})\n" + x), True) for n in SIZES]
+    leaves = "sceVu0FMATRIX *GetMdlObjWMat(unsigned int, unsigned int, unsigned int);\nfloat GetDist_(const float *, const float *);\n"
+    return out + [("one plain function a shape, the two called functions declared again in its block", shapes(start=leaves), True),
+                  ("one plain function a shape, #pragma inline_bottom_up off, inline_depth(2)",
+                   ("#pragma inline_bottom_up off\n#pragma inline_depth(2)\n" + shapes()), True),
+                  ("a friend in a C++ class, #pragma cplusplus on and off round it", put(island(sig, body)), True)]
+
+
+def image_file(slug, src):
+    """{function: its bytes} of a source in a stripped image: the places are those of our link map, which the gate holds to the image."""
+    p = kuon_version.paths(slug)
+    if not p["map"].exists():
+        raise SystemExit(f"inline_proof: build/{slug}/ is missing; VERSION={slug} tools/build.sh gate builds it")
+    lo, data = line_check.base_image(p["baseelf"])[:2]
+    if isinstance(lo, (bytes, bytearray)):
+        lo, data = data, lo
+    obj = src.replace("/", "__").removesuffix(".c") + ".o"
+    return {m[3]: bytes(data[int(m[1], 16) - lo:int(m[1], 16) - lo + int(m[2], 16)]) for m in re.finditer(
+        rf"(?m)^\s*([0-9A-F]{{8}}) ([0-9A-F]{{8}}) \.text\s+(\w+)\s+\({re.escape(obj)}\)", p["map"].read_text(errors="replace"))}
+
+
+def part_hit():
+    """Case F: the helper of the hit check, against `jpn`'s bytes and `aug2`'s bytes and types."""
+    src = where("Rta.c")
+    want = image_file("jpn", src)
+    forms = {s: hit_forms(Tree(slug=s).text(src)) for s in ("jpn", "aug2")}
+    if CALLER not in want or not forms["jpn"]:
+        return [Row(HIT, "none", "the function or its helper was not found", "UNTESTED")]
+
+    def bytes_of(i):
+        path, msg = Tree({src: forms["jpn"][i][1]}, "jpn").compile(src)
+        if not path.exists():
+            return "does not compile: " + msg[-100:], None
+        obj = line_check.Obj(path)
+        path.unlink()
+        bad = [n for n, b in want.items() if n not in obj.funcs or not obj.same_code(n, b)]
+        size = obj.funcs[CALLER][2]
+        return (f"{CALLER} {size} bytes, want {len(want[CALLER])}; " if CALLER in bad else "") + (
+            f"differ: {', '.join(bad)}" if bad else f"all {len(want)} functions equal"), not bad
+    numbers = range(len(forms["jpn"]))
+    japan = many(bytes_of, numbers)
+    preview = many(lambda i: said(Tree({src: forms["aug2"][i][1]}).differs(src)), numbers)
+    good = [i for i in numbers if japan[i][1]]
+    types = type_witness(src, {i: forms["aug2"][i][1] for i in {*good, 2, 6}})
+    rows = []
+    for i, (name, _, refused) in enumerate(forms["jpn"]):
+        verdict = "UNTESTED" if japan[i][1] is None else "breaks" if not japan[i][1] or preview[i] != said({}) or types.get(i, "").startswith("not") \
+            else "equal, refused" if refused else "equal"
+        rows.append(Row(HIT, name, f"jpn: {japan[i][0]}; aug2: {preview[i]}", verdict, types.get(i, "")))
+    return rows
+
+
 def strip(t):
     return re.sub(r"/\*.*?\*/|//[^\n]*", " ", t, flags=re.S)
 
@@ -1195,7 +1298,7 @@ def friends(text):
             text = re.sub(rf"(?m)^{m[1]}\([^)]*\)\n", lambda u: f"#pragma cplusplus on\nextern \"C\" {{\nclass C{next(n)} {{\n{u[0]}}};\n}}\n"
                           "#pragma cplusplus off\n", text)
             text = text.replace(m[0], m[0].replace("inline ", "friend "))
-    text = re.sub(r"(?ms)^inline ([^;{]*?\))\s*(\{.*?^\}\n)", lambda m: island(m[1], m[2], next(n)), text)
+    text = re.sub(r"(?ms)^(?:static )?inline ([^;{]*?\))[^;{)]*?(\{.*?^\}\n)", lambda m: island(m[1], m[2], next(n)), text)
     at = [m.end() for m in re.finditer(r"(?m)^#include.*\n", text)][-1]
     return text[:at] + "".join(protos) + text[at:]
 
