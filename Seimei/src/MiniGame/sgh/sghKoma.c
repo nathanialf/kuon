@@ -1,18 +1,18 @@
 #include "sghKoma.h"
 #include "Anim.h"
+#include "MiniGame.h"
 #include "Model.h"
+#include "SndVoice.h"
 #include "sce/string.h"
 #include "sgh.h"
 #include "sghMap.h"
+#define MOVE_FRAME 25 /* derived name */
 
-#define KOMA_NUM 32         /* derived name */
-#define KOMA_MDLMNG_TOP 161 /* derived name: the first MdlMng of the pieces: the second player's */
-#define KOMA_PLAYER_NUM 15  /* derived name */
-#define MAP_NUM 25          /* derived name */
-#define MOVE_FRAME 25       /* derived name */
-#define KOMA_HIGH 0.027f    /* derived name: a piece on another piece */
-#define KOMA_WIDTH 0.1f     /* derived name: a piece before another piece */
-#define KOMA_STACK 4        /* derived name: the pieces side by side */
+
+
+
+
+
 
 typedef struct {
     sceVu0FVECTOR s_pos;   /* 0 */
@@ -112,7 +112,7 @@ void sghKoma_Init(void)
 
 void sghKoma_AnimeExecute(struct _mdlmng *lpMdlMng)
 {
-    int mdlID = lpMdlMng - &MdlMng[KOMA_MDLMNG_TOP];
+    int mdlID = lpMdlMng - &MdlMng[PIECE_MDLMNG_TOP];
 
     if (gSGH_KomaAnimeFnc[gKomaInfo[mdlID].animeID])
     {
@@ -176,7 +176,7 @@ void sghKoma_UpdatePos(void)
 
 
 
-    lpMdlMng = &MdlMng[KOMA_MDLMNG_TOP + KOMA_PLAYER_NUM];
+    lpMdlMng = &MdlMng[PIECE_MDLMNG_TOP + PLAYER_PIECE_NUM];
     for (i = 1; i < MAP_NUM; i++)
     {
 
@@ -222,7 +222,7 @@ void sghKoma_UpdatePos(void)
 
 
 
-    lpMdlMng = &MdlMng[KOMA_MDLMNG_TOP];
+    lpMdlMng = &MdlMng[PIECE_MDLMNG_TOP];
     for (i = 1; i < MAP_NUM; i++)
     {
 
@@ -304,7 +304,7 @@ int sghKoma_MapIDtoKomaID(unsigned char mapID_, unsigned char playerID_)
     }
 
     tgtKomaID = koma_cnt - 1;
-    tgtKomaID += (playerID_ == 0) ? KOMA_PLAYER_NUM : 0;
+    tgtKomaID += (playerID_ == 0) ? PLAYER_PIECE_NUM : 0;
 
     return tgtKomaID;
 }
@@ -441,7 +441,7 @@ static void __sghKoma_AnimeSelect(struct _mdlmng *lpMdlMng) {}
 static void __sghKoma_AnimeMove(struct _mdlmng *lpMdlMng)
 {
     SGHINFO *pGmInfo = sghGetGameInfo();
-    int mdlID = lpMdlMng - &MdlMng[KOMA_MDLMNG_TOP];
+    int mdlID = lpMdlMng - &MdlMng[PIECE_MDLMNG_TOP];
     int frm; /* derived name */
     float *p_bpos;
     float *p_epos;
@@ -502,7 +502,7 @@ void sghKoma_SetAnime(unsigned char animeID_, unsigned char mapID_, unsigned cha
 
 
     mdlID = sghKoma_MapIDtoKomaID(mapID_, playerID_);
-    lpMdlMng = &MdlMng[KOMA_MDLMNG_TOP + mdlID];
+    lpMdlMng = &MdlMng[PIECE_MDLMNG_TOP + mdlID];
 
 
     knum = pMap->knumlist.map[playerID_].knum[mapID_];
