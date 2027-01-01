@@ -32,9 +32,9 @@ typedef struct {
 } sceMcTblGetDir;
 
 int sceMcChdir(int port, int slot, char *name, char *pwd);
-int sceMcClose(int arg);
+int sceMcClose(int fd);
 int sceMcDelete(int port, int slot, char *name);
-int sceMcFlush(int arg);
+int sceMcFlush(int fd);
 int sceMcFormat(int port, int slot);
 
 int sceMcGetDir(int port, int slot, char *name, unsigned int flags, int nblk,
