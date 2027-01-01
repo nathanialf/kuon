@@ -2570,9 +2570,10 @@ targets. They were expected to be from SCE's iop-gcc; they are from CodeWarrior'
 IOP compiler and linker (`docs/IRX.md`, "The toolchain", has the evidence). Until
 that compiler is at hand:
 
-1. None is fetched. It is known only as a plugin in commercial installers, and is
-   reported to check for a licence; `tools/setup.sh` has no free source to pin, and the
-   licence is not worked around. Whether to supply a licensed copy is the maintainer's.
+1. Its source is `decompme/compilers` (maintainer, 2027-01-01); archive.org's
+   installers and anything licence-locked stay out. All 90 files of that release were
+   read, and none can make the modules (`docs/IRX.md`, "No package of decompme/compilers
+   can make them"): `tools/setup.sh` takes the IOP compiler and linker when they are there.
 2. No target, gate or stub is added until a function comes from source: a module
    put together from the user's own bytes passes its SHA-1 and proves nothing.
 3. No stand-in compiler: the EE compiler's output is not turned into R3000 code.

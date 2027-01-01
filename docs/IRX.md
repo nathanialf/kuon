@@ -3,7 +3,7 @@
 FromSoftware's four IOP modules, `FSSD.IRX`, `FSSDIVAG.IRX`, `FSSDSYTH.IRX` and
 `FSMFSTRM.IRX`, are targets by the maintainer's ruling of 2027-01-01: the
 developer's source and the developer's bytes, the gate the SHA-1 of each file.
-**None is built yet. Their compiler is known and is not at hand** ("The
+**None is built yet. Their compiler is known, and the source this project uses has no build of it** ("The
 toolchain"), so there is no source, no gate and no target in the build for them.
 
 The tables are the output of `tools/irx_survey.py`, which reads the modules from
@@ -132,23 +132,89 @@ its IDE: `ccps2iop_mips.dll`, `lnps2iop_mips.dll` and the assembler
 `asm_ps2_iop_r3000.dll` [a]. That inventory lists four builds of the compiler,
 by CRC-32: `228317F4` (releases 3.0, 3.01, 3.03), `EFB77F3E` (3.04), `34BC3221` (3.5
 to 3.6) and `A8C68C9E` (3.8.1 to 3.9), and no command-line IOP compiler. Which one made these
-modules is open, and only a compile can tell.
+modules is open, and only a compile can tell. By the last table below the code is
+closest to the EE compilers from 3.0 of November 2001 to 3.0b52 of July 2003, and far
+from 2.x and from the 3.0.1 builds of 2003 on.
 
-**Where it could come from.** Not from where `tools/setup.sh` takes its compilers:
+### No package of decompme/compilers can make them (measured 2027-01-01)
 
-- `decompme/compilers` (release `compilers`, 90 files, its list read 2027-01-01) has
-  the EE command-line tools of these releases, and for the IOP only SCE's gcc. The help
-  and the strings of the EE compiler and linker have no processor setting for the IOP.
-- The plugins are known only inside the commercial installers, in uploads to
-  archive.org [a]. Those are not a free or licensed source, one upload is named for
-  SCE's SDKs, which `docs/LEGAL.md` forbids, and another project reports that the compiler
-  plugin of 3.04 checks for an IOP licence and refuses to run without it [b].
-  Nothing was downloaded from there, and no way round the licence was looked for.
+The maintainer's source for the compiler is `decompme/compilers`, release
+`compilers`, where `tools/setup.sh` gets its own. All 90 files of it were fetched and every
+member read. What the modules need, and what is there:
 
-What is needed is a copy of CodeWarrior for PlayStation 2 that the maintainer may
-use, with its licence, or a command-line build of the IOP compiler in a source
-like decompme's. The linker plugin comes with it, so no linker of our own was
-written. A module assembled from the user's own bytes would pass a SHA-1 gate and
+| needed | in the release |
+|---|---|
+| a linker that writes `PlayStation2_IOP` into `.comment` | the string is in no member. `mwldps2.exe` has `PlayStation2` alone; the `MW MIPS C Compiler (2.4.1.01)` beside it is in the linker of every `mwcps2` package that has one |
+| `.iopmod`, the module record of an IRX | in no member |
+| a compiler for the R3000 | neither `R3000` nor the word `IOP` is in any Metrowerks program. None has a switch for it, below |
+| an assembler for it (`asm_ps2_iop_r3000`) | only `asm_r5900_elf.exe` |
+| the plugins by name (`ccps2iop`, `lnps2iop`) | in no member |
+
+**The switches**, read from the option records in the programs (name, flags, values and help by
+pointer) and then tried. The normal option set of `mwccps2.exe` has none for a
+processor. A second set, which the switch `--gcc-compat` turns on, has `-mcpu` with the one value
+`r5900`, `-mips` with `3` and `-mabi` with `64`; the help of `mwldps2.exe` lists none of them in either set. `-mcpu r3000`
+gives the message "Unknown option 'r3000'; expected one of 'r5900'", and with it or
+`-mips1` the object is byte for byte the one without, 64-bit moves and saves
+included, in all 21 `mwcps2` packages, the four builds of 3.0b22 in
+`ps2_compilers.tar.xz` and the 11 of `mwccpsp`. The 2.3 build of 1999
+(`mwccmips.exe`) has no `--gcc-compat`.
+
+**The other tools.** `eefixup.exe`, `eelibld.exe` and `eelibgen.exe` of the packages from 3.0.1b95 on are the postlinker
+and the library tools for the EE's own loadable modules (`.erx`, `.eemod`). `iop-gcc` 2.8.1 and 2.95.2
+are SCE's compiler. The repository's files, its README, the release notes and its 101 issues and pull requests
+name no IOP package but those two (pull request 29).
+
+**The packages**, with the draft of `FSSD.IRX` as the measure: functions of 18 that have
+the modules' shape at `-O2`.
+
+| package | SHA-256 | of 18 |
+|---|---|---:|
+| `mwccpsp_3.0.1_121.tar.gz` | `44836bb4d19fbe216b55fbd638420c000f7dd373c84493de0e732e85f81656af` | 5 |
+| `mwccpsp_3.0.1_134.tar.gz` | `a4a00c2450ee2b6f7be29fc73470446994fcf2b1b1003b8ac34568f3358e1c99` | 5 |
+| `mwccpsp_3.0.1_139.tar.gz` | `932bae1cdd95df8e1c593af14c19c90c21ad8e2662d6cc5e537269543d8bdd8f` | 5 |
+| `mwccpsp_3.0.1_147.tar.gz` | `7b9c917d50f804617eb50897cb5b68e1f287f6f676f28078c04a9054b2e4586e` | 5 |
+| `mwccpsp_3.0.1_151.tar.gz` | `168ee268ebd9a9dc756886c90b4fdd577b13b57ecad025c8b7d98acf47d3f76f` | 5 |
+| `mwccpsp_3.0.1_180.tar.gz` | `2d4ff76e4e5c9bd938dbc627e4219583d6119bc4af30548df43e06221ab7b32b` | 6 |
+| `mwccpsp_3.0.1_192.tar.gz` | `e68e0a281f90e0c5a96cd04defe01eabfad4b5592807bba983495fa07c1d55b3` | 6 |
+| `mwccpsp_3.0.1_201.tar.gz` | `1bf4b06615f56e6ca5b78287e8fab5c7737f5cd5766d1df052829d737928dbc8` | 6 |
+| `mwccpsp_3.0.1_205.tar.gz` | `ace61d4641fcdff55c08b7560c95915b20243f0f18023c3d4ce99fe37c5cdb00` | 6 |
+| `mwccpsp_3.0.1_210.tar.gz` | `a8a0bf3a0ec3545f6578717516aad0f262a40dd1538a6e462b77efc29e79a969` | 6 |
+| `mwccpsp_3.0.1_219.tar.gz` | `81a2a8664d779901f6fa2f298b663b4b0feeb1d7f6613fd14531f51e66926d78` | 6 |
+| `mwcps2-2.3.3-000906.tar.gz` | `c2a4e463f8f7b324350d6bfb26d6daed83f4d5cb46df8b20dcfec8617b22ad5d` | 3 |
+| `mwcps2-2.4-001213.tar.gz` | `0ebe09436b4163c3a109b0431517281501d2de1bd5a0b049d33057710a943e3e` | 3 |
+| `mwcps2-3.0-011126.tar.gz` | `b83fef398fd765aaeb48576dae0fa0751bf9c1496036d0d878e7a2a0e71c2a7f` | 14 |
+| `mwcps2-3.0.1-020123.tar.gz` | `72d823d85943c92ca13378e93d56ac1870298ccbfda0ef8a2efb9650692e968c` | 14 |
+| `mwcps2-3.0.1b103-040528.tar.gz` | `a6db36760445e18da840bda70f3e7b97dc563ba421d13651c121e8867013c0c9` | 5 |
+| `mwcps2-3.0.1b119-040914.tar.gz` | `5c6984d5d52f21b62b6bc9161749bde7bb14e136fbee41f0f4df7fcee7b06c13` | 5 |
+| `mwcps2-3.0.1b145-050209.tar.gz` | `d021f7d02ab63da770c13dc246637276141321ca08221ee2333a7acadf82482b` | 5 |
+| `mwcps2-3.0.1b151-050317.tar.gz` | `5050a211954f0828cf1c0f56333943407d20f7e85bc68b23e3c539bb5d8ee947` | 5 |
+| `mwcps2-3.0.1b198-051011.tar.gz` | `436af8060249e7ea0aa2dfa98a86b4667ee3716b3384cca577c52c5b68e4934a` | 6 |
+| `mwcps2-3.0.1b205-051227.tar.gz` | `456cdfc1894f20bcaecc627ff674222888f093c3ec37c91e4f0fe6baae3b5a9d` | 6 |
+| `mwcps2-3.0.1b210-060308.tar.gz` | `456746b70862a744a0be75585a4e163a142111843661cbb7e483230dd85502c5` | 6 |
+| `mwcps2-3.0.1b44-030325.tar.gz` | `90d99e3e6272369215b317548fe2626694aa1ead57cec0251f7343d266d9b0ed` | 5 |
+| `mwcps2-3.0.1b51-030512.tar.gz` | `985fce55737848ce46c145cd357df247a3cd12d1c944d8cc325cfe46cde5a124` | 5 |
+| `mwcps2-3.0.1b74-030811.tar.gz` | `5c14bea69f68cf46498a4eab3e18ea89aff289e6e12c613c55ff2d05b06dd23c` | 5 |
+| `mwcps2-3.0.1b75-030916.tar.gz` | `f665dc6ce76f3551097a87cd1c36672d93cd23b10021ca412fbd23d38e3444d8` | 5 |
+| `mwcps2-3.0.1b87-031208.tar.gz` | `3718581319518c9a3cece4ded2951a5e7828123c069c9bbc4d854e8b1c46b718` | 5 |
+| `mwcps2-3.0.1b95-040309.tar.gz` | `6f9357a1e74b48e43466c8bcb7af9b1b3d69fa870eb9b37269708cd579351bbc` | 5 |
+| `mwcps2-3.0.3-020716.tar.gz` | `63f89baae691403294724178efbcfc9e1b9ac48151536b6a321b17eb8f9970e5` | 14 |
+| `mwcps2-3.0b38-030307.tar.gz` | `db3d0606c77d4335d2ad884a1285a4bc3b9e68cdd6161dd46d6e2a2cd3313276` | 14 |
+| `mwcps2-3.0b50-030527.tar.gz` | `74afc8c7cc13d129d3da205ebaed749a3f5eb789a321c7a669709f11d3d7c653` | 14 |
+| `mwcps2-3.0b52-030722.tar.gz` | `5c2f5f96c0a360cc6d4fc866226768f7ab9b290777bcd5cadeeba030b1d596a5` | 14 |
+| `ps2_compilers.tar.xz` | `f337a65a4fbab5cf0e335efe266dcbc7cf69b19c665c6b3a8924736df151a02a` | 3 (2.3-991202), 14 (the four of 3.0b22) |
+
+`mwccpsp` writes 32-bit MIPS code for the PSP, in another ABI and with fewer of the
+functions; it has no linker. `mwccarm.zip` and `mwcc_20_56.tar.gz` are for ARM.
+
+**What is missing** is the pair `ccps2iop_mips.dll` and `lnps2iop_mips.dll` (with its
+`.iopmod` postlink step), or a command-line build of them. Outside this release they are known only
+in commercial installers in uploads to archive.org [a], which the maintainer has ruled
+out with everything licence-locked; another project reports that the compiler plugin of 3.04
+refuses to run without an IOP licence [b]. Nothing was downloaded from there.
+
+Until the pair is at hand no linker of our own is written, because the real one comes with the compiler.
+A module assembled from the user's own bytes would pass a SHA-1 gate and
 prove nothing, so none was added either. Turning the EE compiler's output into R3000
 code is not an option: it rewrites compiler output (`CLAUDE.md`).
 
