@@ -120,18 +120,15 @@ typedef struct {
     int dummy;
 } SIF_DMA_INFO; /* derived name */
 
-/* how many the library keeps of each (derived names) */
-#define BANK_MAX 16
-#define SQ_MAX 4
+/* how many sounds and ports the library keeps (derived names) */
 #define SE_VOICE_MAX 64
-#define REVERB_MAX 4
 #define PORT_MAX 16
 
 typedef struct {
-    BANK_TBL bank_tbl[BANK_MAX];
-    SQ_TBL sq_tbl[SQ_MAX];
+    BANK_TBL bank_tbl[FSSD_SYNTH_BANK_MAX];
+    SQ_TBL sq_tbl[FSSD_SYNTH_SQ_MAX];
     SE_TBL se_tbl[SE_VOICE_MAX];
-    REVERB_TBL rev_tbl[REVERB_MAX];
+    REVERB_TBL rev_tbl[FSSD_SYNTH_REVERB_MAX];
     REVERB_TBL cur_reverb;
     void *top_iopp;
     void *iop_se_strp;
@@ -177,6 +174,9 @@ signed short _Sinf511(int theta)
 {
     int idx;
     int step;
+
+
+
 
 
 
@@ -521,7 +521,7 @@ int fssdsynthInit(void)
 
 
 
-    i = BANK_MAX;
+    i = FSSD_SYNTH_BANK_MAX;
     bmp = s_esmData.bank_tbl;
     while (i--)
     {
@@ -535,13 +535,13 @@ int fssdsynthInit(void)
         bmp->bank = 0;
         bmp->stereo = 1;
 
-        bmp->iNum = BANK_MAX - (i + 1);
+        bmp->iNum = FSSD_SYNTH_BANK_MAX - (i + 1);
 
         bmp++;
     }
 
 
-    i = SQ_MAX;
+    i = FSSD_SYNTH_SQ_MAX;
     sqp = s_esmData.sq_tbl;
     while (i--)
     {
@@ -564,7 +564,7 @@ int fssdsynthInit(void)
     }
 
 
-    i = REVERB_MAX;
+    i = FSSD_SYNTH_REVERB_MAX;
     rvp = s_esmData.rev_tbl;
     while (i--)
     {
@@ -880,7 +880,7 @@ void fssdsynthSetStereo(void)
 
     bmp = s_esmData.bank_tbl;
 
-    for (i = 0; i < BANK_MAX; i++)
+    for (i = 0; i < FSSD_SYNTH_BANK_MAX; i++)
     {
         bmp->stereo = 1;
         if (bmp->hd_iopp && bmp->bd_spup && bmp->hd_m_iopp)
@@ -900,7 +900,7 @@ void fssdsynthSetStereo(void)
 
 
     sqp = s_esmData.sq_tbl;
-    for (i = 0; i < SQ_MAX; i++)
+    for (i = 0; i < FSSD_SYNTH_SQ_MAX; i++)
     {
         if (sqp->iopp && sqp->bt_idx != -1)
         {
@@ -1350,12 +1350,12 @@ static BANK_TBL *GetFreeBank(void)
     BANK_TBL *bmp = s_esmData.bank_tbl;
     int i;
 
-    for (i = 0; i < BANK_MAX; i++, bmp++)
+    for (i = 0; i < FSSD_SYNTH_BANK_MAX; i++, bmp++)
     {
         if (!bmp->hd_iopp)
             break;
     }
-    if (i >= BANK_MAX)
+    if (i >= FSSD_SYNTH_BANK_MAX)
         bmp = NULL;
     return bmp;
 }
@@ -1927,7 +1927,7 @@ int fssdsynthRemoveBank(int bt_idx)
     SE_TBL *sep;
 
 
-    if (!(bt_idx >= 0 && bt_idx < BANK_MAX))
+    if (!(bt_idx >= 0 && bt_idx < FSSD_SYNTH_BANK_MAX))
     {
 
         return -1;
@@ -2337,7 +2337,7 @@ int fssdsynthAddSqFromEE(int port, int bt_idx, char *sq_buff, unsigned int sq_si
     BANK_TBL *bmp;
     void *hd_iopp; /* derived name */
     sqp = s_esmData.sq_tbl;
-    for (i = 0; i < SQ_MAX; i++)
+    for (i = 0; i < FSSD_SYNTH_SQ_MAX; i++)
     {
         if (!sqp->iopp)
         {
@@ -2346,7 +2346,7 @@ int fssdsynthAddSqFromEE(int port, int bt_idx, char *sq_buff, unsigned int sq_si
         }
         sqp++;
     }
-    if (i >= SQ_MAX)
+    if (i >= FSSD_SYNTH_SQ_MAX)
     {
 
         return -2;
@@ -2356,7 +2356,7 @@ int fssdsynthAddSqFromEE(int port, int bt_idx, char *sq_buff, unsigned int sq_si
     {
         port = idx;
     }
-    else { if (!(port >= 0 && port < SQ_MAX))
+    else { if (!(port >= 0 && port < FSSD_SYNTH_SQ_MAX))
         {
 
             return -1;
@@ -2438,7 +2438,7 @@ int fssdsynthAddSqFromIOP(int port, int bt_idx, char *sq_buff, unsigned int sq_s
     BANK_TBL *bmp;
     void *hd_iopp; /* derived name */
     sqp = s_esmData.sq_tbl;
-    for (i = 0; i < SQ_MAX; i++)
+    for (i = 0; i < FSSD_SYNTH_SQ_MAX; i++)
     {
         if (!sqp->iopp)
         {
@@ -2447,7 +2447,7 @@ int fssdsynthAddSqFromIOP(int port, int bt_idx, char *sq_buff, unsigned int sq_s
         }
         sqp++;
     }
-    if (i >= SQ_MAX)
+    if (i >= FSSD_SYNTH_SQ_MAX)
     {
 
         return -2;
@@ -2457,7 +2457,7 @@ int fssdsynthAddSqFromIOP(int port, int bt_idx, char *sq_buff, unsigned int sq_s
     {
         port = idx;
     }
-    else { if (!(port >= 0 && port < SQ_MAX))
+    else { if (!(port >= 0 && port < FSSD_SYNTH_SQ_MAX))
         {
 
             return -1;
@@ -2590,7 +2590,7 @@ int fssdsynthPlaySq(int st_idx, int iBlockNum, int count)
         return -1;
     }
 
-    if (st_idx < 0 || st_idx > SQ_MAX)
+    if (st_idx < 0 || st_idx > FSSD_SYNTH_SQ_MAX)
     {
 
         return -1;
@@ -2644,7 +2644,7 @@ int fssdsynthStopSq(int st_idx)
     int res;
     SQ_TBL *sqp;
 
-    if (st_idx < 0 || st_idx > SQ_MAX)
+    if (st_idx < 0 || st_idx > FSSD_SYNTH_SQ_MAX)
     {
 
         return -1;
@@ -3061,7 +3061,7 @@ int fssdsynthAddReverb(int mode, signed short ldepth, signed short rdepth, signe
 
     rvp = s_esmData.rev_tbl;
 
-    for (i = 0; i < REVERB_MAX; i++)
+    for (i = 0; i < FSSD_SYNTH_REVERB_MAX; i++)
     {
         if (rvp->core == -1)
         {
@@ -3070,7 +3070,7 @@ int fssdsynthAddReverb(int mode, signed short ldepth, signed short rdepth, signe
         }
         rvp++;
     }
-    if (i >= REVERB_MAX)
+    if (i >= FSSD_SYNTH_REVERB_MAX)
     {
 
         return -2;
@@ -3098,7 +3098,7 @@ int fssdsynthRemoveReverb(int rt_idx)
 
 
 
-    if (rt_idx < 0 || rt_idx > REVERB_MAX)
+    if (rt_idx < 0 || rt_idx > FSSD_SYNTH_REVERB_MAX)
     {
 
         return -1;
@@ -3125,7 +3125,7 @@ int fssdsynthRemoveReverb(int rt_idx)
 
 void fssdsynthSetReverb(int rt_idx)
 {
-    if (rt_idx < 0 || rt_idx > REVERB_MAX)
+    if (rt_idx < 0 || rt_idx > FSSD_SYNTH_REVERB_MAX)
     {
 
         return;
@@ -3704,7 +3704,7 @@ void fssdsynthPackSeStreamSurroundOn(int port, int SurNum, struct SE_STR_SUR_PAC
             se_idx = surP->id;
             sep = &s_esmData.se_tbl[se_idx & 0x7F];
             bt_idx = sep->bt_idx;
-            if (0 <= bt_idx && bt_idx < BANK_MAX) {
+            if (0 <= bt_idx && bt_idx < FSSD_SYNTH_BANK_MAX) {
                 if (sep->use != -1)
                 {
                     BANK_TBL *bmp = &s_esmData.bank_tbl[bt_idx];
@@ -3945,7 +3945,7 @@ int fssdsynthCheckSqEosAll(void)
     SQ_TBL *sqp = s_esmData.sq_tbl;
     int i;
 
-    for (i = 0; i < SQ_MAX; i++, sqp++) {
+    for (i = 0; i < FSSD_SYNTH_SQ_MAX; i++, sqp++) {
         if (sqp->iopp && sqp->bt_idx != -1)
             aiSqEos[i] = sqp->midi_port;
     }

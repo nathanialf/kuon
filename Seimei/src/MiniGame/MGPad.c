@@ -8,8 +8,8 @@
 #include "MiniGame.h"
 #include "TMKSpriteInit.h"
 
-#define DICE_MDLMNG_TOP 211  /* the first MdlMng of the dice (derived name) */
-#define PIECE_MDLMNG_TOP 161 /* the first MdlMng of the pieces (derived name) */
+
+
 
 static void PadTopMenu(void);
 static void PadTMKGameMenu(void);
@@ -405,7 +405,7 @@ void MGPadCtrl(void)
 
         g_MGPadFuncTbl[GameSt.sceneNo]();
 
-        if (GetMGPrcStatus()->ctrlID == 0)
+        if (GetMGPrcStatus()->ctrlID == CTRL_MENU)
         {
             return;
         }
@@ -1073,7 +1073,7 @@ static void PadChoisePiecePlayer(void)
     if (lpPad->edge.bit.Rright)
     {
         MGDIEANIME *pDieAnimeInfo = GetDieAnimeInfo();
-        struct _mdlmng *pMdlMngPieceMove = &MdlMng[192];
+        struct _mdlmng *pMdlMngPieceMove = &MdlMng[MARKER_MDLMNG_TOP + 1];
         struct _mdlmng *pMdlMngDie; /* derived name */
         unsigned char MovePlace;
 
@@ -1131,7 +1131,7 @@ static void PadChoiseDiePlayer(void)
     struct _mdlmng *pMdlMngDie;
     MGDIEANIME *pDieAnimeInfo = GetDieAnimeInfo();
     MGPIECEANIME *pPieceAnime = GetPieceAnimeInfo(); /* derived name */
-    struct _mdlmng *pMdlMngPieceMove = &MdlMng[192];
+    struct _mdlmng *pMdlMngPieceMove = &MdlMng[MARKER_MDLMNG_TOP + 1];
     unsigned char MovePlace;
 
 
@@ -1213,7 +1213,7 @@ static void PadChoiseDiePlayer(void)
 
         ChangeAnimParam(pMdlMngPiece, 0, 0.0f);
         pMdlMngPiece->Ang[0] = 0.0f;
-        pMdlMngPiece->Ang[1] = 0.01745f * -90.0f;
+        pMdlMngPiece->Ang[1] = DEG2RAD(-90.0f);
         pMdlMngPiece->Ang[2] = 0.0f;
         GameSt.sceneNo = 18;
 
@@ -1449,7 +1449,7 @@ static void PadChoiseDieCPU(void)
 
     MGDIEANIME *pDieAnimeInfo = GetDieAnimeInfo();
     MGPIECEANIME *pPieceAnime = GetPieceAnimeInfo(); /* derived name */
-    struct _mdlmng *pMdlMngPieceMove = &MdlMng[191];
+    struct _mdlmng *pMdlMngPieceMove = &MdlMng[MARKER_MDLMNG_TOP];
     struct _mdlmng *pMdlMngDie; /* derived name */
     unsigned char MovePlace;
 
@@ -1699,7 +1699,7 @@ static void PadCpmplsionCheck(void)
         GameSt.sceneNo == 45 || GameSt.sceneNo == 26 || GameSt.sceneNo == 27 ||
         GameSt.sceneNo == 28 || GameSt.sceneNo == 29 || GameSt.sceneNo == 30 ||
         GameSt.sceneNo == 31 || GameSt.sceneNo == 67 || GameSt.sceneNo == 68 ||
-        GameSt.sceneNo == 69 || GameSt.sceneNo == 70 || GetMGPrcStatus()->ctrlID == 0)
+        GameSt.sceneNo == 69 || GameSt.sceneNo == 70 || GetMGPrcStatus()->ctrlID == CTRL_MENU)
     {
 
 
@@ -2067,7 +2067,7 @@ static void PadTutorialChoicePiece(void)
     if (lpPad->edge.bit.Rright)
     {
         MGDIEANIME *pDieAnimeInfo = GetDieAnimeInfo();
-        struct _mdlmng *pMdlMngPieceMove = &MdlMng[191];
+        struct _mdlmng *pMdlMngPieceMove = &MdlMng[MARKER_MDLMNG_TOP];
         struct _mdlmng *pMdlMngDie; /* derived name */
         unsigned char MovePlace;
 
@@ -2125,7 +2125,7 @@ static void PadTutorialChoiceDie(void)
     struct _mdlmng *pMdlMngDie;
     MGDIEANIME *pDieAnimeInfo = GetDieAnimeInfo();
     MGPIECEANIME *pPieceAnime = GetPieceAnimeInfo(); /* derived name */
-    struct _mdlmng *pMdlMngPieceMove = &MdlMng[191];
+    struct _mdlmng *pMdlMngPieceMove = &MdlMng[MARKER_MDLMNG_TOP];
     unsigned char MovePlace;
 
 
@@ -2206,7 +2206,7 @@ static void PadTutorialChoiceDie(void)
 
         ChangeAnimParam(pMdlMngPiece, 0, 0.0f);
         pMdlMngPiece->Ang[0] = 0.0f;
-        pMdlMngPiece->Ang[1] = 0.01745f * -90.0f;
+        pMdlMngPiece->Ang[1] = DEG2RAD(-90.0f);
         pMdlMngPiece->Ang[2] = 0.0f;
         GameSt.sceneNo = 37;
 
@@ -2764,7 +2764,7 @@ static void Pad2PMode1PChoisePiecePlayer(void)
     if (lpPad->edge.bit.Rright)
     {
         MGDIEANIME *pDieAnimeInfo = GetDieAnimeInfo();
-        struct _mdlmng *pMdlMngPieceMove = &MdlMng[192];
+        struct _mdlmng *pMdlMngPieceMove = &MdlMng[MARKER_MDLMNG_TOP + 1];
         struct _mdlmng *pMdlMngDie; /* derived name */
         unsigned char MovePlace;
 
@@ -2822,7 +2822,7 @@ static void Pad2PMode1PChoiseDiePlayer(void)
     struct _mdlmng *pMdlMngDie;
     MGDIEANIME *pDieAnimeInfo = GetDieAnimeInfo();
     MGPIECEANIME *pPieceAnime = GetPieceAnimeInfo(); /* derived name */
-    struct _mdlmng *pMdlMngPieceMove = &MdlMng[192];
+    struct _mdlmng *pMdlMngPieceMove = &MdlMng[MARKER_MDLMNG_TOP + 1];
     unsigned char MovePlace;
 
 
@@ -2904,7 +2904,7 @@ static void Pad2PMode1PChoiseDiePlayer(void)
 
         ChangeAnimParam(pMdlMngPiece, 0, 0.0f);
         pMdlMngPiece->Ang[0] = 0.0f;
-        pMdlMngPiece->Ang[1] = 0.01745f * -90.0f;
+        pMdlMngPiece->Ang[1] = DEG2RAD(-90.0f);
         pMdlMngPiece->Ang[2] = 0.0f;
         GameSt.sceneNo = 56;
 
@@ -3027,7 +3027,7 @@ static void Pad2PMode2PChoisePiecePlayer(void)
     if (lpPad->edge.bit.Rright)
     {
         MGDIEANIME *pDieAnimeInfo = GetDieAnimeInfo();
-        struct _mdlmng *pMdlMngPieceMove = &MdlMng[192];
+        struct _mdlmng *pMdlMngPieceMove = &MdlMng[MARKER_MDLMNG_TOP + 1];
         struct _mdlmng *pMdlMngDie; /* derived name */
         unsigned char MovePlace;
 
@@ -3085,7 +3085,7 @@ static void Pad2PMode2PChoiseDiePlayer(void)
     struct _mdlmng *pMdlMngDie;
     MGDIEANIME *pDieAnimeInfo = GetDieAnimeInfo();
     MGPIECEANIME *pPieceAnime = GetPieceAnimeInfo(); /* derived name */
-    struct _mdlmng *pMdlMngPieceMove = &MdlMng[192];
+    struct _mdlmng *pMdlMngPieceMove = &MdlMng[MARKER_MDLMNG_TOP + 1];
     unsigned char MovePlace;
 
 
@@ -3166,7 +3166,7 @@ static void Pad2PMode2PChoiseDiePlayer(void)
 
         ChangeAnimParam(pMdlMngPiece, 0, 0.0f);
         pMdlMngPiece->Ang[0] = 0.0f;
-        pMdlMngPiece->Ang[1] = 0.01745f * -90.0f;
+        pMdlMngPiece->Ang[1] = DEG2RAD(-90.0f);
         pMdlMngPiece->Ang[2] = 0.0f;
         GameSt.sceneNo = 61;
 

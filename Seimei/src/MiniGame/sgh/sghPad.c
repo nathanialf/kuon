@@ -1,6 +1,7 @@
 #include "sghPad.h"
 #include "../../Model.h"
 #include "../../Pad.h"
+#include "../../Sound/SndVoice.h"
 #include "../MiniGame.h"
 #include "sgh.h"
 #include "sghDice.h"
@@ -8,17 +9,16 @@
 #include "sghMap.h"
 #include "sghMarker.h"
 #include "sghTime.h"
+#define TUTORIAL_LAST 6 /* derived name */
 
-#define SPOTS_NONE 255      /* derived name */
-#define DICE_MDLMNG_TOP 211 /* derived name: the first MdlMng of the dice */
-#define DICE_ALPHA_OFF 0.3f /* derived name: a die that is not chosen */
-#define TUTORIAL_LAST 6     /* derived name */
+
+
 
 /* An index that goes round between min and max. */
 #define LOOP_ID(id, min, max) /* derived name */                                                   \
     (((max) < (id)) ? (min) : ((id) < (min)) ? (max) : (id))
 
-extern PADDATA *lpPadData[2]; /* Pad.c */
+
 
 static void __sghPad_Top(void);
 static void __sghPad_OrderPlayerCast(void);
@@ -75,14 +75,14 @@ static void PauseCheck(void) /* derived name */
 
     if (pStatus->sgmodeID != 2 && pGmInfo->modeID < 23 && lpPad->edge.bit.start)
     {
-        if (pGmInfo->ctrlID != 1)
+        if (pGmInfo->ctrlID != SGH_CTRL_PAUSE)
         {
-            pGmInfo->ctrlID = 1;
+            pGmInfo->ctrlID = SGH_CTRL_PAUSE;
             gsPadInfo.curposID = 1;
         }
         else
         {
-            pGmInfo->ctrlID = 0;
+            pGmInfo->ctrlID = SGH_CTRL_PLAY;
         }
     }
 }
@@ -161,7 +161,7 @@ void sghPad_Execute(void)
     PauseCheck();
 
 
-    if (pGmInfo->ctrlID == 1)
+    if (pGmInfo->ctrlID == SGH_CTRL_PAUSE)
     {
 
         __sghPad_GamePause();
@@ -261,7 +261,7 @@ static void __sghPad_Top(void)
 
         switch (pGmInfo->aPlayerType[1])
         {
-        case 0:
+        case SGH_TYPE_USER:
 
 
 
@@ -272,7 +272,7 @@ static void __sghPad_Top(void)
 
 
 
-        case 1:
+        case SGH_TYPE_CPU:
 
             pGmInfo->modeID = 2;
 
@@ -301,7 +301,7 @@ static void __sghPad_OrderPlayerCast(void)
     PADDATA *lpPad = lpPadData[pGmInfo->nowPlayerID];
 
 
-    if (pGmInfo->aPlayerType[pGmInfo->nowPlayerID] == 1)
+    if (pGmInfo->aPlayerType[pGmInfo->nowPlayerID] == SGH_TYPE_CPU)
     {
         pGmInfo->modeID = 5;
         return;
@@ -393,7 +393,7 @@ static void __sghPad_DiceCast(void)
     PADDATA *lpPad = lpPadData[pGmInfo->nowPlayerID];
 
 
-    if (pGmInfo->aPlayerType[pGmInfo->nowPlayerID] == 1)
+    if (pGmInfo->aPlayerType[pGmInfo->nowPlayerID] == SGH_TYPE_CPU)
     {
         pGmInfo->modeID = 10;
         return;
@@ -642,7 +642,7 @@ static void __sghPad_TurnRest(void)
 
 
 
-    if ((pGmInfo->aPlayerType[pGmInfo->nowPlayerID] == 0 ? lpPadData[pGmInfo->nowPlayerID] : lpPadData[0])
+    if ((pGmInfo->aPlayerType[pGmInfo->nowPlayerID] == SGH_TYPE_USER ? lpPadData[pGmInfo->nowPlayerID] : lpPadData[0])
         ->edge.bit.Rright)
     {
         sghTime_SetWait(0);
@@ -699,8 +699,8 @@ static void __sghPad_GameEnd(void)
     if (lpPadData[0]->edge.bit.Rright)
     {
 
-        MdlMng[213].bErase = 1;
-        MdlMng[214].bErase = 1;
+        MdlMng[FAN_MDLMNG_TOP].bErase = 1;
+        MdlMng[FAN_MDLMNG_TOP + 1].bErase = 1;
 
         switch (gsPadInfo.curposID)
         {
@@ -711,7 +711,7 @@ static void __sghPad_GameEnd(void)
 
 
         case 1:
-            pGmInfo->ctrlID = 2;
+            pGmInfo->ctrlID = SGH_CTRL_END;
 
             break;
         }
@@ -778,7 +778,7 @@ static void __sghPad_GamePause(void)
     PADDATA *lpPad1P = lpPadData[0];
 
 
-    if (pGmInfo->ctrlID != 1)
+    if (pGmInfo->ctrlID != SGH_CTRL_PAUSE)
     {
         return;
     }
@@ -815,10 +815,10 @@ static void __sghPad_GamePause(void)
         case 0:
 
             SND_Play2D(5009, 127, 0);
-            pGmInfo->ctrlID = 2;
+            pGmInfo->ctrlID = SGH_CTRL_END;
             break;
         case 1:
-            pGmInfo->ctrlID = 0;
+            pGmInfo->ctrlID = SGH_CTRL_PLAY;
             break;
         }
     }
@@ -861,7 +861,7 @@ static void __sghPad_Tutorial(void)
         else
         {
             SND_Play2D(5009, 127, 0);
-            pGmInfo->ctrlID = 2;
+            pGmInfo->ctrlID = SGH_CTRL_END;
         }
 
 
@@ -889,7 +889,7 @@ static void __sghPad_Tutorial(void)
     if (lpPadData[0]->edge.bit.Rdown)
     {
         SND_Play2D(5009, 127, 0);
-        pGmInfo->ctrlID = 2;
+        pGmInfo->ctrlID = SGH_CTRL_END;
         return;
     }
 }

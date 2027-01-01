@@ -23,7 +23,7 @@
 #include "fslibvu0.h"
 #include "menu_util.h"
 #include "sce/stddef.h"
-#define GAME_MODE_MENU 2    /* derived name: GameSt.GameMode while a menu is open */
+
 #define GET_ITEM_BUF_NUM 10 /* derived name */
 /* derived name: the next place in the ring of items waiting for their menu */
 #define NEXT_ITEM_BUF(id) ((id)++, (id) %= GET_ITEM_BUF_NUM)

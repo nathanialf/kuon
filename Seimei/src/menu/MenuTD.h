@@ -7,10 +7,7 @@
 #ifndef SEIMEI_MENUTD_H
 #define SEIMEI_MENUTD_H
 
-/*
- * The queue's own types. Their place is derived: MenuTD.c needs them in its first
- * function and has 63 lines above it, too few for them.
- */
+/* The queue's own types. */
 enum _MENU_TD_STATE_EN {
     MENU_TD_STATE__NONE,
     MENU_TD_STATE__WAIT,

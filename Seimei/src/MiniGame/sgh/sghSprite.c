@@ -82,7 +82,7 @@ void sghSprite_BackGround(void)
     sghDrawSprite(2, 0);
 
 
-    if (pGmInfo->ctrlID != 1)
+    if (pGmInfo->ctrlID != SGH_CTRL_PAUSE)
     {
 
         switch (pGmInfo->modeID)
@@ -141,7 +141,7 @@ void sghSprite_Frontend(void)
 
 
 
-    if (pGmInfo->ctrlID == 1)
+    if (pGmInfo->ctrlID == SGH_CTRL_PAUSE)
     {
         sghDrawSprite(4, 0);
         return;

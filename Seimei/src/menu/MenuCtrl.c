@@ -931,7 +931,7 @@ static int MenuCtrlMng_Update_ExeWaitFunc(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng
         else if (MENU_KEY_ON(MENU__KEY_TYPE__DECIDE) && !pMenuItemMngNow->wait_flag.item_decide) { next_id = pMenuCtrlParam->item_move_decide; Menu_SND_Play2D(pMenuItemMngNow->pMenuItemParam->decide_se_id, 100, 0); }
         else if (MENU_KEY_ON(MENU__KEY_TYPE__DECIDE) && pMenuItemMngNow->wait_flag.item_decide)
         {
-            ; }
+        }
         else if (MENU_KEY_ON(MENU__KEY_TYPE__CANCEL) && !pMenuItemMngNow->wait_flag.item_cancel) { next_id = pMenuCtrlParam->item_move_cancel; Menu_SND_Play2D(pMenuItemMngNow->pMenuItemParam->cancel_se_id, 100, 0); }
         else if (MENU_KEY_ON(MENU__KEY_TYPE__UP) && !pMenuItemMngNow->wait_flag.item_up) { next_id = pMenuCtrlParam->item_move_up; }
         else if (MENU_KEY_ON(MENU__KEY_TYPE__DOWN) && !pMenuItemMngNow->wait_flag.item_down) { next_id = pMenuCtrlParam->item_move_down; }
@@ -1192,10 +1192,10 @@ int MenuCtrlMng_Delete(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng)
 }
 
 /*
- * The link removed what stood here: nothing calls it and the image has no code of it; 58 lines are
- * free. .debug keeps an array of 192 unsigned ints that nothing left has, the type of MenuItem.c's
- * DMABuf, and lists sMenuTexListBuf before what MenuCtrlMng_Draw uses, so a user of it stood behind
- * that function. That one function had both, and what it did with them, is not known.
+ * The link removed what stood here: nothing calls it and the image has no code of it. .debug keeps an
+ * array of 192 unsigned ints that nothing left has, the type of MenuItem.c's DMABuf, and a use of
+ * sMenuTexListBuf behind MenuCtrlMng_Draw. That one function had both, and what it did with them, is
+ * not known.
  */
 unsigned char *MenuCtrlMng_GetTexList(int priority, unsigned int **lpPacket) /* derived name */
 {
