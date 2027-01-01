@@ -1,9 +1,9 @@
 #include "sghMarker.h"
 #include "../../Model.h"
+#include "../MiniGame.h"
 #include "sghEneThk.h"
+#include "sghKoma.h"
 #include "sghMap.h"
-
-
 
 
 
@@ -51,23 +51,23 @@ void sghMarker_SetTgtPos(unsigned char komaID_, unsigned char tgtID_, unsigned c
     int d = 0;
 
 
-    lpMdlMng = &MdlMng[191 + komaID_];
+    lpMdlMng = &MdlMng[MARKER_MDLMNG_TOP + komaID_];
 
 
     knum = pMap->knumlist.map[playerID_].knum[tgtID_];
-    h = knum / 4;
-    d = knum % 4;
+    h = knum / KOMA_STACK;
+    d = knum % KOMA_STACK;
 
 
 
 
 
-    pPos = paPosList[playerID_ == 0 ? tgtID_ : 25 - tgtID_];
+    pPos = paPosList[playerID_ == 0 ? tgtID_ : MAP_NUM - tgtID_];
 
 
     lpMdlMng->Pos[0] = pPos[0];
-    lpMdlMng->Pos[1] = pPos[1] - 0.027f * h;
-    lpMdlMng->Pos[2] = pPos[2] - 0.1f * d;
+    lpMdlMng->Pos[1] = pPos[1] - KOMA_HIGH * h;
+    lpMdlMng->Pos[2] = pPos[2] - KOMA_WIDTH * d;
     lpMdlMng->Pos[3] = pPos[3];
 
 
@@ -95,10 +95,10 @@ void sghMarker_SetActPossible(unsigned char mkrID_, unsigned char komaID_, unsig
 
 
     tmplist.pos[0] = komaID_;
-    tmplist.pos[1] = 0xFF;
+    tmplist.pos[1] = POS_END;
     tmplist = sghEneThk_GetActIsPossible(&tmplist, dice_);
 
-    if (tmplist.pos[0] != 0xFF)
+    if (tmplist.pos[0] != POS_END)
     {
         sghMarker_SetTgtPos(mkrID_, komaID_ + dice_, playerID_);
     }
@@ -120,11 +120,11 @@ int sghMarker_GetTgtPosNum(void)
 
 
 
-    if (MdlMng[191].bErase == 0)
+    if (MdlMng[MARKER_MDLMNG_TOP].bErase == 0)
     {
         tgt_num++;
     }
-    if (MdlMng[192].bErase == 0)
+    if (MdlMng[MARKER_MDLMNG_TOP + 1].bErase == 0)
     {
         tgt_num++;
     }
@@ -146,7 +146,7 @@ int sghMarker_GetTgtPosNum(void)
 
 void sghMarker_MarkerClear(void)
 {
-    struct _mdlmng *lpMdlMng = &MdlMng[191];
+    struct _mdlmng *lpMdlMng = &MdlMng[MARKER_MDLMNG_TOP];
     lpMdlMng[0].bErase = 1;
 
     lpMdlMng[1].bErase = 1;

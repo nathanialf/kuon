@@ -444,7 +444,7 @@ int GameLoop(void)
 
             TmpMenuMng_Update(&g_TmpMenuMng);
 
-            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++) {
+            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_NUM]; lpMdlMng++) {
                 if (lpMdlMng->bUse) {
 
                     PlayMi3(lpMdlMng);
@@ -508,7 +508,7 @@ int GameLoop(void)
             KnMenuMng_Update(1);
 
 
-            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++) {
+            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_NUM]; lpMdlMng++) {
                 if (lpMdlMng->bUse)
                     if (CheckDramaDrawModel(lpMdlMng)) {
 
@@ -561,7 +561,7 @@ int GameLoop(void)
             PlayRiddle();
 
 
-            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++) {
+            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_NUM]; lpMdlMng++) {
                 if (lpMdlMng->bUse)
                     if (CheckRiddleDrawModel(lpMdlMng)) {
 

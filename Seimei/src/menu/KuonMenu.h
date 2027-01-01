@@ -10,6 +10,8 @@
 #include "sce/libvu0.h"
 #include "util.h"
 
+#define GAME_MODE_MENU 2 /* derived name: GameSt.GameMode while a menu is open */
+
 enum _KUON_MENU__TYPE_EN {
     KUON_MENU__TEST_MENU = 0,
     KUON_MENU__TITLE_MENU = 1,

@@ -36,27 +36,27 @@ struct _MENU_ITEM_MNG_ST g_MenuItemMng;
     }                                                                                              \
     pMenuItemMng->state = tmp_next;
 
-/* derived names */
-#define LERP_ARRANGE(out, from, to, ratio)                                                         \
-    out.pos_x = (float)from.pos_x * (1.0f - ratio) + (float)to.pos_x * ratio + 0.5f;               \
-    out.pos_y = (float)from.pos_y * (1.0f - ratio) + (float)to.pos_y * ratio + 0.5f;               \
-    out.size_w = (float)from.size_w * (1.0f - ratio) + (float)to.size_w * ratio + 0.5f;            \
-    out.size_h = (float)from.size_h * (1.0f - ratio) + (float)to.size_h * ratio + 0.5f;            \
-    out.col_r = (float)from.col_r * (1.0f - ratio) + (float)to.col_r * ratio + 0.5f;               \
-    out.col_g = (float)from.col_g * (1.0f - ratio) + (float)to.col_g * ratio + 0.5f;               \
-    out.col_b = (float)from.col_b * (1.0f - ratio) + (float)to.col_b * ratio + 0.5f;               \
-    out.col_a = (float)from.col_a * (1.0f - ratio) + (float)to.col_a * ratio + 0.5f;
 
-/* derived names */
-#define LERP_ARRANGE_2(out, from, to, ratio)                                                       \
-    out.pos_x = (float)to.pos_x * ratio + (float)from.pos_x * (1.0f - ratio) + 0.5f;               \
-    out.pos_y = (float)to.pos_y * ratio + (float)from.pos_y * (1.0f - ratio) + 0.5f;               \
-    out.size_w = (float)to.size_w * ratio + (float)from.size_w * (1.0f - ratio) + 0.5f;            \
-    out.size_h = (float)to.size_h * ratio + (float)from.size_h * (1.0f - ratio) + 0.5f;            \
-    out.col_r = (float)to.col_r * ratio + (float)from.col_r * (1.0f - ratio) + 0.5f;               \
-    out.col_g = (float)to.col_g * ratio + (float)from.col_g * (1.0f - ratio) + 0.5f;               \
-    out.col_b = (float)to.col_b * ratio + (float)from.col_b * (1.0f - ratio) + 0.5f;               \
-    out.col_a = (float)to.col_a * ratio + (float)from.col_a * (1.0f - ratio) + 0.5f;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* derived names: where the font draws a point of the screen */
 #ifdef VERSION_JPN
@@ -812,8 +812,8 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
 
     item_id = Menu_GetGetItemId();
     item_id /= 10000; item_id %= 10;
-    if (KnMenuMng_CheckCtrlPlay(7, 0) && pItemP->id == 11 && item_id == 3) { goto END; }
-    if (KnMenuMng_CheckCtrlPlay(7, 0) && pItemP->id == 27 && item_id != 3) { goto END; }
+    if (KnMenuMng_CheckCtrlPlay(KUON_MENU__ITEM_MENU, 0) && pItemP->id == 11 && item_id == 3) { goto END; }
+    if (KnMenuMng_CheckCtrlPlay(KUON_MENU__ITEM_MENU, 0) && pItemP->id == 27 && item_id != 3) { goto END; }
     if (pItemP->special_proc_type == 4 && pItemP->data_type == 3 &&
         pItemP->p_data != pMenuItemMng->MenuItemData.variable._s32)
     {
@@ -1397,7 +1397,7 @@ void MenuItemMng_MakeAndKickSpritePacket(SPRITE *lpSp,
 /*
  * The link removed this function: nothing calls it and the image has no code of it. .debug keeps a
  * second array of 192 unsigned ints, the type of the DMABuf above, that no function left owns. The
- * place is one of 42 free lines; the name and the use of the array are derived.
+ * name and the use of the array are derived.
  */
 unsigned int *MenuItemMng_GetPacketBuf(void) /* derived name */
 {

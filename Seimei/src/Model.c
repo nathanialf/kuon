@@ -26,8 +26,8 @@
 #include "sce/stddef.h"
 #include "sce/string.h"
 
-struct _mdlmng MdlMng[MDLMNG_MAX];
-MDL_DATA MdlData[MDLDATA_MAX];
+struct _mdlmng MdlMng[MDLMNG_NUM];
+MDL_DATA MdlData[MDLDATA_NUM];
 static unsigned int MdlPacketMem[524288] __attribute__((aligned(16)));
 static unsigned int TmpMdlBuf[98304] __attribute__((aligned(16)));
 static unsigned int TmpTexBuf[8192] __attribute__((aligned(16)));
@@ -101,7 +101,7 @@ void InitMdlMng(void)
 
 
 
-    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++) {
+    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_NUM]; lpMdlMng++) {
         lpMdlMng->bUse = 0;
     }
 }
@@ -598,7 +598,7 @@ void FreeAllMdlMng(void)
 {
     struct _mdlmng *lpMdlMng;
 
-    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++)
+    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_NUM]; lpMdlMng++)
         if (lpMdlMng->bUse) {
             FreeMdlMng(lpMdlMng);
         }

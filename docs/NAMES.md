@@ -43,9 +43,9 @@ ones it kept nowhere.
 | `Seimei/lib` | 3 |  |  | 2 |  |  |  | 1 |  |  |  |
 | `Seimei/src` | 169 | 2 | 2 | 189 | 8 | 62 | 369 | 94 | 197 | 149 | 3 |
 | `Seimei/src/FrontEnd` | 14 |  |  |  |  | 14 | 10 |  | 7 | 2 |  |
-| `Seimei/src/MiniGame` | 17 |  |  | 22 |  | 30 | 54 | 5 | 103 | 3 |  |
+| `Seimei/src/MiniGame` | 17 |  |  | 22 |  | 30 | 40 | 4 | 103 | 3 |  |
 | `Seimei/src/Sound` | 16 |  |  | 27 |  | 30 | 22 | 14 | 5 | 2 |  |
-| `Seimei/src/menu` | 51 | 1 |  |  |  |  | 14 | 28 | 60 | 431 | 2 |
+| `Seimei/src/menu` | 51 | 1 |  |  |  |  | 15 | 26 | 60 | 431 | 2 |
 | `Seimei/src/sfx` | 101 | 2 |  | 7 |  | 20 | 114 | 50 | 79 | 9 |  |
 | `src/fslib/fsmfstrm` | 2 |  |  | 6 | 42 | 8 | 8 |  |  |  |  |
 | `src/fslib/fsmmo` | 32 |  | 1 | 23 | 42 | 1 | 50 | 8 |  |  |  |
@@ -64,7 +64,7 @@ ones it kept nowhere.
 | `src/sce/libpad` |  |  | 1 | 2 | 24 |  | 1 |  |  |  | 5 |
 | `src/sce/libsdr` |  |  |  | 1 | 1 |  |  |  |  |  |  |
 | `src/sce/libvu0` |  |  |  | 1 |  |  |  |  |  |  |  |
-| **all** | 487 | 33 | 17 | 433 | 643 | 235 | 860 | 244 | 473 | 599 | 73 |
+| **all** | 487 | 33 | 17 | 433 | 643 | 235 | 847 | 241 | 473 | 599 | 73 |
 
 | Kind | Derived | of these in a version's text | Public | Why it stays |
 |---|---:|---:|---:|---|
@@ -74,8 +74,8 @@ ones it kept nowhere.
 | typedef | 433 | 0 | 128 | `.debug` has the record without a name when it had no tag: a typedef's name is not recorded |
 | member | 643 | 3 | 140 | the record is in a file without `.debug` (`src/`), or in none the base's `.debug` lists |
 | enumerator | 235 | 1 | 8 | the enumeration is not in `.debug`: no function the base has used its type |
-| constant | 860 | 97 | 400 | `#define` names are gone after the preprocessor |
-| macro | 244 | 11 | 124 | the same, with parameters |
+| constant | 847 | 97 | 400 | `#define` names are gone after the preprocessor |
+| macro | 241 | 11 | 124 | the same, with parameters |
 | local | 473 | 38 | 0 | the compiler records a local it kept; one it removed or an expanded function's is nowhere |
 | parameter | 599 | 20 | 0 | an expanded function's, or one the compiler dropped |
 | label | 73 | 0 | 40 | no table records a label |
