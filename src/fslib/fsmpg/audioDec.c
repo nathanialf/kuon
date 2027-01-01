@@ -1,23 +1,14 @@
+/*
+ * audioDec.c: the audio stream: the ring the demuxer fills here and its way to the SPU2's ring.
+ * The image has no debug record of this file: the functions carry the image's names, the
+ * rest (file, types, members, parameters, macros) is derived.
+ */
 #include "audioDec.h"
 
 #include "sce/eekernel.h"
 #include "sce/libsdr.h"
 #include "sce/sifrpc.h"
 #include "sce/string.h"
-
-/* the remote calls of the SPU2 driver and what they are given, in the
-   driver's own numbers */
-#define SD_SET_PARAM 0x8010
-#define SD_BLOCK_TRANS 0x80e0
-#define SD_BLOCK_STATUS 0x8100
-#define SD_VOICE_TRANS 0x80d0
-#define SD_VOICE_STATUS 0x80f0
-#define SD_SET_CORE_ATTR 0x8070
-
-#define SD_BVOLL 0x0f80
-#define SD_BVOLR 0x1080
-#define SD_MVOLL 0x0980
-#define SD_MVOLR 0x0a80
 
 #define SD_ADDR(x) ((x) & 0x00ffffff)
 
@@ -73,16 +64,19 @@ int mpg_audioDecCreate(AudioDec *ad, char *data, int size, char *data1, int iopB
     memset(data, 0, ZERO_SIZE);
     _sendToIOP((char *)ad->iopZero, data, ZERO_SIZE);
     if (ad->type == AU_TYPE_PCM) {
-        sceSdRemote(1, SD_VOICE_TRANS, ad->core, 0, ad->iopZero, 0x4800, ZERO_SIZE);
+        sceSdRemote(1, rSdVoiceTrans, ad->core, SD_TRANS_MODE_WRITE, ad->iopZero, 0x4800,
+                    ZERO_SIZE);
     } else {
-        sceSdRemote(1, SD_VOICE_TRANS, ad->core, 0, ad->iopZero, 0x4000, ZERO_SIZE);
+        sceSdRemote(1, rSdVoiceTrans, ad->core, SD_TRANS_MODE_WRITE, ad->iopZero, 0x4000,
+                    ZERO_SIZE);
     }
-    sceSdRemote(1, SD_VOICE_STATUS, ad->core, 0);
+    sceSdRemote(1, rSdVoiceTransStatus, ad->core, 0);
     mpg_audioDecChangeVolume(ad->volume);
     if (isAC3) {
-        sceSdRemote(1, SD_SET_PARAM, SD_BVOLL, 0);
-        sceSdRemote(1, SD_SET_PARAM, SD_BVOLR, 0);
-        sceSdRemote(1, SD_SET_CORE_ATTR, 10, 0x881);
+        sceSdRemote(1, rSdSetParam, SD_P_BVOLL, 0);
+        sceSdRemote(1, rSdSetParam, SD_P_BVOLR, 0);
+        sceSdRemote(1, rSdSetCoreAttr, SD_C_SPDIF_MODE,
+                    SD_SPDIF_MEDIA_DVD | SD_SPDIF_COPY_PROHIBIT | SD_SPDIF_OUT_BITSTREAM);
     }
     return 1;
 }
@@ -93,19 +87,19 @@ int mpg_audioDecDelete(AudioDec *ad)
     sceSifFreeIopHeap(ad->iopZero);
     mpg_audioDecChangeVolume(0);
     if (ad->type == AU_TYPE_AC3) {
-        sceSdRemote(1, SD_SET_CORE_ATTR, 10, 0x800);
+        sceSdRemote(1, rSdSetCoreAttr, SD_C_SPDIF_MODE, SD_SPDIF_MEDIA_DVD);
     }
-    while (sceSdRemote(1, SD_VOICE_STATUS, ad->core, 0) == 0) {}
+    while (sceSdRemote(1, rSdVoiceTransStatus, ad->core, 0) == 0) {}
     return 1;
 }
 
 void mpg_audioDecStart(AudioDec *ad)
 {
     if (ad->type == AU_TYPE_PCM) {
-        sceSdRemote(1, SD_SET_PARAM, SD_BVOLL | 1, 0x7fff);
-        sceSdRemote(1, SD_SET_PARAM, SD_BVOLR | 1, 0x7fff);
+        sceSdRemote(1, rSdSetParam, SD_P_BVOLL | SD_CORE_1, 0x7fff);
+        sceSdRemote(1, rSdSetParam, SD_P_BVOLR | SD_CORE_1, 0x7fff);
     }
-    sceSdRemote(1, SD_BLOCK_TRANS, ad->core, 0x13, ad->iopBuff,
+    sceSdRemote(1, rSdBlockTrans, ad->core, SD_BLOCK_LOOP | SD_TRANS_MODE_WRITE_FROM, ad->iopBuff,
                 ad->iopBuffSize / UNIT_SIZE * UNIT_SIZE, ad->iopBuff + ad->iopPausePos);
     ad->state = AU_STATE_PLAY;
 }
@@ -113,16 +107,19 @@ void mpg_audioDecStart(AudioDec *ad)
 void mpg_audioDecReset(AudioDec *ad)
 {
     ad->state = AU_STATE_PAUSE;
-    sceSdRemote(1, SD_SET_PARAM, SD_BVOLL | 1, 0);
-    sceSdRemote(1, SD_SET_PARAM, SD_BVOLR | 1, 0);
-    ad->iopPausePos = SD_ADDR(sceSdRemote(1, SD_BLOCK_TRANS, ad->core, 2, 0, 0)) - ad->iopBuff;
+    sceSdRemote(1, rSdSetParam, SD_P_BVOLL | SD_CORE_1, 0);
+    sceSdRemote(1, rSdSetParam, SD_P_BVOLR | SD_CORE_1, 0);
+    ad->iopPausePos =
+        SD_ADDR(sceSdRemote(1, rSdBlockTrans, ad->core, SD_TRANS_MODE_STOP, 0, 0)) - ad->iopBuff;
     if (ad->type == AU_TYPE_PCM) {
-        sceSdRemote(1, SD_VOICE_TRANS, ad->core, 0, ad->iopZero, 0x4800, ZERO_SIZE);
+        sceSdRemote(1, rSdVoiceTrans, ad->core, SD_TRANS_MODE_WRITE, ad->iopZero, 0x4800,
+                    ZERO_SIZE);
     } else {
-        sceSdRemote(1, SD_VOICE_TRANS, ad->core, 0, ad->iopZero, 0x4000, ZERO_SIZE);
+        sceSdRemote(1, rSdVoiceTrans, ad->core, SD_TRANS_MODE_WRITE, ad->iopZero, 0x4000,
+                    ZERO_SIZE);
     }
     ad->state = AU_STATE_INIT;
-    ad->type = 0;
+    ad->type = AU_TYPE_PCM;
     ad->hdrCount = 0;
     ad->put = 0;
     ad->count = 0;
@@ -224,7 +221,7 @@ int mpg_audioDecSendToIOP(AudioDec *ad)
         d1 = 0;
         break;
     case AU_STATE_PLAY:
-        pos = SD_ADDR(sceSdRemote(1, SD_BLOCK_STATUS, ad->core)) - ad->iopBuff;
+        pos = SD_ADDR(sceSdRemote(1, rSdBlockTransStatus, ad->core)) - ad->iopBuff;
         last = ad->iopLastPos;
         space = (pos + ad->iopBuffSize - last - UNIT_SIZE) % ad->iopBuffSize;
         space &= ~(UNIT_SIZE - 1);
@@ -275,8 +272,8 @@ void mpg_audioDecChangeVolume(int volume)
     int core;
 
     for (core = 0; core < 2; core++) {
-        sceSdRemote(1, SD_SET_PARAM, core | SD_MVOLL, (unsigned int)volume);
-        sceSdRemote(1, SD_SET_PARAM, core | SD_MVOLR, (unsigned int)volume);
+        sceSdRemote(1, rSdSetParam, core | SD_P_MVOLL, (unsigned int)volume);
+        sceSdRemote(1, rSdSetParam, core | SD_P_MVOLR, (unsigned int)volume);
     }
 }
 

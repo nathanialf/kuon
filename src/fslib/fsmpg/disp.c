@@ -1,5 +1,8 @@
-/* The functions and variables carry the image's names; the types with their members and the
-   macros are derived. */
+/*
+ * disp.c: the movie's display: the packets that draw a picture and the interrupt handlers.
+ * The image has no debug record of this file: the functions and variables carry the image's
+ * names, the rest (file, types, members, parameters, macros) is derived.
+ */
 #include "disp.h"
 
 #include "sce/eekernel.h"
@@ -186,12 +189,12 @@ int vblankHandler(int cause)
                 __asm__ __volatile__("ei");
                 return 0;
             }
-            if (!g_mpg_oddeven && *tag == 2) {
+            if (!g_mpg_oddeven && *tag == VO_STATE_READY) {
                 sceGsSwapDBuff(mpg_GetDBuff(), g_mpg_vblankCount >> 1);
                 sceGsSyncPath(0, 0);
                 sceDmaSend(gif, tag + !((g_mpg_vblankCount >> 1) & 1) * MPG_PACKET_WORDS +
                                     MPG_TAG_HEAD / 4);
-                *tag = 0;
+                *tag = VO_STATE_EMPTY;
                 isFrameEnd = 1;
                 mpg_CallRegisteredVSyncIntrFunc(g_mpg_vblankCount >> 1);
             }
