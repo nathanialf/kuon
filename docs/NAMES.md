@@ -39,10 +39,10 @@ ones it kept nowhere.
 <!-- names_report: begin -->
 | Directory | function | variable | record or enumeration tag | typedef | member | enumerator | constant | macro | local | parameter | label |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `Seimei/fslib/lib` | 40 |  |  | 33 |  | 53 | 75 | 21 | 22 | 3 | 2 |
+| `Seimei/fslib/lib` | 40 |  |  | 33 |  | 53 | 83 | 21 | 22 | 3 | 2 |
 | `Seimei/lib` | 3 |  |  | 2 |  |  |  | 1 |  |  |  |
-| `Seimei/src` | 169 | 2 | 2 | 189 | 8 | 62 | 311 | 94 | 197 | 149 | 3 |
-| `Seimei/src/FrontEnd` | 14 |  |  |  |  | 14 | 11 |  | 7 | 2 |  |
+| `Seimei/src` | 169 | 2 | 2 | 189 | 8 | 62 | 369 | 94 | 197 | 149 | 3 |
+| `Seimei/src/FrontEnd` | 14 |  |  |  |  | 14 | 10 |  | 7 | 2 |  |
 | `Seimei/src/MiniGame` | 17 |  |  | 22 |  | 30 | 54 | 5 | 103 | 3 |  |
 | `Seimei/src/Sound` | 16 |  |  | 27 |  | 30 | 22 | 14 | 5 | 2 |  |
 | `Seimei/src/menu` | 51 | 1 |  |  |  |  | 14 | 28 | 60 | 431 | 2 |
@@ -51,7 +51,7 @@ ones it kept nowhere.
 | `src/fslib/fsmmo` | 32 |  | 1 | 23 | 42 | 1 | 50 | 8 |  |  |  |
 | `src/fslib/fsmpg` | 17 |  | 9 | 12 | 86 | 10 | 48 | 13 |  |  |  |
 | `src/fslib/fssdivag` |  |  |  | 4 | 5 |  | 3 |  |  |  |  |
-| `src/include` | 2 |  | 3 | 20 | 212 |  | 22 |  |  |  |  |
+| `src/include` | 2 |  | 3 | 20 | 212 |  | 23 |  |  |  |  |
 | `src/sce/ck01` | 1 |  |  |  |  |  |  |  |  |  |  |
 | `src/sce/libcdvd` |  |  |  | 5 | 13 |  |  |  |  |  |  |
 | `src/sce/libdev` |  |  |  | 2 | 18 |  |  |  |  |  |  |
@@ -64,7 +64,7 @@ ones it kept nowhere.
 | `src/sce/libpad` |  |  | 1 | 2 | 24 |  | 1 |  |  |  | 5 |
 | `src/sce/libsdr` |  |  |  | 1 | 1 |  |  |  |  |  |  |
 | `src/sce/libvu0` |  |  |  | 1 |  |  |  |  |  |  |  |
-| **all** | 487 | 33 | 17 | 433 | 643 | 235 | 794 | 244 | 473 | 599 | 73 |
+| **all** | 487 | 33 | 17 | 433 | 643 | 235 | 860 | 244 | 473 | 599 | 73 |
 
 | Kind | Derived | of these in a version's text | Public | Why it stays |
 |---|---:|---:|---:|---|
@@ -74,7 +74,7 @@ ones it kept nowhere.
 | typedef | 433 | 0 | 128 | `.debug` has the record without a name when it had no tag: a typedef's name is not recorded |
 | member | 643 | 3 | 140 | the record is in a file without `.debug` (`src/`), or in none the base's `.debug` lists |
 | enumerator | 235 | 1 | 8 | the enumeration is not in `.debug`: no function the base has used its type |
-| constant | 794 | 97 | 402 | `#define` names are gone after the preprocessor |
+| constant | 860 | 97 | 400 | `#define` names are gone after the preprocessor |
 | macro | 244 | 11 | 124 | the same, with parameters |
 | local | 473 | 38 | 0 | the compiler records a local it kept; one it removed or an expanded function's is nowhere |
 | parameter | 599 | 20 | 0 | an expanded function's, or one the compiler dropped |

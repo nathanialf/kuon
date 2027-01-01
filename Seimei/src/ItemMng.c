@@ -18,12 +18,12 @@
 /* Derived names. */
 #define ITEM_KIND_MAX 5
 #define ITEM_IDX_MAX 128
-
-
-
 #define MSG_ID_ITEM_NOTE 200000
 #define MSG_ID_BOOK 220000
 #define MSG_ID_ITEM_NAME 300100
+
+
+
 
 struct ITEMDATA_ST_ {
     unsigned short id;
