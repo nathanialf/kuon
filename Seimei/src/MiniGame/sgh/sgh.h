@@ -17,6 +17,15 @@ typedef struct {
     unsigned char anWin_num[2];   /* 7 */
 } SGHINFO;                        /* derived name */
 
+/* SGHINFO.ctrlID.  Derived names. */
+#define SGH_CTRL_PLAY 0
+#define SGH_CTRL_PAUSE 1
+#define SGH_CTRL_END 2
+
+/* SGHINFO.aPlayerType.  Derived names. */
+#define SGH_TYPE_USER 0
+#define SGH_TYPE_CPU 1
+
 /* SGHINFO.nowPlayerID. */
 typedef enum { SGH_PLAYER_1, SGH_PLAYER_2 } SGHPLAYER; /* derived names */
 

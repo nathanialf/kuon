@@ -317,7 +317,8 @@ struct _MENU_ITEM_FUNC_TABLE_ST {
     void (*CheckFunc)(union _VARIABLE_UN *, int);     /* 68 */
 };
 
-extern struct _MENU_ITEM_FUNC_TABLE_ST g_MapFuncTable[50];
+#define MENU_FUNC_NUM 50 /* derived name */
+extern struct _MENU_ITEM_FUNC_TABLE_ST g_MapFuncTable[MENU_FUNC_NUM];
 
 TEX_MNG *GetEquipTexMng(enum _MENU_CNGTEX_TYPE_EN tex_type);
 int GetEquipNum(enum _MENU_CNGTEX_TYPE_EN type);

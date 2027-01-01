@@ -1,15 +1,15 @@
 #include "sghDraw.h"
+#include "../../Anim.h"
+#include "../../Model.h"
 #include "../MiniGame.h"
 #include "sgh.h"
 #include "sghDice.h"
 #include "sghKoma.h"
 #include "sghSprite.h"
-
 static void __sghDraw_Board(void); /* derived name */
 static void __sghDraw_Koma(void);
 static void __sghDraw_Etc(void); /* derived name */
 static void __sghDraw_Dice(void);
-
 
 
 
@@ -72,7 +72,7 @@ void sghDraw(void)
 
 static void __sghDraw_Board(void)
 {
-    struct _mdlmng *lpMdlMng = &MdlMng[48];
+    struct _mdlmng *lpMdlMng = &MdlMng[BOARD_MDLMNG];
 
     if (lpMdlMng->bUse)
     {
@@ -124,12 +124,12 @@ static void __sghDraw_Koma(void)
 
 
 
-    for (i = 0, lpMdlMng = &MdlMng[161]; i < 32; i++, lpMdlMng++)
+    for (i = 0, lpMdlMng = &MdlMng[PIECE_MDLMNG_TOP]; i < KOMA_NUM; i++, lpMdlMng++)
     {
         if (!lpMdlMng->bUse)
         {
             continue; }
-        if (pGmInfo->ctrlID == 0)
+        if (pGmInfo->ctrlID == SGH_CTRL_PLAY)
         {
             MasterMove(lpMdlMng);
             PlayMi3(lpMdlMng);
@@ -164,12 +164,12 @@ static void __sghDraw_Dice(void)
 
 
 
-    for (i = 0, lpMdlMng = &MdlMng[211]; i < 2; i++, lpMdlMng++)
+    for (i = 0, lpMdlMng = &MdlMng[DICE_MDLMNG_TOP]; i < DICE_NUM; i++, lpMdlMng++)
     {
         if (!lpMdlMng->bUse)
         {
             continue; }
-        if (pGmInfo->ctrlID == 0)
+        if (pGmInfo->ctrlID == SGH_CTRL_PLAY)
         {
             MasterMove(lpMdlMng);
             PlayMi3(lpMdlMng);
@@ -190,7 +190,7 @@ static void __sghDraw_Etc(void)
     struct _mdlmng *lpMdlMng;
     unsigned int i;
 
-    for (i = 0, lpMdlMng = &MdlMng[213]; i < 2; i++, lpMdlMng++)
+    for (i = 0, lpMdlMng = &MdlMng[FAN_MDLMNG_TOP]; i < 2; i++, lpMdlMng++)
     {
         if (!lpMdlMng->bUse)
         {

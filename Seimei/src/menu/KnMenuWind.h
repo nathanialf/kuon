@@ -10,9 +10,7 @@
 #include "Pad.h"
 #include "PointLight.h"
 #include "fslibvu0.h"
-#include "sce/libvu0.h"
-
-extern sceVu0FVECTOR g_ZeroVec;
+#include "util.h"
 
 int KnMenuWindMng_Init(void);
 void KnMenuWindMng_SetTopWindRate(void);
