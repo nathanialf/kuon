@@ -3,7 +3,7 @@
 #include <string.h>
 #include <reent.h>
 #include <libc_internal.h>
-#include <mprec.h>
+#include "mprec.h"
 
 _Bigint *_Balloc(Reent *ptr, int k)
 {

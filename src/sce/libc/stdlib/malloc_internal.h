@@ -1,5 +1,5 @@
 /*
- * sce/malloc_internal.h  (derived name: the file name is ours)
+ * malloc_internal.h  (derived name: the file name is ours)
  *
  * The chunks and the bins of newlib's allocator, which its one source
  * mallocr.c gives to the members malloc_r, free_r, realloc_r and calloc_r.

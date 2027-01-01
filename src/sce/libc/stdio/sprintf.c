@@ -2,7 +2,8 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <reent.h>
-#include <limits.h>
+
+#define INT_MAX 0x7fffffff
 
 int _sprintf_r(Reent *ptr, char *str, const char *fmt, ...)
 {

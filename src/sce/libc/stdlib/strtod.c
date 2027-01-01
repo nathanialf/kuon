@@ -3,7 +3,7 @@
 #include <string.h>
 #include <reent.h>
 #include <libc_internal.h>
-#include <mprec.h>
+#include "mprec.h"
 #include <errno.h>
 
 double _strtod_r(Reent *ptr, const char *s00, char **se)

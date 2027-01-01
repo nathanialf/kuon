@@ -1,5 +1,5 @@
 /*
- * sce/mprec.h
+ * mprec.h
  *
  * newlib's own header of the big-integer arithmetic that dtoa and strtod
  * share with mprec, and of a double's halves.  This build: FLT_ROUNDS 0 (the

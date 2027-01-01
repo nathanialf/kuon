@@ -39,7 +39,7 @@ typedef enum {
 } sceMpegCbType;
 
 /* what each is handed: an error's text, */
-typedef struct {
+typedef struct { /* field names derived */
     sceMpegCbType type;
     char *errMessage; /* 0x04 */
 } sceMpegCbDataError;
@@ -52,7 +52,7 @@ typedef struct {
 } sceMpegCbDataTimeStamp;
 
 /* and one packet of the program stream, in the ring it was read to */
-typedef struct {
+typedef struct { /* field names derived */
     sceMpegCbType type;
     unsigned char *header; /* 0x04 */
     unsigned char *data;   /* 0x08 */
@@ -61,7 +61,7 @@ typedef struct {
     long long dts;         /* 0x18 */
 } sceMpegCbDataStr;
 
-typedef union {
+typedef union { /* field names derived */
     sceMpegCbType type;
     sceMpegCbDataError error;
     sceMpegCbDataTimeStamp ts;

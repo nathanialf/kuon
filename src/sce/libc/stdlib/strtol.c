@@ -4,7 +4,9 @@
 #include <reent.h>
 #include <ctype.h>
 #include <errno.h>
-#include <limits.h>
+
+#define LONG_MAX 0x7FFFFFFFFFFFFFFFL
+#define LONG_MIN (-LONG_MAX - 1L)
 
 long _strtol_r(Reent *rptr, const char *nptr, char **endptr, int base)
 {

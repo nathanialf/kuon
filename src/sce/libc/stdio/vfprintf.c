@@ -8,7 +8,7 @@
 #include <libc_internal.h>
 #include <math.h>
 #include <locale.h>
-#include <mprec.h>
+#include "../stdlib/mprec.h"
 #include <stddef.h>
 
 /* flushes a gathered write out to the stream */

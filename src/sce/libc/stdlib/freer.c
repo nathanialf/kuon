@@ -1,7 +1,7 @@
 /* libc.a member freer.o */
 #include <stdlib.h>
 #include <libc_internal.h>
-#include <malloc_internal.h>
+#include "malloc_internal.h"
 #include <string.h>
 #include <reent.h>
 

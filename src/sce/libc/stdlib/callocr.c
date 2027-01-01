@@ -2,7 +2,7 @@
 #include <string.h>
 #include <reent.h>
 #include <stdlib.h>
-#include <malloc_internal.h>
+#include "malloc_internal.h"
 
 #define MALLOC_ZERO(charp, nbytes)                                                                 \
     do {                                                                                           \

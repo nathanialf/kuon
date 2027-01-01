@@ -1,5 +1,5 @@
 /*
- * sce/udivmoddi4.h  (derived name: the file name is ours)
+ * udivmoddi4.h  (derived name: the file name is ours)
  *
  * The division and the negation that libgcc2.c compiles into each of the
  * members _divdi3, _moddi3, _udivdi3 and _umoddi3.

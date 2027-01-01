@@ -1,5 +1,5 @@
 /*
- * sce/longlong.h
+ * longlong.h
  *
  * The word arithmetic under libgcc2.c's 64-bit division, under the name of
  * GCC's own header for it.  The table is static: each of the four division

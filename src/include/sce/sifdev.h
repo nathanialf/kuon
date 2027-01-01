@@ -27,7 +27,7 @@ struct sce_dirent {
 };
 
 /* what sceSifLoadElf gives ExecPS2 */
-typedef struct {
+typedef struct { /* field names derived */
     unsigned int epc;
     unsigned int gp;
     unsigned int sp;

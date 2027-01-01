@@ -3,7 +3,7 @@
 #include <reent.h>
 #include <string.h>
 #include <libc_internal.h>
-#include <mprec.h>
+#include "mprec.h"
 
 static int quorem(_Bigint *b, _Bigint *S)
 {

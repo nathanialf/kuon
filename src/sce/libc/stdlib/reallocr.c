@@ -3,7 +3,7 @@
 #include <reent.h>
 #include <stdlib.h>
 #include <libc_internal.h>
-#include <malloc_internal.h>
+#include "malloc_internal.h"
 
 #define MALLOC_COPY(dest, src, nbytes)                                                             \
     do {                                                                                           \

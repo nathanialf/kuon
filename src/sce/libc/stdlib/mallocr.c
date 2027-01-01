@@ -2,7 +2,7 @@
 #include <reent.h>
 #include <stdlib.h>
 #include <libc_internal.h>
-#include <malloc_internal.h>
+#include "malloc_internal.h"
 
 #define NAV 128
 /* the bins; each starts empty, pointing at itself */

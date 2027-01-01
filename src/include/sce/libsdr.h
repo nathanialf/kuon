@@ -8,7 +8,8 @@
 #ifndef SCE_LIBSDR_LIBSDR_H
 #define SCE_LIBSDR_LIBSDR_H
 
-/* the commands of sceSdRemote, under the public names of the SDK's sdrcmd.h */
+/* the commands of sceSdRemote, under the public names of the SDK's sdrcmd.h; no
+   image has them (derived names) */
 #define rSdSetParam 0x8010
 #define rSdSetCoreAttr 0x8070
 #define rSdVoiceTrans 0x80d0
