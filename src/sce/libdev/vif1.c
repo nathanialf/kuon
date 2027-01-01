@@ -1,7 +1,6 @@
 /* the VIF1 device functions' member */
+#include <eetypes.h>
 #include <eeregs.h>
-
-typedef unsigned int u_long128 __attribute__((mode(TI)));
 
 /* VIF1's registers as sceDevVif1GetCnd saves them. */
 typedef struct {          /* field names derived */

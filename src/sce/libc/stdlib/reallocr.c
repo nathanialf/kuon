@@ -3,42 +3,8 @@
 #include <reent.h>
 #include <stdlib.h>
 #include <libc_internal.h>
+#include "malloc_internal.h"
 
-#define SIZE_SZ (sizeof(INTERNAL_SIZE_T))
-/* This build of the allocator is configured with MALLOC_ALIGNMENT 16:
-   request2size adds 0x13 and masks with 0xFFFFFFF0, and its small-request arm
-   yields 0x10. */
-#define MALLOC_ALIGNMENT 16
-#define MALLOC_ALIGN_MASK (MALLOC_ALIGNMENT - 1)
-#define MINSIZE (sizeof(struct malloc_chunk))
-#define chunk2mem(p) ((void *)((char *)(p) + 2 * SIZE_SZ))
-#define mem2chunk(mem) ((mchunkptr)((char *)(mem) - 2 * SIZE_SZ))
-#define request2size(req)                                                                          \
-    (((long)((req) + (SIZE_SZ + MALLOC_ALIGN_MASK)) < (long)(MINSIZE + MALLOC_ALIGN_MASK))         \
-         ? ((MINSIZE + MALLOC_ALIGN_MASK) & ~(MALLOC_ALIGN_MASK))                                  \
-         : (((req) + (SIZE_SZ + MALLOC_ALIGN_MASK)) & ~(MALLOC_ALIGN_MASK)))
-#define chunk_at_offset(p, s) ((mchunkptr)(((char *)(p)) + (s)))
-#define next_chunk(p) ((mchunkptr)(((char *)(p)) + ((p)->size & ~PREV_INUSE)))
-#define prev_chunk(p) ((mchunkptr)(((char *)(p)) - ((p)->prev_size)))
-#define inuse(p) ((((mchunkptr)(((char *)(p)) + ((p)->size & ~PREV_INUSE)))->size) & PREV_INUSE)
-#define prev_inuse(p) ((p)->size & PREV_INUSE)
-#define set_inuse_bit_at_offset(p, s) (((mchunkptr)(((char *)(p)) + (s)))->size |= PREV_INUSE)
-#define chunksize(p) ((p)->size & ~(SIZE_BITS))
-#define set_head_size(p, s) ((p)->size = (((p)->size & PREV_INUSE) | (s)))
-#define set_head(p, s) ((p)->size = (s))
-
-/* The bin array of the allocator. */
-
-#define bin_at(i) ((mchunkptr)((char *)&(__malloc_av_[2 * (i) + 2]) - 2 * SIZE_SZ))
-#define top (bin_at(0)->fd)
-#define unlink(P, BK, FD)                                                                          \
-    {                                                                                              \
-        BK = P->bk;                                                                                \
-        FD = P->fd;                                                                                \
-        FD->bk = BK;                                                                               \
-        BK->fd = FD;                                                                               \
-    }
-#define long_sub_size_t(x, y) ((x < y) ? -((long)(y - x)) : (x - y));
 #define MALLOC_COPY(dest, src, nbytes)                                                             \
     do {                                                                                           \
         INTERNAL_SIZE_T mcsz = (nbytes);                                                           \

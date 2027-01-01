@@ -4,19 +4,6 @@
 #include <libc_internal.h>
 #include <stdio.h>
 
-struct __siov {
-    const char *iov_base; /* 0x0 */
-    int iov_len;          /* 0x4 */
-};
-
-struct __suio {
-    struct __siov *uio_iov; /* 0x0 */
-    int uio_iovcnt;         /* 0x4 */
-    int uio_resid;          /* 0x8 */
-};
-
-#define EOF (-1)
-#define BUFSIZ 1024
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define COPY(n) (void)memmove((void *)fp->p, (void *)p, (int)(n))
 #define GETIOV(extra_work)                                                                         \

@@ -1,11 +1,13 @@
 /*
  * sce/sifdev.h
  *
- * The file calls of libkernl, under the public name of the PS2 SDK header for
+ * The file calls and the ELF loader of libkernl, under the public name of the PS2 SDK header for
  * them (sifdev.h).  Nothing here is copied from an SDK header.
  */
 #ifndef SCE_SIFDEV_H
 #define SCE_SIFDEV_H
+
+#define SCE_NOWAIT 0x8000 /* sceOpen's flag: the calls do not wait for the IOP */
 
 struct sce_stat {
     unsigned int st_mode;
@@ -23,6 +25,14 @@ struct sce_dirent {
     char d_name[256];
     void *d_private;
 };
+
+/* what sceSifLoadElf gives ExecPS2 */
+typedef struct { /* field names derived */
+    unsigned int epc;
+    unsigned int gp;
+    unsigned int sp;
+    unsigned int dummy;
+} sceExecData;
 
 int sceFsReset(void);
 int sceOpen(char *name, int flags, ...);
@@ -49,5 +59,7 @@ int sceMount(char *fs, char *dev, int flag, void *arg, int arglen);
 int sceUmount(char *name);
 int sceDevctl(char *name, int cmd, void *arg, unsigned int arglen, void *bufp, unsigned int buflen);
 int sceIoctl2(int fd, int cmd, void *arg, unsigned int arglen, void *bufp, unsigned int buflen);
+int sceSifLoadElf(const char *name, sceExecData *data);
+int sceSifLoadElfPart(const char *name, const char *secname, sceExecData *data);
 
 #endif /* SCE_SIFDEV_H */

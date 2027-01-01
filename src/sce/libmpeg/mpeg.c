@@ -66,14 +66,14 @@ int sceMpegCreate(sceMpeg *mp, void *buf, int size)
     p->buffSize = 0;
     p->brokenLink = 0;
     p->ptmState = 0;
-    p->cb[0].func = 0;
-    p->cb[1].func = 0;
-    p->cb[4].func = 0;
-    p->cb[5].func = 0;
-    p->cb[6].func = 0;
+    p->cb[sceMpegCbError].func = 0;
+    p->cb[sceMpegCbNodata].func = 0;
+    p->cb[sceMpegCbBackground].func = 0;
+    p->cb[sceMpegCbTimeStamp].func = 0;
+    p->cb[sceMpegCbStr].func = 0;
     p->ptm = -1;
-    p->cb[2].func = _defStopDMA;
-    p->cb[3].func = _defRestartDMA;
+    p->cb[sceMpegCbStopDMA].func = _defStopDMA;
+    p->cb[sceMpegCbRestartDMA].func = _defRestartDMA;
     p->strCb = (struct StrCb *)_alalcAlloc(p, &p->heap, 2048, 8);
     p->nStrCb = 0;
     p->frameBuff[0] = 0;
@@ -133,7 +133,7 @@ int sceMpegGetPicture(sceMpeg *mp, unsigned int buf, int size)
     return _getpic(mp);
 }
 
-int sceMpegGetPictureRAW8(sceMpeg *mp, unsigned int buf, int size, int a3)
+int sceMpegGetPictureRAW8(sceMpeg *mp, unsigned int buf, int size)
 {
     MpegSys *p = mp->sys;
     p->buffSize = size;
@@ -237,7 +237,7 @@ sceMpegCallback sceMpegAddCallback(sceMpeg *mp, int type, sceMpegCallback func, 
 }
 
 /* runs the callback of the type cbdata names, under its own gp */
-int _dispatchMpegCallback(sceMpeg *mp, int *cbdata)
+int _dispatchMpegCallback(sceMpeg *mp, sceMpegCbData *cbdata)
 {
     int ret = 0;
     unsigned int old;
@@ -245,13 +245,13 @@ int _dispatchMpegCallback(sceMpeg *mp, int *cbdata)
     if (mp != 0) {
         MpegSys *p = mp->sys;
         if (p != 0) {
-            sceMpegCallback func = p->cb[*cbdata].func;
+            sceMpegCallback func = p->cb[cbdata->type].func;
             if (func != 0) {
                 __asm__ __volatile__("move %0, $28\n\tmove $28, %1"
                                      : "=&r"(old)
-                                     : "r"(p->cb[*cbdata].gp)
+                                     : "r"(p->cb[cbdata->type].gp)
                                      : "memory");
-                ret = func(mp, cbdata, p->cb[*cbdata].data);
+                ret = func(mp, cbdata, p->cb[cbdata->type].data);
                 __asm__ __volatile__("move $28, %0" : : "r"(old) : "memory");
             }
         }
@@ -261,9 +261,10 @@ int _dispatchMpegCallback(sceMpeg *mp, int *cbdata)
 
 int _dispatchMpegCbNodata(sceMpeg *mp)
 {
-    int buf[8];
-    buf[0] = 1;
-    _dispatchMpegCallback(mp, buf);
+    sceMpegCbData cbdata;
+
+    cbdata.type = sceMpegCbNodata;
+    _dispatchMpegCallback(mp, &cbdata);
     return 1;
 }
 
@@ -305,7 +306,7 @@ int *sceMpegDispCenterOffX(sceMpeg *mp)
     return mp->sys->centerOffX;
 }
 
-/* returns the horizontal offsets too, as the ROM's code does */
+/* answers the horizontal offsets too: the library's own mistake */
 int *sceMpegDispCenterOffY(sceMpeg *mp)
 {
     return mp->sys->centerOffX;

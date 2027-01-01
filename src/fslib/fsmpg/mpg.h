@@ -24,16 +24,6 @@ typedef struct {
     sceGsDrawEnv draw;
 } MpgDrawPacket;
 
-/* libmpeg's stream callback record: one packet of the program stream */
-typedef struct {
-    int type;              /* 0x00 */
-    unsigned char *header; /* 0x04 */
-    unsigned char *data;   /* 0x08, in the read ring */
-    unsigned int len;      /* 0x0C */
-    long pts;              /* 0x10 */
-    long dts;              /* 0x18 */
-} MpgCbStr;
-
 extern int g_MPG_DISP_WIDTH;
 extern int g_MPG_DISP_HEIGHT;
 

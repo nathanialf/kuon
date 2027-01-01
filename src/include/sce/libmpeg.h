@@ -18,6 +18,56 @@ typedef struct { /* field names derived */
     struct MpegSys *sys;      /* 0x40 */
 } sceMpeg;
 
+/* the kinds of stream sceMpegAddStrCallback takes, the first five */
+typedef enum {
+    sceMpegStrM2V,
+    sceMpegStrIPU,
+    sceMpegStrPCM,
+    sceMpegStrADPCM,
+    sceMpegStrDATA
+} sceMpegStrType;
+
+/* the kinds of callback the decoder makes; a demuxed stream packet is the last */
+typedef enum {
+    sceMpegCbError,
+    sceMpegCbNodata,
+    sceMpegCbStopDMA,
+    sceMpegCbRestartDMA,
+    sceMpegCbBackground,
+    sceMpegCbTimeStamp,
+    sceMpegCbStr
+} sceMpegCbType;
+
+/* what each is handed: an error's text, */
+typedef struct { /* field names derived */
+    sceMpegCbType type;
+    char *errMessage; /* 0x04 */
+} sceMpegCbDataError;
+
+/* the time stamps a picture is to have, */
+typedef struct {
+    sceMpegCbType type;
+    long long pts; /* 0x08 */
+    long long dts; /* 0x10 */
+} sceMpegCbDataTimeStamp;
+
+/* and one packet of the program stream, in the ring it was read to */
+typedef struct { /* field names derived */
+    sceMpegCbType type;
+    unsigned char *header; /* 0x04 */
+    unsigned char *data;   /* 0x08 */
+    unsigned int len;      /* 0x0C the data's */
+    long long pts;         /* 0x10 */
+    long long dts;         /* 0x18 */
+} sceMpegCbDataStr;
+
+typedef union { /* field names derived */
+    sceMpegCbType type;
+    sceMpegCbDataError error;
+    sceMpegCbDataTimeStamp ts;
+    sceMpegCbDataStr str;
+} sceMpegCbData;
+
 /* a callback sceMpegAddCallback registers: called with the handle, the
  * callback's data record (its first word the type) and the registered data */
 typedef int (*sceMpegCallback)(sceMpeg *mp, void *cbdata, void *anyData);

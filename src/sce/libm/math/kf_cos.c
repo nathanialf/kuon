@@ -1,9 +1,6 @@
 /* libm.a member kf_cos.o */
 #include <math_private.h>
 
-/* fdlibm's coefficient table: the member's whole .rodata (0x1c, seven words
- * in declaration order).  The code loads every one of them as an immediate,
- * so the table is referenced by nothing. */
 static const float one = 1.0000000000e+00, /* 0x3f800000 */
     C1 = 4.1666667908e-02,                 /* 0x3d2aaaab */
     C2 = -1.3888889225e-03,                /* 0xbab60b61 */

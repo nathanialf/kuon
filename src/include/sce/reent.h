@@ -59,12 +59,13 @@ typedef struct Fil {
 #define __SRW 0x0010
 #define __SEOF 0x0020
 #define __SERR 0x0040
-#define __SMOD 0x0080
+#define __SMBF 0x0080
 #define __SAPP 0x0100
 #define __SSTR 0x0200
 #define __SOPT 0x0400
 #define __SNPT 0x0800
 #define __SOFF 0x1000
+#define __SMOD 0x2000
 
 /* newlib's big integer (sys/reent.h): mprec's Balloc keeps a free list of
  * them per size k in the reentrancy record, dtoa caches its result string in
@@ -119,6 +120,9 @@ typedef struct Reent {
 } Reent;
 
 extern Reent *_impure_ptr;
+
+#define _REENT (_impure_ptr)
+
 int _close_r(Reent *ptr, int fd);
 long _read_r(Reent *ptr, int fd, void *buf, int cnt);
 long _write_r(Reent *ptr, int fd, const void *buf, int cnt);
