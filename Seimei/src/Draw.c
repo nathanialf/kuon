@@ -35,16 +35,16 @@
 #define VIEW_Z_MUL(zmax) ((-(zmax) * VIEW_NEAR) / (-VIEW_NEAR + VIEW_FAR))
 #define VIEW_Z_ADD(zmax) ((VIEW_FAR * VIEW_NEAR * (zmax)) / (-VIEW_NEAR + VIEW_FAR))
 #define FOG_MAX 4080.0f /* derived name */
-/* A quadword as a record, so that a vector is copied by one assignment. */
-typedef struct {
-    u_long128 q;
-} QUADWORD; /* derived name */
-#define SET_VECTOR(dst, x, y, z, w) /* derived name */                                             \
-    *(QUADWORD *)(dst) = *(QUADWORD *)(sceVu0FVECTOR)                                              \
-    {                                                                                              \
-        x, y, z, w                                                                                 \
-    }
-#define GS_SET_CLAMP(wms, wmt) ((wms) | ((wmt) << 2)) /* derived name */
+
+
+
+
+
+
+
+
+
+
 
 /* TexScroll of an object: from 200 on it scrolls an environment map; 100 is the scroll of an
    effect. */
@@ -91,7 +91,7 @@ void DrawInit(void)
     InitVramMng(SCREEN_W, SCREEN_H, PSMCT24, PSMZ24);
 
 
-    lpDrawMng->DMATag = 0x70000000;
+    lpDrawMng->DMATag = DMA_END(0);
     lpDrawMng->sprBuf[0] = (unsigned int *)0x70001C00;
     lpDrawMng->sprBuf[1] = (unsigned int *)0x70002E00;
 
@@ -279,8 +279,8 @@ void DrawSetViewRange16(void)
 
 }
 
-/* The scale of the screen for an angle of view; the image calls atanf, not tanf.  Never emitted:
-   expanded in DrawSetViewScreenClipMatrix.  Derived name. */
+/* The scale of the screen for an angle of view.  Never emitted: expanded in
+   DrawSetViewScreenClipMatrix.  Derived name. */
 static float GetScreenDist(float fov)
 {
     return 320.0f / atanf(fov / 2.0f);
@@ -731,8 +731,8 @@ static void DrawVmdModel(struct _mdlmng *lpMdlMng)
 
 
     *lpCurDMA++ = GIF_EOP(1);
-    *lpCurDMA++ = 0x10000000;
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GIF_PACKED(1);
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
     *((unsigned long *)lpCurDMA)++ = (unsigned long)lpDrawMng->dbBuf.clear0.rgbaq.R |
                                      ((unsigned long)lpDrawMng->dbBuf.clear0.rgbaq.G << 8) |
@@ -795,8 +795,8 @@ static void DrawVmdModel(struct _mdlmng *lpMdlMng)
 
 
         *lpCurDMA++ = GIF_EOP(2);
-        *lpCurDMA++ = 0x10000000;
-        *lpCurDMA++ = 14;
+        *lpCurDMA++ = GIF_PACKED(1);
+        *lpCurDMA++ = GS_AD;
         *lpCurDMA++ = 0;
 
         *((unsigned long *)lpCurDMA)++ = lpMdlMng->DrawRegs.TEST;
@@ -816,8 +816,8 @@ static void DrawVmdModel(struct _mdlmng *lpMdlMng)
 
 
         *lpCurDMA++ = GIF_EOP(1);
-        *lpCurDMA++ = 0x10000000;
-        *lpCurDMA++ = 14;
+        *lpCurDMA++ = GIF_PACKED(1);
+        *lpCurDMA++ = GS_AD;
         *lpCurDMA++ = 0;
 
         *((unsigned long *)lpCurDMA)++ = lpMdlMng->DrawRegs.TEST;
@@ -962,8 +962,8 @@ static void DrawVmdModel(struct _mdlmng *lpMdlMng)
 
 
         *lpCurDMA++ = GIF_EOP(1);
-        *lpCurDMA++ = 0x10000000;
-        *lpCurDMA++ = 14;
+        *lpCurDMA++ = GIF_PACKED(1);
+        *lpCurDMA++ = GS_AD;
         *lpCurDMA++ = 0;
 
         *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpDrawMng->dbBuf.draw0.zbuf1;
@@ -1088,11 +1088,11 @@ static unsigned int *DrawVmdObject(unsigned int *lpCurDMA, VMDOBJ *lpVmdObj,
 
 
                 *lpCurDMA++ = GIF_EOP(1);
-                *lpCurDMA++ = 0x10000000;
-                *lpCurDMA++ = 14;
+                *lpCurDMA++ = GIF_PACKED(1);
+                *lpCurDMA++ = GS_AD;
                 *lpCurDMA++ = 0;
 
-                *((unsigned long *)lpCurDMA)++ = GS_SET_CLAMP(0, 1);
+                *((unsigned long *)lpCurDMA)++ = GS_SET_CLAMP(0, 1, 0, 0, 0, 0);
                 *((unsigned long *)lpCurDMA)++ = GS_CLAMP_1;
             }
         }
@@ -1283,11 +1283,11 @@ static unsigned int *DrawVmdObject(unsigned int *lpCurDMA, VMDOBJ *lpVmdObj,
 
 
                 *lpCurDMA++ = GIF_EOP(1);
-                *lpCurDMA++ = 0x10000000;
-                *lpCurDMA++ = 14;
+                *lpCurDMA++ = GIF_PACKED(1);
+                *lpCurDMA++ = GS_AD;
                 *lpCurDMA++ = 0;
 
-                *((unsigned long *)lpCurDMA)++ = GS_SET_CLAMP(0, 0);
+                *((unsigned long *)lpCurDMA)++ = GS_SET_CLAMP(0, 0, 0, 0, 0, 0);
                 *((unsigned long *)lpCurDMA)++ = GS_CLAMP_1;
             }
         }
@@ -2265,10 +2265,10 @@ int CheckPointInBoundBox(float *Pos, struct _mdlmng *lpMdlMng) {
     sceVu0FVECTOR BoundMin, BoundMax;
     sceVu0FVECTOR WorldMin, WorldMax;
 
-    SET_VECTOR(BoundMin, lpBox->MinMaxVertex[0][0] * GeomScale,
+    VECTOR_SET(BoundMin, lpBox->MinMaxVertex[0][0] * GeomScale,
                lpBox->MinMaxVertex[0][1] * GeomScale, lpBox->MinMaxVertex[0][2] * GeomScale, 1.0f);
 
-    SET_VECTOR(BoundMax, lpBox->MinMaxVertex[1][0] * GeomScale,
+    VECTOR_SET(BoundMax, lpBox->MinMaxVertex[1][0] * GeomScale,
                lpBox->MinMaxVertex[1][1] * GeomScale, lpBox->MinMaxVertex[1][2] * GeomScale, 1.0f);
 
 

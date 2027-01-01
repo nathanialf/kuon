@@ -1,4 +1,5 @@
 #include "Blast.h"
+#include "Draw.h"
 #include "DrawMng.h"
 #include "Main.h"
 #include "Model.h"
@@ -12,11 +13,10 @@
 #include "sce/stddef.h"
 #include "sce/string.h"
 
-/* The value of TEX0 without a CLUT.  Derived name. */
-#define GS_TEX0(tbp, tbw, psm, tw, th, tcc, tfx)                                                   \
-    ((unsigned long)(tbp) | ((unsigned long)(tbw) << 14) | ((unsigned long)(psm) << 20) |          \
-     ((unsigned long)(tw) << 26) | ((unsigned long)(th) << 30) | ((unsigned long)(tcc) << 34) |    \
-     ((unsigned long)(tfx) << 35))
+
+
+
+
 
 BLAST_MNG BlastMng[8];
 static int PhantomCounter;
@@ -212,7 +212,7 @@ void DrawPhantomFilter(void)
 
         *lpPacket++ = 6;
         *lpPacket++ = GIF_PRIM(1, 0x156);
-        *lpPacket++ = 14;
+        *lpPacket++ = GS_AD;
         *lpPacket++ = 0;
 
         *((unsigned long *)lpPacket)++ = 0;
@@ -222,25 +222,25 @@ void DrawPhantomFilter(void)
         *((unsigned long *)lpPacket)++ = GS_ALPHA(0, 1, 2, 1, Alpha);
         *((unsigned long *)lpPacket)++ = GS_ALPHA_1;
         *((unsigned long *)lpPacket)++ =
-            GS_TEX0(lpDrawEnv->frame1.FBP * 2048 / 64, 8, 1, 9, 9, 1, 0);
+            GS_SET_TEX0(lpDrawEnv->frame1.FBP * 2048 / 64, 8, PSMCT24, 9, 9, 1, 0);
 
         *((unsigned long *)lpPacket)++ = GS_TEX0_1;
-        *((unsigned long *)lpPacket)++ = 0x20;
+        *((unsigned long *)lpPacket)++ = 32;
         *((unsigned long *)lpPacket)++ = GS_TEX1_1;
-        *((unsigned long *)lpPacket)++ = 0x3F80000080808080;
-        *((unsigned long *)lpPacket)++ = 1;
+        *((unsigned long *)lpPacket)++ = GS_SET_RGBAQ(128, 128, 128, 128, 0x3F800000);
+        *((unsigned long *)lpPacket)++ = GS_RGBAQ;
 
         *lpPacket++ = 2;
-        *lpPacket++ = 0x24000000;
+        *lpPacket++ = GIF_REGLIST(2);
         *lpPacket++ = 0x43;
         *lpPacket++ = 0;
 
-        *((unsigned long *)lpPacket)++ = 0x00800080;
-        *((unsigned long *)lpPacket)++ = 0xFFFFFFFF72007000;
-
-        *((unsigned long *)lpPacket)++ = 0x1B801F80;
-        *((unsigned long *)lpPacket)++ = 0xFFFFFFFF8E009000;
-
+        *((unsigned long *)lpPacket)++ = GS_SET_UV(8, 8);
+        *((unsigned long *)lpPacket)++ =
+            GS_SET_XYZ((2048 - 256) * 16, (2048 - 224) * 16, 0xFFFFFFFF);
+        *((unsigned long *)lpPacket)++ = GS_SET_UV(504, 440);
+        *((unsigned long *)lpPacket)++ =
+            GS_SET_XYZ((2048 + 256) * 16, (2048 + 224) * 16, 0xFFFFFFFF);
 
         lpMdlPacketMem = lpPacket; }
 }

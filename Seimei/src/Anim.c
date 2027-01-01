@@ -45,8 +45,8 @@ static ANIM_PARAM *GetAnimParam(struct _mdlmng *lpMdlMng, int AnimID);
 
 static MORPH_TARGET MorphTargetMng;
 
-/* MAKE_MATRIX with the matrix's address taken once, as the image does in PlayNoAnim.  Derived
-   name. */
+
+/* MAKE_MATRIX with the matrix's address taken once.  Derived name. */
 #define MAKE_MATRIX_AT(mat, pos, ang, scl)                                                         \
     {                                                                                              \
         sceVu0FVECTOR *_mat = (mat);                                                               \
@@ -56,8 +56,8 @@ static MORPH_TARGET MorphTargetMng;
 
 
 
-/* The local matrix of an object.  Never emitted: expanded in PlayNoAnim, whose locals in .debug have
-   none that keeps the address, which only a function's result gives.  Derived name. */
+
+/* The local matrix of an object.  Never emitted: expanded in PlayNoAnim.  Derived name. */
 static sceVu0FVECTOR *GetLocalMat(struct _mdlmng *lpMdlMng, unsigned int Index)
 {
     return lpMdlMng->lpLocalMat[Index];
@@ -216,7 +216,7 @@ void InitAnimCtrl(struct _mdlmng *lpMdlMng)
 
     lpAnimCtrl = lpMdlMng->lpAnimCtrl;
     lpMi3Obj = (struct _mi3_object_st *)(lpMi3Head + 1);
-    SetAnimLink(lpAnimCtrl, lpMi3Obj, (int)lpMi3Head->ObjectNum);
+    SetAnimLink(lpAnimCtrl, lpMi3Obj, lpMi3Head->ObjectNum);
 
 }
 
