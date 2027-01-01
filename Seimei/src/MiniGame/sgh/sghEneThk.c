@@ -4,10 +4,10 @@
 #include "sghDice.h"
 #include "sghMap.h"
 
-#define POS_END 255 /* derived name: ends a list of positions */
-#define POS_GOAL 19 /* derived name: the first position of the goal */
-#define POS_NUM 25  /* derived name: a side's positions, 0 is off the board */
-#define SAFE_NUM 7  /* derived name: a wall this long cannot be passed */
+#define SAFE_NUM 7 /* derived name: a wall this long cannot be passed */
+
+
+
 
 /* Whose pieces a list is made of. */
 typedef enum { SGH_ENETHK_TGT_ENE, SGH_ENETHK_TGT_SELF } ENETHK_TGT; /* derived name */
@@ -620,12 +620,12 @@ SGHPOSLIST sghEneThk_IsKoma(int tgt_)
 
 
 
-    for (i = 1; i < POS_NUM; i++)
+    for (i = 1; i < MAP_NUM; i++)
     {
 
         if (pMap->knum[i] > 0)
         {
-            poslist.pos[cnt] = tgt_ ? i : POS_NUM - i;
+            poslist.pos[cnt] = tgt_ ? i : MAP_NUM - i;
             cnt++;
         }
 
@@ -650,7 +650,7 @@ static SGHPOSLIST __sghEneThk_IsSingleKoma(SGHPOSLIST *pList_, ENETHK_TGT tgt_) 
 
         if (pMap->knum[pos] == 1)
         {
-            poslist.pos[cnt] = tgt_ ? pos : POS_NUM - pos;
+            poslist.pos[cnt] = tgt_ ? pos : MAP_NUM - pos;
             cnt++;
         }
     }
@@ -703,9 +703,9 @@ static SGHPOSLIST __sghEneThk_GetGoalByAddSai(SGHPOSLIST *pList_, unsigned int s
         pos = pList_->pos[i];
 
 
-        if (pMap->knum[pos] > 0 && pos + spots_ > POS_GOAL - 1 && pos + spots_ < POS_NUM)
+        if (pMap->knum[pos] > 0 && pos + spots_ > POS_GOAL - 1 && pos + spots_ < MAP_NUM)
         {
-            poslist.pos[cnt] = tgt_ ? pos : POS_NUM - pos;
+            poslist.pos[cnt] = tgt_ ? pos : MAP_NUM - pos;
             cnt++;
         }
     }
@@ -750,7 +750,7 @@ static SGHPOSLIST __sghEneThk_GetGoalOrNonGoal(SGHPOSLIST *pList_, unsigned int 
 
         if (pMap->knum[pos] > 0)
         {
-            poslist.pos[cnt] = tgt_ ? pos : POS_NUM - pos;
+            poslist.pos[cnt] = tgt_ ? pos : MAP_NUM - pos;
             cnt++;
         }
     }
@@ -828,7 +828,7 @@ SGHPOSLIST sghEneThk_GetActIsPossible(SGHPOSLIST *pList_, unsigned int spots_)
 
 
 
-        if (terminal < POS_NUM && pMapSelf->knum[pos] > 0 && pMapEne->knum[POS_NUM - terminal] < 2)
+        if (terminal < MAP_NUM && pMapSelf->knum[pos] > 0 && pMapEne->knum[MAP_NUM - terminal] < 2)
         {
             poslist.pos[cnt] = pos;
             cnt++;
@@ -999,7 +999,7 @@ static SGHPOSLIST __sghEneThk_GetSafePos(void)
 
     safeFlg = pMapEne->knum[0] == 0;
 
-    for (i = 1; i < POS_NUM; i++)
+    for (i = 1; i < MAP_NUM; i++)
     {
         if (pMapEne->knum[i] == 0) { safeCnt++; }
         else
@@ -1151,7 +1151,7 @@ static int __sghEneThk_MarkingAfter(unsigned char pos_, unsigned char spots_)
 
 
 
-        if (pMapEne->knum[POS_NUM - pos_] == 1) { SGHPOSLIST list; int list_num;
+        if (pMapEne->knum[MAP_NUM - pos_] == 1) { SGHPOSLIST list; int list_num;
             int i;
             score += gaScoreList[SCORE_HIT];
 
@@ -1336,7 +1336,7 @@ static int __sghEneThk_Marking(unsigned char pos_, unsigned char spots_) /* deri
 
 static int __sghEneThk_GetMostScoreInInside(unsigned char spots_)
 {
-    int aScore[POS_NUM] = {0};
+    int aScore[MAP_NUM] = {0};
     int iMaxScore = gaScoreList[SCORE_NONE];
     int i;
     unsigned char pos;
@@ -1381,7 +1381,7 @@ static SGHACT __sghEneThk_GetActIsMostScoreInInside(unsigned char spots_)
 {
     SGHACT act = {0};
     SGHPOSLIST list;
-    int aScore[POS_NUM] = {0};
+    int aScore[MAP_NUM] = {0};
     int iMaxScore = gaScoreList[SCORE_NONE];
     int iMS_index = 0;
     int i;

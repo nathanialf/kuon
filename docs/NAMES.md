@@ -39,46 +39,45 @@ ones it kept nowhere.
 <!-- names_report: begin -->
 | Directory | function | variable | record or enumeration tag | typedef | member | enumerator | constant | macro | local | parameter | label |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `Seimei/fslib/lib` | 40 |  |  | 33 |  | 53 | 75 | 21 | 22 | 3 | 2 |
+| `Seimei/fslib/lib` | 40 |  |  | 32 |  | 53 | 91 | 21 | 22 | 3 | 2 |
 | `Seimei/lib` | 3 |  |  | 2 |  |  |  | 1 |  |  |  |
-| `Seimei/src` | 169 | 2 | 2 | 189 | 8 | 62 | 311 | 94 | 197 | 149 | 3 |
-| `Seimei/src/FrontEnd` | 14 |  |  |  |  | 14 | 11 |  | 7 | 2 |  |
-| `Seimei/src/MiniGame` | 17 |  |  | 22 |  | 30 | 54 | 5 | 103 | 3 |  |
+| `Seimei/src` | 169 | 2 | 2 | 187 | 7 | 62 | 356 | 88 | 197 | 149 | 3 |
+| `Seimei/src/FrontEnd` | 14 |  |  |  |  | 14 | 10 |  | 7 | 2 |  |
+| `Seimei/src/MiniGame` | 17 |  |  | 22 |  | 30 | 40 | 4 | 103 | 3 |  |
 | `Seimei/src/Sound` | 16 |  |  | 27 |  | 30 | 22 | 14 | 5 | 2 |  |
-| `Seimei/src/menu` | 51 | 1 |  |  |  |  | 14 | 28 | 60 | 431 | 2 |
-| `Seimei/src/sfx` | 101 | 2 |  | 7 |  | 20 | 114 | 50 | 79 | 9 |  |
+| `Seimei/src/menu` | 51 | 1 |  |  |  |  | 14 | 26 | 60 | 431 | 2 |
+| `Seimei/src/sfx` | 101 | 2 |  | 7 |  | 20 | 89 | 43 | 79 | 9 |  |
 | `src/fslib/fsmfstrm` | 2 |  |  | 6 | 42 | 8 | 8 |  |  |  |  |
-| `src/fslib/fsmmo` | 32 |  | 1 | 23 | 42 | 1 | 50 | 8 |  |  |  |
-| `src/fslib/fsmpg` | 17 |  | 9 | 12 | 86 | 10 | 48 | 13 |  |  |  |
+| `src/fslib/fsmmo` | 32 |  | 1 | 23 | 42 | 1 | 49 | 8 |  |  |  |
+| `src/fslib/fsmpg` | 17 |  | 8 | 10 | 80 | 10 | 47 | 13 |  |  |  |
 | `src/fslib/fssdivag` |  |  |  | 4 | 5 |  | 3 |  |  |  |  |
-| `src/include` | 2 |  | 3 | 20 | 212 |  | 22 |  |  |  |  |
+| `src/include` | 2 |  | 3 | 19 | 223 |  | 29 |  |  |  |  |
 | `src/sce/ck01` | 1 |  |  |  |  |  |  |  |  |  |  |
-| `src/sce/libcdvd` |  |  |  | 5 | 13 |  |  |  |  |  |  |
+| `src/sce/libcdvd` |  |  |  | 4 | 13 |  |  |  |  |  |  |
 | `src/sce/libdev` |  |  |  | 2 | 18 |  |  |  |  |  |  |
 | `src/sce/libdma` |  |  |  |  |  |  |  | 1 |  |  |  |
-| `src/sce/libgraph` |  |  |  | 4 | 1 |  | 1 | 3 |  |  | 2 |
-| `src/sce/libipu` |  |  |  | 1 | 2 |  | 1 |  |  |  |  |
-| `src/sce/libkernl` | 20 | 28 |  | 58 | 153 |  | 59 | 6 |  |  | 14 |
-| `src/sce/libmc` |  |  |  | 5 | 16 |  |  |  |  |  | 44 |
-| `src/sce/libmpeg` | 2 |  | 1 | 9 | 20 | 7 |  |  |  |  | 1 |
-| `src/sce/libpad` |  |  | 1 | 2 | 24 |  | 1 |  |  |  | 5 |
+| `src/sce/libgraph` |  |  |  |  | 1 |  | 1 | 3 |  |  |  |
+| `src/sce/libipu` |  |  |  |  | 2 |  | 1 |  |  |  |  |
+| `src/sce/libkernl` | 20 | 28 |  | 54 | 162 |  | 47 | 6 |  |  | 3 |
+| `src/sce/libmc` |  |  |  | 3 | 11 |  |  |  |  |  |  |
+| `src/sce/libmpeg` | 2 |  | 1 | 7 | 16 |  |  |  |  |  |  |
+| `src/sce/libpad` |  |  |  | 2 | 24 |  | 1 |  |  |  |  |
 | `src/sce/libsdr` |  |  |  | 1 | 1 |  |  |  |  |  |  |
-| `src/sce/libvu0` |  |  |  | 1 |  |  |  |  |  |  |  |
-| **all** | 487 | 33 | 17 | 433 | 643 | 235 | 794 | 244 | 473 | 599 | 73 |
+| **all** | 487 | 33 | 15 | 412 | 647 | 228 | 808 | 228 | 473 | 599 | 10 |
 
 | Kind | Derived | of these in a version's text | Public | Why it stays |
 |---|---:|---:|---:|---|
-| function | 487 | 3 | 15 | never emitted: its calls are expanded in place and `.symtab` has only what was linked; or a later version's |
-| variable | 33 | 3 | 58 | a later version's own; an array sized at compile time; a kernel patch's, linked as bytes without symbols |
-| record or enumeration tag | 17 | 0 | 23 | in a file without `.debug` (`src/`), or no emitted function used the record |
-| typedef | 433 | 0 | 128 | `.debug` has the record without a name when it had no tag: a typedef's name is not recorded |
-| member | 643 | 3 | 140 | the record is in a file without `.debug` (`src/`), or in none the base's `.debug` lists |
-| enumerator | 235 | 1 | 8 | the enumeration is not in `.debug`: no function the base has used its type |
-| constant | 794 | 97 | 402 | `#define` names are gone after the preprocessor |
-| macro | 244 | 11 | 124 | the same, with parameters |
+| function | 487 | 3 | 11 | never emitted: its calls are expanded in place and `.symtab` has only what was linked; or a later version's |
+| variable | 33 | 3 | 44 | a later version's own; an array sized at compile time; a kernel patch's, linked as bytes without symbols |
+| record or enumeration tag | 15 | 0 | 14 | in a file without `.debug` (`src/`), or no emitted function used the record |
+| typedef | 412 | 0 | 95 | `.debug` has the record without a name when it had no tag: a typedef's name is not recorded |
+| member | 647 | 3 | 124 | the record is in a file without `.debug` (`src/`), or in none the base's `.debug` lists |
+| enumerator | 228 | 1 | 19 | the enumeration is not in `.debug`: no function the base has used its type |
+| constant | 808 | 97 | 363 | `#define` names are gone after the preprocessor |
+| macro | 228 | 11 | 83 | the same, with parameters |
 | local | 473 | 38 | 0 | the compiler records a local it kept; one it removed or an expanded function's is nowhere |
 | parameter | 599 | 20 | 0 | an expanded function's, or one the compiler dropped |
-| label | 73 | 0 | 40 | no table records a label |
+| label | 10 | 0 | 39 | no table records a label |
 <!-- names_report: end -->
 
 ## Variables the link removed

@@ -9,6 +9,7 @@
 #include "String.h"
 #include "VagStm.h"
 #include "Vu1.h"
+#include "../../src/fslib/fsmmo/fsmmo.h"
 #include "../../src/fslib/fsmpg/fsmpg.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
@@ -123,7 +124,7 @@ static int PlayMovie(unsigned char *lpPath);
 static void LoadMovieMessage(int MovieId);
 static void SetMovieMessageMovie(void);
 static void ClearMovieMessage(void);
-static void _MovieMessage(int);
+static void _MovieMessage(int frame);
 
 /* The type of the movie library's streams: 3 at 50 Hz.  Derived name: the image has no copy of this function. */
 static unsigned short GetMovieType(void)
@@ -363,7 +364,7 @@ int SetKuonMovie(int MovieId)
 
 
 
-static void _MovieMessage(int)
+static void _MovieMessage(int frame)
 {
 
 

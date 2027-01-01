@@ -1043,12 +1043,12 @@ static void MGDiceThrowCPU(void)
 
 }
 
+
+
 /*
  * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
- * information has one char[256] more than there are variables of that type. Lines 984 to 1034 are
- * free, and the compiler's numbers are short between MGDiceThrowCPU and MGViewResult. Each of
- * these has the one use that lists it; the form of the uses and the name are derived, and what the
- * function did is not known.
+ * information has one char[256] more than there are variables of that type. It has the one use that
+ * lists it; the form of the use and the name are derived, and what the function did is not known.
  */
 static void MGDiceThrowCPU1(void) /* derived name */
 {

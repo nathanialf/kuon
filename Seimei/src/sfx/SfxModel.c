@@ -4,10 +4,8 @@
 #include "StaticList.h"
 #include "sce/string.h"
 
-#define SFXMODEL_NUM 128     /* derived name */
-#define SFXMODEL_NONE 0xFFFF /* derived name */
-#define SFX_MDLMNG_TOP 239   /* derived name: the first MdlMng of the effects' models */
-#define SFX_MDLDATA_TOP 140  /* derived name: the first MdlData of the effects' models */
+#define SFXMODEL_NUM 128   /* derived name */
+#define SFX_MDLMNG_TOP 239 /* derived name: the first MdlMng of the effects' models */
 
 struct SFXMODEL_ST_ {
     float st[2]; /* 0 */
@@ -25,6 +23,8 @@ static struct _mdlmng *GetMdlMng(int hSfxMdl_) /* derived name */
 {
     return &MdlMng[GetMdlMngIdx(hSfxMdl_)];
 }
+
+
 
 
 
@@ -95,7 +95,7 @@ unsigned short SfxMdl_Alloc(unsigned short model_id_, int bEnableReflectDraw_)
     int bOk;
     struct _mdlmng *pMdlMng;
     hElem = SList_PushFront(s_pObjList, 0);
-    if (hElem == SFXMODEL_NONE) { return SFXMODEL_NONE; }
+    if (hElem == SFXMDL_NONE) { return SFXMDL_NONE; }
 
 
 
@@ -103,11 +103,11 @@ unsigned short SfxMdl_Alloc(unsigned short model_id_, int bEnableReflectDraw_)
     SList_GetElemPtr(s_pObjList, hElem);
     pMdlMng = &MdlMng[GetMdlMngIdx(hElem)];
 
-    bOk = SetMdlMng(pMdlMng, &MdlData[SFX_MDLDATA_TOP + model_id_]);
+    bOk = SetMdlMng(pMdlMng, &MdlData[MDLDATA_SFX + model_id_]);
     if (!bOk)
     {
         SList_Delete(s_pObjList, hElem);
-        return SFXMODEL_NONE;
+        return SFXMDL_NONE;
     }
 
 
@@ -129,7 +129,7 @@ unsigned short SfxMdl_Alloc(unsigned short model_id_, int bEnableReflectDraw_)
 
 int SfxMdl_Free(unsigned short hSfxMdl_)
 { struct SFXMODEL_ST_ *pObj;
-    if (hSfxMdl_ == SFXMODEL_NONE) { return 0; }
+    if (hSfxMdl_ == SFXMDL_NONE) { return 0; }
 
 
     pObj = SList_GetElemPtr(s_pObjList, hSfxMdl_);
@@ -196,7 +196,7 @@ int SfxMdl_Free(unsigned short hSfxMdl_)
 
 int SfxMdl_SetMatrix(unsigned short hSfxMdl_, sceVu0FMATRIX mrx_)
 { struct _mdlmng *pMdlMng;
-    if (hSfxMdl_ == SFXMODEL_NONE) { return 0; }
+    if (hSfxMdl_ == SFXMDL_NONE) { return 0; }
 
 
     SList_GetElemPtr(s_pObjList, hSfxMdl_);
@@ -255,7 +255,7 @@ int SfxMdl_SetMatrix(unsigned short hSfxMdl_, sceVu0FMATRIX mrx_)
 
 int SfxMdl_SetColor(unsigned short hSfxMdl_, float red_, float green_, float blue_)
 { struct _mdlmng *pMdlMng; sceVu0FVECTOR amb_map;
-    if (hSfxMdl_ == SFXMODEL_NONE) { return 0; }
+    if (hSfxMdl_ == SFXMDL_NONE) { return 0; }
 
 
     SList_GetElemPtr(s_pObjList, hSfxMdl_);
@@ -284,7 +284,7 @@ int SfxMdl_SetColor(unsigned short hSfxMdl_, float red_, float green_, float blu
 
 int SfxMdl_SetAlpha(unsigned short hSfxMdl_, float alpha_)
 {
-    if (hSfxMdl_ == SFXMODEL_NONE) { return 0; }
+    if (hSfxMdl_ == SFXMDL_NONE) { return 0; }
 
 
     SList_GetElemPtr(s_pObjList, hSfxMdl_);
@@ -306,7 +306,7 @@ int SfxMdl_SetAlpha(unsigned short hSfxMdl_, float alpha_)
 
 int SfxMdl_SetTexScroll(unsigned short hSfxMdl_, float s_, float t_)
 { struct SFXMODEL_ST_ *pObj;
-    if (hSfxMdl_ == SFXMODEL_NONE) { return 0; }
+    if (hSfxMdl_ == SFXMDL_NONE) { return 0; }
 
 
     pObj = SList_GetElemPtr(s_pObjList, hSfxMdl_);
@@ -323,7 +323,7 @@ int SfxMdl_GetTexScroll(unsigned short hSfxMdl_, float *pS_, float *pT_) /* deri
 {
     struct SFXMODEL_ST_ *pObj;
 
-    if (hSfxMdl_ == SFXMODEL_NONE)
+    if (hSfxMdl_ == SFXMDL_NONE)
     {
         return 0;
     }
@@ -349,7 +349,7 @@ int SfxMdl_GetTexScroll(unsigned short hSfxMdl_, float *pS_, float *pT_) /* deri
 
 int SfxMdl_SetZOffset(unsigned short hSfxMdl_, float z_offset_)
 {
-    if (hSfxMdl_ == SFXMODEL_NONE) { return 0; }
+    if (hSfxMdl_ == SFXMDL_NONE) { return 0; }
 
 
     SList_GetElemPtr(s_pObjList, hSfxMdl_);
@@ -392,7 +392,7 @@ int SfxMdl_GetTexScroll_ByPtr(void *pMdlMgr_, float *pS_, float *pT_)
 
 int SfxMdl_SetMatrix_LEGACY(unsigned short hSfxMdl_, sceVu0FMATRIX mrx_)
 { struct _mdlmng *pMdlMng; float pitch; float yaw; float roll;
-    if (hSfxMdl_ == SFXMODEL_NONE) { return 0; }
+    if (hSfxMdl_ == SFXMDL_NONE) { return 0; }
 
 
     SList_GetElemPtr(s_pObjList, hSfxMdl_);
@@ -421,7 +421,7 @@ int SfxMdl_SetMatrix_LEGACY(unsigned short hSfxMdl_, sceVu0FMATRIX mrx_)
 
 int SfxMdl_SetScale_LEGACY(unsigned short hSfxMdl_, float *vScl_)
 {
-    if (hSfxMdl_ == SFXMODEL_NONE) { return 0; }
+    if (hSfxMdl_ == SFXMDL_NONE) { return 0; }
 
 
     SList_GetElemPtr(s_pObjList, hSfxMdl_);
@@ -442,7 +442,7 @@ int SfxMdl_SetScale_LEGACY(unsigned short hSfxMdl_, float *vScl_)
 
 int SfxMdl_SetTest(unsigned short hSfxMdl_, unsigned int test_)
 {
-    if (hSfxMdl_ == SFXMODEL_NONE) { return 0; }
+    if (hSfxMdl_ == SFXMDL_NONE) { return 0; }
 
 
     SList_GetElemPtr(s_pObjList, hSfxMdl_);
@@ -463,7 +463,7 @@ int SfxMdl_SetTest(unsigned short hSfxMdl_, unsigned int test_)
 
 int SfxMdl_GetTest(unsigned short hSfxMdl_, unsigned int *pTest_)
 {
-    if (hSfxMdl_ == SFXMODEL_NONE) { return 0; }
+    if (hSfxMdl_ == SFXMDL_NONE) { return 0; }
 
 
     SList_GetElemPtr(s_pObjList, hSfxMdl_);
@@ -484,7 +484,7 @@ int SfxMdl_GetTest(unsigned short hSfxMdl_, unsigned int *pTest_)
 
 int SfxMdl_EnableZWrite(unsigned short hSfxMdl_, int bEnable_)
 {
-    if (hSfxMdl_ == SFXMODEL_NONE) { return 0; }
+    if (hSfxMdl_ == SFXMDL_NONE) { return 0; }
 
 
     SList_GetElemPtr(s_pObjList, hSfxMdl_);
@@ -505,7 +505,7 @@ int SfxMdl_EnableZWrite(unsigned short hSfxMdl_, int bEnable_)
 
 int SfxMdl_SetDrawStage(unsigned short hSfxMdl_, unsigned char stage_)
 {
-    if (hSfxMdl_ == SFXMODEL_NONE) { return 0; }
+    if (hSfxMdl_ == SFXMDL_NONE) { return 0; }
 
 
     SList_GetElemPtr(s_pObjList, hSfxMdl_);
@@ -527,7 +527,7 @@ int SfxMdl_SetDrawStage(unsigned short hSfxMdl_, unsigned char stage_)
 
 int SfxMdl_EnableDraw(unsigned short hSfxMdl_, int bEnable_)
 {
-    if (hSfxMdl_ == SFXMODEL_NONE) { return 0; }
+    if (hSfxMdl_ == SFXMDL_NONE) { return 0; }
 
 
     SList_GetElemPtr(s_pObjList, hSfxMdl_);

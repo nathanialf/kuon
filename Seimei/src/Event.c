@@ -155,14 +155,14 @@ int CheckSquareRange(float *Pos, float *Range)
 
 void EasyEneAppear(int CtrlId)
 {
-    MAP_PARTS_INFO *lpParts = GetMapPartsInfoByCtrlId(2, CtrlId);
-    int MdlMngIndex = GetMdlMngIndexByCtrlId(2, CtrlId);
+    MAP_PARTS_INFO *lpParts = GetMapPartsInfoByCtrlId(PARTS_ENE, CtrlId);
+    int MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, CtrlId);
     struct _mdlmng *lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_ENE];
     int EneDataIndex;
     int EneNo = lpParts->MdlKindId;
 
 
-    EneDataIndex = GetMdlDataIndexFromMapMdlInfo(2, EneNo);
+    EneDataIndex = GetMdlDataIndexFromMapMdlInfo(PARTS_ENE, EneNo);
 
     if (lpParts && EneDataIndex != -1) {
         EneAppear(EneNo, EneDataIndex, lpMdlMng, lpParts->Pos, lpParts->Ang[1], lpParts->Scl, 1,
@@ -177,14 +177,14 @@ void EasyEneAppear(int CtrlId)
 
 void EasyEneAppearEx(int CtrlId, unsigned short AnimId, unsigned char bLogicFree)
 {
-    MAP_PARTS_INFO *lpParts = GetMapPartsInfoByCtrlId(2, CtrlId);
-    int MdlMngIndex = GetMdlMngIndexByCtrlId(2, CtrlId);
+    MAP_PARTS_INFO *lpParts = GetMapPartsInfoByCtrlId(PARTS_ENE, CtrlId);
+    int MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, CtrlId);
     struct _mdlmng *lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_ENE];
     int EneDataIndex;
     int EneNo = lpParts->MdlKindId;
 
 
-    EneDataIndex = GetMdlDataIndexFromMapMdlInfo(2, EneNo);
+    EneDataIndex = GetMdlDataIndexFromMapMdlInfo(PARTS_ENE, EneNo);
 
     if (lpParts && EneDataIndex != -1) {
         EneAppear(EneNo, EneDataIndex, lpMdlMng, lpParts->Pos, lpParts->Ang[1], lpParts->Scl, 1,

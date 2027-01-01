@@ -2,11 +2,8 @@
 #include <string.h>
 #include <reent.h>
 #include <stdlib.h>
-#include <libc_internal.h>
+#include "malloc_internal.h"
 
-#define SIZE_SZ (sizeof(INTERNAL_SIZE_T))
-#define mem2chunk(mem) ((mchunkptr)((char *)(mem) - 2 * SIZE_SZ))
-#define chunksize(p) ((p)->size & ~(SIZE_BITS))
 #define MALLOC_ZERO(charp, nbytes)                                                                 \
     do {                                                                                           \
         INTERNAL_SIZE_T mzsz = (nbytes);                                                           \

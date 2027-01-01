@@ -1,13 +1,15 @@
 /*
  * SfxTracer.h
  *
- * The trails an effect leaves behind a moving point. The image does not name its headers: this one's name is
- * derived from the source it declares for (SfxTracer.c).
+ * The trails an effect leaves behind a moving point. The image does not name its headers: this
+ * one's name is derived from the source it declares for (SfxTracer.c).
  */
 #ifndef SEIMEI_SFXTRACER_H
 #define SEIMEI_SFXTRACER_H
 
 #include "Tex.h"
+
+#define SFXTRACER_NONE 0xFFFF /* derived name: no tracer */
 
 struct SFXTRACER_CREATE_PARAMS_ST_ {
     unsigned short type; /* 0 */

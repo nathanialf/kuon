@@ -4,6 +4,7 @@
 #include <reent.h>
 #include <libc_internal.h>
 #include <stdio.h>
+#include <errno.h>
 
 static void std(Fil *fp, int flags, int file, Reent *data)
 {
@@ -40,7 +41,6 @@ Glue *__sfmoreglue(Reent *d, int n)
     return g;
 }
 
-#define ENOMEM 12
 #define NDYNAMIC 4
 
 Fil *__sfp(Reent *d)
@@ -97,9 +97,9 @@ void __sinit(Reent *s)
 {
     s->cleanup = _cleanup_r;
     s->sdidinit = 1;
-    std(&s->sf[0], 4, 0, s);
-    std(&s->sf[1], 9, 1, s);
-    std(&s->sf[2], 10, 2, s);
+    std(&s->sf[0], __SRD, 0, s);
+    std(&s->sf[1], __SWR | __SLBF, 1, s);
+    std(&s->sf[2], __SWR | __SNBF, 2, s);
     s->glue.next = 0;
     s->glue.niobs = 3;
     s->glue.iobs = &s->sf[0];

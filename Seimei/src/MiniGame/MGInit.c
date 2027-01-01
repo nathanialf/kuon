@@ -11,14 +11,14 @@
 #include "../Main.h"
 #include "../KuonMsg.h"
 #include "../Model.h"
+#include "GameFunc.h"
 #include "MGAnime.h"
 #include "MGMsg.h"
 #include "MGPad.h"
 #include "TMKSpriteInit.h"
 #include "sce/stdlib.h"
-
 #define TABLE_NUM 24 /* derived name */
-#define PIECE_NUM 30 /* derived name */
+
 
 static void MGInitGameStart(void);
 static void MGInitTopPageMainFade(void);
@@ -431,7 +431,7 @@ void MGInitTexInfo(MG_SPRITE_DRAW *lpSprite, MG_SPRITE_DRAW *lpTextureInfo)
 
 void MGInitMdlInfo(void)
 {
-    struct _mdlmng *lpMdlMng = &MdlMng[211];
+    struct _mdlmng *lpMdlMng = &MdlMng[DICE_MDLMNG_TOP];
     unsigned char komaNum;
 
 
@@ -445,22 +445,22 @@ void MGInitMdlInfo(void)
     SetMdlMng(lpMdlMng, &MdlData[0]);
 
     /* the pieces */
-    lpMdlMng = &MdlMng[161];
-    for (komaNum = 0; komaNum < 15; komaNum++)
+    lpMdlMng = &MdlMng[PIECE_MDLMNG_TOP];
+    for (komaNum = 0; komaNum < PLAYER_PIECE_NUM; komaNum++)
     {
         SetMdlMng(lpMdlMng, &MdlData[1]);
         lpMdlMng++;
     }
 
 
-    for (komaNum = 0; komaNum < 15; komaNum++)
+    for (komaNum = 0; komaNum < PLAYER_PIECE_NUM; komaNum++)
     {
         SetMdlMng(lpMdlMng, &MdlData[2]);
         lpMdlMng++;
     }
 
     /* their shadows */
-    lpMdlMng = &MdlMng[0];
+    lpMdlMng = &MdlMng[SHADOW_MDLMNG_TOP];
     for (komaNum = 0; komaNum < PIECE_NUM; komaNum++)
     {
         SetMdlMng(lpMdlMng, &MdlData[6]);
@@ -468,19 +468,19 @@ void MGInitMdlInfo(void)
     }
 
     /* the markers */
-    lpMdlMng = &MdlMng[191];
+    lpMdlMng = &MdlMng[MARKER_MDLMNG_TOP];
     SetMdlMng(lpMdlMng, &MdlData[3]);
     lpMdlMng++;
     SetMdlMng(lpMdlMng, &MdlData[3]);
 
     /* the fans of the result */
-    lpMdlMng = &MdlMng[213];
+    lpMdlMng = &MdlMng[FAN_MDLMNG_TOP];
     SetMdlMng(lpMdlMng, &MdlData[4]);
     lpMdlMng++;
     SetMdlMng(lpMdlMng, &MdlData[5]);
 
     /* the board */
-    lpMdlMng = &MdlMng[48];
+    lpMdlMng = &MdlMng[BOARD_MDLMNG];
     SetMdlMng(lpMdlMng, &MdlData[76]);
     lpMdlMng->Pos[1] = 0.0f;
     lpMdlMng->Scl[0] *= 7.5f;
@@ -693,10 +693,10 @@ static void MGInitGameStart(void)
 
 
 
-    lpMdlMng = &MdlMng[161];
+    lpMdlMng = &MdlMng[PIECE_MDLMNG_TOP];
     pTable = &pPieceTable[0];
 
-    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    for (PieceNum = 0; PieceNum < PLAYER_PIECE_NUM; PieceNum++)
     {
         pTable->PieceID[PieceNum] = PieceNum;
         pTable->PieceNum++;
@@ -729,10 +729,10 @@ static void MGInitGameStart(void)
         lpMdlMng++;
     }
 
-    lpMdlMng = &MdlMng[176];
+    lpMdlMng = &MdlMng[PIECE_MDLMNG_TOP + PLAYER_PIECE_NUM];
     pTable = &pPieceTable[12];
 
-    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    for (PieceNum = 0; PieceNum < PLAYER_PIECE_NUM; PieceNum++)
     {
         pTable->PieceID[PieceNum] = PieceNum + 15;
         pTable->PieceNum++;
@@ -766,7 +766,7 @@ static void MGInitGameStart(void)
         lpMdlMng++;
     }
 
-    lpMdlMng = &MdlMng[191];
+    lpMdlMng = &MdlMng[MARKER_MDLMNG_TOP];
 
 
     for (PieceNum = 0; PieceNum < 2; PieceNum++)
@@ -795,7 +795,7 @@ static void MGInitGameStart(void)
 
 
 
-    lpMdlMng = &MdlMng[211];
+    lpMdlMng = &MdlMng[DICE_MDLMNG_TOP];
 
     for (PieceNum = 0; PieceNum < 2; PieceNum++)
     {
@@ -812,7 +812,7 @@ static void MGInitGameStart(void)
 
 
 
-    lpMdlMng = &MdlMng[213];
+    lpMdlMng = &MdlMng[FAN_MDLMNG_TOP];
     for (PieceNum = 0; PieceNum < 2; PieceNum++)
     {
         lpMdlMng->Pos[1] = -0.7f;
@@ -998,7 +998,7 @@ static void MGInitDiceThrow(void)
 
 static void MGInitResultAnime1(void)
 {
-    struct _mdlmng *lpMdlMng = &MdlMng[213 + g_WinFlag];
+    struct _mdlmng *lpMdlMng = &MdlMng[FAN_MDLMNG_TOP + g_WinFlag];
 
 
     SetTimerFrameNum(80);
@@ -1018,7 +1018,7 @@ static void MGInitResultAnime1(void)
 
 static void MGInitResultAnime2(void)
 {
-    struct _mdlmng *lpMdlMng = &MdlMng[213 + g_WinFlag];
+    struct _mdlmng *lpMdlMng = &MdlMng[FAN_MDLMNG_TOP + g_WinFlag];
 
 
     SetTimerFrameNum(128);
@@ -1051,8 +1051,8 @@ static void MGInitResultAnime3(void)
     unsigned char *pMenuPos = GetMenuPos();
 
 
-    lpMdlMng = &MdlMng[161];
-    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    lpMdlMng = &MdlMng[PIECE_MDLMNG_TOP];
+    for (PieceNum = 0; PieceNum < PLAYER_PIECE_NUM; PieceNum++)
     {
 
         lpMdlMng->bErase = 1;
@@ -1060,8 +1060,8 @@ static void MGInitResultAnime3(void)
         lpMdlMng++;
     }
 
-    lpMdlMng = &MdlMng[176];
-    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    lpMdlMng = &MdlMng[PIECE_MDLMNG_TOP + PLAYER_PIECE_NUM];
+    for (PieceNum = 0; PieceNum < PLAYER_PIECE_NUM; PieceNum++)
     {
 
         lpMdlMng->bErase = 1;
@@ -1202,10 +1202,10 @@ static void MGTutorialTextMode(void)
 
 
 
-    lpMdlMng = &MdlMng[161];
+    lpMdlMng = &MdlMng[PIECE_MDLMNG_TOP];
     pTable = &pPieceTable[0];
 
-    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    for (PieceNum = 0; PieceNum < PLAYER_PIECE_NUM; PieceNum++)
     {
         pTable->PieceID[PieceNum] = PieceNum;
         pTable->PieceNum++;
@@ -1239,10 +1239,10 @@ static void MGTutorialTextMode(void)
         lpMdlMng++;
     }
 
-    lpMdlMng = &MdlMng[176];
+    lpMdlMng = &MdlMng[PIECE_MDLMNG_TOP + PLAYER_PIECE_NUM];
     pTable = &pPieceTable[12];
 
-    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    for (PieceNum = 0; PieceNum < PLAYER_PIECE_NUM; PieceNum++)
     {
         pTable->PieceID[PieceNum] = PieceNum + 15;
         pTable->PieceNum++;
@@ -1276,7 +1276,7 @@ static void MGTutorialTextMode(void)
         lpMdlMng++;
     }
 
-    lpMdlMng = &MdlMng[191];
+    lpMdlMng = &MdlMng[MARKER_MDLMNG_TOP];
 
 
     for (PieceNum = 0; PieceNum < 2; PieceNum++)
@@ -1305,7 +1305,7 @@ static void MGTutorialTextMode(void)
 
 
 
-    lpMdlMng = &MdlMng[213];
+    lpMdlMng = &MdlMng[FAN_MDLMNG_TOP];
     for (PieceNum = 0; PieceNum < 2; PieceNum++)
     {
         lpMdlMng->Pos[1] = -0.7f;
@@ -1319,7 +1319,7 @@ static void MGTutorialTextMode(void)
 
 
 
-    lpMdlMng = &MdlMng[211];
+    lpMdlMng = &MdlMng[DICE_MDLMNG_TOP];
 
     for (PieceNum = 0; PieceNum < 2; PieceNum++)
     {
@@ -1475,7 +1475,7 @@ static void MGInit2PMode2POrder(void)
 
 static void MGInit2PModeResultAnime1(void)
 {
-    struct _mdlmng *lpMdlMng = &MdlMng[213];
+    struct _mdlmng *lpMdlMng = &MdlMng[FAN_MDLMNG_TOP];
 
 
     SetTimerFrameNum(80);
@@ -1495,7 +1495,7 @@ static void MGInit2PModeResultAnime1(void)
 
 static void MGInit2PModeResultAnime2(void)
 {
-    struct _mdlmng *lpMdlMng = &MdlMng[213];
+    struct _mdlmng *lpMdlMng = &MdlMng[FAN_MDLMNG_TOP];
 
 
     SetTimerFrameNum(128);
@@ -1528,8 +1528,8 @@ static void MGInit2PModeResultAnime3(void)
     unsigned char *pMenuPos = GetMenuPos();
 
 
-    lpMdlMng = &MdlMng[161];
-    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    lpMdlMng = &MdlMng[PIECE_MDLMNG_TOP];
+    for (PieceNum = 0; PieceNum < PLAYER_PIECE_NUM; PieceNum++)
     {
 
         lpMdlMng->bErase = 1;
@@ -1537,8 +1537,8 @@ static void MGInit2PModeResultAnime3(void)
         lpMdlMng++;
     }
 
-    lpMdlMng = &MdlMng[176];
-    for (PieceNum = 0; PieceNum < 15; PieceNum++)
+    lpMdlMng = &MdlMng[PIECE_MDLMNG_TOP + PLAYER_PIECE_NUM];
+    for (PieceNum = 0; PieceNum < PLAYER_PIECE_NUM; PieceNum++)
     {
 
         lpMdlMng->bErase = 1;

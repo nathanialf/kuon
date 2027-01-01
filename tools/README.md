@@ -6,6 +6,7 @@
 | `kuon_version.py` | the target slug (`VERSION`, or the first configured: `aug2` on `main`), its paths, the disc table with each target's gate, what holds a target back (`held`), the compiler build (`pal` has its own; `jpn` and `kor` have `aug2`'s) |
 | `extract_elf.py` | reads the boot ELF from the user's disc image into `baserom/<slug>/` and checks or records its SHA-1 |
 | `survey_elf.py` | the function list `config/functions.<slug>.txt`, and `docs/SURVEY.md` with `--md` (`docs/<slug>/SURVEY.md` for another target than `aug2`). A base with a symbol table (`aug2`) gives the list itself; a stripped one (`usa`, `pal`, `kor`) is scanned for boundaries |
+| `irx_survey.py` | the tables of `docs/IRX.md`: FromSoftware's IOP modules, read from the user's disc images, the newer version paired with the older; writes no file |
 | `version_text.py` | the text one target compiles: a shared source without the `VERSION_<SLUG>` lines of the others, in `build/<slug>/tree/` (a `.vsm` in `build/<slug>/vu/`); checks the blocks (`--self-test`) |
 | `gen_ninja.py` | writes `build.ninja` from `config/link_order.<slug>.txt` and `config/flags.<slug>.txt`; fails on a source the link order does not list and on a `.vsm` no `.dsm` includes |
 | `compile_game.py` | compiles the game's sources in one `mwccps2` process, in link order and in the state the developer's process had, by the developer's paths; `quick_diff.py` and `line_check.py` compile single files through it |

@@ -83,7 +83,7 @@ static void E016ActWalk(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
     float CorrectAng = ((ENEPARAM *)lpEne->lpMdlData->lpPrm)->angMoveCorrect / 10.0f; float angY; struct _mdlmng *lpMy;
     unsigned int gomy;
-    lpMy = &MdlMng[160];
+    lpMy = &MdlMng[MDLMNG_MY];
     gomy = 0;
 
     lpCtrl->bDash = 0;

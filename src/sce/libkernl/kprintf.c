@@ -1,5 +1,6 @@
 /* libkernl.a(kprintf.o) */
 #include <eekernel.h>
+#include <stdarg.h>
 #include <libkernl_internal.h>
 
 static int kputchar(int c)
@@ -115,7 +116,7 @@ static void printfloat(double v)
     }
 }
 
-void _printf(char *fmt, char *ap)
+void _printf(char *fmt, va_list ap)
 {
     char buf[32];
     char *s;
@@ -183,14 +184,11 @@ void _printf(char *fmt, char *ap)
                 goto next;
             case 'o':
                 if (sz == 'l') {
-                    ap += 8;
-                    uval = *(unsigned long long *)(ap - 8);
+                    uval = va_arg(ap, unsigned long long);
                 } else if (sz == 'h') {
-                    ap += 8;
-                    uval = *(unsigned short *)(ap - 8);
+                    uval = va_arg(ap, unsigned short);
                 } else {
-                    ap += 8;
-                    uval = *(unsigned int *)(ap - 8);
+                    uval = va_arg(ap, unsigned int);
                 }
                 s = &buf[31];
                 *s = 0;
@@ -208,19 +206,16 @@ void _printf(char *fmt, char *ap)
                     s = pad;
                 }
                 while (*s) {
-                    (*_putchar)(*s++);
+                    _putchar(*s++);
                 }
                 break;
             case 'x':
                 if (sz == 'l') {
-                    ap += 8;
-                    uval = *(unsigned long long *)(ap - 8);
+                    uval = va_arg(ap, unsigned long long);
                 } else if (sz == 'h') {
-                    ap += 8;
-                    uval = *(unsigned short *)(ap - 8);
+                    uval = va_arg(ap, unsigned short);
                 } else {
-                    ap += 8;
-                    uval = *(unsigned int *)(ap - 8);
+                    uval = va_arg(ap, unsigned int);
                 }
                 s = &buf[31];
                 *s = 0;
@@ -243,19 +238,16 @@ void _printf(char *fmt, char *ap)
                     s = pad;
                 }
                 while (*s) {
-                    (*_putchar)(*s++);
+                    _putchar(*s++);
                 }
                 break;
             case 'd':
                 if (sz == 'l') {
-                    ap += 8;
-                    val = *(long long *)(ap - 8);
+                    val = va_arg(ap, long long);
                 } else if (sz == 'h') {
-                    ap += 8;
-                    val = *(short *)(ap - 8);
+                    val = va_arg(ap, short);
                 } else {
-                    ap += 8;
-                    val = *(int *)(ap - 8);
+                    val = va_arg(ap, int);
                 }
                 s = &buf[31];
                 *s = 0;
@@ -265,7 +257,7 @@ void _printf(char *fmt, char *ap)
                 } else {
                     if (val < 0) {
                         val = -val;
-                        (*_putchar)('-');
+                        _putchar('-');
                     }
                     while (val != 0) {
                         *--s = val % 10 + '0';
@@ -277,19 +269,16 @@ void _printf(char *fmt, char *ap)
                     s = pad;
                 }
                 while (*s) {
-                    (*_putchar)(*s++);
+                    _putchar(*s++);
                 }
                 break;
             case 'u':
                 if (sz == 'l') {
-                    ap += 8;
-                    uval = *(unsigned long long *)(ap - 8);
+                    uval = va_arg(ap, unsigned long long);
                 } else if (sz == 'h') {
-                    ap += 8;
-                    uval = *(unsigned short *)(ap - 8);
+                    uval = va_arg(ap, unsigned short);
                 } else {
-                    ap += 8;
-                    uval = *(unsigned int *)(ap - 8);
+                    uval = va_arg(ap, unsigned int);
                 }
                 s = &buf[31];
                 *s = 0;
@@ -307,48 +296,45 @@ void _printf(char *fmt, char *ap)
                     s = pad;
                 }
                 while (*s) {
-                    (*_putchar)(*s++);
+                    _putchar(*s++);
                 }
                 break;
             case 'e':
             case 'f':
-                ap += 8;
-                f = *(double *)(ap - 8);
+                f = va_arg(ap, double);
                 if (f == 0.0f) {
-                    (*_putchar)('0');
+                    _putchar('0');
                 } else {
                     printfloat(f);
                 }
                 goto skip;
             case 's':
-                ap += 8;
-                t = *(char **)(ap - 8);
+                t = va_arg(ap, char *);
                 if (*t == 0) {
-                    (*_putchar)('(');
-                    (*_putchar)('n');
-                    (*_putchar)('u');
-                    (*_putchar)('l');
-                    (*_putchar)('l');
-                    (*_putchar)(')');
+                    _putchar('(');
+                    _putchar('n');
+                    _putchar('u');
+                    _putchar('l');
+                    _putchar('l');
+                    _putchar(')');
                 } else {
                     q = t;
                     while (*q) {
-                        (*_putchar)(*q);
+                        _putchar(*q);
                         q++;
                     }
                 }
                 goto skip;
             case 'c':
-                ap += 8;
-                val = *(char *)(ap - 8);
-                (*_putchar)(val);
+                val = va_arg(ap, char);
+                _putchar(val);
                 goto skip;
             default:
                 goto skip;
             }
         } else {
             p = s;
-            (*_putchar)(c);
+            _putchar(c);
         skip:
             p++;
         }
@@ -361,16 +347,21 @@ void _printf(char *fmt, char *ap)
 
 void kprintf(char *fmt, ...)
 {
-    void *va = (char *)__builtin_next_arg(fmt) - 56;
-    _printf(fmt, va);
+    va_list ap;
+
+    va_start(ap, fmt);
+    _printf(fmt, ap);
+    va_end(ap);
 }
 
 void scePrintf(char *fmt, ...)
 {
-    void *va = (char *)__builtin_next_arg(fmt) - 56;
+    va_list ap;
     PutcharFn save = _putchar;
 
+    va_start(ap, fmt);
     _putchar = deci2Putchar;
-    _printf(fmt, va);
+    _printf(fmt, ap);
+    va_end(ap);
     _putchar = save;
 }

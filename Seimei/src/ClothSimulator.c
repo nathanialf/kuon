@@ -8,7 +8,7 @@
 /* Never emitted: expanded in CsMngRtaUpdate.  Derived name. */
 static int CheckClothStop(void)
 {
-    if (GameSt.GameMode == 4) {
+    if (GameSt.GameMode == GAME_MODE_MINIGAME) {
         return 1;
     }
     return 0;
@@ -66,7 +66,7 @@ int CsMngInit(void)
 
 
 
-    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
+    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++) {
 
         int cloth_id = GetClothDataId(lpMdlMng);
         if (cloth_id >= 0)

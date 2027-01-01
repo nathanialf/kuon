@@ -2,9 +2,8 @@
 #include <eekernel.h>
 #include <eeregs.h>
 #include <eestruct.h>
+#include <eetypes.h>
 #include <libgraph.h>
-
-typedef unsigned int u_long128 __attribute__((mode(TI)));
 
 #define VIF1_QFIFO ((volatile u_long128 *)VIF1_FIFO) /* derived name: volatile: hardware FIFO */
 
@@ -49,12 +48,15 @@ int sceGsExecStoreImage(void *pkt, void *img)
         n1 = (len >> 4) & 7;
         n8 = (len >> 4) & 0xFFFFFFF8;
         if (rem == 0) {
-            goto same_height;
+            nh = h;
+            extra = 0;
+        } else {
+            nh = (h + 3) & 0x1FFC;
+            rest = (w * nh) >> 2;
+            rest = rest - n8 - n1;
+            extra = rest - 1;
         }
-        nh = (h + 3) & 0x1FFC;
-        rest = (w * nh) >> 2;
-        rest = rest - n8 - n1;
-        goto pad;
+        break;
     case 1:
     case 49:
         len = (w * h) * 3;
@@ -62,11 +64,13 @@ int sceGsExecStoreImage(void *pkt, void *img)
         n1 = (len >> 4) & 7;
         n8 = (len >> 4) & 0xFFFFFFF8;
         if (rem == 0) {
-            goto same_height;
+            nh = h;
+            extra = 0;
+        } else {
+            nh = (h + 15) & 0x1FF0;
+            rest = ((w * nh) * 3) >> 4;
+            extra = rest - n8 - n1 - 1;
         }
-        nh = (h + 15) & 0x1FF0;
-        rest = ((w * nh) * 3) >> 4;
-        extra = rest - n8 - n1 - 1;
         break;
     case 2:
     case 10:
@@ -77,12 +81,15 @@ int sceGsExecStoreImage(void *pkt, void *img)
         n1 = (len >> 4) & 7;
         n8 = (len >> 4) & 0xFFFFFFF8;
         if (rem == 0) {
-            goto same_height;
+            nh = h;
+            extra = 0;
+        } else {
+            nh = (h + 7) & 0xFFFFFFF8;
+            rest = (w * nh) >> 3;
+            rest = rest - n8 - n1;
+            extra = rest - 1;
         }
-        nh = (h + 7) & 0xFFFFFFF8;
-        rest = (w * nh) >> 3;
-        rest = rest - n8 - n1;
-        goto pad;
+        break;
     case 19:
     case 27:
         len = w * h;
@@ -90,12 +97,15 @@ int sceGsExecStoreImage(void *pkt, void *img)
         n1 = (len >> 4) & 7;
         n8 = (len >> 4) & 0xFFFFFFF8;
         if (rem == 0) {
-            goto same_height;
+            nh = h;
+            extra = 0;
+        } else {
+            nh = (h + 7) & 0xFFFFFFF8;
+            rest = (w * nh) >> 4;
+            rest = rest - n8 - n1;
+            extra = rest - 1;
         }
-        nh = (h + 7) & 0xFFFFFFF8;
-        rest = (w * nh) >> 4;
-        rest = rest - n8 - n1;
-        goto pad;
+        break;
     case 20:
     case 36:
     case 44:
@@ -104,16 +114,14 @@ int sceGsExecStoreImage(void *pkt, void *img)
         n1 = (len >> 4) & 7;
         n8 = (len >> 4) & 0xFFFFFFF8;
         if (rem == 0) {
-        same_height:
             nh = h;
             extra = 0;
-            break;
+        } else {
+            nh = (h + 7) & 0xFFFFFFF8;
+            rest = (w * nh) >> 5;
+            rest = rest - n8 - n1;
+            extra = rest - 1;
         }
-        nh = (h + 7) & 0xFFFFFFF8;
-        rest = (w * nh) >> 5;
-        rest = rest - n8 - n1;
-    pad:
-        extra = rest - 1;
         break;
     default:
         break;

@@ -10,7 +10,7 @@
 #include "Memory.h"
 #include "sce/math.h"
 
-float g_ZeroVec[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+sceVu0FVECTOR g_ZeroVec = {0.0f, 0.0f, 0.0f, 1.0f};
 
 sceVu0FMATRIX g_UnitMat = {
     {1.0f, 0.0f, 0.0f, 0.0f},

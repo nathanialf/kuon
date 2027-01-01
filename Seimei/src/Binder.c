@@ -209,7 +209,7 @@ void SetAllBindInfo(void)
     AllBindDataNum = lpBindHead->filenum;
     for (i = 0; i < lpBindHead->filenum; i++, lpOffset++, lpAllBindInfo++) {
 
-        /* Of the bind file's own names, the place on the disc, the size and the hash are kept. */
+        /* Each file's name, its place on the disc, its size and the name's hash are kept. */
         lpOffset->nameoffset += (unsigned int)lpBindHead;
 
         strcpy(lpAllBindInfo->filename, (char *)lpOffset->nameoffset);

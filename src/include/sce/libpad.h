@@ -31,7 +31,7 @@ int scePadGetState(int port, int slot);
 int scePadInfoAct(int port, int slot, int act, int term);
 int scePadInfoMode(int port, int slot, int term, int index);
 int scePadInfoPressMode(int port, int slot);
-int scePadInit(int a0);
+int scePadInit(int mode);
 int scePadPortOpen(int port, int slot, void *addr);
 int scePadRead(int port, int slot, void *data);
 int scePadSetActAlign(int port, int slot, char *act);

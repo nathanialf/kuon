@@ -1,9 +1,8 @@
 /*
  * SfxMatrix.h
  *
- * Functions on a matrix that the effects and the enemies expand in place. Name derived. That they are
- * not in SfxCommon.h is read from .debug: a static function lists its parameters' types in every file
- * that includes it, and SfxFileIO.c, SfxPLight.c and SfxScriptIF.c have no float[4] of a matrix.
+ * Functions on a matrix that the effects and the enemies expand in place. The image does not name
+ * its headers: this one's name is derived from what it holds.
  */
 #ifndef SEIMEI_SFXMATRIX_H
 #define SEIMEI_SFXMATRIX_H

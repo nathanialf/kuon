@@ -164,8 +164,8 @@ static void ActiS0031Event000(EVENT_MNG_ST *lpEvent, unsigned int Id)
 
 static void InitS0031Event001(EVENT_MNG_ST *lpEvent)
 {
-    lpEvent->lpMdl[0] = &MdlMng[GetMdlMngIndexByCtrlId(1, 10) + MDLMNG_OBJ];
-    lpEvent->lpMdl[3] = &MdlMng[GetMdlMngIndexByCtrlId(1, 2) + MDLMNG_OBJ];
+    lpEvent->lpMdl[0] = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_OBJ, 10) + MDLMNG_OBJ];
+    lpEvent->lpMdl[3] = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_OBJ, 2) + MDLMNG_OBJ];
     lpEvent->lpMdl[3]->HitOff = 1;
 
     if (GameSt.PlayerId != 2) {
@@ -190,11 +190,11 @@ static void InitS0031Event001(EVENT_MNG_ST *lpEvent)
 
             if (!CheckEventFlag(1362)) {
                 EasyEneAppear(1);
-                lpEvent->lpMdl[1] = &MdlMng[GetMdlMngIndexByCtrlId(2, 1) + MDLMNG_ENE];
+                lpEvent->lpMdl[1] = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_ENE, 1) + MDLMNG_ENE];
             }
             if (!CheckEventFlag(1363)) {
                 EasyEneAppear(2);
-                lpEvent->lpMdl[2] = &MdlMng[GetMdlMngIndexByCtrlId(2, 2) + MDLMNG_ENE];
+                lpEvent->lpMdl[2] = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_ENE, 2) + MDLMNG_ENE];
             }
         }
 
@@ -213,9 +213,9 @@ static void InitS0031Event001(EVENT_MNG_ST *lpEvent)
     } else {
         struct _mdlmng *lpItem;
 
-        lpItem = &MdlMng[GetMdlMngIndexByCtrlId(7, 1) + MDLMNG_ITEM];
+        lpItem = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_ITEM, 1) + MDLMNG_ITEM];
         FreeMdlMng(lpItem);
-        lpItem = &MdlMng[GetMdlMngIndexByCtrlId(7, 3) + MDLMNG_ITEM];
+        lpItem = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_ITEM, 3) + MDLMNG_ITEM];
         FreeMdlMng(lpItem);
 
 
@@ -261,11 +261,11 @@ static void PlayS0031Event001(EVENT_MNG_ST *lpEvent)
 
             if (!CheckEventFlag(1362)) {
                 EasyEneAppear(1);
-                lpEvent->lpMdl[1] = &MdlMng[GetMdlMngIndexByCtrlId(2, 1) + MDLMNG_ENE];
+                lpEvent->lpMdl[1] = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_ENE, 1) + MDLMNG_ENE];
             }
             if (!CheckEventFlag(1363)) {
                 EasyEneAppear(2);
-                lpEvent->lpMdl[2] = &MdlMng[GetMdlMngIndexByCtrlId(2, 2) + MDLMNG_ENE];
+                lpEvent->lpMdl[2] = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_ENE, 2) + MDLMNG_ENE];
             }
         }
 

@@ -1,7 +1,7 @@
 #include "sce/libsdr.h"
 #include "sce/stddef.h"
 #include "sce/string.h"
-#include "../../fslib/lib/fslibsdsynth.h"
+#include "fslibsdsynth.h"
 #include "Snd.h"
 #include "SndReverb.h"
 

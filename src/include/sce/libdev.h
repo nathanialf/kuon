@@ -7,6 +7,7 @@
 #ifndef SCE_LIBDEV_LIBDEV_H
 #define SCE_LIBDEV_LIBDEV_H
 
+void sceDevVif0Reset(void);
 void sceDevVif1Reset(void);
 void sceDevVu1Reset(void);
 int sceDevVu1Pause(void);

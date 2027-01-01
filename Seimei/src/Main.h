@@ -48,10 +48,21 @@ typedef struct {
     unsigned char Pal50Hz;      /* derived name */
 } GAME_ST;                      /* derived name */
 
+/* GameSt.VoiceLanguage (derived names) */
+#define VOICE_JAPANESE 0
+#define VOICE_ENGLISH 1
+
 /* GameSt.TextLanguage (derived names) */
 #define TEXT_ENGLISH 1
 #define TEXT_FRENCH 2
 #define TEXT_GERMAN 3
+
+/* GameSt.GameMode */
+#define GAME_MODE_GAME 0     /* derived name */
+#define GAME_MODE_DRAMA 1    /* derived name */
+#define GAME_MODE_MENU 2     /* derived name */
+#define GAME_MODE_RIDDLE 3   /* derived name */
+#define GAME_MODE_MINIGAME 4 /* derived name */
 
 extern GAME_ST GameSt;
 

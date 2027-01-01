@@ -60,7 +60,7 @@ static void SetE044Dead(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short A
 
 static void E044FrameLast(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
-    struct _mdlmng *lpMy = &MdlMng[160];
+    struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
     float HighDif;
 
     if (lpEne->HitFlag) {
@@ -113,13 +113,13 @@ static void E044FrameLast(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 void SetE044RandomAppear(float *Pos, int Num, int Rate, float Dist)
 {
     int i, EneDataIndex, DistBase;
-    struct _mdlmng *lpMy = &MdlMng[160];
+    struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
     struct _mdlmng *lpEne;
     float RandAng, RandDist, angY;
 
     sceVu0FVECTOR EnePos = {0.0f, Pos[1], 0.0f, 1.0f};
 
-    EneDataIndex = GetMdlDataIndexFromMapMdlInfo(2, 44);
+    EneDataIndex = GetMdlDataIndexFromMapMdlInfo(PARTS_ENE, 44);
     if (EneDataIndex == -1)
         return;
     DistBase = Dist * 10.0f;
@@ -151,7 +151,7 @@ static struct _mdlmng *GetE044FreeMdlMng(void)
 {
     struct _mdlmng *lpEne;
 
-    for (lpEne = &MdlMng[196]; lpEne != &MdlMng[206]; lpEne++) {
+    for (lpEne = &MdlMng[MDLMNG_ENE + 35]; lpEne != &MdlMng[MDLMNG_ENE + 45]; lpEne++) {
         if (!lpEne->bUse) {
             return lpEne;
         }

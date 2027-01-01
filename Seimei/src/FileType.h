@@ -6,6 +6,9 @@
  */
 #pragma once
 
+/* Added to a kind: the file is read where the caller says, not into a block of its own. */
+#define FILETYPE_FIXBUF 128 /* derived name */
+
 enum _FILETYPE_EN { /* derived name, as its enumerators' */
                     FILETYPE_MDL_BND,
                     FILETYPE_CAMERA,
@@ -42,3 +45,6 @@ enum _FILETYPE_EN { /* derived name, as its enumerators' */
                     FILETYPE_MOVIE_MSG,
                     FILETYPE_RAND_SE,
 };
+
+/* One more, far from the others: the picture of the loading screen. */
+#define FILETYPE_LOAD_TEX 129 /* derived name */

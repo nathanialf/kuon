@@ -1,7 +1,7 @@
 #include "KnMenuWind.h"
-#include "../Main.h"
-#include "../Pad.h"
 #include "KuonMenu.h"
+#include "Main.h"
+#include "MathUtil.h"
 #include "sce/stdlib.h"
 
 struct _KMW_DATA_ST {
@@ -150,9 +150,9 @@ int KnMenuWindMng_Update(void)
     pos_time = pos_time - 0.025f - 0.00012f * (rand() % 2);
     top_rate -= 0.05f;
     if (top_rate < 0.0f) { top_rate = 0.0f; }
-    if (pos_time < -3.1415927f)
+    if (pos_time < -PI)
     {
-        pos_time = 3.1415927f;
+        pos_time = PI;
         pos_y = 0.1f * (rand() % 10);
         pos_z = 12.5f + (rand() % 10 - 5);
         pos_z = pos_z * 2.0f;

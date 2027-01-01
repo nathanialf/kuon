@@ -1386,8 +1386,8 @@ static inline void _stopIpu(void) /* derived name */
 
 int _waitBdecOut(MpegSys *p)
 {
-    int a[8];
-    int b[8];
+    sceMpegCbData nodata;
+    sceMpegCbData cbdata;
     int ret = 1;
     int bp;
     int on;
@@ -1396,8 +1396,8 @@ int _waitBdecOut(MpegSys *p)
     _waitIpuIdle(p);
     while (*D3_QWC != 0 && (*IPU_CTRL & 0x4000) == 0) {
         if (*D4_QWC == 0 && (*D4_CHCR & 0x100) == 0) {
-            a[0] = 1;
-            _dispatchMpegCallback(p->mp, a);
+            nodata.type = sceMpegCbNodata;
+            _dispatchMpegCallback(p->mp, &nodata);
         }
         if (p->isAborted) {
             _stopIpu();
@@ -1414,11 +1414,11 @@ int _waitBdecOut(MpegSys *p)
     }
     if ((*IPU_CTRL & 0x4000) != 0) {
         _Error(p, "Error code detected(BDEC)");
-        b[0] = 2;
-        _dispatchMpegCallback(p->mp, b);
+        cbdata.type = sceMpegCbStopDMA;
+        _dispatchMpegCallback(p->mp, &cbdata);
         *IPU_CTRL = 0x40000000;
-        b[0] = 3;
-        _dispatchMpegCallback(p->mp, b);
+        cbdata.type = sceMpegCbRestartDMA;
+        _dispatchMpegCallback(p->mp, &cbdata);
         on = DIntr();
         *D_ENABLEW = *D_ENABLER | 0x10000;
         *D3_CHCR = 0;
@@ -2027,7 +2027,7 @@ int _sliceB(MpegSys *p)
 
 int _nextHeader(MpegSys *p)
 {
-    int buf[8];
+    sceMpegCbData cbdata;
     unsigned int code;
 
     for (;;) {
@@ -2045,12 +2045,12 @@ int _nextHeader(MpegSys *p)
             break;
         case 0x100:
             _pictureHeader(p);
-            buf[0] = 5;
-            *(long long *)&buf[2] = -1;
-            *(long long *)&buf[4] = -1;
-            _dispatchMpegCallback(p->mp, buf);
-            p->headerPts = *(long long *)&buf[2];
-            p->headerDts = *(long long *)&buf[4];
+            cbdata.type = sceMpegCbTimeStamp;
+            cbdata.ts.pts = -1;
+            cbdata.ts.dts = -1;
+            _dispatchMpegCallback(p->mp, &cbdata);
+            p->headerPts = cbdata.ts.pts;
+            p->headerDts = cbdata.ts.dts;
             return p->picture_coding_type;
         case 0x1B7:
             return 0;
@@ -2066,14 +2066,10 @@ void _pictureHeader(MpegSys *p)
     p->picture_coding_type = _nextBit(p, 3);
     _nextBit(p, 16);
     if (p->picture_coding_type == 2 || p->picture_coding_type == 3) {
-        int temporal_reference;
-
         p->full_pel_forward_vector = _nextBit(p, 1);
         p->forward_f_code = _nextBit(p, 3);
     }
     if (p->picture_coding_type == 3) {
-        int temporal_reference;
-
         p->full_pel_backward_vector = _nextBit(p, 1);
         p->backward_f_code = _nextBit(p, 3);
     }
@@ -2085,7 +2081,7 @@ void _pictureHeader(MpegSys *p)
 void _extensionAndUserData(MpegSys *p)
 {
     /* one entry per extension id, entry 0 is the unknown-extension handler every
- * id past the last known one falls back to */
+     * id past the last known one falls back to */
     void (*extHandler[11])(MpegSys *p) = {_unknown_extension,
                                           _sequenceExtension,
                                           _sequenceDisplayExtension,

@@ -10,9 +10,8 @@
 #include "sce/stdio.h"
 #include "sce/string.h"
 
-#define SFXBUGS_NONE 0xFFFF              /* derived name */
-#define SFX_PI 3.1415927f                /* derived name */
 #define MRX_POS(mrx) ((float *)(mrx)[3]) /* derived name */
+#define SFXBUGS_NONE 0xFFFF              /* derived name */
 
 struct MNG_OBJ_ST_ {
     sceVu0FMATRIX mrx;       /* 0 */
@@ -92,6 +91,7 @@ static void MakeMatrixFromPYRPos(sceVu0FMATRIX mrx, float *pyr, float *pos);
 
 
 
+
 int SfxBugs_Initialize(void)
 {
 
@@ -122,8 +122,8 @@ int SfxBugs_Action(unsigned short hMng_, float dt_)
     struct MNG_OBJ_ST_ *pMng = SList_GetElemPtr(s_pMngObjList, hMng_);
     unsigned short hLink = SList_GetFrontElem(pMng->pBugLinkList);
     int shift = (int)(10.0f * pMng->time) % 32; unsigned short *phBug; struct BUG_OBJ_ST_ *pBug; unsigned short hNextLink; float spd; float move; float ang;
-    float rnd;     /* derived name */
-    float vDir[4]; /* derived name */
+    float rnd;          /* derived name */
+    sceVu0FVECTOR vDir; /* derived name */
     pMng->time += dt_;
 
 
@@ -149,8 +149,8 @@ int SfxBugs_Action(unsigned short hMng_, float dt_)
 
 
         rnd = PtnToAngle(pBug->move_ptn);
-        ang =
-            Math_VectorToAngle(pBug->pos_x - MdlMng[160].Pos[0], pBug->pos_z - MdlMng[160].Pos[2]);
+        ang = Math_VectorToAngle(pBug->pos_x - MdlMng[MDLMNG_MY].Pos[0],
+                                 pBug->pos_z - MdlMng[MDLMNG_MY].Pos[2]);
         vDir[0] = SfxCalc_Sin(rnd + ang);
 
         vDir[2] = SfxCalc_Cos(rnd + ang);
@@ -232,7 +232,7 @@ int SfxBugs_Draw(unsigned short hMng_)
     }
     SfxDraw_EnableZTest(1);
     SfxDraw_EnableFog(0);
-    SfxDraw_SetBlendType(0);
+    SfxDraw_SetBlendType(BLEND_ALPHA);
 
 
 

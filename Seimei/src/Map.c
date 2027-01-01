@@ -60,19 +60,19 @@ typedef struct {
     struct _mdlmng *lpBoat;
 } SAVE_EVENT; /* derived name */
 
-/* What stands in the first element of the table of MdlData a kind of model owns. */
-#define MDLDATA_ENE 4    /* derived name */
-#define MDLDATA_MAP 28   /* derived name */
-#define MDLDATA_OBJ 76   /* derived name */
-#define MDLDATA_ITEM 288 /* derived name */
+#define MAP_SE_MAX 48  /* derived name */
+#define MAP_SFX_MAX 64 /* derived name */
+
+
+
 
 static unsigned char *lpMapFile = NULL;
 /* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
    value is in no image (docs/FINISHING.md, F19). */
 static char PartsTypeStr[8][16] = {""};
 
-static MAP_SE_ST MapSeSt[48];
-static MAP_SFX_ST MapSfxSt[64];
+static MAP_SE_ST MapSeSt[MAP_SE_MAX];
+static MAP_SFX_ST MapSfxSt[MAP_SFX_MAX];
 static SAVE_EVENT SaveEvent;
 
 static MAP_PARTS_INFO *GetMapPartsStart(int Type);
@@ -435,7 +435,7 @@ void FreeMapData(int bDataFree)
 
 
 
-    for (lpMdlMng = &MdlMng[MDLMNG_ENE]; lpMdlMng != &MdlMng[211]; lpMdlMng++) {
+    for (lpMdlMng = &MdlMng[MDLMNG_ENE]; lpMdlMng != &MdlMng[MDLMNG_EQUIP]; lpMdlMng++) {
         if (lpMdlMng->bUse)
             FreeMdlMng(lpMdlMng);
     }
@@ -464,13 +464,13 @@ void FreeMapData(int bDataFree)
     }
 
 
-    for (lpMapSfx = &MapSfxSt[0]; lpMapSfx != &MapSfxSt[64]; lpMapSfx++) {
+    for (lpMapSfx = &MapSfxSt[0]; lpMapSfx != &MapSfxSt[MAP_SFX_MAX]; lpMapSfx++) {
         SFX_Delete(lpMapSfx->SfxHdl, 1);
     }
     memset(MapSfxSt, 0, sizeof(MapSfxSt));
 
 
-    for (lpMapSe = &MapSeSt[0]; lpMapSe != &MapSeSt[48]; lpMapSe++) {
+    for (lpMapSe = &MapSeSt[0]; lpMapSe != &MapSeSt[MAP_SE_MAX]; lpMapSe++) {
         SND_Stop(lpMapSe->SeHdl);
     }
     memset(MapSeSt, 0, sizeof(MapSeSt));
@@ -1233,7 +1233,7 @@ static void SetMapSfxData(void)
     int MdlMngIndex;
     MAP_SFX_ST *lpMapSfx;
 
-    for (lpMapSfx = &MapSfxSt[0]; lpMapSfx != &MapSfxSt[64]; lpMapSfx++) {
+    for (lpMapSfx = &MapSfxSt[0]; lpMapSfx != &MapSfxSt[MAP_SFX_MAX]; lpMapSfx++) {
         memset(lpMapSfx, 0, sizeof(MAP_SFX_ST));
 
         lpMapSfx->SfxHdl = -1;
@@ -1318,10 +1318,10 @@ static void SetMapSeData(void)
     struct _SE_DATA_ST *lpSeData;
     MAP_SE_ST *lpMapSe;
 
-    for (lpMapSe = &MapSeSt[0]; lpMapSe != &MapSeSt[48]; lpMapSe++) {
+    for (lpMapSe = &MapSeSt[0]; lpMapSe != &MapSeSt[MAP_SE_MAX]; lpMapSe++) {
         memset(lpMapSe, 0, sizeof(MAP_SE_ST));
 
-        lpMapSe->SeHdl = 81;
+        lpMapSe->SeHdl = SND_NO_VOICE;
     }
 
     for (i = 0; i < SeNum; i++, lpSeParts++) {
@@ -1456,7 +1456,7 @@ void UpdateMapSfx(void)
     MAP_SFX_ST *lpMapSfx;
     int bDraw;
 
-    for (lpMapSfx = &MapSfxSt[0]; lpMapSfx != &MapSfxSt[64]; lpMapSfx++) {
+    for (lpMapSfx = &MapSfxSt[0]; lpMapSfx != &MapSfxSt[MAP_SFX_MAX]; lpMapSfx++) {
         if (!lpMapSfx->bUse) continue;
         if (!lpMapSfx->lpMap) continue;
         bDraw = CheckDrawMapByCamParam(lpMapSfx->lpMap - &MdlMng[0]);
@@ -1476,7 +1476,7 @@ void UpdateMapSe(void)
     struct _SE_DATA_ST *lpSeData;
 
 
-    for (lpMapSe = &MapSeSt[0]; lpMapSe != &MapSeSt[48]; lpMapSe++) {
+    for (lpMapSe = &MapSeSt[0]; lpMapSe != &MapSeSt[MAP_SE_MAX]; lpMapSe++) {
         if (!lpMapSe->bUse)
             continue;
         lpSeData = lpMapSe->lpSeData;
@@ -1690,7 +1690,7 @@ int CheckLookAtEvent(struct _mdlmng *lpMdlMng, float Dist, float AngY, sceVu0FVE
     if (!lpLookEvent || lpLookEvent->NeckLevel != 4) {
         struct _mdlmng *lpEne;
 
-        for (lpEne = &MdlMng[MDLMNG_ENE]; lpEne != &MdlMng[211]; lpEne++) { float AngDist; /* derived name */
+        for (lpEne = &MdlMng[MDLMNG_ENE]; lpEne != &MdlMng[MDLMNG_EQUIP]; lpEne++) { float AngDist; /* derived name */
             if (!lpEne->bUse || lpEne->Hp <= 0) continue;
             if (lpEne->bErase || lpEne->bEraseByMapDraw)
                 continue;

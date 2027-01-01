@@ -81,13 +81,13 @@ static void InitS0040Event000(EVENT_MNG_ST *lpEvent)
     int ObjIndex;
 
 
-    ObjIndex = GetMdlMngIndexByCtrlId(1, 6);
+    ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 6);
     lpEvent->lpMdl[0] = &lpObj[ObjIndex];
 
-    ObjIndex = GetMdlMngIndexByCtrlId(1, 8);
+    ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 8);
     lpEvent->lpMdl[1] = &lpObj[ObjIndex];
 
-    ObjIndex = GetMdlMngIndexByCtrlId(1, 13);
+    ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 13);
     lpEvent->lpMdl[2] = &lpObj[ObjIndex];
 
     if (GameSt.PlayerId)

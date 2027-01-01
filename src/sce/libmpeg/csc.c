@@ -23,7 +23,7 @@ typedef struct { /* field names derived */
 
 static void _doCSC(MpegSys *p, int addr, int n)
 {
-    int buf[8];
+    sceMpegCbData cbdata;
     int on;
 
     while (*IPU_CTRL < 0) {}
@@ -35,8 +35,8 @@ static void _doCSC(MpegSys *p, int addr, int n)
         EIntr();
     }
     _sendIpuCommand(p, n | 0x70000000);
-    buf[0] = 4;
-    _dispatchMpegCallback(p->mp, buf);
+    cbdata.type = sceMpegCbBackground;
+    _dispatchMpegCallback(p->mp, &cbdata);
     /* volatile: the DMAC clears the channel's start bit; read unsigned */
     while ((*(volatile unsigned int *)D3_CHCR >> 8) & 1) {}
     while (*IPU_CTRL < 0) {}
@@ -76,7 +76,7 @@ static int _ch3dmaCSC(int channel, void *arg, void *addr)
  * _ch3dmaCSC. */
 static void _doCSC2(MpegSys *p, int addr, int n)
 {
-    int buf[8];
+    sceMpegCbData cbdata;
     CscState csc;
     int id;
     int on;
@@ -99,8 +99,8 @@ static void _doCSC2(MpegSys *p, int addr, int n)
         EIntr();
     }
     *IPU_CMD = mbs | 0x70000000;
-    buf[0] = 4;
-    _dispatchMpegCallback(p->mp, buf);
+    cbdata.type = sceMpegCbBackground;
+    _dispatchMpegCallback(p->mp, &cbdata);
     while (csc.count < csc.chunks) {}
     if (csc.error != 0) {
         _Error(p, "CSC handler error\n");
@@ -139,14 +139,14 @@ static int _ch4dma(int channel, void *arg, void *addr)
 
 void _csc_storeRefImage(MpegSys *p, RefImage *img)
 {
-    int buf[8];
+    sceMpegCbData cbdata;
     StoreState store;
     int n = img->widthMB * img->heightMB;
     int id;
     int on;
 
-    buf[0] = 2;
-    _dispatchMpegCallback(p->mp, buf);
+    cbdata.type = sceMpegCbStopDMA;
+    _dispatchMpegCallback(p->mp, &cbdata);
     if (*IPU_CTRL & 0x4000) {
         *IPU_CTRL = 0x40000000;
     }
@@ -190,6 +190,6 @@ void _csc_storeRefImage(MpegSys *p, RefImage *img)
             _doCSC2(p, p->imageBuff, n);
         }
     }
-    buf[0] = 3;
-    _dispatchMpegCallback(p->mp, buf);
+    cbdata.type = sceMpegCbRestartDMA;
+    _dispatchMpegCallback(p->mp, &cbdata);
 }

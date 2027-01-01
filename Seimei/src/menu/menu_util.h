@@ -317,7 +317,8 @@ struct _MENU_ITEM_FUNC_TABLE_ST {
     void (*CheckFunc)(union _VARIABLE_UN *, int);     /* 68 */
 };
 
-extern struct _MENU_ITEM_FUNC_TABLE_ST g_MapFuncTable[50];
+#define MENU_FUNC_NUM 50 /* derived name */
+extern struct _MENU_ITEM_FUNC_TABLE_ST g_MapFuncTable[MENU_FUNC_NUM];
 
 TEX_MNG *GetEquipTexMng(enum _MENU_CNGTEX_TYPE_EN tex_type);
 int GetEquipNum(enum _MENU_CNGTEX_TYPE_EN type);
@@ -353,6 +354,8 @@ void SetCtrlFuncCtrlId(int ctrl_id);
 int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id);
 int MenuReadFile(unsigned char **pOutputData, char *pFileName);
 int MenuReLoadFile(enum _KUON_MENU__RELOAD_FLAG_EN _type);
+int Menu_FileReadCallBack(enum _KUON_MENU__RELOAD_FLAG_EN _type);
+enum _KUON_MENU__RELOAD_FLAG_EN Menu_GetLastReloadType(void);
 void Menu_DialogUpdate(void);
 void Menu_DialogDraw(void);
 /* derived name of the last parameter: the keys for yes and no change places */

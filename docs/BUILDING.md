@@ -189,7 +189,7 @@ Three, and each is expected:
 
 - `MC_Scissor.vsm:27` and `:33`, "operand out of range", from `dvp-as`
   (`docs/MATCH_VU.md`).
-- `src/sce/libc/stdio/vfprintf.c:431`, "cast from pointer to integer of
+- `src/sce/libc/stdio/vfprintf.c:381`, "cast from pointer to integer of
   different size", from ee-gcc 2.96: `%p` converts a 32-bit pointer to the
   64-bit `_uquad`. The bytes are those of the direct conversion, which extends
   the sign. A cast through `unsigned int` silences the warning and gives other

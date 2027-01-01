@@ -41,8 +41,8 @@ static void *GetAnimParam(struct _mdlmng *lpMdlMng, int AnimID);
 
 static MORPH_TARGET MorphTargetMng;
 
-/* MAKE_MATRIX with the matrix's address taken once, as the image does in PlayNoAnim.  Derived
-   name. */
+
+/* MAKE_MATRIX with the matrix's address taken once.  Derived name. */
 #define MAKE_MATRIX_AT(mat, pos, ang, scl)                                                         \
     {                                                                                              \
         sceVu0FVECTOR *_mat = (mat);                                                               \
@@ -52,8 +52,8 @@ static MORPH_TARGET MorphTargetMng;
 
 
 
-/* The local matrix of an object.  Never emitted: expanded in PlayNoAnim, whose locals in .debug have
-   none that keeps the address, which only a function's result gives.  Derived name. */
+
+/* The local matrix of an object.  Never emitted: expanded in PlayNoAnim.  Derived name. */
 static sceVu0FVECTOR *GetLocalMat(struct _mdlmng *lpMdlMng, unsigned int Index)
 {
     return lpMdlMng->lpLocalMat[Index];
@@ -212,7 +212,7 @@ void InitAnimCtrl(struct _mdlmng *lpMdlMng)
 
     lpAnimCtrl = lpMdlMng->lpAnimCtrl;
     lpMi3Obj = (struct _mi3_object_st *)(lpMi3Head + 1);
-    SetAnimLink(lpAnimCtrl, lpMi3Obj, (int)lpMi3Head->ObjectNum);
+    SetAnimLink(lpAnimCtrl, lpMi3Obj, lpMi3Head->ObjectNum);
 
 }
 
@@ -715,13 +715,13 @@ void PlayMi3(struct _mdlmng *lpMdlMng)
         return;
 
     switch (lpMdlMng->lpMdlData->MdlType) {
-    case 4:
-    case 10:
+    case MDLTYPE_OBJ:
+    case MDLTYPE_ITEM:
         if (!CheckDrawModel(lpMdlMng) || lpMdlMng->bErase) return;
         break;
-    case 1:
-    case 2:
-        if (GameSt.GameMode != 4) {
+    case MDLTYPE_ENE:
+    case MDLTYPE_EQUIP:
+        if (GameSt.GameMode != GAME_MODE_MINIGAME) {
             if (CheckEneStop(lpMdlMng))
                 return;
             if (!KnMsgMng_CheckMsgNone())
@@ -730,7 +730,7 @@ void PlayMi3(struct _mdlmng *lpMdlMng)
         break;
 
 
-    case 6:
+    case MDLTYPE_SFX:
         break;
     }
 
@@ -947,7 +947,7 @@ static void MasterMoveCalc(struct _mdlmng *lpMdlMng)
     lpMdlMng->Ang[1] = NORM_ANGLE(lpMdlMng->Ang[1]);
     lpMdlMng->Ang[2] = NORM_ANGLE(lpMdlMng->Ang[2]);
     switch (lpMdlMng->lpMdlData->MdlType) {
-    case 5:
+    case MDLTYPE_DRAMA:
 
         if (!(lpAnimCtrl->Flag & ANIM_FLAG_NO_MOVE)) {
             lpMdlMng->Pos[0] += lpAnimCtrl->Pos[0];
@@ -1279,8 +1279,8 @@ void UpdateWorldMatrixInAnim(struct _mdlmng *lpMdlMng)
     }
     /* A weapon hangs on the player's wrist. */
     if (!lpMdlMng->lpMi3Head) {
-        if (lpMdlMng->lpMdlData->MdlType == 7) {
-            struct _mdlmng *lpMy = &MdlMng[160];
+        if (lpMdlMng->lpMdlData->MdlType == MDLTYPE_WEP) {
+            struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
 
 
             UpdateWorldMatrixNoAnim(lpMdlMng, lpMy->lpObjMat[((MY_CTRL *)lpMy->lpCtrlSt)->WristObjId]);
@@ -1298,8 +1298,8 @@ void UpdateWorldMatrixInAnim(struct _mdlmng *lpMdlMng)
 
 
 
-        if (lpMdlMng->lpMdlData->MdlType == 7) {
-            struct _mdlmng *lpMy = &MdlMng[160];
+        if (lpMdlMng->lpMdlData->MdlType == MDLTYPE_WEP) {
+            struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
 
 
             UpdateWorldMatrixWithAnim(lpMdlMng, lpMdlMng->lpAnimCtrl,
