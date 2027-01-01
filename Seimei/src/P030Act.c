@@ -63,7 +63,7 @@ static void P030ActAppear(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         lpEne->Alpha -= 0.04f;
         if (lpEne->Alpha <= 0.0f) {
 
-            lpMyCtrl = MdlMng[160].lpCtrlSt;
+            lpMyCtrl = MdlMng[MDLMNG_MY].lpCtrlSt;
 
             lpEne->Alpha = 0.0f;
             lpCtrl->func.SetActFunc[ENEACT_STAY](lpEne, lpCtrl, 0);
@@ -81,7 +81,7 @@ static void P030ActAppear(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 static void P030ActStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
 
-    struct _mdlmng *lpMy = &MdlMng[160];
+    struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
 
     sceVu0CopyVector(lpEne->Pos, lpMy->Pos);
     sceVu0CopyVector(lpEne->Ang, lpMy->Ang);
@@ -126,7 +126,7 @@ static void P030ActDead(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         lpEne->Alpha += 0.04f;
         if (lpEne->Alpha > 1.0f) {
 
-            lpMyCtrl = MdlMng[160].lpCtrlSt;
+            lpMyCtrl = MdlMng[MDLMNG_MY].lpCtrlSt;
 
             lpEne->Alpha = 1.0f;
             lpMyCtrl->lpP030 = NULL;

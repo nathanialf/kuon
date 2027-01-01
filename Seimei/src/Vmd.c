@@ -451,8 +451,8 @@ void SetVmdData(MDL_DATA *lpMdlData)
 
 
         switch (lpMdlData->MdlType) {
-        case 3:
-        case 4:
+        case MDLTYPE_MAP:
+        case MDLTYPE_OBJ:
             lpCurDMA = MakePresetShadowObjPacket(lpCurDMA, lpVmdObj);
             if (lpVmdObj->lpObjReserve->lpShadowPacket)
                 lpMdlData->DropShadow = 1;
@@ -593,7 +593,7 @@ static unsigned int *MakePresetPrimListPacket(unsigned int *lpCurDMA, VMDHEAD *l
     if (lpVmdHead->lpHeadParam->Fog) { PrimReg |= 32; }
 
     switch (MdlType) {
-    case 3:
+    case MDLTYPE_MAP:
         if (lpMaterial && lpMaterial->AlphaBlend.Abe) PrimReg |= 64;
         break;
     default:
@@ -605,16 +605,16 @@ static unsigned int *MakePresetPrimListPacket(unsigned int *lpCurDMA, VMDHEAD *l
     if (lpMaterial && lpMaterial->lpDiffuseTexture) { PrimReg |= 16; }
 
 
-    *lpCurDMA++ = 0x8000 | lpPrimHead->PrimNum;
-    *lpCurDMA++ = 0x30004000 | (PrimReg << 15);
+    *lpCurDMA++ = GIF_EOP(lpPrimHead->PrimNum);
+    *lpCurDMA++ = GIF_PRIM(3, PrimReg);
     *lpCurDMA++ = 0x412;
     *lpCurDMA++ = 0;
 
     if (lpObjParam->Scissor) {
 
 
-        *lpCurDMA++ = 0x8000 | lpPrimHead->PrimNum;
-        *lpCurDMA++ = 0x30004000 | ((PrimReg | 5) << 15);
+        *lpCurDMA++ = GIF_EOP(lpPrimHead->PrimNum);
+        *lpCurDMA++ = GIF_PRIM(3, PrimReg | 5);
         *lpCurDMA++ = 0x412;
         *lpCurDMA++ = 0;
     }
@@ -730,7 +730,7 @@ static unsigned int *MakePresetMaterialPacket(unsigned int *lpCurDMA, VMDMATERIA
 
 
 
-                *lpCurDMA++ = 0x8000 | 4;
+                *lpCurDMA++ = GIF_EOP(4);
                 *lpCurDMA++ = 0x10000000;
                 *lpCurDMA++ = 14;
                 *lpCurDMA++ = 0;
@@ -764,7 +764,7 @@ static unsigned int *MakePresetMaterialPacket(unsigned int *lpCurDMA, VMDMATERIA
 
 
 
-                        *lpCurDMA++ = 0x8000 | 2;
+                        *lpCurDMA++ = GIF_EOP(2);
                         *lpCurDMA++ = 0x10000000;
                         *lpCurDMA++ = 14;
                         *lpCurDMA++ = 0;
@@ -815,7 +815,7 @@ static unsigned int *MakePresetMaterialPacket(unsigned int *lpCurDMA, VMDMATERIA
 
 
 
-    *lpCurDMA++ = 0x8000 | 4;
+    *lpCurDMA++ = GIF_EOP(4);
     *lpCurDMA++ = 0x10000000;
     *lpCurDMA++ = 14;
     *lpCurDMA++ = 0;
@@ -986,8 +986,8 @@ static unsigned int *MakePresetMorphPrimListPacket(unsigned int *lpCurDMA, VMDHE
     if (lpMaterial && lpMaterial->lpDiffuseTexture) { PrimReg |= 16; }
 
 
-    *lpCurDMA++ = 0x8000 | lpPrimHead->PrimNum;
-    *lpCurDMA++ = 0x30004000 | (PrimReg << 15);
+    *lpCurDMA++ = GIF_EOP(lpPrimHead->PrimNum);
+    *lpCurDMA++ = GIF_PRIM(3, PrimReg);
     *lpCurDMA++ = 0x412;
     *lpCurDMA++ = 0;
 

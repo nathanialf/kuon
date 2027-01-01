@@ -3,6 +3,7 @@
 #include "Camera.h"
 #include "CharHit.h"
 #include "ClothSimulator.h"
+#include "Dizzy.h"
 #include "Dss.h"
 #include "Ene.h"
 #include "File.h"
@@ -15,6 +16,7 @@
 #include "MemoryCard.h"
 #include "MovePath.h"
 #include "MyAct.h"
+#include "MyThk.h"
 #include "Param.h"
 #include "Sound/Sec.h"
 #include "Sound/SndVoice.h"
@@ -28,23 +30,8 @@
 #include "sfx/Sfx.h"
 #include "util.h"
 
-/* Dizzy.c's, declared here because Dizzy.h declares a function of FrontEnd_Card.h otherwise. */
-void SetDizzy(int Mode);
-
-/* MyThk.c's, declared here because MyThk.h declares MyThkInit without the arguments it is given. */
-void MyThkInit(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
-void MyThkPlay(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
-void SetMyPadMode(int Mode);
-
 /* The magnitude of x, which is evaluated twice. */
 #define ABS_INT(x) (((x) < 0) ? -(x) : (x)) /* derived name */
-
-/* Where the player, what is on the two buttons and the weapons are. */
-#define MDLMNG_MY 160    /* derived name */
-#define MDLMNG_EQUIP 211 /* derived name */
-#define MDLMNG_WEP 751   /* derived name */
-#define MDLDATA_EQUIP 20 /* derived name */
-#define MDLDATA_WEP 268  /* derived name */
 
 /* The player's control record, from the model that has it. */
 #define MY_CTRL_ST ((MY_CTRL *)MdlMng[MDLMNG_MY].lpCtrlSt) /* derived name */
@@ -67,6 +54,19 @@ static int CheckMyControl(void);
 static void UpdateMyWep(void);
 static void UpdateMyHead(struct _mdlmng *lpMy, int HeadId, float *TargetPos, int UpdateFlag);
 static void UpdateMyWallHit(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -663,7 +663,7 @@ unsigned int SetMyEquip(struct _mdlmng *lpMy, int button, int type, int id, int 
     }
 
 
-    if (GameSt.GameMode == 2) {
+    if (GameSt.GameMode == GAME_MODE_MENU) {
         unsigned short btn;
 
 
@@ -677,7 +677,7 @@ unsigned int SetMyEquip(struct _mdlmng *lpMy, int button, int type, int id, int 
 
         if (lpMy->lpCtrlSt) {
             MY_CTRL *lpCtrl = lpMy->lpCtrlSt;
-            if (lpCtrl->func.actID == 3) {
+            if (lpCtrl->func.actID == MYACT_ATTACK) {
                 SetMyStay(lpMy, lpCtrl, 0);
             }
         }
@@ -1054,7 +1054,7 @@ static int CheckMyNearEnemy(struct _mdlmng *lpMy)
 {
     struct _mdlmng *lpEne;
 
-    for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++) {
+    for (lpEne = &MdlMng[MDLMNG_ENE]; lpEne != &MdlMng[MDLMNG_EQUIP]; lpEne++) {
         if (lpEne->bUse && lpEne->Hp > 0 && Math_GetDist(lpMy->Pos, lpEne->Pos) <= 5.0f)
             return 1;
     }
@@ -1112,8 +1112,8 @@ int CheckMyControlOff(struct _mdlmng *lpMy)
     if (lpCtrl->bClinged) return 0;
 
     switch (lpCtrl->func.actID) {
-    case 4:
-    case 5:
+    case MYACT_DAMAGE:
+    case MYACT_DEAD:
         return 0;
     }
 
@@ -1177,9 +1177,9 @@ int CheckMyEventStart(struct _mdlmng *lpMy)
     if (CheckMyControl()) return 0;
 
     switch (lpCtrl->func.actID) {
-    case 0:
-    case 1:
-    case 9:
+    case MYACT_STAY:
+    case MYACT_WALK:
+    case MYACT_CROUCH:
         break;
     default:
         return 0;
@@ -1423,7 +1423,7 @@ static void UpdateMyWep(void)
         if (lpWep->IndexAnim == 1 && CheckAnimEndFrame(lpAnimCtrl)) {
             ChangeAnimParam(lpWep, 2, 0.0f);
         }
-        else if (lpWep->IndexAnim == 2 && lpCtrl->func.actID != 3) {
+        else if (lpWep->IndexAnim == 2 && lpCtrl->func.actID != MYACT_ATTACK) {
             ChangeAnimParam(lpWep, 3, 0.0f);
         }
         else if (lpWep->IndexAnim == 3 && CheckAnimEndFrame(lpAnimCtrl)) {
@@ -1444,7 +1444,7 @@ int CheckDrawMyWrist(struct _mdlmng *lpMy, int ObjectId)
 
 
 
-    if (GameSt.GameMode == 4) return 1;
+    if (GameSt.GameMode == GAME_MODE_MINIGAME) return 1;
 
     if (!lpCtrl) return 1;
     if (lpMy->lpMdlData->MdlType) return 1;
@@ -1621,10 +1621,10 @@ static void UpdateMyHead(struct _mdlmng *lpMy, int HeadId, float *TargetPos, int
     sceVu0CopyVector(LastNeckAng, NeckAng);
 
 
-    lpAnimCtrlHead->Flag |= 4;
+    lpAnimCtrlHead->Flag |= ANIM_FLAG_LOCAL;
     MAKE_MATRIX(lpAnimCtrlHead->LocalMat, lpAnimCtrlHead->Pos, HeadAng, lpAnimCtrlHead->Scl);
 
-    lpAnimCtrlNeck->Flag |= 4;
+    lpAnimCtrlNeck->Flag |= ANIM_FLAG_LOCAL;
     MAKE_MATRIX(lpAnimCtrlNeck->LocalMat, lpAnimCtrlNeck->Pos, NeckAng, lpAnimCtrlNeck->Scl);
 
 }
@@ -1639,8 +1639,8 @@ static void UpdateMyHead(struct _mdlmng *lpMy, int HeadId, float *TargetPos, int
 unsigned int CheckMyHeadUpdate(struct _mdlmng *lpMy)
 {
     switch (((MY_CTRL *)lpMy->lpCtrlSt)->func.actID) {
-    case 6:
-    case 7:
+    case MYACT_DOOR:
+    case MYACT_CONCENTRATE:
         return 0;
     }
     return 1;
@@ -1700,7 +1700,7 @@ void SetMyMukadeMode(int CtrlId)
 {
     struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
 
-    MAP_PARTS_INFO *lpParts = GetMapPartsInfoByCtrlId(2, CtrlId);
+    MAP_PARTS_INFO *lpParts = GetMapPartsInfoByCtrlId(PARTS_ENE, CtrlId);
     sceVu0FVECTOR CamPos, CamAng;
     struct _mdlmng *lpEne;
 
@@ -1724,7 +1724,7 @@ void SetMyMukadeMode(int CtrlId)
 
 
 
-            SetCamCtrlMode(1);
+            SetCamCtrlMode(CAM_CTRL_EVENT);
             SetCameraPos(CamPos);
             SetCameraAng(CamAng);
 
@@ -1738,7 +1738,7 @@ void SetMyMukadeMode(int CtrlId)
             lpMy->Pos[1] = lpParts->Pos[1];
 
 
-            for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++) {
+            for (lpEne = &MdlMng[MDLMNG_ENE]; lpEne != &MdlMng[MDLMNG_EQUIP]; lpEne++) {
                 if (lpEne->bUse)
                     if (CtrlId != GetMdlCtrlId(lpEne))
                         FreeMdlMng(lpEne);
@@ -1780,7 +1780,7 @@ void SetMyNormalMode(void)
 
 
 
-    SetCamCtrlMode(0);
+    SetCamCtrlMode(CAM_CTRL_PATH);
 
 
     SetMyPadMode(0);
@@ -1799,13 +1799,13 @@ void SetMyTotterMode(int PathIndex)
 {
     struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
     MY_CTRL *lpCtrl = lpMy->lpCtrlSt;
-    PATH_MNG *lpPathMng = GetMovePath(3, PathIndex);
+    PATH_MNG *lpPathMng = GetMovePath(PARTS_PATH, PathIndex);
 
     if (lpPathMng) {
 
 
         SetMyPadMode(2);
-        lpCtrl->func.actID = 11;
+        lpCtrl->func.actID = MYACT_TOTTER;
 
         ChangeAnimParam(lpMy, 12, 0.0f);
 
@@ -1826,8 +1826,8 @@ int CheckMyMenuOpenDisable(void)
     if (lpMy->Hp <= 0) return 1;
     if (CheckMyControl()) return 1;
     switch (lpCtrl->func.actID) {
-    case 6:
-    case 10:
+    case MYACT_DOOR:
+    case MYACT_JUMP:
         return 1;
     }
 
@@ -1845,7 +1845,7 @@ int CheckMyMenuOpenDisable(void)
 int CheckMyPauseDisable(void)
 {
     switch (MY_CTRL_ST->func.actID) {
-    case 6:
+    case MYACT_DOOR:
         return 1;
     }
     return 0;
@@ -1939,11 +1939,11 @@ int CheckMyBlastAnimEnable(void)
 
     if (lpMy->Hp <= 0) return 0;
     switch (lpCtrl->func.actID) {
-    case 5:
-    case 6:
-    case 9:
-    case 10:
-    case 12:
+    case MYACT_DEAD:
+    case MYACT_DOOR:
+    case MYACT_CROUCH:
+    case MYACT_JUMP:
+    case MYACT_FALL:
         return 0;
     }
 

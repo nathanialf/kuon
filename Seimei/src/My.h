@@ -8,6 +8,24 @@
 #include "Model.h"
 #include "Pad.h"
 
+/* The actions, by the number in MY_FUNC's actID. */
+enum {
+    MYACT_STAY,
+    MYACT_WALK,
+    MYACT_BACK,
+    MYACT_ATTACK,
+    MYACT_DAMAGE,
+    MYACT_DEAD,
+    MYACT_DOOR,
+    MYACT_CONCENTRATE,
+    MYACT_BLAST,
+    MYACT_CROUCH,
+    MYACT_JUMP,
+    MYACT_TOTTER,
+    MYACT_FALL,
+    MYACT_PULLIN,
+}; /* derived names */
+
 typedef struct {
     void (*ThkFunc[32])();
     void (*ActFunc[32])();

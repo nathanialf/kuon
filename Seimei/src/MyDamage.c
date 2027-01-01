@@ -42,18 +42,18 @@ int CheckMyDamage(struct _mdlmng *lpMy, struct _mdlmng *lpEne)
     lpMyCtrl = lpMy->lpCtrlSt;
     if (lpMyCtrl->bClinged) {
         if (!lpEne) return 0;
-        if (lpEne->lpMdlData->MdlType != 1) return 0;
+        if (lpEne->lpMdlData->MdlType != MDLTYPE_ENE) return 0;
 
         if (((ENECTRL *)lpEne->lpCtrlSt)->lpCling != lpMy) return 0;
     }
     if (lpMyCtrl->bControlOff) return 0;
 
     switch (lpMyCtrl->func.actID) {
-    case 6:
-    case 8:
-    case 9:
-    case 10:
-    case 12:
+    case MYACT_DOOR:
+    case MYACT_BLAST:
+    case MYACT_CROUCH:
+    case MYACT_JUMP:
+    case MYACT_FALL:
         return 0;
     }
 

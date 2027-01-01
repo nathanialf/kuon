@@ -116,14 +116,14 @@ static void SetP018Dead(struct _mdlmng *lpEne, ENECTRL *lpCtrl, unsigned short A
 
     SFX_Delete(lpCtrl->SfxHdl[0], 1);
 
-    if (lpCtrl->SeHdl[0] != 81) {
+    if (lpCtrl->SeHdl[0] != SND_NO_VOICE) {
         SND_FadeStop(lpCtrl->SeHdl[0]);
-        lpCtrl->SeHdl[0] = 81;
+        lpCtrl->SeHdl[0] = SND_NO_VOICE;
     }
 
-    if (lpCtrl->SeHdl[1] != 81) {
+    if (lpCtrl->SeHdl[1] != SND_NO_VOICE) {
         SND_FadeStop(lpCtrl->SeHdl[1]);
-        lpCtrl->SeHdl[1] = 81;
+        lpCtrl->SeHdl[1] = SND_NO_VOICE;
     }
     if (AnimIndex != 7) {
 
@@ -153,16 +153,16 @@ static int CalcP018Damage(void *lpDamageParam)
 static void P018DramaStart(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
 
-    if (lpCtrl->SeHdl[0] != 81) {
+    if (lpCtrl->SeHdl[0] != SND_NO_VOICE) {
         SND_FadeStop(lpCtrl->SeHdl[0]);
-        lpCtrl->SeHdl[0] = 81;
+        lpCtrl->SeHdl[0] = SND_NO_VOICE;
 
         lpEne->State[0] = 1;
     }
 
-    if (lpCtrl->SeHdl[1] != 81) {
+    if (lpCtrl->SeHdl[1] != SND_NO_VOICE) {
         SND_FadeStop(lpCtrl->SeHdl[1]);
-        lpCtrl->SeHdl[1] = 81;
+        lpCtrl->SeHdl[1] = SND_NO_VOICE;
 
         lpEne->State[1] = 1;
     }
