@@ -47,3 +47,6 @@ enum _FILETYPE_EN { /* derived name, as its enumerators' */
                     FILETYPE_MOVIE_MSG,
                     FILETYPE_RAND_SE,
 };
+
+/* One more, far from the others: the picture of the loading screen. */
+#define FILETYPE_LOAD_TEX 129 /* derived name */
