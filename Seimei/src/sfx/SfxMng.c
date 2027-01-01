@@ -10,6 +10,7 @@
 #include "../Memory.h"
 #include "../Model.h"
 #include "../Sound/SndVoice.h"
+#include "../Vmd.h"
 #include "PtclMng.h"
 #include "Sfx.h"
 #include "SfxBugs.h"
@@ -26,12 +27,14 @@
 /* derived names, to the end of the macros */
 #define SFX_SEC 0.0166666f /* one step */
 #define PROG_NUM 18
+#define PROG_SE 7
+#define PROG_PLIGHT 8
 #define PARAM_NUM_MAX 1024
 #define WORK_NUM 1024
 #define CALL_ENDLESS 0xFFFF
 #define SND_NONE 80
 #define DEG_TO_RAD(deg) (0.01745f * (deg))
-#define PARTS_ALL ((u_long128) - 1)
+#define PARTS_ALL ((u_long128)(-1))
 #define PARTS_LO(parts) (((unsigned long *)&(parts))[0])
 #define PARTS_HI(parts) (((unsigned long *)&(parts))[1])
 #define STATE_FREE 0
@@ -282,9 +285,6 @@ static int IsActive(struct SFX_DATA_ST_ *p_sfx)
 {
     return !(p_sfx->flags.f_disable_act || p_sfx->flags.f_disable_act_by_map);
 }
-
-
-
 
 
 
@@ -1389,7 +1389,7 @@ int SfxMng_EnableDraw(int hSfx_, int bEnable_, int bApplySibling_, unsigned shor
     }
 
 
-    if (p_sfx->prog_no == 8)
+    if (p_sfx->prog_no == PROG_PLIGHT)
     {
 
 
@@ -1508,7 +1508,7 @@ int SfxMng_EnableAction(int hSfx_, int bEnable_, int bApplySibling_, unsigned sh
 
 
 
-    if (p_sfx->prog_no == 7)
+    if (p_sfx->prog_no == PROG_SE)
     {
 
         if (s_FuncTable[p_sfx->p_sfx_data->ProgramId].actfunc)
@@ -1540,7 +1540,7 @@ int SfxMng_EnableAction(int hSfx_, int bEnable_, int bApplySibling_, unsigned sh
     return 1;
 }
 
-/* derived name: the state of the effect a handle was given for; the line table gives the call one line */
+/* derived name: the state of the effect a handle was given for */
 static unsigned char StateOf(int handle, unsigned short index)
 {
     if (((handle >> 12) & 0xFFFFF) != s_pSfxMng->p_sfx_state[index].cframe)
@@ -3635,7 +3635,7 @@ static int __SFXMNG_Karyu_Init(struct SFX_DATA_ST_ *p_sfx)
     if (p_fix_param->bFirst) p_sfx_data->phase = 0;
     else p_sfx_data->phase = 1;
 
-    /* The base passes the fourth row where the matrix belongs. */
+    /* this copies from the fourth row of the parent's matrix on, not the matrix */
     sceVu0CopyMatrix(*p_sfx->p_matrix, &(*p_sfx->p_parent_matrix)[3]);
 
 
@@ -4834,7 +4834,7 @@ int SfxMng_BurnModel(struct _mdlmng *pMdl_)
 
 
 
-    nPartsNum = ((unsigned short *)pMdl_->lpMdlData->lpVmdHead)[8];
+    nPartsNum = ((VMDHEAD *)pMdl_->lpMdlData->lpVmdHead)->ObjectNum;
     model_no = *(unsigned short *)pMdl_->lpMdlData->lpPrm;
 
 
@@ -4853,7 +4853,7 @@ int SfxMng_BurnModel(struct _mdlmng *pMdl_)
 
                     if (s_fire_attach.aData[i].aAttach[j].sfx_idx == 0)
                         continue;
-                    /* The base tests the lower half twice, and below picks the half by j. */
+                    /* both tests are on the lower half of the parts */
                     if (PARTS_LO(s_fire_attach.aData[i].aAttach[j].fParts) == -1UL &&
                         PARTS_LO(s_fire_attach.aData[i].aAttach[j].fParts) == -1UL)
                     {

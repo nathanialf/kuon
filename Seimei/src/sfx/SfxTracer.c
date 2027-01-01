@@ -39,11 +39,6 @@ struct TRACER_OBJ_ST_ {
     float alpha;            /* 40 */
 };
 
-struct VERT_ST_ {
-    float stq[3];      /* 0 */
-    unsigned int rgba; /* 12 */
-    sceVu0FVECTOR pos; /* 16 */
-};
 
 
 static int _DrawSpriteLine(unsigned short hTracer_);
@@ -56,6 +51,11 @@ static char s_tracer_log_buff[10240];
 
 static void *s_pObjList = 0;
 static void *s_pLogList = 0;
+
+
+
+
+
 
 
 
@@ -348,9 +348,9 @@ static int _DrawCross(unsigned short hTracer_)
 
 
 
-        memcpy(aST[idx0], (sceVu0FVECTOR){1.0f / pObj->num_log * i, 0.0f, 1.0f, 0.0f}, sizeof(float[4]));
+        memcpy(aST[idx0], (sceVu0FVECTOR){1.0f / pObj->num_log * i, 0.0f, 1.0f, 0.0f}, sizeof(sceVu0FVECTOR));
         memcpy(aST[idx1], (sceVu0FVECTOR){1.0f / pObj->num_log * i, 1.0f, 1.0f, 0.0f},
-               sizeof(float[4]));
+               sizeof(sceVu0FVECTOR));
 
 
 
@@ -631,7 +631,7 @@ static int _DrawBelt(unsigned short hTracer_)
 
 
                 memcpy(pVert[idx + j].stq, (sceVu0FVECTOR){1.0f / pObj->num_log * i, j, 1.0f, 0.0f},
-                       sizeof(float[4]));
+                       sizeof(sceVu0FVECTOR));
 
                 {
                     sceVu0FVECTOR st;

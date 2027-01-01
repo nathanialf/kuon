@@ -1592,7 +1592,7 @@ static void __SFX_ActDefault(struct PTCL_EMTR_ST_ *p_sfx, float dt_)
 
                     fsvu0_MulMatrix(mrx, *p_sfx->p_matrix, p_sfx->matrix);
                     SfxCalc_Vector2Angle(tmp_vector, &mrx[0][2]);
-                    /* derived: the conversion, here and in four more steps (docs/PTCLMNG_PROOF.md) */ sceVu0RotMatrixY(mrx, (sceVu0FVECTOR *)(int)MRX1, -tmp_vector[1]);
+                    sceVu0RotMatrixY(mrx, (sceVu0FVECTOR *)(int)MRX1, -tmp_vector[1]);
                     sceVu0RotMatrixX(mrx, mrx, -tmp_vector[0]);
                     SFX_ApplyMatrix(vec_gravity, mrx, VY);
                     calc_gravity = 1;

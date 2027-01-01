@@ -434,7 +434,7 @@ int SfxCalc_CheckInsightCamera(float *pos_)
 
     dot = sceVu0InnerProduct(dir0, dir1);
 
-    return SFX_PI / 2.0f * (1.0f - dot) <= 0.5f * lpDrawMng->fov ? 1 : 0;
+    return SFX_PI / 2.0f * (1.0f - dot) <= 0.5f * lpDrawMng->fov;
 
 }
 
@@ -479,7 +479,7 @@ void SfxCalc_RotateVector(float *vec_, float rot_x_, float rot_y_, float rot_z_)
 
 float SfxCalc_IntoAngle_0_2PI(float rad_)
 {
-    rad_ = rad_ - 6.28318f * (float)(int)(rad_ / 6.28318f);
+    rad_ -= 6.28318f * (int)(rad_ / 6.28318f);
     if (rad_ < 0.0f) rad_ += 6.28318f;
     return rad_;
 }
@@ -1081,7 +1081,7 @@ void SfxCalc_QtnMakeFromMatrix(float *qtn_, sceVu0FMATRIX mrx_)
 
     sceVu0CopyMatrix(mRot, mrx_);
     sceVu0CopyVector(vQ, qtn_);
-    /* the bytes have this partial sum as a value of its own, and .debug lists no other local for it */ fourD = mrx_[0][0] + mrx_[1][1];
+    fourD = mrx_[0][0] + mrx_[1][1];
     Tr = fourD + mrx_[2][2] + mrx_[3][3];
 
     if (Tr >= 1.0f)

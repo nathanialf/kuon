@@ -226,13 +226,13 @@ void SfxFog_StartDrama(unsigned short scene_id_, unsigned short drama_id_)
 
 
         SfxCalc_QtnMakeFromPYR(s_mng.prm_dmc[0].qtn, 0.0f, 0.0f, 0.0f);
-        SfxCalc_QtnMakeFromPYR(s_mng.prm_dmc[1].qtn, 0.0f, 1.5707964f, 0.0f);
-        SfxCalc_QtnMakeFromPYR(s_mng.prm_dmc[2].qtn, 1.5707964f, 0.0f, 0.0f);
+        SfxCalc_QtnMakeFromPYR(s_mng.prm_dmc[1].qtn, 0.0f, SFX_PI / 2.0f, 0.0f);
+        SfxCalc_QtnMakeFromPYR(s_mng.prm_dmc[2].qtn, SFX_PI / 2.0f, 0.0f, 0.0f);
 
 
-        SFX_SET_VECTOR(s_mng.prm_stt[0].rot_spd, 0.0078539816f, 0.015707964f, 0.0f, 0.0f);
-        SFX_SET_VECTOR(s_mng.prm_stt[1].rot_spd, 0.023561945f, 0.039269908f, 0.0f, 0.0f);
-        SFX_SET_VECTOR(s_mng.prm_stt[2].rot_spd, 0.04712389f, 0.05497787f, 0.0f, 0.0f);
+        SFX_SET_VECTOR(s_mng.prm_stt[0].rot_spd, 0.0025f * SFX_PI, 0.005f * SFX_PI, 0.0f, 0.0f);
+        SFX_SET_VECTOR(s_mng.prm_stt[1].rot_spd, 0.0075f * SFX_PI, 0.0125f * SFX_PI, 0.0f, 0.0f);
+        SFX_SET_VECTOR(s_mng.prm_stt[2].rot_spd, 0.015f * SFX_PI, 0.0175f * SFX_PI, 0.0f, 0.0f);
 
 
 

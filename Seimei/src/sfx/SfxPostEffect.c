@@ -183,7 +183,7 @@ static void _DrawFlicker(void)
     SfxDraw_EnableZTest(0);
     SfxDraw_UseST(1);
     SfxDraw_SetTexture_FrameBuff(9, 9, 0);
-    SfxDraw_DrawIndexedPrimitive(aVert[0], aST[0], aIndex, 440);
+    SfxDraw_DrawIndexedPrimitive(aVert[0], aST[0], aIndex, (FLICKER_VERT_V - 1) * FLICKER_VERT_H * 2);
     SfxDraw_SetRenderStateBlock(sb);
 
 }

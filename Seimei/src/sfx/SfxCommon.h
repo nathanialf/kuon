@@ -1,8 +1,8 @@
 /*
  * SfxCommon.h
  *
- * What the effect files share: maths, searches, debug messages. The image does not name its headers: this one's name is
- * derived from the source it declares for (SfxCommon.c).
+ * What the effect files share: maths, searches, debug messages. The image does not name its
+ * headers: this one's name is derived from the source it declares for (SfxCommon.c).
  */
 #ifndef SEIMEI_SFXCOMMON_H
 #define SEIMEI_SFXCOMMON_H

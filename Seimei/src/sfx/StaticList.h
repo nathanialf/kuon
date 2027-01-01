@@ -1,8 +1,8 @@
 /*
  * StaticList.h
  *
- * A list of fixed-size elements in one static buffer. The image does not name its headers: this one's name is
- * derived from the source it declares for (StaticList.c).
+ * A list of fixed-size elements in one static buffer. The image does not name its headers: this
+ * one's name is derived from the source it declares for (StaticList.c).
  */
 #ifndef SEIMEI_STATICLIST_H
 #define SEIMEI_STATICLIST_H

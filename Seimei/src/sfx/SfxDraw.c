@@ -2,6 +2,7 @@
 #include "Camera.h"
 #include "DrawMng.h"
 #include "MathUtil.h"
+#include "Model.h"
 #include "Packet.h"
 #include "SfxCommon.h"
 #include "Tex.h"
@@ -50,7 +51,6 @@ union RENDER_STATE_ {
     ((v)[0] < 0 || 4096 <= (v)[0] || (v)[1] < 0 || 4096 <= (v)[1] || (v)[2] < 0 ||                 \
      16776960.0f < (v)[2])
 
-extern unsigned int *lpMdlPacketMem;
 
 /* The link removed these variables: their names and types are .debug's, their values those the code was
    compiled with (docs/FINISHING.md, F19). */
@@ -1727,7 +1727,7 @@ void SfxDraw_DrawIndexedPrimitive(sceVu0FVECTOR *aVert_, sceVu0FVECTOR *aTexPos_
             s_rndr_stt.b.prim_type | PRIM_IIP | PRIM_ABE | (s_rndr_stt.b.bUseST ? 0 : PRIM_FST) |
             (s_rndr_stt.b.bUseTex ? PRIM_TME : 0) | (s_rndr_stt.b.bFog ? PRIM_FGE : 0);
 
-        *lpPacket++ = 0x8000 | (unsigned short)num_vert_;
+        *lpPacket++ = GIF_EOP((unsigned short)num_vert_);
         *lpPacket++ = GIF_PRIM(2, Prim);
         *lpPacket++ = (s_rndr_stt.b.bUseST ? GS_ST : GS_UV) | (GS_AD << 4);
         *lpPacket++ = 0;
@@ -1823,7 +1823,7 @@ void SfxDraw_DrawIndexedPrimitive2(sceVu0FVECTOR *aVert_, unsigned int *aColor_,
             s_rndr_stt.b.prim_type | PRIM_IIP | PRIM_ABE | (s_rndr_stt.b.bUseST ? 0 : PRIM_FST) |
             (s_rndr_stt.b.bUseTex ? PRIM_TME : 0) | (s_rndr_stt.b.bFog ? PRIM_FGE : 0);
 
-        *lpPacket++ = 0x8000 | (unsigned short)num_vert_;
+        *lpPacket++ = GIF_EOP((unsigned short)num_vert_);
         *lpPacket++ = GIF_PRIM(3, Prim);
         *lpPacket++ = (s_rndr_stt.b.bUseST ? GS_ST : GS_UV) | (GS_RGBAQ << 4) | (GS_AD << 8);
         *lpPacket++ = 0;
@@ -2115,7 +2115,7 @@ void SfxDraw_DrawIndexedPrimitive3(unsigned short fvf_, void *aVert_, unsigned s
             s_rndr_stt.b.prim_type | PRIM_IIP | PRIM_ABE | (s_rndr_stt.b.bUseST ? 0 : PRIM_FST) |
             (s_rndr_stt.b.bUseTex ? PRIM_TME : 0) | (s_rndr_stt.b.bFog ? PRIM_FGE : 0);
 
-        *lpPacket++ = 0x8000 | (unsigned short)num_indices_;
+        *lpPacket++ = GIF_EOP((unsigned short)num_indices_);
         *lpPacket++ = GIF_PRIM(3, Prim);
         *lpPacket++ = (fvf_ & FVF_TEX ? (s_rndr_stt.b.bUseST ? GS_ST : GS_UV) : 0) |
                       (fvf_ & FVF_COLOR ? GS_RGBAQ << 4 : 0) | (fvf_ & FVF_POS ? GS_AD << 8 : 0);

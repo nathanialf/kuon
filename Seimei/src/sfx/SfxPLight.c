@@ -1,4 +1,5 @@
 #include "SfxPLight.h"
+#include "Blast.h"
 #include "Main.h"
 #include "MathUtil.h"
 #include "PointLight.h"
@@ -48,8 +49,6 @@ struct PLIGHT_ST_ {
     struct WIND_ST_ wind;   /* 96 */
 };
 
-/* Blast.c */
-void *GetFirstBlastDir(void);
 
 static char s_data_buff[SFXPLIGHT_NUM * sizeof(struct PLIGHT_ST_)];
 static void *s_pObjList = 0;
@@ -58,6 +57,7 @@ static float RandRange(float min, float max) /* derived name */
 {
     return min + (max - min) * (1.0f / 65535.0f * (SfxCalc_RandU32() & 0xFFFF));
 }
+
 
 
 
@@ -251,7 +251,7 @@ static void _ApplyBlink(struct PLIGHT_ST_ *pPLight_, float dt_, float *pColor_) 
 /* A light that moves fast is blown down, and one near a blast is blown out. */
 static void _ApplyWind(struct PLIGHT_ST_ *pPLight_, float dt_, sceVu0FVECTOR *pColor_)
 {
-    sceVu0FVECTOR move; /* derived name; .debug has no local here, so not a scalar */
+    sceVu0FVECTOR move; /* derived name */
     static float max_len = 3.5f;
 
 

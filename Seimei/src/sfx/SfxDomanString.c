@@ -9,20 +9,16 @@
 #include "SfxCommon.h"
 #include "SfxDraw.h"
 #include "Tex.h"
+#include "TexEffect.h"
 #include "sce/libvu0.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
 
-/* TexEffect.c */
-unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName, float Scale);
 
 /* derived names */
 #define TEX_FILE "ito.tm2"
 #define HIT_CHAR_NUM 3
-/*
- * derived names. PLATE_SIZE is a typed constant, not a macro: the sums SfxDomanString_Draw makes
- * with it show the type, and CENTER below is one too (it stands in .rodata).
- */
+/* derived names */
 static const float PLATE_SIZE = 4.55f; /* half the side of the plate */
 static const float CIRCLE_SIZE = 4.0f; /* the circle's radius at the end */
 
@@ -35,11 +31,6 @@ enum { PHASE_EXPAND, PHASE_FADE }; /* derived names */
         (vert).stq[1] = t;                                                                         \
     }
 
-struct VERT_ST_ {
-    float stq[3];      /* 0 */
-    unsigned int rgba; /* 12 */
-    sceVu0FVECTOR pos; /* 16 */
-};
 
 static struct VERT_ST_ s_stage_mdl[4];
 static sceVu0FVECTOR s_pos;
@@ -55,6 +46,15 @@ static int s_bAct;
 static int s_phase;
 
 static void _SetPlateVert(struct VERT_ST_ *aVert_);
+
+
+
+
+
+
+
+
+
 
 
 
