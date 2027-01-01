@@ -39,6 +39,7 @@ it.
 | Derived text without bytes | "Rulings by the heuristic", 4 and 5; "The sound author's compiled-out debug message" and "The sound files landed"; "FontReplaceUnicode landed"; "PtclMng.c landed"; "The prototype has every function from source" (2026-12-31) | the earlier records on `PtclMng.c`; "Three one-function holds" |
 | Audit | "The audit's first pass: what was removed" (2026-12-31); `docs/AUDIT.md` | the counts and texts it names in "The sound files landed", "FontReplaceUnicode landed" and "What was left of `.debug`" |
 | Where the sources stand | "`Seimei/` stands at the root" (2026-12-31) | "Planned: `src/Seimei/` moves to `Seimei/`" |
+| IOP modules | "The IOP modules wait for their compiler" (2027-01-01); `docs/IRX.md` | |
 | Open | D3b on libkernl's assembler | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
 
 ## D1 The game's compiler: Metrowerks mwccps2 3.0 build 38, `-O4,p`
@@ -2561,3 +2562,18 @@ first by the bytes (`tools/quick_diff.py`, `aug2`), the second by our tools:
   take the line's `VERSION_JPN` blocks out of `PtclMng.c`, but `tools/layout_lines.py` and
   `tools/line_check.py` read a file's rows from a compile with one token a line,
   where `__LINE__` changes the code, and refuse such a file.
+
+### The IOP modules wait for their compiler (2027-01-01)
+
+The maintainer made `FSSD.IRX`, `FSSDIVAG.IRX`, `FSSDSYTH.IRX` and `FSMFSTRM.IRX`
+targets. They were expected to be from SCE's iop-gcc; they are from CodeWarrior's
+IOP compiler and linker (`docs/IRX.md`, "The toolchain", has the evidence). Until
+that compiler is at hand:
+
+1. Its source is `decompme/compilers` (maintainer, 2027-01-01); archive.org's
+   installers and anything licence-locked stay out. All 90 files of that release were
+   read, and none can make the modules (`docs/IRX.md`, "No package of decompme/compilers
+   can make them"): `tools/setup.sh` takes the IOP compiler and linker when they are there.
+2. No target, gate or stub is added until a function comes from source: a module
+   put together from the user's own bytes passes its SHA-1 and proves nothing.
+3. No stand-in compiler: the EE compiler's output is not turned into R3000 code.

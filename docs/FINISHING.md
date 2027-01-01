@@ -178,6 +178,9 @@ read from the tree on 2026-12-31: done, partly or open.
   `docs/jpn/DIFFERENCES.md`; its last function, `RhrCheckHit`, needed the 31st
   `inline` definition (`docs/INLINE_PROOF.md`, case F).
   `tools/quick_diff.py` works on a stripped ELF, with the names of the relay table.
+  Open for the four IRX modules, targets by the maintainer's ruling of 2027-01-01:
+  surveyed, 298 of 301 functions equal between their two versions, nothing built.
+  They wait for CodeWarrior's IOP compiler (`docs/IRX.md`, "The toolchain").
 - **F20 The repository's end shape is ICO's** (maintainer, 2026-12-31).
   When the prototype is whole, the other versions follow, one after the
   other, each carrying over as much as possible from those before it
