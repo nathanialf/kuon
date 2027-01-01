@@ -1,5 +1,5 @@
 /*
- * sbuf.h: declarations of sbuf.c (name, types and macros derived).
+ * sbuf.h: declarations of sbuf.c (name, types, members and macros derived).
  */
 #pragma once
 

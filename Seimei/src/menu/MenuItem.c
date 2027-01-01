@@ -18,7 +18,7 @@
 #include "sce/stddef.h"
 #include "sce/string.h"
 
-/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name and type are .debug's (docs/FINISHING.md, F19). */
 struct _MENU_ITEM_MNG_ST g_MenuItemMng;
 
 /* derived name: the next state is ordered when no other one is */
@@ -178,7 +178,7 @@ static void SetItemAnim(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int anim_id, int
 
 static void LerpArrange(struct _MENU_ITEM_ANIM_ARRANGE_ST *pOut,
                         struct _MENU_ITEM_ANIM_ARRANGE_ST *pParamA,
-                        struct _MENU_ITEM_ANIM_ARRANGE_ST *pParamB, float ratio)
+                        struct _MENU_ITEM_ANIM_ARRANGE_ST *pParamB, float ratio) /* derived name */
 {
     pOut->pos_x = (float)pParamA->pos_x * (1.0f - ratio) + (float)pParamB->pos_x * ratio + 0.5f;
     pOut->pos_y = (float)pParamA->pos_y * (1.0f - ratio) + (float)pParamB->pos_y * ratio + 0.5f;
@@ -1139,7 +1139,7 @@ int MenuItemMng_Draw(struct _MENU_ITEM_MNG_ST *pMenuItemMng, int tex_load_on, fl
 #endif
                 if (pItemP->center_flg == 1) {
 #ifdef VERSION_JPN
-                    FS_FONT_RECT rect; /* derived name */
+                    struct _FS_FONT_RECT_ST rect; /* derived name */
 #else
                     sceVu0FVECTOR rect; /* derived name */
 #endif

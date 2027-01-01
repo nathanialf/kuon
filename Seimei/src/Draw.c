@@ -51,8 +51,8 @@ typedef struct {
 #define TEXSCROLL_ENV 200 /* derived name */
 #define TEXSCROLL_SFX 100 /* derived name */
 DRAWMNG DrawMngSt;
-/* The link removed these two: nothing of their contents is in the image (docs/FINISHING.md, F19). That
-   RegsNum had an initialiser is read from .debug. */
+/* The link removed RegsData and RegsNum: their names, their types and that RegsNum had an initialiser are
+   .debug's, its value is in no image (docs/FINISHING.md, F19). */
 struct {
     unsigned long data;
     unsigned int regs;

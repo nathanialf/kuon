@@ -7,8 +7,8 @@
 #include "sce/stdio.h"
 #include "sce/string.h"
 
-#define SFX_PI 3.1415927f
-#define ANGLE_TABLE_NUM 629
+#define SFX_PI 3.1415927f   /* derived name */
+#define ANGLE_TABLE_NUM 629 /* derived name */
 
 #define MDLMNG_PC 160        /* derived name */
 #define MDLMNG_ENEMY 161     /* derived name */

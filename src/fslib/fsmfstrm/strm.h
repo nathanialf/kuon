@@ -1,5 +1,5 @@
 /*
- * strm.h: declarations of strm.c (name, types and macros derived).
+ * strm.h: declarations of strm.c (name, types, members and macros derived).
  */
 #pragma once
 

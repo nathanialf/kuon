@@ -24,7 +24,7 @@ typedef struct {
 static unsigned char s_aWorkBuffer[DMA_BUFFER_SIZE];
 static FONT_SYSTEM s_System;
 
-static void Terminate(void)
+static void Terminate(void) /* derived name */
 {
     if (s_System.isInit)
         memset(&s_System, 0, sizeof(s_System));

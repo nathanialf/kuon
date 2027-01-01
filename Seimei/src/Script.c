@@ -43,11 +43,11 @@ void FECard_Enable_Draw(int bEnable_); /* FrontEnd/FrontEnd_Card.c */
 int Msg_GetDizzyOffFlag(void);         /* msg_util.c */
 
 /* What stands in the first element of the table of MdlMng a kind of model owns, with Event.h's. */
-#define MDLMNG_MAP 0 /* derived name */
-#define MDLMNG_OBJ 48
-#define MDLMNG_ITEM 144
-#define MDLMNG_MY 160
-#define MDLMNG_ENE 161
+#define MDLMNG_MAP 0       /* derived name */
+#define MDLMNG_OBJ 48      /* derived name */
+#define MDLMNG_ITEM 144    /* derived name */
+#define MDLMNG_MY 160      /* derived name */
+#define MDLMNG_ENE 161     /* derived name */
 #define MDLMNG_ENE_END 211 /* derived name */
 #define MDLMNG_RIDDLE 219  /* derived name */
 

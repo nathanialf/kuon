@@ -138,7 +138,7 @@ static MMO_DATA sMmoData;
         ;
 
 static void *SetGifTag(void *p, int nloop, int eop, int pre, int prim, int flg, int nreg,
-                       unsigned long regs)
+                       unsigned long regs) /* derived name */
 {
     GIF_TAG *pTag = (GIF_TAG *)p;
 
@@ -153,7 +153,7 @@ static void *SetGifTag(void *p, int nloop, int eop, int pre, int prim, int flg, 
     return (char *)p + 16;
 }
 
-static void *SetAD(void *p, unsigned long addr, unsigned long data)
+static void *SetAD(void *p, unsigned long addr, unsigned long data) /* derived name */
 {
     unsigned long *pl = (unsigned long *)p;
 
@@ -162,7 +162,8 @@ static void *SetAD(void *p, unsigned long addr, unsigned long data)
     return pl;
 }
 
-static void *SetWord(void *p, unsigned int x, unsigned int y, unsigned int z, unsigned int w)
+static void *SetWord(void *p, unsigned int x, unsigned int y, unsigned int z,
+                     unsigned int w) /* derived name */
 {
     unsigned int *pu = (unsigned int *)p;
 
@@ -366,7 +367,7 @@ static void CalcText(RESOURCE *pRes);
 static void DrawResTexture(RESOURCE *pRes);
 static void DrawResText(RESOURCE *pRes);
 
-static RESOURCE *CreateResource(ENTRY *pEntry)
+static RESOURCE *CreateResource(ENTRY *pEntry) /* derived name */
 {
     RESOURCE *pRes = (RESOURCE *)(((int)sMmoData.pWork + 15) / 16 * 16);
 
@@ -378,7 +379,7 @@ static RESOURCE *CreateResource(ENTRY *pEntry)
     return pRes;
 }
 
-static void AddResource(RESOURCE *pRes)
+static void AddResource(RESOURCE *pRes) /* derived name */
 {
     RESOURCE *p = sMmoData.pTop;
     RESOURCE *pNext;
@@ -438,7 +439,7 @@ static int Analyze(void)
     return sMmoData.pTop == NULL ? -1 : 0;
 }
 
-static void SetColor(COLOR *pColor, unsigned int *pSrc)
+static void SetColor(COLOR *pColor, unsigned int *pSrc) /* derived name */
 {
     pColor->r = *pSrc;
     pColor->g = *pSrc >> 8;

@@ -163,11 +163,11 @@ void _getAllRefs(MpegSys *p, int x, int y, int mbflags, int motion_type, int PMV
 /* the eight luma (_rix_*) and the eight chroma (_ri0_*) prediction copy
  * routines, picked by the half-pel bits of the vector and by whether this
  * reference is averaged; _doMC calls them with the descriptor */
-static void (*_rix[8])(MCRefDesc *ref) = {_rix_000, _rix_001, _rix_010, _rix_011, _rix_100,
-                                          _rix_101, _rix_110, _rix_111}; /* derived name */
+static void (*_rix[8])(MCRefDesc *ref) = {_rix_000, _rix_001, _rix_010, _rix_011,
+                                          _rix_100, _rix_101, _rix_110, _rix_111};
 
-static void (*_ri0[8])(MCRefDesc *ref) = {_ri0_000, _ri0_001, _ri0_010, _ri0_011, _ri0_100,
-                                          _ri0_101, _ri0_110, _ri0_111}; /* derived name */
+static void (*_ri0[8])(MCRefDesc *ref) = {_ri0_000, _ri0_001, _ri0_010, _ri0_011,
+                                          _ri0_100, _ri0_101, _ri0_110, _ri0_111};
 
 /* Append one reference block to the current macroblock record: its luma and
  * chroma copy descriptors, then the two source addresses and the two copy

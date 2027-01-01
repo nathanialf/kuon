@@ -12,7 +12,7 @@ The function table is a scan of the stripped ELF (`tools/survey_elf.py`), so the
 | bytes of the segment | objects | linker | content tables | total |
 |---|---:|---:|---:|---:|
 | code | 1135168 | 18260 | 0 | 1153428 |
-| data | 92007 | 5299 | 143698 | 241004 |
+| data | 92107 | 5299 | 143598 | 241004 |
 | bss | 8295555 | 1405 | 0 | 8296960 |
 
 `objects`: compiled from tracked source. `linker`: the alignment between the objects and the words `config/link.jpn.lcf` writes. `content tables`: compiled from source whose values are read from the user's own ELF at build time (`config/data.jpn.txt`; the strings such a table points to are counted under objects). Nothing else of the segment comes from that ELF.

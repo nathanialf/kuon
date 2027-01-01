@@ -2,6 +2,7 @@
  * fsmmoCalc.h (header name derived)
  *
  * An entry of the movie message's file, and where it stands at a time.
+ * The function carries the image's name, the rest (types, members, parameters) is derived.
  */
 #ifndef FSMMOCALC_H
 #define FSMMOCALC_H

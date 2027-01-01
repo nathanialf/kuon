@@ -6,7 +6,7 @@
 
 typedef unsigned int u_long128 __attribute__((mode(TI)));
 
-#define VIF1_QFIFO ((volatile u_long128 *)VIF1_FIFO) /* volatile: hardware FIFO */
+#define VIF1_QFIFO ((volatile u_long128 *)VIF1_FIFO) /* derived name: volatile: hardware FIFO */
 
 /* Every GIF FIFO access is volatile.  The local names, and whether the arms
    were written with a macro, are not known. */

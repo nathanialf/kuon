@@ -9,13 +9,14 @@
 #include "sghMarker.h"
 #include "sghTime.h"
 
-#define SPOTS_NONE 255
-#define DICE_MDLMNG_TOP 211 /* the first MdlMng of the dice */
-#define DICE_ALPHA_OFF 0.3f /* a die that is not chosen */
-#define TUTORIAL_LAST 6
+#define SPOTS_NONE 255      /* derived name */
+#define DICE_MDLMNG_TOP 211 /* derived name: the first MdlMng of the dice */
+#define DICE_ALPHA_OFF 0.3f /* derived name: a die that is not chosen */
+#define TUTORIAL_LAST 6     /* derived name */
 
 /* An index that goes round between min and max. */
-#define LOOP_ID(id, min, max) (((max) < (id)) ? (min) : ((id) < (min)) ? (max) : (id))
+#define LOOP_ID(id, min, max) /* derived name */                                                   \
+    (((max) < (id)) ? (min) : ((id) < (min)) ? (max) : (id))
 
 extern PADDATA *lpPadData[2]; /* Pad.c */
 
@@ -85,7 +86,6 @@ static void PauseCheck(void) /* derived name */
         }
     }
 }
-
 
 
 

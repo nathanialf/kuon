@@ -6,7 +6,8 @@ built from the sources of `main`. Sources: `tools/build.sh gate-all`,
 `tools/relay_symbols.py usa`, and the `VERSION_USA` blocks of the files named. Every
 one of those blocks names `pal` too, which has the same text there
 (`docs/pal/DIFFERENCES.md`).
-The relay pairs 3853 functions: 3834 are equal but for relocated operands, 16
+The relay pairs 3853 of `aug2`'s 3854 functions, all but `_kExitTLBHandler`
+(`tlbtrap.s`), whose source is the same: 3834 are equal but for relocated operands, 16
 have another text, and three come out differently from the same text.
 
 ## Functions with another text

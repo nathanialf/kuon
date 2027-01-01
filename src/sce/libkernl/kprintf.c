@@ -11,7 +11,7 @@ static int kputchar(int c)
     return c;
 }
 
-typedef void (*PutcharFn)(int c);
+typedef void (*PutcharFn)(int c); /* derived name */
 
 /* deci2Putchar's line buffer and its fill count; kputs sends a full line. */
 static int count = 0;

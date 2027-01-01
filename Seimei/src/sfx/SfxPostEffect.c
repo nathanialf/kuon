@@ -3,8 +3,8 @@
 #include "sce/libvu0.h"
 #include "sce/math.h"
 
-#define FLICKER_VERT_H 11
-#define FLICKER_VERT_V 21
+#define FLICKER_VERT_H 11 /* derived name */
+#define FLICKER_VERT_V 21 /* derived name */
 
 struct SETTING_ST_ {
     struct SFXPOSTEFFECT_FLICKER_ST_ flicker; /* 0 */

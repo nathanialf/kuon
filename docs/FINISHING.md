@@ -40,7 +40,9 @@ supervisor harvests, gates and commits.
    function, variable and source file (D7 as amended). A name derived from
    context carries `/* derived name */` on its definition line; a record whose
    fields are named from their use carries one `/* field names derived */` on
-   its opening line. Sony's public API keeps its public names.
+   its opening line. Sony's public API keeps its public names. Locals and
+   parameters the compiler kept nowhere are derived too and are counted, not
+   marked one by one (`docs/NAMES.md`).
 4. Field names. The debug information gives the members of the game's records;
    use them. Where it gives none (the SDK, `src/fslib/`), a field named after
    its offset (`unknown0x68`, `word830`) is a placeholder of the same class as
@@ -117,28 +119,29 @@ read from the tree on 2026-12-31: done, partly or open.
   renamed (rule 4), hex to decimal (rule 5); every byte unchanged. Partly: the
   game's declarations, records and bindings follow the base's `.debug` and
   symbol table (commits 3ab7315, 129bfc2, ae934be). No sweep of `src/sce/` or
-  `src/fslib/` is recorded; placeholders left there are `unk0` and `unk4` in
-  `libsdr.c`, `unk1FC` and `unk220` in `fsmpg/mpg.c`.
+  `src/fslib/` is recorded. Two placeholders are left there: `unk1FC` and `unk220`
+  in `fsmpg/mpg.c`.
 - **F6 Stale declarations.** Declarations nothing in the link defines or names
-  are removed; headers that held only them go. Open: a scan of 2026-12-31 found
-  20 prototypes in `src/include/sce/` of functions that nothing under `src/`
+  are removed; headers that held only them go. Done, with one exception: a scan
+  of 2026-12-31 found 20 prototypes in `src/include/sce/` of functions that nothing under `src/`
   defines or calls (`sceGsGetIMR`, `matherr`, `_kill_r`, `raise`, `qsort`,
-  `strstr` and others).
+  `strstr` and others). They stay: an SDK header declares its library's public
+  functions, used or not.
 - **F7 File conventions.** Encodings (the game's strings may be Shift-JIS
   or EUC-JP; the bytes decide), line endings and the include order the
   developer's tree shows; `.clang-format` applied everywhere but where the
-  base's line rows disagree. Partly: no file under `Seimei/` or `src/` holds a byte above
-  0x7f. The formatter splits lines the developer kept on one (the `format`
-  verdict of `tools/build.sh lines`); by ruling the rows win
-  (`docs/DECISIONS.md`, "Layout follows the base's line rows"), and the tool
-  and the format check for that are not in the tree yet. `tools/format.sh
-  --check` names one file today, `sfx/SfxCommon.h`.
+  base's line rows disagree. Partly. The strings are Shift-JIS: bytes above 0x7f
+  stand in `Dss.c`, `MiniGame/GameFunc.c`, `MiniGame/MGMsg.h`,
+  `MiniGame/sgh/sghMsg.c` and `src/fslib/fsmfstrm/strm.c` (rule 16). The layout is
+  done: `tools/layout_lines.py` puts all 209 game sources on the base's lines,
+  2653 of 2653 line tables are equal, and `tools/format.sh --check` passes. No
+  image shows the include order or the line endings.
 - **F8 Docs for the finished build.** README, BUILDING, LEGAL, TARGETS,
   MATCH, DECISIONS and the docs index describe a tree built wholly from
   source; what stays unverified is stated (an ordering the bytes cannot
-  fix, a name the image does not attest). Plain, short, accurate. Partly: done
-  over the tree of 2026-12-31, and repeated after F17 and F21, which change
-  what the documents describe.
+  fix, a name the image does not attest). Plain, short, accurate. Done over the
+  tree of 2026-12-31, with the five targets, F13, F19 and F21's first pass in it;
+  repeated when F17 changes what the documents describe.
 - **F9 Warnings** (rule 10), under the gate. Done: a clean build prints the
   three of `docs/BUILDING.md`, "The warnings a clean build prints", each with
   its reason there.
@@ -264,10 +267,11 @@ read from the tree on 2026-12-31: done, partly or open.
     `sfx/SfxModel.c` `SfxMdl_GetTexScroll`.
 - **F13 Names.** The last pass over every `FUN_`, `D_` and derived name: each
   either attested, or derived and marked, with the evidence in the report.
-  Partly: on `main` the first two are left only where no image has a name
-  (kernel-side code, D6: 16 `FUN_` and two `D_`, all in
-  `src/sce/libkernl/kpatch/osdsrc.c`). The pass over the derived names is not
-  done.
+  Done (2026-12-31): `docs/NAMES.md` has the inventory, per kind and directory,
+  with the reason a name stays derived; `tools/names_report.py --check` finds
+  a derived name without a mark, and a mark on a name the base has. The 16
+  `FUN_` and two `D_` left are in `src/sce/libkernl/kpatch/osdsrc.c`: addresses
+  in the console's kernel (D6). Run the tool again when a target joins.
 - **F14 Retire the matching scaffolding.** Partly: the stub writer is gone and
   the command file is tracked. Left:
   `build/<slug>/quick/` and `tools/quick_diff.py`, the
@@ -278,16 +282,12 @@ read from the tree on 2026-12-31: done, partly or open.
   build that the bytes support and nothing else attests. Before the
   release each one is tested leave-one-out: the gate is run without it. A
   flag or option whose absence changes nothing is removed, with its
-  decision marked withdrawn. For the game's row this was done on 2026-12-31
-  over the files then landed (D8, the measured table) and is repeated over
-  the finished tree. One whose absence fails the gate keeps the
-  first differing address in its decision. D1's choice of build 3.0b38 is
-  confirmed the same way: the gate is run under each candidate build, and
-  the decision records which pass. Partly: every line of the command file, and
-  `-nostdlib` and `-main`, were taken out one at a time ("The command file is
-  tracked"). Not done: the game's row and the builds over the finished tree, and
-  `-G 0 -O2` for libdev and `kpatch`, which was never varied ("Records added
-  2026-12-31").
+  decision marked withdrawn. One whose absence fails the gate keeps the
+  first differing address in its record. D1's choice of build 3.0b38 is
+  confirmed the same way. Done over the finished tree by `tools/proof/audit.py`
+  (`docs/AUDIT.md` has every row, element and build; `docs/DECISIONS.md`, "Flags
+  that change nothing are gone"). The lines of the command file that change
+  nothing stay by ruling ("The audit's first pass", 6).
 - **F17 Whole-file equality** (`aug2`). The gate covers the whole file
   since 2027-01-01: the loaded segment, the headers, every other section, the
   symbols, the relocations, the line tables and the debug records of 208 of 209
@@ -311,13 +311,12 @@ read from the tree on 2026-12-31: done, partly or open.
 - **F19 Stripped data** (maintainer, 2026-12-31: "stripped data gets named
   during finishing"). A variable the developer's link removed has a
   `.debug` entry (name, type, size, address 0) and no contents in the
-  image. Until this ticket the source declares it with the name and type
-  `.debug` gives and no initialiser, under a comment saying its contents
-  are not in the image, and the file lands. The ticket is the last pass
-  over every such declaration: names, types and what can be said of the
-  contents. Partly: they are declared, 70 variables in 29 files of the game by
-  the symbols of our objects that the base's table lacks. `grep -rn F19 Seimei`
-  lists the 22 files whose comments say so. The last pass is not done.
+  image. The source declares it with the name and type `.debug` gives, under a
+  comment that says so. Done (2026-12-31): 71 variables in 30 files, listed in
+  `docs/NAMES.md`, "Variables the link removed". Their names and types equal the
+  base's in the rebuilt `.debug`. 53 had an initialiser by their place in it and
+  are written with one; its value is in no image and stands as zero, except for
+  the three whose value the code or the types give.
 - **F15 Review.** A code review of `Seimei/` and `src/` on the newest opus-tier model at
   high effort, fixes applied under the gate, once, after every other
   ticket. Open.

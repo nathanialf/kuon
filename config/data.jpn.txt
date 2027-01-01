@@ -64,4 +64,3 @@ Seimei/fslib/lib/fslibsdsynth.c s_SinTable
 Seimei/fslib/lib/FsFont.c OptFontGlyph
 Seimei/src/menu/menu_util.c s_MenuFileList
 Seimei/src/menu/menu_util.c s_tex_id_table text=aTexListName,aTexFileName
-Seimei/src/Title.c CursorInfo type=@anon18[5] at=0x22de10

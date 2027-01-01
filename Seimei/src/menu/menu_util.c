@@ -169,8 +169,8 @@ void MI_Check_Top(union _VARIABLE_UN *pVariable, int id)
         break; } }
 
 static enum _MENU_SETTING_STICK_DATA_TYPE_EN stick_data = MSSDT_NONE;
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static int ctrler_data = 0;
 void MI_Get_Stick(union _VARIABLE_UN *pVariable, int id)
 {
@@ -775,13 +775,13 @@ int GetEquipNum(enum _MENU_CNGTEX_TYPE_EN type)
 
 
 }
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */ static int s_menu_equip_type = 0;
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */ static int s_menu_equip_type = 0;
 static int equip_offset = 0;
 static int item_offset = 0;
 static int book_offset = 0;
-/* The link removed these: that they had an initialiser is read from .debug, the values are not in the image
-   (docs/FINISHING.md, F19). */ static int equip_cursor_u = 0;
+/* The link removed these variables: their names, their types and that they had initialisers are .debug's,
+   the values are in no image (docs/FINISHING.md, F19). */ static int equip_cursor_u = 0;
 static int equip_cursor_d = 0;
 static int item_cursor_u = 0;
 static int item_cursor_d = 0;
@@ -790,16 +790,16 @@ static int book_cursor_d = 0;
 static int s_get_item_id = -1;
 static int s_now_doc_id = 0;
 enum _MENU_EQUIP_BUTTON_EN now_equip_button = MENU_EQUIP_BUTTON_SIKAKU;
-/* The link removed these: that they had an initialiser is read from .debug, the values are not in the image
-   (docs/FINISHING.md, F19). */ unsigned char aItemNameNothingMsg[64] = "";
+/* The link removed these variables: their names, their types and that they had initialisers are .debug's,
+   the values are in no image (docs/FINISHING.md, F19). */ unsigned char aItemNameNothingMsg[64] = "";
 unsigned char aItemNoteNothingMsg[64] = "";
 static unsigned char aTmpItemName[128] = "";
 static unsigned char aTmpItemNote[128] = "";
 static unsigned char aTmpItemName_Left[128] = "";
 static unsigned char aTmpItemDoc[1024] = "";
 static int book_doc_page = 0;
-/* The link removed these: that they had an initialiser is read from .debug, the values are not in the image
-   (docs/FINISHING.md, F19). */ static int book_doc_id = 0;
+/* The link removed these variables: their names, their types and that they had initialisers are .debug's,
+   the values are in no image (docs/FINISHING.md, F19). */ static int book_doc_id = 0;
 static unsigned short bar_tex = 0;
 static int s_now_get_item_num = 0;
 static union _VARIABLE_UN GetItemData(enum _MENU_CNGTEX_TYPE_EN type, enum _MENU_ITEM_DATA_TYPE_EN data_type)
@@ -2558,12 +2558,12 @@ static int s_load_slot = 0;
 static int s_load_offset = 0;
 static int memoca_index_offset = 0;
 static enum _MENU_MEMOCA_STATE_EN s_memoca_state = MENU_MEMOCA_STATE_00;
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static int s_memoca_state_init_checking = 0;
 static int use_memoca_slot = 0;
-/* The link removed these: that they had an initialiser is read from .debug, the values are not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed these variables: their names, their types and that they had initialisers are .debug's,
+   the values are in no image (docs/FINISHING.md, F19). */
 static int select_memoca_slot = 0;
 static int check_slot_0 = 0;
 static int check_slot_1 = 0;
@@ -2706,12 +2706,12 @@ static int Menu_GetMemocaMsg(int port)
     return msg;
 }
 
-#define MEMOCA_USE_MSG() Menu_GetMemocaMsg(use_memoca_slot - 1)
-#define MEMOCA_IS_EXTRACTED()                                                                      \
+#define MEMOCA_USE_MSG() Menu_GetMemocaMsg(use_memoca_slot - 1) /* derived name */
+#define MEMOCA_IS_EXTRACTED()                                   /* derived name */                 \
     (MEMOCA_USE_MSG() == 2 || MEMOCA_USE_MSG() == 4 || MEMOCA_USE_MSG() == 22 ||                   \
      MEMOCA_USE_MSG() == 23 || Menu_GetMemocaMsg(MemocaMng.checking_port) == 1)
-#define MEMOCA_IS_LACKING() (MEMOCA_USE_MSG() == 30 || MEMOCA_USE_MSG() == 31)
-#define MEMOCA_IS_UNFORMAT()                                                                       \
+#define MEMOCA_IS_LACKING() (MEMOCA_USE_MSG() == 30 || MEMOCA_USE_MSG() == 31) /* derived name */
+#define MEMOCA_IS_UNFORMAT()                                                   /* derived name */  \
     (MEMOCA_USE_MSG() == 3 || MEMOCA_USE_MSG() == 4 || MEMOCA_USE_MSG() == 21 ||                   \
      MEMOCA_USE_MSG() == 4)
 
@@ -2727,7 +2727,7 @@ static void Menu_MemocaCheckStart(int mode, int port)
     }
 }
 
-static void Menu_SetMemocaPortState(void)
+static void Menu_SetMemocaPortState(void) /* derived name */
 {
     if (Menu_GetMemocaMsg(MemocaMng.checking_port) != 1)
         MemocaMng.state[MemocaMng.checking_port] = 1;
@@ -2735,7 +2735,7 @@ static void Menu_SetMemocaPortState(void)
         MemocaMng.state[MemocaMng.checking_port] = 2;
 }
 
-static void Menu_MemocaCheckProc(int mode, int port, int *pRet)
+static void Menu_MemocaCheckProc(int mode, int port, int *pRet) /* derived name */
 {
     *pRet = MemoryCardProc();
     if (*pRet || !MemocaMng.checking_on)
@@ -2810,7 +2810,7 @@ void GetPacketBuf(unsigned int **lpPacket1, unsigned int **lpPacket2) /* derived
         }                                                                                          \
     }
 
-#define MEMOCA_DECIDE_START(Ret)                                                                   \
+#define MEMOCA_DECIDE_START(Ret) /* derived name */                                                \
     {                                                                                              \
         switch (s_memoca_decide_state)                                                             \
         {                                                                                          \
@@ -3659,8 +3659,8 @@ void MI_Check_Memoca(union _VARIABLE_UN *pVariable, int id)
 
 }
 
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static unsigned char s_aTmpMemocaPlayStateStr[512] = "";
 static unsigned char aTmpMemocaData[4][5][64] = {0};
 
@@ -5291,8 +5291,8 @@ static unsigned char aTmpBtnGuide[30][64] = {0};
 #else
 static unsigned char aTmpBtnGuide[30][128] = {0};
 #endif
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static unsigned char aTmpBtnGuide2[256] = "";
 
 
@@ -5993,7 +5993,7 @@ void MI_Evrfrm_Arrow(union _VARIABLE_UN *pVariable, int id)
 void MI_Init_Arrow(union _VARIABLE_UN *pVariable, int id) {}
 void MI_Check_Arrow(union _VARIABLE_UN *pVariable, int id) { pVariable->_s32 = 0; }
 
-#define MENU_MAP_TEX_NUM 6
+#define MENU_MAP_TEX_NUM 6 /* derived name */
 
 static struct _MM_TEX_INFO_ST s_tex_id_table[MENU_MAP_TEX_NUM] = {
 #include "menu_util/s_tex_id_table.inc"
@@ -6002,8 +6002,8 @@ static struct _MM_TEX_INFO_ST s_tex_id_table[MENU_MAP_TEX_NUM] = {
 static struct _MENU_MAP_DATA_ST s_MapData;
 
 static enum _MENU_RELOAD_MAP_TYPE_EN s_MapTex_SorL = MENU_RELOAD_MAP_TYPE__SMAP;
-/* The link removed s_menu_map_now_map_id, s_menu_map_old_tex_id, pMenuMapTexList and s_menu_map_text_id: that they had an
-   initialiser is read from .debug, the values are not in the image (docs/FINISHING.md, F19). */
+/* The link removed s_menu_map_now_map_id, _old_tex_id and _text_id and pMenuMapTexList: their names, their
+   types and that they had initialisers are .debug's, the values are in no image (docs/FINISHING.md, F19). */
 static int s_menu_map_now_map_id = 0;
 static int s_menu_map_now_tex_id = 0;
 static int s_menu_map_old_tex_id = 0;
@@ -6578,8 +6578,8 @@ void MI_Check_MapTex(union _VARIABLE_UN *pVariable, int id)
 
 }
 
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static unsigned char s_aTmpMsgDlgStr[512] = "";
 
 /*
@@ -7543,12 +7543,12 @@ int Menu_GetDialogResult(enum _MENU_DIALOG_RESULT_ID id)
 {
     return s_aDialogResult[id];
 }
-void Menu_ResetDialog(enum _MENU_DIALOG_RESULT_ID id)
+void Menu_ResetDialog(enum _MENU_DIALOG_RESULT_ID id) /* derived name */
 {
     s_now_dialog_id = id;
     s_DialogUseCounter = 0;
 }
-int Menu_IsDialogUse(void)
+int Menu_IsDialogUse(void) /* derived name */
 {
     return s_DialogUseCounter;
 }
@@ -7622,7 +7622,7 @@ void Menu_DialogDraw(void)
         {
             FONT_COLOR color;
 #ifdef VERSION_JPN
-            FS_FONT_RECT rect; /* derived name */
+            struct _FS_FONT_RECT_ST rect; /* derived name */
 #else
             sceVu0FVECTOR rect; /* derived name */
 #endif

@@ -1,5 +1,6 @@
 /* osdsrc: the settings calls and ExecPS2 of a later kernel, linked at
-   0x80074000 */
+   0x80074000. The routine is linked into the image as bytes without symbols:
+   its functions, variables, types and macros have derived names. */
 #include "kpatch.h"
 
 typedef struct { /* field names derived */

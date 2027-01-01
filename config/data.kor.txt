@@ -60,7 +60,6 @@ Seimei/src/Mirror.c WaterCameraInfo
 Seimei/src/MiniGame/MGInit.c MGInitTexInfo.a_table expr=id:lpTextureInfo->a_sprite[{k}].id from=MGInitTexInfo:lhu/sh:112
 Seimei/src/Title.c TexPosInfo place=before
 Seimei/src/Title.c TitleMessageInfo count=78 place=before
-Seimei/src/Title.c CursorInfo place=next
 Seimei/fslib/lib/fslibsdsynth.c s_SinTable
 Seimei/fslib/lib/FsFont.c OptFontGlyph
 Seimei/src/menu/menu_util.c s_MenuFileList

@@ -36,8 +36,8 @@ Outside the loaded segment the rebuilt `aug2` file differs from the base in the
 numbers the compiler put into 1078 symbol names, in the order of some symbols
 and of the type records, and in one file's type records. The gate names these
 and holds everything else equal (`config/open.aug2.txt`,
-`docs/aug2/WHOLE_FILE.md`). Closing them, and the audit of every text the
-image does not attest, is the finishing work (`docs/FINISHING.md`).
+`docs/aug2/WHOLE_FILE.md`). What is left is in `docs/FINISHING.md`. Which text no
+image attests is in `docs/AUDIT.md`, and which names in `docs/NAMES.md`.
 
 ## Build
 

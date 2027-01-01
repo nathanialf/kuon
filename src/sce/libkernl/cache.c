@@ -4,13 +4,13 @@
 
 /* the data cache: 4096 bytes a way in 64-byte lines, two ways, the way
    chosen by the low bit of the index address */
-#define DCACHE_WAY_SIZE 4096
-#define DCACHE_LINE_SIZE 64
-#define DCACHE_LINE_MASK 0xFFFFFFC0
-#define DCACHE_TAG_MASK 0xFFFFF000
+#define DCACHE_WAY_SIZE 4096        /* derived name */
+#define DCACHE_LINE_SIZE 64         /* derived name */
+#define DCACHE_LINE_MASK 0xFFFFFFC0 /* derived name */
+#define DCACHE_TAG_MASK 0xFFFFF000  /* derived name */
 
 /* COP0 Status ($12), bit 16 = interrupts enabled */
-#define STATUS_EIE 0x10000
+#define STATUS_EIE 0x10000 /* derived name */
 
 /* writes back and invalidates every line of either way whose address is in
    start..end: the tag of each index is loaded into TagLo ($28) first */

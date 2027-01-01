@@ -9,7 +9,7 @@
 #include "sce/math.h"
 #include "sce/string.h"
 
-#define SFXTRACER_NONE 0xFFFF
+#define SFXTRACER_NONE 0xFFFF /* derived name */
 #define SFXTRACER_DRAW_MAX 80 /* derived name: the points one trail draws at most */
 #define HERMITE_DIV 3         /* derived name: the belt's steps between two points */
 

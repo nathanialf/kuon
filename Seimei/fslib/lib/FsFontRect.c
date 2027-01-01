@@ -24,7 +24,7 @@
 
 
 
-void FsFontSetRect(FS_FONT_RECT *pRect, float left, float top, float right, float bottom)
+void FsFontSetRect(struct _FS_FONT_RECT_ST *pRect, float left, float top, float right, float bottom)
 {
     pRect->left = left;
     pRect->top = top;

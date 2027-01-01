@@ -1,5 +1,5 @@
 /*
- * mstrm.h: declarations of mstrm.c (name, types and macros derived).
+ * mstrm.h: declarations of mstrm.c (name, types, members and macros derived).
  */
 #pragma once
 

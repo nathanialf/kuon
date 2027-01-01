@@ -27,8 +27,9 @@ typedef struct {
 static SPU_MEM_INFO s_SMemInfo[FSSPUMMNG_INFO_MAX];
 static SPU_MEM_MNG s_SMemMng;
 
-/* takes a record off the list of the unused ones */
-static int _GetInfo(void) /* derived name */
+/* takes a record off the list of the unused ones. The IOP's copy of this library (FSSDIVAG.IRX, not stripped)
+   has it, _LinkInfo and _UnlinkInfo under these names. */
+static int _GetInfo(void)
 {
     int Index;
     SPU_MEM_INFO *pInfo;
@@ -52,7 +53,7 @@ static int _GetInfo(void) /* derived name */
 }
 
 /* puts a record at the head of a list */
-static void _InsertInfo(SPU_MEM_LIST *pList, int Index) /* derived name */
+static void _LinkInfo(SPU_MEM_LIST *pList, int Index)
 {
     SPU_MEM_INFO *pInfo = &s_SMemInfo[Index];
 
@@ -64,7 +65,7 @@ static void _InsertInfo(SPU_MEM_LIST *pList, int Index) /* derived name */
         s_SMemInfo[pInfo->next].prev = Index;
 }
 
-static void _RemoveInfo(SPU_MEM_LIST *pList, int Index) /* derived name */
+static void _UnlinkInfo(SPU_MEM_LIST *pList, int Index)
 {
     SPU_MEM_INFO *pInfo = &s_SMemInfo[Index];
 
@@ -78,7 +79,6 @@ static void _RemoveInfo(SPU_MEM_LIST *pList, int Index) /* derived name */
     pInfo->prev = -1;
     pInfo->next = -1;
 }
-
 
 
 
@@ -283,8 +283,8 @@ static void _SortInsertInfo(SPU_MEM_LIST *pList, int Index)
         if (pInfo->iSpuAddr == pNext->iSpuAddr + pNext->iSize)
         {
             pNext->iSize += pInfo->iSize;
-            _RemoveInfo(pList, Index);
-            _InsertInfo(&s_SMemMng.info, Index);
+            _UnlinkInfo(pList, Index);
+            _LinkInfo(&s_SMemMng.info, Index);
         }
     }
     else
@@ -305,8 +305,8 @@ static void _SortInsertInfo(SPU_MEM_LIST *pList, int Index)
             if (pInfo->iSpuAddr == pPrev->iSpuAddr + pPrev->iSize)
             {
                 pPrev->iSize += pInfo->iSize;
-                _RemoveInfo(pList, Index);
-                _InsertInfo(&s_SMemMng.info, Index);
+                _UnlinkInfo(pList, Index);
+                _LinkInfo(&s_SMemMng.info, Index);
                 pInfo = pPrev;
             }
         }
@@ -314,8 +314,8 @@ static void _SortInsertInfo(SPU_MEM_LIST *pList, int Index)
         if (pNext->iSpuAddr == pInfo->iSpuAddr + pInfo->iSize)
         {
             pInfo->iSize += pNext->iSize;
-            _RemoveInfo(pList, Idx);
-            _InsertInfo(&s_SMemMng.info, Idx);
+            _UnlinkInfo(pList, Idx);
+            _LinkInfo(&s_SMemMng.info, Idx);
         }
     }
 }
@@ -390,7 +390,7 @@ void FsSpuMmng_AddMemBlock(int id, int iSpuAddr, int iSize)
     pInfo->iSize = iSize;
 
 
-    _InsertInfo(&s_SMemMng.free[id], Index);
+    _LinkInfo(&s_SMemMng.free[id], Index);
 }
 
 int FsSpuMmng_Alloc(int id, int iSize)
@@ -428,8 +428,8 @@ int FsSpuMmng_Alloc(int id, int iSize)
         {
             if (pInfo->iSize == iSize)
             {
-                _RemoveInfo(&s_SMemMng.free[id], Index);
-                _InsertInfo(&s_SMemMng.alloc[id], Index);
+                _UnlinkInfo(&s_SMemMng.free[id], Index);
+                _LinkInfo(&s_SMemMng.alloc[id], Index);
                 return pInfo->iSpuAddr;
             }
 
@@ -441,7 +441,7 @@ int FsSpuMmng_Alloc(int id, int iSize)
             pAlloc->iSize = iSize;
             pInfo->iSpuAddr += iSize;
             pInfo->iSize -= iSize;
-            /* list 0 whatever the id: FsSpuMmng_Free looks in the id's own list */ _InsertInfo(
+            /* list 0 whatever the id: FsSpuMmng_Free looks in the id's own list */ _LinkInfo(
                 s_SMemMng.alloc, NewIndex);
             break;
         }
@@ -488,7 +488,7 @@ void FsSpuMmng_Free(int id, int iSpuAddr)
         pInfo = &s_SMemInfo[Index];
         if (pInfo->iSpuAddr == iSpuAddr)
         {
-            _RemoveInfo(&s_SMemMng.alloc[id], Index);
+            _UnlinkInfo(&s_SMemMng.alloc[id], Index);
             _SortInsertInfo(&s_SMemMng.free[id], Index);
             return;
         }

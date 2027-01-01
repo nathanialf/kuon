@@ -4,8 +4,8 @@
 #include <libkernl_timer.h>
 
 /* the part of the kernel's memory that is searched */
-#define KERNEL_START ((unsigned int *)0x80000000)
-#define KERNEL_END ((unsigned int *)0x80080000)
+#define KERNEL_START ((unsigned int *)0x80000000) /* derived name */
+#define KERNEL_END ((unsigned int *)0x80080000)   /* derived name */
 
 static int kCopy(unsigned int *dest, unsigned int *src, unsigned int size);
 static unsigned int *kFindAddress(unsigned int *start, unsigned int *end, unsigned int value);

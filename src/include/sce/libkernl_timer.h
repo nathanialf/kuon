@@ -10,7 +10,7 @@
 #define SCE_LIBKERNL_LIBKERNL_TIMER_H
 
 /* the bus clock, the unit of every 64-bit time here */
-#define BUSCLK 147456000
+#define BUSCLK 147456000 /* derived name */
 
 /* what the entry points answer with bit 31 set */
 #define TIMER_ERROR_BUSY 0x80000010        /* derived name */
@@ -28,9 +28,9 @@
 typedef long (*TimerHandler)(int id, unsigned long target, unsigned long now, void *arg,
                              void *addr); /* derived name */
 
-#define TIMER_COUNTERS 128
-#define TIMER_RUNNING 1 /* TimerCounter.flags, derived name */
-#define TIMER_ALARM 2   /* TimerCounter.flags, derived name */
+#define TIMER_COUNTERS 128 /* derived name */
+#define TIMER_RUNNING 1    /* TimerCounter.flags, derived name */
+#define TIMER_ALARM 2      /* TimerCounter.flags, derived name */
 
 /* one counter, on its own 64-byte line: the handle an entry point is given is
    the record's address << 4 over its 10-bit id */
@@ -65,7 +65,7 @@ typedef struct AlarmRecord {  /* field names derived */
     void *arg;                /* 0x0C */
 } AlarmRecord;                /* derived name */
 
-#define ALARM_RECORDS 64
+#define ALARM_RECORDS 64 /* derived name */
 
 /* writes a register that must be written with the interrupts held off */
 void SetT2(unsigned int addr, int value);

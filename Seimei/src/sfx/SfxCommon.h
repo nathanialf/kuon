@@ -22,7 +22,8 @@
         SfxDbg_SetDebugMsg(level, msg, szFile, line);                                              \
     }
 
-#define SFX_SET_VECTOR(dst, x, y, z, w) sceVu0CopyVector(dst, (sceVu0FVECTOR){x, y, z, w})
+#define SFX_SET_VECTOR(dst, x, y, z, w)                                                            \
+    sceVu0CopyVector(dst, (sceVu0FVECTOR){x, y, z, w}) /* derived name */
 
 /*
  * Derived names: the products the effect files expand in place, one source line each. The text

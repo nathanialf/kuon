@@ -2,7 +2,7 @@
 #include <eekernel.h>
 #include <eeregs.h>
 
-#define GS_SYNCPATH_DUMP()                                                                         \
+#define GS_SYNCPATH_DUMP() /* derived name */                                                      \
     scePrintf("\t<D1_CHCR=%08x:", *D1_CHCR);                                                       \
     scePrintf("D1_TADR=%08x:", *D1_TADR);                                                          \
     scePrintf("D1_MADR=%08x:", *D1_MADR);                                                          \

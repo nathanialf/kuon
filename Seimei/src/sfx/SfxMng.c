@@ -2819,7 +2819,7 @@ static int IsHitEffect(HIT_RESULT *pResult)
 
     return bEffect;
 }
-static void HitObject_CreateHitSfx(void *pData, int no, float *vNml)
+static void HitObject_CreateHitSfx(void *pData, int no, float *vNml) /* derived name */
 {
     struct SFX_DATA_ST_ *p_sfx = pData;
     SFX_FPARAM_HITOBJ *p_fix_param = (SFX_FPARAM_HITOBJ *)p_sfx->p_fix_param;

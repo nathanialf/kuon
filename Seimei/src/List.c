@@ -3,13 +3,13 @@
 #include "sce/stddef.h"
 #include "sce/string.h"
 
+/* The link removed this variable: its name and type are .debug's (docs/FINISHING.md, F19). */
 struct _LIST_MNG_ST g_ListMng;
 
 static int ListMng_Alloc(struct _LIST_MNG_ST *pListMng);
 static void ListMng_Free(struct _LIST_MNG_ST *pListMng);
 static void ListMng_InitList(struct _LIST_MNG_ST *pListMng);
 static void ListMng_ExchangeNode(struct _LIST_MNG_ST *pListMng, int now_node_id, int prev_node_id);
-
 
 
 

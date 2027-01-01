@@ -7,12 +7,12 @@ typedef struct {
     short Counter;
 } SANDEFFECT_MNG; /* derived name */
 
-/* The link removed the file's variables: names and types are the debug information's
-   (docs/FINISHING.md, F19). */
+/* The link removed these variables: their names and types are .debug's (docs/FINISHING.md, F19). */
 unsigned char SandClutBuf[64];
 unsigned char RandomTableY[256];
 unsigned char RandomTableX[256];
 SANDEFFECT_MNG SandEffectMng[8];
+
 
 
 

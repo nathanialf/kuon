@@ -26,13 +26,13 @@ rm -rf _site
 mkdir -p _site
 
 for slug in $SLUGS; do
+    if [ ! -f "docs/$slug/progress.json" ]; then
+        echo "::notice title=Pages::docs/$slug/progress.json is not there; the page does not offer $slug."
+        continue
+    fi
     mkdir -p "_site/$slug"
     for f in $DATA_FILES; do
-        if [ -f "docs/$slug/$f" ]; then
-            cp "docs/$slug/$f" "_site/$slug/$f"
-        else
-            echo "::warning title=Pages::docs/$slug/$f is missing; the page will say so."
-        fi
+        cp "docs/$slug/$f" "_site/$slug/$f"
     done
 done
 

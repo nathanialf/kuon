@@ -5,11 +5,11 @@
 #include "Tex.h"
 #include "sce/stddef.h"
 
+/* The link removed this variable: its name and type are .debug's (docs/FINISHING.md, F19). */
 static struct _MSG_FILE_MNG_ST s_MsgFileMng;
 
 static int MsgFileMng_Alloc(struct _MSG_FILE_MNG_ST *pMsgFileMng);
 static void MsgFileMng_Free(struct _MSG_FILE_MNG_ST *pMsgFileMng);
-
 
 
 

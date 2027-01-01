@@ -44,9 +44,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Assemble the site
         run: .github/scripts/build_pages_site.sh
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
+      - uses: actions/configure-pages@v5 # Pages is switched on by hand, in the repository's settings
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

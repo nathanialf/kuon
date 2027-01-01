@@ -90,7 +90,7 @@ def main() -> int:
     if not own_table:
         for (_, name), at in link.placed.items():
             for a in at:
-                if lo <= a < hi and name[0] != "." and name != "gcc2_compiled.":
+                if lo <= a < hi and name[0] != "." and name not in ("gcc2_compiled.", "__gnu_compiled_c"):
                     names.setdefault(a, name)
 
     owner = link.owner

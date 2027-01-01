@@ -29,7 +29,7 @@ unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName,
 static const float PLATE_SIZE = 4.55f; /* half the side of the plate */
 static const float CIRCLE_SIZE = 4.0f; /* the circle's radius at the end */
 
-enum { PHASE_EXPAND, PHASE_FADE };
+enum { PHASE_EXPAND, PHASE_FADE }; /* derived names */
 
 /* derived: the line table gives each expansion one source line */
 #define SFX_SCALE_MATRIX(mrx, scale)                                                               \

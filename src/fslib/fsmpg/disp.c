@@ -1,3 +1,5 @@
+/* The functions and variables carry the image's names; the types with their members and the
+   macros are derived. */
 #include "disp.h"
 
 #include "sce/eekernel.h"

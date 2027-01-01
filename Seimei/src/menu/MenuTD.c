@@ -440,7 +440,7 @@ static int Menu_TD_DrawDialog(void)
     {
         FONT_COLOR color;
 #ifdef VERSION_JPN
-        FS_FONT_RECT rect; /* derived name */
+        struct _FS_FONT_RECT_ST rect; /* derived name */
 #else
         float rect[4]; /* derived name */
 #endif

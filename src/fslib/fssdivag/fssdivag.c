@@ -1,6 +1,6 @@
 /*
  * fssdivag.c: the EE side of the IOP driver that plays VAG streams.
- * The image has no debug record of this file: its name, its types and its macros are derived.
+ * The image has no debug record of this file: its name, its types, their members and its macros are derived.
  */
 #include "fssdivag.h"
 #include "../fsmfstrm/fsmfstrm.h"

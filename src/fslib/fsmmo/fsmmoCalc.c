@@ -1,7 +1,8 @@
 /*
  * fsmmoCalc.c (file name derived): the movie message's movements: place and colour at a time.
  * A source of its own: the base's symbol table lists the statics object by object, and those
- * of this code before those of fsmmo.c. The functions carry the image's names, the rest is derived.
+ * of this code before those of fsmmo.c. The image has no debug record of this file: the functions
+ * carry the image's names, the rest (file, types, members, parameters, macros) is derived.
  */
 
 #include "fsmmoCalc.h"
@@ -38,7 +39,7 @@ static PRM_FUNC GetSplinePrm[] = {GetLinearPrm, GetEaseInPrm, GetEaseOutPrm, Get
 
 static void Calc_Screen(unsigned int time, SCREEN_KEY *pKey, VERTEX *pVertex, unsigned char align);
 
-static COLOR CalcColor(void *lpKey, unsigned int time)
+static COLOR CalcColor(void *lpKey, unsigned int time) /* derived name */
 {
     COLOR_KEY *pKey = (COLOR_KEY *)lpKey;
     unsigned char c[4];
@@ -94,7 +95,7 @@ int fsmmo_Calc(unsigned int time, ENTRY *pEntry, VERTEX *pVertex)
     return 1;
 }
 
-static RECT CalcRect(void *lpKey, unsigned int time)
+static RECT CalcRect(void *lpKey, unsigned int time) /* derived name */
 {
     SCREEN_KEY *pKey = (SCREEN_KEY *)lpKey;
     float v[4];
@@ -111,7 +112,7 @@ static RECT CalcRect(void *lpKey, unsigned int time)
     return *(RECT *)v;
 }
 
-static void AlignRect(float *r, unsigned char align)
+static void AlignRect(float *r, unsigned char align) /* derived name */
 {
     switch (align & 0xF) {
     default:
@@ -150,7 +151,7 @@ static void Calc_Screen(unsigned int time, SCREEN_KEY *pKey, VERTEX *pVertex, un
 }
 
 /* how far the time is between a key and the next, 0 to 1 */
-static float GetRate(void *pKey, unsigned int time)
+static float GetRate(void *pKey, unsigned int time) /* derived name */
 {
     SCREEN_KEY *p = (SCREEN_KEY *)pKey;
     float length = p[1].time - p[0].time;

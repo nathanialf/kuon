@@ -2,7 +2,7 @@
 #include <libpkt.h>
 
 void sceGifPkEnd(sceGifPacket *pkt, unsigned int opt1, unsigned int opt2,
-                 unsigned int flag) /* derived name */
+                 unsigned int flag) /* flag: derived name */
 {
     unsigned int *p;
 

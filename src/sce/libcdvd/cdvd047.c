@@ -122,7 +122,7 @@ typedef struct { /* field names derived */
     unsigned char spindlctrl;
     unsigned char datapattern;
     unsigned char pad;
-} CdStreamCmd;
+} CdStreamCmd; /* derived name */
 
 int sceCdStream(int lsn, int sectors, void *buf, int cmd, CdRMode *mode)
 {

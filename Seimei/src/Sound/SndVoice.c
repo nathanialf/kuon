@@ -59,7 +59,7 @@ static float s_fDistScale = 1.0f;
 static float s_fLoopSndVolumeScale = 1.0f;
 
 static SND_VOICE s_aVoice[SND_VOICE_MAX];
-static SND_VOICE_FADE_ST s_aFadeInfo[SND_VOICE_MAX] __attribute__((aligned(64)));
+static struct _tagSND_VOICE_FADE_ST s_aFadeInfo[SND_VOICE_MAX] __attribute__((aligned(64)));
 static struct SE_STR_SUR_PACK surPack[SND_VOICE_MAX];
 
 static void _StreamOff(int vid);
@@ -180,7 +180,7 @@ void SND_VoiceOffAll(void)
 void SND_VoiceFadeOffAll(void)
 {
     int i = SND_VOICE_MAX;
-    SND_VOICE_FADE_ST *pFade = s_aFadeInfo;
+    struct _tagSND_VOICE_FADE_ST *pFade = s_aFadeInfo;
     SND_VOICE *pVoice = s_aVoice;
 
     while (i--) {
@@ -326,7 +326,7 @@ static void _Proc3D(SND_VOICE *pVoice)
 
 static void _FadeProc(int iVoiceHandle)
 {
-    SND_VOICE_FADE_ST *pFade = &s_aFadeInfo[iVoiceHandle];
+    struct _tagSND_VOICE_FADE_ST *pFade = &s_aFadeInfo[iVoiceHandle];
     switch (pFade->type) {
 
     case SND_FADE_IN:
@@ -619,7 +619,7 @@ static int _SeKick_Assemble(SND_VOICE *pInVoice)
     int smartSS;
     SND_BANK_INFO *pBankInfo;
     SND_BANK_PARAM *pParam;
-    SND_VOICE_FADE_ST *pFade;
+    struct _tagSND_VOICE_FADE_ST *pFade;
     if (pInVoice == NULL) return SND_NO_VOICE;
 
 
@@ -851,7 +851,7 @@ void SND_Stop(int iVoiceHandle)
 
 void SND_FadeStop(int iVoiceHandle)
 {
-    SND_VOICE_FADE_ST *pFade;
+    struct _tagSND_VOICE_FADE_ST *pFade;
 
 
 

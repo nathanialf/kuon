@@ -2,7 +2,7 @@
 #include <eestruct.h>
 #include <libgraph.h>
 
-typedef int u_int128 __attribute__((mode(TI)));
+typedef int u_int128 __attribute__((mode(TI))); /* derived name */
 
 void sceGsSetDefDBuff(sceGsDBuff *db, short psm, short w, short h, short ztst, short zpsm,
                       short flag)

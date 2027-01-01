@@ -194,8 +194,8 @@ typedef struct {
     float WinkRate;
 } TITLE_MNG; /* derived name */
 
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static int EasyTitleIndex = 0;
 #ifdef VERSION_PAL
 /* The lines of the story by GameSt.TextLanguage. */
@@ -228,8 +228,18 @@ static TITLE_MESSAGE TitleMessageInfo[65] = {
 };
 
 static CURSOR_INFO CursorInfo[5] = {
-#if defined(VERSION_JPN) || defined(VERSION_KOR)
-#include "Title/CursorInfo.inc"
+#ifdef VERSION_JPN
+    {{{338, 151}, {423, 62}, {317, 58}}, 0.81f, 0},
+    {{{409, 135}, {473, 82}, {377, 80}}, 0.81f, 64},
+    {{{480, 119}, {523, 102}, {437, 102}}, 1.0f, 128},
+    {{{540, 140}, {563, 125}, {497, 87}}, 0.81f, 64},
+    {{{600, 161}, {603, 148}, {557, 72}}, 0.81f, 0},
+#elif defined(VERSION_KOR)
+    {{{475, 96}, {438, 33}, {480, 84}}, 0.81f, 0},
+    {{{465, 120}, {445, 55}, {449, 127}}, 0.81f, 64},
+    {{{446, 167}, {458, 99}, {426, 170}}, 1.0f, 128},
+    {{{471, 220}, {484, 148}, {411, 213}}, 0.81f, 64},
+    {{{484, 247}, {497, 173}, {404, 256}}, 0.81f, 0},
 #else
     {{{475, 96}, {438, 33}, {480, 84}}, 0.81f, 0},
     {{{458, 120}, {433, 56}, {442, 127}}, 0.81f, 64},
