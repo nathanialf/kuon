@@ -364,9 +364,9 @@ int KnMsgMng_Draw(void)
 
 }
 
-/* The link removed this function.  The debug information has an array char[256] without an owner, the
-   type of KnMsgMng_Alloc's path.  Names, place and the form of the statement are derived; the rest of
-   its text is not known. */
+/* The link removed this function.  The debug information has an array char[256] without an owner.
+   Names, place and the form of the statement are derived; the rest of its text is not
+   known. */
 void KnMsgMng_ReadMsgFile(void) /* derived name */
 {
     char path[256]; /* derived name */

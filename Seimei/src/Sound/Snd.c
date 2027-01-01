@@ -683,10 +683,10 @@ static int _TransBankData_EE2SPU(SE_DATA *pSeData)
 
     iMngId = fssdsynthAddBankFromEE2(pSeData->cPort, pSeData->pHd, pSeData->uiHdSize, pSeData->pBd,
                                      pSeData->uiBdSize, pSeData->cBank);
-    /*
-     * The report of a failed transfer. The image shows it by its size only: the function is called
-     * where a shorter one is expanded, and the compiler's numbers have room for one if.
-     */
+
+
+
+    /* The report of a failed transfer. */
     if (iMngId < 0) {
         DEBUG_PRINT();
         DEBUG_PRINT();

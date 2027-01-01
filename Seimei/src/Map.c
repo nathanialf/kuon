@@ -1329,7 +1329,7 @@ static void SetMapSeData(void)
     for (lpMapSe = &MapSeSt[0]; lpMapSe != &MapSeSt[MAP_SE_MAX]; lpMapSe++) {
         memset(lpMapSe, 0, sizeof(MAP_SE_ST));
 
-        lpMapSe->SeHdl = 81;
+        lpMapSe->SeHdl = SND_NO_VOICE;
     }
 
     for (i = 0; i < SeNum; i++, lpSeParts++) {

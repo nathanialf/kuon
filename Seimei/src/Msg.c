@@ -71,7 +71,7 @@ int MsgMng_Initialize(struct _MSG_MNG_ST *pMsgMng)
 
     pMsgMng->pMsgDataBuf = NULL;
     pMsgMng->pMsgFileMng = NULL;
-    for (i = 0; i < 64; i++)
+    for (i = 0; i < MSG_SELECT_MAX; i++)
     {
         pMsgMng->aSelectPtr[i] = NULL;
     }
@@ -111,7 +111,7 @@ int MsgMng_Init(struct _MSG_MNG_ST *pMsgMng, struct _MSG_FILE_MNG_ST *pMsgFileMn
         init_flag = 1;
         pMsgMng->pMsgDataBuf = NULL;
         pMsgMng->pMsgFileMng = NULL;
-        for (i = 0; i < 64; i++) pMsgMng->aSelectPtr[i] = NULL;
+        for (i = 0; i < MSG_SELECT_MAX; i++) pMsgMng->aSelectPtr[i] = NULL;
     }
 #endif
 
@@ -316,7 +316,7 @@ restart:
         case MSG_MNG__MSG_STATE__EXEC_START:
             pMsgMng->pWorkStr[0] = 0;
             pMsgMng->select = 0;
-            for (i = 0; i < 64; i++)
+            for (i = 0; i < MSG_SELECT_MAX; i++)
             {
                 pMsgMng->aSelectPtr[i] = NULL;
             }
@@ -337,10 +337,7 @@ restart:
 
             pNowMsgData->counter = pMsgMng->str_max_length;
 
-#ifdef VERSION_KOR
-
-            pNowMsgData->counter2 = 3;
-#elif defined(VERSION_JPN)
+#if defined(VERSION_KOR) || defined(VERSION_JPN)
             pNowMsgData->counter2 = 3;
 #else
             pNowMsgData->print_msg_len = 0;
@@ -388,7 +385,7 @@ restart:
                     if (GetMBCharType((unsigned char *)pMsgMng->pDrawStr, j) != MBType_SB)
                         continue;
 #endif
-                    if (pMsgMng->pDrawStr && pMsgMng->pDrawStr[j] == 64)
+                    if (pMsgMng->pDrawStr && pMsgMng->pDrawStr[j] == '@')
                     {
                         pMsgMng->pDrawStr[j] = 0;
                         break;
@@ -480,16 +477,12 @@ restart:
                     pNowMsgData->counter2 = 2;
 #endif
                 }
-#ifdef VERSION_KOR
-                pMsgMng->pDrawStr[pMsgMng->str_max_length - pNowMsgData->counter] = 0;
-#else
-
-#endif
 
 
 
 
-#ifdef VERSION_JPN
+
+#if defined(VERSION_KOR) || defined(VERSION_JPN)
                 pMsgMng->pDrawStr[pMsgMng->str_max_length - pNowMsgData->counter] = 0;
 #endif
                 if (i <= pMsgMng->str_max_length - pNowMsgData->counter)
@@ -510,7 +503,7 @@ restart:
                         if (GetMBCharType((unsigned char *)pMsgMng->pFileStr, i) == MBType_SB)
                         {
 
-                            if (pMsgMng->pFileStr && pMsgMng->pFileStr[i] == 10) { pMsgMng->msg_mng_state |= 4; break; }
+                            if (pMsgMng->pFileStr && pMsgMng->pFileStr[i] == '\n') { pMsgMng->msg_mng_state |= 4; break; }
                             if (pMsgMng->pFileStr && pMsgMng->pFileStr[i] == 0)
 
 
@@ -575,14 +568,14 @@ restart:
                         continue;
 #endif
                     if (pMsgMng->pDrawStr) {
-                        if (pMsgMng->pDrawStr[k] == 64)
+                        if (pMsgMng->pDrawStr[k] == '@')
                         {
                             pMsgMng->aSelectPtr[pMsgMng->select_num] = &pMsgMng->pDrawStr[k + 1];
                             pMsgMng->pDrawStr[k] = 0;
                             pMsgMng->select_num++; }
                     }
 
-                    if (pMsgMng->select_num == 64) break;
+                    if (pMsgMng->select_num == MSG_SELECT_MAX) break;
                     if (pMsgMng->pFileStr && pMsgMng->pFileStr[k] == 0)
                         break;
                 }
@@ -626,10 +619,7 @@ restart:
                 {
                     pNowMsgData->counter = 0;
 
-#ifdef VERSION_KOR
-
-                    pNowMsgData->counter2 = 3;
-#elif defined(VERSION_JPN)
+#if defined(VERSION_KOR) || defined(VERSION_JPN)
                     pNowMsgData->counter2 = 3;
 #else
                     pNowMsgData->print_msg_len = 100000;

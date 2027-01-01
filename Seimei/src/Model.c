@@ -120,7 +120,7 @@ void ReadMdlBndFile(char *filename, int Index, void *lpFixBuf)
     }
     else {
         lpMdlData->lpBndFile = lpFixBuf;
-        ReadBinderFile(filename, &lpMdlData->lpBndFile, Index, 128);
+        ReadBinderFile(filename, &lpMdlData->lpBndFile, Index, FILETYPE_MDL_BND_FIX);
     }
 }
 
@@ -1150,6 +1150,6 @@ int GetMdlCtrlId(struct _mdlmng *lpMdlMng)
 {
     MAP_PARTS_INFO *lpParts = lpMdlMng->lpParts;
     if (lpParts)
-        return *(int *)lpParts->MapObjData;
+        return ((struct _EVT_DATA_ST *)lpParts->MapObjData)->CtrlId;
     return -1;
 }

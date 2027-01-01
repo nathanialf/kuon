@@ -54,6 +54,10 @@ typedef struct {
 #endif
 } GAME_ST; /* derived name */
 
+/* GameSt.VoiceLanguage (derived names) */
+#define VOICE_JAPANESE 0
+#define VOICE_ENGLISH 1
+
 #ifdef VERSION_PAL
 /* GameSt.TextLanguage (derived names) */
 #define TEXT_ENGLISH 1

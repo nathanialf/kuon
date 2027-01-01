@@ -1,10 +1,10 @@
 #include "Light.h"
-#include "sce/libvu0.h"
-#include "sce/string.h"
 #include "Anim.h"
 #include "Drama.h"
 #include "Mi2.h"
 #include "PointLight.h"
+#include "sce/libvu0.h"
+#include "sce/string.h"
 
 static LIGHT_ANIM LightAnim[32];
 

@@ -42,6 +42,7 @@ struct ThreadParam {
 };
 
 /* Interrupt control (public signatures, ps2sdk kernel.h). */
+#define INTC_TIM0 9
 int AddIntcHandler(int cause, int (*handler)(int cause), int next);
 int RemoveIntcHandler(int cause, int id);
 int AddIntcHandler2(int cause, int (*handler)(int cause), int next, void *arg);

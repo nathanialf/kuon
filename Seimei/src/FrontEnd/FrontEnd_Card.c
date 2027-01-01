@@ -18,7 +18,7 @@
 #include "sce/stddef.h"
 #include "sce/stdio.h"
 
-#define PI 3.14159265f /* derived name */
+
 
 #define CARD_WINDOW_MAX 4      /* derived name */
 #define CARD_NUM 2             /* derived name */
@@ -128,8 +128,8 @@ static unsigned short _GetTexH(TEX_MNG *pTex_)
 {
     return 1 << pTex_->lpTm2->tex0.TH;
 }
-/* the picture of a button, and the enemy its card is for: .debug lists no local for either where the value is
-   kept, which only a function's result gives (derived names) */
+/* the picture of a button, and the enemy its card is for
+   (derived names) */
 static TEX_MNG *_GetButtonTex(unsigned short btn_)
 {
     return s_apButtonTex[btn_];
@@ -378,7 +378,7 @@ static void _Action(struct CARD_WINDOW_ST_ *pWnd_, float dt_)
 
 
     pEquip = GetMyEquip(&MdlMng[MDLMNG_MY], _GetEquipButton(pWnd_->btn));
-    if (pEquip && pEquip->type == 1) pWnd_->num = ItemMng_GetItemNum(3, pEquip->id);
+    if (pEquip && pEquip->type == 1) pWnd_->num = ItemMng_GetItemNum(ITEM_TYPE_CARD, pEquip->id);
     else pWnd_->num = 0;
 
 }
@@ -388,7 +388,7 @@ static int _GetEquipCard(unsigned short btn_)
 {
     int item_id = ItemMng_GetPcEquip(_GetEquipButton(btn_));
 
-    if (item_id / 10000 == 3)
+    if (ITEM_TYPE(item_id) == ITEM_TYPE_CARD)
         return item_id;
     else
         return 0;
@@ -613,7 +613,7 @@ static void _CardFuncs_Act_Blood(struct CARD_WINDOW_ST_ *pWnd_)
 
     if (bCharType)
     {
-        pWnd_->frame_phase = 64.0f * (1.0f - (float)lpEne->Hp / _GetMaxHp(lpEne));
+        pWnd_->frame_phase = CARD_BLOOD_MAX * (1.0f - (float)lpEne->Hp / _GetMaxHp(lpEne));
     }
 
 
@@ -730,8 +730,8 @@ static void _CardFuncs_Draw_Blood(struct CARD_WINDOW_ST_ *pWnd_)
     {
 
 
-        float aAnimSizeH[2] = {1.0f / s_aNumAnimH[0], 1.0f / s_aNumAnimH[1]};
-        float aAnimSizeV[2] = {1.0f / s_aNumAnimV[0], 1.0f / s_aNumAnimV[1]};
+        float aAnimSizeH[2] = {1.0f / s_aNumAnimH[ANIM_BLOOD], 1.0f / s_aNumAnimH[ANIM_VANISH]};
+        float aAnimSizeV[2] = {1.0f / s_aNumAnimV[ANIM_BLOOD], 1.0f / s_aNumAnimV[ANIM_VANISH]};
         sceVu0FVECTOR size = {42.0f, 82.0f, 1.0f, 1.0f};
         int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_BLOOD] % (_GetAnimNumH(ANIM_BLOOD) * _GetAnimNumV(ANIM_BLOOD));
         sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
@@ -780,8 +780,8 @@ static void _CardFuncs_Draw_Vanish(struct CARD_WINDOW_ST_ *pWnd_)
     {
 
 
-        float aAnimSizeH[2] = {1.0f / s_aNumAnimH[0], 1.0f / s_aNumAnimH[1]};
-        float aAnimSizeV[2] = {1.0f / s_aNumAnimV[0], 1.0f / s_aNumAnimV[1]};
+        float aAnimSizeH[2] = {1.0f / s_aNumAnimH[ANIM_BLOOD], 1.0f / s_aNumAnimH[ANIM_VANISH]};
+        float aAnimSizeV[2] = {1.0f / s_aNumAnimV[ANIM_BLOOD], 1.0f / s_aNumAnimV[ANIM_VANISH]};
         sceVu0FVECTOR size = {42.0f, 82.0f, 1.0f, 1.0f};
         int anim_no = (_GetAnimNumH(ANIM_BLOOD) * _GetAnimNumV(ANIM_VANISH)) - 1;
         sceVu0FVECTOR color = {1.0f, 1.0f, 1.0f, FADE_ALPHA};
@@ -814,8 +814,8 @@ static void _CardFuncs_Draw_Vanish(struct CARD_WINDOW_ST_ *pWnd_)
     {
 
 
-        float aAnimSizeH[2] = {1.0f / s_aNumAnimH[0], 1.0f / s_aNumAnimH[1]};
-        float aAnimSizeV[2] = {1.0f / s_aNumAnimV[0], 1.0f / s_aNumAnimV[1]};
+        float aAnimSizeH[2] = {1.0f / s_aNumAnimH[ANIM_BLOOD], 1.0f / s_aNumAnimH[ANIM_VANISH]};
+        float aAnimSizeV[2] = {1.0f / s_aNumAnimV[ANIM_BLOOD], 1.0f / s_aNumAnimV[ANIM_VANISH]};
         sceVu0FVECTOR size = {80.0f, 160.0f, 1.0f, 1.0f};
         int anim_no = pWnd_->frame_phase / s_aAnimTime[ANIM_VANISH] % (s_aNumAnimH[ANIM_VANISH] * s_aNumAnimV[ANIM_VANISH]);
         sceVu0FVECTOR st = {aAnimSizeH[1] * (anim_no % s_aNumAnimH[ANIM_VANISH]),
@@ -982,16 +982,16 @@ static void _DrawFont(float x_, float y_, unsigned int color_, char *szFormat, .
     {
 
 #ifdef VERSION_JPN
-        vsnprintf(tmp, 512, szFormat, vlist);
+        vsnprintf(tmp, sizeof(tmp), szFormat, vlist);
 #else
         FsFontReplaceText(tmp, szFormat, vlist);
 #endif
-        tmp[511] = 0;
+        tmp[sizeof(tmp) - 1] = 0;
 
 
 
 #ifndef VERSION_JPN
-        tmp[510] = 0;
+        tmp[sizeof(tmp) - 2] = 0;
 #endif
     }
     else

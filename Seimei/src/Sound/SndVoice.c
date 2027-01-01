@@ -12,7 +12,6 @@
 #include "SndVoice.h"
 
 #define SND_VOICE_MAX 64        /* derived name */
-#define SND_NO_VOICE 81         /* what the play functions return on failure; derived name */
 #define SND_NO_SE 0xffff        /* derived name */
 #define SND_RAND_SE_BASE 10000  /* ids from here on name a group of sounds; derived name */
 #define SND_RAND_SE_MAX 8192    /* derived name */
@@ -82,6 +81,7 @@ static void _StreamOff(int vid)
         fssdsynthSeStreamOff(vid);
     }
 }
+
 
 
 

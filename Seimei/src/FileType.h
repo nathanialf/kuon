@@ -44,3 +44,7 @@ enum _FILETYPE_EN { /* derived name, as its enumerators' */
                     FILETYPE_MOVIE_MSG,
                     FILETYPE_RAND_SE,
 };
+
+/* Two more, far from the others. */
+#define FILETYPE_MDL_BND_FIX 128 /* derived name: a model's file read into the caller's buffer */
+#define FILETYPE_LOAD_TEX 129    /* derived name: the picture of the loading screen */

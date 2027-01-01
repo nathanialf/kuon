@@ -9,18 +9,18 @@
 #include "Script.h"
 #include "Sfx.h"
 #include "Tex.h"
+#include "sce/stddef.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
 
-#define NULL 0
 #define ARRAY_NUM(a) ((int)(sizeof(a) / sizeof((a)[0]))) /* derived name */
 
-/* An item's number is its kind times 10000 plus its place in the kind.  Derived names. */
-#define ITEM_TYPE(id) ((id) / 10000)
-#define ITEM_IDX(id) ((id) % 1000)
+/* Derived names. */
 #define ITEM_KIND_MAX 5
 #define ITEM_IDX_MAX 128
-#define ITEM_TYPE_BOOK 2
+
+
+
 #define MSG_ID_ITEM_NOTE 200000
 #define MSG_ID_BOOK 220000
 #define MSG_ID_ITEM_NAME 300100
@@ -435,7 +435,7 @@ int ItemMng_Add_Direct(unsigned short item_id_, short num_)
     struct {
         unsigned short type;
         unsigned short idx;
-    } Id; /* derived names: the base lists no scalar local here */
+    } Id; /* derived names */
 
 
 
@@ -993,15 +993,15 @@ static void _InitSequenceData(void)
 
 
 
-        memcpy(s_aSeq[0][1], aP0_Tool, sizeof(aP0_Tool));
-        memcpy(s_aSeq[0][3], aP0_Card, sizeof(aP0_Card));
-        memcpy(s_aSeq[0][4], aP0_Weapon, sizeof(aP0_Weapon));
-        memcpy(s_aSeq[0][2], aP0_Book, sizeof(aP0_Book));
+        memcpy(s_aSeq[0][ITEM_TYPE_TOOL], aP0_Tool, sizeof(aP0_Tool));
+        memcpy(s_aSeq[0][ITEM_TYPE_CARD], aP0_Card, sizeof(aP0_Card));
+        memcpy(s_aSeq[0][ITEM_TYPE_WEAPON], aP0_Weapon, sizeof(aP0_Weapon));
+        memcpy(s_aSeq[0][ITEM_TYPE_BOOK], aP0_Book, sizeof(aP0_Book));
 
-        s_aSeqSize[0][1] = ARRAY_NUM(aP0_Tool);
-        s_aSeqSize[0][3] = ARRAY_NUM(aP0_Card);
-        s_aSeqSize[0][4] = ARRAY_NUM(aP0_Weapon);
-        s_aSeqSize[0][2] = ARRAY_NUM(aP0_Book);
+        s_aSeqSize[0][ITEM_TYPE_TOOL] = ARRAY_NUM(aP0_Tool);
+        s_aSeqSize[0][ITEM_TYPE_CARD] = ARRAY_NUM(aP0_Card);
+        s_aSeqSize[0][ITEM_TYPE_WEAPON] = ARRAY_NUM(aP0_Weapon);
+        s_aSeqSize[0][ITEM_TYPE_BOOK] = ARRAY_NUM(aP0_Book);
     }
 
 
@@ -1096,15 +1096,15 @@ static void _InitSequenceData(void)
 
 
 
-        memcpy(s_aSeq[1][1], aP1_Tool, sizeof(aP1_Tool));
-        memcpy(s_aSeq[1][3], aP1_Card, sizeof(aP1_Card));
-        memcpy(s_aSeq[1][4], aP1_Weapon, sizeof(aP1_Weapon));
-        memcpy(s_aSeq[1][2], aP1_Book, sizeof(aP1_Book));
+        memcpy(s_aSeq[1][ITEM_TYPE_TOOL], aP1_Tool, sizeof(aP1_Tool));
+        memcpy(s_aSeq[1][ITEM_TYPE_CARD], aP1_Card, sizeof(aP1_Card));
+        memcpy(s_aSeq[1][ITEM_TYPE_WEAPON], aP1_Weapon, sizeof(aP1_Weapon));
+        memcpy(s_aSeq[1][ITEM_TYPE_BOOK], aP1_Book, sizeof(aP1_Book));
 
-        s_aSeqSize[1][1] = ARRAY_NUM(aP1_Tool);
-        s_aSeqSize[1][3] = ARRAY_NUM(aP1_Card);
-        s_aSeqSize[1][4] = ARRAY_NUM(aP1_Weapon);
-        s_aSeqSize[1][2] = ARRAY_NUM(aP1_Book);
+        s_aSeqSize[1][ITEM_TYPE_TOOL] = ARRAY_NUM(aP1_Tool);
+        s_aSeqSize[1][ITEM_TYPE_CARD] = ARRAY_NUM(aP1_Card);
+        s_aSeqSize[1][ITEM_TYPE_WEAPON] = ARRAY_NUM(aP1_Weapon);
+        s_aSeqSize[1][ITEM_TYPE_BOOK] = ARRAY_NUM(aP1_Book);
     }
 
 
@@ -1142,14 +1142,14 @@ static void _InitSequenceData(void)
 
 
 
-        memcpy(s_aSeq[2][1], aP2_Tool, sizeof(aP2_Tool));
-        memcpy(s_aSeq[2][3], aP2_Card, sizeof(aP2_Card));
-        memcpy(s_aSeq[2][4], aP2_Weapon, sizeof(aP2_Weapon));
-        memcpy(s_aSeq[2][2], aP2_Book, sizeof(aP2_Book));
+        memcpy(s_aSeq[2][ITEM_TYPE_TOOL], aP2_Tool, sizeof(aP2_Tool));
+        memcpy(s_aSeq[2][ITEM_TYPE_CARD], aP2_Card, sizeof(aP2_Card));
+        memcpy(s_aSeq[2][ITEM_TYPE_WEAPON], aP2_Weapon, sizeof(aP2_Weapon));
+        memcpy(s_aSeq[2][ITEM_TYPE_BOOK], aP2_Book, sizeof(aP2_Book));
 
-        s_aSeqSize[2][1] = ARRAY_NUM(aP2_Tool);
-        s_aSeqSize[2][3] = ARRAY_NUM(aP2_Card);
-        s_aSeqSize[2][4] = ARRAY_NUM(aP2_Weapon);
-        s_aSeqSize[2][2] = ARRAY_NUM(aP2_Book);
+        s_aSeqSize[2][ITEM_TYPE_TOOL] = ARRAY_NUM(aP2_Tool);
+        s_aSeqSize[2][ITEM_TYPE_CARD] = ARRAY_NUM(aP2_Card);
+        s_aSeqSize[2][ITEM_TYPE_WEAPON] = ARRAY_NUM(aP2_Weapon);
+        s_aSeqSize[2][ITEM_TYPE_BOOK] = ARRAY_NUM(aP2_Book);
     }
 }
