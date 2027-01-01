@@ -1,0 +1,376 @@
+#include "Movie.h"
+#include "Draw.h"
+#include "File.h"
+#include "Font.h"
+#include "Main.h"
+#include "Memory.h"
+#include "Pad.h"
+#include "Snd.h"
+#include "String.h"
+#include "VagStm.h"
+#include "Vu1.h"
+#include "../../src/fslib/fsmpg/fsmpg.h"
+#include "sce/stdio.h"
+#include "sce/string.h"
+
+typedef struct {
+    unsigned char *lpBuf;
+    int sizeBuf;
+    unsigned char path[64];
+    unsigned char bUse;
+    unsigned char unused[3];
+} MOVIE_PLAY; /* derived name */
+
+/* By GameSt.Pal50Hz and GameSt.VoiceLanguage. */
+static unsigned char *MovieFilePath[2][2][6] = {
+    {
+        {
+            (unsigned char *)"opening.pss",
+            (unsigned char *)"ending00.pss",
+            (unsigned char *)"ending01.pss",
+            (unsigned char *)"ending02.pss",
+            (unsigned char *)"mid.pss",
+            (unsigned char *)"indie.pss",
+        },
+        {
+            (unsigned char *)"opening.pss",
+            (unsigned char *)"ending0e.pss",
+            (unsigned char *)"ending1e.pss",
+            (unsigned char *)"ending2e.pss",
+            (unsigned char *)"mide.pss",
+            (unsigned char *)"indie.pss",
+        },
+    },
+    {
+        {
+            (unsigned char *)"opening.pas",
+            (unsigned char *)"ending00.pas",
+            (unsigned char *)"ending01.pas",
+            (unsigned char *)"ending02.pas",
+            (unsigned char *)"mid.pas",
+            (unsigned char *)"indie.pas",
+        },
+        {
+            (unsigned char *)"opening.pas",
+            (unsigned char *)"ending0e.pas",
+            (unsigned char *)"ending1e.pas",
+            (unsigned char *)"ending2e.pas",
+            (unsigned char *)"mide.pas",
+            (unsigned char *)"indie.pas",
+        },
+    },
+};
+
+/* By GameSt.Pal50Hz and GameSt.TextLanguage. */
+static unsigned char *MovieMessagePath[2][3][5] = {
+    {
+        {
+            (unsigned char *)"",
+            (unsigned char *)"mso/us/ending00.mso",
+            (unsigned char *)"mso/us/ending01.mso",
+            (unsigned char *)"mso/us/ending02.mso",
+            (unsigned char *)"mso/us/mid.mso",
+        },
+        {
+            (unsigned char *)"",
+            (unsigned char *)"mso/fr/ending00F.mso",
+            (unsigned char *)"mso/fr/ending01F.mso",
+            (unsigned char *)"mso/fr/ending02F.mso",
+            (unsigned char *)"mso/fr/midF.mso",
+        },
+        {
+            (unsigned char *)"",
+            (unsigned char *)"mso/ge/ending00G.mso",
+            (unsigned char *)"mso/ge/ending01G.mso",
+            (unsigned char *)"mso/ge/ending02G.mso",
+            (unsigned char *)"mso/ge/midG.mso",
+        },
+    },
+    {
+        {
+            (unsigned char *)"",
+            (unsigned char *)"mso/us/ending00PAL.mso",
+            (unsigned char *)"mso/us/ending01PAL.mso",
+            (unsigned char *)"mso/us/ending02PAL.mso",
+            (unsigned char *)"mso/us/midPAL.mso",
+        },
+        {
+            (unsigned char *)"",
+            (unsigned char *)"mso/fr/ending00PALF.mso",
+            (unsigned char *)"mso/fr/ending01PALF.mso",
+            (unsigned char *)"mso/fr/ending02PALF.mso",
+            (unsigned char *)"mso/fr/midPALF.mso",
+        },
+        {
+            (unsigned char *)"",
+            (unsigned char *)"mso/ge/ending00PALG.mso",
+            (unsigned char *)"mso/ge/ending01PALG.mso",
+            (unsigned char *)"mso/ge/ending02PALG.mso",
+            (unsigned char *)"mso/ge/midPALG.mso",
+        },
+    },
+};
+static unsigned char s_MovieMessageEndFlag = 0;
+static void *s_pMovieMessage = NULL;
+static void *s_pMovieMessageWork = NULL;
+static MOVIE_PLAY MoviePlay;
+
+static int InitMovie(void *lpWork);
+static int StartupMovie(void *lpWork, unsigned char *lpPath);
+static int CheckMoviePad(void);
+static int StartMovie(void *lpWork);
+static int PlayMovie(unsigned char *lpPath);
+static void LoadMovieMessage(int MovieId);
+static void SetMovieMessageMovie(void);
+static void ClearMovieMessage(void);
+static void _MovieMessage(int);
+
+/* The type of the movie library's streams: 3 at 50 Hz.  Derived name: the image has no copy of this function. */
+static unsigned short GetMovieType(void)
+{
+    return GameSt.Pal50Hz ? 3 : 2;
+}
+
+static int InitMovie(void *lpWork)
+{
+    MOVIE_PLAY *lpMovie = lpWork;
+
+    memset(lpMovie, 0, sizeof(MOVIE_PLAY));
+
+    lpMovie->sizeBuf = fsmpg_GetRequiredBufferSize(GetMovieType(), 0);
+    lpMovie->lpBuf = MemAllocAlign(lpMovie->sizeBuf, 16);
+    if (lpMovie->lpBuf == NULL)
+        return 0;
+
+    lpMovie->bUse = 1;
+    return 1;
+}
+
+/* Derived name: the image has no copy of this function. */
+static void LoadMovieMessage(int MovieId)
+{
+    if (s_pMovieMessage)
+        ClearMovieMessage();
+
+    FileRead((char *)MovieMessagePath[GameSt.Pal50Hz][GameSt.TextLanguage - 1][MovieId], -1,
+             (unsigned char **)&s_pMovieMessage, 1, 0, FILETYPE_MOVIE_MSG, 16);
+}
+
+static void SetMovieMessageMovie(void)
+{
+    int size;
+
+    if (s_pMovieMessage) {
+        size = fsmmo_GetMemorySize(s_pMovieMessage);
+        if (size) {
+            s_pMovieMessageWork = MemAllocAlign(size, 16);
+            if (s_pMovieMessageWork) {
+                fsmmo_Initialize(s_pMovieMessage, s_pMovieMessageWork);
+                fsmmo_SetBlurNum(2);
+                s_MovieMessageEndFlag = 0;
+                fsmpg_RegisterCallBack(_MovieMessage);
+            }
+        }
+    }
+}
+
+/* Derived name: the image has no copy of this function. */
+static void ClearMovieMessage(void)
+{
+    fsmpg_RegisterCallBack(NULL);
+
+    if (s_pMovieMessage)
+        MemFree(s_pMovieMessage);
+    if (s_pMovieMessageWork)
+        MemFree(s_pMovieMessageWork);
+    s_pMovieMessage = NULL;
+    s_pMovieMessageWork = NULL;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static int CheckMoviePad(void)
+{
+    PADDATA *lpPad = lpPadData[GameSt.padport];
+
+    PadUpdate();
+    if (lpPad->edge.bit.start)
+        return 1;
+
+    return 0;
+}
+
+/* Derived name: the image has no copy of this function. */
+static int StartupMovie(void *lpWork, unsigned char *lpPath)
+{
+    MOVIE_PLAY *lpMovie = lpWork;
+
+    sprintf((char *)MoviePlay.path, "%s%s", GetRootPath(), lpPath);
+    StringCorrectPath4Disc((char *)MoviePlay.path, 1);
+
+    SND_RebootSpu2();
+
+    if (!fsmpg_Startup(lpMovie->lpBuf, lpMovie->sizeBuf, GetVagMasterVolume(0), GetMovieType(), 0, 0, 0))
+        return 0;
+
+    fsmpg_SetPriority(64);
+    return 1;
+}
+
+/* Derived name: the image has no copy of this function. */
+static int StartMovie(void *lpWork)
+{
+    MOVIE_PLAY *lpMovie = lpWork;
+
+    return fsmpg_MovieStart((char *)lpMovie->path, lpMovie->lpBuf, lpMovie->sizeBuf, CheckMoviePad,
+                            GetVagMasterVolume(0), GetMovieType(), 0, 0, 0) != 0;
+}
+
+/* Derived name: the image has no copy of this function. */
+static int PlayMovie(unsigned char *lpPath)
+{
+    if (!InitMovie(&MoviePlay))
+        return 0;
+
+    if (!StartupMovie(&MoviePlay, lpPath))
+        return 0;
+    if (StartMovie(&MoviePlay) == 0)
+        return 0;
+
+    fsmpg_Quit();
+    SND_SetVol(0, 127);
+    MemFree(MoviePlay.lpBuf);
+    memset(&MoviePlay, 0, sizeof(MoviePlay));
+
+    return 1;
+}
+
+
+
+
+int SetKuonMovie(int MovieId)
+{
+
+    int MovieMessage = MovieId != 0 && MovieId != 5;
+    int Play;
+
+
+
+
+    if (MovieMessage) {
+        LoadMovieMessage(MovieId);
+        SetMovieMessageMovie();
+    }
+
+
+    Play = PlayMovie(MovieFilePath[GameSt.Pal50Hz][GameSt.VoiceLanguage][MovieId]);
+
+    if (MovieMessage)
+        ClearMovieMessage();
+
+
+    if (Play) {
+
+        TransFontTex();
+
+        ResetDraw();
+        Vu1SendProg();
+    }
+
+    return Play;
+}
+
+
+
+
+
+
+static void _MovieMessage(int)
+{
+
+
+    if (!s_pMovieMessageWork && s_MovieMessageEndFlag == 1)
+
+        return;
+
+
+    if (fsmmo_Exec()) s_MovieMessageEndFlag = 1;
+}

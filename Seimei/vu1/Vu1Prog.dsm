@@ -1,0 +1,174 @@
+/* derived name */
+; Vu1Prog.dsm: the VU1 microprograms, one VIF packet each
+;
+; Vu1SendProg (Vu1.c) and the drawing code send a packet by its symbol: a DMA ret tag
+; whose MPG loads the program at an address of VU1's micro memory. Programs that take
+; each other's place have the same address; GetMicroCodeMPG has them in C.
+;
+; One assembly unit: dvp-as numbers its local labels (.dma.N, .vif.N, .vu.N) through all
+; the programs without starting again, and MC_Scissor.vsm branches into two others.
+
+	.global Vu1ProgMCMatrix
+Vu1ProgMCMatrix:
+	DMAret *
+	STCYCL 4, 4
+	STMASK 0
+	STMOD direct
+	BASE 304
+	OFFSET 360
+	MPG 0x0, *
+	.include "MC_Matrix.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCClipAmbi
+Vu1ProgMCClipAmbi:
+	DMAret *
+	MPG 0x40, *
+	.include "MC_ClipFogAmbi.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCScrollClipAmbi
+Vu1ProgMCScrollClipAmbi:
+	DMAret *
+	MPG 0x40, *
+	.include "MC_ScrollClipFogAmbi.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCEnvClipAmbi
+Vu1ProgMCEnvClipAmbi:
+	DMAret *
+	MPG 0x40, *
+	.include "MC_EnvClipFogAmbi.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCClipAmbiPLight
+Vu1ProgMCClipAmbiPLight:
+	DMAret *
+	MPG 0x100, *
+	.include "MC_ClipFogAmbiPLightN.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCScrollClipAmbiPLight
+Vu1ProgMCScrollClipAmbiPLight:
+	DMAret *
+	MPG 0x100, *
+	.include "MC_ScrollClipFogAmbiPLightN.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCEnvClipAmbiPLight
+Vu1ProgMCEnvClipAmbiPLight:
+	DMAret *
+	MPG 0x100, *
+	.include "MC_EnvClipFogAmbiPLightN.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCClipJointAmbi
+Vu1ProgMCClipJointAmbi:
+	DMAret *
+	MPG 0x700, *
+	.include "MC_ClipJointFogAmbi.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCClipJointAmbiPLight
+Vu1ProgMCClipJointAmbiPLight:
+	DMAret *
+	MPG 0x500, *
+	.include "MC_ClipJointFogAmbiPLightN1.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCJointLight
+Vu1ProgMCJointLight:
+	DMAret *
+	MPG 0x200, *
+	.include "MC_JointFogLight.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCScrollJointLight
+Vu1ProgMCScrollJointLight:
+	DMAret *
+	MPG 0x200, *
+	.include "MC_ScrollJointFogLight.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCClipJointLight
+Vu1ProgMCClipJointLight:
+	DMAret *
+	MPG 0x300, *
+	.include "MC_ClipJointFogLight.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCScrollClipJointLight
+Vu1ProgMCScrollClipJointLight:
+	DMAret *
+	MPG 0x300, *
+	.include "MC_ScrollClipJointFogLight.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCMorphClipJointLight
+Vu1ProgMCMorphClipJointLight:
+	DMAret *
+	MPG 0x300, *
+	.include "MC_MorphClipJointFogLight.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCBase
+Vu1ProgMCBase:
+	DMAret *
+	MPG 0x400, *
+	.include "MC_SandEffect.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCShadowMake
+Vu1ProgMCShadowMake:
+	DMAret *
+	MPG 0x500, *
+	.include "MC_ShadowMake.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCShadowDraw
+Vu1ProgMCShadowDraw:
+	DMAret *
+	MPG 0x600, *
+	.include "MC_ShadowDraw.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCScissor
+Vu1ProgMCScissor:
+	DMAret *
+	MPG 0x400, *
+	.include "MC_Scissor.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCScissorTriangle
+Vu1ProgMCScissorTriangle:
+	DMAret *
+	MPG 0x700, *
+	.include "MC_ScissorTriangle.vsm"
+	.EndMPG
+	.EndDmaData
+
+	.global Vu1ProgMCMulti
+Vu1ProgMCMulti:
+	DMAret *
+	MPG 0x700, *
+	.include "MC_MultiBase.vsm"
+	.EndMPG
+	.EndDmaData

@@ -10,9 +10,9 @@ to change codegen. ICO's campaigns learned that the rule does not hold as
 prose: register pins, empty asm barriers, `do { } while (0)` wrappers and
 dead stores crept in as "ordinary C" and were retired later at a cost
 larger than matching without them. So the checker is mechanical and runs in
-the pre-commit hook on every staged source under src/.
+the pre-commit hook on every staged source under Seimei/ and src/.
 
-Refused, in the staged (or every tracked) source under src/:
+Refused, in the staged (or every tracked) source under Seimei/ and src/:
   1. inline assembly in any spelling: asm, __asm, __asm__, volatile or not.
      One form is not a crutch and passes: a statement whose whole template
      is a single instruction C cannot spell (MACHINE_ONLY: sync, ei, di),
@@ -73,7 +73,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ALLOW = REPO_ROOT / "tools" / "dev_native_allow.txt"
-SRC_RE = re.compile(r"^src/.*\.(c|cc|cpp|h|hpp|inc)$")
+SRC_RE = re.compile(r"^(Seimei|src)/.*\.(c|cc|cpp|h|hpp|inc)$")
 
 RULES = [
     ("inline assembly", re.compile(r"(?<![A-Za-z0-9_])(__asm__|__asm|asm)\s*(volatile\s*|__volatile__\s*)?[\(\{]")),
@@ -213,7 +213,7 @@ def staged_or_tracked() -> list[str]:
         staged = []
     if staged:
         return [f for f in staged if SRC_RE.match(f)]
-    tracked = subprocess.run(["git", "ls-files", "--", "src"], cwd=REPO_ROOT,
+    tracked = subprocess.run(["git", "ls-files", "--", "Seimei", "src"], cwd=REPO_ROOT,
                              capture_output=True, text=True, check=True).stdout.split()
     return [f for f in tracked if SRC_RE.match(f)]
 

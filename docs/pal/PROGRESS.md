@@ -4,14 +4,21 @@ Written by `tools/progress.py` on a tree that passes the gate (`build/pal/kuon.e
 
 | | matched | total | |
 |---|---:|---:|---:|
-| functions | 0 | 3863 | 0.00 % |
-| code bytes in functions | 0 | 1165044 | 0.00 % |
-| code range from source | 0 | 1184780 | 0.00 % |
-| data range from source | 0 | 249588 | 0.00 % |
-| bss range from source | 0 | 8439552 | 0.00 % |
+| functions | 3863 | 3863 | 100.00 % |
+| code bytes in functions | 1165044 | 1165044 | 100.00 % |
 
-The function table is a scan of the stripped ELF (`tools/survey_elf.py`), so the totals are that scan's. Everything not from source is written from the user's own ELF at build time.
+The function table is a scan of the stripped ELF (`tools/survey_elf.py`), so the totals are that scan's.
+
+| bytes of the segment | objects | linker | content tables | total |
+|---|---:|---:|---:|---:|
+| code | 1166284 | 18496 | 0 | 1184780 |
+| data | 93568 | 5312 | 150708 | 249588 |
+| bss | 8438087 | 1465 | 0 | 8439552 |
+
+`objects`: compiled from tracked source. `linker`: the alignment between the objects and the words `config/link.pal.lcf` writes. `content tables`: compiled from source whose values are read from the user's own ELF at build time (`config/data.pal.txt`; the strings such a table points to are counted under objects). Nothing else of the segment comes from that ELF.
 
 | directory | functions | bytes |
 |---|---:|---:|
-| unassigned | 0 / 3863 | 0 / 1165044 |
+| Seimei | 2660 / 2660 | 912832 / 912832 |
+| fslib | 248 / 248 | 63744 / 63744 |
+| sce | 955 / 955 | 188468 / 188468 |

@@ -83,7 +83,7 @@ from elftools.elf.elffile import ELFFile  # noqa: E402
 import debug_dump  # noqa: E402
 import gen_data_inc  # noqa: E402
 import kuon_version  # noqa: E402
-from gen_link import base_image, obj_path, read_matched  # noqa: E402
+from kuon_elf import base_image, obj_path, read_link_order  # noqa: E402
 from gen_ninja import read_flags  # noqa: E402
 from line_check import Obj, compile_g  # noqa: E402
 
@@ -113,7 +113,7 @@ class Base:
 
     def owners(self, src):
         """{name: (address, size)} of the functions and of the variables of a file; None without debug information."""
-        tail = "/Seimei/" + src.removeprefix("src/Seimei/")
+        tail = "/" + src
         path = next((q for q in self.dump.files if q.replace("\\", "/").endswith(tail)), None)
         if path is None:
             return None
@@ -247,9 +247,9 @@ def compare(p, named):
     """(sources, {source: what check() gives}) of the named files, or of every
     landed game file, whose detail goes to counter_check.txt."""
     flags = read_flags(p["flags"])
-    landed = {r[3] for r in read_matched(p["matched"])}
+    landed = set(read_link_order())
     row = {s: next((f for pre, f in flags if s.startswith(pre)), ("none", "")) for s in landed | set(named)}
-    sources = named or sorted(s for s in landed if row[s][0] == "mwcc" and s.startswith("src/Seimei/"))
+    sources = named or sorted(s for s in landed if row[s][0] == "mwcc" and s.startswith("Seimei/"))
     for s in named:
         if row[s][0] != "mwcc" or not (ROOT / s).exists():
             raise SystemExit(f"counter_check: {s} is not a game source")

@@ -6,55 +6,34 @@
 #   _site/index.html          the dashboard page (docs/index.html)
 #   _site/aug2/progress.json  the preview build's data (docs/aug2/, this branch)
 #   _site/aug2/PROGRESS.md
-#   _site/usa/progress.json   the retail target's data, read from branch `usa`
-#   _site/usa/PROGRESS.md     (docs/usa/ there) with `git show`
-#   _site/pal/...             the same for the European target, branch `pal`.
-#                             A branch that is absent, or has no data, leaves
-#                             a warning and no file, and the page then does
-#                             not offer that target
+#   _site/usa/..., pal/..., jpn/..., kor/...
+#                             the same for the USA, European, Japanese and Korean disc
 #   _site/progress.json       a root copy of the default target's data, the
 #   _site/PROGRESS.md         page's fallback when a <slug>/ fetch misses
 #
 # Only the files named in DATA_FILES are published from each docs/<slug>/,
 # not all of docs/: docs/ also holds the project's documentation, and a Pages
 # deploy is public, so the served set is named rather than taken as a
-# directory. A target on another branch is a "slug:branch" pair of OTHER.
+# directory.
 # =============================================================================
 set -euo pipefail
 
-SLUGS="aug2"
+SLUGS="aug2 usa pal jpn kor"
 DEFAULT_SLUG="aug2"
 DATA_FILES="progress.json PROGRESS.md"
-OTHER="usa:usa pal:pal"
 
 rm -rf _site
 mkdir -p _site
 
 for slug in $SLUGS; do
+    if [ ! -f "docs/$slug/progress.json" ]; then
+        echo "::notice title=Pages::docs/$slug/progress.json is not there; the page does not offer $slug."
+        continue
+    fi
     mkdir -p "_site/$slug"
     for f in $DATA_FILES; do
-        if [ -f "docs/$slug/$f" ]; then
-            cp "docs/$slug/$f" "_site/$slug/$f"
-        else
-            echo "::warning title=Pages::docs/$slug/$f is missing; the page will say so."
-        fi
+        cp "docs/$slug/$f" "_site/$slug/$f"
     done
-done
-
-# The runner's checkout holds one branch; one commit of each other is enough.
-for pair in $OTHER; do
-    slug="${pair%%:*}"; branch="${pair##*:}"
-    mkdir -p "_site/$slug"
-    if git fetch --no-tags --depth=1 origin "+refs/heads/$branch:refs/remotes/origin/$branch"; then
-        for f in $DATA_FILES; do
-            git show "refs/remotes/origin/$branch:docs/$slug/$f" > "_site/$slug/$f" 2>/dev/null || {
-                rm -f "_site/$slug/$f"
-                echo "::warning title=Pages::$branch:docs/$slug/$f is missing; the page will say so."
-            }
-        done
-    else
-        echo "::warning title=Pages::could not fetch branch $branch; the page will say so."
-    fi
 done
 
 if [ -d "_site/$DEFAULT_SLUG" ]; then
