@@ -8,7 +8,7 @@ written down before the first region is complete so the end state is the
 standard from the start.
 
 It is written for `aug2`, the preview build on `main` (`docs/DECISIONS.md`
-D7). `usa`, `pal` and `kor`, stripped retail ELFs, are built from the same sources; their
+D7). `usa`, `pal`, `jpn` and `kor`, stripped retail ELFs, are built from the same sources; their
 gate is the whole file. Branch `usa` is the earlier single-target tree.
 
 ## Phase 1 ended on 2026-12-31 (`aug2`)
@@ -167,10 +167,11 @@ read from the tree on 2026-12-31: done, partly or open.
   from its own text (`tools/version_text.py`), so a block for one moves no
   line of another. The stub `usa` and `kor` had, the register masks of `.reginfo`, is gone
   (`docs/DECISIONS.md`, "libgcc's `_eh.o` lands from GCC's text"); a target that
-  joins lists `src/sce/libgcc/_eh.c` in its link order. Open for `jpn`: `RhrCheckHit`
-  (`Rta.c`), 1 of 3842 functions, holds it out of the gate; when it is matched, the `held`
-  line of `tools/kuon_version.py` goes and `docs/jpn/PROGRESS.md` is written
-  (`docs/DECISIONS.md`, "`jpn` on `main`, held by one function"). `tools/quick_diff.py` works on a stripped ELF, with the names of the relay table.
+  joins lists `src/sce/libgcc/_eh.c` in its link order. Done for `jpn`: 3842 of
+  3842 (`docs/jpn/PROGRESS.md`), the same gate, its differences in
+  `docs/jpn/DIFFERENCES.md`; its last function, `RhrCheckHit`, needed the 31st
+  `inline` definition (`docs/INLINE_PROOF.md`, case F).
+  `tools/quick_diff.py` works on a stripped ELF, with the names of the relay table.
 - **F20 The repository's end shape is ICO's** (maintainer, 2026-12-31).
   When the prototype is whole, the other versions follow, one after the
   other, each carrying over as much as possible from those before it
@@ -183,8 +184,7 @@ read from the tree on 2026-12-31: done, partly or open.
   into them; they share the build layer). Names reach the stripped
   targets from the prototype's symbol table by pairing
   (`docs/TARGETS.md`), as far as the evidence carries. Open: the pairing tool is
-  there (`tools/relay_symbols.py`) and `usa`, `kor` and `pal` are done (F12); `jpn` is in
-  the tree and held by one function, `RhrCheckHit` (`Rta.c`).
+  there (`tools/relay_symbols.py`) and all four are done (F12).
 - **F21 Audit every exception as a crutch** (maintainer, 2026-12-31). At
   finishing, each thing that is not plain C written from the image is
   treated as a crutch until proven otherwise, and the proof is rerun, not
@@ -202,7 +202,7 @@ read from the tree on 2026-12-31: done, partly or open.
   pass: what was removed"): `tools/proof/audit.py` runs all of it again,
   `docs/AUDIT.md` holds the tables and the result. What is left there as a tie is
   a named difference from certainty, not a claim. Open: what is not measured of
-  libgcc's `_eh.o` (below); `pal` and `jpn` when they are targets. The derived text,
+  libgcc's `_eh.o` (below); what only `pal` or `jpn` has. The derived text,
   item by item ("fits" are the workers' counts from before the audit):
   - `sfx/PtclMng.c`: `(sceVu0FVECTOR *)(int)MRX1`, five uses
     (`docs/PTCLMNG_PROOF.md`).
@@ -289,7 +289,7 @@ read from the tree on 2026-12-31: done, partly or open.
   `-G 0 -O2` for libdev and `kpatch`, which was never varied ("Records added
   2026-12-31").
 - **F17 Whole-file equality** (`aug2`). The gate covers the whole file
-  since 2026-12-31: the loaded segment, the headers, every other section, the
+  since 2027-01-01: the loaded segment, the headers, every other section, the
   symbols, the relocations, the line tables and the debug records of 208 of 209
   source files (`tools/whole_file.py`; `docs/DECISIONS.md`, "The gate on the
   whole file"). What attested text does not make equal is a row of

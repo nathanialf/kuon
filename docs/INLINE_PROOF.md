@@ -14,7 +14,7 @@ has no test; any such row fails the run. The compiler is pinned by SHA-1.
 
 `docs/DECISIONS.md`, "Rulings by the heuristic", 1 (a ruling the maintainer left
 to the supervisor), grants the exception for the first 29 definitions named here;
-the thirtieth, `GetAlpha` (case E), is a later ruling of the supervisor on the
+`GetAlpha` (case E) and `RhrCheckHitParam` (case F) are later rulings of the supervisor on the
 same bar. They have landed (`SfxFormat.c`, `Rta.c`, `SfxCommon.h`, `SfxDraw.c`), each with a row
 in `tools/dev_native_allow.txt`. Ticket F21 of `docs/FINISHING.md` reruns this
 driver on the finished tree; an exception that then fails is taken out.
@@ -26,7 +26,8 @@ The question has two halves, and the compiler answers them separately.
 **The literal bar, "nothing else at all", is not met by any case.** What is left
 beside the keyword is one of two `#pragma` constructions, which
 `tools/check_dev_native.py` refuses. No form without the keyword and without a
-pragma was found for the four cases below. (Case D, `DrawOT.c`'s own product, needs none.)
+pragma was found for the five cases below, but for one that the types refute
+(case F). (Case D, `DrawOT.c`'s own product, needs none.)
 
 | Case | Keyword | What else gives the same bytes and symbols |
 | --- | --- | --- |
@@ -34,6 +35,7 @@ pragma was found for the four cases below. (Case D, `DrawOT.c`'s own product, ne
 | B. `Rta.c`, `RtaMemAlloc` (`@STRING@RtaMemAlloc__FUi`) | `inline` | the same |
 | C. the matrix product of the effect files, one definition in `SfxCommon.h` | `inline` or `static inline` | `#pragma push`, `inline_max_auto_size(32)`, `pop` round a `static` definition; or the friend |
 | E. `SfxDraw.c`, `GetAlpha` | `static inline` | `#pragma sym off` and `reset` round a `static` definition |
+| F. `Rta.c`, `RhrCheckHitParam` | `inline` or `static inline` | the friend; in the bytes alone also a pragma pair and a declaration in a block |
 
 A pragma in a project's header is ordinary for a CodeWarrior project of 2004. A
 C++ class wrapped round each of 28 functions of a C file is not; it is listed
@@ -46,14 +48,13 @@ keyword, on one condition ("The types in `.debug`"); the friend it does not.
 
 | Function | Form that gives equal bytes |
 | --- | --- |
-| `RhrCheckHitParam` (`Rta.c`) | a `switch` that calls two small static functions, each of which stores `*pHit = 1` |
 | `MakeRotMatrix` (`Rta.c`) | a macro |
 | `MulMatrix` (`DrawOT.c`) | a static function that calls four small static ones: load, two halves of the product, store |
 | `MakeWSMatrix`, `WldToScr` (`SfxDraw.c`) | plain `static`, they are under the limit |
 | `PlayNoAnim`'s matrix code (`Anim.c`) | landed without it |
 
-The smallest list is therefore 30 definitions: the 27 of `SfxFormat.c`,
-`RtaMemAlloc`, one in `SfxCommon.h` and `GetAlpha`. Taking the keyword from
+The smallest list is therefore 31 definitions: the 27 of `SfxFormat.c`,
+`RtaMemAlloc`, `RhrCheckHitParam`, one in `SfxCommon.h` and `GetAlpha`. Taking the keyword from
 any one of them breaks the symbol, order, bytes or type list named under
 Minimality. In `SfxFormat.c` and for `RtaMemAlloc` it has to be `inline` without
 `static`; for `GetAlpha` it has to be `static inline`, since `inline` alone names
@@ -83,7 +84,8 @@ with the image's list (column "Types in `.debug`" under "The game's sources" and
   types are listed under either spelling, and `RtaMemAlloc` has scalars only.
   Their evidence stays the symbol binding.
 - **E, `GetAlpha`: the evidence is this witness alone.** See "Case E".
-- No definition of the 30 is contradicted.
+- **F, `RhrCheckHitParam`: it agrees with the keyword**, beside the bytes.
+- No definition of the 31 is contradicted.
 
 ## Why, from the compiler's code
 
@@ -1067,7 +1069,7 @@ The candidate texts against the image: bytes of every function (relocations mask
 | SfxFormat.c | no keyword, the limit raised for the file | binding: erp_seo, erp_sei, erp_eo, erp_ei and 23 more; order: function order | breaks |  |
 | SfxFormat.c | `static inline` | binding: erp_seo, erp_sei, erp_eo, erp_ei and 23 more | breaks |  |
 | SfxFormat.c | no keyword, each function a friend in a C++ class, #pragma cplusplus on and off round it | bytes, bindings and order equal | equal |  |
-| Rta.c | no keyword | string: @STRING@RtaMemAlloc__FUi | breaks |  |
+| Rta.c | no keyword | bytes: RhrCheckHit; string: @STRING@RtaMemAlloc__FUi | breaks |  |
 | Rta.c | no keyword, the limit raised for the file | bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; string: @STRING@RtaMemAlloc__FUi | breaks |  |
 | Rta.c | `static inline` | string: @STRING@RtaMemAlloc__FUi | breaks |  |
 | Rta.c | no keyword, each function a friend in a C++ class, #pragma cplusplus on and off round it | bytes, bindings and order equal | equal |  |
@@ -1145,16 +1147,91 @@ The name `GetAlpha` is derived. That it is one function and not two is not shown
 | GetAlpha | plain, a #pragma round it: 188 switches, on and off | equal with: sym off | equal |
 <!-- /alpha -->
 
+## Case F: `RhrCheckHitParam`
+
+The one case whose bytes are not `aug2`'s. `RhrCheckHit` has the same instructions
+in `jpn` and `aug2`, and in `aug2` a plain function that calls one plain function a shape
+gives them. But there `GetMdlObjWMat` and `GetDist_` are functions of other files. In
+`jpn` they are static functions of `Rta.c`; its other functions have them expanded and
+`RhrCheckHit` calls them. So the helper was expanded and its own calls were not.
+
+The compiler refuses a plain helper at every pass, because the size it counts includes
+all that could be expanded below it. A function with the keyword is taken in the
+last pass whatever its size (0x4677ad to 0x4677be), and its calls stay. The rules are
+written out in `docs/DECISIONS.md`, "`jpn` on `main`, held by one function". The row with
+`inline_bottom_up_once off` turns that rule off, and the helper is refused.
+
+Each row compiles `Rta.c` as `jpn`'s text against the Japanese ELF and as `aug2`'s
+against the preview build. The last column compares `aug2`'s types, for the rows whose
+`jpn` bytes are equal and for the two plain forms. "Equal, refused": equal in all that is
+compared, and a construct the rules refuse. The declaration in a block and the pragma pair are
+refuted here by the types; with the parameter cast from `unsigned char *` and the
+SDK's types for the locals they would add none, and then only the rules refuse them.
+
+<!-- hit -->
+46 rows, 0 untested: 43 breaks, 2 equal, 1 equal, refused
+
+| Item | Test | Result | Verdict | Types in `.debug` |
+| --- | --- | --- | --- | --- |
+| RhrCheckHitParam | `static inline`, as landed | jpn: all 16 functions equal; aug2: bytes, bindings and order equal | equal | silent |
+| RhrCheckHitParam | `inline` alone | jpn: all 16 functions equal; aug2: bytes, bindings and order equal | equal | silent |
+| RhrCheckHitParam | plain `static` | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes: RhrCheckHit | breaks | not this form: it adds a type the image lacks in Rta.c |
+| RhrCheckHitParam | plain, not static | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes: RhrCheckHit | breaks |  |
+| RhrCheckHitParam | written out in the caller | jpn: RhrCheckHit 788 bytes, want 668; differ: RhrCheckHit; aug2: bytes: RhrCheckHit | breaks |  |
+| RhrCheckHitParam | a macro | jpn: RhrCheckHit 788 bytes, want 668; differ: RhrCheckHit; aug2: bytes: RhrCheckHit | breaks |  |
+| RhrCheckHitParam | one plain function a shape | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks | not this form: it adds a type the image lacks in Rta.c |
+| RhrCheckHitParam | one function a shape, the keyword on these | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
+| RhrCheckHitParam | one plain function a shape, the keyword on the helper | jpn: RhrCheckHit 444 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
+| RhrCheckHitParam | one function a shape, the keyword on all three | jpn: RhrCheckHit 444 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
+| RhrCheckHitParam | `static inline`, the compiler's last-pass rule off: #pragma inline_bottom_up_once off | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_depth(0) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMngSetMat, RtaMngUpdate_CalcRta, RtaMngMakeRtaData, RtaMngInit; aug2: bytes: RhrCheckHit, RtaMngSetMat, RtaMngUpdate_CalcRta, RtaMngMakeRtaData and 1 more | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_depth(1) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes: RhrCheckHit | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_depth(2) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_depth(3) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_depth(4) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_depth(5) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_depth(6) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_depth(7) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_depth(8) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_max_size(64) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMngSetMat, RtaMngUpdate_CalcRta; aug2: bytes: RhrCheckHit, RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_max_size(128) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes: RhrCheckHit | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_max_size(200) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes: RhrCheckHit | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_max_size(256) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_max_size(300) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_max_size(400) | jpn: RhrCheckHit 788 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_max_size(1000) | jpn: RhrCheckHit 788 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_depth(0) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMngSetMat, RtaMngUpdate_CalcRta, RtaMngMakeRtaData, RtaMngInit; aug2: bytes: RhrCheckHit, RtaMngSetMat, RtaMngUpdate_CalcRta, RtaMngMakeRtaData and 1 more | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_depth(1) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_depth(2) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_depth(3) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_depth(4) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_depth(5) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_depth(6) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_depth(7) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_depth(8) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_max_size(64) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMngSetMat, RtaMngUpdate_CalcRta; aug2: bytes: RhrCheckHit, RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_max_size(128) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R; aug2: bytes: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_max_size(200) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R; aug2: bytes: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_max_size(256) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_max_size(300) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_max_size(400) | jpn: RhrCheckHit 788 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_max_size(1000) | jpn: RhrCheckHit 788 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat, RtaMngUpdate_CalcRta; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |  |
+| RhrCheckHitParam | one plain function a shape, the two called functions declared again in its block | jpn: all 16 functions equal; aug2: bytes, bindings and order equal | breaks | not this form: it adds a type the image lacks in Rta.c |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_bottom_up off, inline_depth(2) | jpn: all 16 functions equal; aug2: bytes, bindings and order equal | breaks | not this form: it adds a type the image lacks in Rta.c |
+| RhrCheckHitParam | a friend in a C++ class, #pragma cplusplus on and off round it | jpn: all 16 functions equal; aug2: bytes, bindings and order equal | equal, refused | silent |
+<!-- /hit -->
+
 ## Minimality
 
 The keyword removed from one function at a time.
 
 <!-- minimal -->
-30 rows, 0 untested: 30 needed
+31 rows, 0 untested: 31 needed
 
 | Item | Test | Result | Verdict | Types in `.debug` |
 | --- | --- | --- | --- | --- |
 | Rta.c: RtaMemAlloc | keyword removed here alone | string: @STRING@RtaMemAlloc__FUi | needed | silent |
+| Rta.c: RhrCheckHitParam | keyword removed here alone | bytes: RhrCheckHit | needed | not this form: it adds a type the image lacks in Rta.c |
 | SfxCommon.h: SFX_MUL_MATRIX | keyword removed here alone | SfxMng.c: bytes: _SubFunc_Plume_Move, __SFXMNG_Ground_Act, __SFXMNG_Ground_Init, __SFXMNG_CallSfx_Act and 3 more; SfxCommon.c: bytes: SfxCalc_MakeMatrix_SPYRT, SfxCalc_MakeRotTransMatrix_I; SfxDraw.c: bytes: SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld; SfxFlicker.c: bytes: _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D; SfxDomanString.c: bytes: SfxDomanString_Draw; PtclMng.c: bytes: _Model2_SetMdlParamToMdlMng, __SFX_ActModel2, __SFX_InitModel2, __SFX_ActPlume and 15 more | needed | not this form: it adds a type the image lacks in SfxFileIO.c, SfxPLight.c, SfxScriptIF.c |
 | SfxDraw.c: GetAlpha | keyword removed here alone | nothing breaks | needed | not this form: it adds a type the image lacks in SfxDraw.c |
 | SfxFormat.c: erp_linear | keyword removed here alone | binding: erp_linear | needed | silent |

@@ -14,7 +14,7 @@ it.
 
 | subject | stands | replaced or narrowed |
 |---|---|---|
-| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment and, by "The gate on the whole file" (2026-12-31), on the rest of the file but the rows of `config/open.aug2.txt`; `usa`, `kor` and `pal` beside it on `main` ("`usa` on `main`", "`kor` on `main`", "`pal` on `main`", 2026-12-31), gate on the whole file; `jpn` in the tree but not configured ("`jpn` on `main`, held by one function") | D2 "the gate is the whole file": `usa` only |
+| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment and, by "The gate on the whole file" (2027-01-01), on the rest of the file but the rows of `config/open.aug2.txt`; `usa`, `kor`, `pal` and `jpn` beside it on `main` ("`usa` on `main`", "`kor` on `main`", "`pal` on `main`", "`jpn` on `main`, held by one function", all 2026-12-31), gate on the whole file | D2 "the gate is the whole file": `usa` only |
 | Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere; the table untracked except the names in the progress data | D4 "named by address": `usa` only. Its rule on other projects stands |
 | Game compiler and flags | D8, "Status of D1 and D8", "the measured table"; "Each element of the game row" and "`bottomup` and the link alignments" (2026-12-31): inferred, 3.0b38, the row of `config/flags.aug2.txt`; `-g` and `cats off` by "The whole file against the base" and "Rulings on the whole file" | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup`, its `-O4,p -opt nointrinsics` by `-Op -opt level=4` |
 | Compiler process | "The developer's compiler process" (2026-12-31): one process in link order, which had compiled `sghKoma.c` before | "The compiler process carries state from file to file": its open study is this record |
@@ -23,12 +23,12 @@ it.
 | `crt0` | "D3, `crt0` settled": CodeWarrior's assembler | "D3, open: `crt0`" |
 | Assembly | D6: the `gcc2_compiled.` marker test, the operand forms, the VU0 statements, SDK statements with a row (several instructions and clobbers, `src/sce/` only) | D6 "one instruction, no clobber list" for marked SDK objects; D6 "Not accepted: `libkernl/cache.c`" was about ICO's file-scope assembly; the file has since landed as C |
 | Kernel patch code | "D6 corrected": C, built at build time, 2.9 compiler with the 2.10 assembler | the paragraph before it, "written as assembly source" |
-| `inline` in game code | refused but for 30 definitions: "The bar for an `inline` exception" and "Rulings by the heuristic", 1 (2026-12-31); `docs/INLINE_PROOF.md` | "D6, the `inline` keyword in game code"; its withdrawal, "Open: the `inline` keyword" and "`inline`: no more asking", as far as the 30 go |
+| `inline` in game code | refused but for 31 definitions: "The bar for an `inline` exception", "Rulings by the heuristic", 1, and "`RhrCheckHitParam` is the 31st" (2026-12-31); `docs/INLINE_PROOF.md` | "D6, the `inline` keyword in game code"; its withdrawal, "Open: the `inline` keyword" and "`inline`: no more asking", as far as the 31 go |
 | Prebuilt libraries | "The movie message library was built with a later CodeWarrior", "The prebuilt libraries are whole" (2026-12-31) | |
 | VU1 programs | "VU1 microprograms are source" (2026-12-31) | |
 | Publishing | D5; of names, "D7 amended" and "Rulings by the heuristic", 2 | |
 | Initialised data | constants in code are typed, content tables are generated ("Constants in code are typed", 2026-12-31) | "in doubt, generate" (a supervisor's instruction of the same day) |
-| Whole file | "The gate on the whole file", "Rulings on the whole file", "Layout follows the base's line rows; counters stay a measure" (2026-12-31) | "The whole file against the base": its table is of that day, `docs/aug2/WHOLE_FILE.md` is the state |
+| Whole file | "The gate on the whole file" (2027-01-01), "Rulings on the whole file", "Layout follows the base's line rows; counters stay a measure" (2026-12-31) | "The whole file against the base": its table is of that day, `docs/aug2/WHOLE_FILE.md` is the state |
 | Witnesses | line table and counter: reports, not gates ("Records added 2026-12-31"); type records too ("Rulings on the whole file", 3) | |
 | Crutches | "What a crutch is; claims may be dropped for the right code" (2026-12-31) | |
 | Steering the inliner | nothing is added ("Records added 2026-12-31") | |
@@ -461,7 +461,7 @@ Measured 2026-12-30 (`readelf`, `tools/survey_elf.py`):
   carries no symbol, line or debug record. Whole-file equality (symbol
   table, `.debug`, `.line`, `.relmain`) is the end state and a finishing
   ticket.
-  > Superseded 2026-12-31 by "The gate on the whole file": nothing is a stub any
+  > Superseded 2027-01-01 by "The gate on the whole file": nothing is a stub any
   more and the gate goes beyond the segment.
 - The symbol table is read from the user's own ELF at build time
   (`tools/gen_link.py` `base_symbols`); it is not tracked.
@@ -2014,6 +2014,9 @@ sources, by the way "`usa` on `main`" set. What is its own:
 
 ### `jpn` on `main`, held by one function (2026-12-31)
 
+> The hold ended the same day: "`RhrCheckHitParam` is the 31st `inline` definition"
+> below. `jpn` is a configured target. What follows is the record of the search.
+
 The Japanese ELF's text and configuration are in the shared tree, in the way
 "`usa` on `main`" set. Of its 3842 functions one is not matched: `RhrCheckHit`
 (`Rta.c`, 0x169940). So `jpn` is not a configured target: `held` in
@@ -2087,7 +2090,7 @@ is what rule 3 gives: taken in the last pass, no pass is left for its calls.
 **The text that gives the disc's bytes** is one helper with the whole `switch` in it,
 written `static inline`; it was predicted from rule 3 and was equal in the first
 compile. A measurement, not in the tree, because the keyword is refused in game
-code beyond the 30 ruled definitions:
+code beyond the ruled definitions (30 then):
 
 | form, `jpn` | `RhrCheckHit` |
 |---|---|
@@ -2111,7 +2114,7 @@ the tree's text; the same without the keyword adds `_RHR_PARAM_ST`,
 `RHR_MATRIX` and their arrays, which the image lacks. The `unsigned char *` and the casts
 of the three helpers in the tree are there only to keep those types out.
 
-**Open, for a ruling:** `RhrCheckHitParam` as the 31st `inline` definition, for every version.
+This was open for a ruling, and is ruled: "`RhrCheckHitParam` is the 31st `inline` definition".
 
 **What is `jpn`'s own:**
 
@@ -2352,7 +2355,43 @@ does show it: intervals that were equal in `VagStm.c`, `SndVoice.c` and
    are the Metrowerks project template the developer's file came from ("The
    command file is tracked").
 
-### The gate on the whole file (2026-12-31)
+### `RhrCheckHitParam` is the 31st `inline` definition, and `jpn` is a target (2026-12-31)
+
+Ruling of the supervisor on "`jpn` on `main`, held by one function", by the
+maintainer's direction to decide by what the developers wrote. The helper of the
+hit check in `Rta.c` (derived name) is one function with the whole `switch`,
+`static inline`, one text for all five targets. The reasons:
+
+- `jpn`'s bytes show the helper expanded and the two functions it calls standing as
+  calls, while the file's other functions have those two expanded. The compiler's
+  code has one rule that gives this, and it is for a function with the keyword
+  (taken in the last pass whatever its size, 0x4677ad to 0x4677be).
+- `aug2`'s `.debug` lists neither `_RHR_PARAM_ST` nor `RHR_MATRIX`, which a plain
+  function with that parameter and local adds. The casts that hid the two types
+  in the tree are gone.
+- What else is equal in both: the function as a friend in a C++ class, which sets
+  the same bit. What is equal in the bytes and adds types that `aug2` lacks: the two
+  called functions declared again in a block, and the pragma pair
+  `inline_bottom_up off` with `inline_depth(2)`. Written with the casts neither
+  would add a type, so there it is the rule that refuses them, a declaration trick and
+  a pragma attested nowhere in the game.
+
+`tools/proof/inline_proof.py`, part `hit`, compiles 46 forms against `jpn`'s bytes
+and `aug2`'s bytes and types (`docs/INLINE_PROOF.md`, case F); `minimal` reports 31 of
+31 needed. The `held` line is gone and `gate-all` builds five targets.
+`config/flags.jpn.txt` has `kor`'s rows ("Flags that change nothing are gone", "The
+audit's first pass", 5): the whole file is the same with them.
+
+**Not extended to `SetMdlObjWMat` and `GetWindVec`** ("Rta.c: two helpers stay typed
+and open"). The rule says nothing about them: both are under the limits (expanded
+from `inline_max_size` 68 and 84 on, of 256), so plain text is expanded in the
+first pass, and `Rta.c`'s functions are equal in all five targets with and without the
+keyword on either. The keyword on both would take the 15 surplus types of `Rta.c`'s
+`.debug`, 14 by `SetMdlObjWMat` and 1 by `GetWindVec`, and none would be missing. An
+untyped local does that without a keyword, so the bar is not met. The surplus
+stays 5543 bytes; `RhrCheckHitParam` did not move it.
+
+### The gate on the whole file (2027-01-01)
 
 This carries out item 2 of "Layout follows the base's line rows; counters stay a
 measure". `tools/check_elf.py --gate` on `aug2` still asks for the loaded segment

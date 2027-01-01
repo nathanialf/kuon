@@ -5,11 +5,11 @@
 | `aug2` | `main` | preview build of 2004-08-02, `VER = 1.00` | `SLUS_210.07` | 5678284 | `7124b436f61ebbe5944e4b50b7d4c04475711c11` |
 | `usa` | `main` | USA retail, SLUS-21007, `VER = 1.02` | `SLUS_210.07` | 1409200 | `daaee74780e8294dd27f06c8649a1d08a141734b` |
 | `pal` | `main` | PAL retail, SLES-53411, `VER = 1.01` | `SLES_534.11` | 1434928 | `bd495fc0bb5b905b2459ac2441622d19c33bad42` |
-| `jpn` | `main`, held: one function open | Japanese retail, SLPS-25329, `VER = 1.10` | `SLPS_253.29` | 1394992 | `da035f4d0075fa441ebb2a202e1d7785f40b5769` |
+| `jpn` | `main` | Japanese retail, SLPS-25329, `VER = 1.10` | `SLPS_253.29` | 1394992 | `da035f4d0075fa441ebb2a202e1d7785f40b5769` |
 | `kor` | `main` | Korean retail, SLKA-25171, `VER = 1.01` | `SLKA_251.71` | 1404592 | `681ff3bb7e34d5c147d1d99aea4a01cf01a223e8` |
 
 `main` rebuilds the preview build by the maintainer's ruling of 2026-12-30
-(`docs/DECISIONS.md` D7), and `usa`, `pal` and `kor` from the same sources (F12). Branch `usa`
+(`docs/DECISIONS.md` D7), and `usa`, `pal`, `jpn` and `kor` from the same sources (F12). Branch `usa`
 has the earlier single-target tree. The `SYSTEM.CNF` of `aug2` and `usa` reads `BOOT2 =
 cdrom0:\SLUS_210.07;1` (read by `tools/extract_elf.py`). The retail disc's
 volume date is 2004-09-21.
@@ -106,23 +106,21 @@ is `aug2`'s (`sghKoma.c` before the game), the linker's `-keeplocal off` is
 building `kor` needs both discs. What it differs in is in
 `docs/kor/DIFFERENCES.md`.
 
-### `jpn`, held
+### `jpn`
 
 The same tools and the same rows (`config/flags.jpn.txt`), without the game's
-`-g`. 3841 of the 3842 functions come out equal under them when the last,
-`RhrCheckHit` of `Rta.c`, is set aside; until it is matched the target is not
-configured (`held` in `tools/kuon_version.py`) and `gate-all` does not build it.
-The build is 3.0b38: with 3.0b52 for the game, 121 functions differ for 1. What
-was tried on the one function, and what is the target's own, is in
-`docs/DECISIONS.md`, "`jpn` on `main`, held by one function"; what it differs in is
-in `docs/jpn/DIFFERENCES.md`. Building it needs `aug2`'s disc too.
+`-g`. All 3842 functions come out equal under them and the whole file has the
+disc's SHA-1. The build is 3.0b38: with 3.0b52 for the game, 121 functions differ
+for 1, measured before the last function was matched (`docs/DECISIONS.md`, "`jpn` on
+`main`, held by one function"). What it differs in is in `docs/jpn/DIFFERENCES.md`.
+Building it needs `aug2`'s disc too.
 
 ## Other targets
 
 Every other known version is under "Known versions". The FromSoftware
 IRX modules on the disc (`FSSD.IRX`, `FSSDIVAG.IRX`, `FSSDSYTH.IRX`,
 `FSMFSTRM.IRX`) are candidates too; `aug2`, `jpn` and `kor` carry them with
-their symbol tables ("Known versions"). `usa`, `pal` and `kor` have joined `main`, their
+their symbol tables ("Known versions"). `usa`, `pal`, `jpn` and `kor` have joined `main`, their
 differences inline in the shared files as `VERSION_<SLUG>` blocks, never a
 per-target copy (D7, `docs/FINISHING.md` F12); any later target joins the same
 way.
@@ -326,7 +324,7 @@ as its only source, or sources that disagree.
 
 | region | title, publisher | product code | release date | format | languages | state here |
 |---|---|---|---|---|---|---|
-| Japan | 九怨 -kuon-, FromSoftware [a] | SLPS-25329 (read, b) | 2004-04-01 [a, b] | DVD-5 [b] | Japanese [b] | `jpn`, branch `main`: held, one function open |
+| Japan | 九怨 -kuon-, FromSoftware [a] | SLPS-25329 (read, b) | 2004-04-01 [a, b] | DVD-5 [b] | Japanese [b] | `jpn`, branch `main` |
 | Asia | Kuon, FromSoftware [c] | SCAJ-20078 [c] | 2004-04-01 [c], *unverified* | DVD-5 [c] | Japanese [c], *unverified* | not held under this code; Redump gives it and SLPS-25329 one entry with one image, `jpn`'s [o] |
 | Korea | 구원, YBM Sisa.com [d, e]; publisher field `YBMSISA.COM` (read) | SLKA-25171 (read, d) | 2004-06-24 [d, e] | DVD-5 [d] | Korean text, Japanese voices [d] | `kor`, branch `main` |
 | preview | no title on the disc; publisher field `AGETEC` (read) | SLUS-21007 (read, from the boot file's name) | none; built 2004-08-02 (read, f) | DVD-R [f] | English text (read, the font's path in the ELF) | `aug2`, branch `main`: the main target |

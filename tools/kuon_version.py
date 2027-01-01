@@ -5,9 +5,8 @@ USA retail disc SLUS-21007 (on both discs SYSTEM.CNF names the boot ELF
 `SLUS_210.07`), `pal`, the European disc SLES-53411 (`SLES_534.11`), `jpn`, the
 Japanese disc SLPS-25329 (`SLPS_253.29`), and `kor`, the Korean disc SLKA-25171
 (`SLKA_251.71`). A target is configured when config/sha1sums.<slug>.txt exists
-and no `held` below names what it waits for: `aug2`, `usa`, `pal` and `kor` on
-branch `main`, from the same sources (VERSION_<SLUG> blocks, tools/version_text.py).
-`jpn` is there too and held (docs/DECISIONS.md D7, docs/TARGETS.md).
+and no `held` below names what it waits for: all five on branch `main`, from
+the same sources (VERSION_<SLUG> blocks, tools/version_text.py).
 `VERSION=<slug>` picks one, otherwise the first configured in VERSIONS order.
 Another target (another region, the disc's IRX modules) joins by adding its
 slug here and its config files, with its differences inline in the shared
@@ -83,10 +82,6 @@ DISCS = {
         "image": "Kuon_JPN.iso",
         "text": (0x100000, 0x219994),
         "described_by": "aug2",  # stripped, as `usa`
-        # Not a configured target while this line stands (docs/DECISIONS.md,
-        # "`jpn` on `main`, held by one function"). Its text is in the tree;
-        # `VERSION=jpn tools/build.sh gate` builds it and fails.
-        "held": "RhrCheckHit (Seimei/src/Rta.c) differs",
         # A new compiler process, as `usa`. Its link order is another than the
         # rest's, the order it was compiled in is not: SetScreenPointLight of
         # Title.c shows that no helper call of SfxFileIO.c came before it, which
