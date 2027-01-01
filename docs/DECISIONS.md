@@ -15,6 +15,7 @@ it.
 | subject | stands | replaced or narrowed |
 |---|---|---|
 | Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment and, by "The gate on the whole file" (2027-01-01), on the rest of the file but the rows of `config/open.aug2.txt`; `usa`, `kor`, `pal` and `jpn` beside it on `main` ("`usa` on `main`", "`kor` on `main`", "`pal` on `main`", "`jpn` on `main`, held by one function", all 2026-12-31), gate on the whole file | D2 "the gate is the whole file": `usa` only |
+| Branch per target | "A branch per target" (2027-01-01) | D7 "one branch per version" while a version is matched |
 | Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere; the table untracked except the names in the progress data; "Names and removed variables: the last pass", 1 and 2 (names from the IOP drivers, tags before typedefs) | D4 "named by address": `usa` only. Its rule on other projects stands |
 | Game compiler and flags | D8, "Status of D1 and D8", "the measured table"; "Each element of the game row" and "`bottomup` and the link alignments" (2026-12-31): inferred, 3.0b38, the row of `config/flags.aug2.txt`; `-g` and `cats off` by "The whole file against the base" and "Rulings on the whole file" | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup`, its `-O4,p -opt nointrinsics` by `-Op -opt level=4` |
 | Compiler process | "The developer's compiler process" (2026-12-31): one process in link order, which had compiled `sghKoma.c` before | "The compiler process carries state from file to file": its open study is this record |
@@ -2506,6 +2507,39 @@ What the comparison found, each measured by it or by a scratch link:
    process was a new one (`usa`, `jpn`) the tool compiles first the earlier files that
    call runtime helpers; without them `KnMenuModelMng_Draw`, `MenuItemMng_Update`
    and `__sghKoma_AnimeMove` differ in one register on `usa`.
+
+### A branch per target (2027-01-01)
+
+`docs/FINISHING.md` F20 asks for ICO's end shape: `main` builds every target, and
+each target has a branch with its single-target tree as history. In ICO such a
+branch is a tree that was finished alone, then frozen but for hotfixes, and carries
+main's shared build layer file for file (its `README.md`, "Targets and branches",
+and `tools/check_shared_layer.sh`). What is true here, and what follows:
+
+1. **`aug2` has such a tree**: `3abbbc8`, the first parent of `ed7575d`, by which
+   `usa` joined. Its `docs/aug2/PROGRESS.md` has 3853 of 3853 functions. Under
+   today's shared layer its loaded segment is equal, and the rest of the file
+   fails the gate that came later: `.reginfo`, the place of `sMmoData`, and the
+   `.debug` of `menu_util.c` and `MenuTD.c`. All of these `main` corrected after
+   `3abbbc8`. So the branch is that commit, then main's text for the target, as
+   ICO ports a fix to a frozen branch.
+2. **`usa`, `pal`, `jpn` and `kor` never had one.** Branch `usa` stopped at 805 of
+   3856 functions (`12c67cd`), the other three at a configuration without source.
+   All were finished on `main`, from shared sources. None is made up: each branch
+   keeps its own commits as they are, and one commit on top, whose message names
+   the commit of `main`, holds main's text for the target.
+3. **The text** is what `tools/version_text.py` gives the compiler on `main`. So a
+   branch has no version blocks, as in ICO, and its game sources keep `aug2`'s line
+   layout. `tools/layout_lines.py` owns them on a stripped target too, where it
+   has no lines to check them against; clang-format would move them.
+4. **The shared layer** is `tools/` without `dev_native_allow.txt` and
+   `content_allow.txt` (each lists sites of its own branch's sources), `build.sh`,
+   `.github/`, `docs/index.html`, `.clang-format` and `.gitignore`. ICO's check leaves
+   the last two out; here nothing in them belongs to one target.
+5. **`config/link_order.aug2.txt` is on branch `jpn` too**: that target was compiled
+   in `aug2`'s order (`compiled_in_order_of`).
+6. **The documents** are main's, with the target's own directory of `docs/` alone;
+   `README.md` is written for the branch.
 
 ### The effect files' shared constants (2027-01-01)
 

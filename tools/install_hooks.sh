@@ -3,7 +3,8 @@
 #   pre-commit  IP scan, crutch check, typed-table check, format check, then the gate of every
 #               configured target and a refresh of the progress files
 #   pre-push    the gate again on the tip being pushed (the backstop for a
-#               commit made with --no-verify)
+#               commit made with --no-verify); for the branch of a target also
+#               the shared layer, which has to be that of origin/main
 # Re-run whenever a hook body changes.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -57,6 +58,11 @@ while read -r local_ref local_sha remote_ref remote_sha; do
         failed=1
         continue
     fi
+    case "$remote_ref" in
+        refs/heads/aug2|refs/heads/usa|refs/heads/pal|refs/heads/jpn|refs/heads/kor)
+            if [[ -x tools/check_shared_layer.sh ]] &&
+               ! tools/check_shared_layer.sh "${remote_ref#refs/heads/}" "$local_sha"; then failed=1; fi ;;
+    esac
     if ! tools/build.sh gate-all >/dev/null 2>&1; then
         echo "pre-push: GATE FAILED on $local_ref: refusing push (run tools/build.sh gate-all)." >&2
         failed=1
