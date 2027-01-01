@@ -1,71 +1,66 @@
-# kuon
+# kuon, branch `jpn`
 
-A matching decompilation of Kuon (FromSoftware, 2004, PlayStation 2): C
-source that, compiled and linked with the developer's own tools, gives the
-game's boot ELF.
+A source tree for Kuon (FromSoftware, 2004, PlayStation 2) that rebuilds the
+boot ELF of the Japanese disc, SLPS-25329 (`SLPS_253.29`, `VER = 1.10`), with the
+developer's own compiler and linker. It builds this one target. Work goes on on
+[`main`](https://github.com/nathanialf/kuon), which builds all five from one set of
+sources; its `README.md`, "Targets and branches", lists them.
 
-There are five targets, one branch each (`docs/DECISIONS.md` D7):
+All 3842 functions come from source (`docs/jpn/PROGRESS.md`).
+The gate compares the whole file: the rebuilt ELF has the disc's SHA-1,
+`da035f4d0075fa441ebb2a202e1d7785f40b5769`. The ELF is stripped; the names are
+those of the preview build of 2004-08-02 (branch `aug2`), carried over by pairing the two
+ELFs (`docs/TARGETS.md`, "Names for the other targets").
 
-| slug | branch | base ELF | what every commit proves |
-|---|---|---|---|
-| `aug2` | `main` | the preview build of 2004-08-02 | the loaded segment is equal: address, size, every byte |
-| `usa` | `usa` | the USA retail disc, SLUS-21007 | the whole file has the disc's SHA-1 |
-| `pal` | `pal` | the European disc, SLES-53411 | the same; ready, not started: no source yet |
-| `jpn` | `jpn` | the Japanese disc, SLPS-25329 | the same; ready, not started: no source yet |
-| `kor` | `kor` | the Korean disc, SLKA-25171 | the same; ready, not started: no source yet |
-
-Every known release, preview and promotional disc, held or not, is listed in
-`docs/TARGETS.md`, "Known versions".
-
-This branch is `jpn`, not started: it has the target's configuration and no
-source. The base ELF is stripped, so functions are named by address until
-something in the image names them.
-
-No game data is in this repository. You bring your own disc image; the
-build reads the ELF from it, and everything not yet written as source is
-taken from that ELF at build time (`docs/LEGAL.md`).
-
-## State
-
-Nothing comes from source yet (`docs/jpn/PROGRESS.md`). The whole ELF is
-written as stubs from your own ELF at build time (`tools/gen_link.py`) and
-linked with the developer's linker, and the result has the disc's SHA-1.
-What the ELF is, how it compares with the other targets and what is needed
-before the first source: `docs/TARGETS.md`, "The Japanese and Korean ELFs".
+No game data is in this repository. You bring your own disc image (`docs/LEGAL.md`).
 
 ## Build
 
 ```sh
+git clone -b jpn https://github.com/nathanialf/kuon.git
+cd kuon
 mkdir -p baserom
-ln -s "/path/to/your/Japanese disc image" baserom/Kuon_JPN.iso
+ln -s "/path/to/your/preview-build image" baserom/Kuon_Aug2.bin
+ln -s "/path/to/your/Japanese image" baserom/Kuon_JPN.iso
 ./build.sh
 ```
 
-x86-64 Linux, `python3`, `curl`. `./build.sh` fetches wibo, Metrowerks
-CodeWarrior for PlayStation 2 and ee-gcc from public archives, extracts the
-ELF, builds and runs the gate. The other targets are on branches `main`,
-`usa`, `pal` and `kor`,
-each with its own `README.md`. Details: `docs/BUILDING.md`.
+It ends with `gate: OK [jpn]`. The host needs x86-64 Linux that runs 32-bit
+programs; `docs/BUILDING.md` lists the packages and describes each step.
 
-## How it is done
+The content tables' values come from this disc's ELF, their types and names from the
+preview build's, which has debug information: the build needs both images.
 
-- The method for a function: `docs/MATCH.md`.
-- The end state and how the tree gets there: `docs/FINISHING.md`.
-- Which compiler and linker, how that was measured, and every ruling:
-  `docs/DECISIONS.md`, `docs/TARGETS.md`.
-- The tools: `tools/README.md`.
+## Where this tree comes from
 
-The aim is the developer's source and the developer's bytes. Equal bytes are
-necessary and not sufficient (`docs/DECISIONS.md`, ruling of 2026-12-31 on
-`inline`). Nothing in a source file exists only to steer the compiler
-(`tools/check_dev_native.py`).
+**This target never had a complete single-target tree of its own.** On
+2026-12-31 this branch held the disc's configuration and no source (`cffcb7d`).
+All 3842 of its functions came from source for the first time on `main` (`ebb3893`),
+from the sources it shares with the preview build. The commit on top of those
+is that text for this one target: `main`'s sources with the version blocks
+resolved, as the compiler gets them there. Its message names the commit it was taken from.
 
-## Related
+No branch is merged into `main`, nor `main` into one. `tools/`, `build.sh`, `.github/`,
+`docs/index.html`, `.clang-format` and `.gitignore` are `main`'s, file for file
+(`tools/check_shared_layer.sh`), but for the two lists of allowed sites in `tools/`, which are
+this tree's own.
 
-Mulberry (https://github.com/weirdbeardgame/Mulberry) is an independent
-decompilation of the same game. This project shares no code with it.
+## Documents
+
+`docs/jpn/` is this target's. The others in `docs/` are `main`'s as they were when they were
+carried over: where they say `main` they mean that branch, and the version blocks
+and the other targets' files they name are there, not here.
+
+## Layout
+
+- `Seimei/`: the game, in the developer's own directories (`C:\cs4\Seimei\` in the
+  preview build's debug information).
+- `src/fslib/`: FromSoftware's libraries that carry no debug information.
+- `src/sce/`, `src/include/`: Sony's SDK libraries and the C runtime, written from the
+  bytes, and their headers.
+- `config/`: the link order, the linker command file, the flags, the list of content tables.
 
 ## License
 
-The tools and the source written here are under the MIT license
-(`LICENSE`). Kuon is the property of its owners.
+The tools and the source written here are under the MIT license (`LICENSE`). Kuon is
+the property of its owners. This project is not affiliated with them.
