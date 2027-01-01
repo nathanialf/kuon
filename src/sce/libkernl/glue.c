@@ -15,9 +15,6 @@ void sceResetttyinit(void)
     ttyinit = 0;
 }
 
-/* COP0 Status ($12), bit 16 = interrupts enabled */
-#define STATUS_EIE 0x10000 /* derived name */
-
 /* the VBLANK-start bit of INTC_STAT, cleared by writing it back */
 #define INTC_STAT_VBLANK 4 /* derived name */
 

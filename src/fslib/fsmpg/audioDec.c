@@ -26,10 +26,10 @@ static void _sendToIOP(char *dst, char *src, int size) /* derived name */
     int id;
 
     if (size > 0) {
-        dma.src = (unsigned int)src;
-        dma.dest = (unsigned int)dst;
+        dma.data = (unsigned int)src;
+        dma.addr = (unsigned int)dst;
         dma.size = size;
-        dma.u.attr = 0;
+        dma.mode = 0;
         FlushCache(0);
         id = sceSifSetDma(&dma, 1);
         while (sceSifDmaStat(id) >= 0) {}

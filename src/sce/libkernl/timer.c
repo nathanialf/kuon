@@ -23,11 +23,6 @@
 #define T2_MODE_UNCACHED 0xB0001010  /* derived name */
 #define T2_COMP_UNCACHED 0xB0001020  /* derived name */
 
-/* COP0 Status ($12) */
-#define STATUS_EXL 0x2     /* derived name */
-#define STATUS_ERL 0x4     /* derived name */
-#define STATUS_EIE 0x10000 /* derived name */
-
 /* alarms nearer to each other than this many clocks (200 microseconds) are
    served by one interrupt */
 #define ALARM_SLACK 29491 /* derived name */

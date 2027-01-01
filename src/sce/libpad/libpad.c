@@ -9,11 +9,6 @@
    its message is left, the member's second string */
 #define PAD_DEBUG 0 /* derived name */
 
-/* scePadSetVrefParam's twelve bytes */
-typedef struct { /* field names derived */
-    char b[12];
-} VrefParam; /* derived name */
-
 /* The per-port, per-slot state record (0x1C bytes, PadInfo[2][4]).  The
  * pointer fields are typed by what scePadPortOpen stores in them: the EE pad
  * DMA area the caller passes, this slot's command buffer (read back as an int
@@ -49,10 +44,9 @@ static int dma_iop_data[2][4][8] __attribute__((aligned(64)));
 
 static int buffer[32] __attribute__((aligned(64)));
 
-/* the pad DMA buffer scePadGetDmaStr hands back, laid out from the offsets
-   this TU's members use: the input data scePadRead copies out (scePadPortOpen
-   fills its first 32 bytes with 0xFF), the actuator and combination tables of
-   four-byte records, the mode table scePadInfoMode indexes, the frame count
+/* the pad DMA buffer scePadGetDmaStr hands back: the input data
+   scePadRead copies out (scePadPortOpen fills its first 32 bytes with 0xFF),
+   the actuator and combination tables of four-byte records, the mode table scePadInfoMode indexes, the frame count
    and data size, the levels of information the pad has answered with, and the
    state bytes scePadGetState and scePadSetReqState use.  A byte nothing reads
    is padding. */
@@ -104,10 +98,10 @@ static int _send_to_iop(int port, int slot)
     /* the 32-byte half, iopBuf is int * */
     dest = PadInfo[port][slot].iopBuf + ((*cmd & 1) << 3);
     SyncDCache(cmd, (char *)cmd + 31);
-    dma[0].dest = (unsigned int)dest;
-    dma[0].src = (unsigned int)cmd;
+    dma[0].addr = (unsigned int)dest;
+    dma[0].data = (unsigned int)cmd;
     dma[0].size = 32;
-    dma[0].u.attr = 0;
+    dma[0].mode = 0;
     ret = sceSifSetDma(dma, 1);
     if (ret == 0) {
         if (isWarning != 0) {
@@ -594,7 +588,7 @@ static int scePadSetVrefParam(int port, int slot, void *param)
     buffer[1] = port;
     buffer[0] = 11;
     buffer[2] = slot;
-    *(VrefParam *)&buffer[3] = *(VrefParam *)param;
+    memcpy(&buffer[3], param, 12);
     r = sceSifCallRpc(&padsif[0], 1, 0, buffer, 128, buffer, 128, 0, 0);
     if (r < 0) {
         return 0;

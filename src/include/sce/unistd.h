@@ -14,6 +14,6 @@ int write(int fd, const void *buf, int size);
 int isatty(int fd);
 int getpid(void);
 void *sbrk(int incr);
-void _exit(int a0);
+void _exit(int status);
 
 #endif /* SCE_LIBC_UNISTD_H */
