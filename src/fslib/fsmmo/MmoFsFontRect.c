@@ -6,7 +6,8 @@
 
 #include "MmoFsFontRect.h"
 
-void MmoFsFontSetRect(FS_FONT_RECT *pRect, float left, float top, float right, float bottom)
+void MmoFsFontSetRect(struct _FS_FONT_RECT_ST *pRect, float left, float top, float right,
+                      float bottom)
 {
     pRect->left = left;
     pRect->top = top;

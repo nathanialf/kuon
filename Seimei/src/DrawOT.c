@@ -75,12 +75,12 @@ static void MakeOffsetZMatrix(sceVu0FMATRIX ScrMat, float *Pos, float Offset) /*
 
 void ClearDrawOT(void)
 {
-
+    int i;
 
     memset(DrawOT, 0, sizeof(DrawOT));
+    for (i = 0; i < DRAWOT_PRIORITY_NUM; i++)
+        lpDrawOTTop[i] = NULL;
 
-    lpDrawOTTop[0] = lpDrawOTTop[1] = lpDrawOTTop[2] = lpDrawOTTop[3] = lpDrawOTTop[4] =
-        lpDrawOTTop[5] = lpDrawOTTop[6] = lpDrawOTTop[7] = NULL;
 }
 
 

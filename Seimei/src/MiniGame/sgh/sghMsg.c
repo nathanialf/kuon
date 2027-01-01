@@ -9,7 +9,7 @@
 #include "sghPad.h"
 #include "stdarg.h"
 
-#define SPOTS_NONE 255
+#define SPOTS_NONE 255 /* derived name */
 
 static void __sghMsg_PrintHeader(char *lpFormat, ...);
 static void __sghMsg_PrintHelpWindow(char *lpFormat, ...);

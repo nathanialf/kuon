@@ -18,14 +18,16 @@ A name there that is not in the tree is left out, with a note.
 Nothing else passes from file to file, so a single file behind the same
 `compiled_before` gives the object the whole process gives: the tools that
 compile one file (quick_diff.py, line_check.py, counter_check.py) use
-compile_sources() below. An object that comes out as it was is not touched.
+compile_sources() below. Where the process was a new one (`usa`, `jpn`) the files
+it took before count, and quick_diff.py puts the first one that matters in front. An object that comes out as it was is not touched.
 
 `-g` writes a source's full path into the debug information, as the compiler
 gets it: C:\\cs4\\Seimei\\src\\Pad.c on the developer's machine (`source_root` of
 tools/kuon_version.py). wibo reads `C:\\` as the host's `/`, so the compiler
 runs in a user and mount namespace (unshare, util-linux) whose root is the
-host's plus C:\\cs4, bound to the repository, and is given the game's sources by the
-developer's paths. The host's own root is not touched. Where the system
+host's plus C:\\cs4, and is given the game's sources by the developer's paths.
+What stands there is build/<slug>/tree/: the shared sources without the
+lines of other targets (tools/version_text.py). The host's own root is not touched. Where the system
 allows no user namespaces the sources go by the paths they have here, with a
 note: only the names in `.debug` change.
 """
@@ -42,6 +44,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kuon_version  # noqa: E402
 from kuon_elf import obj_path  # noqa: E402
+from version_text import target_tree  # noqa: E402
 
 ROOT = kuon_version.ROOT
 GAME = "Seimei/"
@@ -79,25 +82,33 @@ def namespaces():
     return ok
 
 
-def compile_sources(p, objects, flags, *extra, include=(), compiler="mwcc"):
-    """Compile the sources {source: object to write} in order, in one process."""
+def compile_sources(p, objects, flags, *extra, include=(), compiler="mwcc", again=(), behind=()):
+    """Compile the sources {source: object to write} in order, in one process, after
+    those of `behind`, and those of `again` once more at the end: the later object stands."""
     if len({os.path.basename(s).lower() for s in objects}) != len(objects):
         raise SystemExit("compile_game: two sources share a base name; one output directory cannot hold both")
     build = p["build"]
     build.mkdir(parents=True, exist_ok=True)
     root = kuon_version.DISCS[p["slug"]].get("source_root")
     with tempfile.TemporaryDirectory(prefix="cc_", dir=build) as out:
-        before = compiled_before(p["slug"])[0] if compiler == "mwcc" else []
+        before = [*(compiled_before(p["slug"])[0] if compiler == "mwcc" else []), *behind]
         mwcc = ROOT / "tools" / "cc" / kuon_version.MWCC[compiler] / "mwccps2.exe"
-        enter, path = [], lambda s: s
+        tree = target_tree(p["slug"], GAME)
+        enter, home = [], os.path.relpath(tree, ROOT)
         if root and any(s.startswith(GAME) for s in objects) and namespaces():
             (new_root := Path(out) / "root").mkdir()
-            enter = ["unshare", "-Urm", "sh", "-c", NEW_ROOT, "sh", new_root, root[2:].replace("\\", "/"), ROOT, ROOT]
-            path = lambda s: f"{root}/{s}".replace("/", "\\") if s.startswith(GAME) else s  # noqa: E731
+            enter = ["unshare", "-Urm", "sh", "-c", NEW_ROOT, "sh", new_root, root[2:].replace("\\", "/"), tree, ROOT]
+            home = root
+
+        def path(s):
+            if not s.startswith(GAME):
+                return s
+            return f"{home}/{s}".replace("/", "\\") if enter else f"{home}/{s}"
+
         r = subprocess.run(
             [*enter, p["wibo"], mwcc, "-c", *flags, *extra, "-I-", "-cwd", "source",
              "-ir", path(GAME), *(x for d in include for x in ("-i", path(d))), "-i", "src/include",
-             "-i", os.path.relpath(build / "inc", ROOT), "-o", os.path.relpath(out, ROOT) + "/", *map(path, [*before, *objects])],
+             "-i", os.path.relpath(build / "inc", ROOT), "-o", os.path.relpath(out, ROOT) + "/", *map(path, [*before, *objects, *again])],
             cwd=ROOT, capture_output=True, text=True, errors="replace", env={**os.environ, "MWCIncludes": "src/include"})
         if r.returncode == 0:
             for source, obj in objects.items():
@@ -114,7 +125,8 @@ def main() -> int:
         return 2
     p = kuon_version.paths()
     sources = Path(sys.argv[1]).read_text().split()
-    r = compile_sources(p, {s: obj_path(p["build"], s) for s in sources}, sys.argv[3:], compiler=sys.argv[2])
+    again = [s for s in kuon_version.DISCS[p["slug"]].get("compiled_again", ()) if s in sources]
+    r = compile_sources(p, {s: obj_path(p["build"], s) for s in sources}, sys.argv[3:], compiler=sys.argv[2], again=again)
     sys.stdout.write(r.stdout + r.stderr)
     return r.returncode
 

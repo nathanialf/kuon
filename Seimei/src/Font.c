@@ -27,11 +27,11 @@ static float AutoPosY;
 static int CurrentFont = 0;
 static unsigned int FontColor = 0x7f7f7f7f;
 static unsigned int FontColorLast = 0x7f7f7f7f;
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static int bUseFontColor = 0;
 
 static unsigned int *MakeFontTexPacket(unsigned int *lpCurDMA);
-
-
 
 
 
@@ -108,12 +108,12 @@ void FontInit(int Type)
 
 
 
-    FileRead(ccmstr, -1, &lpFontCcm[CurrentFont], 1, -1, 3, 0);
+    FileRead(ccmstr, -1, &lpFontCcm[CurrentFont], 1, -1, FILETYPE_FONT_CCM, 0);
 
     for (i = 0; i < 2; i++) {
         memset(fontstr, 0, sizeof(fontstr));
         sprintf(fontstr, tm2str, i);
-        FileRead(fontstr, -1, &lpFontTm2[CurrentFont][i], 1, -1, 4, 0);
+        FileRead(fontstr, -1, &lpFontTm2[CurrentFont][i], 1, -1, FILETYPE_FONT_TM2, 0);
 
 
         lpTm2 = (TM2_PICTURE *)lpFontTm2[CurrentFont][i];
@@ -221,12 +221,12 @@ static unsigned int *MakeFontTexPacket(unsigned int *lpCurDMA)
     }
 
 
-    lpCurDMA[0] = 0x60000000;
-    lpCurDMA[1] = 0;
-    lpCurDMA[2] = 0;
-    lpCurDMA[3] = 0;
+    *lpCurDMA++ = 0x60000000;
+    *lpCurDMA++ = 0;
+    *lpCurDMA++ = 0;
+    *lpCurDMA++ = 0;
 
-    return lpCurDMA + 4;
+    return lpCurDMA;
 }
 
 
@@ -319,16 +319,16 @@ void FontDrawEnd(void)
 
 
 
-        lpCurDMA[0] = 0x50000000;
-        lpCurDMA[1] = (unsigned int)lpFontDmaBuf[CurrentFont][FontDmaID[CurrentFont]];
-        lpCurDMA[2] = 0;
-        lpCurDMA[3] = 0;
+        *lpCurDMA++ = 0x50000000;
+        *lpCurDMA++ = (unsigned int)lpFontDmaBuf[CurrentFont][FontDmaID[CurrentFont]];
+        *lpCurDMA++ = 0;
+        *lpCurDMA++ = 0;
 
 
-        lpCurDMA[4] = 0x70000000;
-        lpCurDMA[5] = 0;
-        lpCurDMA[6] = 0;
-        lpCurDMA[7] = 0;
+        *lpCurDMA++ = 0x70000000;
+        *lpCurDMA++ = 0;
+        *lpCurDMA++ = 0;
+        *lpCurDMA++ = 0;
 
         FlushCache(0);
         while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100))
@@ -545,15 +545,15 @@ void FontGetSize(void) /* derived name */
 void TransFontTex(void)
 {
     static unsigned int DMABuf[8] __attribute__((aligned(16)));
+    unsigned int *lpCurDMA = DMABuf;
+
+    *lpCurDMA++ = 0x50000000; *lpCurDMA++ = (unsigned int)FontTexPacket[CurrentFont]; *lpCurDMA++ = 0; *lpCurDMA++ = 0;
 
 
-    DMABuf[0] = 0x50000000; DMABuf[1] = (unsigned int)FontTexPacket[CurrentFont]; DMABuf[2] = 0; DMABuf[3] = 0;
-
-
-    DMABuf[4] = 0x70000000;
-    DMABuf[5] = 0;
-    DMABuf[6] = 0;
-    DMABuf[7] = 0;
+    *lpCurDMA++ = 0x70000000;
+    *lpCurDMA++ = 0;
+    *lpCurDMA++ = 0;
+    *lpCurDMA++ = 0;
 
     FlushCache(0);
     while ((*D1_CHCR & 0x100) || (*D2_CHCR & 0x100))

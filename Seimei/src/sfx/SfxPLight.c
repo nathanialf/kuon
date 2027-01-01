@@ -7,8 +7,8 @@
 #include "sce/libvu0.h"
 #include "sce/string.h"
 
-#define SFXPLIGHT_NUM 8
-#define SFXPLIGHT_NONE 0xFFFF
+#define SFXPLIGHT_NUM 8       /* derived name */
+#define SFXPLIGHT_NONE 0xFFFF /* derived name */
 
 struct BLINK_ST_ {
     float freq;       /* 0 */

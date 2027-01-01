@@ -321,7 +321,7 @@ void sghEneThk_SetMap(SGHKNUMLIST *maplist_)
     maplist = sghMap_Eval(gEnemyData.map, act_.komaID, act_.spots, player_);
     return maplist;
 } /* derived name: makes a move on the thinking player's board */
-#define SGHENETHK_ACT(act)                                                                         \
+#define SGHENETHK_ACT(act) /* derived name */                                                      \
     {                                                                                              \
         SGHKNUMLIST maplist = {0};                                                                 \
         maplist = __sghEneThk_EvalMap(act, gEnemyData.selfID);                                     \

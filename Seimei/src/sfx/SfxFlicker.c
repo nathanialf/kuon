@@ -77,8 +77,8 @@ static char s_data_buff[1024];
 static struct MODEL_VERTEX_ST_ s_aCircleVertices[CIRCLE_VERTS];
 static unsigned short s_aCircleIndices[CIRCLE_INDICES];
 static void *s_pObjList = 0;
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static float s_zoffset = 0.0f;
 
 
@@ -403,7 +403,7 @@ static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
     }
 
 
-    for (i = CIRCLE_VERTS - 1; i >= 0; i--) {
+    for (i = 0; i < CIRCLE_VERTS; i++) {
 
         aColor[i] = s_aCircleVertices[i].color;
     }
@@ -505,7 +505,7 @@ static int _DrawFanCircle_3D_YAxis(struct FLICKER_OBJ_ST_ *pFlicker_)
     }
 
 
-    for (i = CIRCLE_VERTS - 1; i >= 0; i--) {
+    for (i = 0; i < CIRCLE_VERTS; i++) {
 
         aColor[i] = s_aCircleVertices[i].color;
     }

@@ -7,6 +7,7 @@
 #define MENU_NODE_NONE -1 /* derived name: no control is current */
 #define MENU_NODE_EXIT -2 /* derived name: leave this menu and the one that opened it */
 
+/* The link removed this variable: its name and type are .debug's (docs/FINISHING.md, F19). */
 struct _MENU_MNG_ST g_MenuMng;
 
 static int InitCtrlGS(struct _MENU_CTRL_GET_SET_DATA_ST *pCtrlGS);
@@ -15,7 +16,6 @@ static void SetCtrlStateOrder(struct _MENU_CTRL_MNG_ST *pMenuCtrlMng,
 static int ReadMenuFile(struct _MENU_MNG_ST *pMenuMng);
 static int MenuMng_Free(struct _MENU_MNG_ST *pMenuMng);
 static int SetNowCtrlNode(struct _MENU_MNG_ST *pMenuMng, int node, int restart);
-
 
 
 

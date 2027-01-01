@@ -43,11 +43,11 @@ void FECard_Enable_Draw(int bEnable_); /* FrontEnd/FrontEnd_Card.c */
 int Msg_GetDizzyOffFlag(void);         /* msg_util.c */
 
 /* What stands in the first element of the table of MdlMng a kind of model owns, with Event.h's. */
-#define MDLMNG_MAP 0 /* derived name */
-#define MDLMNG_OBJ 48
-#define MDLMNG_ITEM 144
-#define MDLMNG_MY 160
-#define MDLMNG_ENE 161
+#define MDLMNG_MAP 0       /* derived name */
+#define MDLMNG_OBJ 48      /* derived name */
+#define MDLMNG_ITEM 144    /* derived name */
+#define MDLMNG_MY 160      /* derived name */
+#define MDLMNG_ENE 161     /* derived name */
 #define MDLMNG_ENE_END 211 /* derived name */
 #define MDLMNG_RIDDLE 219  /* derived name */
 
@@ -213,7 +213,7 @@ int InitScript(unsigned char *FileName)
 {
     GameSt.ScriptMode = 0;
 
-    FileRead((char *)FileName, -1, &gpScrBuf, 0, -1, 18, 0);
+    FileRead((char *)FileName, -1, &gpScrBuf, 0, -1, FILETYPE_SCRIPT, 0);
 
     return 1;
 }
@@ -1563,15 +1563,15 @@ static void SCR_SetPhantomBlast(SCR_FIFO *ss)
     BlastPos[1] = SCR_ARG_F(ss, 2);
     BlastPos[2] = SCR_ARG_F(ss, 3);
 
-    /* The selector and the cases are derived: a switch emptied of its work leaves no bytes. */
+    /* The selector and the case are derived: a switch emptied of its work leaves no bytes. */
     switch (ss->arg[0].val) {
     case 0:
         break;
-    case 1:
-        break;
-    case 2:
-        break;
     }
+
+
+
+
     SetBlast(0.03f, 120.0f, BlastPos, lpMdlMng->Pos, ss->arg[4].val);
 
     ss->kind = 0;

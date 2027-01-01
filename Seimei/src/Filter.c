@@ -5,7 +5,6 @@
  * join the frame's packets.
  */
 #include "Filter.h"
-
 #include "Debug.h"
 #include "Draw.h"
 #include "Ene.h"
@@ -93,6 +92,7 @@ typedef struct {
     int Height;
 } TV_SWITCH; /* derived name */
 static unsigned char FrameBuffer[2][128 * 112 * 3];
+/* The link removed this variable: its name and type are .debug's (docs/FINISHING.md, F19). */
 MODEL_BLUR_MNG ModelBlurMng[4];
 static DARK_FILTER_MNG DarkFilterMng;
 static TV_EFFECT_MNG TVEffectMng;
@@ -251,10 +251,9 @@ static void MakeGrayImage(unsigned char *lpImage, int Num)
 
     while (Num--) {
         Gray = (lpPixel[0] * 299 + lpPixel[1] * 587 + lpPixel[2] * 114) / 1000;
-        lpPixel[0] = Gray;
-        lpPixel[1] = Gray;
-        lpPixel[2] = Gray;
-        lpPixel += 3;
+        *lpPixel++ = Gray;
+        *lpPixel++ = Gray;
+        *lpPixel++ = Gray;
     }
 }
 
@@ -278,6 +277,7 @@ static void SwapFadedFrame(void)
     sceGsExecLoadImage(&gs_limage, FrameBuffer[FrameID]);
     sceGsSyncPath(0, 0);
 }
+
 
 
 

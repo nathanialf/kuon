@@ -4,7 +4,7 @@
 #include <eestruct.h>
 #include <libgraph.h>
 
-typedef int quad __attribute__((mode(TI)));
+typedef int quad __attribute__((mode(TI))); /* derived name */
 
 void sceGsResetPath(void)
 {

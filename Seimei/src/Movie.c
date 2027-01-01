@@ -40,7 +40,6 @@ static unsigned char *MovieMessagePath[5] = {
     (unsigned char *)"mso/us/ending02.mso",
     (unsigned char *)"mso/us/mid.mso",
 };
-
 static unsigned char s_MovieMessageEndFlag = 0;
 static void *s_pMovieMessage = NULL;
 static void *s_pMovieMessageWork = NULL;
@@ -55,6 +54,7 @@ static void LoadMovieMessage(int MovieId);
 static void SetMovieMessageMovie(void);
 static void ClearMovieMessage(void);
 static void _MovieMessage(int);
+
 
 static int InitMovie(void *lpWork)
 {
@@ -77,8 +77,8 @@ static void LoadMovieMessage(int MovieId)
     if (s_pMovieMessage)
         ClearMovieMessage();
 
-    FileRead((char *)MovieMessagePath[MovieId], -1, (unsigned char **)&s_pMovieMessage, 1, 0, 32,
-             16);
+    FileRead((char *)MovieMessagePath[MovieId], -1, (unsigned char **)&s_pMovieMessage, 1, 0,
+             FILETYPE_MOVIE_MSG, 16);
 }
 
 static void SetMovieMessageMovie(void)

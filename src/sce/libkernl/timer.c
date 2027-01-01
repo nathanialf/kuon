@@ -6,43 +6,43 @@
 #include <libkernl_timer.h>
 
 /* the EE interrupt timer 2 raises */
-#define INTC_TIM2 11
+#define INTC_TIM2 11 /* derived name */
 
 /* T2_MODE: the clock select, then count enable, compare and overflow
    interrupt enables, and the compare and overflow flags, which writing a 1
    clears */
-#define T_MODE_CLKS 0x3
-#define T_MODE_CUE 0x80
-#define T_MODE_CMPE 0x100
-#define T_MODE_OVFE 0x200
-#define T_MODE_EQUF 0x400
-#define T_MODE_OVFF 0x800
+#define T_MODE_CLKS 0x3   /* derived name */
+#define T_MODE_CUE 0x80   /* derived name */
+#define T_MODE_CMPE 0x100 /* derived name */
+#define T_MODE_OVFE 0x200 /* derived name */
+#define T_MODE_EQUF 0x400 /* derived name */
+#define T_MODE_OVFF 0x800 /* derived name */
 
 /* the uncached mirror of timer 2's registers */
-#define T2_COUNT_UNCACHED 0xB0001000
-#define T2_MODE_UNCACHED 0xB0001010
-#define T2_COMP_UNCACHED 0xB0001020
+#define T2_COUNT_UNCACHED 0xB0001000 /* derived name */
+#define T2_MODE_UNCACHED 0xB0001010  /* derived name */
+#define T2_COMP_UNCACHED 0xB0001020  /* derived name */
 
 /* COP0 Status ($12) */
-#define STATUS_EXL 0x2 /* derived name */
-#define STATUS_ERL 0x4 /* derived name */
-#define STATUS_EIE 0x10000
+#define STATUS_EXL 0x2     /* derived name */
+#define STATUS_ERL 0x4     /* derived name */
+#define STATUS_EIE 0x10000 /* derived name */
 
 /* alarms nearer to each other than this many clocks (200 microseconds) are
    served by one interrupt */
-#define ALARM_SLACK 29491
+#define ALARM_SLACK 29491 /* derived name */
 
 /* the shortest time from one alarm of a counter to its next, 100
    microseconds */
 #define ALARM_SHORTEST 14745 /* derived name */
 
 /* the clocks from now to a counter's alarm */
-#define ALARM_TIME(p) ((p)->target + (p)->start - (p)->total)
+#define ALARM_TIME(p) ((p)->target + (p)->start - (p)->total) /* derived name */
 
 /* a counter's handle, and the parts of one */
-#define COUNTER_HANDLE(p) (((int)(p) << 4) | (p)->id) /* derived name */
-#define COUNTER(id) ((TimerCounter *)(((unsigned int)(id) >> 10) << 6))
-#define COUNTER_ID(id) ((id) & 0x3FF)
+#define COUNTER_HANDLE(p) (((int)(p) << 4) | (p)->id)                   /* derived name */
+#define COUNTER(id) ((TimerCounter *)(((unsigned int)(id) >> 10) << 6)) /* derived name */
+#define COUNTER_ID(id) ((id) & 0x3FF)                                   /* derived name */
 
 static void SetNextComp(unsigned long now);
 static void InsertAlarm(TimerCounter *counter);

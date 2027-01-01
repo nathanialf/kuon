@@ -8,7 +8,7 @@
 #include "Vmd.h"
 #include "Vu1.h"
 
-/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name and type are .debug's (docs/FINISHING.md, F19). */
 static unsigned int ShadowTextureBuffer[229376];
 
 static unsigned int *MakePresetPrimListPacket(unsigned int *, struct _vmdprimhead *);

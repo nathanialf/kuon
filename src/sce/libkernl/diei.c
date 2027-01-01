@@ -2,7 +2,7 @@
 #include <eekernel.h>
 
 /* COP0 Status ($12), bit 16 = interrupts enabled */
-#define STATUS_EIE 0x10000
+#define STATUS_EIE 0x10000 /* derived name */
 
 /* each answers whether the interrupts were on */
 int DIntr(void)

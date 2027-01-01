@@ -2,15 +2,11 @@ name: Deploy progress dashboard
 
 # Publish the progress dashboard to GitHub Pages.
 #
-# One branch per target: `aug2` (the preview build of 2004-08-02) on `main`,
-# and on the branch of its own name `usa` (USA retail, SLUS-21007), `pal` (PAL
-# retail, SLES-53411), `jpn` (Japanese retail, SLPS-25329) and `kor` (Korean
-# retail, SLKA-25171); the last three are not started. The site is assembled
-# by .github/scripts/build_pages_site.sh from main's docs/index.html and
-# docs/aug2/{progress.json,PROGRESS.md}, and from docs/<slug>/ on the other
-# branches.
-# It runs on a push to main; numbers pushed to another branch appear at the
-# next run (or run it by hand).
+# `aug2` (the preview build of 2004-08-02), `usa` (USA retail, SLUS-21007),
+# `pal` (PAL retail, SLES-53411), `jpn` (Japanese retail, SLPS-25329) and `kor`
+# (Korean retail, SLKA-25171) are on `main`. The site is assembled by
+# .github/scripts/build_pages_site.sh from main's docs/index.html and
+# docs/{aug2,usa,pal,jpn,kor}/{progress.json,PROGRESS.md}. It runs on a push to main.
 on:
   push:
     branches: [main]
@@ -48,9 +44,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Assemble the site
         run: .github/scripts/build_pages_site.sh
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
+      - uses: actions/configure-pages@v5 # Pages is switched on by hand, in the repository's settings
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

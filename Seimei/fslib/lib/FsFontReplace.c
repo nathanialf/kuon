@@ -143,9 +143,9 @@ int FontReplaceUnicode(unsigned short *destStr, unsigned short *fmtStr, char *va
                     case 'o':
                     case 'x':
                     case 'X':
-                        if (formatType & 2) va_arg(vaList, long);
-                        else
-                            va_arg(vaList, int);
+                        va_arg(vaList, int);
+
+
                         break;
                     case 'e': case 'E':
                     case 'f':

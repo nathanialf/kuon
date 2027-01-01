@@ -2,7 +2,7 @@
 #include "Model.h"
 #include "Remap.h"
 
-/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name and type are .debug's (docs/FINISHING.md, F19). */
 MORPH_MNG MorphMng[32];
 
 
@@ -72,11 +72,10 @@ void RemapMiz(void *lpBuf)
 }
 
 /* The link removed this function.  The debug information has a model and a morph key among the types a
-   function of this file took, and MorphMng, which nothing left uses.  Names, members and the form of
-   the statements are derived; the rest of its text is not known. */
+   function of this file took.  Names, members and the form of the statements are derived; the rest of
+   its text is not known. */
 void PlayMorph(struct _mdlmng *lpMdlMng, MIZ_MORPH *lpMizMorph) /* derived name */
 {
     lpMdlMng->AnimSpeed = 0.0f;
     lpMizMorph->MorphValue = 0.0f;
-    MorphMng[0].Frame = 0.0f;
 }

@@ -14,8 +14,8 @@ sceVu0FMATRIX MRX1 = {
     {0.0f, 0.0f, 1.0f, 0.0f},
     {0.0f, 0.0f, 0.0f, 1.0f},
 };
+/* The link removed this variable: its name and type are .debug's (docs/FINISHING.md, F19). */
 sceVu0FMATRIX MRX0;
-
 
 
 

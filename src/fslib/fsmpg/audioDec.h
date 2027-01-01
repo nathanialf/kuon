@@ -15,8 +15,8 @@ enum { AU_TYPE_PCM, AU_TYPE_AC3 };
 enum { AU_STATE_INIT, AU_STATE_PRESET, AU_STATE_PLAY, AU_STATE_PAUSE };
 
 /* the headers a stream starts with */
-#define AU_HDR_SIZE 40
-#define AU_HDR_SIZE_AC3 44
+#define AU_HDR_SIZE 40     /* derived name */
+#define AU_HDR_SIZE_AC3 44 /* derived name */
 
 typedef struct AudioDec {
     int state;                 /* 0x00 */

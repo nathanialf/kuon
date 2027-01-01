@@ -86,6 +86,13 @@ def main() -> int:
         names = {a: n for a, n in names.items() if any(lo <= a < hi for lo, hi in claimed)}
         tu_of = {}
 
+    # A stripped base: a function has the name of the source that gives its bytes.
+    if not own_table:
+        for (_, name), at in link.placed.items():
+            for a in at:
+                if lo <= a < hi and name[0] != "." and name not in ("gcc2_compiled.", "__gnu_compiled_c"):
+                    names.setdefault(a, name)
+
     owner = link.owner
 
     by_src, loose = {}, {}

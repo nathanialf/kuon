@@ -10,8 +10,8 @@
 #include "sce/stdio.h"
 #include "sce/string.h"
 
-#define SFXBUGS_NONE 0xFFFF
-#define SFX_PI 3.1415927f
+#define SFXBUGS_NONE 0xFFFF              /* derived name */
+#define SFX_PI 3.1415927f                /* derived name */
 #define MRX_POS(mrx) ((float *)(mrx)[3]) /* derived name */
 
 struct MNG_OBJ_ST_ {

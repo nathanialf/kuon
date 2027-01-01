@@ -45,7 +45,7 @@ typedef enum {
     MPEG_CB_BACKGROUND,
     MPEG_CB_TIMESTAMP,
     MPEG_CB_STR
-} MpegCbType;
+} MpegCbType; /* derived name, as the enumerators */
 
 /* what a stream callback is handed (sceMpegCbDataStr): the callback type, the
  * ring addresses of the packet header and payload, the payload length and the

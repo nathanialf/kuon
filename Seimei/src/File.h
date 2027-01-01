@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include "FileType.h"
 #include "KuonMenu.h"
 
 void InitFileSystem(void);

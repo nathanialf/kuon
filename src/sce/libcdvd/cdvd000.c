@@ -14,7 +14,7 @@ typedef struct { /* field names derived */
     char name[256];
     void *addr;
     int layer;
-} CdSearchReq;
+} CdSearchReq; /* derived name */
 
 /* The member's .data in link order.  The names the other libcdvd members
    bind to are globals, the rest statics.  Every SIF
@@ -189,7 +189,7 @@ typedef struct { /* field names derived */
     char *dest2;
     char buf1[64];
     char buf2[64];
-} CdReadEnd;
+} CdReadEnd; /* derived name */
 
 void _sceCd_cd_read_intr(void *pkt)
 {

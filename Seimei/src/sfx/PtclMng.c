@@ -29,38 +29,40 @@
 #define TEX_NUM 255
 #define MODEL_NONE 0xFFFF
 
-#define PROG_DEFAULT 1
-#define PROG_MODEL2 11
+#define PROG_DEFAULT 1 /* derived name */
+#define PROG_MODEL2 11 /* derived name */
 
-#define SEQ_FLOAT 6
-#define SEQ_U_CHAR 1
+#define SEQ_FLOAT 6  /* derived name */
+#define SEQ_U_CHAR 1 /* derived name */
 
-#define DEG_TO_RAD(deg) (0.01745f * (float)(deg))
-#define TURN_TO_RAD(turn) 2.0f * SFX_PI *(float)(turn)
-#define SEQ_KEY(p_sfx, no) ((struct SeqQmdVecIPHeadSt *)(p_sfx)->p_seq_param[no].pKeyTop)
-#define FUNC_TABLE(prog_no) s_FuncTable[s_mngp->p_param_table[prog_no]->ProgramId]
+#define DEG_TO_RAD(deg) (0.01745f * (float)(deg))      /* derived name */
+#define TURN_TO_RAD(turn) 2.0f * SFX_PI *(float)(turn) /* derived name */
+#define SEQ_KEY(p_sfx, no)                                                                         \
+    ((struct SeqQmdVecIPHeadSt *)(p_sfx)->p_seq_param[no].pKeyTop) /* derived name */
+#define FUNC_TABLE(prog_no)                                                                        \
+    s_FuncTable[s_mngp->p_param_table[prog_no]->ProgramId] /* derived name */
 
-#define NORMALIZE_ANGLE(ang)                                                                       \
+#define NORMALIZE_ANGLE(ang) /* derived name */                                                    \
     (((ang) + SFX_PI >= 0.0f)                                                                      \
          ? (ang) - (2.0f * SFX_PI) * (float)(int)(((ang) + SFX_PI) / (2.0f * SFX_PI))              \
          : (2.0f * SFX_PI) +                                                                       \
                ((ang) - (2.0f * SFX_PI) * (float)(int)(((ang) + SFX_PI) / (2.0f * SFX_PI))))
 
-#define INTO_ANGLE_VECTOR(ang)                                                                     \
+#define INTO_ANGLE_VECTOR(ang) /* derived name */                                                  \
     {                                                                                              \
         (ang)[0] = IntoAngle((ang)[0]);                                                            \
         (ang)[1] = IntoAngle((ang)[1]);                                                            \
         (ang)[2] = IntoAngle((ang)[2]);                                                            \
     }
 
-#define SFX_ADD_SCALED(dst, base, vec, scale)                                                      \
+#define SFX_ADD_SCALED(dst, base, vec, scale) /* derived name */                                   \
     {                                                                                              \
         sceVu0FVECTOR vt;                                                                          \
         sceVu0ScaleVector(vt, vec, scale);                                                         \
         sceVu0AddVector(dst, vt, base);                                                            \
     }
 
-#define SFX_SET_MATRIX(m, v0, v1, v2, v3)                                                          \
+#define SFX_SET_MATRIX(m, v0, v1, v2, v3) /* derived name */                                       \
     {                                                                                              \
         sceVu0CopyVector((m)[0], v0);                                                              \
         sceVu0CopyVector((m)[1], v1);                                                              \
@@ -68,7 +70,7 @@
         sceVu0CopyVector((m)[3], v3);                                                              \
     }
 
-#define SFX_SCALE_MATRIX(m, scl)                                                                   \
+#define SFX_SCALE_MATRIX(m, scl) /* derived name */                                                \
     {                                                                                              \
         sceVu0ScaleVector((m)[0], VX, (scl)[0]);                                                   \
         sceVu0ScaleVector((m)[1], VY, (scl)[1]);                                                   \
@@ -76,7 +78,7 @@
         sceVu0CopyVector((m)[3], VW);                                                              \
     }
 
-#define RGBA_FLOAT(col)                                                                            \
+#define RGBA_FLOAT(col) /* derived name */                                                         \
     (((unsigned int)(128.0f * (col)[0]) << 24) + ((unsigned int)(128.0f * (col)[1]) << 16) +       \
      ((unsigned int)(128.0f * (col)[2]) << 8) + (unsigned int)(128.0f * (col)[3]))
 
@@ -315,7 +317,6 @@ static float RandMax(float max)
 {
     return max * Rand01();
 }
-
 /* derived name: a value in a range, or its middle where it has no width */
 static float RandRange(float *range)
 {
@@ -323,7 +324,6 @@ static float RandRange(float *range)
         return range[0] + range[1] * (Rand01() - 0.5f);
     return range[0];
 }
-
 /* derived name */
 static int IsAngleOver(float rad)
 {
@@ -1785,7 +1785,7 @@ static int IsProg96To100(unsigned short prog_no)
     return bIn;
 }
 
-static int IsProgInFog(unsigned short prog_no)
+static int IsProgInFog(unsigned short prog_no) /* derived name */
 {
     int bIn = 1;
 
@@ -1795,7 +1795,7 @@ static int IsProgInFog(unsigned short prog_no)
     return bIn;
 }
 
-static int IsHiddenInFog(unsigned short prog_no)
+static int IsHiddenInFog(unsigned short prog_no) /* derived name */
 {
     int bHidden = 1;
 

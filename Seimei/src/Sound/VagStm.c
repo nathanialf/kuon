@@ -38,8 +38,9 @@ enum {
 
 static int UseVoiceTrack = 0;
 
-/* The names of the streams and the file that plays: the link removed both. That they had initialisers
-   is read from .debug, the values are not in the image (docs/FINISHING.md, F19). */
+/* The names of the streams and the file that plays: the link removed these variables. Their
+   names, their types and that they had initialisers are .debug's, the values are in no image
+   (docs/FINISHING.md, F19). */
 char *s_strVagFiles[1044] = {0};
 static int s_CurFile = 0;
 
@@ -53,7 +54,6 @@ static void UpdateVagStm3D(unsigned char track);
 static void UpdateVolumePack(void);
 static void SetTrackVolume(unsigned char track); /* derived name */
 static void ReservePlay(unsigned char track);    /* derived name */
-
 
 
 
@@ -302,7 +302,7 @@ int SetUpVagStm(char *fname, unsigned char track, int stream)
 
 
     if (PlayReserveFlag) ReservePlay(track);
-    else DEBUG_PRINT();
+
     return 1;
 }
 
@@ -371,10 +371,10 @@ void PlayVagStm(unsigned char track)
     {
         lpVagMng->Channel = fssdivagGetChNum(track);
     }
-    else
-    {
-        DEBUG_PRINT();
-    }
+
+
+
+
     fssdivagPlay(track);
     lpVagMng->State = VAGSTM_STATE_PLAY;
 
@@ -411,12 +411,12 @@ void StopVagStm(unsigned char track)
     case VAGSTM_STATE_STOP:
         if (fssdivagGetTrackStat(track) != FSSDIVAG_STAT_STOP)
         {
-            DEBUG_PRINT();
-            return; }
-        else
-        {
-            DEBUG_PRINT();
+
+            return;
         }
+
+
+
         break;
     }
     if (lpVagMng->State != VAGSTM_STATE_STOP)
@@ -756,7 +756,7 @@ void SetVagMasterVolume(unsigned char Type, unsigned short Vol)
     unsigned int i;
     if (Type == 0) BgmVol = Vol;
     else if (Type == 1) VoiceVol = Vol;
-    else DEBUG_PRINT();
+
     VagStmMng[0].MaxVol = BgmVol;
     VagStmMng[5].MaxVol = BgmVol;
     VagStmMng[1].MaxVol = VoiceVol;
@@ -840,10 +840,10 @@ void PlayBgmVagStm(int sceneNo, int id)
     {
         ReservePlay(VAGSTM_TRACK_BGM);
     }
-    else
-    {
-        DEBUG_PRINT();
-    }
+
+
+
+
 }
 
 
@@ -888,10 +888,10 @@ int PlayVoiceVagStm(int id)
     {
         ReservePlay(track);
     }
-    else
-    {
-        DEBUG_PRINT();
-    }
+
+
+
+
 
 
 
@@ -919,10 +919,10 @@ void PlayGeneralVagStm(int id)
     {
         ReservePlay(VAGSTM_TRACK_GENERAL);
     }
-    else
-    {
-        DEBUG_PRINT();
-    }
+
+
+
+
 }
 
 

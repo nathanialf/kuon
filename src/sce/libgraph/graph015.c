@@ -3,7 +3,7 @@
 #include <eestruct.h>
 #include <libgraph.h>
 
-typedef unsigned int u128 __attribute__((mode(TI)));
+typedef unsigned int u128 __attribute__((mode(TI))); /* derived name */
 
 int sceGsSetDefLoadImage(sceGsLoadImage *di, short dbp, short dbw, short dpsm, short dsax,
                          short dsay, short rrw, short rrh)

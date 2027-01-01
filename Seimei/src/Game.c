@@ -166,7 +166,7 @@ void InitGameDataAfterLoad(void)
 
 void LoadGameTexture(void)
 {
-    ReadTexList("tex/game.tex", &lpGameTexList, 7, 0);
+    ReadTexList("tex/game.tex", &lpGameTexList, FILETYPE_GAME_TEX, 0);
 }
 
 

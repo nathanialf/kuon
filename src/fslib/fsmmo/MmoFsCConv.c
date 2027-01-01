@@ -6,7 +6,7 @@
 
 #include "MmoFsCConv.h"
 
-static unsigned short getChar(const unsigned short *p)
+static unsigned short getChar(const unsigned short *p) /* derived name */
 {
     return *p;
 }

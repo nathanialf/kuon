@@ -4,8 +4,8 @@
 
 /* the parts of an alarm's handle: its record's address << 4 over the low
    byte of its counter's id */
-#define ALARM(id) ((AlarmRecord *)(((unsigned int)(id) >> 8) << 4))
-#define ALARM_HANDLE(p, id) (((int)(p) << 4) | ((id) & 0xFE) | 1)
+#define ALARM(id) ((AlarmRecord *)(((unsigned int)(id) >> 8) << 4)) /* derived name */
+#define ALARM_HANDLE(p, id) (((int)(p) << 4) | ((id) & 0xFE) | 1)   /* derived name */
 
 static AlarmRecord g_AlarmBuf[ALARM_RECORDS] __attribute__((aligned(64)));
 
@@ -23,7 +23,7 @@ int _InitAlarm(void)
     return 0;
 }
 
-static inline AlarmRecord *alloc_record(void)
+static inline AlarmRecord *alloc_record(void) /* derived name */
 {
     AlarmRecord *p;
 
@@ -34,7 +34,7 @@ static inline AlarmRecord *alloc_record(void)
     return p;
 }
 
-static inline void free_record(AlarmRecord *p)
+static inline void free_record(AlarmRecord *p) /* derived name */
 {
     p->next = g_pFreeAlarm;
     g_pFreeAlarm = p;

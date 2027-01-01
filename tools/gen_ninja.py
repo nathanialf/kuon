@@ -25,7 +25,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kuon_version  # noqa: E402
-from compile_game import compiled_before  # noqa: E402
+import version_text  # noqa: E402
+from compile_game import GAME, compiled_before  # noqa: E402
 from gen_data_inc import include_name, read_schema, schema_path  # noqa: E402
 from kuon_elf import obj_path, read_link_order  # noqa: E402
 
@@ -59,12 +60,26 @@ KPATCH = [
 ]
 
 
+# Text of others that a source includes and the tree does not hold (docs/LEGAL.md):
+# the source, the directory tools/setup.sh fetches at a pinned commit, its files.
+FETCHED = {
+    "src/sce/libgcc/_eh.c": ("tools/cc/gcc-2.96-20000731", (
+        "libgcc2.c", "libgcc2.h", "longlong.h", "eh-common.h", "frame.h", "defaults.h",
+        "gthr.h", "gthr-single.h", "machmode.h", "machmode.def", "tsystem.h")),
+}
+
+
+def fetched(slug=None):
+    """The fetched files the target's sources include."""
+    return [f"{FETCHED[s][0]}/{f}" for s in read_link_order(slug) if s in FETCHED for f in FETCHED[s][1]]
+
+
 def read_flags(path):
     rows = []
     for line in path.read_text().splitlines():
         line = line.split("#")[0].strip()
         if line:
-            prefix, compiler, flags = line.split(None, 2)
+            prefix, compiler, flags = (*line.split(None, 2), "")[:3]  # a row may have no flags
             if compiler not in kuon_version.MWCC and compiler not in EEGCC:
                 raise SystemExit(f"{path.name}: unknown compiler {compiler}")
             rows.append((prefix, (compiler, flags)))
@@ -83,22 +98,34 @@ def main() -> int:
     absent = sorted(s for s in sources if not (ROOT / s).exists())
     vu_texts = {s: [f"{os.path.dirname(s)}/{f}" for f in VU_INCLUDE.findall((ROOT / s).read_text())]
                 for s in sources if s.endswith(".dsm") and s not in absent}
-    stray = sorted(on_disk - set(sources) - set(patch_sources) - {t for v in vu_texts.values() for t in v})
+    # A source only another target links is in the tree for that one.
+    listed = {s for v in kuon_version.tree_versions() for s in read_link_order(v)}
+    stray = sorted(on_disk - listed - set(patch_sources) - {t for v in vu_texts.values() for t in v})
     if stray or absent:
         for s in stray:
             print(f"gen_ninja: {s} is in the tree but "
-                  + ("no .dsm includes it" if s.endswith(".vsm") else f"{p['link_order'].name} does not list it"),
+                  + ("no .dsm includes it" if s.endswith(".vsm") else "no config/link_order.<slug>.txt lists it"),
                   file=sys.stderr)
         for s in absent:
             print(f"gen_ninja: {p['link_order'].name} lists {s}, which does not exist", file=sys.stderr)
+        return 1
+    unfetched = [f for f in fetched(slug) if not (ROOT / f).exists()]
+    if unfetched:
+        for f in unfetched:
+            print(f"gen_ninja: {f} is missing; run tools/setup.sh (it needs the network, and nothing stands in for the file)",
+                  file=sys.stderr)
+        return 1
+    blocks = version_text.problems(GAME)
+    if blocks:
+        print("\n".join(f"gen_ninja: {line}" for line in blocks), file=sys.stderr)
         return 1
     b = f"build/{slug}"
     incs = {}
     for s, symbol, _ in read_schema(slug):
         name = include_name(s, symbol)
-        if s not in sources or f'#include "{name}"' not in (ROOT / s).read_text(errors="replace"):
+        if s not in sources or f'{"." if s.endswith(".s") else "#"}include "{name}"' not in (ROOT / s).read_text(errors="replace"):
             print(f"gen_ninja: {schema_path(slug).name} has a row for {s} {symbol}, "
-                  + (f'which does not #include "{name}"' if s in sources else "which the link order does not list"),
+                  + (f'which does not include "{name}"' if s in sources else "which the link order does not list"),
                   file=sys.stderr)
             return 1
         incs.setdefault(s, []).append(f"{b}/inc/{name}")
@@ -108,6 +135,7 @@ def main() -> int:
         f"builddir = {b}",
         "wibo = tools/cc/wibo",
         f"mwld = tools/cc/{kuon_version.COMPILER}/mwldps2.exe",
+        f"ldflags = {kuon_version.DISCS[slug]['ldflags']}",
         "",
         "rule mwcc",
         f"  command = VERSION={slug} {py} tools/compile_game.py $rsp $compiler $flags",
@@ -119,6 +147,8 @@ def main() -> int:
             f"rule {name}",
             f"  command = {driver} $flags{ASSEMBLERS[name]} -o $out $in" if name in ASSEMBLERS else f"  command = {driver} -c $flags -nostdinc -Isrc/include/sce -Ibuild/{slug}/kpatch -o $out $in",
             f"  description = {name.upper()} $in")),
+        "rule version_text",
+        f"  command = {py} tools/version_text.py {slug} $in > $out",
         "rule geninc",
         f"  command = VERSION={slug} {py} tools/gen_data_inc.py",
         "  description = DATA INC",
@@ -127,7 +157,7 @@ def main() -> int:
         f"  command = {py} tools/link_kpatch.py $name $out $addr 256 $in",
         "  description = KPATCH $name",
         "rule ld",
-        "  command = rm -f $out && MWLibraries=. $wibo $mwld -g -nostdlib -main _start -map -o $out $lcf @$out.rsp",
+        "  command = rm -f $out && MWLibraries=. $wibo $mwld $ldflags -nostdlib -main _start -map -o $out $lcf @$out.rsp",
         "  rspfile = $out.rsp",
         "  rspfile_content = $in",
         "  description = LD $out",
@@ -162,13 +192,24 @@ def main() -> int:
             game.setdefault(fl, []).append(s)
             continue
         if s in vu_texts:
-            out += [f"build {o}: {fl[0]} {s} | {' '.join(vu_texts[s])}".rstrip(" |"), f"  flags = {fl[1]}",
-                    f"  dir = {os.path.dirname(s)}"]
+            # A program text with version blocks: dvp-as finds the target's own first.
+            own = {t: f"{b}/vu/{os.path.basename(t)}" for t in vu_texts[s]
+                   if version_text.NAME.search((ROOT / t).read_text(encoding="latin-1"))}
+            for t, view in own.items():
+                out.append(f"build {view}: version_text {t} | tools/version_text.py")
+            out += [f"build {o}: {fl[0]} {s} | {' '.join([*vu_texts[s], *own.values()])}".rstrip(" |"),
+                    f"  flags = {fl[1]}", f"  dir = {f'{b}/vu -I' if own else ''}{os.path.dirname(s)}"]
             continue
-        out += [f"build {o}: {fl[0]} {s} | {' '.join(headers + incs.get(s, []))}".rstrip(" |"), f"  flags = {fl[1]}"]
+        others = [f"{FETCHED[s][0]}/{f}" for f in FETCHED[s][1]] if s in FETCHED else []
+        values = f" -Wa,-I{b}/inc" if s.endswith(".s") and s in incs else ""
+        out += [f"build {o}: {fl[0]} {s} | {' '.join(headers + incs.get(s, []) + others)}".rstrip(" |"), f"  flags = {fl[1]}{values}"]
+    if like := kuon_version.DISCS[slug].get("compiled_in_order_of"):
+        place = {s: n for n, s in enumerate(read_link_order(like))}
+        for group in game.values():
+            group.sort(key=lambda s: place.get(s, len(place)))
     for n, ((word, fl), group) in enumerate(game.items()):
         o = " ".join(str(obj_path(p["build"], s).relative_to(ROOT)) for s in group)
-        needs = headers + [i for s in group for i in incs.get(s, [])] + ["tools/compile_game.py", "tools/kuon_version.py"]
+        needs = headers + [i for s in group for i in incs.get(s, [])] + ["tools/compile_game.py", "tools/version_text.py", "tools/kuon_version.py"]
         out += [f"build {o}: mwcc {' '.join(group)} | {' '.join(needs)}", f"  flags = {fl}", f"  compiler = {word}", f"  count = {len(group)}", f"  rsp = {b}/game{n}.rsp"]
     for s in compiled_before(slug)[1]:
         print(f"gen_ninja: note: {s} is not in the tree; the game is compiled without it before the rest "
@@ -180,7 +221,8 @@ def main() -> int:
     out += [
         f"build {b}/kuon.elf | {b}/kuon.elf.xMAP: ld {' '.join(objs)} | {p['lcf'].relative_to(ROOT)}",
         f"  lcf = {p['lcf'].relative_to(ROOT)}",
-        f"build {b}/gate.stamp: gate {b}/kuon.elf | tools/check_elf.py config/sha1sums.{slug}.txt",
+        f"build {b}/gate.stamp: gate {b}/kuon.elf | tools/check_elf.py tools/kuon_version.py config/sha1sums.{slug}.txt"
+        + (f" tools/whole_file.py tools/debug_dump.py {p['open'].relative_to(ROOT)}" if kuon_version.DISCS[slug].get("beyond_segment") else ""),
         f"default {b}/gate.stamp",
         "",
     ]

@@ -1042,8 +1042,7 @@ static unsigned int *SetShadowMatrixPacket(unsigned int *lpCurDMA, void *lpSmdHe
                                            struct _mdlmng *lpMdlMng) /* derived name */
 {
     VMDHEAD *lpSmdHead = lpSmdHeadSt;
-    unsigned int NextAddr =
-        (unsigned int)lpCurDMA + lpSmdHead->MatrixNum * sizeof(sceVu0FMATRIX) + 16;
+    unsigned int NextAddr = (unsigned int)(lpCurDMA + lpSmdHead->MatrixNum * 16 + 4);
     unsigned int i;
 
     *lpCurDMA++ = DMA_NEXT(0);
@@ -1057,6 +1056,7 @@ static unsigned int *SetShadowMatrixPacket(unsigned int *lpCurDMA, void *lpSmdHe
 
     return lpCurDMA;
 }
+
 
 
 

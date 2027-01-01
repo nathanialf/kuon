@@ -9,7 +9,7 @@ and nothing else.
 
 The proof of the bytes is `tools/check_elf.py --gate`: the tracked sources
 are compiled and linked by Metrowerks' linker, and the rebuilt ELF's loaded segment equals the base's in address, size and every
-byte. On branch `usa` the gate is the whole file's SHA-1. This document is
+byte. For `usa`, `pal`, `jpn` and `kor` the gate is the whole file's SHA-1. This document is
 the method, carried over from the ICO and The Last Guardian projects'
 matching campaigns and adapted to this target. `docs/DECISIONS.md` holds the
 standard it serves; where the two differ, the later ruling there wins.
@@ -55,7 +55,7 @@ Metrowerks CodeWarrior for PlayStation 2 (`mwcps2-3.0b38-030307`;
 D1, D8) and linked by its `mwldps2` (D2). The build and flags are inferred
 from the bytes, not recorded in the image (D8). The base is the preview build
 of 2004-08-02 and is not stripped: `.symtab`, `.debug` and `.line` give every
-game function's name, file and lines (D7). The retail ELF on branch `usa` is
+game function's name, file and lines (D7). The retail ELF, `usa`, is
 stripped and has none of this. The SCE SDK and the C runtime at the start of
 the text were compiled with ee-gcc, not by Metrowerks; they are separate
 prefixes with their own flags (D3, D3a, D3b).
@@ -67,7 +67,8 @@ In the file the debug information names. `C:\cs4\Seimei\src\Pad.c` is
 `src/menu`, `src/Sound`, `src/MiniGame`, `src/FrontEnd`, `fslib/lib`, `lib`).
 `tools/build.sh debug` writes `baserom/aug2/debug/tu_map.txt`: every source
 file with its address range, functions and lines. `src/unknown/`,
-`src/include/unknown.h` and one-function files exist on branch `usa` only.
+`src/include/unknown.h` and one-function files exist only in the history of
+branch `usa` (`12c67cd`).
 
 In the file, functions stand in the order of their source lines, which is
 the reverse of their address order (D8: deferred inlining; the exception is
@@ -83,7 +84,8 @@ Names: every function, variable and source file carries the name the image
 gives (D7 as amended). `tools/quick_diff.py` reads the addresses from the
 base's symbol table; no address is tracked beside a name. What the image does not name (type tags it
 leaves out, macros, headers) gets a name derived from context, with
-`/* derived name */` on its definition line. The debug information does not
+`/* derived name */` on its definition line; `docs/NAMES.md` has the inventory
+and `tools/names_report.py` checks the marks. The debug information does not
 record typedef names, `const` or `volatile` (`tools/debug_dump.py`). `FUN_<8
 hex>` remains for the few kernel-side functions no image names (D6). The
 dumps themselves are never tracked (`docs/LEGAL.md`).
@@ -117,7 +119,7 @@ matching branch it starts at step 1.
    `config/data.aug2.txt` gets its row (`tools/README.md`, "Values").
 
 4. **Diff, then reason.** `.venv/bin/python -I tools/quick_diff.py
-   <source.c>` compiles the file with its prefix's flags and compares each
+   <source.c>` (`VERSION=<slug>` for another target) compiles the file with its prefix's flags and compares each
    function with the base at its address. It prints `ok`, or the first
    differing instruction with five of context on each side. Work the
    divergences in the function's own order: the first one first, because
@@ -151,7 +153,7 @@ matching branch it starts at step 1.
 
 Each of these was measured against a base; the function or file named is the
 evidence. A `FUN_<addr>` and a file under `src/unknown/` are on branch `usa`
-and its addresses are the retail ELF's. Add to the list only with a
+at `12c67cd` and its addresses are the retail ELF's. Add to the list only with a
 measurement.
 
 - Functions come out in the reverse of their source order (`-inline
@@ -214,7 +216,7 @@ compiler rather than to express what the code does. The ban is a test, not a
 list: `register` pins, `asm` blocks in a function that was compiled C,
 `#pragma` codegen controls (`optimization_level`, `opt_*`, `dont_inline`,
 `inline_depth`, `peephole`, `scheduling`, `push`/`pop` and the rest),
-`__declspec`, the `inline` keyword in game code but for the 30 ruled
+`__declspec`, the `inline` keyword in game code but for the 31 ruled
 definitions, filler statements that keep the inliner off a function, dead
 stores after the last read, orphan carrier locals, an empty `do { } while (0)`,
 `volatile` applied to a value the program never treats as volatile, a
@@ -234,7 +236,7 @@ deduced from how the compiler behaves under an inferred row is not the
 developer's text (D6, the maintainer's withdrawal of 2026-12-31). An exception
 needs a minimal set and a proof that exhausts the compiler
 (`docs/DECISIONS.md`, "The bar for an `inline` exception"). One is granted, for
-30 definitions of the effect files and `Rta.c` (`docs/INLINE_PROOF.md`, a row
+31 definitions of the effect files and `Rta.c` (`docs/INLINE_PROOF.md`, a row
 each in `tools/dev_native_allow.txt`; a macro of `SfxFormat.c` has one row for
 its seven).
 
@@ -272,21 +274,17 @@ Each was open while files were held on it; the records are in
   no bytes: the sound author's check and debug message ("The sound files landed
   on the debug message"). What was fitted there and not attested is listed in
   `docs/FINISHING.md` F21.
+- **Layout.** Each statement stands on the developer's line, with blank lines
+  where his text is unknown (`docs/DECISIONS.md`, "Layout follows the base's
+  line rows"). `tools/format.sh` does it for the game's sources through
+  `tools/layout_lines.py` (`tools/README.md`, "Layout"); all 2653 line tables
+  equal the base's (`docs/aug2/WHOLE_FILE.md`).
 - **The `inline` keyword.** The base gives 28 symbols binding 13: 27
   functions of `sfx/SfxFormat.c` and the string of `RtaMemAlloc`
   (`readelf -s` on the base). Beside the keyword only a C++ `friend` gives it
   (`docs/INLINE_PROOF.md`), so the keyword is written on those 28 and on the
   effect files' matrix product ("Rulings by the heuristic", 1), and nowhere
   else.
-
-## Open questions
-
-- **Layout.** `tools/format.sh` breaks lines the developer kept whole
-  (`if (x) return;`, one statement in braces on one line). `lines` counts
-  these as `format`. By ruling the base's line rows win over the formatter, and
-  each statement goes to the developer's line with blank lines where his text
-  is unknown (`docs/DECISIONS.md`, "Layout follows the base's line rows"). The
-  tree is not laid out so yet (`docs/FINISHING.md` F7, F17).
 
 ## The compiler is fixed inside the loop
 
@@ -325,8 +323,8 @@ available:
 - **Matched siblings.** A function already in the tree with the same shape
   is a worked example of the source form that produces it; grep
   `docs/COOKBOOK.md`, `Seimei/` and `src/` before writing C for a shape.
-- **The retail source.** Branch `usa` holds functions written from the
-  stripped ELF. They are drafts here: their names and types give way to the
+- **The retail source.** Branch `usa` at `12c67cd` holds functions written
+  from the stripped ELF. They are drafts here: their names and types give way to the
   debug information.
 - **The base's bytes.** What the developer's build emitted for other
   functions of the same file or the same idiom.

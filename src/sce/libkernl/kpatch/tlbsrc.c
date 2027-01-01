@@ -1,4 +1,5 @@
-/* tlbsrc: the TLB calls a kernel without them is given, linked at 0x80075000 */
+/* tlbsrc: the TLB calls a kernel without them is given, linked at 0x80075000. The routine is linked into the image as bytes without symbols:
+   its functions, variables, types and macros have derived names. */
 #include "kpatch.h"
 
 #define TLB_ENTRIES 48

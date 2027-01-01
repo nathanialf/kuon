@@ -56,8 +56,8 @@ static unsigned short s_aSeq[3][ITEM_KIND_MAX][ITEM_IDX_MAX];
 static unsigned short s_aSeqSize[3][ITEM_KIND_MAX];
 static struct ITEMCOLLECT_ST_ s_aItemNum[ITEM_KIND_MAX][ITEM_IDX_MAX];
 
-/* The link removed these two: that they had an initialiser is read from .debug, the values are not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed these variables: their names, their types and that they had initialisers are .debug's,
+   the values are in no image (docs/FINISHING.md, F19). */
 static unsigned char s_szDmyComment[5] = "";
 static void *s_pBuff_ItemList = NULL;
 
@@ -71,7 +71,7 @@ static unsigned short _GetItemType(unsigned short item_id_)
     return ITEM_TYPE(item_id_);
 }
 
-static unsigned short _GetItemIdx(unsigned short item_id_)
+static unsigned short _GetItemIdx(unsigned short item_id_) /* derived name */
 {
     return ITEM_IDX(item_id_);
 }
@@ -133,16 +133,16 @@ void ItemMng_Clear(void)
     _InitSequenceData();
 }
 
-/* The link removed this function.  The debug information has s_pBuff_ItemList, which nothing left uses,
-   and an array char[64] without an owner, and 48 lines are free here.  Names and the form of the
+/* The link removed this function.  The debug information has an array char[64] without an
+   owner, and 48 lines are free here.  Names and the form of the
    statements are derived; the rest of its text is not known. */
 void ItemMng_LoadFile_ItemList(void) /* derived name */
 {
     char path[64]; /* derived name */
 
     memset(path, 0, sizeof(path));
-    s_pBuff_ItemList = NULL;
 }
+
 
 
 
@@ -770,7 +770,7 @@ static void _InitItemData(void)
     for (i = 0; i < ARRAY_NUM(aItemList); i++)
     {
         unsigned int id = aItemList[i].id;
-        s_aItemData[_GetItemType(id)][_GetItemIdx(id)].id = id;
+        s_aItemData[_GetItemType(id)][_GetItemIdx(id)].id = aItemList[i].id;
         s_aItemData[_GetItemType(id)][_GetItemIdx(id)].pName =
             (char *)KnMsgMng_GetMsgStr(MSG_ID_ITEM_NAME + i);
     }

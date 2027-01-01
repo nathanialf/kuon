@@ -14,8 +14,10 @@
 #   3. tools/build.sh gate: build.ninja, compile, link, gate.
 #
 # VERSION=<slug> picks the target, by default the first configured one. A
-# target is configured when config/sha1sums.<slug>.txt exists: aug2 on main,
-# each other on the branch of its own name (docs/DECISIONS.md D7).
+# target is configured when config/sha1sums.<slug>.txt exists and nothing
+# holds it in tools/kuon_version.py: all five on main.
+# usa, pal, jpn and kor are stripped and take the types of their content
+# tables from aug2's ELF, so each needs aug2's disc too (docs/TARGETS.md).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
@@ -36,8 +38,10 @@ if [[ -n "$lacking" ]]; then
     fi
 fi
 PY=".venv/bin/python -I"
-if [[ ! -f "$($PY tools/kuon_version.py baseelf)" ]]; then
-    echo "==> build.sh: extracting the boot ELF"
-    $PY tools/extract_elf.py
-fi
+for v in $($PY tools/kuon_version.py needs); do
+    if [[ ! -f "$(VERSION="$v" $PY tools/kuon_version.py baseelf)" ]]; then
+        echo "==> build.sh: extracting the boot ELF of $v"
+        VERSION="$v" $PY tools/extract_elf.py
+    fi
+done
 tools/build.sh gate

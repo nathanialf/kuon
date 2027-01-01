@@ -9,9 +9,12 @@ The base has to have it, or nothing is compared. What is compared is the
 target's `gate` in tools/kuon_version.py:
 
 segment     `aug2`: the loaded segment of build/<slug>/kuon.elf equals the
-            base's in address, end in memory and every byte. The base's symbol
-            table and debug sections are not compared here:
-            tools/file_report.py measures them (docs/FINISHING.md F17).
+            base's in address, end in memory and every byte. With
+            `beyond_segment` the rest of the file is compared too, part by part
+            (tools/whole_file.py): headers, sections, symbols, relocations, line
+            tables and debug records. What is not equal yet is a row of
+            config/open.<slug>.txt; the rows are printed on every run. Any other
+            difference fails, and so does a row that has become equal.
 whole file  every other target: build/<slug>/kuon.elf has the base's SHA-1.
 
 On a mismatch the first differing bytes are reported by address (whole file:
@@ -48,6 +51,19 @@ def main() -> int:
         mv, mimg, mend, _ = base_image(p["elf"])
         got = hashlib.sha1(mimg).hexdigest()
         if (mv, mend, mimg) == (bv, bend, bimg):
+            if kuon_version.DISCS[p["slug"]].get("beyond_segment"):
+                import whole_file
+                errors, still_open, equal = whole_file.compare(p)
+                for line in still_open:
+                    print(f"gate: open [{p['slug']}] {line}")
+                if errors:
+                    print(f"gate: FAIL [{p['slug']}] the loaded segment is equal, the rest of the file is not:")
+                    for line in errors[:12]:
+                        print(f"gate: {line}")
+                    if len(errors) > 12:
+                        print(f"gate: and {len(errors) - 12} more")
+                    return 1
+                print(f"gate: equal beyond the segment, but for the {len(still_open)} open rows: {equal}")
             print(f"gate: OK [{p['slug']}] build/{p['slug']}/kuon.elf loaded segment SHA-1 {got} "
                   f"({len(mimg)} bytes at {mv:#x})")
             return 0

@@ -12,7 +12,7 @@ typedef struct { /* field names derived */
     int pad;
 } ResetEntry; /* derived name */
 
-#define RESET_ENTRIES 32
+#define RESET_ENTRIES 32 /* derived name */
 
 /* bit 31 of an index: the library's table, not the program's */
 #define RESET_SYSTEM 0x80000000 /* derived name */

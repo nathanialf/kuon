@@ -770,7 +770,7 @@ static void PadTopMenuMainFadeTimer(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -1514,7 +1514,7 @@ static void PadViewResultAnime2(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -1555,7 +1555,7 @@ static void PadViewResultAnime3(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -1652,7 +1652,7 @@ static void PadReturnTopMenuMainFadeTimer(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -1849,7 +1849,7 @@ static void PadTopMenuTutorialFadeTimer(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -2232,7 +2232,7 @@ static void PadTutorialMovePieceFade(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -2363,7 +2363,7 @@ static void PadReturnTopMenuTutorialFadeTimer(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -2410,7 +2410,7 @@ static void PadComplsionFadeTimer(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -2459,7 +2459,7 @@ static void Pad2PModeMenuMainFadeTimer(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -3209,7 +3209,7 @@ static void Pad2PModeViewResultAnime2(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -3250,7 +3250,7 @@ static void Pad2PModeViewResultAnime3(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -3345,7 +3345,7 @@ static void PadGoTitleFade(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -3387,7 +3387,7 @@ static void PadTMKMenuFromTopMenuFadeTimer(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -3433,7 +3433,7 @@ static void PadSGHMenuFromTopMenuFadeTimer(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -3479,7 +3479,7 @@ static void PadTopMenuFromTMKMenuFadeTimer(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -3525,7 +3525,7 @@ static void PadTopMenuFromSGHMenuFadeTimer(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -3572,7 +3572,7 @@ static void PadGoSGHJitsugiFade(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -3628,7 +3628,7 @@ static void PadGoSGHShigiFade(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -3684,7 +3684,7 @@ static void PadGoSGHTaisenFade(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {
@@ -3741,7 +3741,7 @@ static void PadGoSGHMenuFade(void)
     g_TimerFrameNum--;
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         if (lpSprite->a_sprite[i].draw_sw == 3)
         {

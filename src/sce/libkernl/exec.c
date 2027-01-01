@@ -4,7 +4,7 @@
 #include <string.h>
 
 /* the words of the argument area, the program's name first */
-#define ARG_MAX 16
+#define ARG_MAX 16 /* derived name */
 
 static int kCopy(unsigned char *dest, unsigned char *src, unsigned int size);
 

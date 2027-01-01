@@ -2400,7 +2400,7 @@ static void MG2PMode2PChoiseDiePlayer(void)
  */
 static void MG2PMode2PDiceThrowPlayer2(void) /* derived name */
 {
-    unsigned char *pDie = GetDiceNum();
+
 
     FONT_COLOR FontCol = {255, 255, 255, 128};
     FONT_COLOR ShadowCol = {0, 0, 0, 128};

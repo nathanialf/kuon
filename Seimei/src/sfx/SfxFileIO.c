@@ -11,22 +11,22 @@
 #include "sce/stdlib.h"
 #include "sce/string.h"
 
-#define SFX_MDLDATA_TOP 140
+#define SFX_MDLDATA_TOP 140 /* derived name */
 
 /* s_SfxBndFile_LoadState */
-#define LOADSTATE_NONE 0
-#define LOADSTATE_LOADING 1
-#define LOADSTATE_READ 2
-#define LOADSTATE_FINISH 3
+#define LOADSTATE_NONE 0    /* derived name */
+#define LOADSTATE_LOADING 1 /* derived name */
+#define LOADSTATE_READ 2    /* derived name */
+#define LOADSTATE_FINISH 3  /* derived name */
 
 /* The kinds of file the bind file holds. */
-#define FILETYPE_SFX 0
-#define FILETYPE_PTCL 1
-#define FILETYPE_MODEL 2
-#define FILETYPE_MODELTEX 3
-#define FILETYPE_SETTING 4
-#define FILETYPE_TEXTURE 5
-#define FILETYPE_UNKNOWN 0xFFFF
+#define FILETYPE_SFX 0          /* derived name */
+#define FILETYPE_PTCL 1         /* derived name */
+#define FILETYPE_MODEL 2        /* derived name */
+#define FILETYPE_MODELTEX 3     /* derived name */
+#define FILETYPE_SETTING 4      /* derived name */
+#define FILETYPE_TEXTURE 5      /* derived name */
+#define FILETYPE_UNKNOWN 0xFFFF /* derived name */
 
 static unsigned short s_SfxBndFile_LoadState = 0;
 static char s_szSfxFolderPath[32] = "Sfx/";
@@ -35,8 +35,8 @@ static char *s_pFileData_Sfx = NULL;
 static char *s_pFileData_Ptcl = NULL;
 static char *s_pFileData_Texture = NULL;
 static unsigned short s_num_sfxm = 0;
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static unsigned short s_num_sfxt = 0;
 
 static int _LoadFile_Setting(char *pFileData_);
@@ -420,7 +420,7 @@ static void *ReadBindFile(char *szFilename_) /* derived name */
     char path[64];
 
     sprintf(path, "%s%s", s_szSfxFolderPath, szFilename_);
-    if (0 <= FileRead(path, -1, (unsigned char **)&s_pBindHead, 0, -1, 27, 16))
+    if (0 <= FileRead(path, -1, (unsigned char **)&s_pBindHead, 0, -1, FILETYPE_SFX_BND, 16))
     {
         return s_pBindHead;
     }

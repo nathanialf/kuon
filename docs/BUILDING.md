@@ -1,11 +1,9 @@
 # Building
 
-This is branch `main`, target `aug2`: the preview build of 2004-08-02. The
-USA retail ELF (`usa`) is built from branch `usa`, with that branch's own
-copy of this file. The PAL, Japanese and
-Korean ELFs (`pal`, `jpn`, `kor`) have a branch each in the same way, with no
-source yet. No other target's `config/sha1sums.<slug>.txt` is on `main`, so
-none of them is a configured target here (`tools/kuon_version.py`).
+Branch `main` has five targets: `aug2`, the preview build of 2004-08-02,
+`usa`, the USA retail ELF, `pal`, the European one, `jpn`, the Japanese one, and
+`kor`, the Korean one. The steps below are written for `aug2`; what the other four
+have of their own is under "The targets `usa`, `pal`, `jpn` and `kor`".
 
 ## Requirements
 
@@ -29,7 +27,9 @@ none of them is a configured target here (`tools/kuon_version.py`).
 - `mips-linux-gnu-objdump` (Debian/Ubuntu: `binutils-mips-linux-gnu`) for
   `tools/quick_diff.py`'s listings; the build itself does not use it.
 - Your own image of the preview build, as an ISO 9660 image with 2048-byte
-  sectors (what `tools/extract_elf.py` reads).
+  sectors (what `tools/extract_elf.py` reads). For `usa` that image and one of the
+  USA retail disc; for `pal` and `kor` that image and one of the European or the
+  Korean disc.
 
 ## Steps
 
@@ -48,8 +48,45 @@ extracted (it checks the ELF's SHA-1 against `config/sha1sums.aug2.txt`), then
 gate: OK [aug2] build/aug2/kuon.elf loaded segment SHA-1 294a1d49a96589c9caf68837b8d914b7a1ba2ce1 (1407104 bytes at 0x100000)
 ```
 
+Before it the gate prints what of the file outside the loaded segment is still
+open, a line per row of `config/open.aug2.txt`, and what is equal there.
+
 That SHA-1 is the loaded segment's. The one in `config/sha1sums.aug2.txt` is
 the whole base ELF's, and identifies your input.
+
+### The targets `usa`, `pal`, `jpn` and `kor`
+
+```sh
+ln -s "/path/to/your/USA retail image" baserom/Kuon_USA.iso
+VERSION=usa ./build.sh
+ln -s "/path/to/your/European image" baserom/Kuon_PAL.iso
+VERSION=pal ./build.sh
+ln -s "/path/to/your/Japanese image" baserom/Kuon_JPN.iso
+VERSION=jpn ./build.sh
+ln -s "/path/to/your/Korean image" baserom/Kuon_KOR.iso
+VERSION=kor ./build.sh
+```
+
+`VERSION=<slug>` before any command picks the target; `tools/build.sh gate-all`
+builds all five. **Each of the four needs `aug2`'s disc as well** (accepted for
+`usa` by the ruling of 2026-12-31): their ELFs are
+stripped, and the types and names of the content tables are read from `aug2`'s
+ELF (`described_by` in `tools/kuon_version.py`). The values are the target's own.
+The gate is the whole file's SHA-1:
+
+```
+gate: OK [usa] build/usa/kuon.elf SHA-1 daaee74780e8294dd27f06c8649a1d08a141734b (1409200 bytes)
+gate: OK [pal] build/pal/kuon.elf SHA-1 bd495fc0bb5b905b2459ac2441622d19c33bad42 (1434928 bytes)
+gate: OK [jpn] build/jpn/kuon.elf SHA-1 da035f4d0075fa441ebb2a202e1d7785f40b5769 (1394992 bytes)
+gate: OK [kor] build/kor/kuon.elf SHA-1 681ff3bb7e34d5c147d1d99aea4a01cf01a223e8 (1404592 bytes)
+```
+
+A difference between the targets is a block in the shared source: `#ifdef
+VERSION_USA`, `#ifndef`, or `#if defined(VERSION_A) || defined(VERSION_B)`, with
+`#else`. The compiler does not see these lines. `tools/version_text.py` writes
+each target's own text to `build/<slug>/tree/`, so a block for one target moves
+no line number of another. A block with an unknown slug or without its end
+stops `tools/gen_ninja.py`. `tools/version_text.py --self-test` tests the rules.
 
 ### The toolchain
 
@@ -64,10 +101,20 @@ wibo and the linker. `tools/build.sh missing` lists those that are not there.
 | `mwcps2-3.0b38-030307`, `mwcps2-3.0b52-030722` | https://github.com/decompme/compilers, release `compilers` |
 | `ee-gcc2.9-991111`, `ee-gcc2.96` | the same |
 | `dvp-as` | built from https://github.com/ps2dev/binutils-gdb at a pinned commit |
+| `gcc-2.96-20000731` | 11 files of https://github.com/gcc-mirror/gcc, `gcc/`, at commit 6ead1e9971df (its `version.c`: 2.96 20000731) |
 
 Each archive has its SHA-256 in the script and is refused with any other. A
 tool the flags file names and the script has no pin for is an error: a new
-compiler needs its line in `PINS`. `./build.sh` and `tools/build.sh gate` stop
+compiler needs its line in `PINS`.
+
+The last row is source text, not a tool: `src/sce/libgcc/_eh.c` includes its
+`libgcc2.c`, which is where libgcc's member `_eh.o` comes from. It is under the
+GPL with libgcc's exception, each file has its SHA-256 in the script
+(`GCC_PINS`), and none of it is ever committed (`docs/LEGAL.md`;
+`tools/check_no_rom.sh` refuses it). Without it the build stops and names the
+file; nothing stands in for it, so the first build needs the network.
+
+`./build.sh` and `tools/build.sh gate` stop
 before the build when a tool is missing, and name it.
 
 ## What the build does
@@ -96,8 +143,11 @@ before the build when a tool is missing, and name it.
    Both are tracked. It also writes the map `build/aug2/kuon.elf.xMAP`.
 6. `tools/check_elf.py --gate` compares the loaded segment with the base's:
    address, size in memory and every byte. On a mismatch it names the first
-   differing addresses and, from the map, the source that owns them. On the
-   other branches it compares the SHA-1 of the whole file.
+   differing addresses and, from the map, the source that owns them. Then it
+   compares the rest of the file part by part (`tools/whole_file.py`) and fails on
+   any difference that is not a row of `config/open.aug2.txt`, and on a row that
+   has become equal. For the other targets it compares the SHA-1 of the whole
+   file.
 
 What these steps read from your ELF (`baserom/aug2/baseelf.elf`), and nothing
 else:
@@ -105,8 +155,8 @@ else:
 - step 2: the values of the definitions `config/data.aug2.txt` names, with
   what it takes to write them as C (their addresses and types from `.symtab`
   and `.debug`, the names of pointers from `.relmain`);
-- step 6: the whole file for its SHA-1 (`config/sha1sums.aug2.txt`), then the
-  loaded segment.
+- step 6: the whole file, for its SHA-1 (`config/sha1sums.aug2.txt`) and for the
+  comparison.
 
 `tools/build.sh progress` and the reports below read its symbol table and debug
 sections too; they are not steps of the build.
@@ -124,8 +174,8 @@ The second column of `config/flags.aug2.txt` names the program
 
 | word | program | for |
 |---|---|---|
-| `mwcc` | `mwccps2.exe` 3.0b38 | the game and FromSoftware's libraries |
-| `mwcc52` | `mwccps2.exe` 3.0b52 | `src/fslib/fsmmo/`, which FromSoftware built apart from the game (`docs/DECISIONS.md`, "The movie message library was built with a later CodeWarrior") |
+| `mwcc` | `mwccps2.exe` 3.0b38 | the game and the libraries in its tree, `Seimei/` |
+| `mwcc52` | `mwccps2.exe` 3.0b52 | FromSoftware's libraries built apart from the game, below `src/`: `src/fslib/fsmmo/` shows the build, the others give the same bytes with either (`docs/DECISIONS.md`, "The movie message library was built with a later CodeWarrior") |
 | `mwas` | CodeWarrior's assembler | `crt0.s` |
 | `eegcc`, `eegcc_as210`, `eegcc296` | ee-gcc 2.9-991111, the same with the 2.10 assembler, ee-gcc 2.96 | the SDK, the C runtime, `src/fslib/fscconv/` |
 | `dvpas` | `dvp-as` | the VU1 programs |
@@ -139,7 +189,7 @@ Three, and each is expected:
 
 - `MC_Scissor.vsm:27` and `:33`, "operand out of range", from `dvp-as`
   (`docs/MATCH_VU.md`).
-- `src/sce/libc/stdio/vfprintf.c:443`, "cast from pointer to integer of
+- `src/sce/libc/stdio/vfprintf.c:431`, "cast from pointer to integer of
   different size", from ee-gcc 2.96: `%p` converts a 32-bit pointer to the
   64-bit `_uquad`. The bytes are those of the direct conversion, which extends
   the sign. A cast through `unsigned int` silences the warning and gives other
@@ -182,8 +232,9 @@ the developer's `C:\cs4\Seimei` with the layout below it. `src/` holds what the
 base's debug information does not place (`docs/DECISIONS.md`, "`Seimei/` stands
 at the root"). On a system that forbids unprivileged user namespaces (some
 distributions restrict them, and most containers do) the tool prints a note
-and compiles by the paths of this machine: the loaded segment and the gate are
-the same, the names in `.debug` are not.
+and compiles by the paths of this machine. The loaded segment is the same and the
+gate compares all the rest; that the paths in `.debug` are not the developer's it
+says in a note. Where the namespaces are allowed, another path fails the gate.
 
 ### Constants are typed, a bulk content table is refused
 
@@ -220,8 +271,15 @@ tools/build.sh debug                        # once: the base's debug information
 $EDITOR Seimei/src/Pad.c
 .venv/bin/python -I tools/quick_diff.py Seimei/src/Pad.c
 .venv/bin/ninja                             # link and gate
+VERSION=pal .venv/bin/python -I tools/quick_diff.py Seimei/src/Pad.c   # the same source on another target
 # after adding a file: its line in config/link_order.aug2.txt, then tools/build.sh regen
 ```
+
+The other targets' ELFs are stripped. There `quick_diff.py` takes the addresses
+from the relay table (`build/relay/symbol_addrs.<slug>.txt`), which it writes by
+`tools/relay_symbols.py` when it is missing: that needs a built `aug2` and its
+`tools/build.sh debug`. A function the table does not place is compared where the
+target's last link put it, if that link passed the gate, and marked so.
 
 `tools/build.sh debug` writes `baserom/aug2/debug/`: for each source file its
 functions with parameters, locals and lines, its variables and its types
@@ -258,8 +316,10 @@ reach 0 by attested text (`docs/DECISIONS.md`, "Layout follows the base's line
 rows"). `build/aug2/file_report.txt` has the detail: which
 types, variables and locals, which members share an array typedef in the base,
 which symbols. `tools/check_elf.py --report [ELF]` prints the first part for
-any ELF. What is still missing and why is in `docs/DECISIONS.md`, "The whole
-file against the base".
+any ELF. The gate does not read the report: it makes its own, stricter comparison
+(`tools/whole_file.py`), and what is still open, with the reason, is
+`config/open.aug2.txt`. When the gate says that a row "is equal now", take the
+row out; when it names another difference, the change of the source did it.
 
 ## The proof drivers
 
@@ -268,9 +328,10 @@ says what else could give the same bytes. Each study is a program that can be
 run again and a document that holds its tables:
 
 ```sh
-.venv/bin/python -I tools/proof/inline_proof.py --check    # docs/INLINE_PROOF.md: the `inline` keyword, 30 definitions
+.venv/bin/python -I tools/proof/inline_proof.py --check    # docs/INLINE_PROOF.md: the `inline` keyword, 31 definitions
 .venv/bin/python -I tools/proof/ptclmng_proof.py --check   # docs/PTCLMNG_PROOF.md: the conversion in PtclMng.c, 5 uses
 .venv/bin/python -I tools/proof/sghmode_proof.py --check   # docs/SGHMODE_PROOF.md: the emptied `switch` in sghMode.c
+.venv/bin/python -I tools/proof/audit.py --check           # docs/AUDIT.md: every flag, link setting, allowed exception and derived text taken out (runs the three above; 20 to 35 minutes)
 ```
 
 `--check` fails when a table of the document differs from what the run gives;
@@ -287,4 +348,27 @@ fails; the other two need 3.0b52 beside the game's. None is part of the gate.
 pre-push hook. Pre-commit runs `check_no_rom.sh`, `check_dev_native.py`,
 `check_content.py` and `format.sh --check` on staged C, then, when a staged path is under `Seimei/`, `src/`,
 `config/` or `tools/` or is `build.sh`, `tools/build.sh gate-all` and
-`progress-all`. Pre-push runs the gate on the pushed tip.
+`progress-all`. Pre-push runs the gate on the pushed tip, and for the branch of
+a target `check_shared_layer.sh` against `origin/main`.
+
+## The target branches
+
+Each target has a branch of its name that builds it alone (`README.md`, "Targets
+and branches"). Work lands on `main`. Two commands bring it to the branches, each
+in a clean working tree that has `.venv`, `tools/cc/` and `baserom/`:
+
+```sh
+tools/carry_to_branch.sh tree all     # before a target's release: sources, configuration, documents, shared layer
+tools/carry_to_branch.sh layer all    # after it: the shared layer alone
+```
+
+`all` can be a list of slugs. For each one the command switches to the branch,
+copies, runs the scanners over every tracked file and the gate of the one target
+from a clean build directory, and commits; a branch that has it all gets no
+commit. `tree` writes a file with version blocks as the target's own text, which
+is what the compiler is given on `main` (`tools/target_tree.py`). It refuses a
+target whose `<slug>-v1.0.0` is tagged: from then on a fix is ported by hand, as
+a hotfix release. `README.md` is each branch's own. Nothing is pushed: push
+`main` first, since the pre-push hook compares with `origin/main`.
+`tools/check_shared_layer.sh` says at any time whether the checked-out branch
+has main's shared layer.

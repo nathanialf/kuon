@@ -6,7 +6,7 @@
 #include "sghPad.h"
 #include "sghTime.h"
 
-#define SPRITE_NONE 255
+#define SPRITE_NONE 255 /* derived name */
 
 
 

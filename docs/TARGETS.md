@@ -1,15 +1,16 @@
 # Targets
 
-| slug | branch | disc | boot ELF | size | SHA-1 of the file |
+| slug | branches | disc | boot ELF | size | SHA-1 of the file |
 |---|---|---|---|---:|---|
-| `aug2` | `main` | preview build of 2004-08-02, `VER = 1.00` | `SLUS_210.07` | 5678284 | `7124b436f61ebbe5944e4b50b7d4c04475711c11` |
-| `usa` | `usa` | USA retail, SLUS-21007, `VER = 1.02` | `SLUS_210.07` | 1409200 | `daaee74780e8294dd27f06c8649a1d08a141734b` |
-| `pal` | `pal`, no source yet | PAL retail, SLES-53411, `VER = 1.01` | `SLES_534.11` | 1434928 | `bd495fc0bb5b905b2459ac2441622d19c33bad42` |
-| `jpn` | `jpn`, no source yet | Japanese retail, SLPS-25329, `VER = 1.10` | `SLPS_253.29` | 1394992 | `da035f4d0075fa441ebb2a202e1d7785f40b5769` |
-| `kor` | `kor`, no source yet | Korean retail, SLKA-25171, `VER = 1.01` | `SLKA_251.71` | 1404592 | `681ff3bb7e34d5c147d1d99aea4a01cf01a223e8` |
+| `aug2` | `main`, `aug2` | preview build of 2004-08-02, `VER = 1.00` | `SLUS_210.07` | 5678284 | `7124b436f61ebbe5944e4b50b7d4c04475711c11` |
+| `usa` | `main`, `usa` | USA retail, SLUS-21007, `VER = 1.02` | `SLUS_210.07` | 1409200 | `daaee74780e8294dd27f06c8649a1d08a141734b` |
+| `pal` | `main`, `pal` | PAL retail, SLES-53411, `VER = 1.01` | `SLES_534.11` | 1434928 | `bd495fc0bb5b905b2459ac2441622d19c33bad42` |
+| `jpn` | `main`, `jpn` | Japanese retail, SLPS-25329, `VER = 1.10` | `SLPS_253.29` | 1394992 | `da035f4d0075fa441ebb2a202e1d7785f40b5769` |
+| `kor` | `main`, `kor` | Korean retail, SLKA-25171, `VER = 1.01` | `SLKA_251.71` | 1404592 | `681ff3bb7e34d5c147d1d99aea4a01cf01a223e8` |
 
 `main` rebuilds the preview build by the maintainer's ruling of 2026-12-30
-(`docs/DECISIONS.md` D7). The `SYSTEM.CNF` of `aug2` and `usa` reads `BOOT2 =
+(`docs/DECISIONS.md` D7), and `usa`, `pal`, `jpn` and `kor` from the same sources (F12). Each target
+also has a branch that builds it alone (`README.md`, "Targets and branches"). The `SYSTEM.CNF` of `aug2` and `usa` reads `BOOT2 =
 cdrom0:\SLUS_210.07;1` (read by `tools/extract_elf.py`). The retail disc's
 volume date is 2004-09-21.
 
@@ -17,14 +18,16 @@ volume date is 2004-09-21.
 
 | slug | what is compared |
 |---|---|
-| `aug2` | the loaded segment: address, size in memory, every byte (`"gate": "segment"` in `tools/kuon_version.py`, `tools/check_elf.py`) |
+| `aug2` | the loaded segment: address, size in memory, every byte; then every other part of the file but the rows of `config/open.aug2.txt` (`"gate": "segment"` and `"beyond_segment"` in `tools/kuon_version.py`; `tools/check_elf.py`, `tools/whole_file.py`) |
 | `usa`, `pal`, `jpn`, `kor` | the whole file's SHA-1 |
 
-The rebuilt `aug2` file differs from the base outside the loaded segment, in
-its symbol table, `.debug`, `.line`, `.relmain` and `.reginfo`
-(`docs/aug2/WHOLE_FILE.md`; the causes are in `docs/DECISIONS.md`, "The whole
-file against the base"). The gate on the whole file is a finishing ticket
-(`docs/FINISHING.md` F17).
+The rebuilt `aug2` file differs from the base outside the loaded segment in the rows of
+`config/open.aug2.txt`, which the gate prints with their reasons: the numbers in
+the compiler's symbol names and what hangs on them, the place of 56 symbols, the
+order of the type records and the type records of `Rta.c`. Everything else, the
+headers, `.line`, `.relmain`, `.reginfo`, `.comment`, the symbols and the debug
+records of the other 208 files, is compared on every build
+(`docs/DECISIONS.md`, "The gate on the whole file"; `docs/aug2/WHOLE_FILE.md`).
 
 ## The ELFs
 
@@ -49,16 +52,16 @@ it there are only the symbol table's names.
 
 | part | tool | source |
 |---|---|---|
-| game and FromSoftware's libraries, but for the next row and `fscconv` | `mwccps2.exe`, 3.0 build 38, `-Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min`, with `-pragma "cats off"`, and `-g` for the game | decompme/compilers `mwcps2-3.0b38-030307`; D1, D8, `config/flags.aug2.txt` |
-| `src/fslib/fsmmo/`, the movie message library | `mwccps2.exe`, 3.0 build 52, the game's flags without `-g` | decompme/compilers `mwcps2-3.0b52-030722`; `docs/DECISIONS.md`, "The movie message library was built with a later CodeWarrior" |
+| the game and the libraries in its tree, `Seimei/` | `mwccps2.exe`, 3.0 build 38, `-Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min`, with `-pragma "cats off"`, and `-g` for the game | decompme/compilers `mwcps2-3.0b38-030307`; D1, D8, `config/flags.aug2.txt` |
+| FromSoftware's libraries below `src/`, but for `fscconv`; `src/fslib/fsmmo/` shows the build | `mwccps2.exe`, 3.0 build 52, the game's flags without `-g` | decompme/compilers `mwcps2-3.0b52-030722`; `docs/DECISIONS.md`, "The movie message library was built with a later CodeWarrior" |
 | linker | `mwldps2.exe`, whose banner reads 3.0 build 25 | the same archive; D2 |
 | loader | wibo 1.3.0 (`wibo-i686`) | https://github.com/decompals/wibo |
 | SDK libraries | `ee-gcc` 2.9-991111, `-G 0 -O2` | decompme/compilers `ee-gcc2.9-991111-01`; D3 |
-| libgraph, libdma, libmpeg, libcdvd, libdev, the kernel patch code | the same compiler with the 2.10-ee-001003-1 assembler, `-G 0 -O2` | D3b; `config/flags.aug2.txt` |
-| C runtime (libc, libm, libgcc) | `ee-gcc` 2.96-ee-001003-1, `-G 0 -O2 -g -fno-builtin` | decompme/compilers `ee-gcc2.96`; D3a |
-| `src/fslib/fscconv/` | `ee-gcc` 2.96-ee-001003-1, `-G 0 -O2` | `config/flags.aug2.txt` |
-| `crt0.s` | `asm_r5900_elf.exe`, `-gnu -nodebug` | the game's CodeWarrior archive; D3 |
-| `Seimei/vu1/`, the VU1 programs | `dvp-as` 2.45.1, `-no-abicalls -mabi=64` | https://github.com/ps2dev/binutils-gdb, the commit pinned in `tools/setup.sh`; `docs/MATCH_VU.md` |
+| libgraph, libdma, libmpeg, libcdvd, libdev, the kernel patch code | the same compiler with the 2.10-ee-001003-1 assembler, `-O2`, with `-G 0` for libcdvd and the patch code | D3b; `config/flags.aug2.txt` |
+| C runtime (libc, libm, libgcc) | `ee-gcc` 2.96-ee-001003-1, `-O2 -g`; libc and libm with `-G 0`, libm with `-fno-builtin` | decompme/compilers `ee-gcc2.96`; D3a |
+| `src/fslib/fscconv/` | `ee-gcc` 2.96-ee-001003-1, `-O2` | `config/flags.aug2.txt` |
+| `crt0.s` | `asm_r5900_elf.exe`, `-nodebug` | the game's CodeWarrior archive; D3 |
+| `Seimei/vu1/`, the VU1 programs | `dvp-as` 2.45.1, no options | https://github.com/ps2dev/binutils-gdb, the commit pinned in `tools/setup.sh`; `docs/MATCH_VU.md` |
 
 `tools/setup.sh` puts all of it into `tools/cc/` (untracked;
 `docs/BUILDING.md`, "The toolchain").
@@ -67,19 +70,60 @@ The game's row is inferred. The image records no compiler version and no
 options: its `.comment` is written by the linker, and the producer attribute
 in `.debug` has no version (D8, "Status of D1 and D8"). The row is the one
 that reproduces the bytes; D8 has the measured table of what each setting is
-needed for. On `usa` the game's row is `-O4,p -str readonly`
-(`config/flags.usa.txt` there); D8 says it is still to be measured the same
-way.
+needed for.
+
+### `usa`
+
+The same tools and the same rows (`config/flags.usa.txt`), without the game's
+`-g`. All 3856 functions come out equal under them. What each setting is
+needed for is measured in `docs/DECISIONS.md`, "`usa` on `main`".
+Three things are the target's own (`tools/kuon_version.py`): the compiler
+process had compiled nothing before the game and compiled `sghKoma.c` once more
+at the end; the linker has `-keeplocal off` in place of `-g`; and the
+types and names of the content tables come from `aug2`'s ELF, since this one
+has none, so building `usa` needs both discs. What the two ELFs differ in is in
+`docs/usa/DIFFERENCES.md`.
+
+### `pal`
+
+The same rows (`config/flags.pal.txt`), without the game's `-g`, under another
+build of the compiler: 3.0b52 for the game as well as for `src/fslib/fsmmo/`.
+All 3863 functions come out equal and the whole file has the disc's SHA-1. With
+3.0b38 for the game 136 of them differ, with 3.0b50 two, `MyActCrouch` and
+`FontReplaceUnicode` (`docs/DECISIONS.md`, "`pal` on `main`"). The compiler's process is `aug2`'s
+(`sghKoma.c` before the game), the linker's `-keeplocal off` is `usa`'s, and the
+types and names of the content tables come from `aug2`'s ELF, so building `pal`
+needs both discs. What it differs in is in `docs/pal/DIFFERENCES.md`.
+
+### `kor`
+
+The same tools and the same rows (`config/flags.kor.txt`), without the game's
+`-g`. All 3842 functions come out equal under them and the whole file has the
+disc's SHA-1. The build is 3.0b38: with 3.0b52 for the game, 126 of the
+functions differ (`docs/DECISIONS.md`, "`kor` on `main`"). The compiler's process
+is `aug2`'s (`sghKoma.c` before the game), the linker's `-keeplocal off` is
+`usa`'s, and the types and names of the content tables come from `aug2`'s ELF, so
+building `kor` needs both discs. What it differs in is in
+`docs/kor/DIFFERENCES.md`.
+
+### `jpn`
+
+The same tools and the same rows (`config/flags.jpn.txt`), without the game's
+`-g`. All 3842 functions come out equal under them and the whole file has the
+disc's SHA-1. The build is 3.0b38: with 3.0b52 for the game, 121 functions differ
+for 1, measured before the last function was matched (`docs/DECISIONS.md`, "`jpn` on
+`main`, held by one function"). What it differs in is in `docs/jpn/DIFFERENCES.md`.
+Building it needs `aug2`'s disc too.
 
 ## Other targets
 
-`pal`, `jpn` and `kor` are known and not started: the branch of each holds its
-configuration and no source. Every other known version is under "Known versions". The FromSoftware
+Every other known version is under "Known versions". The FromSoftware
 IRX modules on the disc (`FSSD.IRX`, `FSSDIVAG.IRX`, `FSSDSYTH.IRX`,
 `FSMFSTRM.IRX`) are candidates too; `aug2`, `jpn` and `kor` carry them with
-their symbol tables ("Known versions"). `usa` is to join `main` with its
+their symbol tables ("Known versions"). `usa`, `pal`, `jpn` and `kor` have joined `main`, their
 differences inline in the shared files as `VERSION_<SLUG>` blocks, never a
-per-target copy (D7, `docs/FINISHING.md` F12), and so is any later target.
+per-target copy (D7, `docs/FINISHING.md` F12); any later target joins the same
+way.
 
 ## The PAL ELF (`pal`)
 
@@ -129,13 +173,9 @@ with each ELF under the same masks (970 functions):
 them as 3.0b52 writes them and none as 3.0b38 does. The other three, and 29
 more, equal neither: their text changed, or something else did. One function
 alone (`MyActCrouch`) tells 3.0b52 from 3.0b50. So `pal`'s row in
-`tools/kuon_version.py` names 3.0b52. Unverified: that it is that build and not
-a later 3.0 one the archive does not have, and that the flags are the same.
-
-What is still needed before the first source lands on `pal`: names of
-functions in `config/symbol_addrs.pal.txt` as sources call them (the ELF has
-none; "Names for the other targets" below), and a way for `tools/gen_data_inc.py` to take types from another
-target's debug information, since it reads them from the target's own ELF.
+`tools/kuon_version.py` names 3.0b52. The whole file has settled the build and the
+flags since ("Toolchain", `pal`), as far as the archive's builds go: that it is
+not a later 3.0 one the archive does not have is unverified.
 
 ## The Japanese and Korean ELFs (`jpn`, `kor`)
 
@@ -205,14 +245,13 @@ functions of 12 instructions or more; 1165 to 1173 under 3.0.1):
 66 functions come out differently under 3.0b38 and 3.0b52. `jpn` and `kor` each
 have 65 of them as 3.0b38 writes them and none as 3.0b52 does; `pal` has none
 and 63. `DrawGameOver` equals neither in `jpn` and `kor`. 3.0b38 and 3.0b50
-differ in 65, of which `jpn` and `kor` have 64 and none. Unverified: that the
-flags are the same (none was varied), and that it is this build and not a
-neighbour the archive does not have.
+differ in 65, of which `jpn` and `kor` have 64 and none. For `kor` the
+whole file has settled the build and the flags since ("Toolchain", `kor`);
+`DrawGameOver` was the bit order of `PADBIT`, in `jpn` too. For `jpn` each flag and
+the build were varied over its functions with the same result ("Toolchain", `jpn`).
 
-What is still needed before the first source lands on either: what `pal` needs,
-above. `kor` has `aug2`'s order and nearly its functions, so names and rows can
-start from the pairing with `aug2`; `jpn`'s addresses have to be found file by
-file, because of its order.
+`jpn`'s addresses were found file by file, because of its order
+(`config/link_order.jpn.txt`).
 
 ## Names for the other targets
 
@@ -251,11 +290,13 @@ No function or object is paired twice and none is out of its file's order. The
 check of calls is independent for the class `a` rows of 6 instructions or more,
 placed by their own text alone; the others are partly placed by those calls. On `usa` the relay can be
 held against names found without it (byte equality with a build of known
-source): of 577 rows of `config/symbol_addrs.usa.txt` 568 agree, 6 differ and 3
+source): of 577 rows of `config/symbol_addrs.usa.txt` (branch `usa` at `12c67cd`) 568 agree, 6 differ and 3
 have no counterpart.
 
 The equal functions (`a` and `b`) are the ones whose `aug2` source should carry
-over as it is; for `pal` that still depends on its other compiler. The files
+over as it is; for `pal`, whose compiler is another, most did, and where they
+did not the text was corrected for all targets (`docs/DECISIONS.md`, "`pal` on
+`main`"). The files
 with the most functions that are not equal or not paired:
 
 | target | files (functions not equal or not paired, of all) |
@@ -265,7 +306,8 @@ with the most functions that are not equal or not paired:
 | `jpn` | `MGPad.c` 52 of 71, `menu_util.c` 45 of 308, `GameFunc.c` 42 of 44, `TMKSpriteInit.c` 30 of 31, `sghMsg.c` 12 of 13 |
 | `pal` | `TMKSpriteInit.c` 30 of 31, `menu_util.c` 25 of 308, `GameFunc.c` 22 of 44, `MGPad.c` 20 of 71, `Filter.c` 15 of 27 |
 
-The output goes to `build/relay/`, untracked. Written out in full it is most of
+`tools/quick_diff.py` reads the table to compare one source with a stripped target
+(`VERSION=<slug>`). The output goes to `build/relay/`, untracked. Written out in full it is most of
 the preview build's symbol table at other addresses, and `docs/LEGAL.md` keeps
 symbol tables out of the tree but for one ruled exception. So the bulk files are
 not published; a name is tracked when landed source uses it
@@ -282,12 +324,12 @@ as its only source, or sources that disagree.
 
 | region | title, publisher | product code | release date | format | languages | state here |
 |---|---|---|---|---|---|---|
-| Japan | 九怨 -kuon-, FromSoftware [a] | SLPS-25329 (read, b) | 2004-04-01 [a, b] | DVD-5 [b] | Japanese [b] | `jpn`, branch `jpn`: ready, not started |
+| Japan | 九怨 -kuon-, FromSoftware [a] | SLPS-25329 (read, b) | 2004-04-01 [a, b] | DVD-5 [b] | Japanese [b] | `jpn`, branch `main` |
 | Asia | Kuon, FromSoftware [c] | SCAJ-20078 [c] | 2004-04-01 [c], *unverified* | DVD-5 [c] | Japanese [c], *unverified* | not held under this code; Redump gives it and SLPS-25329 one entry with one image, `jpn`'s [o] |
-| Korea | 구원, YBM Sisa.com [d, e]; publisher field `YBMSISA.COM` (read) | SLKA-25171 (read, d) | 2004-06-24 [d, e] | DVD-5 [d] | Korean text, Japanese voices [d] | `kor`, branch `kor`: ready, not started |
+| Korea | 구원, YBM Sisa.com [d, e]; publisher field `YBMSISA.COM` (read) | SLKA-25171 (read, d) | 2004-06-24 [d, e] | DVD-5 [d] | Korean text, Japanese voices [d] | `kor`, branch `main` |
 | preview | no title on the disc; publisher field `AGETEC` (read) | SLUS-21007 (read, from the boot file's name) | none; built 2004-08-02 (read, f) | DVD-R [f] | English text (read, the font's path in the ELF) | `aug2`, branch `main`: the main target |
-| USA | Kuon, Agetec [g] | SLUS-21007 (read, g) | 2004-12-07 [f, h] or 2004-12-16 [g], *unverified* | DVD-5 [g] | English text (read); English and Japanese voices [g] | `usa`, branch `usa` |
-| Europe | Kuon, Indie Games Productions and Nobilis [h, i] | SLES-53411 (read, i) | *unverified*, below | DVD-5 [i] | English, French, German text (read, i); English and Japanese voices [i] | `pal`, branch `pal`: ready, not started |
+| USA | Kuon, Agetec [g] | SLUS-21007 (read, g) | 2004-12-07 [f, h] or 2004-12-16 [g], *unverified* | DVD-5 [g] | English text (read); English and Japanese voices [g] | `usa`, branch `main` |
+| Europe | Kuon, Indie Games Productions and Nobilis [h, i] | SLES-53411 (read, i) | *unverified*, below | DVD-5 [i] | English, French, German text (read, i); English and Japanese voices [i] | `pal`, branch `main` |
 | Europe, promotional disc | Kuon, Indie Games Productions [j, p] | SLES-53411, the retail code [p]; none given in [j] | 2004 as cataloged [j], *unverified*; the label has a 1997-2005 notice [p] | PAL PlayStation 2 DVD [j, p] | English [j] | not held; see below |
 
 What the held discs show, all read from them:

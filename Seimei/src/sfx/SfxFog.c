@@ -6,9 +6,9 @@
 #include "sce/libvu0.h"
 #include "sce/string.h"
 
-#define FOG_MODEL_NUM 3
-#define FOG_SETTING_NUM 128
-#define SFXMDL_NONE 0xFFFF
+#define FOG_MODEL_NUM 3     /* derived name */
+#define FOG_SETTING_NUM 128 /* derived name */
+#define SFXMDL_NONE 0xFFFF  /* derived name */
 
 struct FOGSETTING_ST_ {
     unsigned short scene_id; /* 0 */
@@ -80,15 +80,15 @@ int SfxFog_CheckActive(void)
 
 void SfxFog_Initialize(void)
 {
-
+    int i;
 
 
     memset(&s_mng, 0, sizeof(s_mng));
 
 
 
-
-    s_mng.prm_stt[0].hModel = s_mng.prm_stt[1].hModel = s_mng.prm_stt[2].hModel = SFXMDL_NONE;
+    for (i = 0; i < FOG_MODEL_NUM; i++)
+        s_mng.prm_stt[i].hModel = SFXMDL_NONE;
 
 }
 

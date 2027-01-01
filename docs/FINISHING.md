@@ -8,10 +8,8 @@ written down before the first region is complete so the end state is the
 standard from the start.
 
 It is written for `aug2`, the preview build on `main` (`docs/DECISIONS.md`
-D7). Branch `usa` rebuilds the stripped retail ELF: there the gate is already
-the whole file, names come from strings and byte equality only, and the
-placeholders `FUN_<addr>`, `D_<addr>`, `src/unknown/` and
-`src/include/unknown.h` still exist and have to go.
+D7). `usa`, `pal`, `jpn` and `kor`, stripped retail ELFs, are built from the same sources; their
+gate is the whole file. Each target has a branch that builds it alone (F20).
 
 ## Phase 1 ended on 2026-12-31 (`aug2`)
 
@@ -22,8 +20,9 @@ file, no stub is written, and the scaffolding of the stubs is gone
 objects, the places, constants and names read from the base's symbol table, the
 claimed ranges (`config/matched.aug2.txt`) and the address file
 (`config/symbol_addrs.aug2.txt`). The link is `config/link.aug2.lcf` over
-`config/link_order.aug2.txt`. The matching branches keep their own copy of the
-old tools; a target that joins while it has stubs needs them back from there.
+`config/link_order.aug2.txt`. The branches of the other targets have the old
+tools in their history (`usa` at `12c67cd`); a target that joins while it has
+stubs needs them back from there.
 
 ## Standing rules for a finishing worker
 
@@ -42,7 +41,9 @@ supervisor harvests, gates and commits.
    function, variable and source file (D7 as amended). A name derived from
    context carries `/* derived name */` on its definition line; a record whose
    fields are named from their use carries one `/* field names derived */` on
-   its opening line. Sony's public API keeps its public names.
+   its opening line. Sony's public API keeps its public names. Locals and
+   parameters the compiler kept nowhere are derived too and are counted, not
+   marked one by one (`docs/NAMES.md`).
 4. Field names. The debug information gives the members of the game's records;
    use them. Where it gives none (the SDK, `src/fslib/`), a field named after
    its offset (`unknown0x68`, `word830`) is a placeholder of the same class as
@@ -119,28 +120,29 @@ read from the tree on 2026-12-31: done, partly or open.
   renamed (rule 4), hex to decimal (rule 5); every byte unchanged. Partly: the
   game's declarations, records and bindings follow the base's `.debug` and
   symbol table (commits 3ab7315, 129bfc2, ae934be). No sweep of `src/sce/` or
-  `src/fslib/` is recorded; placeholders left there are `unk0` and `unk4` in
-  `libsdr.c`, `unk1FC` and `unk220` in `fsmpg/mpg.c`.
+  `src/fslib/` is recorded. Two placeholders are left there: `unk1FC` and `unk220`
+  in `fsmpg/mpg.c`.
 - **F6 Stale declarations.** Declarations nothing in the link defines or names
-  are removed; headers that held only them go. Open: a scan of 2026-12-31 found
-  20 prototypes in `src/include/sce/` of functions that nothing under `src/`
+  are removed; headers that held only them go. Done, with one exception: a scan
+  of 2026-12-31 found 20 prototypes in `src/include/sce/` of functions that nothing under `src/`
   defines or calls (`sceGsGetIMR`, `matherr`, `_kill_r`, `raise`, `qsort`,
-  `strstr` and others).
+  `strstr` and others). They stay: an SDK header declares its library's public
+  functions, used or not.
 - **F7 File conventions.** Encodings (the game's strings may be Shift-JIS
   or EUC-JP; the bytes decide), line endings and the include order the
   developer's tree shows; `.clang-format` applied everywhere but where the
-  base's line rows disagree. Partly: no file under `Seimei/` or `src/` holds a byte above
-  0x7f. The formatter splits lines the developer kept on one (the `format`
-  verdict of `tools/build.sh lines`); by ruling the rows win
-  (`docs/DECISIONS.md`, "Layout follows the base's line rows"), and the tool
-  and the format check for that are not in the tree yet. `tools/format.sh
-  --check` names one file today, `sfx/SfxCommon.h`.
+  base's line rows disagree. Partly. The strings are Shift-JIS: bytes above 0x7f
+  stand in `Dss.c`, `MiniGame/GameFunc.c`, `MiniGame/MGMsg.h`,
+  `MiniGame/sgh/sghMsg.c` and `src/fslib/fsmfstrm/strm.c` (rule 16). The layout is
+  done: `tools/layout_lines.py` puts all 209 game sources on the base's lines,
+  2653 of 2653 line tables are equal, and `tools/format.sh --check` passes. No
+  image shows the include order or the line endings.
 - **F8 Docs for the finished build.** README, BUILDING, LEGAL, TARGETS,
   MATCH, DECISIONS and the docs index describe a tree built wholly from
   source; what stays unverified is stated (an ordering the bytes cannot
-  fix, a name the image does not attest). Plain, short, accurate. Partly: done
-  over the tree of 2026-12-31, and repeated after F17 and F21, which change
-  what the documents describe.
+  fix, a name the image does not attest). Plain, short, accurate. Done over the
+  tree of 2026-12-31, with the five targets, F13, F19 and F21's first pass in it;
+  repeated when F17 changes what the documents describe.
 - **F9 Warnings** (rule 10), under the gate. Done: a clean build prints the
   three of `docs/BUILDING.md`, "The warnings a clean build prints", each with
   its reason there.
@@ -153,14 +155,29 @@ read from the tree on 2026-12-31: done, partly or open.
   on `usa`), a GitHub release that names the base ELF's SHA-1 and the
   compiler and linker builds, the dashboard at 100 %. Open: the dashboard's
   figures are at 100 % (`docs/aug2/PROGRESS.md`), and no tag exists
-  (`git tag`).
+  (`git tag`). No target takes a stub any more (F12), and the five branches the
+  tags go on are there (F20). Before tagging: the review sweeps end on `main`, then
+  `tools/carry_to_branch.sh tree all`; the tag goes on each branch's tip.
 - **F12 Join.** Branch `usa` joins `main` (D7), and any later target (another
   region's disc, or the disc's FromSoftware IRX modules `FSSD.IRX`,
   `FSSDIVAG.IRX`, `FSSDSYTH.IRX`, `FSMFSTRM.IRX`) the same way, as ICO's did:
   its differences inline in the shared files as `VERSION_<SLUG>` blocks, never
   a per-target copy; its slug in `tools/kuon_version.py`; its progress on the
-  dashboard. Open: `usa` has 805 of 3856 functions on its branch
-  (`docs/usa/PROGRESS.md` there); no `VERSION_<SLUG>` block is in `Seimei/` or `src/`.
+  dashboard. Done for `usa`: 3856 of 3856 functions from the shared sources
+  (`docs/usa/PROGRESS.md`), the whole file's SHA-1 as the gate, 16 functions
+  with `VERSION_USA` blocks (`docs/usa/DIFFERENCES.md`). Done for `kor`: 3842 of
+  3842 (`docs/kor/PROGRESS.md`), the same gate, its differences in
+  `docs/kor/DIFFERENCES.md`. Done for `pal`: 3863 of 3863
+  (`docs/pal/PROGRESS.md`), the same gate, its differences in
+  `docs/pal/DIFFERENCES.md`. Each target is compiled
+  from its own text (`tools/version_text.py`), so a block for one moves no
+  line of another. The stub `usa` and `kor` had, the register masks of `.reginfo`, is gone
+  (`docs/DECISIONS.md`, "libgcc's `_eh.o` lands from GCC's text"); a target that
+  joins lists `src/sce/libgcc/_eh.c` in its link order. Done for `jpn`: 3842 of
+  3842 (`docs/jpn/PROGRESS.md`), the same gate, its differences in
+  `docs/jpn/DIFFERENCES.md`; its last function, `RhrCheckHit`, needed the 31st
+  `inline` definition (`docs/INLINE_PROOF.md`, case F).
+  `tools/quick_diff.py` works on a stripped ELF, with the names of the relay table.
 - **F20 The repository's end shape is ICO's** (maintainer, 2026-12-31).
   When the prototype is whole, the other versions follow, one after the
   other, each carrying over as much as possible from those before it
@@ -172,8 +189,13 @@ read from the tree on 2026-12-31: done, partly or open.
   "Targets and branches": branches are not merged into `main` nor `main`
   into them; they share the build layer). Names reach the stripped
   targets from the prototype's symbol table by pairing
-  (`docs/TARGETS.md`), as far as the evidence carries. Open: the pairing tool is
-  there (`tools/relay_symbols.py`); `pal`, `jpn` and `kor` have no source.
+  (`docs/TARGETS.md`), as far as the evidence carries. Done: all four joined
+  (F12), and each of the five has its branch, which passes its gate and the
+  scanners with main's shared layer (`README.md`, "Targets and branches";
+  `docs/DECISIONS.md`, "A branch per target"). Only `aug2` ever had a complete
+  single-target tree; the others' branches say so. What `main` changes until
+  the release is carried over by `tools/carry_to_branch.sh` (`docs/BUILDING.md`,
+  "The target branches").
 - **F21 Audit every exception as a crutch** (maintainer, 2026-12-31). At
   finishing, each thing that is not plain C written from the image is
   treated as a crutch until proven otherwise, and the proof is rerun, not
@@ -187,10 +209,12 @@ read from the tree on 2026-12-31: done, partly or open.
   nothing else and that it is minimal (removing it from any one place
   breaks a named byte, row or symbol). One that fails the audit is
   removed and its files go back to open. The audit's tables are tracked.
-  Open: of the audit only the trimming of the functions the link removed is
-  done, and the three proof drivers of `docs/BUILDING.md` passed on 2026-12-31.
-  Derived text in the tree, which the audit takes one by one ("ties" and "fits"
-  are the workers' counts, not rerun):
+  Audited, and the first pass applied (`docs/DECISIONS.md`, "The audit's first
+  pass: what was removed"): `tools/proof/audit.py` runs all of it again,
+  `docs/AUDIT.md` holds the tables and the result. What is left there as a tie is
+  a named difference from certainty, not a claim. Open: what is not measured of
+  libgcc's `_eh.o` (below); what only `pal` or `jpn` has. The derived text,
+  item by item ("fits" are the workers' counts from before the audit):
   - `sfx/PtclMng.c`: `(sceVu0FVECTOR *)(int)MRX1`, five uses
     (`docs/PTCLMNG_PROOF.md`).
   - `sghMode.c`, `__sghMode_OrderPlayerEnd`: the dead `switch` behind the last
@@ -198,26 +222,31 @@ read from the tree on 2026-12-31: done, partly or open.
   - Emptied `switch`es: `KuonMenu.c`, `KnMenuMng_MenuIdCtrlIdCheck`; `Vmd.c`,
     `MakePresetPrimListPacket` and `MakePresetMorphPrimListPacket`; `Script.c`,
     `SCR_SetPhantomBlast`.
-  - `FsFontReplace.c`: the test for a long argument in the `'u'` case and in the
-    `'d'` cases, which leaves no code (80 variants tie).
+  - `FsFontReplace.c`: the test for a long argument in the `'u'` case, which
+    leaves no code (80 variants tie).
   - The sound files: `SND_CHECK` and `DEBUG_PRINT()` in `Snd.h`, their names,
     bodies and places; the thirteen messages of `_TransBankData_EE2SPU`; the
-    alignment of `s_aFadeInfo` (the `else` message in `SndVoice.c` is removed).
+    alignment of `s_aFadeInfo`.
   - Initialisers at the declaration that no byte of their own shows:
     `sghKoma_UpdatePos` (one subset fits), `sghMarker_SetTgtPos`,
     `__sghEneThk_GetGoalByAddSai`, `FontFindGlyph`.
   - `fsmpg/disp.c`, `clearGsMem`: the local `buf`; `fsmmo/MmoFsFontDraw.c`,
     `_TransTexture`: the cursor `uiAddr`.
-  - The `mwcc52` row of `config/flags.aug2.txt`: four functions of
+  - The `src/` row of the flags files, `mwcc52`: four functions of
     `src/fslib/fsmmo/` that 3.0b38 does not give, and 3.0b50 against 3.0b52.
   - The places of derived helpers: `sfx/SfxBugs.c` (weak: 3 of 162 layouts
     tie), `DrawOT.c`, `Dss.c` and `Ene.c` (several gaps fit).
-  - Ten functions with ordinary linkage that the link strips here, that have no
+  - Seven functions with ordinary linkage that the link strips here, that have no
     symbol in the base and carry no removal comment: `Menu_SettingRestore`,
     `Menu_SetDialogMsgStr`, `Menu_GetDialogResult`, `Menu_ResetDialog` and
-    `Menu_IsDialogUse` (`menu_util.c`); `MmoFsFontSetColor`,
-    `MmoFsFontSetScale`, `MmoFsFontGetLineHeight`, `MmoFsFontDrawTextInRect`
-    and `MmoFsFontReplaceText` (`MmoFsFont.c`). Each is called in its own file.
+    `Menu_IsDialogUse` (`menu_util.c`); `MmoFsFontSetColor` and
+    `MmoFsFontSetScale` (`MmoFsFont.c`). Each is called in its own file.
+  - `src/sce/libgcc/_eh.c`: the member is in every libgcc.a and gives the FPU
+    mask of `.reginfo`, but it is not proven to be the only one with f27 to f31.
+    Not measured: 2.96's `setjmp.o`, the SDK members the game does not call,
+    `frame-dwarf2.c`, the rest of `fp-bit.c`. Its text is GCC's of 2000-07-31,
+    which no byte ties to Sony's; `DWARF2_UNWIND_INFO` in `sce/tconfig.h` is
+    inferred from the compiler's `.eh_frame`.
   - The functions the link removed, held to `docs/DECISIONS.md`,
     "Link-removed functions". The list is regenerated by
 
@@ -225,9 +254,8 @@ read from the tree on 2026-12-31: done, partly or open.
     grep -rnE 'link (removed|stripped) this function|linker dropped it' Seimei
     ```
 
-    40 functions in 35 files on 2026-12-31. The first is in `Seimei/`, the
-    others below `Seimei/src/`: `lib/libaio.c` `AioExit`; `Binder.c`
-    `GetAllBindPath`; `Camera.c` `CheckBoxOutOfSight`; `Cdvd.c`
+    52 comments in 43 files on 2026-12-31. Of an earlier count, the first is in `Seimei/`, the
+    others below `Seimei/src/`: `lib/libaio.c` `AioExit`; `Camera.c` `CheckBoxOutOfSight`; `Cdvd.c`
     `SetCdvdSearchPath`; `ClothSimulator.c` `CsMngGetBufType`; `Dizzy.c`
     `UpdateDizzyWorm`; `Draw.c` `DrawBoundBox` and `GetDrawMdlMng`; `File.c`
     `GetScePath`; `Filter.c` `SetModelBlur` and `MakeModelBlurTexture`;
@@ -247,10 +275,11 @@ read from the tree on 2026-12-31: done, partly or open.
     `sfx/SfxModel.c` `SfxMdl_GetTexScroll`.
 - **F13 Names.** The last pass over every `FUN_`, `D_` and derived name: each
   either attested, or derived and marked, with the evidence in the report.
-  Partly: on `main` the first two are left only where no image has a name
-  (kernel-side code, D6: 16 `FUN_` and two `D_`, all in
-  `src/sce/libkernl/kpatch/osdsrc.c`). The pass over the derived names is not
-  done.
+  Done (2026-12-31): `docs/NAMES.md` has the inventory, per kind and directory,
+  with the reason a name stays derived; `tools/names_report.py --check` finds
+  a derived name without a mark, and a mark on a name the base has. The 16
+  `FUN_` and two `D_` left are in `src/sce/libkernl/kpatch/osdsrc.c`: addresses
+  in the console's kernel (D6). Run the tool again when a target joins.
 - **F14 Retire the matching scaffolding.** Partly: the stub writer is gone and
   the command file is tracked. Left:
   `build/<slug>/quick/` and `tools/quick_diff.py`, the
@@ -261,28 +290,24 @@ read from the tree on 2026-12-31: done, partly or open.
   build that the bytes support and nothing else attests. Before the
   release each one is tested leave-one-out: the gate is run without it. A
   flag or option whose absence changes nothing is removed, with its
-  decision marked withdrawn. For the game's row this was done on 2026-12-31
-  over the files then landed (D8, the measured table) and is repeated over
-  the finished tree. One whose absence fails the gate keeps the
-  first differing address in its decision. D1's choice of build 3.0b38 is
-  confirmed the same way: the gate is run under each candidate build, and
-  the decision records which pass. Partly: every line of the command file, and
-  `-nostdlib` and `-main`, were taken out one at a time ("The command file is
-  tracked"). Not done: the game's row and the builds over the finished tree, and
-  `-G 0 -O2` for libdev and `kpatch`, which was never varied ("Records added
-  2026-12-31").
-- **F17 Whole-file equality** (`aug2`). The rebuilt file equals the base in
-  its symbol table, `.debug`, `.line` and `.relmain` as well as in its loaded
-  segment, and the gate becomes the whole file's (D7). Partly: the state,
-  section by section and file by file, is `docs/aug2/WHOLE_FILE.md`
-  (`tools/build.sh report`), the causes are in `docs/DECISIONS.md`, "The whole
-  file against the base". The debug information is built, under the developer's
-  paths. Left are the developer's line numbers (F7), types and variables of
-  some files, `_sprtagdata`'s type and size, the FPU mask in `.reginfo`, and the
-  numbers in the compiler's symbol names, which attested text alone does not
-  close: by ruling the gate then covers every part that attested text makes
-  equal, and the report names the rest ("Layout follows the base's line rows;
-  counters stay a measure").
+  decision marked withdrawn. One whose absence fails the gate keeps the
+  first differing address in its record. D1's choice of build 3.0b38 is
+  confirmed the same way. Done over the finished tree by `tools/proof/audit.py`
+  (`docs/AUDIT.md` has every row, element and build; `docs/DECISIONS.md`, "Flags
+  that change nothing are gone"). The lines of the command file that change
+  nothing stay by ruling ("The audit's first pass", 6).
+- **F17 Whole-file equality** (`aug2`). The gate covers the whole file
+  since 2027-01-01: the loaded segment, the headers, every other section, the
+  symbols, the relocations, the line tables and the debug records of 208 of 209
+  source files (`tools/whole_file.py`; `docs/DECISIONS.md`, "The gate on the
+  whole file"). What attested text does not make equal is a row of
+  `config/open.aug2.txt` with its reason, five in all; the gate prints them, and
+  fails when one has become equal, so the list only gets shorter. Left are those
+  rows: the numbers in the compiler's symbol names, the place of 52 global
+  symbols and of 4 statics of `cdvd000.c`, the order of the type records, and
+  `Rta.c`'s type records. `docs/aug2/WHOLE_FILE.md` (`tools/build.sh report`) has
+  the numbers. A row closes when a witness for its text is found, never by text
+  fitted to a counter.
 - **F18 Root-level `Seimei/`** (done 2026-12-31). The game's tree stands at
   the root of the repository, so that the tree below it is the developer's
   own: the 209 source files `.debug` names are all under `C:\cs4\Seimei\`
@@ -294,13 +319,12 @@ read from the tree on 2026-12-31: done, partly or open.
 - **F19 Stripped data** (maintainer, 2026-12-31: "stripped data gets named
   during finishing"). A variable the developer's link removed has a
   `.debug` entry (name, type, size, address 0) and no contents in the
-  image. Until this ticket the source declares it with the name and type
-  `.debug` gives and no initialiser, under a comment saying its contents
-  are not in the image, and the file lands. The ticket is the last pass
-  over every such declaration: names, types and what can be said of the
-  contents. Partly: they are declared, 70 variables in 29 files of the game by
-  the symbols of our objects that the base's table lacks. `grep -rn F19 Seimei`
-  lists the 22 files whose comments say so. The last pass is not done.
+  image. The source declares it with the name and type `.debug` gives, under a
+  comment that says so. Done (2026-12-31): 71 variables in 30 files, listed in
+  `docs/NAMES.md`, "Variables the link removed". Their names and types equal the
+  base's in the rebuilt `.debug`. 53 had an initialiser by their place in it and
+  are written with one; its value is in no image and stands as zero, except for
+  the three whose value the code or the types give.
 - **F15 Review.** A code review of `Seimei/` and `src/` on the newest opus-tier model at
   high effort, fixes applied under the gate, once, after every other
   ticket. Open.

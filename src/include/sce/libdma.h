@@ -22,7 +22,7 @@ typedef struct {         /* field names derived */
     unsigned short tqwc; /* 0x0A, D_SQWC's upper half */
     void *rbadr;         /* 0x0C ring buffer address, to D_RBOR */
     int rbsize;          /* 0x10 ring buffer size, to D_RBSR */
-} DmaEnv;
+} DmaEnv;                /* derived name */
 
 /* A tag of a source chain, a quadword. The records down to sceDmaChan have the members the
    game's debug information gives for them (Vu1.c). */

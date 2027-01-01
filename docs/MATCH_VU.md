@@ -86,8 +86,9 @@ From 304 on are the two buffers of `BASE 304` and `OFFSET 360`
 
 ## Check
 
-The gate compares the bytes. Names are not in the loaded segment, so they are
-compared apart: every symbol of `build/aug2/obj/src__Seimei__vu1__Vu1Prog.o` in
+One program differs by target: `MC_MultiBase.vsm` has a `VERSION_JPN` block
+(`docs/jpn/DIFFERENCES.md`). The gate compares the bytes. Names are not in the loaded segment, so they are
+compared apart: every symbol of `build/aug2/obj/Seimei__vu1__Vu1Prog.o` in
 `.vutext` against the base's `.symtab`, by name, offset and binding. Measured
 2026-12-31: 365 of 365, none left over on either side. In the linked file
 `tools/build.sh report` compares every symbol, these included;

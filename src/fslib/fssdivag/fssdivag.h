@@ -1,5 +1,5 @@
 /*
- * fssdivag.h: declarations of fssdivag.c (name, types and macros derived).
+ * fssdivag.h: declarations of fssdivag.c (name, types, members and macros derived).
  * struct _SDIVAG_SURROUND_VOL_SET is recorded by the game file that fills it, Sound/VagStm.c.
  */
 #pragma once

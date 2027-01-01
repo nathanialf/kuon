@@ -15,8 +15,8 @@ Interactive Entertainment Inc., or any of their affiliates. *Kuon* and
 - Build scripts and tooling written for this project.
 - Documentation written for this project.
 - Configuration that describes how the user's own disc image is checked
-  and how the rebuilt ELF is compared. `<slug>` is `aug2` on `main`,
-  and `usa`, `pal`, `jpn` or `kor` on the branch of that name: the SHA-1 of the expected ELF
+  and how the rebuilt ELF is compared. `<slug>` is `aug2`, `usa`, `pal`, `jpn` or
+  `kor`: the SHA-1 of the expected ELF
   (`config/sha1sums.<slug>.txt`), the list of the ELF's functions as address
   and size (`config/functions.<slug>.txt`), the sources in link order and
   the linker command file (`config/link_order.<slug>.txt`,
@@ -122,6 +122,18 @@ downloaded by `tools/setup.sh` from the public `decompme/compilers` and
 `dvp-as` is built there from the public `ps2dev/binutils-gdb` sources. They are not
 part of this repository and are not redistributed by it.
 
+One member of the compiler's runtime library, libgcc's `_eh.o`, is compiled
+from GCC's own source. `tools/setup.sh` fetches the eleven files it takes from
+the public mirror `gcc-mirror/gcc`, at commit
+`6ead1e9971df29c9e71b19d3f2faae33c78e13e0` and with a pinned SHA-256 each, into
+gitignored `tools/cc/gcc-2.96-20000731/`. They are the Free Software
+Foundation's, under the GNU General Public License version 2 or later, and
+`libgcc2.c` has the exception that permits linking its compiled form with other
+programs. They are never committed: the repository holds a source that includes
+`libgcc2.c` (`src/sce/libgcc/_eh.c`) and the target's settings, both written
+here, and `tools/check_no_rom.sh` refuses the text and anything under
+`tools/cc/`.
+
 ## Other projects
 
 [Mulberry](https://github.com/weirdbeardgame/Mulberry) (MIT) is an existing,
@@ -175,29 +187,30 @@ so your contributions can be reviewed for provenance.
 
 ## The discs and the ELFs
 
-`main` targets the preview build of 2004-08-02 (`aug2`); branch `usa`
-targets the USA retail disc, `SLUS-21007`, published by Agetec (`usa`), and
-branches `pal`, `jpn` and `kor` the European disc, `SLES-53411`, the Japanese
-one, `SLPS-25329`, and the Korean one, `SLKA-25171` (no source yet). For
+`main` targets the preview build of 2004-08-02 (`aug2`),
+the USA retail disc, `SLUS-21007`, published by Agetec (`usa`), the European
+disc, `SLES-53411` (`pal`), the Japanese disc, `SLPS-25329` (`jpn`), and the
+Korean disc, `SLKA-25171`, published by YBM Sisa.com (`kor`). For
 each, the build reads two files of the user's own image
 (`tools/extract_elf.py`): `SYSTEM.CNF`, to find the boot file, and the boot
-ELF it names (`SLUS_210.07` for `aug2` and `usa`), which it hashes, writes under gitignored
-`baserom/<slug>/` and compares the rebuilt ELF against. The disc's other
-files are never read.
+ELF it names (`SLUS_210.07` for `aug2` and `usa`, `SLES_534.11` for `pal`, `SLPS_253.29` for `jpn`, `SLKA_251.71` for `kor`), which it hashes, writes under gitignored
+`baserom/<slug>/` and compares the rebuilt ELF against. The build reads no other
+file of the disc. By hand, the symbol tables of the game's own IOP drivers,
+which three of the discs carry, were read for the names of a few functions
+(`docs/NAMES.md`); no table and no module is tracked.
 
 The preview build's ELF is not stripped. Its symbol table and debug sections
 are read from the user's copy at build time, and names in this tree come from
-them. The retail ELFs are stripped; on `usa`, names come from facts in the
-image (strings, source file names, byte equality with a build of known
-source). On both, a name invented from context is marked `/* derived name
+them. The retail ELFs are stripped; `usa`, `pal`, `jpn` and `kor` are built from the same
+sources and have their names. On all five, a name invented from context is marked `/* derived name
 */`. No address is copied from any file other than the user's own ELF: every
 address under `config/` was found in it by this tree's tools.
 
 ## What you need to build
 
 You must legally own a copy of the build you want to rebuild (the preview
-build for `main`, the USA retail disc of *Kuon* for branch `usa`, the European, Japanese or Korean one for `pal`, `jpn`
-or `kor`) and supply
+build for `aug2`; that and the USA retail disc of *Kuon* for `usa`, or the
+European one for `pal`, the Korean one for `kor`, the Japanese one for `jpn`) and supply
 the disc image yourself. The build checks the boot ELF's SHA-1 before it
 proceeds and refuses any other file (`config/sha1sums.<slug>.txt`). A SHA-1
 is a fingerprint, not a copy of the work; the disc and the ELF remain the

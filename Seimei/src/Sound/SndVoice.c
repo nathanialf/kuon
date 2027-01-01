@@ -59,7 +59,7 @@ static float s_fDistScale = 1.0f;
 static float s_fLoopSndVolumeScale = 1.0f;
 
 static SND_VOICE s_aVoice[SND_VOICE_MAX];
-static SND_VOICE_FADE_ST s_aFadeInfo[SND_VOICE_MAX] __attribute__((aligned(64)));
+static struct _tagSND_VOICE_FADE_ST s_aFadeInfo[SND_VOICE_MAX] __attribute__((aligned(64)));
 static struct SE_STR_SUR_PACK surPack[SND_VOICE_MAX];
 
 static void _StreamOff(int vid);
@@ -180,7 +180,7 @@ void SND_VoiceOffAll(void)
 void SND_VoiceFadeOffAll(void)
 {
     int i = SND_VOICE_MAX;
-    SND_VOICE_FADE_ST *pFade = s_aFadeInfo;
+    struct _tagSND_VOICE_FADE_ST *pFade = s_aFadeInfo;
     SND_VOICE *pVoice = s_aVoice;
 
     while (i--) {
@@ -326,7 +326,7 @@ static void _Proc3D(SND_VOICE *pVoice)
 
 static void _FadeProc(int iVoiceHandle)
 {
-    SND_VOICE_FADE_ST *pFade = &s_aFadeInfo[iVoiceHandle];
+    struct _tagSND_VOICE_FADE_ST *pFade = &s_aFadeInfo[iVoiceHandle];
     switch (pFade->type) {
 
     case SND_FADE_IN:
@@ -459,14 +459,14 @@ static void _Pan(SND_VOICE *pVoice)
     float fDistMax = pVoice->fDistMax * s_fDistScale;
     float fVoiceVol = pVoice->sVolume;
 
-    SND_CHECK_VOID(pVoice != NULL);
+    if (pVoice == NULL)
+        return;
 
+    if (fmListenerMatPtr == NULL)
+        return;
 
-    SND_CHECK_VOID(fmListenerMatPtr != NULL);
-
-
-    SND_CHECK_VOID(pVoice->pPos != NULL);
-
+    if (pVoice->pPos == NULL)
+        return;
     fsvu0_ApplyMatrix(fvToListener, *fmListenerMatPtr, *pVoice->pPos);
 
 
@@ -619,11 +619,11 @@ static int _SeKick_Assemble(SND_VOICE *pInVoice)
     int smartSS;
     SND_BANK_INFO *pBankInfo;
     SND_BANK_PARAM *pParam;
-    SND_VOICE_FADE_ST *pFade;
-    SND_CHECK(pInVoice != NULL, SND_NO_VOICE);
+    struct _tagSND_VOICE_FADE_ST *pFade;
+    if (pInVoice == NULL) return SND_NO_VOICE;
 
 
-    SND_CHECK(pInVoice->usSndId != SND_NO_SE, SND_NO_VOICE);
+    if (pInVoice->usSndId == SND_NO_SE) return SND_NO_VOICE;
 
 
     if (_GetBankInfo(&SeKind, &smartSS, pInVoice->usSndId) == -1) {
@@ -635,7 +635,7 @@ static int _SeKick_Assemble(SND_VOICE *pInVoice)
     pParam = &pBankInfo->aParam[smartSS];
 
 
-    SND_CHECK(0 <= smartSS && smartSS <= pBankInfo->uiProgNum, SND_NO_VOICE);
+    if (!(0 <= smartSS && smartSS <= pBankInfo->uiProgNum)) return SND_NO_VOICE;
 
 
 
@@ -645,7 +645,7 @@ static int _SeKick_Assemble(SND_VOICE *pInVoice)
 
 
     pVoice = _GetFreeVoice(&iVoiceMngId);
-    SND_CHECK(pVoice != NULL, SND_NO_VOICE);
+    if (pVoice == NULL) return SND_NO_VOICE;
 
 
     pVoice->job = pInVoice->job;
@@ -655,7 +655,7 @@ static int _SeKick_Assemble(SND_VOICE *pInVoice)
     pVoice->sVolume = pInVoice->sVolume;
     pVoice->BankId = g_pSndMng->Handle[SeKind];
     pVoice->bd_prog = smartSS;
-    SND_CHECK(0 <= pVoice->BankId && pVoice->BankId <= SND_BANK_MAX - 1, SND_NO_VOICE);
+    if (!(0 <= pVoice->BankId && pVoice->BankId <= SND_BANK_MAX - 1)) return SND_NO_VOICE;
     pVoice->p_bend = pInVoice->p_bend;
 
     pFade = &s_aFadeInfo[iVoiceMngId];
@@ -754,7 +754,7 @@ int SND_Play2D(int iSndId, signed short sVol, signed short sPitch)
 {
     SND_VOICE Voice;
 
-    SND_CHECK(!g_pSndMng->calloff, SND_NO_VOICE);
+    if (g_pSndMng->calloff) return SND_NO_VOICE;
 
     Voice.job = SND_JOB_2D;
     Voice.sVolume = sVol;
@@ -788,7 +788,7 @@ int SND_Play3DPoint(int iSndId, signed short sVol, signed short sPitch, float *P
 {
     SND_VOICE Voice;
 
-    SND_CHECK(!g_pSndMng->calloff, SND_NO_VOICE);
+    if (g_pSndMng->calloff) return SND_NO_VOICE;
 
     SND_CHECK(Pos != NULL, SND_NO_VOICE);
 
@@ -814,9 +814,9 @@ int SND_Play3D(int iSndId, signed short sVol, signed short sPitch, sceVu0FVECTOR
 {
     SND_VOICE Voice;
 
-    SND_CHECK(!g_pSndMng->calloff, SND_NO_VOICE);
+    if (g_pSndMng->calloff) return SND_NO_VOICE;
 
-    SND_CHECK(pPos != NULL, SND_NO_VOICE);
+    if (pPos == NULL) return SND_NO_VOICE;
 
     Voice.job = SND_JOB_3D;
     Voice.sVolume = sVol;
@@ -837,7 +837,7 @@ void SND_Stop(int iVoiceHandle)
 {
     SND_VOICE *pVoice;
 
-    SND_CHECK_VOID(SND_IS_VOICE(iVoiceHandle));
+    if (!SND_IS_VOICE(iVoiceHandle)) return;
 
     pVoice = &s_aVoice[iVoiceHandle];
 
@@ -851,7 +851,7 @@ void SND_Stop(int iVoiceHandle)
 
 void SND_FadeStop(int iVoiceHandle)
 {
-    SND_VOICE_FADE_ST *pFade;
+    struct _tagSND_VOICE_FADE_ST *pFade;
 
 
 
@@ -859,7 +859,7 @@ void SND_FadeStop(int iVoiceHandle)
 
 
 
-    SND_CHECK_VOID(SND_IS_VOICE(iVoiceHandle));
+    if (!SND_IS_VOICE(iVoiceHandle)) return;
 
     pFade = &s_aFadeInfo[iVoiceHandle];
 
@@ -1002,7 +1002,7 @@ static int _GetBankInfo(int *pBankNo, int *pBankInId, int iSndId)
     int iBreak = 0;
 
 
-    SND_CHECK(pBankNo != NULL, -1);
+    if (pBankNo == NULL) return -1;
     SND_CHECK(pBankInId != NULL, -1);
 
 
@@ -1014,7 +1014,7 @@ static int _GetBankInfo(int *pBankNo, int *pBankInId, int iSndId)
 
 
 
-        SND_CHECK(0 <= _GetSeGroupNo(iSndId) && _GetSeGroupNo(iSndId) < s_iSeGroupNum, -1);
+        if (!(0 <= _GetSeGroupNo(iSndId) && _GetSeGroupNo(iSndId) < s_iSeGroupNum)) return -1;
 
 
 
@@ -1052,7 +1052,7 @@ static int _GetBankInfo(int *pBankNo, int *pBankInId, int iSndId)
             break; }
 
 
-    SND_CHECK(0 <= SeKind && SeKind < SE_KIND_MAX, -1);
+    if (!(0 <= SeKind && SeKind < SE_KIND_MAX)) return -1;
 
     *pBankNo = SeKind;
     *pBankInId = i;
@@ -1114,7 +1114,7 @@ int SND_LoadRandSeFromFile(char *pFileName)
 
 
 
-        FileRead(pFileName, -1, (unsigned char **)&pDmy, 0, 0, 33, 0);
+        FileRead(pFileName, -1, (unsigned char **)&pDmy, 0, 0, FILETYPE_RAND_SE, 0);
 
 
         return 0; }
@@ -1127,7 +1127,7 @@ int SND_LoadRandSeFromFile(char *pFileName)
 
 int SND_LoadRandSeFromFileInMemory(void *pRandSe)
 { int i; int cnt; SND_SE_GROUP *pSeGrp = pRandSe;
-    SND_CHECK(pRandSe != NULL, -1);
+    if (pRandSe == NULL) return -1;
 
 
 

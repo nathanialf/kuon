@@ -36,19 +36,19 @@ typedef struct {
     char bank;
     unsigned int stereo;
     int iNum;
-} BANK_TBL;
+} BANK_TBL; /* derived name */
 
 typedef struct {
     char bt_idx;
     char ch;
     char key;
     char use;
-} SE_TBL;
+} SE_TBL; /* derived name */
 
 typedef struct {
     unsigned int size;
     unsigned char data[4];
-} SE_STREAM;
+} SE_STREAM; /* derived name */
 
 typedef enum {
     _TRANSBANK_EXECUTE_TRANSHD,
@@ -62,7 +62,7 @@ typedef enum {
     _TRANSBANK_EXECUTE_VOICETRANSSTATUS,
     _TRANSBANK_EXECUTE_FREEDIVMEMORY,
     _TRANSBANK_EXECUTE_SETHSYN
-} TRANSBANK_EXECUTE;
+} TRANSBANK_EXECUTE; /* derived name */
 
 typedef struct {
     FSSD_SYNTH_TRANSBANK Status;
@@ -75,21 +75,21 @@ typedef struct {
     unsigned char *ucDivPacketIopPtr;
     unsigned int uiRemainSize;
     int iDma;
-} TRANSBANK;
+} TRANSBANK; /* derived name */
 
 typedef struct {
     unsigned int data;
     unsigned int addr;
     unsigned int size;
     unsigned int mode;
-} SIF_DMA_PACKET;
+} SIF_DMA_PACKET; /* derived name */
 
 typedef struct {
     void *iopp;
     int size;
     int bt_idx;
     int midi_port;
-} SQ_TBL;
+} SQ_TBL; /* derived name */
 
 typedef struct {
     int pend;
@@ -97,7 +97,7 @@ typedef struct {
     unsigned char voi_stat[48];
     unsigned short voi_env[48];
     int dummy[2];
-} VOICE_INFO;
+} VOICE_INFO; /* derived name */
 
 typedef struct {
     short Lvol;
@@ -107,7 +107,7 @@ typedef struct {
     unsigned short se_idx;
     unsigned short port;
     unsigned short update;
-} SE_SURROUND;
+} SE_SURROUND; /* derived name */
 
 typedef struct {
     char *d_buff;
@@ -118,7 +118,7 @@ typedef struct {
     int did;
     int stat;
     int dummy;
-} SIF_DMA_INFO;
+} SIF_DMA_INFO; /* derived name */
 
 typedef struct {
     BANK_TBL bank_tbl[16];
@@ -133,7 +133,7 @@ typedef struct {
     unsigned int mvol;
     unsigned short stereo;
     unsigned short running;
-} ESM_DATA;
+} ESM_DATA; /* derived name */
 
 /* the driver module of the synthesiser (derived names) */
 #define SD_MODULE_SYNTH 4
@@ -3928,12 +3928,12 @@ static void SetSurroundVolume(int *Vol_l, int *Vol_r, int n_velo, int n_pan) /* 
         *Vol_l = n_velo * CosFunc(n_pan) / 127;
         *Vol_r = n_velo * SinFunc(n_pan) / 127;
     }
-    else
-    {
-        *Vol_l = n_velo * CosFunc(-n_pan) / 127;
-        *Vol_r = -n_velo * SinFunc(-n_pan) / 127;
-    }
 }
+
+
+
+
+
 
 
 

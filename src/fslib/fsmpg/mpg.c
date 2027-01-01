@@ -324,7 +324,7 @@ void mpg_QuitPss(void)
     s_isInit = 0;
 }
 
-static void _termAll(void)
+static void _termAll(void) /* derived name */
 {
     readBufDelete(s_pMpgMng->readBuf);
     voBufDelete(&s_pMpgMng->voBuf);
@@ -343,7 +343,7 @@ static void _termAll(void)
     }
 }
 
-static int _isAudioPreset(void)
+static int _isAudioPreset(void) /* derived name */
 {
     if (s_pMpgMng->hasAudio) {
         if (s_pMpgMng->isDigital) {
@@ -355,7 +355,7 @@ static int _isAudioPreset(void)
     return 1;
 }
 
-static void _startAudio(void)
+static void _startAudio(void) /* derived name */
 {
     if (s_pMpgMng->hasAudio) {
         mpg_audioDecStart(&s_pMpgMng->audioDec);
@@ -365,7 +365,7 @@ static void _startAudio(void)
     }
 }
 
-static void _resetAudio(void)
+static void _resetAudio(void) /* derived name */
 {
     if (s_pMpgMng->hasAudio) {
         mpg_audioDecReset(&s_pMpgMng->audioDec);
@@ -455,7 +455,7 @@ int mpg_PlayPss(int size, int (*read)(unsigned char *buff, int size), int (*isQu
     return 0;
 }
 
-static void _waitGif(void)
+static void _waitGif(void) /* derived name */
 {
     while ((*D2_CHCR & 0x100) || (*GIF_STAT & 0xc00)) {}
 }

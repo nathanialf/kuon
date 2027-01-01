@@ -1,5 +1,5 @@
 /*
- * fsmfstrm.h: declarations of fsmfstrm.c (name, types and macros derived).
+ * fsmfstrm.h: declarations of fsmfstrm.c (name, types, members and macros derived).
  */
 #pragma once
 

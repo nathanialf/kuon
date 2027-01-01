@@ -74,6 +74,7 @@ from elftools.elf.elffile import ELFFile  # noqa: E402
 import debug_dump  # noqa: E402
 import gen_data_inc  # noqa: E402
 import kuon_version  # noqa: E402
+import version_text  # noqa: E402
 import line_check as lc  # noqa: E402
 from gen_ninja import read_flags  # noqa: E402
 from kuon_elf import base_image, read_link_order  # noqa: E402
@@ -533,8 +534,9 @@ class Base:
 
 
 def owned(src):
-    """Whether this tool is the formatter of src: a base without line tables has nothing to lay out by."""
-    return has_lines() and src.startswith(GAME) and src.endswith(".c") and not src.startswith(NOT_YET)
+    """Whether this tool is the formatter of src. On a stripped target too, where it has no line tables to go by:
+    the text stands on the describing ELF's lines, and clang-format would move it."""
+    return src.startswith(GAME) and src.endswith(".c") and not src.startswith(NOT_YET)
 
 
 @functools.lru_cache(None)
@@ -573,6 +575,9 @@ def main() -> int:
     if args == ["--owns"]:
         print("\n".join(sorted(landed)))
         return 0
+    if not has_lines():
+        print("layout_lines: the base has no line tables: the layout of the game's sources is not looked at")
+        return 0
     check = "--check" in args
     args = [a for a in args if a != "--check"]
     if any(a.startswith("-") for a in args) or not (args or check):
@@ -585,7 +590,8 @@ def main() -> int:
             raise SystemExit(f"layout_lines: the base has no lines for {s}")
 
     def one(src):
-        text = (ROOT / src).read_text(encoding="latin-1")
+        # The base's lines are those of the target's own text (tools/version_text.py).
+        text = version_text.read(src, base.p["slug"])
         try:
             b = object.__new__(Base)
             b.__dict__.update(base.__dict__)
@@ -600,6 +606,8 @@ def main() -> int:
             rows = b.rows(src)
             off = [name for name, _, _, r in rows if done.lines.get(name) != r]
             if new != text:
+                if text != (ROOT / src).read_text(encoding="latin-1"):
+                    raise RuntimeError("it has version blocks: move its lines by hand")
                 (ROOT / src).write_text(new, encoding="latin-1")
             return src, new == text, (len(rows) - len(off), len(rows), off), said
         except RuntimeError as e:

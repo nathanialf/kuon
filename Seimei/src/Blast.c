@@ -199,44 +199,44 @@ void DrawPhantomFilter(void)
 
         lpDrawEnv = lpDrawMng->dbBufID ? &lpDrawMng->dbBuf.draw0 : &lpDrawMng->dbBuf.draw1;
 
-        lpPacket[0] = DMA_CNT(10);
-        lpPacket[1] = 0;
+        *lpPacket++ = DMA_CNT(10);
+        *lpPacket++ = 0;
 
-        lpPacket[2] = 0;
-        lpPacket[3] = VIF_DIRECTHL(10);
+        *lpPacket++ = 0;
+        *lpPacket++ = VIF_DIRECTHL(10);
 
 
-        lpPacket[4] = 6;
-        lpPacket[5] = GIF_PRIM(1, 0x156);
-        lpPacket[6] = 14;
-        lpPacket[7] = 0;
+        *lpPacket++ = 6;
+        *lpPacket++ = GIF_PRIM(1, 0x156);
+        *lpPacket++ = 14;
+        *lpPacket++ = 0;
 
-        *(unsigned long *)&lpPacket[8] = 0;
-        *(unsigned long *)&lpPacket[10] = GS_TEXFLUSH;
-        *(unsigned long *)&lpPacket[12] = 0;
-        *(unsigned long *)&lpPacket[14] = GS_TEST_1;
-        *(unsigned long *)&lpPacket[16] = GS_ALPHA(0, 1, 2, 1, Alpha);
-        *(unsigned long *)&lpPacket[18] = GS_ALPHA_1;
-        *(unsigned long *)&lpPacket[20] =
+        *((unsigned long *)lpPacket)++ = 0;
+        *((unsigned long *)lpPacket)++ = GS_TEXFLUSH;
+        *((unsigned long *)lpPacket)++ = 0;
+        *((unsigned long *)lpPacket)++ = GS_TEST_1;
+        *((unsigned long *)lpPacket)++ = GS_ALPHA(0, 1, 2, 1, Alpha);
+        *((unsigned long *)lpPacket)++ = GS_ALPHA_1;
+        *((unsigned long *)lpPacket)++ =
             GS_TEX0(lpDrawEnv->frame1.FBP * 2048 / 64, 8, 1, 9, 9, 1, 0);
 
-        *(unsigned long *)&lpPacket[22] = GS_TEX0_1;
-        *(unsigned long *)&lpPacket[24] = 0x20;
-        *(unsigned long *)&lpPacket[26] = GS_TEX1_1;
-        *(unsigned long *)&lpPacket[28] = 0x3F80000080808080;
-        *(unsigned long *)&lpPacket[30] = 1;
+        *((unsigned long *)lpPacket)++ = GS_TEX0_1;
+        *((unsigned long *)lpPacket)++ = 0x20;
+        *((unsigned long *)lpPacket)++ = GS_TEX1_1;
+        *((unsigned long *)lpPacket)++ = 0x3F80000080808080;
+        *((unsigned long *)lpPacket)++ = 1;
 
-        lpPacket[32] = 2;
-        lpPacket[33] = 0x24000000;
-        lpPacket[34] = 0x43;
-        lpPacket[35] = 0;
+        *lpPacket++ = 2;
+        *lpPacket++ = 0x24000000;
+        *lpPacket++ = 0x43;
+        *lpPacket++ = 0;
 
-        *(unsigned long *)&lpPacket[36] = 0x00800080;
-        *(unsigned long *)&lpPacket[38] = 0xFFFFFFFF72007000;
+        *((unsigned long *)lpPacket)++ = 0x00800080;
+        *((unsigned long *)lpPacket)++ = 0xFFFFFFFF72007000;
 
-        *(unsigned long *)&lpPacket[40] = 0x1B801F80;
-        *(unsigned long *)&lpPacket[42] = 0xFFFFFFFF8E009000;
+        *((unsigned long *)lpPacket)++ = 0x1B801F80;
+        *((unsigned long *)lpPacket)++ = 0xFFFFFFFF8E009000;
 
 
-        lpMdlPacketMem = lpPacket + 44; }
+        lpMdlPacketMem = lpPacket; }
 }

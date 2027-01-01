@@ -33,7 +33,7 @@
 #include "sfx/SfxPostEffect.h"
 #include "sfx/Sfx.h"
 
-#define FILETYPE_DRAMA 21 /* derived name */
+
 /* Where a drama's models are in MdlMng and MdlData, and the objects of a map in MdlMng. */
 #define MDLMNG_OBJ 48       /* derived name */
 #define MDLMNG_MY 160       /* derived name */

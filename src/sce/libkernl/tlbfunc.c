@@ -5,10 +5,10 @@
 
 /* where the kernel code of tlbsrc is linked and copied to; its first function
    answers the addresses of the others */
-#define TLBSRC_ADDR ((void *)0x80075000)
+#define TLBSRC_ADDR ((void *)0x80075000) /* derived name */
 
-#define TLB_ENTRIES 48
-#define TLB_USER 13 /* the entries below are the kernel's */
+#define TLB_ENTRIES 48 /* derived name */
+#define TLB_USER 13    /* derived name: the entries below are the kernel's */
 
 /* one entry of the TLB, as the COP0 registers hold it */
 typedef struct { /* field names derived */

@@ -21,7 +21,7 @@ struct _MSG_NODE_ST {
 enum _MBCharType { MBType_SB, MBType_DB1, MBType_DB2, MBType_ERR };
 
 static char msgmng_error_str[256] = {0};
-/* The link removed this one: name and type are the debug information's (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name and type are .debug's (docs/FINISHING.md, F19). */
 struct _MSG_MNG_ST g_MsgMng;
 
 static int MsgMng_Alloc(struct _MSG_MNG_ST *pMsgMng);
@@ -171,7 +171,7 @@ static int IsMBLead(unsigned char c)
     return 0;
 }
 
-static int IsMBTrail(unsigned char c)
+static int IsMBTrail(unsigned char c) /* derived name */
 {
     if ((unsigned char)(c - 0x40) < 0x3E)
         return 1;
@@ -180,7 +180,7 @@ static int IsMBTrail(unsigned char c)
     return 0;
 }
 
-static int IsMBSecond(unsigned char *pStr, int pos)
+static int IsMBSecond(unsigned char *pStr, int pos) /* derived name */
 {
     int i;
 
@@ -196,7 +196,7 @@ static int IsMBSecond(unsigned char *pStr, int pos)
     return (pos - 1 - i) & 1;
 }
 
-static enum _MBCharType GetMBCharType(unsigned char *pStr, int pos)
+static enum _MBCharType GetMBCharType(unsigned char *pStr, int pos) /* derived name */
 {
     if (pos > 0 && IsMBSecond(pStr, pos))
     {

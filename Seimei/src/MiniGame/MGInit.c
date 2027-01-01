@@ -17,8 +17,8 @@
 #include "TMKSpriteInit.h"
 #include "sce/stdlib.h"
 
-#define TABLE_NUM 24
-#define PIECE_NUM 30
+#define TABLE_NUM 24 /* derived name */
+#define PIECE_NUM 30 /* derived name */
 
 static void MGInitGameStart(void);
 static void MGInitTopPageMainFade(void);
@@ -247,7 +247,7 @@ void MGInitTexInfo(MG_SPRITE_DRAW *lpSprite, MG_SPRITE_DRAW *lpTextureInfo)
     int i;
 
 
-    MG_SPRITE_INFO a_table[108] = {
+    MG_SPRITE_INFO a_table[SPRITE_NUM] = {
 #include "MGInit/MGInitTexInfo.a_table.inc"
     };
 
@@ -406,7 +406,7 @@ void MGInitTexInfo(MG_SPRITE_DRAW *lpSprite, MG_SPRITE_DRAW *lpTextureInfo)
 
 
 
-    for (i = 0; i < 108; i++)
+    for (i = 0; i < SPRITE_NUM; i++)
     {
         lpSprite->a_sprite[i] = a_table[i];
     }

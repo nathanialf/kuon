@@ -9,7 +9,7 @@
 
 /* the decoder handle sceMpegCreate registers: the picture size and count,
  * the two fields' time stamps and flags, and its internal record */
-typedef struct {
+typedef struct { /* field names derived */
     int width, height, frameCount, pad0C;
     long long pts, dts;       /* 0x10, 0x18 */
     long long flags;          /* 0x20 */

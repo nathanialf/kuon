@@ -83,7 +83,7 @@ typedef struct { /* derived name, as the fields' */
     short pad0;
     unsigned short count;
     int arg; /* command 0x81D0 only: the caller's fifth argument */
-} SdBatch;
+} SdBatch;   /* derived name */
 
 /* sends a command of the IOP's sound driver with up to six arguments: waits
    for the reply when block is set, else runs sceSdCallBack's function on it */

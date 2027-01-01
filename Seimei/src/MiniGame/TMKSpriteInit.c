@@ -2,7 +2,7 @@
 #include "MGInit.h"
 #include "MiniGame.h"
 
-#define SPRITE_NUM 108
+
 
 static void MGInitSpriteForTopMenu(void);
 static void MGInitSpriteForTMKMenu(void);

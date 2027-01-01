@@ -208,16 +208,16 @@ static int IsPlayable(void) /* derived name */
 {
     return !GameSt.Pause;
 }
-/*
- * The link removed this function: nothing calls it and the image has no code of it. .debug keeps an
- * array of four floats that no function left owns. The place, the name and the use of the array are
- * derived.
- */
-void Menu_TD_SetPos(float *pos) /* derived name */
-{
-    float tmp[4];
-    sceVu0CopyVector(tmp, pos);
-}
+
+
+
+
+
+
+
+
+
+
 int Menu_TD_CallOrder(int msg_id, int flag, int check)
 { if (CheckEventFlag(flag)) {
         return 0;
@@ -384,7 +384,7 @@ static int Menu_TD_DrawDialog(void)
 
     {
         int alpha = 127; /* derived name */
-        sceVu0FVECTOR tex_data = {0.0f, 0.0f, 0.859375f, 0.8515625f};
+        float tex_data[4] = {0.0f, 0.0f, 0.859375f, 0.8515625f};
         SPRITE Sprite;
         sceVu0IVECTOR col = {127, 127, 127, alpha}; TEX_MNG *pTexMng; int texW;
         int texH;

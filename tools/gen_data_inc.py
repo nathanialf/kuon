@@ -43,6 +43,24 @@ from=   where they are. In <function> each row's member is stored on the stack
         every row has exactly one such pair with a whole k, and the copied
         constant holds 0 in the member.
 
+at=     the address in the target's own ELF, where nothing names the object
+        and its contents cannot find it. For an assembler source: a block of
+        bytes (`type=unsigned_char[<count>]`); the file it includes then holds
+        `.byte` lines. For a C source of a stripped target: an object whose
+        contents are this version's own; type= is wanted, a pointer in it is
+        refused unless it is a `char *`, written as its string; and
+        from= then spells the function by its place in the target and the
+        array by its offset from the stack pointer:
+        from=<first address>-<end address>/<offset>:<load>/<store>:<stride>.
+
+count=  the length of the array in this target, where it is not the describing
+        ELF's.
+place=  for an object whose contents are not the describing ELF's and whose
+        neighbours are no longer at one distance, since a size changed.
+        `before`: it lies at the distance the nearest object in front of it
+        has. `next`: it lies behind the object of the row above, at the next
+        multiple of 16. The gate proves the place.
+
 A pointer is written as the symbol its relocation names, or as the literal
 when that is a string constant, cast where the declared type is not a pointer
 to char or void (`(unsigned char *)"..."`); a float as the shortest decimal that reads
@@ -53,6 +71,17 @@ its first member, a record with an unnamed member (the debug information
 flattens it), a NaN or infinity, a 128-bit integer, an address without a
 relocation. A variable at address 0 was stripped by the developer's link: its
 values are not in the image and no row can name it.
+
+A stripped target (`usa`) has no names, types or relocations of its own. For it
+they are read from the ELF of the target `described_by` of
+tools/kuon_version.py names (`aug2`), which the user needs as well, and the
+values from the target's own. A row's object is found in the target by its
+contents there: the bytes of the describing ELF, every relocated field left
+open, have to occur once, or once at the distance the objects around it have. An
+object with other contents is at that distance too, when the nearest objects on
+both sides agree on it.
+A row whose object is not found that way is refused, never guessed; an object
+only this version has is named by at=.
 
     gen_data_inc.py              every row (what ninja runs)
     gen_data_inc.py <source.c>   the rows of one source (what quick_diff.py runs)
@@ -72,10 +101,11 @@ import debug_dump as dd  # noqa: E402
 import kuon_version  # noqa: E402
 from kuon_elf import base_image, base_symbols  # noqa: E402
 
-OPTIONS = ("type", "image", "hex", "text", "expr", "from")
+OPTIONS = ("type", "image", "hex", "text", "expr", "from", "at", "count", "place")
 LOADS = {"lb": 0x20, "lh": 0x21, "lw": 0x23, "lbu": 0x24, "lhu": 0x25, "ld": 0x37}
 STORES = {"sb": (0x28, 1), "sh": (0x29, 2), "sw": (0x2B, 4), "sd": (0x3F, 8)}  # opcode, bytes
 SP = 29
+R_32, R_26 = 2, 4
 SOURCE_ROOT = ("C:\\cs4\\Seimei\\", "Seimei/")  # the image's path of a game source, the tree's
 CHARS, CHAR, FLOAT, DOUBLE, VOID = (0x01, 0x02, 0x03), 0x01, 0x0E, 0x0F, 0x14
 UNSIGNED = (0x03, 0x06, 0x09, 0x0C)
@@ -170,17 +200,28 @@ def row_numbers(words, load, store, stride, offset, slots):
 
 
 class Writer:
+    described = None  # (address, bytes) of the ELF that describes a stripped target
+    direct = (0, 0)  # [lo, hi) of the at= object being read: addresses of the target itself
+    place = None  # the row's place=
+    end = 0  # of the object located last
+
     def __init__(self, p):
         self.slug = p["slug"]
-        self.dump = dd.Dump(p["baseelf"])
         self.base, self.image, _, _ = base_image(p["baseelf"])
-        self.named = base_symbols(p["baseelf"])
-        with open(p["baseelf"], "rb") as f:
+        # The ELF with the names, types and relocations: the target's own, or the one that describes it.
+        by = kuon_version.DISCS[self.slug].get("described_by")
+        elf_path = kuon_version.paths(by)["baseelf"] if by else p["baseelf"]
+        self.described = base_image(elf_path)[:2] if by else None
+        self.at = {}  # an object's or function's (address, size) in the describing ELF -> its address in the target
+        self.dump = dd.Dump(elf_path)
+        self.named = base_symbols(elf_path)
+        with open(elf_path, "rb") as f:
             elf = ELFFile(f)
             table = list(elf.get_section_by_name(".symtab").iter_symbols())
             rel = elf.get_section_by_name(".relmain").data()
         self.symbols = {i: (s["st_value"], s["st_size"], s.name) for i, s in enumerate(table) if s.name}
         self.relocs = sorted((off, info >> 8) for off, info in struct.iter_unpack("<II", rel))
+        self.word_relocs = {off for off, info in struct.iter_unpack("<II", rel) if info & 0xFF in (R_32, R_26)}
         self.reloc_at = [r[0] for r in self.relocs]
         self.hex = self.text = frozenset()
         self.run_time = {}  # (member path, address in the image) -> the expression written there
@@ -273,6 +314,46 @@ class Writer:
                           + ") do not pair one to one with its locals: give image=")
         return images[[off for off, _ in wanted].index(local.off)][0]
 
+    # ---- where a stripped target has it ----------------------------------
+    def candidates(self, addr, n):
+        """The addresses in the target whose bytes are those of [addr, addr + n)
+        of the describing ELF, relocated fields left open."""
+        base, image = self.described
+        raw, pattern, at = image[addr - base:addr - base + n], b"", 0
+        i = bisect.bisect_left(self.reloc_at, addr)
+        while i < len(self.relocs) and self.reloc_at[i] < addr + n:
+            k = self.reloc_at[i] - addr
+            wild = 4 if self.reloc_at[i] in self.word_relocs else 2
+            pattern += re.escape(raw[at:k]) + b"." * wild
+            at, i = k + wild, i + 1
+        pattern += re.escape(raw[at:])
+        return [a for m in re.finditer(b"(?=" + pattern + b")", self.image, re.S)
+                if (a := self.base + m.start()) % 4 == addr % 4]
+
+    def locate(self, addr, n):
+        """The target's address of [addr, addr + n) of the describing ELF."""
+        if not self.described:
+            return addr
+        if (addr, n) not in self.at:
+            found = self.candidates(addr, n)
+            if len(found) != 1:  # the distance the nearest objects on both sides have
+                around = sorted({(a, size) for a, size, _ in self.symbols.values()
+                                 if size >= 6 and self.described[0] <= a < self.described[0] + len(self.described[1])})
+                k = bisect.bisect_left(around, (addr, 0))
+                sides = [next((c[0] - a for a, size in side if a != addr and len(c := self.candidates(a, size)) == 1), None)
+                         for side in (reversed(around[max(0, k - 40):k]), around[k:k + 40])]
+                if self.place == "next":
+                    found = [self.end + 15 & ~15]
+                elif sides[0] is not None and (sides[0] == sides[1] or self.place == "before"):
+                    found = [a for a in found if a - addr == sides[0]] or [addr + sides[0]] * (not found)
+                else:
+                    found = []
+            if len(found) != 1:
+                raise Refused(f"the target does not hold the {n} bytes {addr:#x} has in the ELF that describes it")
+            self.at[addr, n] = found[0]
+            self.end = found[0] + n
+        return self.at[addr, n]
+
     # ---- values ----------------------------------------------------------
     def strip(self, t):
         """t with a reference to an array record resolved."""
@@ -285,11 +366,17 @@ class Writer:
         return t[0] == "array" or t[0] == "ref" and self.dump.at[t[1]].tag in (dd.STRUCT, dd.UNION)
 
     def bytes(self, addr, n):
+        if self.described and addr and not self.is_direct(addr):
+            addr = max(((old, new + addr - old) for (old, size), new in self.at.items() if old <= addr and addr + n <= old + size),
+                       default=(0, -1))[1]
         at = addr - self.base
         if not addr or at < 0 or at + n > len(self.image):
             raise Refused("address 0: the developer's link stripped it, its values are not in the image" if not addr
                           else f"{addr:#x} is not in the file's loaded bytes (zero-initialised data needs no row)")
         return self.image[at:at + n]
+
+    def is_direct(self, addr):
+        return self.direct[0] <= addr < self.direct[1]
 
     def integer(self, value, signed, size, path):
         if path in self.hex or "*" in self.hex:
@@ -315,15 +402,30 @@ class Writer:
 
     def pointer(self, addr, t, path):
         word = struct.unpack("<I", self.bytes(addr, 4))[0]
+        if self.is_direct(addr):  # nothing names what it points to, but a string is its own name
+            if word and self.strip(t[1]) == ("fund", CHAR):
+                at = word - self.base
+                if not 0 < at < len(self.image):
+                    raise Refused(f"{path}: {word:#x} is not in the target's loaded bytes")
+                return quote(self.image[at:self.image.index(b"\0", at)])
+            if word:
+                raise Refused(f"{path}: a pointer in an object at= names")
+            return "0"
         i = bisect.bisect_left(self.reloc_at, addr)
         if i == len(self.relocs) or self.reloc_at[i] != addr:
             if word:
                 raise Refused(f"{path}: {word:#x} is a pointer without a relocation")
             return "0"
         value, size, name = self.symbols.get(self.relocs[i][1], (0, 0, ""))
-        off = word - value
+        if self.described:  # the target's word is the address of the same thing, or the gate fails
+            base, image = self.described
+            off = struct.unpack_from("<I", image, addr - base)[0] - value
+        else:
+            off = word - value
         if name.startswith("@"):
-            raw = self.bytes(value, size)
+            if self.described:
+                size = self.image.index(b"\0", word - self.base) + 1 - (word - self.base)
+            raw = self.image[word - self.base:word - self.base + size]
             if off or b"\0" not in raw or raw.index(b"\0") != size - 1:
                 raise Refused(f"{path}: {name}+{off:#x} is not a string constant")
             return self.string_cast(t, path) + quote(raw[:-1])
@@ -384,7 +486,7 @@ class Writer:
         if t[1] in (FLOAT, DOUBLE):
             return self.real(raw, path)
         i = bisect.bisect_left(self.reloc_at, addr)
-        if size == 4 and i < len(self.relocs) and self.reloc_at[i] == addr:
+        if size == 4 and i < len(self.relocs) and self.reloc_at[i] == addr and not self.is_direct(addr):
             raise Refused(f"{path}: an integer that holds an address")
         signed = t[1] not in UNSIGNED
         return self.integer(int.from_bytes(raw, "little", signed=signed), signed, size, path)
@@ -441,12 +543,19 @@ class Writer:
     def expressions(self, source, symbol, opts, addr, t):
         """The run_time map of a row with expr= and from=."""
         path, _, template = opts["expr"].partition(":")
-        m = re.fullmatch(r"(\w+):(\w+)/(\w+):([1-9]\d*)(?:\+(\d+))?", opts["from"])
+        m = re.fullmatch(r"([\w/-]+):(\w+)/(\w+):([1-9]\d*)(?:\+(\d+))?", opts["from"])
         if template.count("{k}") != 1:
             raise Refused("expr=: want <member>:<expression with one {k}>")
         if not m or m[2] not in LOADS or m[3] not in STORES:
             raise Refused("from=: want <function>:<load>/<store>:<stride>[+<offset>]")
         function, load, store, stride, offset = m[1], m[2], m[3], int(m[4]), int(m[5] or 0)
+        if "at" in opts:
+            place = re.fullmatch(r"(0x[0-9a-f]+)-(0x[0-9a-f]+)/(\d+)", function)
+            if not place:
+                raise Refused("from=: with at=, want <first address>-<end address>/<offset from sp>")
+            lo, hi, frame = int(place[1], 16), int(place[2], 16), int(place[3])
+            words = struct.unpack(f"<{(hi - lo) // 4}I", self.image[lo - self.base:hi - self.base])
+            return self.numbered(words, load, store, stride, offset, frame, addr, t, path, template)
         f = next((d for u in self.units(source) for d in u.kids
                   if d.tag in (dd.SUB, dd.GLOBAL_SUB) and d.name() == function), None)
         name = symbol.rpartition(".")[2]
@@ -454,20 +563,57 @@ class Writer:
         frame, place = self.dump.where(local) if local else (None, "")
         if frame is None or not place.endswith("(sp)"):
             raise Refused(f"from=: the debug information places no {name} on the stack of {function}")
+        lo, hi = f.at[dd.A_LOW], f.at[dd.A_HIGH]
+        self.locate(lo, hi - lo)
+        words = struct.unpack(f"<{(hi - lo) // 4}I", self.bytes(lo, hi - lo))
+        return self.numbered(words, load, store, stride, offset, frame, addr, t, path, template)
+
+    def numbered(self, words, load, store, stride, offset, frame, addr, t, path, template):
         at, size = self.member_at(t[2], path)
         if size != STORES[store][1]:
             raise Refused(f"from=: {store} does not store the {size} bytes of {path}")
-        lo, hi, step = f.at[dd.A_LOW], f.at[dd.A_HIGH], self.dump.size(t[2])
-        words = struct.unpack(f"<{(hi - lo) // 4}I", self.bytes(lo, hi - lo))
+        step = self.dump.size(t[2])
         numbers = row_numbers(words, load, store, stride, offset, [frame + n * step + at for n in range(t[1])])
         return {(path, addr + n * step + at): template.replace("{k}", str(k)) for n, k in enumerate(numbers)}
+
+    def find(self, source, symbol, opts):
+        """resolve(), and at= of a C source: the object is there in the target."""
+        self.direct = (0, 0)
+        if "at" not in opts:
+            return self.resolve(source, symbol, opts)
+        if not self.described or "type" not in opts:
+            raise Refused("at= in a C source is for a target without debug information, and wants type=")
+        t = self.parse_type(opts["type"], [d for u in self.units(source) for d in u.kids])
+        addr, size = int(opts["at"], 16), self.dump.size(self.strip(t))
+        if not 0 <= addr - self.base <= len(self.image) - size:
+            raise Refused(f"{addr:#x} is not in the file's loaded bytes")
+        self.direct = (addr, addr + size)
+        return addr, t
 
     # ---- the file --------------------------------------------------------
     def text_of(self, source, symbol, opts):
         """The address, and the lines between the braces of the definition."""
-        addr, t = self.resolve(source, symbol, opts)
+        if source.endswith(".s"):
+            m = re.fullmatch(r"unsigned_char\[(\d+)\]", opts.get("type", ""))
+            if set(opts) != {"type", "at"} or not m:
+                raise Refused("an assembler source wants at=<address> type=unsigned_char[<count>]")
+            addr, size = int(opts["at"], 16), int(m[1])
+            if not 0 <= addr - self.base <= len(self.image) - size:
+                raise Refused(f"{addr:#x} is not in the file's loaded bytes")
+            raw = self.image[addr - self.base:][:size]
+            return addr, "\n".join([MARK, *("\t.byte\t" + ",".join(map(str, raw[i:i + 16])) for i in range(0, size, 16))]) + "\n"
+        addr, t = self.find(source, symbol, opts)
         self.hex, self.text = (frozenset(opts.get(o, "").split(",")) - {""} for o in ("hex", "text"))
         t = self.strip(t)
+        if "count" in opts:
+            if t[0] != "array" or not self.described:
+                raise Refused("count= is for an array of a target another ELF describes")
+            t = ("array", int(opts["count"]), t[2])
+        self.place = opts.get("place")
+        if self.place not in (None, "before", "next"):
+            raise Refused("place=: want before or next")
+        if addr and not self.is_direct(addr):
+            self.locate(addr, self.dump.size(t))
         self.run_time = {}
         if "expr" in opts or "from" in opts:
             if not {"expr", "from"} <= set(opts) or "." not in symbol or t[0] != "array" or t[1] is None:
@@ -490,7 +636,8 @@ class Writer:
                 lines.append(line)
                 line = ""
             line += (" " if line else "") + item + ","
-        return addr, "\n".join(lines + [line]) + "\n"
+        where = addr if self.is_direct(addr) else self.locate(addr, self.dump.size(t))
+        return where, "\n".join(lines + [line]) + "\n"
 
 
 def generate(source=None):
@@ -521,8 +668,15 @@ def extents(slug):
     """[lo, hi) of every row's object in the base. The strings its pointers name lie elsewhere."""
     writer, out = Writer(kuon_version.paths(slug)), []
     for src, symbol, opts in read_schema(slug):
-        addr, t = writer.resolve(src, symbol, opts)
-        out.append((addr, addr + writer.dump.size(writer.strip(t))))
+        if src.endswith(".s"):
+            addr = int(opts["at"], 16)
+            out.append((addr, addr + int(re.search(r"\d+", opts["type"])[0])))
+            continue
+        addr, t = writer.find(src, symbol, opts)
+        t, writer.place = writer.strip(t), opts.get("place")
+        size = writer.dump.size(("array", int(opts["count"]), t[2]) if "count" in opts else t)
+        addr = addr if "at" in opts else writer.locate(addr, size)
+        out.append((addr, addr + size))
     return sorted(out)
 
 

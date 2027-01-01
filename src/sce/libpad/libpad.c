@@ -315,8 +315,7 @@ int scePadGetState(int port, int slot)
     return p->state;
 }
 
-static char *PadStateStr[8] = {"DISCONNECT", "",        "FINDCTP1", "",
-                               "",           "EXECCMD", "STABLE",   "ERROR"}; /* derived name */
+static char *PadStateStr[8] = {"DISCONNECT", "", "FINDCTP1", "", "", "EXECCMD", "STABLE", "ERROR"};
 
 void scePadStateIntToStr(unsigned int state, char *str)
 {

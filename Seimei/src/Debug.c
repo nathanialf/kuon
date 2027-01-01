@@ -33,10 +33,10 @@ typedef struct {
 } OLD_DEBUG_PARAM; /* derived name */
 
 static DEBUG_SYSTEM DebugSystem;
+/* The link removed lpDebugSystem: its name, its type and that it had an initialiser are .debug's; the value
+   is inferred, DebugSystem being the only record of that type (docs/FINISHING.md, F19). */
 DEBUG_SYSTEM *lpDebugSystem = &DebugSystem;
 DEBUG_PARAM *lpDebugParam;
-
-
 
 
 
@@ -211,8 +211,8 @@ void LoadDebugParam(void)
 
     lpDebugParam = MemAlloc(sizeof(DEBUG_PARAM));
 
-    FileSize = FileRead("debug/DbgPrm.dpr", -1, (unsigned char **)&lpReadFile, 1, -1, 19, 0);
-
+    FileSize = FileRead("debug/DbgPrm.dpr", -1, (unsigned char **)&lpReadFile, 1, -1,
+                        FILETYPE_DEBUG_PARAM, 0);
 
     if (FileSize > 0) {
         if (FileSize > sizeof(DEBUG_PARAM)) {

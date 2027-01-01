@@ -28,8 +28,8 @@
 
 static unsigned char LoadingTm2Buffer[2][263200] __attribute__((aligned(16)));
 static char LoadingFileName[32];
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static int LoadMenuIndex = 0;
 
 static TM2_PICTURE *lpLoading1Tm2 = (TM2_PICTURE *)LoadingTm2Buffer[0];
@@ -42,8 +42,8 @@ static int LoadSceneAndCamera[3][2] = {
     {87, 0},
 };
 
-/* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
-   (docs/FINISHING.md, F19). */
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
 static int LoadDefaultCamera[100] = {0};
 
 static void DrawLoading(void);
@@ -478,14 +478,14 @@ void SetInitLoadScene(int argc, char **argv)
     SetSceneLoad(LoadSceneAndCamera[GameSt.PlayerId][0], LoadSceneAndCamera[GameSt.PlayerId][1]);
 }
 
-/* The link removed this function.  The debug information has LoadMenuIndex and LoadDefaultCamera, which
-   nothing left uses, and its order of the file's variables a use of lpPadData here.  Name, member and
-   the form of the statements are derived; the rest of its text is not known. */
+/* The link removed this function.  The debug information's order of the file's variables has a use of
+   lpPadData here.  Name, member and the form of the statement are derived; the rest of its text is not
+   known. */
 void LoadMenuLoop(void) /* derived name */
 {
-    LoadMenuIndex = 0;
-    LoadDefaultCamera[0] = 0;
     lpPadData[0]->edge.set = 0;
+
+
 }
 
 
@@ -940,24 +940,24 @@ static void DrawLoading(void)
     static float Scroll = 0.0f;
 
 
-    lpPacket[0] = 0x10000002;
-    lpPacket[1] = 0;
-    lpPacket[2] = 0;
-    lpPacket[3] = 0x51000002;
+    *lpPacket++ = 0x10000002;
+    *lpPacket++ = 0;
+    *lpPacket++ = 0;
+    *lpPacket++ = 0x51000002;
 
-    lpPacket[4] = 0x8001;
-    lpPacket[5] = 0x10000000;
-    lpPacket[6] = 14;
-    lpPacket[7] = 0;
+    *lpPacket++ = 0x8001;
+    *lpPacket++ = 0x10000000;
+    *lpPacket++ = 14;
+    *lpPacket++ = 0;
 
-    *(unsigned long *)&lpPacket[8] = 0;
-    *(unsigned long *)&lpPacket[10] = 8;
+    *((unsigned long *)lpPacket)++ = 0;
+    *((unsigned long *)lpPacket)++ = 8;
 
     lpTexMng = GetTexMngByName(NULL, LoadingFileName);
     w = 1 << lpTexMng->lpTm2->tex0.TW;
     h = 1 << lpTexMng->lpTm2->tex0.TH;
     SetSprite(&SpriteData, -w / 2, -h / 2, w, h, col, lpTexMng->id, 0);
-    lpPacket = MakeTexPacket(&lpPacket[12], lpTexMng);
+    lpPacket = MakeTexPacket(lpPacket, lpTexMng);
     lpPacket = MakeSpritePacketUseSpr(&SpriteData, lpPacket);
 
     col[3] = 64;

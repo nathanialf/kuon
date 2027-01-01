@@ -7,7 +7,14 @@
 #include "sce/string.h"
 
 /* Pixel storage modes of the GS. */
-enum { PSMCT32 = 0, PSMT8 = 19, PSMT4 = 20, PSMT8H = 27, PSMT4HL = 36, PSMT4HH = 44 };
+enum {
+    PSMCT32 = 0,
+    PSMT8 = 19,
+    PSMT4 = 20,
+    PSMT8H = 27,
+    PSMT4HL = 36,
+    PSMT4HH = 44
+}; /* derived names */
 
 TEX_MNG TexMngSt[512];
 unsigned int MapTexPacket[4][32768];
@@ -39,19 +46,12 @@ static unsigned char *lpMapTexFile[4];
 
 
 
-
-
-
-
-
-
-
 void InitTexMng(void)
 {
-
+    int i;
 
     memset(TexMngSt, 0, sizeof(TexMngSt));
-    lpMapTexFile[0] = lpMapTexFile[1] = lpMapTexFile[2] = lpMapTexFile[3] = NULL;
+    for (i = 0; i < 4; i++) lpMapTexFile[i] = NULL;
 }
 
 /* The first record that is not in use. */

@@ -77,9 +77,9 @@ static void DrawWaterSurface(WATER_SURFACE_MNG *lpWaterMng);
 static void MakeMirrorTexture(void);
 static void SetWaterSurface(int No, WATER_INFO *lpWaterInfo);
 
-/* No camera refers to WaterInfo_6_4, _51_4, _72_0, _77_1, _84_3 and _86_3: the link removed them. That
-   they had initialisers, in this order, is read from .debug, the values are not in the image
-   (docs/FINISHING.md, F19). */
+/* No camera refers to WaterInfo_6_4, _51_4, _72_0, _77_1, _84_3 and _86_3: the link removed them. Their
+   names, their types and that they had initialisers, in this order, are .debug's, the values are in no
+   image (docs/FINISHING.md, F19). */
 static WATER_INFO WaterInfo_6_4[6] = {0};
 static WATER_INFO WaterInfo_6_8[5] = {
 #include "Mirror/WaterInfo_6_8.inc"
