@@ -542,7 +542,7 @@ struct _mdlmng *SfxUtil_FindChar_Corn(int bEnemy, float *pos_, float *dir_, floa
     sceVu0FVECTOR work_vec, tgt_pos;
 
 
-    for (pChar = &MdlMng[MDLMNG_ENEMY]; pChar != &MdlMng[MDLMNG_ENEMY_END]; pChar++)
+    for (pChar = &MdlMng[MDLMNG_ENE]; pChar != &MdlMng[MDLMNG_DRAMA]; pChar++)
     {
 
         if (pChar->TeamNo != team || !pChar->bUse)
@@ -615,12 +615,12 @@ struct _mdlmng *SfxUtil_FindChar_Sphere(int bEnemy, float *pos_, float range_, i
     float near_dist = -1.0f;
     float work_dist;
 
-    int start = bEnemy ? MDLMNG_ENEMY : MDLMNG_FRIEND;
-    int end = bEnemy ? MDLMNG_FRIEND : MDLMNG_ENEMY_END + 1;
+    int start = bEnemy ? MDLMNG_ENE : MDLMNG_EQUIP;
+    int end = bEnemy ? MDLMNG_EQUIP : MDLMNG_DRAMA + 1;
 
     for (i = start; i < end; i++) { sceVu0FVECTOR tgt_pos;
-        if (i == MDLMNG_ENEMY_END)
-            pChar = &MdlMng[MDLMNG_PC];
+        if (i == MDLMNG_DRAMA)
+            pChar = &MdlMng[MDLMNG_MY];
         else
             pChar = &MdlMng[i];
 
@@ -690,7 +690,7 @@ struct _mdlmng *SfxUtil_FindChar_Fan(int bEnemy, float *pos_, float *dir_, float
     sceVu0FVECTOR work_vec, org_pos, tgt_pos;
 
 
-    for (pChar = &MdlMng[MDLMNG_ENEMY]; pChar != &MdlMng[MDLMNG_ENEMY_END]; pChar++)
+    for (pChar = &MdlMng[MDLMNG_ENE]; pChar != &MdlMng[MDLMNG_DRAMA]; pChar++)
     {
 
         if (pChar->TeamNo != team || !pChar->bUse)
@@ -1486,6 +1486,6 @@ void SfxCalc_VecHermite(float *vOut_, float *v0_, float *v1_, float *v2_, float 
 
 void NM_GetPcHeadPos(float *pos_)
 {
-    DMY_POLY *pDmyPoly = GetDummyPolyData(MdlMng[MDLMNG_PC].lpMdlData, 0, 0);
-    sceVu0ApplyMatrix(pos_, MdlMng[MDLMNG_PC].lpObjMat[pDmyPoly->ObjectId], pDmyPoly->Pos);
+    DMY_POLY *pDmyPoly = GetDummyPolyData(MdlMng[MDLMNG_MY].lpMdlData, 0, 0);
+    sceVu0ApplyMatrix(pos_, MdlMng[MDLMNG_MY].lpObjMat[pDmyPoly->ObjectId], pDmyPoly->Pos);
 }

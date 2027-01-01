@@ -103,7 +103,7 @@ unsigned short SfxMdl_Alloc(unsigned short model_id_, int bEnableReflectDraw_)
     SList_GetElemPtr(s_pObjList, hElem);
     pMdlMng = &MdlMng[GetMdlMngIdx(hElem)];
 
-    bOk = SetMdlMng(pMdlMng, &MdlData[SFX_MDLDATA_TOP + model_id_]);
+    bOk = SetMdlMng(pMdlMng, &MdlData[MDLDATA_SFX + model_id_]);
     if (!bOk)
     {
         SList_Delete(s_pObjList, hElem);

@@ -3231,7 +3231,7 @@ static int __SFXMNG_Spirit_Act(struct SFX_DATA_ST_ *p_sfx)
         index = GetIndex(p_sfx);
         s_pSfxMng->p_sfx_state[index].state = STATE_DELETE;
 
-        MdlMng[MDLMNG_PC].Hp += 0.25f * p_sfx_data->recover;
+        MdlMng[MDLMNG_MY].Hp += 0.25f * p_sfx_data->recover;
 
 
         return 1;
@@ -4699,9 +4699,9 @@ static int __SFXMNG_DmyPolyHoming_Act(struct SFX_DATA_ST_ *p_sfx)
 
 
     if (GameSt.GameMode == 1)
-        pTgtMdlMng = &MdlMng[219 + p_fix_param->tgt_char];
+        pTgtMdlMng = &MdlMng[MDLMNG_DRAMA + p_fix_param->tgt_char];
     else
-        pTgtMdlMng = &MdlMng[MDLMNG_PC];
+        pTgtMdlMng = &MdlMng[MDLMNG_MY];
     if (!pTgtMdlMng->bUse) return 1;
 
 

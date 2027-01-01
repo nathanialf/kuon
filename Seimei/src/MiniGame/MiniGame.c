@@ -564,7 +564,7 @@ static void TMKFunc(void)
         DrawBackSprite(&g_stSpriteDraw);
 
 
-        for (lpMdlMng = &MdlMng[BOARD_MDLMNG]; lpMdlMng != &MdlMng[MDLMNG_NUM]; lpMdlMng++)
+        for (lpMdlMng = &MdlMng[BOARD_MDLMNG]; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++)
         {
             if (!lpMdlMng->bUse)
             {

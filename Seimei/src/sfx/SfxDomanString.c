@@ -147,7 +147,7 @@ void SfxDomanString_Act(float dt_)
 
 
 
-        for (pChar = &MdlMng[MDLMNG_PC]; pChar != &MdlMng[MDLMNG_ENEMY_END]; pChar++)
+        for (pChar = &MdlMng[MDLMNG_MY]; pChar != &MdlMng[MDLMNG_DRAMA]; pChar++)
         {
             bHit = 0;
 

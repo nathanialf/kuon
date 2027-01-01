@@ -65,7 +65,7 @@ static void SetModelFile(char *pData, char *pszFilename) /* derived name */
     int index;
 
     strncpy(num, pszFilename + 4, 3);
-    index = SFX_MDLDATA_TOP + (unsigned short)atoi(num);
+    index = MDLDATA_SFX + (unsigned short)atoi(num);
 
     MdlData[index].lpBndFile = pData;
     RemapBinderFile(pData);

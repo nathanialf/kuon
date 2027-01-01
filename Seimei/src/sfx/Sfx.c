@@ -371,8 +371,8 @@ void SFX_Action(float sec_)
 
     if (SfxDbg_GetDebugFlag() & 1)
     {
-        MY_CTRL *pCtrl = MdlMng[MDLMNG_PC].lpCtrlSt;
-        MdlMng[MDLMNG_PC].Hp = 100;
+        MY_CTRL *pCtrl = MdlMng[MDLMNG_MY].lpCtrlSt;
+        MdlMng[MDLMNG_MY].Hp = 100;
         pCtrl->HeartBeat = 0;
     }
 
@@ -387,7 +387,7 @@ void SFX_Action(float sec_)
             for (i = 0; i < 112; i++)
             {
 
-                struct _mdlmng *pMdlMng = &MdlMng[48 + i];
+                struct _mdlmng *pMdlMng = &MdlMng[MDLMNG_OBJ + i];
 
                 if (pMdlMng->Flags & 2)
                 {
@@ -413,7 +413,7 @@ void SFX_Action(float sec_)
 
             for (i = 0; i < 50; i++)
             {
-                struct _mdlmng *pMdlMng = &MdlMng[MDLMNG_ENEMY + i];
+                struct _mdlmng *pMdlMng = &MdlMng[MDLMNG_ENE + i];
                 ENECTRL *pEneCtrl = pMdlMng->lpCtrlSt;
                 if (pMdlMng->bUse && !pMdlMng->bEraseByMapDraw && pEneCtrl->ItemId > 0)
                 {

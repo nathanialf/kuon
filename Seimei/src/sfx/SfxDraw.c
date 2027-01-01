@@ -809,20 +809,13 @@ static int CalcFog(float z) /* derived names */
 
 
 
-/* derived names: GS registers by address */
+/* derived names: GS registers that Packet.h has not */
 #define GS_PRIM 0
-#define GS_RGBAQ 1
 #define GS_ST 2
 #define GS_UV 3
 #define GS_XYZF2 4
-#define GS_CLAMP_1 8
 #define GS_XYZF3 12
-#define GS_AD 14
-#define GS_XYOFFSET_1 24
 #define GS_TEXA 59
-#define GS_SCISSOR_1 64
-#define GS_FRAME_1 76
-#define GS_ZBUF_1 78
 
 /* derived names: the values of GS registers */
 #define SET_TEX0(tbp, tbw, psm, tw, th, tcc)                                                       \
@@ -867,6 +860,13 @@ static int CalcFog(float z) /* derived names */
 /* derived name: one register or value of an A+D packet */
 #define PUT64(p, value) *((unsigned long *)(p))++ = (value)
 #define PUT128(p, value) *((u_long128 *)(p))++ = *(u_long128 *)(value) /* derived name */
+
+
+
+
+
+
+
 
 static void _SetSprite(SPRITE_PACKET *pSpr_, float *pos_2d_, float *scale_, float rot_,
                        float *tex_pos_)

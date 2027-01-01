@@ -24,6 +24,7 @@ struct sce_dirent {
     void *d_private;
 };
 
+int sceFsReset(void);
 int sceOpen(char *name, int flags, ...);
 int sceRead(int fd, void *buf, int nbyte);
 int sceClose(int fd);

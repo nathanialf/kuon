@@ -149,8 +149,8 @@ int SfxBugs_Action(unsigned short hMng_, float dt_)
 
 
         rnd = PtnToAngle(pBug->move_ptn);
-        ang = Math_VectorToAngle(pBug->pos_x - MdlMng[MDLMNG_PC].Pos[0],
-                                 pBug->pos_z - MdlMng[MDLMNG_PC].Pos[2]);
+        ang = Math_VectorToAngle(pBug->pos_x - MdlMng[MDLMNG_MY].Pos[0],
+                                 pBug->pos_z - MdlMng[MDLMNG_MY].Pos[2]);
         vDir[0] = SfxCalc_Sin(rnd + ang);
 
         vDir[2] = SfxCalc_Cos(rnd + ang);

@@ -354,6 +354,8 @@ void SetCtrlFuncCtrlId(int ctrl_id);
 int Memu_CtrlFunc(union _VARIABLE_UN *pVariable, int _state_id);
 int MenuReadFile(unsigned char **pOutputData, char *pFileName);
 int MenuReLoadFile(enum _KUON_MENU__RELOAD_FLAG_EN _type);
+int Menu_FileReadCallBack(enum _KUON_MENU__RELOAD_FLAG_EN _type);
+enum _KUON_MENU__RELOAD_FLAG_EN Menu_GetLastReloadType(void);
 void Menu_DialogUpdate(void);
 void Menu_DialogDraw(void);
 #if defined(VERSION_USA) || defined(VERSION_PAL)

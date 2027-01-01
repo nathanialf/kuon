@@ -4,9 +4,11 @@
 #include "File.h"
 #include "Font.h"
 #include "Memory.h"
+#include "Snd.h"
 #include "SndSq.h"
 #include "String.h"
 #include "fslibsdsynth.h"
+#include "fsmfstrm.h"
 #include "libaio.h"
 #include "sce/eekernel.h"
 #include "sce/eeregs.h"
@@ -24,14 +26,12 @@
 #define CDVD_STATE_READWAIT 5
 #define CDVD_STATE_SOUNDWAIT 6
 
-/* Files of the types below it are read into a block of their own. */
-#define FILETYPE_FIXBUF 128 /* derived name */
+
 
 static CDVDREAD CdvdReadSt[CDVDREAD_MAX] __attribute__((aligned(128)));
 static CDVDREAD *lpSetCdvd = CdvdReadSt;
 static CDVDREAD *lpLastCdvd = CdvdReadSt;
 static CDVDREAD *lpCdvdRead = CdvdReadSt;
-
 
 
 

@@ -114,16 +114,16 @@ static void InitS0035Event000(EVENT_MNG_ST *lpEvent)
     int ObjIndex;
 
 
-    ObjIndex = GetMdlMngIndexByCtrlId(1, 17);
+    ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 17);
     lpEvent->lpMdl[0] = &lpObj[ObjIndex];
 
-    ObjIndex = GetMdlMngIndexByCtrlId(1, 19);
+    ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 19);
     lpEvent->lpMdl[1] = &lpObj[ObjIndex];
 
-    ObjIndex = GetMdlMngIndexByCtrlId(7, 1);
+    ObjIndex = GetMdlMngIndexByCtrlId(PARTS_ITEM, 1);
     lpEvent->lpMdl[2] = &lpItem[ObjIndex];
 
-    ObjIndex = GetMdlMngIndexByCtrlId(1, 20);
+    ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 20);
     lpEvent->lpMdl[3] = &lpObj[ObjIndex];
 
     if (GameSt.PlayerId) {
@@ -246,10 +246,10 @@ static void InitS0035Event001(EVENT_MNG_ST *lpEvent)
     int ObjIndex;
 
 
-    ObjIndex = GetMdlMngIndexByCtrlId(1, 21);
+    ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 21);
     lpEvent->lpMdl[0] = &lpObj[ObjIndex];
 
-    ObjIndex = GetMdlMngIndexByCtrlId(1, 24);
+    ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 24);
     lpEvent->lpMdl[1] = &lpObj[ObjIndex];
 
     if (!GameSt.PlayerId) {
@@ -321,7 +321,7 @@ static void InitS0035Event005(EVENT_MNG_ST *lpEvent)
     if (!GameSt.PlayerId) {
 
 
-        lpEvent->lpMdl[0] = &MdlMng[GetMdlMngIndexByCtrlId(1, 2) + MDLMNG_OBJ];
+        lpEvent->lpMdl[0] = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_OBJ, 2) + MDLMNG_OBJ];
 
         if (!CheckEventFlag(1039))
             lpEvent->State[1] = 1;

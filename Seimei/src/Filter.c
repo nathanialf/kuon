@@ -25,28 +25,28 @@
 #include "sce/libvu0.h"
 #include "sce/stdlib.h"
 #include "sce/string.h"
-#define BUF_BP 0x2A00 /* derived name: where the copy of the frame is */
-#define PSMCT16 2     /* derived name */
-#define PSMT4 20      /* derived name */
-#define GS_TEXA 59    /* derived name */
+
+
+
+
+
+
+
+
+#define PSMCT16 2  /* derived name */
+#define PSMT4 20   /* derived name */
+#define GS_TEXA 59 /* derived name */
+
+
+
+
 /* Values of GS registers.  Derived names. */
-#define FRAME(fbp, fbw, psm, fbmsk)                                                                \
-    ((unsigned long)(fbp) | ((unsigned long)(fbw) << 16) | ((unsigned long)(psm) << 24) |          \
-     ((unsigned long)(fbmsk) << 32))
-#define SCISSOR(x0, x1, y0, y1)                                                                    \
-    ((unsigned long)(x0) | ((unsigned long)(x1) << 16) | ((unsigned long)(y0) << 32) |             \
-     ((unsigned long)(y1) << 48))
 #define GS_SET_TEST(ate, atst, aref, afail, date, datm, zte, ztst)                                 \
     ((unsigned long)(ate) | ((unsigned long)(atst) << 1) | ((unsigned long)(aref) << 4) |          \
      ((unsigned long)(afail) << 12) | ((unsigned long)(date) << 14) |                              \
      ((unsigned long)(datm) << 15) | ((unsigned long)(zte) << 16) | ((unsigned long)(ztst) << 17))
 #define GS_SET_TEXA(ta0, aem, ta1)                                                                 \
     ((unsigned long)(ta0) | ((unsigned long)(aem) << 15) | ((unsigned long)(ta1) << 32))
-#define GS_SET_CLAMP(wms, wmt, minu, maxu, minv, maxv)                                             \
-    ((unsigned long)(wms) | ((unsigned long)(wmt) << 2) | ((unsigned long)(minu) << 4) |           \
-     ((unsigned long)(maxu) << 14) | ((unsigned long)(minv) << 24) |                               \
-     ((unsigned long)(maxv) << 34))
-#define GS_SET_UV(u, v) ((unsigned long)((u) * 16) | ((unsigned long)((v) * 16) << 16))
 #define GS_SET_TEX0_CLUT(tbp, tbw, psm, tw, th, tcc, tfx, cbp, cpsm, csm, csa, cld)                \
     (GS_SET_TEX0(tbp, tbw, psm, tw, th, tcc, tfx) | ((unsigned long)(cbp) << 37) |                 \
      ((unsigned long)(cpsm) << 51) | ((unsigned long)(csm) << 55) | ((unsigned long)(csa) << 56) | \
@@ -159,16 +159,16 @@ static void CopySmallFrameBuffer(void)
 
     *lpCurDMA++ = GIF_EOP(11);
     *lpCurDMA++ = GIF_PRIM(1, 0x156);
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TEXFLUSH;
-    *((unsigned long *)lpCurDMA)++ = FRAME(BUF_BP / 32, 2, PSMCT24, 0xFF000000);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_FRAME(BUF_BP / 32, 2, PSMCT24, 0xFF000000);
     *((unsigned long *)lpCurDMA)++ = GS_FRAME_1;
     *((unsigned long *)lpCurDMA)++ = GS_SET_XYOFFSET((2048 - 64) * 16, (2048 - 56) * 16);
     *((unsigned long *)lpCurDMA)++ = GS_XYOFFSET_1;
-    *((unsigned long *)lpCurDMA)++ = SCISSOR(0, 127, 0, 111);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_SCISSOR(0, 127, 0, 111);
     *((unsigned long *)lpCurDMA)++ = GS_SCISSOR_1;
     *((unsigned long *)lpCurDMA)++ = GS_SET_ZBUF(0, 0, 1);
     *((unsigned long *)lpCurDMA)++ = GS_ZBUF_1;
@@ -197,8 +197,8 @@ static void CopySmallFrameBuffer(void)
 
 
     *lpCurDMA++ = GIF_EOP(5);
-    *lpCurDMA++ = 0x10000000;
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GIF_PACKED(1);
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -236,14 +236,14 @@ static void CopySmallFrameBuffer(void)
 
 
 
-/* Makes an image of 24-bit pixels gray. */
+
 void MakeFadedFilter(void)
 {
     MakeGrayImage(FrameBuffer[1 - FrameID], 128 * 112);
 
 }
 
-/* Derived name: expanded where it is called, so the image keeps no name for it. */
+/* Makes an image of 24-bit pixels gray. Derived name: expanded where it is called. */
 static void MakeGrayImage(unsigned char *lpImage, int Num)
 {
     unsigned char *lpPixel = lpImage;
@@ -457,7 +457,7 @@ static void BlendFrameFilter(void)
 
     *lpCurDMA++ = 5;
     *lpCurDMA++ = GIF_PRIM(1, 0x156);
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -694,7 +694,7 @@ void DrawBlurFilter(void)
 
     *lpCurDMA++ = 6;
     *lpCurDMA++ = GIF_PRIM(1, 0x156);
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -1311,7 +1311,7 @@ void DrawDarkFilter(void)
 
 
 
-    if (MdlMng[160].IndexAnim == 47) {
+    if (MdlMng[MDLMNG_MY].IndexAnim == 47) {
         if (DarkFilterMng.State == 1)
             SetDarkFilterOn();
         else if (DarkFilterMng.State == 0)
@@ -1333,7 +1333,7 @@ void DrawDarkFilter(void)
         Color[1] += (1.0f - Color[1]) * DarkFilterMng.Alpha / 100.0f;
         Color[2] += (1.0f - Color[2]) * DarkFilterMng.Alpha / 100.0f;
 
-        for (lpMdlMng = &MdlMng[144]; lpMdlMng < &MdlMng[219]; lpMdlMng++) {
+        for (lpMdlMng = &MdlMng[MDLMNG_ITEM]; lpMdlMng < &MdlMng[MDLMNG_DRAMA]; lpMdlMng++) {
 
 
 
@@ -1342,7 +1342,7 @@ void DrawDarkFilter(void)
                 sceVu0CopyVector(lpMdlMng->AmbientCol, Color);
         }
 
-        for (lpMdlMng = &MdlMng[48]; lpMdlMng < &MdlMng[144]; lpMdlMng++) {
+        for (lpMdlMng = &MdlMng[MDLMNG_OBJ]; lpMdlMng < &MdlMng[MDLMNG_ITEM]; lpMdlMng++) {
             if (lpMdlMng->bUse && lpMdlMng->Priority == 5)
 
                 sceVu0CopyVector(lpMdlMng->AmbientCol, Color);
@@ -1375,7 +1375,7 @@ void DrawDarkFilter(void)
 
         *lpCurDMA++ = GIF_EOP(4);
         *lpCurDMA++ = GIF_PRIM(1, 0x46);
-        *lpCurDMA++ = 14;
+        *lpCurDMA++ = GS_AD;
         *lpCurDMA++ = 0;
 
         *((unsigned long *)lpCurDMA)++ = GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 1);
@@ -1396,8 +1396,8 @@ void DrawDarkFilter(void)
         *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 + 256) * 16, (2048 + 224) * 16, 0);
 
         *lpCurDMA++ = GIF_EOP(1);
-        *lpCurDMA++ = 0x10000000;
-        *lpCurDMA++ = 14;
+        *lpCurDMA++ = GIF_PACKED(1);
+        *lpCurDMA++ = GS_AD;
         *lpCurDMA++ = 0;
 
         *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpDrawMng->dbBuf.draw0.zbuf1;
@@ -1417,7 +1417,7 @@ static void SetCharaPriority(unsigned char Priority)
     VMDHEADPARAM *lpVmdHeadParam;
 
 
-    for (lpMdlMng = &MdlMng[144]; lpMdlMng < &MdlMng[219]; lpMdlMng++) {
+    for (lpMdlMng = &MdlMng[MDLMNG_ITEM]; lpMdlMng < &MdlMng[MDLMNG_DRAMA]; lpMdlMng++) {
 
 
 
@@ -1428,7 +1428,7 @@ static void SetCharaPriority(unsigned char Priority)
         if (lpVmdHeadParam && lpVmdHeadParam->AmbientID) {
             continue; }
 
-        if (lpMdlMng->lpMdlData->MdlType == 1 && CheckEneDead(lpMdlMng)) {
+        if (lpMdlMng->lpMdlData->MdlType == MDLTYPE_ENE && CheckEneDead(lpMdlMng)) {
             continue;
         }
         lpMdlMng->Priority = Priority;
@@ -1442,7 +1442,7 @@ static void SetCharaPriority(unsigned char Priority)
     }
 
 
-    for (lpMdlMng = &MdlMng[48]; lpMdlMng < &MdlMng[144]; lpMdlMng++) {
+    for (lpMdlMng = &MdlMng[MDLMNG_OBJ]; lpMdlMng < &MdlMng[MDLMNG_ITEM]; lpMdlMng++) {
         if (!lpMdlMng->bUse) {
             continue;
         }
@@ -1481,7 +1481,7 @@ static void ResetCharaPriority(unsigned char Priority)
 
 
 
-    for (lpMdlMng = &MdlMng[144]; lpMdlMng < &MdlMng[219]; lpMdlMng++) {
+    for (lpMdlMng = &MdlMng[MDLMNG_ITEM]; lpMdlMng < &MdlMng[MDLMNG_DRAMA]; lpMdlMng++) {
 
 
 
@@ -1496,7 +1496,7 @@ static void ResetCharaPriority(unsigned char Priority)
     }
 
 
-    for (lpMdlMng = &MdlMng[48]; lpMdlMng < &MdlMng[144]; lpMdlMng++) {
+    for (lpMdlMng = &MdlMng[MDLMNG_OBJ]; lpMdlMng < &MdlMng[MDLMNG_ITEM]; lpMdlMng++) {
         if (!lpMdlMng->bUse) {
             continue;
         }
@@ -1529,8 +1529,8 @@ void DrawNegaPosiFilter(void)
     *lpCurDMA++ = VIF_DIRECTHL(27);
 
     *lpCurDMA++ = 5;
-    *lpCurDMA++ = 0x10000000;
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GIF_PACKED(1);
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -1546,7 +1546,7 @@ void DrawNegaPosiFilter(void)
 
     *lpCurDMA++ = 3;
     *lpCurDMA++ = GIF_PRIM(1, 0x6);
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -1566,7 +1566,7 @@ void DrawNegaPosiFilter(void)
 
     *lpCurDMA++ = 5;
     *lpCurDMA++ = GIF_PRIM(1, 0x156);
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -1592,7 +1592,7 @@ void DrawNegaPosiFilter(void)
 
     *lpCurDMA++ = 2;
     *lpCurDMA++ = GIF_PRIM(1, 0x156);
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -1684,16 +1684,16 @@ void DrawGlareFilter(void)
 
     *lpCurDMA++ = GIF_EOP(7);
     *lpCurDMA++ = GIF_PRIM(1, 0x6);
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TEXFLUSH;
-    *((unsigned long *)lpCurDMA)++ = FRAME(BUF_BP / 32, 2, PSMCT24, 0xFF000000);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_FRAME(BUF_BP / 32, 2, PSMCT24, 0xFF000000);
     *((unsigned long *)lpCurDMA)++ = GS_FRAME_1;
     *((unsigned long *)lpCurDMA)++ = GS_SET_XYOFFSET((2048 - 64) * 16, (2048 - 56) * 16);
     *((unsigned long *)lpCurDMA)++ = GS_XYOFFSET_1;
-    *((unsigned long *)lpCurDMA)++ = SCISSOR(0, 127, 0, 111);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_SCISSOR(0, 127, 0, 111);
     *((unsigned long *)lpCurDMA)++ = GS_SCISSOR_1;
     *((unsigned long *)lpCurDMA)++ = GS_SET_ZBUF(0, 0, 1);
     *((unsigned long *)lpCurDMA)++ = GS_ZBUF_1;
@@ -1718,7 +1718,7 @@ void DrawGlareFilter(void)
 
 
 
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 96;
@@ -1759,8 +1759,8 @@ void DrawGlareFilter(void)
 
 
     *lpCurDMA++ = GIF_EOP(1);
-    *lpCurDMA++ = 0x10000000;
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GIF_PACKED(1);
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
@@ -1770,22 +1770,22 @@ void DrawGlareFilter(void)
     for (i = 0; i < 8; i++) {
 
         if (!(i & 1)) {
-            Fbp = 344;
-            Tbp = 10752;
+            Fbp = BUF_BP / 32 + 8;
+            Tbp = BUF_BP;
         }
         else {
-            Fbp = 336;
-            Tbp = 11008;
+            Fbp = BUF_BP / 32;
+            Tbp = BUF_BP + 256;
         }
 
         *lpCurDMA++ = GIF_EOP(3);
         *lpCurDMA++ = GIF_PRIM(1, 0x16);
-        *lpCurDMA++ = 14;
+        *lpCurDMA++ = GS_AD;
         *lpCurDMA++ = 0;
 
         *((unsigned long *)lpCurDMA)++ = 0;
         *((unsigned long *)lpCurDMA)++ = GS_TEXFLUSH;
-        *((unsigned long *)lpCurDMA)++ = FRAME(Fbp, 2, PSMCT24, 0xFF000000);
+        *((unsigned long *)lpCurDMA)++ = GS_SET_FRAME(Fbp, 2, PSMCT24, 0xFF000000);
         *((unsigned long *)lpCurDMA)++ = GS_FRAME_1;
         *((unsigned long *)lpCurDMA)++ = GS_SET_TEX0(Tbp, 2, PSMCT24, 7, 7, 0, 0);
         *((unsigned long *)lpCurDMA)++ = GS_TEX0_1;
@@ -1805,8 +1805,8 @@ void DrawGlareFilter(void)
 
 
     *lpCurDMA++ = GIF_EOP(5);
-    *lpCurDMA++ = 0x10000000;
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GIF_PACKED(1);
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -1823,7 +1823,7 @@ void DrawGlareFilter(void)
 
     *lpCurDMA++ = GIF_EOP(3);
     *lpCurDMA++ = GIF_PRIM(1, 0x156);
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = GS_SET_TEX0(BUF_BP, 2, PSMCT24, 7, 7, 0, 0);
@@ -1872,16 +1872,16 @@ void DrawBilinerFilter(void)
 
     *lpCurDMA++ = GIF_EOP(6);
     *lpCurDMA++ = GIF_PRIM(1, 0x6);
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TEXFLUSH;
-    *((unsigned long *)lpCurDMA)++ = FRAME(BUF_BP / 32, 8, PSMCT24, 0xFF000000);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_FRAME(BUF_BP / 32, 8, PSMCT24, 0xFF000000);
     *((unsigned long *)lpCurDMA)++ = GS_FRAME_1;
     *((unsigned long *)lpCurDMA)++ = GS_SET_XYOFFSET((2048 - 256) * 16, (2048 - 224) * 16);
     *((unsigned long *)lpCurDMA)++ = GS_XYOFFSET_1;
-    *((unsigned long *)lpCurDMA)++ = SCISSOR(0, 511, 0, 447);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_SCISSOR(0, 511, 0, 447);
     *((unsigned long *)lpCurDMA)++ = GS_SCISSOR_1;
     *((unsigned long *)lpCurDMA)++ = GS_SET_ZBUF(0, 0, 1);
     *((unsigned long *)lpCurDMA)++ = GS_ZBUF_1;
@@ -1891,7 +1891,7 @@ void DrawBilinerFilter(void)
 
     *lpCurDMA++ = GIF_EOP(4);
     *lpCurDMA++ = GIF_PRIM(1, 0x116);
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 96;
@@ -1915,8 +1915,8 @@ void DrawBilinerFilter(void)
 
 
     *lpCurDMA++ = GIF_EOP(5);
-    *lpCurDMA++ = 0x10000000;
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GIF_PACKED(1);
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -1933,7 +1933,7 @@ void DrawBilinerFilter(void)
 
     *lpCurDMA++ = GIF_EOP(3);
     *lpCurDMA++ = GIF_PRIM(1, 0x156);
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = GS_SET_TEX0(BUF_BP, 8, PSMCT24, 9, 9, 0, 0);
@@ -2012,8 +2012,8 @@ void DrawFrameFilter(void)
     *lpCurDMA++ = VIF_DIRECTHL(18);
 
     *lpCurDMA++ = 7;
-    *lpCurDMA++ = 0x10000000;
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GIF_PACKED(1);
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -2048,8 +2048,8 @@ void DrawFrameFilter(void)
 
 
     *lpCurDMA++ = GIF_EOP(2);
-    *lpCurDMA++ = 0x10000000;
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GIF_PACKED(1);
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpDrawEnv->zbuf1;
@@ -2149,7 +2149,7 @@ void DrawBrightnessFilter(void)
 
         *lpCurDMA++ = 6;
         *lpCurDMA++ = GIF_PRIM(1, 0x156);
-        *lpCurDMA++ = 14;
+        *lpCurDMA++ = GS_AD;
         *lpCurDMA++ = 0;
 
         *((unsigned long *)lpCurDMA)++ = 0;
@@ -2176,11 +2176,11 @@ void DrawBrightnessFilter(void)
 
         for (i = 0; i < 8; i++) {
             *lpCurDMA++ = 1;
-            *lpCurDMA++ = 0x10000000;
-            *lpCurDMA++ = 14;
+            *lpCurDMA++ = GIF_PACKED(1);
+            *lpCurDMA++ = GS_AD;
             *lpCurDMA++ = 0;
 
-            *((unsigned long *)lpCurDMA)++ = SCISSOR(i * 64, i * 64 + 63, 0, 447);
+            *((unsigned long *)lpCurDMA)++ = GS_SET_SCISSOR(i * 64, i * 64 + 63, 0, 447);
             *((unsigned long *)lpCurDMA)++ = GS_SCISSOR_1;
 
             *lpCurDMA++ = 2;
@@ -2196,8 +2196,8 @@ void DrawBrightnessFilter(void)
 
 
         *lpCurDMA++ = 1;
-        *lpCurDMA++ = 0x10000000;
-        *lpCurDMA++ = 14;
+        *lpCurDMA++ = GIF_PACKED(1);
+        *lpCurDMA++ = GS_AD;
         *lpCurDMA++ = 0;
 
         *((unsigned long *)lpCurDMA)++ = *(unsigned long *)&lpDrawEnv->scissor1;
@@ -2290,8 +2290,8 @@ static void CopyFrameBuffer(void)
     *lpCurDMA++ = VIF_DIRECTHL(6);
 
     *lpCurDMA++ = 5;
-    *lpCurDMA++ = 0x10000000;
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GIF_PACKED(1);
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -2349,7 +2349,7 @@ static void ClearFrameBuffer(void)
 
     *lpCurDMA++ = 2;
     *lpCurDMA++ = GIF_PRIM(1, 0x6);
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -2409,7 +2409,7 @@ static void ScaleFrameBuffer(int Width, int Height, int Offset, unsigned char Al
 
     *lpCurDMA++ = 6;
     *lpCurDMA++ = GIF_PRIM(1, 0x156);
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -2533,7 +2533,7 @@ static void DrawNoiseEffect(unsigned char Alpha)
 
     *lpCurDMA++ = 6;
     *lpCurDMA++ = GIF_PRIM(1, 0x56);
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -2678,7 +2678,7 @@ void CheckTVEffect(void)
     if (TVEffectMng.AlreadyOn == 0) {
 
 
-        if (GameSt.Pause == 1 || GameSt.GameMode == 2) {
+        if (GameSt.Pause == 1 || GameSt.GameMode == GAME_MODE_MENU) {
             TVEffectMng.WaitCounter++;
         }
         else {

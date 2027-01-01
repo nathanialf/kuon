@@ -16,12 +16,6 @@
 #define ANGLE_PI 3.14159f       /* the bound the angles are kept in */
 #define LIFE_ENDLESS 0x7FFFFFFF /* the counter of a life that does not end */
 
-/* MdlMng's characters (derived names) */
-#define MDLMNG_PC 160
-#define MDLMNG_ENEMY 161
-#define MDLMNG_FRIEND 211
-#define MDLMNG_ENEMY_END 219
-
 #define TURN_TO_RAD(turn) 2.0f * SFX_PI *(float)(turn) /* derived name */
 
 /* derived name: dst = base + vec * scale */
