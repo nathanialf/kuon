@@ -11,20 +11,20 @@
 #include "../DrawMng.h"
 #include "../Model.h"
 
-/* derived names, to the end of the macros */
+/* derived names */
 #define SFX_PI 3.1415927f
 #define ANGLE_PI 3.14159f       /* the bound the angles are kept in */
 #define LIFE_ENDLESS 0x7FFFFFFF /* the counter of a life that does not end */
 
-/* MdlMng's characters */
+/* MdlMng's characters (derived names) */
 #define MDLMNG_PC 160
 #define MDLMNG_ENEMY 161
 #define MDLMNG_FRIEND 211
 #define MDLMNG_ENEMY_END 219
 
-#define TURN_TO_RAD(turn) 2.0f * SFX_PI *(float)(turn)
+#define TURN_TO_RAD(turn) 2.0f * SFX_PI *(float)(turn) /* derived name */
 
-/* dst = base + vec * scale */
+/* derived name: dst = base + vec * scale */
 #define SFX_ADD_SCALED(dst, base, vec, scale)                                                      \
     {                                                                                              \
         sceVu0FVECTOR vt;                                                                          \
@@ -32,7 +32,7 @@
         sceVu0AddVector(dst, vt, base);                                                            \
     }
 
-/* a matrix that only scales */
+/* derived name: a matrix that only scales */
 #define SFX_SCALE_MATRIX(mrx, x, y, z)                                                             \
     {                                                                                              \
         sceVu0UnitMatrix(mrx);                                                                     \
@@ -41,7 +41,7 @@
         (mrx)[2][2] = (z);                                                                         \
     }
 
-/* a debug message with its place: line is the line of the call */
+/* derived name: a debug message with its place; line is the line of the call */
 #define SFXDBG_SET_MSG(level, msg, line)                                                           \
     {                                                                                              \
         char szFile[256];                                                                          \
@@ -49,7 +49,8 @@
         SfxDbg_SetDebugMsg(level, msg, szFile, line);                                              \
     }
 
-#define SFX_SET_VECTOR(dst, x, y, z, w) sceVu0CopyVector(dst, (sceVu0FVECTOR){x, y, z, w})
+#define SFX_SET_VECTOR(dst, x, y, z, w) /* derived name */                                         \
+    sceVu0CopyVector(dst, (sceVu0FVECTOR){x, y, z, w})
 
 /*
  * Derived names: the products the effect files expand in place. The text is fslibvu0.c's.
