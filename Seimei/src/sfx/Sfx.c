@@ -24,7 +24,6 @@
 #include "sce/string.h"
 
 #define SFX_NONE -1              /* derived name: no effect was created */
-#define SLIST_NONE 0xFFFF        /* derived name: no element */
 #define SFX_FRAME_SEC 0.0166666f /* derived name */
 #define SFX_NUM_MAX 512          /* derived name */
 #define PTCL_NUM_MAX 512         /* derived name */
@@ -54,6 +53,7 @@ static union SfxControlStates_ s_states;
 static void *s_pAddDataList = NULL;
 static unsigned int s_act_time = 0;
 static unsigned int s_draw_time = 0;
+
 
 
 
@@ -371,8 +371,8 @@ void SFX_Action(float sec_)
 
     if (SfxDbg_GetDebugFlag() & 1)
     {
-        MY_CTRL *pCtrl = MdlMng[160].lpCtrlSt;
-        MdlMng[160].Hp = 100;
+        MY_CTRL *pCtrl = MdlMng[MDLMNG_PC].lpCtrlSt;
+        MdlMng[MDLMNG_PC].Hp = 100;
         pCtrl->HeartBeat = 0;
     }
 
@@ -413,7 +413,7 @@ void SFX_Action(float sec_)
 
             for (i = 0; i < 50; i++)
             {
-                struct _mdlmng *pMdlMng = &MdlMng[161 + i];
+                struct _mdlmng *pMdlMng = &MdlMng[MDLMNG_ENEMY + i];
                 ENECTRL *pEneCtrl = pMdlMng->lpCtrlSt;
                 if (pMdlMng->bUse && !pMdlMng->bEraseByMapDraw && pEneCtrl->ItemId > 0)
                 {

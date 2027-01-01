@@ -7,6 +7,8 @@
 #ifndef SEIMEI_STATICLIST_H
 #define SEIMEI_STATICLIST_H
 
+#define SLIST_NONE 0xFFFF /* derived name: no element */
+
 void *SList_Init(void *pBuffer_, unsigned int buffer_size_, unsigned short data_size_);
 unsigned short SList_PushFront(void *pSList_, void *pData_);
 int SList_Delete(void *pSList_, unsigned short hElem_);

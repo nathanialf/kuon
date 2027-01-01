@@ -7,30 +7,7 @@
 #include "sce/stdio.h"
 #include "sce/string.h"
 
-#define SFX_PI 3.1415927f   /* derived name */
 #define ANGLE_TABLE_NUM 629 /* derived name */
-
-#define MDLMNG_PC 160        /* derived name */
-#define MDLMNG_ENEMY 161     /* derived name */
-#define MDLMNG_FRIEND 211    /* derived name */
-#define MDLMNG_ENEMY_END 219 /* derived name */
-
-/* derived name: dst = base + vec * scale */
-#define SFX_ADD_SCALED(dst, base, vec, scale)                                                      \
-    {                                                                                              \
-        sceVu0FVECTOR vt;                                                                          \
-        sceVu0ScaleVector(vt, vec, scale);                                                         \
-        sceVu0AddVector(dst, vt, base);                                                            \
-    }
-
-/* derived name */
-#define SFX_SCALE_MATRIX(mrx, scl)                                                                 \
-    {                                                                                              \
-        sceVu0UnitMatrix(mrx);                                                                     \
-        (mrx)[0][0] = (scl)[0];                                                                    \
-        (mrx)[1][1] = (scl)[1];                                                                    \
-        (mrx)[2][2] = (scl)[2];                                                                    \
-    }
 
 #define RAND_01() ((float)(SfxCalc_RandU32() & 0xFFFF) * (1.0f / 65535.0f)) /* derived name */
 
@@ -47,6 +24,29 @@ static unsigned long s_dbg_flag = 0;
 static struct SFX_DBGMSG_ s_dbgmsg;
 static float s_table_cos[ANGLE_TABLE_NUM];
 static float s_table_sin[ANGLE_TABLE_NUM];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 unsigned long SfxDbg_GetDebugFlag(void)
@@ -1316,7 +1316,7 @@ void SfxUtil_CalcRndPos(float *pos_, int type_, float *area_)
 void SfxCalc_MakeMatrix_SPYRT(sceVu0FMATRIX mrx_, float *scl_, float *pyr_, float *pos_)
 {
     sceVu0FMATRIX mScl, mPYRT;
-    SFX_SCALE_MATRIX(mScl, scl_);
+    SFX_SCALE_MATRIX(mScl, scl_[0], scl_[1], scl_[2]);
     MakeMatrixFromAngPos(mPYRT, pyr_, pos_);
     SFX_MUL_MATRIX(mrx_, mPYRT, mScl);
 }

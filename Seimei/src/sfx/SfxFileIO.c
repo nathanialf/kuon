@@ -5,13 +5,13 @@
 #include "../Model.h"
 #include "Sfx.h"
 #include "SfxCommon.h"
+#include "SfxModel.h"
 #include "SfxFog.h"
 #include "sce/stddef.h"
 #include "sce/stdio.h"
 #include "sce/stdlib.h"
 #include "sce/string.h"
 
-#define SFX_MDLDATA_TOP 140 /* derived name */
 
 /* s_SfxBndFile_LoadState */
 #define LOADSTATE_NONE 0    /* derived name */

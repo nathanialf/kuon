@@ -7,6 +7,17 @@
 #ifndef SEIMEI_SFXFLICKER_H
 #define SEIMEI_SFXFLICKER_H
 
+#define SFXFLICKER_NONE 0xFFFF /* derived name: no flicker */
+
+/* the form a flicker is drawn in (derived names) */
+enum {
+    SFXFLICKER_RECT_2D,
+    SFXFLICKER_CIRCLE_2D,
+    SFXFLICKER_RECT_3D,
+    SFXFLICKER_CIRCLE_3D,
+    SFXFLICKER_CIRCLE_3D_YAXIS
+};
+
 int SfxFlicker_Initialize(void);
 int SfxFlicker_Action(unsigned short hFlicker_, float sec_);
 int SfxFlicker_Draw(unsigned short hFlicker_);

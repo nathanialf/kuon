@@ -8,7 +8,6 @@
 
 #define FOG_MODEL_NUM 3     /* derived name */
 #define FOG_SETTING_NUM 128 /* derived name */
-#define SFXMDL_NONE 0xFFFF  /* derived name */
 
 struct FOGSETTING_ST_ {
     unsigned short scene_id; /* 0 */
@@ -40,6 +39,7 @@ static void MakeMatrixFromQtnPos(sceVu0FMATRIX mrx, float *qtn, float *pos) /* d
     SfxCalc_MakeMatrixFromQtn(mrx, qtn);
     sceVu0CopyVector(mrx[3], pos);
 }
+
 
 
 

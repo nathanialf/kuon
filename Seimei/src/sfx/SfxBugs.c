@@ -11,7 +11,6 @@
 #include "sce/string.h"
 
 #define SFXBUGS_NONE 0xFFFF              /* derived name */
-#define SFX_PI 3.1415927f                /* derived name */
 #define MRX_POS(mrx) ((float *)(mrx)[3]) /* derived name */
 
 struct MNG_OBJ_ST_ {
@@ -54,6 +53,7 @@ static void _DeleteMng(unsigned short hMng);
 static float Rand01(void);
 static float RandScale(float range);
 static void MakeMatrixFromPYRPos(sceVu0FMATRIX mrx, float *pyr, float *pos);
+
 
 
 
@@ -149,8 +149,8 @@ int SfxBugs_Action(unsigned short hMng_, float dt_)
 
 
         rnd = PtnToAngle(pBug->move_ptn);
-        ang =
-            Math_VectorToAngle(pBug->pos_x - MdlMng[160].Pos[0], pBug->pos_z - MdlMng[160].Pos[2]);
+        ang = Math_VectorToAngle(pBug->pos_x - MdlMng[MDLMNG_PC].Pos[0],
+                                 pBug->pos_z - MdlMng[MDLMNG_PC].Pos[2]);
         vDir[0] = SfxCalc_Sin(rnd + ang);
 
         vDir[2] = SfxCalc_Cos(rnd + ang);
@@ -232,7 +232,7 @@ int SfxBugs_Draw(unsigned short hMng_)
     }
     SfxDraw_EnableZTest(1);
     SfxDraw_EnableFog(0);
-    SfxDraw_SetBlendType(0);
+    SfxDraw_SetBlendType(BLEND_ALPHA);
 
 
 

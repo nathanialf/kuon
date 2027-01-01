@@ -9,6 +9,8 @@
 
 #include "Tex.h"
 
+#define SFXTRACER_NONE 0xFFFF /* derived name: no tracer */
+
 struct SFXTRACER_CREATE_PARAMS_ST_ {
     unsigned short type; /* 0 */
     TEX_MNG *pTex;       /* 4 */

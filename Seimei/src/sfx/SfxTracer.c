@@ -9,7 +9,6 @@
 #include "sce/math.h"
 #include "sce/string.h"
 
-#define SFXTRACER_NONE 0xFFFF /* derived name */
 #define SFXTRACER_DRAW_MAX 80 /* derived name: the points one trail draws at most */
 #define HERMITE_DIV 3         /* derived name: the belt's steps between two points */
 
@@ -46,13 +45,6 @@ struct VERT_ST_ {
     sceVu0FVECTOR pos; /* 16 */
 };
 
-/* derived: the line table gives the pair one source line, vt is the caller's local */
-#define SFX_ADD_SCALED(pos, dir, scale)                                                            \
-    {                                                                                              \
-        sceVu0FVECTOR vt;                                                                          \
-        sceVu0ScaleVector(vt, dir, scale);                                                         \
-        sceVu0AddVector(pos, vt, pos);                                                             \
-    }
 
 static int _DrawSpriteLine(unsigned short hTracer_);
 static int _DrawCross(unsigned short hTracer_);
@@ -64,6 +56,14 @@ static char s_tracer_log_buff[10240];
 
 static void *s_pObjList = 0;
 static void *s_pLogList = 0;
+
+
+
+
+
+
+
+
 
 
 
@@ -203,7 +203,7 @@ static int _DrawSpriteLine(unsigned short hTracer_)
     float rest;
     unsigned short hElem;
     SfxDraw_SetColor(0xFFFF);
-    SfxDraw_SetBlendType(1);
+    SfxDraw_SetBlendType(BLEND_ADD);
     SfxDraw_SetTexture(pObj->pTex);
 
 
@@ -249,7 +249,7 @@ static int _DrawSpriteLine(unsigned short hTracer_)
 
 
                 sceVu0CopyVector(pos, pLogObj->pos);
-                SFX_ADD_SCALED(pos, dir, rest);
+                SFX_ADD_SCALED(pos, pos, dir, rest);
                 dist -= rest;
 
 
@@ -680,8 +680,8 @@ static int _DrawBelt(unsigned short hTracer_)
     {
         u_long128 sb = SfxDraw_GetRenderStateBlock();
         SfxDraw_SetTexture(pObj->pTex);
-        SfxDraw_DrawIndexedPrimitive3(11, pVert, pIdx, (i - 1) * HERMITE_DIV * 2);
-
+        SfxDraw_DrawIndexedPrimitive3(FVF_COLOR | FVF_TEX | FVF_POS, pVert, pIdx,
+                                      (i - 1) * HERMITE_DIV * 2);
 
         SfxDraw_SetRenderStateBlock(sb);
     }
@@ -716,8 +716,8 @@ int SfxTracer_Draw(unsigned short hTracer_)
 
 
 
-    SfxDraw_SetBlendType(1);
-    SfxDraw_SetPrimitiveType(4);
+    SfxDraw_SetBlendType(BLEND_ADD);
+    SfxDraw_SetPrimitiveType(PRIM_TRISTRIP);
     SfxDraw_SetTexture(pObj->pTex);
     SfxDraw_UseTexture(1);
 

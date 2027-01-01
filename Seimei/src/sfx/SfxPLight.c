@@ -7,8 +7,7 @@
 #include "sce/libvu0.h"
 #include "sce/string.h"
 
-#define SFXPLIGHT_NUM 8       /* derived name */
-#define SFXPLIGHT_NONE 0xFFFF /* derived name */
+#define SFXPLIGHT_NUM 8 /* derived name */
 
 struct BLINK_ST_ {
     float freq;       /* 0 */
@@ -59,6 +58,7 @@ static float RandRange(float min, float max) /* derived name */
 {
     return min + (max - min) * (1.0f / 65535.0f * (SfxCalc_RandU32() & 0xFFFF));
 }
+
 
 
 

@@ -148,8 +148,8 @@ static void _DrawFlicker(void)
             aIndex[count++] = i * FLICKER_VERT_H + j;
             aIndex[count++] = (i + 1) * FLICKER_VERT_H + j;
         }
-        /* The top bit of an index restarts the strip. */ aIndex[i * FLICKER_VERT_H * 2] += 0x8000;
-        aIndex[i * FLICKER_VERT_H * 2 + 1] += 0x8000;
+        /* The top bit of an index restarts the strip. */ aIndex[i * FLICKER_VERT_H * 2] += IDX_INHIBIT;
+        aIndex[i * FLICKER_VERT_H * 2 + 1] += IDX_INHIBIT;
     }
 
 

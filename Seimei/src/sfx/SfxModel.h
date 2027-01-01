@@ -9,6 +9,9 @@
 
 #include "sce/libvu0.h"
 
+#define SFXMDL_NONE 0xFFFF  /* derived name: no model */
+#define SFX_MDLDATA_TOP 140 /* derived name: the first MdlData of the effects' models */
+
 void SfxMdl_InitMgr(void);
 unsigned short SfxMdl_Alloc(unsigned short model_id_, int bEnableReflectDraw_);
 int SfxMdl_Free(unsigned short hSfxMdl_);

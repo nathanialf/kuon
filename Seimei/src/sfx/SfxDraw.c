@@ -10,20 +10,14 @@
 #include "sce/string.h"
 
 /* derived names */
-#define SFX_PI 3.1415927f
 #define OFFSET_X 2048 /* the middle of the GS's plane */
 #define OFFSET_Y 2048
 #define COLOR_ONE 127.0f /* 1.0 of a colour */
 #define SCREEN_ASPECT 0.875f
-#define IDX_INHIBIT 0x8000 /* the bit of an index that restarts the strip */
 #define IDX_MASK 0x7FFF
 #define FB_COPY_TBP 0x2A00 /* where the frame's copy lies in the GS's memory */
 
-enum { BLEND_ALPHA, BLEND_ADD, BLEND_SUB, BLEND_COPY }; /* derived names */
-
 enum { TEXMODE_NORMAL, TEXMODE_FRAMEBUFF }; /* derived names */
-
-enum { FVF_COLOR = 1, FVF_TEX = 2, FVF_NORMAL = 4, FVF_POS = 8 }; /* derived names */
 
 typedef struct {
     sceVu0IVECTOR ver[4]; /* 0 */
@@ -101,6 +95,12 @@ static void WldToScr(float *scr, float *pos, float z_offset);
 
 
 
+
+
+
+
+
+
 void SfxDraw_SetBlendType(unsigned short type_)
 { s_rndr_stt.b.blend_type = type_; }
 void SfxDraw_SetTexWrapMode(unsigned short mode_) { s_rndr_stt.b.texwrap_mode = mode_; }
@@ -134,7 +134,7 @@ void SfxDraw_Initialize(void)
     s_rndr_stt.b.tex_mode = TEXMODE_NORMAL;
     s_rndr_stt.b.bUseTex = 1;
     s_rndr_stt.b.rgba = 0x80808080;
-    s_rndr_stt.b.prim_type = 4;
+    s_rndr_stt.b.prim_type = PRIM_TRISTRIP;
     s_rndr_stt.b.bUseST = 1;
     s_rndr_stt.b.bFog = 0;
     s_rndr_stt.b.texwrap_mode = 0;
@@ -1208,7 +1208,6 @@ static unsigned int *_MakePacket_CopyFrameBuffer(unsigned int *lpCurDMA)
 
     return lpCurDMA;
 }
-
 static inline unsigned long GetAlpha(unsigned int type) /* derived names */
 {
     switch (type)
@@ -1225,6 +1224,7 @@ static inline unsigned long GetAlpha(unsigned int type) /* derived names */
     SFXDBG_SET_MSG(0, "Undefined Blending", 1224);
     return GS_ALPHA(2, 2, 2, 0, 0);
 }
+
 
 
 
