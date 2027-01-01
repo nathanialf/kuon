@@ -3,6 +3,7 @@
 #include <string.h>
 #include <reent.h>
 #include <libc_internal.h>
+#include <mprec.h>
 
 _Bigint *_Balloc(Reent *ptr, int k)
 {
@@ -403,36 +404,25 @@ _Bigint *__mdiff(Reent *ptr, _Bigint *a, _Bigint *b)
     return c;
 }
 
-/* newlib mprec.c ulp(): the double is one 64-bit register here, and the
-   word0/word1 halves of the newlib source are a union, so gcc rewrites the
-   halves as shifts and masks instead of a stack home. */
-typedef union {
-    double d;
-    unsigned int i[2];
-} MpDouble;
-
-#define word0(x) ((x).i[1])
-#define word1(x) ((x).i[0])
-
 double _ulp(double xx)
 {
-    MpDouble x;
-    MpDouble a;
+    union double_union x;
+    union double_union a;
     int L;
 
     x.d = xx;
-    L = (word0(x) & 0x7FF00000) - 0x3400000;
+    L = (word0(x) & Exp_mask) - (P - 1) * Exp_msk1;
     if (L > 0) {
         word0(a) = L;
         word1(a) = 0;
     } else {
-        L = -L >> 20;
-        if (L < 20) {
+        L = -L >> Exp_shift;
+        if (L < Exp_shift) {
             word0(a) = 0x80000 >> L;
             word1(a) = 0;
         } else {
             word0(a) = 0;
-            L -= 20;
+            L -= Exp_shift;
             word1(a) = L >= 31 ? 1 : 1 << (31 - L);
         }
     }
@@ -443,26 +433,26 @@ double _b2d(_Bigint *a, int *e)
 {
     unsigned int *xa, *xa0, w, y, z;
     int k;
-    MpDouble d;
+    union double_union d;
 
     xa0 = a->_x;
     xa = xa0 + a->_wds;
     y = *--xa;
     k = _hi0bits(y);
     *e = 32 - k;
-    if (k < 11) {
-        word0(d) = 0x3FF00000 | y >> (11 - k);
+    if (k < Ebits) {
+        word0(d) = Exp_1 | y >> (Ebits - k);
         w = xa > xa0 ? *--xa : 0;
-        word1(d) = y << (21 + k) | w >> (11 - k);
+        word1(d) = y << (21 + k) | w >> (Ebits - k);
     } else {
         z = xa > xa0 ? *--xa : 0;
-        k -= 11;
+        k -= Ebits;
         if (k != 0) {
-            word0(d) = 0x3FF00000 | y << k | z >> (32 - k);
+            word0(d) = Exp_1 | y << k | z >> (32 - k);
             y = xa > xa0 ? *--xa : 0;
             word1(d) = z << k | y >> (32 - k);
         } else {
-            word0(d) = 0x3FF00000 | y;
+            word0(d) = Exp_1 | y;
             word1(d) = z;
         }
     }
@@ -474,16 +464,16 @@ _Bigint *_d2b(Reent *ptr, double dd, int *e, int *bits)
     _Bigint *b;
     int de, i, k;
     unsigned int *x, y, z;
-    MpDouble d;
+    union double_union d;
 
     d.d = dd;
     b = _Balloc(ptr, 1);
     x = b->_x;
-    z = word0(d) & 0xFFFFF;
+    z = word0(d) & Frac_mask;
     word0(d) &= 0x7FFFFFFF;
-    de = (int)(word0(d) >> 20);
+    de = (int)(word0(d) >> Exp_shift);
     if (de != 0) {
-        z |= 0x100000;
+        z |= Exp_msk1;
     }
     if (word1(d) != 0) {
         y = word1(d);
@@ -502,10 +492,10 @@ _Bigint *_d2b(Reent *ptr, double dd, int *e, int *bits)
         k += 32;
     }
     if (de != 0) {
-        *e = de - 1023 - 52 + k;
-        *bits = 53 - k;
+        *e = de - Bias - (P - 1) + k;
+        *bits = P - k;
     } else {
-        *e = de - 1023 - 52 + 1 + k;
+        *e = de - Bias - (P - 1) + 1 + k;
         *bits = 32 * i - _hi0bits(x[i - 1]);
     }
     return b;
@@ -513,18 +503,18 @@ _Bigint *_d2b(Reent *ptr, double dd, int *e, int *bits)
 
 double _ratio(_Bigint *a, _Bigint *b)
 {
-    MpDouble da;
-    MpDouble db;
+    union double_union da;
+    union double_union db;
     int k, ka, kb;
 
     da.d = _b2d(a, &ka);
     db.d = _b2d(b, &kb);
     k = ka - kb + 32 * (a->_wds - b->_wds);
     if (k > 0) {
-        word0(da) += k * 0x100000;
+        word0(da) += k * Exp_msk1;
     } else {
         k = -k;
-        word0(db) += k * 0x100000;
+        word0(db) += k * Exp_msk1;
     }
     return da.d / db.d;
 }

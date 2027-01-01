@@ -3,78 +3,8 @@
 #include <string.h>
 #include <reent.h>
 #include <libc_internal.h>
-
-/* newlib's mprec.h configuration for this build, spelled out in the member
-   that uses it: VAX off, Inaccurate_Divide off, _HAVE_STDC on (the overflow
-   value is HUGE_VAL), Sudden_Underflow off, ROUND_BIASED off,
-   FLT_ROUNDS 0 (the EE truncates, so no fast path), and doubles 64-bit IEEE
-   little-endian. */
-typedef unsigned int ULong;
-
-#define Long int
-#define _CONST const
-#define DBL_DIG 15
-#define DBL_MAX_EXP 1024
-#define DBL_MAX_10_EXP 308
-#define FLT_RADIX 2
-#define FLT_ROUNDS 0
-#define ERANGE 34
-
-union double_union {
-    double d;
-    ULong i[2];
-};
-
-/* IEEE_8087 (little endian): word0 is the high half. */
-#define word0(x) (x.i[1])
-#define word1(x) (x.i[0])
-#define Exp_shift 20
-#define Exp_shift1 20
-#define Exp_msk1 ((ULong)0x100000L)
-#define Exp_msk11 ((ULong)0x100000L)
-#define Exp_mask ((ULong)0x7ff00000L)
-#define P 53
-#define Bias 1023
-#define IEEE_Arith
-#define Emin (-1022)
-#define Exp_1 ((ULong)0x3ff00000L)
-#define Exp_11 ((ULong)0x3ff00000L)
-#define Ebits 11
-#define Frac_mask ((ULong)0xfffffL)
-#define Frac_mask1 ((ULong)0xfffffL)
-#define Ten_pmax 22
-#define Bletch 0x10
-#define Bndry_mask ((ULong)0xfffffL)
-#define Bndry_mask1 ((ULong)0xfffffL)
-#define LSB 1
-#define Sign_bit ((ULong)0x80000000L)
-#define Log2P 1
-#define Tiny0 0
-#define Tiny1 1
-#define Quick_max 14
-#define Int_max 14
-#define rounded_product(a, b) a *= b
-#define rounded_quotient(a, b) a /= b
-#define Big0 (Frac_mask1 | Exp_msk1 * (DBL_MAX_EXP + Bias - 1))
-#define Big1 ((ULong)0xffffffffL)
-#define n_bigtens 5
-#define Bcopy(x, y)                                                                                \
-    memcpy((char *)&x->_sign, (char *)&y->_sign, y->_wds * sizeof(Long) + 2 * sizeof(int))
-#define tens __mprec_tens
-#define bigtens __mprec_bigtens
-#define tinytens __mprec_tinytens
-#define Balloc _Balloc
-#define Bfree _Bfree
-#define s2b _s2b
-#define i2b _i2b
-#define mult _multiply
-#define pow5mult _pow5mult
-#define lshift _lshift
-#define cmp __mcmp
-#define diff __mdiff
-#define ulp _ulp
-#define d2b _d2b
-#define ratio _ratio
+#include <mprec.h>
+#include <errno.h>
 
 double _strtod_r(Reent *ptr, const char *s00, char **se)
 {

@@ -16,7 +16,7 @@ int sscanf(const char *str, const char *fmt, ...)
     va_list ap;
     int ret;
 
-    f.flags = 4;
+    f.flags = __SRD;
     f.bf.base = f.p = (unsigned char *)str;
     f.bf.size = f.r = strlen(str);
     f.read = eofread;

@@ -2,8 +2,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <reent.h>
-
-#define INT_MAX 0x7fffffff
+#include <limits.h>
 
 int vsprintf(char *str, const char *fmt, va_list ap)
 {

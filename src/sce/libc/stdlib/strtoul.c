@@ -3,9 +3,8 @@
 #include <string.h>
 #include <reent.h>
 #include <ctype.h>
-
-#define ERANGE 34
-#define ULONG_MAX (~0UL)
+#include <errno.h>
+#include <limits.h>
 
 unsigned long _strtoul_r(Reent *rptr, const char *nptr, char **endptr, int base)
 {

@@ -2,34 +2,10 @@
 #include <reent.h>
 #include <stdlib.h>
 #include <libc_internal.h>
+#include <malloc_internal.h>
 
-#define SIZE_SZ (sizeof(INTERNAL_SIZE_T))
-
-typedef struct malloc_chunk *mbinptr;
-
-/* MALLOC_ALIGNMENT 16 in this build: request2size adds 0x13 and masks 0xFFFFFFF0. */
-#define MALLOC_ALIGNMENT 16
-#define MALLOC_ALIGN 16
-#define MALLOC_ALIGN_MASK (MALLOC_ALIGNMENT - 1)
-#define MINSIZE (sizeof(struct malloc_chunk))
-#define chunk2mem(p) ((void *)((char *)(p) + 2 * SIZE_SZ))
-#define request2size(req)                                                                          \
-    (((long)((req) + (SIZE_SZ + MALLOC_ALIGN_MASK)) < (long)(MINSIZE + MALLOC_ALIGN_MASK))         \
-         ? ((MINSIZE + MALLOC_ALIGN_MASK) & ~(MALLOC_ALIGN_MASK))                                  \
-         : (((req) + (SIZE_SZ + MALLOC_ALIGN_MASK)) & ~(MALLOC_ALIGN_MASK)))
-#define chunk_at_offset(p, s) ((mchunkptr)(((char *)(p)) + (s)))
-#define set_inuse_bit_at_offset(p, s) (((mchunkptr)(((char *)(p)) + (s)))->size |= PREV_INUSE)
-#define chunksize(p) ((p)->size & ~(SIZE_BITS))
-#define set_head_size(p, s) ((p)->size = (((p)->size & PREV_INUSE) | (s)))
-#define set_head(p, s) ((p)->size = (s))
-#define set_foot(p, s) (((mchunkptr)((char *)(p) + (s)))->prev_size = (s))
 #define NAV 128
-#define av_ __malloc_av_
-#define bin_at(i) ((mbinptr)((char *)&(av_[2 * (i) + 2]) - 2 * SIZE_SZ))
-/* The bin array of the allocator, and the six allocator statics that follow
-   it: mallocr.o's whole .data run, in definition order (member offsets 0x0,
-   0x408, 0x410, 0x418, 0x420, 0x428, 0x430).  Each bin starts empty, pointing
-   at itself. */
+/* the bins; each starts empty, pointing at itself */
 #define IAV(i) bin_at(i), bin_at(i)
 
 mchunkptr __malloc_av_[NAV * 2 + 2] = {
@@ -49,74 +25,6 @@ mchunkptr __malloc_av_[NAV * 2 + 2] = {
     IAV(115), IAV(116), IAV(117), IAV(118), IAV(119), IAV(120), IAV(121), IAV(122), IAV(123),
     IAV(124), IAV(125), IAV(126), IAV(127)};
 
-#define next_bin(b) ((mbinptr)((char *)(b) + 2 * sizeof(mbinptr)))
-#define prev_bin(b) ((mbinptr)((char *)(b) - 2 * sizeof(mbinptr)))
-#define top (bin_at(0)->fd)
-#define last_remainder (bin_at(1))
-#define initial_top ((mchunkptr)(bin_at(0)))
-#define first(b) ((b)->fd)
-#define last(b) ((b)->bk)
-#define MAX_SMALLBIN_SIZE 512
-#define SMALLBIN_WIDTH 8
-#define SMALLBIN_WIDTH_BITS 3
-#define MAX_SMALLBIN ((MAX_SMALLBIN_SIZE / SMALLBIN_WIDTH) - 1)
-#define smallbin_index(sz) (((unsigned long)(sz)) >> SMALLBIN_WIDTH_BITS)
-#define is_small_request(nb) (nb < MAX_SMALLBIN_SIZE - SMALLBIN_WIDTH)
-#define bin_index(sz)                                                                              \
-    ((((sz) >> 9) == 0)      ? ((sz) >> 3)                                                         \
-     : (((sz) >> 9) <= 4)    ? 56 + ((sz) >> 6)                                                    \
-     : (((sz) >> 9) <= 20)   ? 91 + ((sz) >> 9)                                                    \
-     : (((sz) >> 9) <= 84)   ? 110 + ((sz) >> 12)                                                  \
-     : (((sz) >> 9) <= 340)  ? 119 + ((sz) >> 15)                                                  \
-     : (((sz) >> 9) <= 1364) ? 124 + ((sz) >> 18)                                                  \
-                             : 126)
-#define BINBLOCKWIDTH 4
-#define binblocks (bin_at(0)->size)
-#define idx2binblock(ix) ((unsigned long)1 << ((ix) / BINBLOCKWIDTH))
-#define mark_binblock(ii) (binblocks |= idx2binblock(ii))
-#define unlink(P, BK, FD)                                                                          \
-    {                                                                                              \
-        BK = P->bk;                                                                                \
-        FD = P->fd;                                                                                \
-        FD->bk = BK;                                                                               \
-        BK->fd = FD;                                                                               \
-    }
-#define link_last_remainder(P)                                                                     \
-    {                                                                                              \
-        last_remainder->fd = last_remainder->bk = P;                                               \
-        P->fd = P->bk = last_remainder;                                                            \
-    }
-#define clear_last_remainder (last_remainder->fd = last_remainder->bk = last_remainder)
-#define frontlink(P, S, IDX, BK, FD)                                                               \
-    {                                                                                              \
-        if (S < MAX_SMALLBIN_SIZE) {                                                               \
-            IDX = smallbin_index(S);                                                               \
-            mark_binblock(IDX);                                                                    \
-            BK = bin_at(IDX);                                                                      \
-            FD = BK->fd;                                                                           \
-            P->bk = BK;                                                                            \
-            P->fd = FD;                                                                            \
-            FD->bk = BK->fd = P;                                                                   \
-        } else {                                                                                   \
-            IDX = bin_index(S);                                                                    \
-            BK = bin_at(IDX);                                                                      \
-            FD = BK->fd;                                                                           \
-            if (FD == BK) {                                                                        \
-                mark_binblock(IDX);                                                                \
-            } else {                                                                               \
-                while (FD != BK && S < chunksize(FD))                                              \
-                    FD = FD->fd;                                                                   \
-                BK = FD->bk;                                                                       \
-            }                                                                                      \
-            P->bk = BK;                                                                            \
-            P->fd = FD;                                                                            \
-            FD->bk = BK->fd = P;                                                                   \
-        }                                                                                          \
-    }
-/* SIZE_T_SMALLER_THAN_LONG: long is 64-bit here and size_t is 32-bit, so the
-   member uses mallocr.c's guarded form. */
-#define long_sub_size_t(x, y) ((x < y) ? -((long)(y - x)) : (x - y));
-/* The allocator's own file statics. */
 #define DEFAULT_TRIM_THRESHOLD (128 * 1024)
 #define DEFAULT_TOP_PAD 0
 
@@ -137,7 +45,6 @@ struct mallinfo __malloc_current_mallinfo = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 #define max_sbrked_mem __malloc_max_sbrked_mem
 #define max_total_mem __malloc_max_total_mem
 #define sbrked_mem __malloc_current_mallinfo.arena
-#define malloc_getpagesize (4096)
 #define POINTER_UINT unsigned int
 #define MORECORE(size) _sbrk_r(reent_ptr, (size))
 #define MORECORE_FAILURE -1
