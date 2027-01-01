@@ -4,6 +4,7 @@
 #include "FrontEnd/FrontEnd_Card.h"
 #include "FsFont.h"
 #include "Game.h"
+#include "KuonMsg.h"
 #include "Main.h"
 #include "Model.h"
 #include "My.h"
@@ -15,7 +16,6 @@
 
 static int s_MsgDizzyOffFlag = 0;
 static float s_page_send_icon_flick_counter = 0.0f;
-
 
 
 
@@ -75,14 +75,14 @@ void MSG_MNG__StartCallBack(int msg_id, unsigned int user_data, unsigned int sys
         TmpMenuMng_SetUDBlackDraw(&g_TmpMenuMng, TMP_MENU__UDDRAW_ORDER__ON);
     }
 
-    if (user_data & 2)
+    if (user_data & KUON_MSG__USER_DATA__SET_MDL_ANIM_ID_START_PLAY)
     {
 
         if (MdlMng[gene_id1].bUse && gene_id1 >= 0 && gene_id2 >= 0) {
             ChangeAnimParam(&MdlMng[gene_id1], gene_id2, 0.0f);
         }
     }
-    if (user_data & 0x10)
+    if (user_data & KUON_MSG__USER_DATA__VOICE_ON)
     {
 
         pMsgData->id3 = PlayVoiceVagStm(pMsgData->msg_id);
@@ -108,7 +108,7 @@ void MSG_MNG__EndCallBack(int msg_id, unsigned int user_data, unsigned int sys_d
 
     if (!(sys_data & 2))
     {
-        if (!(user_data & 1))
+        if (!(user_data & KUON_MSG__USER_DATA__PLAYER_RESTART_OFF))
         {
             SetMyControlOn();
             SetMyDizzy(1);
@@ -118,14 +118,14 @@ void MSG_MNG__EndCallBack(int msg_id, unsigned int user_data, unsigned int sys_d
         TmpMenuMng_SetUDBlackDraw(&g_TmpMenuMng, TMP_MENU__UDDRAW_ORDER__OFF);
     }
 
-    if (user_data & 4)
+    if (user_data & KUON_MSG__USER_DATA__SET_MDL_ANIM_ID_END_PLAY)
     {
 
         if (MdlMng[gene_id1].bUse && gene_id1 >= 0 && gene_id2 >= 0) {
             ChangeAnimParam(&MdlMng[gene_id1], gene_id2, 0.0f);
         }
     }
-    if (user_data & 0x10)
+    if (user_data & KUON_MSG__USER_DATA__VOICE_ON)
     {
 
 
@@ -152,7 +152,7 @@ void MSG_MNG__MsgWorkingCallBack(unsigned char *pMsg, unsigned int user_data, un
 
 
 
-    if (user_data & 8)
+    if (user_data & KUON_MSG__USER_DATA__SET_ARG_ID3)
     {
         FsFontReplaceText(aTmpMsg, pMsg, (char *)gene_id3);
         MsgStrCpy((unsigned short *)pMsg, (unsigned short *)aTmpMsg);

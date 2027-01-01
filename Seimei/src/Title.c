@@ -814,6 +814,7 @@ static void DrawSelectString(unsigned char *lpString, float Y);
 
 
 
+
 #ifdef VERSION_PAL
 /* The places of the pictures that are not the same in French and German. */
 static void SetTitleLanguage(unsigned char Language) /* derived name */
@@ -821,9 +822,7 @@ static void SetTitleLanguage(unsigned char Language) /* derived name */
     TEXPOS *lpTexPosInfo;
     CURSOR_INFO *lpCursorInfo;
     int i;
-#endif
 
-#ifdef VERSION_PAL
     if (Language != TEXT_ENGLISH) {
         lpTexPosInfo = &TexPosInfo[10];
         lpTexPosInfo->x = 428;
@@ -1620,7 +1619,7 @@ static void TitleControl(void)
             if (TitleMng.NextState == TITLE_END || TitleMng.NextState == 0) {
                 if (TitleMng.BGMStart == 1) {
 
-                    SetVagStmFade(0, 1, 60);
+                    SetVagStmFade(VAGSTM_TRACK_BGM, VAGSTM_FADE_STOP, 60);
                 }
                 TitleMng.BGMStart = 2;
             }
@@ -1671,7 +1670,7 @@ static void TitleControl(void)
                 if (TitleMng.BGMStart == 1) {
 
 
-                    StopVagStm(0);
+                    StopVagStm(VAGSTM_TRACK_BGM);
                 }
                 TitleMng.BGMStart = 2;
 
@@ -2009,7 +2008,7 @@ static void TitleControl(void)
 
                 if (TitleMng.BGMStart == 1) {
 
-                    SetVagStmFade(0, 1, 60);
+                    SetVagStmFade(VAGSTM_TRACK_BGM, VAGSTM_FADE_STOP, 60);
                 }
                 TitleMng.BGMStart = 2;
 
@@ -2156,7 +2155,7 @@ static void TitleControl(void)
         if (CheckFadeEnd()) {
 
 
-            StopVagStm(0);
+            StopVagStm(VAGSTM_TRACK_BGM);
 
             PlayBgmVagStm(0, 13);
 
@@ -2178,11 +2177,11 @@ static void TitleControl(void)
             TitleMng.State = TITLE_STORY_OUT;
 
 
-            SetVagStmFade(0, 1, 60);
+            SetVagStmFade(VAGSTM_TRACK_BGM, VAGSTM_FADE_STOP, 60);
 
         }
 
-        else if (CheckSkip() && CheckVagStmState(0) == 4) {
+        else if (CheckSkip() && CheckVagStmState(VAGSTM_TRACK_BGM) == VAGSTM_STATE_PLAY) {
 
 
 
@@ -2541,7 +2540,7 @@ static void TitleControl(void)
 
 
 
-        StopVagStm(0);
+        StopVagStm(VAGSTM_TRACK_BGM);
 
         PlayBgmVagStm(0, 0);
 
@@ -3837,8 +3836,8 @@ static void TitleDraw(void)
 
 
 
-            unsigned char Alpha[5] = {0, 48, 128, 48, 0}; int Cursor; int i;
-            int j;
+            unsigned char Alpha[5] = {0, 48, 128, 48, 0};
+            int Cursor, i, j;
             FONT_COLOR Color = {127, 127, 127, 127};
 
 
@@ -4580,8 +4579,8 @@ static void LoadTitleModel(void)
 
     FileReadControl(0);
 
-    lpMdlMng = &MdlMng[222];
-    lpMdlData = &MdlData[127];
+    lpMdlMng = &MdlMng[MDLMNG_RIDDLE + 3];
+    lpMdlData = &MdlData[MDLDATA_RIDDLE + 3];
 
     if (lpMdlData->lpVmdHead) {
 
@@ -4591,8 +4590,8 @@ static void LoadTitleModel(void)
         lpMdlMng->Pos[2] = 23.18f;
     }
 
-    lpMdlMng = &MdlMng[219];
-    lpMdlData = &MdlData[124];
+    lpMdlMng = &MdlMng[MDLMNG_RIDDLE];
+    lpMdlData = &MdlData[MDLDATA_RIDDLE];
     for (i = 0; i < 3; i++, lpMdlMng++, lpMdlData++) {
         if (lpMdlData->lpVmdHead)
 
@@ -4623,7 +4622,7 @@ static void LoadTitleModel(void)
 
 static void SetCharaPos(int Mode)
 {
-    struct _mdlmng *lpMdlMng = &MdlMng[219];
+    struct _mdlmng *lpMdlMng = &MdlMng[MDLMNG_RIDDLE];
     int i;
     float Pos[3];
 
@@ -4683,11 +4682,11 @@ static void FreeTitleModel(void) /* derived name */
     MDL_DATA *lpMdlData;
     int i;
 
-    lpMdlMng = &MdlMng[219];
+    lpMdlMng = &MdlMng[MDLMNG_RIDDLE];
     for (i = 0; i < 4; i++, lpMdlMng++) {
         FreeMdlMng(lpMdlMng);
     }
-    lpMdlData = &MdlData[124];
+    lpMdlData = &MdlData[MDLDATA_RIDDLE];
     for (i = 0; i < 4; i++, lpMdlData++) {
         if (lpMdlData->lpVmdHead) {
             FreeMdlData(lpMdlData, 1);
@@ -4723,7 +4722,7 @@ static void DrawTitleModel(void)
     SetPointLight(0);
 
 
-    lpMdlMng = &MdlMng[222];
+    lpMdlMng = &MdlMng[MDLMNG_RIDDLE + 3];
 
     if (lpMdlMng->bUse) {
 
@@ -4737,7 +4736,7 @@ static void DrawTitleModel(void)
     SetPointLight(1);
 
 
-    lpMdlMng = &MdlMng[219];
+    lpMdlMng = &MdlMng[MDLMNG_RIDDLE];
     for (i = 0; i < 3; i++, lpMdlMng++) {
         if (lpMdlMng->bUse)
 

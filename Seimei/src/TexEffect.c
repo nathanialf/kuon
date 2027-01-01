@@ -1,6 +1,7 @@
 #include "Script.h"
 #include "TexEffect.h"
 #include "Debug.h"
+#include "Draw.h"
 #include "DrawMng.h"
 #include "Ene.h"
 #include "Event.h"
@@ -52,11 +53,8 @@ typedef struct {
 #define FRAME_TEX(tex0)                                                                            \
     ((unsigned long)((tex0).TBP0 / 32) | ((unsigned long)(tex0).TBW << 16) |                       \
      ((unsigned long)(tex0).PSM << 24) | ((unsigned long)0xff000000 << 32))
-#define XYOFFSET(w, h)                                                                             \
-    ((unsigned long)((2048 - (w) / 2) * 16) | ((unsigned long)((2048 - (h) / 2) * 16) << 32))
+#define XYOFFSET(w, h) GS_SET_XYOFFSET((2048 - (w) / 2) * 16, (2048 - (h) / 2) * 16)
 #define SCISSOR(w, h) (((unsigned long)((w) - 1) << 16) | ((unsigned long)((h) - 1) << 48))
-#define XYZ(x, y)                                                                                  \
-    ((unsigned long)(x) | ((unsigned long)(y) << 16) | ((unsigned long)0xffffffff << 32))
 
 static TEX_SCROLL_MNG TexScrollMng[32];
 static BLOOD_CONTROL_MNG BloodControlMng[16];
@@ -76,6 +74,8 @@ static void ResetBloodStain(void);
 void InitTextureScroll(void)
 {
     TEX_SCROLL_MNG *lpTexScrollMng;
+
+
 
 
 
@@ -307,7 +307,7 @@ unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName,
     *((unsigned long *)lpCurDMA)++ = GS_XYOFFSET_1;
     *((unsigned long *)lpCurDMA)++ = SCISSOR(w, h);
     *((unsigned long *)lpCurDMA)++ = GS_SCISSOR_1;
-    *((unsigned long *)lpCurDMA)++ = (unsigned long)1 << 32;
+    *((unsigned long *)lpCurDMA)++ = GS_SET_ZBUF(0, 0, 1);
     *((unsigned long *)lpCurDMA)++ = GS_ZBUF_1;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -327,7 +327,7 @@ unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName,
 
 
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
-    *((unsigned long *)lpCurDMA)++ = 0x80808080 | ((unsigned long)0x3f800000 << 32);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_RGBAQ(128, 128, 128, 128, 0x3f800000);
     *((unsigned long *)lpCurDMA)++ = GS_RGBAQ;
 
 
@@ -338,10 +338,10 @@ unsigned int *MakeCircleTexture(unsigned int *lpCurDMA, unsigned char *FileName,
 
     *((float *)lpCurDMA)++ = 0.5f - 0.5f / Scale;
     *((float *)lpCurDMA)++ = 0.5f - 0.5f / Scale;
-    *((unsigned long *)lpCurDMA)++ = XYZ((2048 - w) * 16, (2048 - h) * 16);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 - w) * 16, (2048 - h) * 16, 0xffffffff);
     *((float *)lpCurDMA)++ = 0.5f + 0.5f / Scale;
     *((float *)lpCurDMA)++ = 0.5f + 0.5f / Scale;
-    *((unsigned long *)lpCurDMA)++ = XYZ((w + 2048) * 16, (h + 2048) * 16);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((w + 2048) * 16, (h + 2048) * 16, 0xffffffff);
 
 
 
@@ -686,13 +686,13 @@ static unsigned int *MakeBloodStainTexture(unsigned int *lpCurDMA, TEX_MNG *lpSr
             *((float *)lpCurDMA)++ = 1.0f;
             *((float *)lpCurDMA)++ = 0.0f;
             *((float *)lpCurDMA)++ = 0.0f;
-            *((unsigned long *)lpCurDMA)++ = XYZ(2048 * 16 + lpStainMng->x - lpStainMng->w,
-                                                 2048 * 16 + lpStainMng->y - lpStainMng->h);
+            *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ(2048 * 16 + lpStainMng->x - lpStainMng->w,
+                                                        2048 * 16 + lpStainMng->y - lpStainMng->h, 0xffffffff);
             *lpCurDMA++ = *(unsigned int *)&lpStainMng->r;
             *((float *)lpCurDMA)++ = 1.0f;
             *((float *)lpCurDMA)++ = 1.0f;
             *((float *)lpCurDMA)++ = 1.0f;
-            *((unsigned long *)lpCurDMA)++ = XYZ(2048 * 16 + lpStainMng->x + lpStainMng->w, 2048 * 16 + lpStainMng->y + lpStainMng->h); }
+            *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ(2048 * 16 + lpStainMng->x + lpStainMng->w, 2048 * 16 + lpStainMng->y + lpStainMng->h, 0xffffffff); }
     }
 
 
@@ -741,7 +741,7 @@ static unsigned int *MakeCrackTexture(unsigned int *lpCurDMA, TEX_MNG *lpSrcTexM
     *((unsigned long *)lpCurDMA)++ = GS_CLAMP_1;
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA(2, 0, 2, 1, 128);
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
-    *((unsigned long *)lpCurDMA)++ = 0x80808080 | ((unsigned long)0x3f800000 << 32);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_RGBAQ(128, 128, 128, 128, 0x3f800000);
     *((unsigned long *)lpCurDMA)++ = GS_RGBAQ;
 
 
@@ -763,10 +763,10 @@ static unsigned int *MakeCrackTexture(unsigned int *lpCurDMA, TEX_MNG *lpSrcTexM
     Scale = 0.5f * (1.0f / Scale - 1.0f);
     *((float *)lpCurDMA)++ = CenterS - Scale;
     *((float *)lpCurDMA)++ = CenterT - Scale;
-    *((unsigned long *)lpCurDMA)++ = XYZ((2048 - w) * 16, (2048 - h) * 16);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((2048 - w) * 16, (2048 - h) * 16, 0xffffffff);
     *((float *)lpCurDMA)++ = 1.0f + (CenterS + Scale);
     *((float *)lpCurDMA)++ = 1.0f + (CenterT + Scale);
-    *((unsigned long *)lpCurDMA)++ = XYZ((w + 2048) * 16, (h + 2048) * 16);
+    *((unsigned long *)lpCurDMA)++ = GS_SET_XYZ((w + 2048) * 16, (h + 2048) * 16, 0xffffffff);
 
 
 
@@ -805,7 +805,7 @@ static unsigned int *ReplaceDrawEnv(unsigned int *lpCurDMA, TEX_MNG *lpTexMng)
     *((unsigned long *)lpCurDMA)++ = GS_XYOFFSET_1;
     *((unsigned long *)lpCurDMA)++ = SCISSOR(w, h);
     *((unsigned long *)lpCurDMA)++ = GS_SCISSOR_1;
-    *((unsigned long *)lpCurDMA)++ = (unsigned long)1 << 32;
+    *((unsigned long *)lpCurDMA)++ = GS_SET_ZBUF(0, 0, 1);
     *((unsigned long *)lpCurDMA)++ = GS_ZBUF_1;
 
     return lpCurDMA;

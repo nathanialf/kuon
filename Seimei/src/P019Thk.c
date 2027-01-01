@@ -1,5 +1,5 @@
 #include "P019Thk.h"
-#include "SndVoice.h"
+#include "Sound/SndVoice.h"
 
 static void P019ThkStay(struct _mdlmng *, ENECTRL *);
 static unsigned int CheckP019AttackState(struct _mdlmng *, ENECTRL *);
@@ -76,7 +76,7 @@ static unsigned int CheckP019AttackState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
                 lpCtrl->SfxHdl[1] = SFX_Create_OnAng_Attach(437, VW, V0, lpEne, 0, 0, 0);
             }
 
-            if (lpCtrl->SeHdl[1] == 81) {
+            if (lpCtrl->SeHdl[1] == SND_NO_VOICE) {
                 lpCtrl->SeHdl[1] = SND_Play3D(2190, 100, 300, &lpEne->Pos, 30.0f);
             }
         }
