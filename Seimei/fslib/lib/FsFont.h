@@ -15,6 +15,8 @@
 #define FSFONT_ERR_HEX -6      /* a colour option without its digits */
 #define FSFONT_ERR_RECT -8     /* the text leaves the rectangle */
 #define FSFONT_ERR_FORMAT -9   /* vsprintf failed */
+#define FSFONT_ERR_WIDE -10    /* the format has an l before a character or a string */
+#define FSFONT_ERR_CONV -11    /* a text does not convert between UTF-16 and UTF-8 */
 
 /* a run of consecutive character codes */
 struct _FS_CCM_BLOCK_ST {

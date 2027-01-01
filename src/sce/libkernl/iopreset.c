@@ -29,10 +29,10 @@ int sceSifResetIop(char *arg, int mode)
     rdata.header.cid = 0x80000003;
     rdata.header.dsize = 0;
     rdata.header.psize = sizeof(rdata);
-    dma.src = (unsigned int)&rdata;
-    dma.dest = addr;
+    dma.data = (unsigned int)&rdata;
+    dma.addr = addr;
     dma.size = sizeof(rdata);
-    dma.u.attr = 0x44;
+    dma.mode = 0x44;
     sceSifWriteBackDCache(&rdata, sizeof(rdata));
     sceSifSetReg(4, 0x40000);
     if (sceSifSetDma(&dma, 1) != 0) {
@@ -47,8 +47,10 @@ int sceSifResetIop(char *arg, int mode)
 
 int sceSifIsAliveIop(void)
 {
-    int t = sceSifGetReg(4) & 0x10000;
-    return t != 0;
+    if (sceSifGetReg(4) & 0x10000) {
+        return 1;
+    }
+    return 0;
 }
 
 int sceSifSyncIop(void)

@@ -7,7 +7,7 @@
 
 #include "My.h"
 
-void MyThkInit(void);
+void MyThkInit(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 void MyThkPlay(struct _mdlmng *lpMy, MY_CTRL *lpCtrl);
 unsigned short GetMyAttackAnim(struct _mdlmng *lpMy, MY_CTRL *lpCtrl, int btn);
 void SetMyPadMode(int Mode);

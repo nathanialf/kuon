@@ -13,35 +13,27 @@ static int lflush(Fil *fp)
 
 int __srefill(Fil *fp)
 {
-    /* newlib's CHECK_INIT(fp), a do-while-zero macro wrapper */
-    do {
-        if (fp->data == 0)
-            fp->data = _impure_ptr;
-        if (!fp->data->sdidinit)
-            __sinit(fp->data);
-    } while (0);
+    CHECK_INIT(fp);
 
     fp->r = 0;
 
-    if (fp->flags & 0x20)
-        return -1;
+    if (fp->flags & __SEOF)
+        return EOF;
 
-    if ((fp->flags & 0x4) == 0) {
-        if ((fp->flags & 0x10) == 0)
-            return -1;
-        if (fp->flags & 0x8) {
+    if ((fp->flags & __SRD) == 0) {
+        if ((fp->flags & __SRW) == 0)
+            return EOF;
+        if (fp->flags & __SWR) {
             if (fflush(fp))
-                return -1;
-            fp->flags &= ~0x8;
+                return EOF;
+            fp->flags &= ~__SWR;
             fp->w = 0;
             fp->lbfsize = 0;
         }
-        fp->flags |= 0x4;
+        fp->flags |= __SRD;
     } else {
-        if (fp->ub.base != 0) {
-            if (fp->ub.base != fp->ubuf)
-                _free_r(fp->data, fp->ub.base);
-            fp->ub.base = 0;
+        if (HASUB(fp)) {
+            FREEUB(fp);
             if ((fp->r = fp->ur) != 0) {
                 fp->p = fp->up;
                 return 0;
@@ -52,19 +44,19 @@ int __srefill(Fil *fp)
     if (fp->bf.base == 0)
         __smakebuf(fp);
 
-    if (fp->flags & 3)
+    if (fp->flags & (__SLBF | __SNBF))
         _fwalk(fp->data, lflush);
     fp->p = fp->bf.base;
     fp->r = (*fp->read)(fp->cookie, (char *)fp->p, fp->bf.size);
-    fp->flags &= ~0x2000;
+    fp->flags &= ~__SMOD;
     if (fp->r <= 0) {
         if (fp->r == 0)
-            fp->flags |= 0x20;
+            fp->flags |= __SEOF;
         else {
             fp->r = 0;
-            fp->flags |= 0x40;
+            fp->flags |= __SERR;
         }
-        return -1;
+        return EOF;
     }
     return 0;
 }

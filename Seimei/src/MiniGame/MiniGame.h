@@ -12,6 +12,26 @@
 #define SPRITE_NUM 108 /* derived name */
 #define TEX_NUM 33     /* derived name */
 
+/* The minigame's models in MdlMng: the first of each kind.  Derived names. */
+#define SHADOW_MDLMNG_TOP 0
+#define BOARD_MDLMNG 48
+#define PIECE_MDLMNG_TOP 161
+#define MARKER_MDLMNG_TOP 191
+#define DICE_MDLMNG_TOP 211
+#define FAN_MDLMNG_TOP 213 /* the fans of the result */
+
+#define PIECE_NUM 30        /* derived name */
+#define PLAYER_PIECE_NUM 15 /* derived name */
+#define DICE_NUM 2          /* derived name */
+#define DICE_ALPHA_OFF 0.3f /* derived name: a die that is not chosen */
+
+#define DEG2RAD(deg) (0.01745f * (float)(deg)) /* derived name */
+
+/* MGPRCSTATUS.ctrlID.  Derived names. */
+#define CTRL_MENU 0
+#define CTRL_TMK 1
+#define CTRL_SGH 2
+
 typedef struct {
     unsigned char ctrlID;   /* 0 */
     unsigned char sgmodeID; /* 1 */
@@ -65,20 +85,5 @@ int MiniGameLoop(void);
 /* MGSprite.c */
 void DrawBackSprite(MG_SPRITE_DRAW *lpSprite);
 void DrawSprite(MG_SPRITE_DRAW *lpSprite);
-
-/* The messages MGInit.c looks up. */
-extern unsigned short **gsHdOrderSerMsg;
-extern unsigned short **gsHdPlayerName[2][2];
-extern unsigned short **gsHdNowPlayerMsg[2][2];
-extern unsigned short **gsOrderEndMsg[2][2];
-extern unsigned short **gsOrderRetryMsg;
-extern unsigned short **gsHelpTurnRestMsg;
-extern unsigned short **gsScoreMsg[2][3];
-extern unsigned short **gsReplayMsg[3];
-extern unsigned short **gsGameEndMsg[3];
-extern unsigned short **gsHelpKakunin;
-extern unsigned short **gsHelpDiceCast;
-extern unsigned short **gsHelpChoiKoma;
-extern unsigned short **gsHelpChoiDice;
 
 #endif /* SEIMEI_MINIGAME_H */

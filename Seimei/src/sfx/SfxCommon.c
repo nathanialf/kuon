@@ -7,30 +7,7 @@
 #include "sce/stdio.h"
 #include "sce/string.h"
 
-#define SFX_PI 3.1415927f   /* derived name */
 #define ANGLE_TABLE_NUM 629 /* derived name */
-
-#define MDLMNG_PC 160        /* derived name */
-#define MDLMNG_ENEMY 161     /* derived name */
-#define MDLMNG_FRIEND 211    /* derived name */
-#define MDLMNG_ENEMY_END 219 /* derived name */
-
-/* derived name: dst = base + vec * scale */
-#define SFX_ADD_SCALED(dst, base, vec, scale)                                                      \
-    {                                                                                              \
-        sceVu0FVECTOR vt;                                                                          \
-        sceVu0ScaleVector(vt, vec, scale);                                                         \
-        sceVu0AddVector(dst, vt, base);                                                            \
-    }
-
-/* derived name */
-#define SFX_SCALE_MATRIX(mrx, scl)                                                                 \
-    {                                                                                              \
-        sceVu0UnitMatrix(mrx);                                                                     \
-        (mrx)[0][0] = (scl)[0];                                                                    \
-        (mrx)[1][1] = (scl)[1];                                                                    \
-        (mrx)[2][2] = (scl)[2];                                                                    \
-    }
 
 #define RAND_01() ((float)(SfxCalc_RandU32() & 0xFFFF) * (1.0f / 65535.0f)) /* derived name */
 
@@ -47,6 +24,29 @@ static unsigned long s_dbg_flag = 0;
 static struct SFX_DBGMSG_ s_dbgmsg;
 static float s_table_cos[ANGLE_TABLE_NUM];
 static float s_table_sin[ANGLE_TABLE_NUM];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 unsigned long SfxDbg_GetDebugFlag(void)
@@ -434,7 +434,7 @@ int SfxCalc_CheckInsightCamera(float *pos_)
 
     dot = sceVu0InnerProduct(dir0, dir1);
 
-    return SFX_PI / 2.0f * (1.0f - dot) <= 0.5f * lpDrawMng->fov ? 1 : 0;
+    return SFX_PI / 2.0f * (1.0f - dot) <= 0.5f * lpDrawMng->fov;
 
 }
 
@@ -479,7 +479,7 @@ void SfxCalc_RotateVector(float *vec_, float rot_x_, float rot_y_, float rot_z_)
 
 float SfxCalc_IntoAngle_0_2PI(float rad_)
 {
-    rad_ = rad_ - 6.28318f * (float)(int)(rad_ / 6.28318f);
+    rad_ -= 6.28318f * (int)(rad_ / 6.28318f);
     if (rad_ < 0.0f) rad_ += 6.28318f;
     return rad_;
 }
@@ -542,7 +542,7 @@ struct _mdlmng *SfxUtil_FindChar_Corn(int bEnemy, float *pos_, float *dir_, floa
     sceVu0FVECTOR work_vec, tgt_pos;
 
 
-    for (pChar = &MdlMng[MDLMNG_ENEMY]; pChar != &MdlMng[MDLMNG_ENEMY_END]; pChar++)
+    for (pChar = &MdlMng[MDLMNG_ENE]; pChar != &MdlMng[MDLMNG_DRAMA]; pChar++)
     {
 
         if (pChar->TeamNo != team || !pChar->bUse)
@@ -615,12 +615,12 @@ struct _mdlmng *SfxUtil_FindChar_Sphere(int bEnemy, float *pos_, float range_, i
     float near_dist = -1.0f;
     float work_dist;
 
-    int start = bEnemy ? MDLMNG_ENEMY : MDLMNG_FRIEND;
-    int end = bEnemy ? MDLMNG_FRIEND : MDLMNG_ENEMY_END + 1;
+    int start = bEnemy ? MDLMNG_ENE : MDLMNG_EQUIP;
+    int end = bEnemy ? MDLMNG_EQUIP : MDLMNG_DRAMA + 1;
 
     for (i = start; i < end; i++) { sceVu0FVECTOR tgt_pos;
-        if (i == MDLMNG_ENEMY_END)
-            pChar = &MdlMng[MDLMNG_PC];
+        if (i == MDLMNG_DRAMA)
+            pChar = &MdlMng[MDLMNG_MY];
         else
             pChar = &MdlMng[i];
 
@@ -690,7 +690,7 @@ struct _mdlmng *SfxUtil_FindChar_Fan(int bEnemy, float *pos_, float *dir_, float
     sceVu0FVECTOR work_vec, org_pos, tgt_pos;
 
 
-    for (pChar = &MdlMng[MDLMNG_ENEMY]; pChar != &MdlMng[MDLMNG_ENEMY_END]; pChar++)
+    for (pChar = &MdlMng[MDLMNG_ENE]; pChar != &MdlMng[MDLMNG_DRAMA]; pChar++)
     {
 
         if (pChar->TeamNo != team || !pChar->bUse)
@@ -1081,7 +1081,7 @@ void SfxCalc_QtnMakeFromMatrix(float *qtn_, sceVu0FMATRIX mrx_)
 
     sceVu0CopyMatrix(mRot, mrx_);
     sceVu0CopyVector(vQ, qtn_);
-    /* the bytes have this partial sum as a value of its own, and .debug lists no other local for it */ fourD = mrx_[0][0] + mrx_[1][1];
+    fourD = mrx_[0][0] + mrx_[1][1];
     Tr = fourD + mrx_[2][2] + mrx_[3][3];
 
     if (Tr >= 1.0f)
@@ -1316,7 +1316,7 @@ void SfxUtil_CalcRndPos(float *pos_, int type_, float *area_)
 void SfxCalc_MakeMatrix_SPYRT(sceVu0FMATRIX mrx_, float *scl_, float *pyr_, float *pos_)
 {
     sceVu0FMATRIX mScl, mPYRT;
-    SFX_SCALE_MATRIX(mScl, scl_);
+    SFX_SCALE_MATRIX(mScl, scl_[0], scl_[1], scl_[2]);
     MakeMatrixFromAngPos(mPYRT, pyr_, pos_);
     SFX_MUL_MATRIX(mrx_, mPYRT, mScl);
 }
@@ -1486,6 +1486,6 @@ void SfxCalc_VecHermite(float *vOut_, float *v0_, float *v1_, float *v2_, float 
 
 void NM_GetPcHeadPos(float *pos_)
 {
-    DMY_POLY *pDmyPoly = GetDummyPolyData(MdlMng[MDLMNG_PC].lpMdlData, 0, 0);
-    sceVu0ApplyMatrix(pos_, MdlMng[MDLMNG_PC].lpObjMat[pDmyPoly->ObjectId], pDmyPoly->Pos);
+    DMY_POLY *pDmyPoly = GetDummyPolyData(MdlMng[MDLMNG_MY].lpMdlData, 0, 0);
+    sceVu0ApplyMatrix(pos_, MdlMng[MDLMNG_MY].lpObjMat[pDmyPoly->ObjectId], pDmyPoly->Pos);
 }

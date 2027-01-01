@@ -2,11 +2,9 @@
    the running thread, which a thread of the library's own makes for it, and
    DelayThread */
 #include <eekernel.h>
+#include <eeregs.h>
 #include <libkernl_internal.h>
 #include <libkernl_timer.h>
-
-/* COP0 Status ($12), bit 16 = interrupts enabled */
-#define STATUS_EIE 0x10000 /* derived name */
 
 typedef struct { /* field names derived */
     unsigned char code;

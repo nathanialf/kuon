@@ -15,9 +15,9 @@
 #include "Vmd.h"
 #include "sce/libvu0.h"
 #include "sce/math.h"
+#include "sce/stddef.h"
 #include "sce/string.h"
 
-#define NULL 0
 
 #define WATER_SURFACE_NUM 32 /* derived name */
 #define WATER_GRID_NUM 6     /* derived name: points on a side of a surface */
@@ -34,8 +34,8 @@
      ((unsigned long)(datm) << 15) | ((unsigned long)(zte) << 16) |                                \
      ((unsigned long)(ztst) << 17)) /* derived name */
 
-/* MAKE_MATRIX with the position and the scale each taken once: the image makes the scale's vector
-   once and reads the surface's record once.  Derived name. */
+/* MAKE_MATRIX for a position and a scale that are expressions: each is evaluated once.
+   Derived name. */
 #define MAKE_MATRIX_ONCE(mat, pos, ang, scl)                                                       \
     {                                                                                              \
         float *_scl = (scl);                                                                       \

@@ -3,6 +3,7 @@
 #include <reent.h>
 #include <string.h>
 #include <libc_internal.h>
+#include "mprec.h"
 
 static int quorem(_Bigint *b, _Bigint *S)
 {
@@ -76,31 +77,6 @@ static int quorem(_Bigint *b, _Bigint *S)
     }
     return q;
 }
-
-/* newlib mprec.h, IEEE little-endian: the double's high word is i[1]. */
-union double_union {
-    double d;
-    unsigned int i[2];
-};
-
-#define word0(x) ((x).i[1])
-#define word1(x) ((x).i[0])
-#define Exp_shift1 20
-#define Exp_msk1 0x100000
-#define Exp_mask 0x7ff00000
-#define P 53
-#define Bias 1023
-#define Exp_11 0x3ff00000
-#define Frac_mask 0xfffff
-#define Frac_mask1 0xfffff
-#define Ten_pmax 22
-#define Bletch 0x10
-#define Bndry_mask 0xfffff
-#define Log2P 1
-#define Quick_max 14
-#define Int_max 14
-#define Sign_bit 0x80000000
-#define n_bigtens 5
 
 char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sign, char **rve)
 {

@@ -1,8 +1,7 @@
 /* libgraph.a member graph009.o */
 #include <eestruct.h>
+#include <eetypes.h>
 #include <libgraph.h>
-
-typedef int u_int128 __attribute__((mode(TI))); /* derived name */
 
 void sceGsSetDefDBuff(sceGsDBuff *db, short psm, short w, short h, short ztst, short zpsm,
                       short flag)
@@ -20,8 +19,8 @@ void sceGsSetDefDBuff(sceGsDBuff *db, short psm, short w, short h, short ztst, s
         sceGsSetDefClear(&db->clear1, ztst, 2048 - (w >> 1), 2048 - (h >> 1), w, h, 0, 0, 0, 0, 0);
     }
 
-    *(u_int128 *)&db->giftag0 = 0;
-    *(u_int128 *)&db->giftag1 = 0;
+    *(u_long128 *)&db->giftag0 = 0;
+    *(u_long128 *)&db->giftag1 = 0;
     db->giftag0.NLOOP = flag ? 14 : 8;
     db->giftag0.EOP = 1;
     db->giftag0.NREG = 1;

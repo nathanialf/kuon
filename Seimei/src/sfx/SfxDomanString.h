@@ -1,8 +1,8 @@
 /*
  * SfxDomanString.h
  *
- * The expanding circle that strikes what it reaches. The image does not name its headers: this one's name is
- * derived from the source it declares for (SfxDomanString.c).
+ * The expanding circle that strikes what it reaches. The image does not name its headers: this
+ * one's name is derived from the source it declares for (SfxDomanString.c).
  */
 #ifndef SEIMEI_SFXDOMANSTRING_H
 #define SEIMEI_SFXDOMANSTRING_H

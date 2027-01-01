@@ -148,8 +148,8 @@ static void _DrawFlicker(void)
             aIndex[count++] = i * FLICKER_VERT_H + j;
             aIndex[count++] = (i + 1) * FLICKER_VERT_H + j;
         }
-        /* The top bit of an index restarts the strip. */ aIndex[i * FLICKER_VERT_H * 2] += 0x8000;
-        aIndex[i * FLICKER_VERT_H * 2 + 1] += 0x8000;
+        /* The top bit of an index restarts the strip. */ aIndex[i * FLICKER_VERT_H * 2] += IDX_INHIBIT;
+        aIndex[i * FLICKER_VERT_H * 2 + 1] += IDX_INHIBIT;
     }
 
 
@@ -183,7 +183,7 @@ static void _DrawFlicker(void)
     SfxDraw_EnableZTest(0);
     SfxDraw_UseST(1);
     SfxDraw_SetTexture_FrameBuff(9, 9, 0);
-    SfxDraw_DrawIndexedPrimitive(aVert[0], aST[0], aIndex, 440);
+    SfxDraw_DrawIndexedPrimitive(aVert[0], aST[0], aIndex, (FLICKER_VERT_V - 1) * FLICKER_VERT_H * 2);
     SfxDraw_SetRenderStateBlock(sb);
 
 }

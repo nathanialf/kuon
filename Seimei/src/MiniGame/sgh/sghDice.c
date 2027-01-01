@@ -1,15 +1,15 @@
 #include "sghDice.h"
 #include "../../MathUtil.h"
 #include "../../Model.h"
+#include "../../Sound/SndVoice.h"
+#include "../MiniGame.h"
 #include "sce/libvu0.h"
 #include "sce/stdlib.h"
 #include "sgh.h"
 #include "sghMap.h"
+#define DICE_BOUND_NUM 3 /* derived name */
 
-#define DICE_NUM 2          /* derived name */
-#define DICE_BOUND_NUM 3    /* derived name */
-#define SPOTS_NONE 255      /* derived name */
-#define DICE_MDLMNG_TOP 211 /* derived name: the first MdlMng of the dice */
+
 
 typedef struct {
     sceVu0FVECTOR s_pos;                 /* 0 */
@@ -260,9 +260,9 @@ void sghDice_SetAnimeInit(unsigned char modeID_, unsigned char playerID_ /* deri
     {
         lpMdlMng = &MdlMng[DICE_MDLMNG_TOP + i];
 
-        lpMdlMng->Ang[0] = 0.01745f * (rand() % 45 - 22);
-        lpMdlMng->Ang[1] = 0.01745f * (rand() % 45 - 22);
-        lpMdlMng->Ang[2] = 0.01745f * (rand() % 120 - 60);
+        lpMdlMng->Ang[0] = DEG2RAD(rand() % 45 - 22);
+        lpMdlMng->Ang[1] = DEG2RAD(rand() % 45 - 22);
+        lpMdlMng->Ang[2] = DEG2RAD(rand() % 120 - 60);
 
         sceVu0CopyVector(lpMdlMng->Pos, (float *)DICE_ANIME_INIT_POS[i]);
         sceVu0CopyVector(gDice[i].s_pos, lpMdlMng->Pos);
@@ -391,24 +391,24 @@ void sghDice_SetMdlSpots(unsigned char komaID_, unsigned char spots_)
     switch (spots_)
     {
     case 6:
-        lpMdlMng->Ang[0] = 3.1415927f;
+        lpMdlMng->Ang[0] = PI;
         lpMdlMng->Ang[2] = 0.0f;
         break;
     case 5:
         lpMdlMng->Ang[0] = 0.0f;
-        lpMdlMng->Ang[2] = -1.5707964f;
+        lpMdlMng->Ang[2] = -PI / 2.0f;
         break;
     case 4:
-        lpMdlMng->Ang[0] = -1.5707964f;
+        lpMdlMng->Ang[0] = -PI / 2.0f;
         lpMdlMng->Ang[2] = 0.0f;
         break;
     case 3:
-        lpMdlMng->Ang[0] = 1.5707964f;
+        lpMdlMng->Ang[0] = PI / 2.0f;
         lpMdlMng->Ang[2] = 0.0f;
         break;
     case 2:
         lpMdlMng->Ang[0] = 0.0f;
-        lpMdlMng->Ang[2] = 1.5707964f;
+        lpMdlMng->Ang[2] = PI / 2.0f;
         break;
     case 1:
         lpMdlMng->Ang[0] = 0.0f;

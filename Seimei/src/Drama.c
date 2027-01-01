@@ -32,22 +32,22 @@
 #include "sfx/SfxFog.h"
 #include "sfx/SfxPostEffect.h"
 #include "sfx/Sfx.h"
+#include "util.h"
 
 
-/* Where a drama's models are in MdlMng and MdlData, and the objects of a map in MdlMng. */
-#define MDLMNG_OBJ 48       /* derived name */
-#define MDLMNG_MY 160       /* derived name */
-#define MDLMNG_DRAMA 219    /* derived name */
-#define MDLMNG_DRAMA_NUM 20 /* derived name */
-#define MDLDATA_DRAMA 124   /* derived name */
+
+
+
+
+#define MDLMNG_DRAMA_NUM 20 /* derived name: the models a drama has in MdlMng */
 #define DRAMA_NO_MDL 99     /* derived name: a voice that comes from no model */
 #define DRAMA_NO_DMY 255    /* derived name: an effect at the model itself */
+
 /* The kinds of a frame's data. */
 #define DRAMA_KIND_CAM 0 /* derived name */
 #define DRAMA_KIND_MDL 1 /* derived name */
 #define DRAMA_KIND_ETC 2 /* derived name */
-/* Defined in other sources, declared here until their headers declare them. */
-extern sceVu0FMATRIX g_UnitMat; /* String.c */
+
 static ENEPARAM DmyDramaPrm;
 static DRAMA_MNG DramaMng;
 DRAMA_MNG *lpDramaMng = &DramaMng;
@@ -207,7 +207,7 @@ void SetDramaData(void)
     SetPointLightOn(1, (float[4]){1.0f, 0.9f, 0.5f, 0.0f}, 1.0f);
 
 
-    GameSt.GameMode = 1;
+    GameSt.GameMode = GAME_MODE_DRAMA;
 
 
 
@@ -259,7 +259,7 @@ void SetDramaData(void)
         sceVu0IVECTOR Color = {0, 0, 0, 0};
 
         if (lpDramaHead->whiteIn) Color = (int[4]){255, 255, 255, 0};
-        SetFadeMng(0, Color, 60, NULL, NULL, 0, 0);
+        SetFadeMng(FADE_IN, Color, 60, NULL, NULL, 0, 0);
     }
 
 
@@ -350,8 +350,8 @@ static void FreeDramaData(void)
         if (GameSt.sceneNo == 37 && lpDramaMng->drama_id == 7) SetGoToEndingFlag();
     } else {
 
-        if (CheckFadeType() == 5) {
-            SetFadeMng(0, (int[4]){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+        if (CheckFadeType() == FADE_OUT_KEEP) {
+            SetFadeMng(FADE_IN, (int[4]){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
         }
     }
 
@@ -643,7 +643,7 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
             sceVu0IVECTOR Color = {0, 0, 0, 0};
 
             if (lpFrameEtc->flag[1] == 1) Color = (int[4]){255, 255, 255, 0};
-            SetFadeMng(2, Color, lpFrameEtc->value[0], NULL, NULL, lpFrameEtc->value[1],
+            SetFadeMng(FADE_OUT_IN, Color, lpFrameEtc->value[0], NULL, NULL, lpFrameEtc->value[1],
                        lpFrameEtc->value[0] - lpFrameEtc->value[2]);
         }
         break;
@@ -652,7 +652,7 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
         break;
 
     case 2: {
-        int ObjMdlIndex = GetMdlMngIndexByCtrlId(1, lpFrameEtc->value[0]);
+        int ObjMdlIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpFrameEtc->value[0]);
         struct _mdlmng *lpObj = &MdlMng[ObjMdlIndex + MDLMNG_OBJ];
         lpObj->bErase = !lpFrameEtc->flag[0];
 
@@ -682,7 +682,7 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
             sceVu0IVECTOR Color = {0, 0, 0, 0};
 
             if (lpFrameEtc->flag[0] == 1) Color = (int[4]){255, 255, 255, 0};
-            SetFadeMng(1, Color, lpFrameEtc->value[0], NULL, NULL, 0, 0);
+            SetFadeMng(FADE_OUT, Color, lpFrameEtc->value[0], NULL, NULL, 0, 0);
         }
         break;
     case 7:
@@ -691,7 +691,7 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
             sceVu0IVECTOR Color = {0, 0, 0, 0};
 
             if (lpFrameEtc->flag[0] == 1) Color = (int[4]){255, 255, 255, 0};
-            SetFadeMng(0, Color, lpFrameEtc->value[0], NULL, NULL, 0, 0);
+            SetFadeMng(FADE_IN, Color, lpFrameEtc->value[0], NULL, NULL, 0, 0);
         }
         break;
     case 8:
@@ -763,7 +763,7 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
             sceVu0IVECTOR Color = {0, 0, 0, 0};
 
             if (lpFrameEtc->flag[0] == 1) Color = (int[4]){255, 255, 255, 0};
-            SetFadeMng(5, Color, lpFrameEtc->value[0], NULL, NULL, 0, 0);
+            SetFadeMng(FADE_OUT_KEEP, Color, lpFrameEtc->value[0], NULL, NULL, 0, 0);
         }
         break;
     case 15:
@@ -794,7 +794,7 @@ static void PlayDramaEtcCtrl(DRAMA_FRAME_ETC *lpFrameEtc)
         break;
     }
     case 18: {
-        int ObjMdlIndex = GetMdlMngIndexByCtrlId(1, lpFrameEtc->value[0]);
+        int ObjMdlIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, lpFrameEtc->value[0]);
         struct _mdlmng *lpObj = &MdlMng[ObjMdlIndex + MDLMNG_OBJ];
         sceVu0FVECTOR *lpPos;
         sceVu0FVECTOR *lpDir;
@@ -909,7 +909,7 @@ void CheckDramaFreeFlag(void)
 
         FreeDramaData();
 
-        GameSt.GameMode = 0;
+        GameSt.GameMode = GAME_MODE_GAME;
     }
 }
 
@@ -968,9 +968,9 @@ static void StartDramaSkip(void)
     if (((DRAMA_HEAD *)lpDramaMng->lpDramaData)->gameover) {
         lpDramaMng->DramaSkipFlag = 1;
     } else if (lpDramaMng->bContinue) {
-        SetFadeMng(5, (int[4]){0, 0, 0, 0}, 30, NULL, SetDramaSkipFlag, 0, 0);
+        SetFadeMng(FADE_OUT_KEEP, (int[4]){0, 0, 0, 0}, 30, NULL, SetDramaSkipFlag, 0, 0);
     } else {
-        SetFadeMng(4, (int[4]){0, 0, 0, 0}, 80, SetDramaSkipFlag, NULL, 30, 50);
+        SetFadeMng(FADE_SKIP, (int[4]){0, 0, 0, 0}, 80, SetDramaSkipFlag, NULL, 30, 50);
     }
     lpDramaMng->SkipStart = 1;
 }
@@ -978,7 +978,7 @@ static void StartDramaSkip(void)
 /* Never emitted: expanded in PlayDrama.  Derived name. */
 static int CheckDramaStop(void)
 {
-    if (GameSt.GameMode == 1 && lpDramaMng->DramaStopFlag) {
+    if (GameSt.GameMode == GAME_MODE_DRAMA && lpDramaMng->DramaStopFlag) {
         return 1;
     }
     return 0;

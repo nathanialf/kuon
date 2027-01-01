@@ -21,11 +21,11 @@ int videoDecCreate(VideoDec *vd, void *mpegWork, int mpegWorkSize, char *data, l
                    TimeStamp *ts, int tsN)
 {
     sceMpegCreate(&vd->mpeg, mpegWork, mpegWorkSize);
-    sceMpegAddCallback(&vd->mpeg, 0, mpegError, 0);
-    sceMpegAddCallback(&vd->mpeg, 1, mpegNodata, 0);
-    sceMpegAddCallback(&vd->mpeg, 2, mpegStopDMA, 0);
-    sceMpegAddCallback(&vd->mpeg, 3, mpegRestartDMA, 0);
-    sceMpegAddCallback(&vd->mpeg, 5, mpegTS, 0);
+    sceMpegAddCallback(&vd->mpeg, sceMpegCbError, mpegError, 0);
+    sceMpegAddCallback(&vd->mpeg, sceMpegCbNodata, mpegNodata, 0);
+    sceMpegAddCallback(&vd->mpeg, sceMpegCbStopDMA, mpegStopDMA, 0);
+    sceMpegAddCallback(&vd->mpeg, sceMpegCbRestartDMA, mpegRestartDMA, 0);
+    sceMpegAddCallback(&vd->mpeg, sceMpegCbTimeStamp, mpegTS, 0);
     vd->state = VD_STATE_NORMAL;
     viBufCreate(&vd->vibuf, data, tag, n, ts, tsN);
     return 1;
@@ -188,16 +188,9 @@ static int mpegRestartDMA(sceMpeg *mp, void *cbdata, void *anydata)
     return 1;
 }
 
-/* libmpeg's time stamp callback record */
-typedef struct CbTimeStamp {
-    int type;
-    long pts; /* 0x08 */
-    long dts; /* 0x10 */
-} CbTimeStamp;
-
 static int mpegTS(sceMpeg *mp, void *cbdata, void *anydata)
 {
-    CbTimeStamp *cbts = cbdata;
+    sceMpegCbDataTimeStamp *cbts = cbdata;
     TimeStamp ts;
 
     viBufGetTs(&mpg_GetVideoDec()->vibuf, &ts);

@@ -274,10 +274,10 @@ void EneAppear(int EneId, int EneDataIndex, struct _mdlmng *lpEne, float *Pos, f
     }
 
     if (TeamNo == 1) {
-        if (!SetMdlMng(lpEne, &MdlData[EneDataIndex + 4])) return;
+        if (!SetMdlMng(lpEne, &MdlData[EneDataIndex + MDLDATA_ENE])) return;
     }
     else {
-        if (!SetMdlMng(lpEne, &MdlData[EneDataIndex + 20]))
+        if (!SetMdlMng(lpEne, &MdlData[EneDataIndex + MDLDATA_EQUIP]))
             return; }
 
     sceVu0CopyVector(lpEne->Pos, Pos);
@@ -289,13 +289,13 @@ void EneAppear(int EneId, int EneDataIndex, struct _mdlmng *lpEne, float *Pos, f
     if (lpCtrlSt)
         lpCtrl = lpCtrlSt;
     else
-        lpCtrl = &EneCtrlSt[lpEne - &MdlMng[161]];
+        lpCtrl = &EneCtrlSt[lpEne - &MdlMng[MDLMNG_ENE]];
     memset(lpCtrl, 0, sizeof(ENECTRL));
     lpEne->lpCtrlSt = lpCtrl;
 
 
-    if (&MdlMng[161] <= lpEne && lpEne < &MdlMng[210]) {
-        lpEne->lpParts = GetMapPartsInfo(2, lpEne - &MdlMng[161]);
+    if (&MdlMng[MDLMNG_ENE] <= lpEne && lpEne < &MdlMng[MDLMNG_EQUIP - 1]) {
+        lpEne->lpParts = GetMapPartsInfo(PARTS_ENE, lpEne - &MdlMng[MDLMNG_ENE]);
     }
 
 
@@ -499,13 +499,13 @@ void EnePlayAll(void)
     if (!KnMsgMng_CheckMsgNone()) {
         return;
     }
-    for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++) {
+    for (lpEne = &MdlMng[MDLMNG_ENE]; lpEne != &MdlMng[MDLMNG_EQUIP]; lpEne++) {
         if (lpEne->bUse)
             EnePlay(lpEne);
     }
 
 
-    for (lpEne = &MdlMng[211]; lpEne != &MdlMng[219]; lpEne++) {
+    for (lpEne = &MdlMng[MDLMNG_EQUIP]; lpEne != &MdlMng[MDLMNG_DRAMA]; lpEne++) {
         if (lpEne->bUse)
             EnePlay(lpEne);
     }
@@ -627,7 +627,7 @@ static struct _mdlmng *EneSearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
     if (lpEne->Hp <= 0) { return NULL; }
 
-    for (lpTarget = &MdlMng[160]; lpTarget != &MdlMng[219]; lpTarget++) {
+    for (lpTarget = &MdlMng[MDLMNG_MY]; lpTarget != &MdlMng[MDLMNG_DRAMA]; lpTarget++) {
         if (lpEnePrm->searchType == 2) break;
         if (!lpTarget->bUse) continue;
         if (lpTarget->TeamNo == lpEne->TeamNo) continue;
@@ -641,7 +641,7 @@ static struct _mdlmng *EneSearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         if (lpTarget->NoSearched) {
             continue;
         }
-        if (lpTarget->lpMdlData->MdlType == 1) {
+        if (lpTarget->lpMdlData->MdlType == MDLTYPE_ENE) {
             lpTargetCtrl = lpTarget->lpCtrlSt;
             if (lpTargetCtrl->func.actID == ENEACT_FREE && !lpTargetCtrl->FreeDamage) {
                 continue;
@@ -685,7 +685,7 @@ static struct _mdlmng *EneSearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
             if (!(dist <= distMax))
                 continue;
             if (lpEne->TeamNo == 1) {
-                if (lpTarget->lpMdlData->MdlType == 0 && CheckMyDash(lpTarget)) {
+                if (lpTarget->lpMdlData->MdlType == MDLTYPE_MY && CheckMyDash(lpTarget)) {
                     /* The player is heard running. */
                 } else {
                     if (!(dist <= searchMin)) {
@@ -712,7 +712,7 @@ static struct _mdlmng *EneSearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
 
 
-        if (lpTarget->lpMdlData->MdlType == 0)
+        if (lpTarget->lpMdlData->MdlType == MDLTYPE_MY)
             if (lpEnePrm->searchType == 1)
                 break;
     }
@@ -725,12 +725,12 @@ static struct _mdlmng *EneSearchTarget(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
     if (lpEne->TeamNo == 0) {
 
-        if (!lpEne->Target.lpMdl) EneSetTarget(lpEne, lpCtrl, &MdlMng[160]);
+        if (!lpEne->Target.lpMdl) EneSetTarget(lpEne, lpCtrl, &MdlMng[MDLMNG_MY]);
     }
 
 
     if (lpEnePrm->searchType == 2) {
-        EneSetTarget(lpEne, lpCtrl, &MdlMng[160]);
+        EneSetTarget(lpEne, lpCtrl, &MdlMng[MDLMNG_MY]);
     }
 
     return lpEne->Target.lpMdl;
@@ -870,11 +870,11 @@ void EneDeadProc(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
         if (GetSpiritNum(lpEnePrm->no) == 0) {
 
 
-            SetMyEquip(&MdlMng[160], lpEne - &MdlMng[211], 0, 0, 0);
+            SetMyEquip(&MdlMng[MDLMNG_MY], lpEne - &MdlMng[MDLMNG_EQUIP], 0, 0, 0);
         }
 
         FreeMdlMng(lpEne);
-        SetHeartRate(&MdlMng[160], lpEnePrm->useHeart, 8);
+        SetHeartRate(&MdlMng[MDLMNG_MY], lpEnePrm->useHeart, 8);
     }
     else if (lpCtrl->bFree) {
         FreeMdlMng(lpEne);
@@ -925,13 +925,13 @@ static void SetEneDrawByMap(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     if (lpCtrl->bEraseDisable) { lpEne->bEraseByMapDraw = 0; return; }
 
     switch (lpEne->lpHitMap[0]->lpMdlData->MdlType) {
-    case 3:
+    case MDLTYPE_MAP:
         if (CheckDrawMapByCamParam(lpEne->lpHitMap[0] - MdlMng))
 
             lpEne->bEraseByMapDraw = 0;
         else lpEne->bEraseByMapDraw = 1;
         break;
-    case 4:
+    case MDLTYPE_OBJ:
         lpEne->bEraseByMapDraw = lpEne->lpHitMap[0]->bEraseByMapDraw;
         break;
     default:
@@ -1021,9 +1021,9 @@ ENESAVE *GetEneSave(unsigned char sceneNo, struct _mdlmng *lpEne)
 
 
 
-    if (lpEne < &MdlMng[161] || lpEne >= &MdlMng[211]) { return NULL; }
+    if (lpEne < &MdlMng[MDLMNG_ENE] || lpEne >= &MdlMng[MDLMNG_EQUIP]) { return NULL; }
 
-    MdlMngIndex = lpEne - &MdlMng[161];
+    MdlMngIndex = lpEne - &MdlMng[MDLMNG_ENE];
     for (lpEneSave = EneSaveSt; lpEneSave != &EneSaveSt[128]; lpEneSave++) {
         if (!lpEneSave->bUse) continue;
         if (lpEneSave->SceneNo != sceneNo) continue;
@@ -1047,7 +1047,7 @@ void SetEneSave(struct _mdlmng *lpEne)
     if (!lpEneSave) {
         return;
     }
-    if (lpEne < &MdlMng[161] || lpEne >= &MdlMng[211]) { return; }
+    if (lpEne < &MdlMng[MDLMNG_ENE] || lpEne >= &MdlMng[MDLMNG_EQUIP]) { return; }
 
     lpCtrl = lpEne->lpCtrlSt;
     lpAnimCtrl = lpEne->lpAnimCtrl;
@@ -1058,7 +1058,7 @@ void SetEneSave(struct _mdlmng *lpEne)
         return;
     lpEneSave->bUse = 1;
     lpEneSave->SceneNo = GameSt.sceneNo;
-    lpEneSave->MdlMngIndex = lpEne - &MdlMng[161];
+    lpEneSave->MdlMngIndex = lpEne - &MdlMng[MDLMNG_ENE];
     lpEneSave->ActID = lpCtrl->func.actID;
     lpEneSave->AnimID = lpEne->IndexAnim;
     lpEneSave->Frame = lpAnimCtrl->NumFrame;
@@ -1202,7 +1202,7 @@ static void EneCaptureProc(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
 int CheckEneFlick(struct _mdlmng *lpEne)
 {
-    if (lpEne->lpMdlData->MdlType != 1) { return 0; }
+    if (lpEne->lpMdlData->MdlType != MDLTYPE_ENE) { return 0; }
 
     switch (lpEne->IndexAnim) {
     case 45:
@@ -1243,7 +1243,7 @@ static void EneSetItemId(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
 void CheckEneGetItem(void)
 {
-    struct _mdlmng *lpMy = &MdlMng[160];
+    struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
     struct _mdlmng *lpEne;
     ENECTRL *lpCtrl;
     float Ang;
@@ -1252,10 +1252,10 @@ void CheckEneGetItem(void)
     if (!lpPadData[GameSt.padport]->edge.bit.Rright) return;
     if (!CheckMyEventStart(lpMy)) return;
     if (!CheckMyControlOff(lpMy)) return;
-    if (CheckNowFade(3)) return;
-    if (CheckNowFade(6))
+    if (CheckNowFade(FADE_DRAMA)) return;
+    if (CheckNowFade(FADE_SCENE))
         return;
-    for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++) {
+    for (lpEne = &MdlMng[MDLMNG_ENE]; lpEne != &MdlMng[MDLMNG_EQUIP]; lpEne++) {
         if (lpEne->bUse) {
             lpCtrl = lpEne->lpCtrlSt;
             if (lpCtrl->ItemId > 0) {
@@ -1283,7 +1283,7 @@ void EneEraseAllFriend(void)
 {
     struct _mdlmng *lpEne;
 
-    for (lpEne = &MdlMng[211]; lpEne != &MdlMng[219]; lpEne++)
+    for (lpEne = &MdlMng[MDLMNG_EQUIP]; lpEne != &MdlMng[MDLMNG_DRAMA]; lpEne++)
         if (lpEne->bUse && lpEne->Hp > 0) {
             EneEraseFriend(lpEne);
         }
@@ -1315,7 +1315,7 @@ void EneClearAllPauseDamage(void)
 
 
 
-    for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++)
+    for (lpEne = &MdlMng[MDLMNG_ENE]; lpEne != &MdlMng[MDLMNG_EQUIP]; lpEne++)
         if (lpEne->bUse) {
 
             ((ENECTRL *)lpEne->lpCtrlSt)->PauseTime = 0;
@@ -1332,7 +1332,7 @@ void EneClearAllPullIn(void)
     struct _mdlmng *lpEne;
 
 
-    for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++) {
+    for (lpEne = &MdlMng[MDLMNG_ENE]; lpEne != &MdlMng[MDLMNG_EQUIP]; lpEne++) {
         if (lpEne->bUse)
             if (lpEne->IndexAnim == 34)
 
@@ -1350,7 +1350,7 @@ void EneDramaStartFunc(void)
     struct _mdlmng *lpEne;
     ENECTRL *lpEneCtrl;
 
-    for (lpEne = &MdlMng[161]; lpEne != &MdlMng[219]; lpEne++) {
+    for (lpEne = &MdlMng[MDLMNG_ENE]; lpEne != &MdlMng[MDLMNG_DRAMA]; lpEne++) {
         if (lpEne->bUse) {
             lpEneCtrl = lpEne->lpCtrlSt;
             if (lpEneCtrl->func.DramaStartFunc) lpEneCtrl->func.DramaStartFunc(lpEne, lpEneCtrl);
@@ -1367,7 +1367,7 @@ void EneDramaEndFunc(void)
     struct _mdlmng *lpEne;
     ENECTRL *lpEneCtrl;
 
-    for (lpEne = &MdlMng[161]; lpEne != &MdlMng[219]; lpEne++) {
+    for (lpEne = &MdlMng[MDLMNG_ENE]; lpEne != &MdlMng[MDLMNG_DRAMA]; lpEne++) {
         if (lpEne->bUse) {
             lpEneCtrl = lpEne->lpCtrlSt;
             if (lpEneCtrl->func.DramaEndFunc) lpEneCtrl->func.DramaEndFunc(lpEne, lpEneCtrl);

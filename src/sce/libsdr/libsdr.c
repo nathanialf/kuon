@@ -47,10 +47,10 @@ int sceSdTransToIOP(unsigned int src, unsigned int dest, int size, int block)
     if (block == 0) {
         return -1;
     }
-    transData.src = src;
-    transData.dest = dest;
+    transData.data = src;
+    transData.addr = dest;
     transData.size = size;
-    transData.u.attr = 0;
+    transData.mode = 0;
     id = sceSifSetDma(&transData, 1);
     if (id == 0) {
         return -1;

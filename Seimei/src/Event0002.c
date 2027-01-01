@@ -87,16 +87,16 @@ static void InitS0002Event000(EVENT_MNG_ST *lpEvent)
 
     if (CheckEventFlag(1737))
     {
-        ObjIndex = GetMdlMngIndexByCtrlId(1, 41);
+        ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 41);
         FreeMdlMng(&lpObj[ObjIndex]);
 
         lpEvent->State[0] = 2;
     }
     else
     {
-        ObjIndex = GetMdlMngIndexByCtrlId(1, 42);
+        ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 42);
         FreeMdlMng(&lpObj[ObjIndex]);
-        ObjIndex = GetMdlMngIndexByCtrlId(1, 41);
+        ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 41);
         lpEvent->lpMdl[0] = &lpObj[ObjIndex];
 
         lpEvent->State[0] = 0;
@@ -136,7 +136,7 @@ static void PlayS0002Event000(EVENT_MNG_ST *lpEvent)
 
             lpEvent->State[0] = 2;
 
-            GetMdlMngIndexByCtrlId(1, 42);
+            GetMdlMngIndexByCtrlId(PARTS_OBJ, 42);
         }
     }
 }
@@ -156,7 +156,7 @@ static void ActiS0002Event000(EVENT_MNG_ST *lpEvent, unsigned int Id)
         if (!lpEvent->State[0])
         {
 
-            ObjIndex = GetMdlMngIndexByCtrlId(1, 41);
+            ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 41);
             lpEvent->lpMdl[0] = &lpObj[ObjIndex];
             ChangeAnimParam(lpEvent->lpMdl[0], 1, 0.0f);
 
@@ -199,12 +199,12 @@ static void InitS0002Event001(EVENT_MNG_ST *lpEvent)
         {
         case 0:
         case 1:
-            ObjIndex = GetMdlMngIndexByCtrlId(1, 49);
+            ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 49);
             lpEvent->lpMdl[1] = &lpObj[ObjIndex];
             lpEvent->lpMdl[1]->bErase = 1;
             break;
         default:
-            ObjIndex = GetMdlMngIndexByCtrlId(1, 49);
+            ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 49);
             FreeMdlMng(&lpObj[ObjIndex]);
             lpEvent->State[1] = 3;
             break;
@@ -212,7 +212,7 @@ static void InitS0002Event001(EVENT_MNG_ST *lpEvent)
     }
     else
     {
-        ObjIndex = GetMdlMngIndexByCtrlId(1, 49);
+        ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 49);
         lpObj[ObjIndex].bErase = 1;
         FreeMdlMng(&lpObj[ObjIndex]);
         lpEvent->State[1] = 3;

@@ -44,6 +44,17 @@ typedef struct {
     unsigned char ExtraClear;
 } GAME_ST; /* derived name */
 
+/* GameSt.VoiceLanguage (derived names) */
+#define VOICE_JAPANESE 0
+#define VOICE_ENGLISH 1
+
+/* GameSt.GameMode */
+#define GAME_MODE_GAME 0     /* derived name */
+#define GAME_MODE_DRAMA 1    /* derived name */
+#define GAME_MODE_MENU 2     /* derived name */
+#define GAME_MODE_RIDDLE 3   /* derived name */
+#define GAME_MODE_MINIGAME 4 /* derived name */
+
 extern GAME_ST GameSt;
 
 int main(int argc, char **argv);

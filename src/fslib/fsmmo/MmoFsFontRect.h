@@ -1,6 +1,7 @@
 /*
- * MmoFsFontRect.h: declarations of MmoFsFontRect.c. The image does not name the header; its name is derived from
- * the source file's.
+ * MmoFsFontRect.h (header name derived)
+ *
+ * The font library's rectangle.
  */
 #ifndef MMOFSFONTRECT_H
 #define MMOFSFONTRECT_H

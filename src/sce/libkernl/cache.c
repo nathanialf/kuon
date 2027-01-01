@@ -1,5 +1,6 @@
 /* libkernl.a(cache.o) */
 #include <eekernel.h>
+#include <eeregs.h>
 #include <libkernl_internal.h>
 
 /* the data cache: 4096 bytes a way in 64-byte lines, two ways, the way
@@ -8,9 +9,6 @@
 #define DCACHE_LINE_SIZE 64         /* derived name */
 #define DCACHE_LINE_MASK 0xFFFFFFC0 /* derived name */
 #define DCACHE_TAG_MASK 0xFFFFF000  /* derived name */
-
-/* COP0 Status ($12), bit 16 = interrupts enabled */
-#define STATUS_EIE 0x10000 /* derived name */
 
 /* writes back and invalidates every line of either way whose address is in
    start..end: the tag of each index is loaded into TagLo ($28) first */

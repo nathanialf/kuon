@@ -326,7 +326,7 @@ int MenuMng_Update(struct _MENU_MNG_ST *pMenuMng)
 
 
 
-            if (1 < CtrlGS.get_goto)
+            if (CtrlGS.get_goto > 1)
             {
 
 

@@ -70,7 +70,7 @@ static void InitS0033Event000(EVENT_MNG_ST *lpEvent)
 
 
 
-    ObjIndex = GetMdlMngIndexByCtrlId(1, 22);
+    ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 22);
     lpEvent->lpMdl[0] = &lpObj[ObjIndex];
 
 

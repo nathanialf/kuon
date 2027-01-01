@@ -4416,12 +4416,12 @@ void MGTopMenuChoise(unsigned int id)
     }
 }
 
+
 /*
  * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
  * information has four unsigned int[3], two [6] and two [14] more than there are variables of
- * those types, one or more functions'. Lines 4418 to 4573 and 4841 to 4922 are free. Each of these
- * has the one use that lists it; the form of the uses and the name are derived, and what the
- * function did is not known.
+ * those types, one or more functions'. Each of these has the one use that lists it; the form of the
+ * uses and the name are derived, and what the function did is not known.
  */
 unsigned int MGSGHMenuChoise(unsigned int i) /* derived name */
 {

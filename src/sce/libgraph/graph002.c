@@ -2,9 +2,8 @@
 #include <eekernel.h>
 #include <eeregs.h>
 #include <eestruct.h>
+#include <eetypes.h>
 #include <libgraph.h>
-
-typedef int quad __attribute__((mode(TI))); /* derived name */
 
 void sceGsResetPath(void)
 {
@@ -22,8 +21,8 @@ void sceGsResetPath(void)
                          :
                          : "r"(v));
     /* volatile: the VIF1 FIFO takes a quadword at a time */
-    *(volatile quad *)VIF1_FIFO = ((quad *)init_vif_regs)[0];
+    *(volatile u_long128 *)VIF1_FIFO = ((u_long128 *)init_vif_regs)[0];
     /* volatile: the same */
-    *(volatile quad *)VIF1_FIFO = ((quad *)init_vif_regs)[1];
+    *(volatile u_long128 *)VIF1_FIFO = ((u_long128 *)init_vif_regs)[1];
     *GIF_CTRL = 1;
 }

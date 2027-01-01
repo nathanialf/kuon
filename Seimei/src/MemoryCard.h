@@ -5,6 +5,15 @@
  */
 #pragma once
 
+/* What MemoryCardStart begins. */
+#define MC_MODE_CHECK 0       /* derived name */
+#define MC_MODE_LOAD_LIST 1   /* derived name */
+#define MC_MODE_LOAD_DATA 2   /* derived name */
+#define MC_MODE_SAVE_DATA 3   /* derived name */
+#define MC_MODE_SAVE_HEADER 4 /* derived name */
+#define MC_MODE_FORMAT 5      /* derived name */
+#define MC_MODE_EASY_CHECK 6  /* derived name */
+
 typedef struct {
     unsigned char Use;
     unsigned char Player;

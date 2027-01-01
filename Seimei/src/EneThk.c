@@ -55,7 +55,7 @@ void EneThkInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     lpCtrl->func.ThkFunc[ENEACT_DAMAGE] = EneThkDamage;
     lpCtrl->func.ThkFunc[ENEACT_DEAD] = EneThkDead;
     lpCtrl->func.ThkFunc[ENEACT_REBIRTH] = EneThkRebirth;
-    lpCtrl->func.ThkFunc[9] = EneThkGuard;
+    lpCtrl->func.ThkFunc[ENEACT_GUARD] = EneThkGuard;
 }
 
 

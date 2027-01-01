@@ -136,6 +136,12 @@ typedef struct {
     float freq_vert;  /* 12 */
 } CAM_VIB;            /* derived name */
 
+/* What moves the game's camera, SetCamCtrlMode's argument. */
+#define CAM_CTRL_PATH 0  /* derived name */
+#define CAM_CTRL_EVENT 1 /* derived name */
+#define CAM_CTRL_PEEP 2  /* derived name */
+#define CAM_CTRL_FREE 3  /* derived name */
+
 sceVu0FVECTOR *GetCameraPos(void);
 sceVu0FVECTOR *GetCameraAng(void);
 void InitCamera(void);

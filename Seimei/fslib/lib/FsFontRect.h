@@ -1,6 +1,6 @@
 /*
- * FsFontRect.h: declarations of FsFontRect.c. The image does not name the header; its name is derived from
- * the source file's.
+ * FsFontRect.h: declarations of FsFontRect.c. The image does not name the header; its name is
+ * derived from the source file's.
  */
 #ifndef FSFONTRECT_H
 #define FSFONTRECT_H

@@ -1,9 +1,6 @@
 /* libm.a member kf_sin.o */
 #include <math_private.h>
 
-/* fdlibm's coefficient table: the member's whole .rodata (0x1c, seven words
- * in declaration order).  The code loads every one of them as an immediate,
- * so the table is referenced by nothing. */
 static const float half = 5.0000000000e-01, /* 0x3f000000 */
     S1 = -1.6666667163e-01,                 /* 0xbe2aaaab */
     S2 = 8.3333337680e-03,                  /* 0x3c088889 */

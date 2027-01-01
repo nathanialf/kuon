@@ -1,8 +1,8 @@
 /*
  * PtclMng.h
  *
- * The particles: their emitters, their motion and their drawing. The image does not name its headers: this one's name is
- * derived from the source it declares for (PtclMng.c).
+ * The particles: their emitters, their motion and their drawing. The image does not name its
+ * headers: this one's name is derived from the source it declares for (PtclMng.c).
  */
 #ifndef SEIMEI_PTCLMNG_H
 #define SEIMEI_PTCLMNG_H

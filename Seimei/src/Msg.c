@@ -71,7 +71,7 @@ int MsgMng_Initialize(struct _MSG_MNG_ST *pMsgMng)
 
     pMsgMng->pMsgDataBuf = NULL;
     pMsgMng->pMsgFileMng = NULL;
-    for (i = 0; i < 64; i++)
+    for (i = 0; i < MSG_SELECT_MAX; i++)
     {
         pMsgMng->aSelectPtr[i] = NULL;
     }
@@ -283,7 +283,7 @@ restart:
         case MSG_MNG__MSG_STATE__EXEC_START:
             pMsgMng->pWorkStr[0] = 0;
             pMsgMng->select = 0;
-            for (i = 0; i < 64; i++)
+            for (i = 0; i < MSG_SELECT_MAX; i++)
             {
                 pMsgMng->aSelectPtr[i] = NULL;
             }
@@ -295,7 +295,6 @@ restart:
             }
 
             pNowMsgData->counter = pMsgMng->str_max_length;
-
 
             pNowMsgData->counter2 = 3;
 
@@ -327,7 +326,7 @@ restart:
                 for (j = 0; j < pMsgMng->str_max_length; j++)
                 {
 
-                    if (pMsgMng->pDrawStr && pMsgMng->pDrawStr[j] == 64)
+                    if (pMsgMng->pDrawStr && pMsgMng->pDrawStr[j] == '@')
                     {
                         pMsgMng->pDrawStr[j] = 0;
                         break;
@@ -387,11 +386,12 @@ restart:
 
                     pNowMsgData->counter2 = 3;
                 }
+
+
+
+
+
                 pMsgMng->pDrawStr[pMsgMng->str_max_length - pNowMsgData->counter] = 0;
-
-
-
-
                 if (i <= pMsgMng->str_max_length - pNowMsgData->counter)
                 {
                     pNowMsgData->counter = 0;
@@ -407,7 +407,7 @@ restart:
                         if (GetMBCharType((unsigned char *)pMsgMng->pFileStr, i) == MBType_SB)
                         {
 
-                            if (pMsgMng->pFileStr && pMsgMng->pFileStr[i] == 10) { pMsgMng->msg_mng_state |= 4; break; }
+                            if (pMsgMng->pFileStr && pMsgMng->pFileStr[i] == '\n') { pMsgMng->msg_mng_state |= 4; break; }
                             if (pMsgMng->pFileStr && pMsgMng->pFileStr[i] == 0)
 
 
@@ -418,7 +418,7 @@ restart:
                 }
                 {
                     PADDATA *lpPad = lpPadData[GameSt.padport];
-                    if (((GameSt.GameMode == 0 || GameSt.GameMode == 3) && !GameSt.Pause && (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown)) || pMsgMng->msg_clear_counter > 0)
+                    if (((GameSt.GameMode == GAME_MODE_GAME || GameSt.GameMode == GAME_MODE_RIDDLE) && !GameSt.Pause && (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown)) || pMsgMng->msg_clear_counter > 0)
                     {
                         pNowMsgData->counter = 0;
 
@@ -454,14 +454,14 @@ restart:
                 {
 
                     if (pMsgMng->pDrawStr) {
-                        if (pMsgMng->pDrawStr[k] == 64)
+                        if (pMsgMng->pDrawStr[k] == '@')
                         {
                             pMsgMng->aSelectPtr[pMsgMng->select_num] = &pMsgMng->pDrawStr[k + 1];
                             pMsgMng->pDrawStr[k] = 0;
                             pMsgMng->select_num++; }
                     }
 
-                    if (pMsgMng->select_num == 64) break;
+                    if (pMsgMng->select_num == MSG_SELECT_MAX) break;
                     if (pMsgMng->pFileStr && pMsgMng->pFileStr[k] == 0)
                         break;
                 }
@@ -505,7 +505,6 @@ restart:
                 {
                     pNowMsgData->counter = 0;
 
-
                     pNowMsgData->counter2 = 3;
                     pMsgMng->msg_clear_counter--;
                 }
@@ -514,11 +513,11 @@ restart:
                 else
                 {
                     PADDATA *lpPad = lpPadData[GameSt.padport];
-                    if ((GameSt.GameMode == 0 || GameSt.GameMode == 3) && !GameSt.Pause &&
-                        (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown) && !CheckNowFade(10))
+                    if ((GameSt.GameMode == GAME_MODE_GAME ||
+                         GameSt.GameMode == GAME_MODE_RIDDLE) &&
+                        !GameSt.Pause && (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown) &&
+                        !CheckNowFade(10))
                     {
-
-
                         pNowMsgData->counter = 0;
 
 
@@ -712,9 +711,9 @@ int MsgMng_Draw(struct _MSG_MNG_ST *pMsgMng)
 
 
 
-        if (GameSt.GameMode != 1 && pMsgMng->now_draw_msg.state == MSG_MNG__MSG_STATE__EXEC_WAIT)
+        if (GameSt.GameMode != GAME_MODE_DRAMA &&
+            pMsgMng->now_draw_msg.state == MSG_MNG__MSG_STATE__EXEC_WAIT)
         {
-
             Msg_DrawPageIcon(456, 404);
         }
 

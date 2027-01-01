@@ -3,23 +3,21 @@
 #include <eekernel.h>
 #include <sifrpc.h>
 #include <sifcmd.h>
+#include <string.h>
 #include <libcdvd.h>
 #include <libcdvd_internal.h>
 
-/* the search RPC's request record: the 0x24-byte file entry the reply fills,
-   the 256-byte name, then the request's own address and
-   the disc layer to search. */
+/* the search RPC's request: the file entry the reply fills, the name, the
+   request's own address and the disc layer to search */
 typedef struct { /* field names derived */
-    unsigned char file[36];
+    sceCdlFILE file;
     char name[256];
     void *addr;
     int layer;
 } CdSearchReq; /* derived name */
 
-/* The member's .data in link order.  The names the other libcdvd members
-   bind to are globals, the rest statics.  Every SIF
-   RPC buffer is 64-byte aligned, a cache line.  The bind states are -1 until
-   the server is bound and 0 after. */
+/* Every SIF RPC buffer is 64-byte aligned, a cache line.  The bind states are
+   -1 until the server is bound and 0 after. */
 static char __ps2_libinfo__[16] = "PsIIlibcdvd 2800";
 
 int SCE_CD_debug = 0;
@@ -56,10 +54,6 @@ static int _icmd_bind = -1;
 static int _sf_bind = -1;
 
 static int _scmd_dr_bind = -1;
-
-static int _scmd_bind = -1;
-
-static int _it_bind = -1;
 
 /* the function an N command's end is told to, and the gp it was given under */
 static void (*sceCdCbfunc)(int);
@@ -301,13 +295,8 @@ static int PowerOffCB(void)
 
 /* the file entry as the member copies it: the copy's lwl/lwr pairs show a
    byte-aligned record, so its body is the bytes */
-typedef struct {
-    unsigned char b[36];
-} CdlFileBytes; /* derived name */
-
 int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)
 {
-    char *req;
     int w;
     int i;
     int v;
@@ -353,22 +342,21 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)
         scePrintf("ee call cmd search %s\n", _sf_data.name);
     }
     _sf_data.layer = layer;
-    req = (char *)&_sf_data;
-    *(char **)(req + 292) = req;
-    sceSifWriteBackDCache(req, 300);
-    if (sceSifCallRpc(&cdrdsf, 0, 0, req, 300, sfrdata, 4, 0, 0) < 0) {
+    _sf_data.addr = &_sf_data;
+    sceSifWriteBackDCache(&_sf_data, sizeof(_sf_data));
+    if (sceSifCallRpc(&cdrdsf, 0, 0, &_sf_data, sizeof(_sf_data), sfrdata, 4, 0, 0) < 0) {
         SignalSema(_sceCd_ncmd_semid);
         return 0;
     }
-    *(CdlFileBytes *)fp = *(CdlFileBytes *)((int)req | 0x20000000);
+    memcpy(fp, (void *)((int)&_sf_data.file | 0x20000000), sizeof(sceCdlFILE));
     if (SCE_CD_debug > 0) {
-        scePrintf("search name %s\n", (char *)fp + 8);
+        scePrintf("search name %s\n", fp->name);
     }
     if (SCE_CD_debug > 0) {
-        scePrintf("search size %d\n", ((int *)fp)[1]);
+        scePrintf("search size %d\n", fp->size);
     }
     if (SCE_CD_debug > 0) {
-        scePrintf("search loc lbn %d\n", ((int *)fp)[0]);
+        scePrintf("search loc lbn %d\n", fp->lsn);
     }
     v = *(int *)((int)sfrdata | 0x20000000);
     SignalSema(_sceCd_ncmd_semid);
@@ -466,6 +454,8 @@ int sceCdSyncS(int mode)
     return sceSifCheckStatRpc(&_sceCd_cd_scmd);
 }
 
+static int _scmd_bind = -1;
+
 /* The scmd counterpart of _sceCd_ncmd_prechk. */
 int _sceCd_scmd_prechk(int cmd)
 {
@@ -527,6 +517,8 @@ int _sceCdSC(int which, int *out)
                 : _sceCd_ncmd_semid);
     return 1;
 }
+
+static int _it_bind = -1;
 
 /* Binds the init RPC and reads the IOP module's version reply; mode 5 shuts the
  * library down. */

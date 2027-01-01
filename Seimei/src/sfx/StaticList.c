@@ -1,7 +1,6 @@
 #include "StaticList.h"
 #include "sce/string.h"
 
-#define SLIST_NONE 0xFFFF /* derived name */
 
 struct USING_LIST_ {
     unsigned short prev; /* 0 */
@@ -20,6 +19,7 @@ struct SLIST_HEADER_ {
     void *pBuff;                     /* 20 */
     unsigned char dmy[8];            /* 24 */
 };
+
 
 
 

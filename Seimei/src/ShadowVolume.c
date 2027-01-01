@@ -223,9 +223,9 @@ static unsigned int *MakePresetPrimListPacket(unsigned int *lpCurDMA,
 
 
 
-    *lpCurDMA++ = 0x8000 | lpPrimHead->PrimNum;
+    *lpCurDMA++ = GIF_EOP(lpPrimHead->PrimNum);
 
-    *lpCurDMA++ = 0x10224000;
+    *lpCurDMA++ = GIF_PRIM(1, 0x44);
     *lpCurDMA++ = 4;
 
 

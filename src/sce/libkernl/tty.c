@@ -47,17 +47,10 @@ static void *QueueInit(int size)
 
 static void QueuePeekWriteDone(TtyQueue *q)
 {
-    int count = q->count + 1;
-    char *wp = q->wp + 1;
-    int cap = q->size;
-    q->count = count;
-    cap += 16;
-    {
-        char *end = (char *)q + cap;
-        q->wp = wp;
-        if (wp == end) {
-            q->wp = q->buf;
-        }
+    q->count++;
+    q->wp++;
+    if (q->wp == (char *)q + (q->size + 16)) {
+        q->wp = q->buf;
     }
 }
 
