@@ -178,6 +178,9 @@ read from the tree on 2026-12-31: done, partly or open.
   `docs/jpn/DIFFERENCES.md`; its last function, `RhrCheckHit`, needed the 31st
   `inline` definition (`docs/INLINE_PROOF.md`, case F).
   `tools/quick_diff.py` works on a stripped ELF, with the names of the relay table.
+  Open for the four IRX modules, targets by the maintainer's ruling of 2027-01-01:
+  surveyed, 298 of 301 functions equal between their two versions, nothing built.
+  They wait for CodeWarrior's IOP compiler (`docs/IRX.md`, "The toolchain").
 - **F20 The repository's end shape is ICO's** (maintainer, 2026-12-31).
   When the prototype is whole, the other versions follow, one after the
   other, each carrying over as much as possible from those before it
@@ -301,10 +304,10 @@ read from the tree on 2026-12-31: done, partly or open.
   symbols, the relocations, the line tables and the debug records of 208 of 209
   source files (`tools/whole_file.py`; `docs/DECISIONS.md`, "The gate on the
   whole file"). What attested text does not make equal is a row of
-  `config/open.aug2.txt` with its reason, five in all; the gate prints them, and
+  `config/open.aug2.txt` with its reason, four in all; the gate prints them, and
   fails when one has become equal, so the list only gets shorter. Left are those
   rows: the numbers in the compiler's symbol names, the place of 52 global
-  symbols and of 4 statics of `cdvd000.c`, the order of the type records, and
+  symbols, the order of the type records, and
   `Rta.c`'s type records. `docs/aug2/WHOLE_FILE.md` (`tools/build.sh report`) has
   the numbers. A row closes when a witness for its text is found, never by text
   fitted to a counter.

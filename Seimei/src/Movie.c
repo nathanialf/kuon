@@ -9,6 +9,7 @@
 #include "String.h"
 #include "VagStm.h"
 #include "Vu1.h"
+#include "../../src/fslib/fsmmo/fsmmo.h"
 #include "../../src/fslib/fsmpg/fsmpg.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
@@ -34,7 +35,7 @@ static int StartupMovie(void);
 static int CheckMoviePad(void);
 static int StartMovie(void);
 static int PlayMovie(unsigned char *lpPath);
-static void _MovieMessage(int);
+static void _MovieMessage(int frame);
 
 
 static int InitMovie(void *lpWork)
@@ -241,7 +242,7 @@ int SetKuonMovie(int MovieId)
 
 
 
-static void _MovieMessage(int)
+static void _MovieMessage(int frame)
 {
 
 

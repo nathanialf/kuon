@@ -7,6 +7,15 @@
 
 #include "Tex.h"
 
+/* An item's number is its kind times 10000 plus its place in the kind. */
+#define ITEM_TYPE(id) ((id) / 10000) /* derived name */
+#define ITEM_IDX(id) ((id) % 1000)   /* derived name */
+/* The kinds. */
+#define ITEM_TYPE_TOOL 1   /* derived name */
+#define ITEM_TYPE_BOOK 2   /* derived name */
+#define ITEM_TYPE_CARD 3   /* derived name */
+#define ITEM_TYPE_WEAPON 4 /* derived name */
+
 void ItemMng_SetCollectData(void *pData_);
 void *ItemMng_GetCollectData(void);
 void ItemMng_Clear(void);

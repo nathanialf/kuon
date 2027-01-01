@@ -157,7 +157,7 @@ static void PlayS0006Event000(EVENT_MNG_ST *lpEvent)
 
             EasyEneAppearEx(3, 10, 1);
 
-            EventMdlMngIndex = GetMdlMngIndexByCtrlId(2, 3);
+            EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, 3);
             lpEne = &MdlMng[EventMdlMngIndex + MDLMNG_ENE];
             lpEvent->lpMdl[0] = lpEne;
 
@@ -176,7 +176,7 @@ static void PlayS0006Event000(EVENT_MNG_ST *lpEvent)
         break;
 
     case 1:
-        EventMdlMngIndex = GetMdlMngIndexByCtrlId(2, 3);
+        EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, 3);
         lpEne = &MdlMng[EventMdlMngIndex + MDLMNG_ENE];
         lpEneCtrl = lpEne->lpCtrlSt;
 
@@ -317,7 +317,7 @@ static void PlayS0006Event001(EVENT_MNG_ST *lpEvent)
 
             EasyEneAppearEx(4, 10, 1);
 
-            EventMdlMngIndex = GetMdlMngIndexByCtrlId(2, 4);
+            EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, 4);
             lpEne = &MdlMng[EventMdlMngIndex + MDLMNG_ENE];
 
 
@@ -338,7 +338,7 @@ static void PlayS0006Event001(EVENT_MNG_ST *lpEvent)
         break;
     }
     case 2:
-        EventMdlMngIndex = GetMdlMngIndexByCtrlId(2, 4);
+        EventMdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, 4);
         lpEne = &MdlMng[EventMdlMngIndex + MDLMNG_ENE];
         lpEneCtrl = lpEne->lpCtrlSt;
 
@@ -429,22 +429,22 @@ static void InitS0006Event002(EVENT_MNG_ST *lpEvent)
     lpEvent->State[0] = 1;
     if (GameSt.PlayerId == 1 && !CheckEventFlag(981))
     {
-        ObjIndex = GetMdlMngIndexByCtrlId(1, 23);
+        ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 23);
         SetEventModelDrawAndHit(&lpObj[ObjIndex], 1);
-        ObjIndex = GetMdlMngIndexByCtrlId(1, 24);
+        ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 24);
         SetEventModelDrawAndHit(&lpObj[ObjIndex], 1);
-        ObjIndex = GetMdlMngIndexByCtrlId(1, 25);
+        ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 25);
         SetEventModelDrawAndHit(&lpObj[ObjIndex], 1);
 
         lpEvent->State[0] = 0;
     }
     else if (!GameSt.PlayerId && !CheckEventFlag(1114))
     {
-        ObjIndex = GetMdlMngIndexByCtrlId(1, 23);
+        ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 23);
         FreeMdlMng(&lpObj[ObjIndex]);
-        ObjIndex = GetMdlMngIndexByCtrlId(1, 24);
+        ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 24);
         FreeMdlMng(&lpObj[ObjIndex]);
-        ObjIndex = GetMdlMngIndexByCtrlId(1, 25);
+        ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 25);
         FreeMdlMng(&lpObj[ObjIndex]);
     }
 }
@@ -466,11 +466,11 @@ static void PlayS0006Event002(EVENT_MNG_ST *lpEvent)
     {
         if (CheckEventFlag(981))
         {
-            ObjIndex = GetMdlMngIndexByCtrlId(1, 23);
+            ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 23);
             SetEventModelDrawAndHit(&lpObj[ObjIndex], 0);
-            ObjIndex = GetMdlMngIndexByCtrlId(1, 24);
+            ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 24);
             SetEventModelDrawAndHit(&lpObj[ObjIndex], 0);
-            ObjIndex = GetMdlMngIndexByCtrlId(1, 25);
+            ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 25);
             SetEventModelDrawAndHit(&lpObj[ObjIndex], 0);
 
             lpEvent->State[0] = 1;

@@ -2,8 +2,6 @@
 #include <math_private.h>
 #include <math.h>
 
-/* fdlibm's constant: the member's whole .rodata (0x4).  The code loads it as
- * an immediate, so the word is referenced by nothing. */
 static const float huge = 1.0e30;
 
 float floorf(float x)

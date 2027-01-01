@@ -8,23 +8,8 @@
 #include <libc_internal.h>
 #include <math.h>
 #include <locale.h>
-
-/* The stdio stream, as this libc lays it out: __sbprintf builds one on its own
-   stack so a line-buffered stream is written through a full-size buffer. */
-#define BUFSIZ 1024
-#define EOF (-1)
-
-/* fvwrite.h */
-struct __siov {
-    const void *iov_base; /* 0x0 */
-    int iov_len;          /* 0x4 */
-};
-
-struct __suio {
-    struct __siov *uio_iov; /* 0x0 */
-    int uio_iovcnt;         /* 0x4 */
-    int uio_resid;          /* 0x8 */
-};
+#include "../stdlib/mprec.h"
+#include <stddef.h>
 
 /* flushes a gathered write out to the stream */
 static int __sprint(Fil *fp, struct __suio *uio)
@@ -69,11 +54,8 @@ static int __sbprintf(Fil *fp, const char *fmt, va_list ap)
     return ret;
 }
 
-/* newlib's vfprintf.c, the FLOATING_POINT (non INTEGER_ONLY) build of the
-   member: VFPRINTF is `vfprintf`, _VFPRINTF_R is `_vfprintf_r`, and
-   _NO_LONGLONG stays defined (WANT_PRINTF_LONG_LONG is off), which is why the
-   [diouxX] accumulator is a 64-bit `unsigned long` and the base conversions go
-   through __udivdi3 / __umoddi3. */
+/* built with FLOATING_POINT and without WANT_PRINTF_LONG_LONG: the [diouxX]
+   accumulator is an unsigned long, 64 bits wide here */
 typedef int wchar_t;
 
 /* floatio.h */
@@ -81,16 +63,7 @@ typedef int wchar_t;
 #define MAXFRACT 39
 #define BUF (MAXEXP + MAXFRACT + 1)
 #define DEFPREC 6
-#define NULL 0
 
-#define _REENT (_impure_ptr)
-#define CHECK_INIT(fp)                                                                             \
-    do {                                                                                           \
-        if ((fp)->data == 0)                                                                       \
-            (fp)->data = _REENT;                                                                   \
-        if (!(fp)->data->sdidinit)                                                                 \
-            __sinit((fp)->data);                                                                   \
-    } while (0)
 #define cantwrite(fp) ((((fp)->flags & __SWR) == 0 || (fp)->bf.base == NULL) && __swsetup(fp))
 #define __sferror(p) ((p)->flags & __SERR)
 #define to_digit(c) ((c) - '0')
@@ -106,41 +79,18 @@ typedef int wchar_t;
 #define ZEROPAD 0x080
 #define FPT 0x100
 
-/* mprec.h's view of a double, for cvt's sign test. */
-union double_union {
-    double d;
-    unsigned int i[2];
-};
-
-#define word0(x) (x.i[1])
-#define Sign_bit ((unsigned int)0x80000000L)
-
 static char *cvt(Reent *data, double value, int ndigits, int flags, char *sign, int *decpt, int ch,
                  int *length);
 
 static int exponent(char *p0, int exp, int fmtch);
 
-int vfprintf(fp, fmt0, ap)
-Fil *fp;
-
-const char *fmt0;
-
-va_list ap;
-
+int vfprintf(Fil *fp, const char *fmt0, va_list ap)
 {
     CHECK_INIT(fp);
     return _vfprintf_r(fp->data, fp, fmt0, ap);
 }
 
-int _vfprintf_r(data, fp, fmt0, ap)
-Reent *data;
-
-Fil *fp;
-
-const char *fmt0;
-
-va_list ap;
-
+int _vfprintf_r(Reent *data, Fil *fp, const char *fmt0, va_list ap)
 {
     char *fmt;           /* format string */
     int ch;              /* character from fmt */
@@ -612,15 +562,8 @@ error:
     /* NOTREACHED */
 }
 
-static char *cvt(data, value, ndigits, flags, sign, decpt, ch, length)
-Reent *data;
-
-double value;
-
-int ndigits, flags, *decpt, ch, *length;
-
-char *sign;
-
+static char *cvt(Reent *data, double value, int ndigits, int flags, char *sign, int *decpt, int ch,
+                 int *length)
 {
     int mode, dsgn;
     char *digits, *bp, *rve;
@@ -662,11 +605,7 @@ char *sign;
     return (digits);
 }
 
-static int exponent(p0, exp, fmtch)
-char *p0;
-
-int exp, fmtch;
-
+static int exponent(char *p0, int exp, int fmtch)
 {
     char *p, *t;
     char expbuf[MAXEXP];

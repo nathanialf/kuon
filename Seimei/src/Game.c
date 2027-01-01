@@ -233,7 +233,7 @@ void ResetGameData(void)
 
 
 
-    MyReset(&MdlMng[160]);
+    MyReset(&MdlMng[MDLMNG_MY]);
     StabilizeMyCloth();
 
 
@@ -271,7 +271,7 @@ void ResetGameData(void)
 
 
 
-    SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+    SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
 
 
     GameSt.EnePause = 0;
@@ -372,7 +372,7 @@ int GameLoop(void)
         CheckTVEffect();
 
         switch (GameSt.GameMode) {
-        case 0:
+        case GAME_MODE_GAME:
 
 
 
@@ -390,7 +390,7 @@ int GameLoop(void)
 
 
 
-            MyPlay(&MdlMng[160]);
+            MyPlay(&MdlMng[MDLMNG_MY]);
 
 
 
@@ -441,7 +441,7 @@ int GameLoop(void)
 
             TmpMenuMng_Update(&g_TmpMenuMng);
 
-            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
+            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++) {
                 if (lpMdlMng->bUse) {
 
                     PlayMi3(lpMdlMng);
@@ -480,7 +480,7 @@ int GameLoop(void)
 
 
 
-        case 1:
+        case GAME_MODE_DRAMA:
             PlayDrama();
 
             ObjPlayAll();
@@ -505,7 +505,7 @@ int GameLoop(void)
             KnMenuMng_Update(1);
 
 
-            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
+            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++) {
                 if (lpMdlMng->bUse)
                     if (CheckDramaDrawModel(lpMdlMng)) {
 
@@ -524,7 +524,7 @@ int GameLoop(void)
 
             SfxPostEffect_Action(FRAME_SEC);
             break;
-        case 2:
+        case GAME_MODE_MENU:
 
 
 
@@ -543,7 +543,7 @@ int GameLoop(void)
 
 
 
-        case 3:
+        case GAME_MODE_RIDDLE:
             UpdateCamera();
 
             DrawCalcView();
@@ -558,7 +558,7 @@ int GameLoop(void)
             PlayRiddle();
 
 
-            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
+            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++) {
                 if (lpMdlMng->bUse)
                     if (CheckRiddleDrawModel(lpMdlMng)) {
 
@@ -570,7 +570,7 @@ int GameLoop(void)
         }
 
         switch (GameSt.GameMode) {
-        case 2:
+        case GAME_MODE_MENU:
 
             UpdateMapSe();
             SND_Update();

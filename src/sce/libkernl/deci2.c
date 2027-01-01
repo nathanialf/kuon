@@ -23,11 +23,11 @@ void sceDeci2Close(int s)
     Deci2Call(2, args);
 }
 
-int sceDeci2ReqSend(int s, signed char a1)
+int sceDeci2ReqSend(int s, signed char node)
 {
     int args[4];
     args[0] = s;
-    args[1] = a1;
+    args[1] = node;
     return Deci2Call(3, args);
 }
 
@@ -72,11 +72,11 @@ int sceDeci2ExSend(int s, void *buf, unsigned short len)
     return Deci2Call(-6, args);
 }
 
-void sceDeci2ExReqSend(int s, signed char a1)
+void sceDeci2ExReqSend(int s, signed char node)
 {
     int args[4];
     args[0] = s;
-    args[1] = a1;
+    args[1] = node;
     Deci2Call(-7, args);
 }
 

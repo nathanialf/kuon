@@ -4,12 +4,10 @@
 #include <libcdvd.h>
 #include <libcdvd_internal.h>
 
-/* The member's own .data word: set by sceCdStStart and sceCdStResume, cleared
- * by sceCdStInit, sceCdStStop and sceCdStPause, and tested by sceCdStRead
- * (explicit zero initialiser, so it stays in .data). */
+/* 1 while the stream runs */
 static int stm_status = 0;
 
-/* The member's own .bss: the mode record every call but sceCdStStart passes. */
+/* the mode every call but sceCdStStart passes */
 static CdRMode dum_mode;
 
 int sceCdStInit(int bufmax, int bankmax, void *buf)

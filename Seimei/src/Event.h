@@ -21,12 +21,6 @@ typedef struct {
 
 extern EVENT_MNG_ST EventMngSt[50];
 
-/* What stands in the first element of the table of MdlMng a kind of model owns. */
-#define MDLMNG_OBJ 48   /* derived name */
-#define MDLMNG_ITEM 144 /* derived name */
-#define MDLMNG_MY 160   /* derived name */
-#define MDLMNG_ENE 161  /* derived name */
-
 void SetEventFunc(void);
 void InitEventFunc(void);
 void PlayEventFunc(void);

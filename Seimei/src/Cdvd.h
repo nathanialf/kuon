@@ -37,13 +37,4 @@ unsigned int CdvdAsyncProc(int bDraw);
 void CdvdBackReadProc(void);
 int CdvdCheckAsyncBusy(void);
 
-/* Of the multi-file stream driver, declared here until its header declares them. */
-void fsmfstrm_SetReadStart(int StmIndex, int bStart);
-int fsmfstrm_AttachSector(int StmIndex, unsigned int lsn, int Size, int Mode);
-void fsmfstrm_AllocStreamBuffer(int StmIndex, void *lpBuf, int Size, int Num);
-int fsmfstrm_DmaReadSyncBlock(int StmIndex, int bBlock);
-
-/* Of Sound/Snd.c: Snd.h and File.h declare SND_LoadSecFromFileInMemory differently. */
-void SND_ReleaseBunk(void);
-
 #endif /* SEIMEI_CDVD_H */

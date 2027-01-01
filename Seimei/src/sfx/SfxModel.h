@@ -9,6 +9,8 @@
 
 #include "sce/libvu0.h"
 
+#define SFXMDL_NONE 0xFFFF /* derived name: no model */
+
 void SfxMdl_InitMgr(void);
 unsigned short SfxMdl_Alloc(unsigned short model_id_, int bEnableReflectDraw_);
 int SfxMdl_Free(unsigned short hSfxMdl_);

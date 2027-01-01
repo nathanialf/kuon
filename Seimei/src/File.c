@@ -25,13 +25,13 @@
 #include "Sound/SndSq.h"
 #include "Sound/SndVoice.h"
 #include "Tex.h"
+#include "menu/menu_util.h"
 #include "sfx/SfxFileIO.h"
 #include "sce/libcdvd.h"
+#include "sce/sifdev.h"
 #include "sce/sifrpc.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
-
-int sceFsReset(void); /* sifdev.h */
 
 unsigned int GlobalLoadTimer = 0;
 static unsigned char RootPath[128];
@@ -251,15 +251,15 @@ void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size)
 
     switch (fileType) {
     case FILETYPE_MDL_BND:
-    case 128:
+    case FILETYPE_MDL_BND | FILETYPE_FIXBUF:
         RemapBinderFile(lpAddr);
         SetMdlBndFile(index);
 
-        if (GameSt.GameMode != 4) {
+        if (GameSt.GameMode != GAME_MODE_MINIGAME) {
 
             if (index == 0) {
 
-                MyAppear(0, &MdlMng[160], VW, 0.0f);
+                MyAppear(0, &MdlMng[MDLMNG_MY], VW, 0.0f);
             }
 
             if (GameSt.PlayerId != 2) {

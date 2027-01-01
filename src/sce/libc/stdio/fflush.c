@@ -3,8 +3,6 @@
 #include <libc_internal.h>
 #include <stdio.h>
 
-#define EOF (-1)
-
 int fflush(Fil *fp)
 {
     unsigned char *p;
@@ -13,13 +11,7 @@ int fflush(Fil *fp)
     if (fp == 0) {
         return _fwalk(_impure_ptr, fflush);
     }
-    /* newlib's CHECK_INIT(fp), a do-while-zero macro wrapper */
-    do {
-        if (fp->data == 0)
-            fp->data = _impure_ptr;
-        if (fp->data->sdidinit == 0)
-            __sinit(fp->data);
-    } while (0);
+    CHECK_INIT(fp);
     /* newlib spells the flags word and the write count with one variable t */
     t = fp->flags;
     if ((t & __SWR) == 0 || (p = fp->bf.base) == 0) {

@@ -4,11 +4,7 @@
 #include <libc_internal.h>
 #include <stdlib.h>
 #include <unistd.h>
-
-/* Only st_mode is reached here, at 0x04; the record is 0x70 bytes, the size
-   of the stat buffer in this member's frame.  The trailing bytes are
-   padding, not a known field layout. */
-#define BUFSIZ 1024
+#include <stdio.h>
 
 void __smakebuf(Fil *fp)
 {
@@ -43,7 +39,7 @@ void __smakebuf(Fil *fp)
         return;
     }
     fp->data->cleanup = (void *)_cleanup_r;
-    fp->flags |= __SMOD;
+    fp->flags |= __SMBF;
     fp->bf.base = fp->p = (unsigned char *)p;
     fp->bf.size = size;
     if (couldbetty && isatty(fp->file)) {

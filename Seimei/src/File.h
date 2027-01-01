@@ -20,7 +20,3 @@ int FileCheckAsyncBusy(void);
 extern unsigned int GlobalLoadTimer;
 
 void AfterFileReadFunc(unsigned char *lpAddr, int index, int fileType, int size);
-
-/* The other sources' entry points this file calls, whose headers are not in the tree yet. */
-enum _KUON_MENU__RELOAD_FLAG_EN Menu_GetLastReloadType(void);     /* menu_util.c */
-int Menu_FileReadCallBack(enum _KUON_MENU__RELOAD_FLAG_EN _type); /* menu_util.c */

@@ -2,6 +2,7 @@
 #include "Camera.h"
 #include "DrawMng.h"
 #include "MathUtil.h"
+#include "Model.h"
 #include "Packet.h"
 #include "SfxCommon.h"
 #include "Tex.h"
@@ -10,20 +11,14 @@
 #include "sce/string.h"
 
 /* derived names */
-#define SFX_PI 3.1415927f
 #define OFFSET_X 2048 /* the middle of the GS's plane */
 #define OFFSET_Y 2048
 #define COLOR_ONE 127.0f /* 1.0 of a colour */
 #define SCREEN_ASPECT 0.875f
-#define IDX_INHIBIT 0x8000 /* the bit of an index that restarts the strip */
 #define IDX_MASK 0x7FFF
 #define FB_COPY_TBP 0x2A00 /* where the frame's copy lies in the GS's memory */
 
-enum { BLEND_ALPHA, BLEND_ADD, BLEND_SUB, BLEND_COPY }; /* derived names */
-
 enum { TEXMODE_NORMAL, TEXMODE_FRAMEBUFF }; /* derived names */
-
-enum { FVF_COLOR = 1, FVF_TEX = 2, FVF_NORMAL = 4, FVF_POS = 8 }; /* derived names */
 
 typedef struct {
     sceVu0IVECTOR ver[4]; /* 0 */
@@ -56,7 +51,6 @@ union RENDER_STATE_ {
     ((v)[0] < 0 || 4096 <= (v)[0] || (v)[1] < 0 || 4096 <= (v)[1] || (v)[2] < 0 ||                 \
      16776960.0f < (v)[2])
 
-extern unsigned int *lpMdlPacketMem;
 
 /* The link removed these variables: their names and types are .debug's, their values those the code was
    compiled with (docs/FINISHING.md, F19). */
@@ -81,6 +75,12 @@ static float IntoAngle_PI(float rad);
 static int CalcFog(float z);
 static void MakeWSMatrix(sceVu0FMATRIX mrx, float *pos, float z_offset);
 static void WldToScr(float *scr, float *pos, float z_offset);
+
+
+
+
+
+
 
 
 
@@ -134,7 +134,7 @@ void SfxDraw_Initialize(void)
     s_rndr_stt.b.tex_mode = TEXMODE_NORMAL;
     s_rndr_stt.b.bUseTex = 1;
     s_rndr_stt.b.rgba = 0x80808080;
-    s_rndr_stt.b.prim_type = 4;
+    s_rndr_stt.b.prim_type = PRIM_TRISTRIP;
     s_rndr_stt.b.bUseST = 1;
     s_rndr_stt.b.bFog = 0;
     s_rndr_stt.b.texwrap_mode = 0;
@@ -809,20 +809,13 @@ static int CalcFog(float z) /* derived names */
 
 
 
-/* derived names: GS registers by address */
+/* derived names: GS registers that Packet.h has not */
 #define GS_PRIM 0
-#define GS_RGBAQ 1
 #define GS_ST 2
 #define GS_UV 3
 #define GS_XYZF2 4
-#define GS_CLAMP_1 8
 #define GS_XYZF3 12
-#define GS_AD 14
-#define GS_XYOFFSET_1 24
 #define GS_TEXA 59
-#define GS_SCISSOR_1 64
-#define GS_FRAME_1 76
-#define GS_ZBUF_1 78
 
 /* derived names: the values of GS registers */
 #define SET_TEX0(tbp, tbw, psm, tw, th, tcc)                                                       \
@@ -867,6 +860,13 @@ static int CalcFog(float z) /* derived names */
 /* derived name: one register or value of an A+D packet */
 #define PUT64(p, value) *((unsigned long *)(p))++ = (value)
 #define PUT128(p, value) *((u_long128 *)(p))++ = *(u_long128 *)(value) /* derived name */
+
+
+
+
+
+
+
 
 static void _SetSprite(SPRITE_PACKET *pSpr_, float *pos_2d_, float *scale_, float rot_,
                        float *tex_pos_)
@@ -1208,7 +1208,6 @@ static unsigned int *_MakePacket_CopyFrameBuffer(unsigned int *lpCurDMA)
 
     return lpCurDMA;
 }
-
 static inline unsigned long GetAlpha(unsigned int type) /* derived names */
 {
     switch (type)
@@ -1225,6 +1224,7 @@ static inline unsigned long GetAlpha(unsigned int type) /* derived names */
     SFXDBG_SET_MSG(0, "Undefined Blending", 1224);
     return GS_ALPHA(2, 2, 2, 0, 0);
 }
+
 
 
 
@@ -1727,7 +1727,7 @@ void SfxDraw_DrawIndexedPrimitive(sceVu0FVECTOR *aVert_, sceVu0FVECTOR *aTexPos_
             s_rndr_stt.b.prim_type | PRIM_IIP | PRIM_ABE | (s_rndr_stt.b.bUseST ? 0 : PRIM_FST) |
             (s_rndr_stt.b.bUseTex ? PRIM_TME : 0) | (s_rndr_stt.b.bFog ? PRIM_FGE : 0);
 
-        *lpPacket++ = 0x8000 | (unsigned short)num_vert_;
+        *lpPacket++ = GIF_EOP((unsigned short)num_vert_);
         *lpPacket++ = GIF_PRIM(2, Prim);
         *lpPacket++ = (s_rndr_stt.b.bUseST ? GS_ST : GS_UV) | (GS_AD << 4);
         *lpPacket++ = 0;
@@ -1823,7 +1823,7 @@ void SfxDraw_DrawIndexedPrimitive2(sceVu0FVECTOR *aVert_, unsigned int *aColor_,
             s_rndr_stt.b.prim_type | PRIM_IIP | PRIM_ABE | (s_rndr_stt.b.bUseST ? 0 : PRIM_FST) |
             (s_rndr_stt.b.bUseTex ? PRIM_TME : 0) | (s_rndr_stt.b.bFog ? PRIM_FGE : 0);
 
-        *lpPacket++ = 0x8000 | (unsigned short)num_vert_;
+        *lpPacket++ = GIF_EOP((unsigned short)num_vert_);
         *lpPacket++ = GIF_PRIM(3, Prim);
         *lpPacket++ = (s_rndr_stt.b.bUseST ? GS_ST : GS_UV) | (GS_RGBAQ << 4) | (GS_AD << 8);
         *lpPacket++ = 0;
@@ -2115,7 +2115,7 @@ void SfxDraw_DrawIndexedPrimitive3(unsigned short fvf_, void *aVert_, unsigned s
             s_rndr_stt.b.prim_type | PRIM_IIP | PRIM_ABE | (s_rndr_stt.b.bUseST ? 0 : PRIM_FST) |
             (s_rndr_stt.b.bUseTex ? PRIM_TME : 0) | (s_rndr_stt.b.bFog ? PRIM_FGE : 0);
 
-        *lpPacket++ = 0x8000 | (unsigned short)num_indices_;
+        *lpPacket++ = GIF_EOP((unsigned short)num_indices_);
         *lpPacket++ = GIF_PRIM(3, Prim);
         *lpPacket++ = (fvf_ & FVF_TEX ? (s_rndr_stt.b.bUseST ? GS_ST : GS_UV) : 0) |
                       (fvf_ & FVF_COLOR ? GS_RGBAQ << 4 : 0) | (fvf_ & FVF_POS ? GS_AD << 8 : 0);

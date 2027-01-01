@@ -27,7 +27,7 @@ void voBufCreate(VoBuf *f, char *data, char *tag, int size)
     f->count = 0;
     f->write = 0;
     for (i = 0; i < size; i++) {
-        *(int *)(f->tag + i * MPG_TAG_SIZE) = 0;
+        *(int *)(f->tag + i * MPG_TAG_SIZE) = VO_STATE_EMPTY;
     }
 }
 
@@ -47,7 +47,7 @@ int voBufIsFull(VoBuf *f)
 void voBufIncCount(VoBuf *f)
 {
     DIntr();
-    *(int *)(f->tag + f->write * MPG_TAG_SIZE) = 2;
+    *(int *)(f->tag + f->write * MPG_TAG_SIZE) = VO_STATE_READY;
     f->count++;
     f->write = (f->write + 1) % f->size;
     EIntr();

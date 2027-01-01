@@ -13,6 +13,7 @@
 #include "MGLoad.h"
 #include "Model.h"
 #include "My.h"
+#include "Packet.h"
 #include "Pad.h"
 #include "Param.h"
 #include "Scene.h"
@@ -31,7 +32,6 @@ static char LoadingFileName[32];
 /* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
    value is in no image (docs/FINISHING.md, F19). */
 static int LoadMenuIndex = 0;
-
 static TM2_PICTURE *lpLoading1Tm2 = (TM2_PICTURE *)LoadingTm2Buffer[0];
 static TM2_PICTURE *lpLoading2Tm2 = (TM2_PICTURE *)LoadingTm2Buffer[1];
 
@@ -774,7 +774,7 @@ void LoadLoadingTexture(void)
 
 
 
-    if (GameSt.sceneNo == 90 || GameSt.sceneNo == 41 || GameSt.sceneNo == 36 || GameSt.GameMode == 4)
+    if (GameSt.sceneNo == 90 || GameSt.sceneNo == 41 || GameSt.sceneNo == 36 || GameSt.GameMode == GAME_MODE_MINIGAME)
         TextureNo = 0;
     else if (GameSt.sceneNo >= 81) TextureNo = 7;
     else if (GameSt.sceneNo >= 71) TextureNo = 6;
@@ -797,14 +797,14 @@ void LoadLoadingTexture(void)
 
 
     while (!FileRead(LoadingFileName, sizeof(LoadingTm2Buffer[0]), (unsigned char **)&lpLoading1Tm2,
-                     1, -1, 129, 0))
+                     1, -1, FILETYPE_LOAD_TEX, 0))
         ;
     lpLoading1Tm2->tex0.CLD = 1;
     SetTm2Data(NULL, lpLoading1Tm2, LoadingFileName);
     ResetVramAddr();
 
 
-    if (!lpLoading2Tm2->size) { while (!FileRead("tex/load/load001.tm2", sizeof(LoadingTm2Buffer[1]), (unsigned char **)&lpLoading2Tm2, 1, -1, 129, 0))
+    if (!lpLoading2Tm2->size) { while (!FileRead("tex/load/load001.tm2", sizeof(LoadingTm2Buffer[1]), (unsigned char **)&lpLoading2Tm2, 1, -1, FILETYPE_LOAD_TEX, 0))
             ;
         lpLoading2Tm2->tex0.CLD = 1;
     }
@@ -857,7 +857,7 @@ void LoadingLoop(void)
 
 
 
-    SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+    SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
 
 
     do {
@@ -869,13 +869,13 @@ void LoadingLoop(void)
             break;
         case 2:
             if (!FileCheckAsyncBusy()) {
-                SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+                SetFadeMng(FADE_OUT, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
                 State = 3;
             }
             break;
         case 3:
             if (CheckFadeEnd()) {
-                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+                SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
                 State = 0;
             }
             break;
@@ -891,7 +891,7 @@ void LoadingLoop(void)
         DrawBrightnessFilter();
 
 
-        if (GameSt.GameMode != 4) {
+        if (GameSt.GameMode != GAME_MODE_MINIGAME) {
             DrawMapTitle(MoveFontRange);
             if (MoveFontRange > 2) MoveFontRange -= 2;
             else MoveFontRange = 0;
@@ -940,18 +940,18 @@ static void DrawLoading(void)
     static float Scroll = 0.0f;
 
 
-    *lpPacket++ = 0x10000002;
+    *lpPacket++ = DMA_CNT(2);
     *lpPacket++ = 0;
     *lpPacket++ = 0;
-    *lpPacket++ = 0x51000002;
+    *lpPacket++ = VIF_DIRECTHL(2);
 
-    *lpPacket++ = 0x8001;
+    *lpPacket++ = GIF_EOP(1);
     *lpPacket++ = 0x10000000;
     *lpPacket++ = 14;
     *lpPacket++ = 0;
 
     *((unsigned long *)lpPacket)++ = 0;
-    *((unsigned long *)lpPacket)++ = 8;
+    *((unsigned long *)lpPacket)++ = GS_CLAMP_1;
 
     lpTexMng = GetTexMngByName(NULL, LoadingFileName);
     w = 1 << lpTexMng->lpTm2->tex0.TW;

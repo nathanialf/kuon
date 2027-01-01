@@ -78,13 +78,6 @@ typedef struct {
 } TRANSBANK; /* derived name */
 
 typedef struct {
-    unsigned int data;
-    unsigned int addr;
-    unsigned int size;
-    unsigned int mode;
-} SIF_DMA_PACKET; /* derived name */
-
-typedef struct {
     void *iopp;
     int size;
     int bt_idx;
@@ -120,11 +113,15 @@ typedef struct {
     int dummy;
 } SIF_DMA_INFO; /* derived name */
 
+/* how many sounds and ports the library keeps (derived names) */
+#define SE_VOICE_MAX 64
+#define PORT_MAX 16
+
 typedef struct {
-    BANK_TBL bank_tbl[16];
-    SQ_TBL sq_tbl[4];
-    SE_TBL se_tbl[64];
-    REVERB_TBL rev_tbl[4];
+    BANK_TBL bank_tbl[FSSD_SYNTH_BANK_MAX];
+    SQ_TBL sq_tbl[FSSD_SYNTH_SQ_MAX];
+    SE_TBL se_tbl[SE_VOICE_MAX];
+    REVERB_TBL rev_tbl[FSSD_SYNTH_REVERB_MAX];
     REVERB_TBL cur_reverb;
     void *top_iopp;
     void *iop_se_strp;
@@ -139,7 +136,6 @@ typedef struct {
 #define SD_MODULE_SYNTH 4
 #define SD_BLOCK 1
 
-#define SE_VOICE_MAX 64                              /* derived name */
 #define SE_SURROUND_MAX 32                           /* derived name */
 #define SIF_TRANS_SIZE 16384                         /* derived name */
 #define SE_STREAM_SIZE 1024                          /* derived name */
@@ -151,12 +147,12 @@ typedef struct {
 static void SetSurroundVolume2(int *Vol_l, int *Vol_r, int n_velo, int n_pan, int max_pan);
 
 static unsigned char s_ucSeBuf[SE_STREAM_SIZE] __attribute__((aligned(64)));
-static SIF_DMA_PACKET s_sddPacket;
+static sceSifDmaData s_sddPacket;
 static SIF_DMA_INFO s_sdiData;
 static ESM_DATA s_esmData;
-static SIF_DMA_PACKET s_sddSeTrans;
+static sceSifDmaData s_sddSeTrans;
 static SE_SURROUND s_svpBuf[SE_SURROUND_MAX] __attribute__((aligned(64)));
-static int s_iPortSpuMap[16];
+static int s_iPortSpuMap[PORT_MAX];
 VOICE_INFO g_voice __attribute__((aligned(64)));
 unsigned char g_ucSeVoiceState[8];
 
@@ -171,6 +167,10 @@ signed short _Sinf511(int theta)
 {
     int idx;
     int step;
+
+
+
+
 
 
 
@@ -521,7 +521,7 @@ int fssdsynthInit(void)
 
 
 
-    i = 16;
+    i = FSSD_SYNTH_BANK_MAX;
     bmp = s_esmData.bank_tbl;
     while (i--)
     {
@@ -535,13 +535,13 @@ int fssdsynthInit(void)
         bmp->bank = 0;
         bmp->stereo = 1;
 
-        bmp->iNum = 16 - (i + 1);
+        bmp->iNum = FSSD_SYNTH_BANK_MAX - (i + 1);
 
         bmp++;
     }
 
 
-    i = 4;
+    i = FSSD_SYNTH_SQ_MAX;
     sqp = s_esmData.sq_tbl;
     while (i--)
     {
@@ -564,7 +564,7 @@ int fssdsynthInit(void)
     }
 
 
-    i = 4;
+    i = FSSD_SYNTH_REVERB_MAX;
     rvp = s_esmData.rev_tbl;
     while (i--)
     {
@@ -580,7 +580,7 @@ int fssdsynthInit(void)
     }
 
 
-    i = 16;
+    i = PORT_MAX;
     while (i--)
     {
         s_iPortSpuMap[i] = -1;
@@ -676,7 +676,7 @@ int fssdsynthSifTransBuffer(char *iop_buff, char *ee_buff, unsigned int size)
     FlushCache(0);
 
 
-    s_sdiData.did = sceSifSetDma((sceSifDmaData *)&s_sddPacket, 1);
+    s_sdiData.did = sceSifSetDma(&s_sddPacket, 1);
     if (!s_sdiData.did)
     {
 
@@ -746,7 +746,7 @@ int fssdsynthSifTransSync(void)
     FlushCache(0);
 
 
-    s_sdiData.did = sceSifSetDma((sceSifDmaData *)&s_sddPacket, 1);
+    s_sdiData.did = sceSifSetDma(&s_sddPacket, 1);
 
 
 
@@ -870,7 +870,7 @@ void fssdsynthSetStereo(void)
         fssdCallRpcVoid(SD_MODULE_SYNTH, SD_BLOCK, 0x500);
     }
 
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < PORT_MAX; i++)
         fssdCallRpc(SD_MODULE_SYNTH, SD_BLOCK, 0x11100, i);
 
     s_esmData.stereo = 1;
@@ -880,7 +880,7 @@ void fssdsynthSetStereo(void)
 
     bmp = s_esmData.bank_tbl;
 
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < FSSD_SYNTH_BANK_MAX; i++)
     {
         bmp->stereo = 1;
         if (bmp->hd_iopp && bmp->bd_spup && bmp->hd_m_iopp)
@@ -900,7 +900,7 @@ void fssdsynthSetStereo(void)
 
 
     sqp = s_esmData.sq_tbl;
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < FSSD_SYNTH_SQ_MAX; i++)
     {
         if (sqp->iopp && sqp->bt_idx != -1)
         {
@@ -1350,12 +1350,12 @@ static BANK_TBL *GetFreeBank(void)
     BANK_TBL *bmp = s_esmData.bank_tbl;
     int i;
 
-    for (i = 0; i < 16; i++, bmp++)
+    for (i = 0; i < FSSD_SYNTH_BANK_MAX; i++, bmp++)
     {
         if (!bmp->hd_iopp)
             break;
     }
-    if (i >= 16)
+    if (i >= FSSD_SYNTH_BANK_MAX)
         bmp = NULL;
     return bmp;
 }
@@ -1460,7 +1460,7 @@ FSSD_SYNTH_TRANSBANK fssdsynthTransBankStatus(void)
 
 
     case _TRANSBANK_EXECUTE_DIVTRANSBD_TRANSEETOIOP:
-        s_TransBank.iDma = sceSifSetDma((sceSifDmaData *)&s_sddPacket, 1);
+        s_TransBank.iDma = sceSifSetDma(&s_sddPacket, 1);
         if (s_TransBank.iDma == 0)
         {
             sceSifFreeIopHeap((int)s_TransBank.ucDivPacketIopPtr);
@@ -1624,7 +1624,7 @@ int fssdsynthAddBankFromEE2(int port, char *hd_buff, unsigned int hd_size, char 
     if (port == -1)
     {
         port = bmp->iNum; }
-    else { if (port < 0 || port > 16)
+    else { if (port < 0 || port > PORT_MAX)
         {
             return -1;
         }
@@ -1927,7 +1927,7 @@ int fssdsynthRemoveBank(int bt_idx)
     SE_TBL *sep;
 
 
-    if (!(bt_idx >= 0 && bt_idx < 16))
+    if (!(bt_idx >= 0 && bt_idx < FSSD_SYNTH_BANK_MAX))
     {
 
         return -1;
@@ -2337,7 +2337,7 @@ int fssdsynthAddSqFromEE(int port, int bt_idx, char *sq_buff, unsigned int sq_si
     BANK_TBL *bmp;
     void *hd_iopp; /* derived name */
     sqp = s_esmData.sq_tbl;
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < FSSD_SYNTH_SQ_MAX; i++)
     {
         if (!sqp->iopp)
         {
@@ -2346,7 +2346,7 @@ int fssdsynthAddSqFromEE(int port, int bt_idx, char *sq_buff, unsigned int sq_si
         }
         sqp++;
     }
-    if (i >= 4)
+    if (i >= FSSD_SYNTH_SQ_MAX)
     {
 
         return -2;
@@ -2356,7 +2356,7 @@ int fssdsynthAddSqFromEE(int port, int bt_idx, char *sq_buff, unsigned int sq_si
     {
         port = idx;
     }
-    else { if (!(port >= 0 && port < 4))
+    else { if (!(port >= 0 && port < FSSD_SYNTH_SQ_MAX))
         {
 
             return -1;
@@ -2438,7 +2438,7 @@ int fssdsynthAddSqFromIOP(int port, int bt_idx, char *sq_buff, unsigned int sq_s
     BANK_TBL *bmp;
     void *hd_iopp; /* derived name */
     sqp = s_esmData.sq_tbl;
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < FSSD_SYNTH_SQ_MAX; i++)
     {
         if (!sqp->iopp)
         {
@@ -2447,7 +2447,7 @@ int fssdsynthAddSqFromIOP(int port, int bt_idx, char *sq_buff, unsigned int sq_s
         }
         sqp++;
     }
-    if (i >= 4)
+    if (i >= FSSD_SYNTH_SQ_MAX)
     {
 
         return -2;
@@ -2457,7 +2457,7 @@ int fssdsynthAddSqFromIOP(int port, int bt_idx, char *sq_buff, unsigned int sq_s
     {
         port = idx;
     }
-    else { if (!(port >= 0 && port < 4))
+    else { if (!(port >= 0 && port < FSSD_SYNTH_SQ_MAX))
         {
 
             return -1;
@@ -2590,7 +2590,7 @@ int fssdsynthPlaySq(int st_idx, int iBlockNum, int count)
         return -1;
     }
 
-    if (st_idx < 0 || st_idx > 4)
+    if (st_idx < 0 || st_idx > FSSD_SYNTH_SQ_MAX)
     {
 
         return -1;
@@ -2644,7 +2644,7 @@ int fssdsynthStopSq(int st_idx)
     int res;
     SQ_TBL *sqp;
 
-    if (st_idx < 0 || st_idx > 4)
+    if (st_idx < 0 || st_idx > FSSD_SYNTH_SQ_MAX)
     {
 
         return -1;
@@ -3030,7 +3030,7 @@ int fssdsynthSeFlush(void)
 
     FlushCache(0);
 
-    did = sceSifSetDma((sceSifDmaData *)&s_sddSeTrans, 1);
+    did = sceSifSetDma(&s_sddSeTrans, 1);
 
     if (!did)
     {
@@ -3061,7 +3061,7 @@ int fssdsynthAddReverb(int mode, signed short ldepth, signed short rdepth, signe
 
     rvp = s_esmData.rev_tbl;
 
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < FSSD_SYNTH_REVERB_MAX; i++)
     {
         if (rvp->core == -1)
         {
@@ -3070,7 +3070,7 @@ int fssdsynthAddReverb(int mode, signed short ldepth, signed short rdepth, signe
         }
         rvp++;
     }
-    if (i >= 4)
+    if (i >= FSSD_SYNTH_REVERB_MAX)
     {
 
         return -2;
@@ -3098,7 +3098,7 @@ int fssdsynthRemoveReverb(int rt_idx)
 
 
 
-    if (rt_idx < 0 || rt_idx > 4)
+    if (rt_idx < 0 || rt_idx > FSSD_SYNTH_REVERB_MAX)
     {
 
         return -1;
@@ -3125,7 +3125,7 @@ int fssdsynthRemoveReverb(int rt_idx)
 
 void fssdsynthSetReverb(int rt_idx)
 {
-    if (rt_idx < 0 || rt_idx > 4)
+    if (rt_idx < 0 || rt_idx > FSSD_SYNTH_REVERB_MAX)
     {
 
         return;
@@ -3704,7 +3704,7 @@ void fssdsynthPackSeStreamSurroundOn(int port, int SurNum, struct SE_STR_SUR_PAC
             se_idx = surP->id;
             sep = &s_esmData.se_tbl[se_idx & 0x7F];
             bt_idx = sep->bt_idx;
-            if (0 <= bt_idx && bt_idx < 16) {
+            if (0 <= bt_idx && bt_idx < FSSD_SYNTH_BANK_MAX) {
                 if (sep->use != -1)
                 {
                     BANK_TBL *bmp = &s_esmData.bank_tbl[bt_idx];
@@ -3945,7 +3945,7 @@ int fssdsynthCheckSqEosAll(void)
     SQ_TBL *sqp = s_esmData.sq_tbl;
     int i;
 
-    for (i = 0; i < 4; i++, sqp++) {
+    for (i = 0; i < FSSD_SYNTH_SQ_MAX; i++, sqp++) {
         if (sqp->iopp && sqp->bt_idx != -1)
             aiSqEos[i] = sqp->midi_port;
     }
@@ -4006,7 +4006,7 @@ void fssdsynthAssociateSpu2MemBlockIdWithPort(int id, unsigned int port_bits)
 
 
 
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < PORT_MAX; i++)
     {
         if (port_bits & (1 << i))
         {

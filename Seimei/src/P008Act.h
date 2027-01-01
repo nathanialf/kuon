@@ -12,12 +12,6 @@
 #include "Param.h"
 #include "sfx/SfxMatrix.h"
 
-/* The player's model. */
-static struct _mdlmng *GetPcMdl(void) /* derived name */
-{
-    return &MdlMng[160];
-}
-
 void P008ActInit(struct _mdlmng *lpEne, ENECTRL *lpCtrl);
 
 #endif /* SEIMEI_P008ACT_H */

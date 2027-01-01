@@ -9,6 +9,8 @@
 
 #include "../../Model.h"
 
+#define SPOTS_NONE 255 /* derived name: a die that is not used */
+
 typedef struct {
     unsigned char spots[2]; /* 0 */
 } SGHDICE;                  /* derived name */

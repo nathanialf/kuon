@@ -12,6 +12,26 @@
 #define SPRITE_NUM 82 /* derived name */
 #define TEX_NUM 30    /* derived name */
 
+/* The minigame's models in MdlMng: the first of each kind.  Derived names. */
+#define SHADOW_MDLMNG_TOP 0
+#define BOARD_MDLMNG 48
+#define PIECE_MDLMNG_TOP 161
+#define MARKER_MDLMNG_TOP 191
+#define DICE_MDLMNG_TOP 211
+#define FAN_MDLMNG_TOP 213 /* the fans of the result */
+
+#define PIECE_NUM 30        /* derived name */
+#define PLAYER_PIECE_NUM 15 /* derived name */
+#define DICE_NUM 2          /* derived name */
+#define DICE_ALPHA_OFF 0.3f /* derived name: a die that is not chosen */
+
+#define DEG2RAD(deg) (0.01745f * (float)(deg)) /* derived name */
+
+/* MGPRCSTATUS.ctrlID.  Derived names. */
+#define CTRL_MENU 0
+#define CTRL_TMK 1
+#define CTRL_SGH 2
+
 typedef struct {
     unsigned char ctrlID;   /* 0 */
     unsigned char sgmodeID; /* 1 */

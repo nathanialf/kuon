@@ -11,8 +11,8 @@
 #include "sce/libvu0.h"
 #include "sce/string.h"
 
-#define DAMAGE_MAX 128  /* derived name */
-#define MDLMNG_CHAR 219 /* derived name: the end of the characters in MdlMng */
+#define DAMAGE_MAX 128 /* derived name */
+
 
 /* An attack at a place, not at a part of a model. */
 #define DAMAGE_NOPARTS 255 /* derived name */
@@ -103,7 +103,7 @@ void DamageProc(void)
                 continue;
             if (!CheckCylinderHit(lpDamage->Pos, lpDamage->Size, lpTarget->Pos, lpTarget->HitSize, lpTarget->HitHigh))
                 continue;
-            if (GetCamCtrlMode() == 2) {
+            if (GetCamCtrlMode() == CAM_CTRL_PEEP) {
 
                 if (!StopPeepCamera())
                     continue; }
@@ -124,7 +124,7 @@ void DamageProc(void)
         }
 
 
-        for (lpTarget = &MdlMng[MDLMNG_ENE]; lpTarget != &MdlMng[MDLMNG_CHAR]; lpTarget++) {
+        for (lpTarget = &MdlMng[MDLMNG_ENE]; lpTarget != &MdlMng[MDLMNG_DRAMA]; lpTarget++) {
             if (!CheckEneDamage(lpTarget)) continue;
             if (lpDamage->lpMaster && lpDamage->lpMaster == lpTarget) { continue; }
 
@@ -190,9 +190,9 @@ static void GetDmgMasterPrm(struct _mdlmng *lpMdlMng, short SfxId, DAMAGEPARAM *
     struct _animCtrl *lpAnimCtrl;
     if (lpMdlMng && lpMdlMng->lpMdlData->lpPrm) {
         switch (lpMdlMng->lpMdlData->MdlType) {
-        case 1:
-        case 2:
-        case 0:
+        case MDLTYPE_ENE:
+        case MDLTYPE_EQUIP:
+        case MDLTYPE_MY:
             lpPrm = lpMdlMng->lpMdlData->lpPrm;
             break;
         }
@@ -221,8 +221,8 @@ static void GetDmgMasterPrm(struct _mdlmng *lpMdlMng, short SfxId, DAMAGEPARAM *
             }
 
             switch (lpMdlMng->lpMdlData->MdlType) {
-            case 1:
-            case 2:
+            case MDLTYPE_ENE:
+            case MDLTYPE_EQUIP:
                 PowerScl = lpMasterCtrl->PowerScl;
                 break;
             }
@@ -247,7 +247,7 @@ static int CheckFinishAttack(struct _mdlmng *lpMaster, DAMAGEPARAM *lpDmgPrm)
     if (!lpAttack->finish) { return 0; }
 
     /* Of the player's attacks only the finishing one counts. */
-    if (lpMaster && lpMaster->lpMdlData->MdlType == 0) {
+    if (lpMaster && lpMaster->lpMdlData->MdlType == MDLTYPE_MY) {
         if (CheckAnimParam(lpMaster, 53)) {
             if (lpMaster->IndexAnim != 53) { return 0; }
         }

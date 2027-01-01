@@ -56,7 +56,7 @@ static int CheckMyFinishAttack(struct _mdlmng *lpMy);
 
 
 
-void MyThkInit(void)
+void MyThkInit(struct _mdlmng *, MY_CTRL *)
 {
     SetMyPadMode(0);
 }
@@ -142,7 +142,7 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
         float PadAng = Math_VectorToAngle(-lpCtrl->key.L3H, lpCtrl->key.L3V);
         if (ABS(PadAng) > DEG2RAD(150)) moveAngle = lpMy->Ang[1];
         else if (ABS(PadAng) < DEG2RAD(20)) {
-            if (lpCtrl->func.actID == 2) moveAngle = lpCtrl->backAngle;
+            if (lpCtrl->func.actID == MYACT_BACK) moveAngle = lpCtrl->backAngle;
             else moveAngle = NORMALIZE_ANGLE(lpMy->Ang[1] + PI);
             if (lpCtrl->bBackDisable) moveRange = 0.0f;
         }
@@ -164,7 +164,7 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
 
 
     if (CheckMyTurnBack(lpMy, lpCtrl)) {
-        lpCtrl->func.actID = 2;
+        lpCtrl->func.actID = MYACT_BACK;
         lpCtrl->backAngle = NORMALIZE_ANGLE(lpMy->Ang[1] + PI);
     }
 
@@ -187,37 +187,37 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
     if (CheckMyStairsState(lpMy, lpCtrl)) lpCtrl->bDash = 0;
 
     switch (lpCtrl->func.actID) {
-    case 0:
+    case MYACT_STAY:
         if (lpCtrl->moveRange[0] > PAD_PUSH && !CheckMyTurnAnim(lpMy)) {
             if (lpAnimCtrl->NumFrame >= 0.0f)
-                lpCtrl->func.actID = 1; }
+                lpCtrl->func.actID = MYACT_WALK; }
         else {
             lpCtrl->moveAngle[5] = lpCtrl->moveAngle[4] = lpCtrl->moveAngle[3] =
                 lpCtrl->moveAngle[2] = lpCtrl->moveAngle[1] = lpCtrl->moveAngle[0] = lpMy->Ang[1];
             if (CheckMyChangeWeapon(lpMy, lpCtrl)) {
-                lpCtrl->func.actID = 7;
+                lpCtrl->func.actID = MYACT_CONCENTRATE;
             }
         }
         break;
-    case 1:
+    case MYACT_WALK:
         if (lpCtrl->moveRange[0] <= PAD_PUSH) {
             if (lpAnimCtrl->NumFrame >= 0.0f)
-                lpCtrl->func.actID = 0; }
+                lpCtrl->func.actID = MYACT_STAY; }
 
         else {
             if (CheckMyChangeWeapon(lpMy, lpCtrl)) {
-                lpCtrl->func.actID = 7;
+                lpCtrl->func.actID = MYACT_CONCENTRATE;
             }
         }
         break;
-    case 2:
+    case MYACT_BACK:
         if (lpCtrl->moveRange[0] <= PAD_PUSH ||
             ABS(Math_GetAngleDist(lpCtrl->backAngle, lpCtrl->moveAngle[0])) > DEG2RAD(135)) {
             lpCtrl->moveRange[5] = lpCtrl->moveRange[4] = lpCtrl->moveRange[3] = lpCtrl->moveRange[2] = lpCtrl->moveRange[1] = lpCtrl->moveRange[0] = 0.0f;
             SetMyStay(lpMy, lpCtrl, 0);
         }
         break;
-    case 4:
+    case MYACT_DAMAGE:
         CheckMyStruggleStick(lpMy, lpCtrl);
         switch (lpMy->IndexAnim) {
         case 71:
@@ -233,7 +233,7 @@ static void MyThkPad(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
             break;
         }
         break;
-    case 13:
+    case MYACT_PULLIN:
         if (lpMy->IndexAnim == 121) {
             CheckMyStruggleStick(lpMy, lpCtrl);
             if (lpCtrl->key.LStruggle != lpCtrl->key.LStruggleB && lpMy->Pos[1] < 0.8f) {
@@ -281,7 +281,7 @@ static void MyThkPadMukade(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
         }
         else if (lpCtrl->key.lpPad->button.bit.Rup || lpCtrl->key.lpPad->button.bit.Rleft) {
             ChangeAnimParam(lpMy, 137, 0.0f);
-            lpCtrl->func.actID = 3;
+            lpCtrl->func.actID = MYACT_ATTACK;
             lpMy->AttackNo = 3;
         }
         break;
@@ -408,17 +408,17 @@ static int CheckMyTurnBack(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
     int i;
 
     switch (lpCtrl->func.actID) {
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 12:
-    case 13:
+    case MYACT_BACK:
+    case MYACT_ATTACK:
+    case MYACT_DAMAGE:
+    case MYACT_DEAD:
+    case MYACT_DOOR:
+    case MYACT_CONCENTRATE:
+    case MYACT_BLAST:
+    case MYACT_CROUCH:
+    case MYACT_JUMP:
+    case MYACT_FALL:
+    case MYACT_PULLIN:
         return 0;
     }
     if (lpCtrl->bBackDisable)
@@ -487,14 +487,14 @@ static unsigned int CheckMyAttackState(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
     if (CheckNowFade(6)) return 0;
 
     switch (lpCtrl->func.actID) {
-    case 0:
-    case 1:
-    case 2:
+    case MYACT_STAY:
+    case MYACT_WALK:
+    case MYACT_BACK:
         if (lpCtrl->key.lpPad->button.bit.R2) {
 
 
-            if (lpCtrl->key.lpPad->edge.bit.Rleft) lpFriend = &MdlMng[211];
-            else if (lpCtrl->key.lpPad->edge.bit.Rup) lpFriend = &MdlMng[212];
+            if (lpCtrl->key.lpPad->edge.bit.Rleft) lpFriend = &MdlMng[MDLMNG_EQUIP];
+            else if (lpCtrl->key.lpPad->edge.bit.Rup) lpFriend = &MdlMng[MDLMNG_EQUIP + 1];
 
 
             else
@@ -510,7 +510,7 @@ static unsigned int CheckMyAttackState(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
         if (lpCtrl->key.lpPad->edge.bit.Rleft && lpCtrl->UseWait[0] == 0) {
             AnimID = GetMyAttackAnim(lpMy, lpCtrl, 0);
             if (AnimID != lpMy->IndexAnim) {
-                lpCtrl->func.actID = 3;
+                lpCtrl->func.actID = MYACT_ATTACK;
                 ChangeAnimParam(lpMy, AnimID, 0.0f);
                 lpCtrl->btnId = 0;
                 sceVu0CopyVector(lpCtrl->SummonPos, lpMy->Pos);
@@ -520,7 +520,7 @@ static unsigned int CheckMyAttackState(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
         else if (lpCtrl->key.lpPad->edge.bit.Rup && lpCtrl->UseWait[1] == 0) {
             AnimID = GetMyAttackAnim(lpMy, lpCtrl, 1);
             if (AnimID != lpMy->IndexAnim) {
-                lpCtrl->func.actID = 3;
+                lpCtrl->func.actID = MYACT_ATTACK;
                 ChangeAnimParam(lpMy, AnimID, 0.0f);
                 lpCtrl->btnId = 1;
                 sceVu0CopyVector(lpCtrl->SummonPos, lpMy->Pos);
@@ -605,13 +605,13 @@ static unsigned int CheckMyCrouchState(struct _mdlmng *lpMy, MY_CTRL *lpCtrl)
     if (lpCtrl->bCrouchDisable) return 0;
 
     switch (lpCtrl->func.actID) {
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
+    case MYACT_ATTACK:
+    case MYACT_DAMAGE:
+    case MYACT_DEAD:
+    case MYACT_DOOR:
+    case MYACT_CONCENTRATE:
+    case MYACT_BLAST:
+    case MYACT_CROUCH:
         return 0;
     }
 
@@ -690,7 +690,7 @@ unsigned short GetMyAttackAnim(struct _mdlmng *lpMy, MY_CTRL *lpCtrl, int btn)
 
 
             if (lpEnePrm->sfxId == 0) {
-                if (MdlMng[211 + btn].bUse) return lpMy->IndexAnim;
+                if (MdlMng[btn + MDLMNG_EQUIP].bUse) return lpMy->IndexAnim;
             }
 
             if (GetSpiritNum(lpEnePrm->no) == 0) return lpMy->IndexAnim;
@@ -721,7 +721,7 @@ unsigned short GetMyAttackAnim(struct _mdlmng *lpMy, MY_CTRL *lpCtrl, int btn)
 void SetMyPadMode(int Mode)
 {
     int i;
-    MY_CTRL *lpCtrl = MdlMng[160].lpCtrlSt;
+    MY_CTRL *lpCtrl = MdlMng[MDLMNG_MY].lpCtrlSt;
 
 
     for (i = 0; i < 32; i++) lpCtrl->func.ThkFunc[i] = MyThkNone;
@@ -828,7 +828,7 @@ static struct _mdlmng *GetMyTargetEnemy(struct _mdlmng *lpMy, float MinDist)
     float ang;
     float MinAngDist = PI;
 
-    for (lpEne = &MdlMng[161]; lpEne != &MdlMng[211]; lpEne++) {
+    for (lpEne = &MdlMng[MDLMNG_ENE]; lpEne != &MdlMng[MDLMNG_EQUIP]; lpEne++) {
         if (lpEne->bUse) {
             lpEneCtrl = lpEne->lpCtrlSt;
             if (lpEne->Hp > 0 || lpEneCtrl->func.actID == ENEACT_REBIRTH) {

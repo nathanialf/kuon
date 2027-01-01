@@ -22,7 +22,7 @@ int sceCdRead(unsigned int lsn, unsigned int sectors, void *buf, CdRMode *mode)
     int size;
 
     if ((_sceCd_ee_read_mode & 1) == 0) {
-        if (sceCdNcmdDiskReady() == 6) {
+        if (sceCdNcmdDiskReady() == SCECdNotReady) {
             return 0;
         }
     }
@@ -38,13 +38,13 @@ int sceCdRead(unsigned int lsn, unsigned int sectors, void *buf, CdRMode *mode)
     sd->intr_data = _sceCd_rd_intr_data;
     sd->cur_pos = _sceCd_Read_cur_pos;
     switch (mode->datapattern) {
-    case 1:
+    case SCECdSecS2328:
         size = sectors * 2328;
         break;
-    case 2:
+    case SCECdSecS2340:
         size = sectors * 2340;
         break;
-    case 0:
+    case SCECdSecS2048:
     default:
         size = sectors * 2048;
         break;

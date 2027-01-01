@@ -2,14 +2,17 @@
 #include "Blast.h"
 #include "Camera.h"
 #include "ClothSimulator.h"
+#include "Dizzy.h"
 #include "Ene.h"
 #include "EtcEvent.h"
 #include "Fade.h"
 #include "File.h"
+#include "FrontEnd/FrontEnd_Card.h"
 #include "ItemMng.h"
 #include "KuonMsg.h"
 #include "Main.h"
 #include "Map.h"
+#include "MathUtil.h"
 #include "Memory.h"
 #include "Model.h"
 #include "My.h"
@@ -25,6 +28,7 @@
 #include "Sound/VagStm.h"
 #include "menu/KuonMenu.h"
 #include "menu/MenuTD.h"
+#include "msg_util.h"
 #include "sfx/Sfx.h"
 #include "sfx/SfxPLight.h"
 #include "sfx/SfxPostEffect.h"
@@ -35,21 +39,6 @@
 #include "sce/libvu0.h"
 #include "sce/stddef.h"
 #include "sce/string.h"
-
-/* Defined in sources whose headers are not in the tree yet. */
-extern sceVu0FVECTOR V0;
-void SetLightDizzy(int Mode);          /* Dizzy.c */
-void FECard_Enable_Draw(int bEnable_); /* FrontEnd/FrontEnd_Card.c */
-int Msg_GetDizzyOffFlag(void);         /* msg_util.c */
-
-/* What stands in the first element of the table of MdlMng a kind of model owns, with Event.h's. */
-#define MDLMNG_MAP 0       /* derived name */
-#define MDLMNG_OBJ 48      /* derived name */
-#define MDLMNG_ITEM 144    /* derived name */
-#define MDLMNG_MY 160      /* derived name */
-#define MDLMNG_ENE 161     /* derived name */
-#define MDLMNG_ENE_END 211 /* derived name */
-#define MDLMNG_RIDDLE 219  /* derived name */
 
 /* A script function's argument n as a float: the script keeps the bits. */
 #define SCR_ARG_F(ss, n) (*(float *)&(ss)->arg[n].val) /* derived name */
@@ -65,6 +54,17 @@ static unsigned char *gpScrBuf;
 
 static struct _mdlmng *GetScriptMdlMng(int MdlType, int CtrlId, int bCheck);
 static void SetScriptFunction(void);
+
+
+
+
+
+
+
+
+
+
+
 static void SCR_GetEventFlag(SCR_FIFO *ss);
 static void SCR_SetEventFlag(SCR_FIFO *ss);
 static void SCR_GetEventFlag8(SCR_FIFO *ss);
@@ -542,19 +542,19 @@ static void SCR_SetGoToEnding(SCR_FIFO *ss)
 
 
 static void SCR_CheckEnterCircle(SCR_FIFO *ss)
-{ struct _mdlmng *lpMdlMng; struct _mdlmng *lpStart; struct _mdlmng *lpEnd; float CircleX; float CircleZ; float CircleR; float x; float z;
-    float r;
+{ struct _mdlmng *lpMdlMng, *lpStart, *lpEnd;
+    float CircleX, CircleZ, CircleR, x, z, r;
     CircleX = SCR_ARG_F(ss, 1);
     CircleZ = SCR_ARG_F(ss, 2);
     CircleR = SCR_ARG_F(ss, 3);
 
 
-    switch (ss->arg[0].val) { case 0:
+    switch (ss->arg[0].val) { case MDLTYPE_MY:
         lpStart = &MdlMng[MDLMNG_MY]; lpEnd = &MdlMng[MDLMNG_MY + 1]; break;
-    case 1: lpStart = &MdlMng[MDLMNG_ENE]; lpEnd = &MdlMng[MDLMNG_ENE_END]; break;
-    case 2: lpStart = &MdlMng[MDLMNG_ENE_END]; lpEnd = &MdlMng[MDLMNG_RIDDLE]; break;
-    case 4: lpStart = &MdlMng[MDLMNG_OBJ]; lpEnd = &MdlMng[MDLMNG_ITEM]; break;
-    case 10: lpStart = &MdlMng[MDLMNG_ITEM]; lpEnd = &MdlMng[MDLMNG_MY]; break;
+    case MDLTYPE_ENE: lpStart = &MdlMng[MDLMNG_ENE]; lpEnd = &MdlMng[MDLMNG_EQUIP]; break;
+    case MDLTYPE_EQUIP: lpStart = &MdlMng[MDLMNG_EQUIP]; lpEnd = &MdlMng[MDLMNG_DRAMA]; break;
+    case MDLTYPE_OBJ: lpStart = &MdlMng[MDLMNG_OBJ]; lpEnd = &MdlMng[MDLMNG_ITEM]; break;
+    case MDLTYPE_ITEM: lpStart = &MdlMng[MDLMNG_ITEM]; lpEnd = &MdlMng[MDLMNG_MY]; break;
 
 
 
@@ -612,8 +612,8 @@ static void SCR_CheckEnterCircle(SCR_FIFO *ss)
 
 
 static void SCR_CheckEnterRectangle(SCR_FIFO *ss)
-{ struct _mdlmng *lpMdlMng; struct _mdlmng *lpStart; struct _mdlmng *lpEnd; float MinX; float MinZ; float MaxX;
-    float MaxZ;
+{ struct _mdlmng *lpMdlMng, *lpStart, *lpEnd;
+    float MinX, MinZ, MaxX, MaxZ;
     MinX = SCR_ARG_F(ss, 1);
     MinZ = SCR_ARG_F(ss, 2);
     MaxX = SCR_ARG_F(ss, 3);
@@ -630,11 +630,11 @@ static void SCR_CheckEnterRectangle(SCR_FIFO *ss)
     }
 
     switch (ss->arg[0].val) {
-    case 0: lpStart = &MdlMng[MDLMNG_MY]; lpEnd = &MdlMng[MDLMNG_MY + 1]; break;
-    case 1: lpStart = &MdlMng[MDLMNG_ENE]; lpEnd = &MdlMng[MDLMNG_ENE_END]; break;
-    case 2: lpStart = &MdlMng[MDLMNG_ENE_END]; lpEnd = &MdlMng[MDLMNG_RIDDLE]; break;
-    case 4: lpStart = &MdlMng[MDLMNG_OBJ]; lpEnd = &MdlMng[MDLMNG_ITEM]; break;
-    case 10: lpStart = &MdlMng[MDLMNG_ITEM]; lpEnd = &MdlMng[MDLMNG_MY]; break;
+    case MDLTYPE_MY: lpStart = &MdlMng[MDLMNG_MY]; lpEnd = &MdlMng[MDLMNG_MY + 1]; break;
+    case MDLTYPE_ENE: lpStart = &MdlMng[MDLMNG_ENE]; lpEnd = &MdlMng[MDLMNG_EQUIP]; break;
+    case MDLTYPE_EQUIP: lpStart = &MdlMng[MDLMNG_EQUIP]; lpEnd = &MdlMng[MDLMNG_DRAMA]; break;
+    case MDLTYPE_OBJ: lpStart = &MdlMng[MDLMNG_OBJ]; lpEnd = &MdlMng[MDLMNG_ITEM]; break;
+    case MDLTYPE_ITEM: lpStart = &MdlMng[MDLMNG_ITEM]; lpEnd = &MdlMng[MDLMNG_MY]; break;
 
 
 
@@ -689,8 +689,8 @@ static void SCR_CheckEnterRectangle(SCR_FIFO *ss)
 
 
 static void SCR_CheckEnterRectangleByCtrlId(SCR_FIFO *ss)
-{ struct _mdlmng *lpMdlMng; float MinX; float MinZ; float MaxX;
-    float MaxZ;
+{ struct _mdlmng *lpMdlMng;
+    float MinX, MinZ, MaxX, MaxZ;
     MinX = SCR_ARG_F(ss, 1);
     MinZ = SCR_ARG_F(ss, 2);
     MaxX = SCR_ARG_F(ss, 3);
@@ -978,15 +978,15 @@ static void SCR_StabilizeModelCloth(SCR_FIFO *ss)
 
 
 static void SCR_EneAppear(SCR_FIFO *ss)
-{ MAP_PARTS_INFO *lpParts; int MdlMngIndex; struct _mdlmng *lpMdlMng; int EneDataIndex; int EneNo;
-    lpParts = GetMapPartsInfoByCtrlId(2, ss->arg[1].val);
-    MdlMngIndex = GetMdlMngIndexByCtrlId(2, ss->arg[1].val);
+{ MAP_PARTS_INFO *lpParts; int MdlMngIndex; struct _mdlmng *lpMdlMng; int EneDataIndex, EneNo;
+    lpParts = GetMapPartsInfoByCtrlId(PARTS_ENE, ss->arg[1].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, ss->arg[1].val);
     lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_ENE];
 
 
     EneNo = ss->arg[0].val;
 
-    EneDataIndex = GetMdlDataIndexFromMapMdlInfo(2, EneNo);
+    EneDataIndex = GetMdlDataIndexFromMapMdlInfo(PARTS_ENE, EneNo);
 
     if (lpParts != NULL && EneDataIndex != -1) {
         EneAppear(EneNo, EneDataIndex, lpMdlMng, lpParts->Pos, lpParts->Ang[1], V1, 1,
@@ -1004,7 +1004,7 @@ static void SCR_EneAppear(SCR_FIFO *ss)
 
 static void SCR_CheckEneDead(SCR_FIFO *ss)
 { int MdlMngIndex;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(2, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, ss->arg[0].val);
 
 
     if (CheckEneDead(&MdlMng[MdlMngIndex + MDLMNG_ENE])) fsScr_SetPointerData(&ss->arg[1], 1);
@@ -1020,15 +1020,15 @@ static void SCR_CheckEneDead(SCR_FIFO *ss)
 
 
 static void SCR_EneAppearOutLogic(SCR_FIFO *ss)
-{ MAP_PARTS_INFO *lpParts; int MdlMngIndex; struct _mdlmng *lpMdlMng; int EneDataIndex; int EneNo;
-    lpParts = GetMapPartsInfoByCtrlId(2, ss->arg[1].val);
-    MdlMngIndex = GetMdlMngIndexByCtrlId(2, ss->arg[1].val);
+{ MAP_PARTS_INFO *lpParts; int MdlMngIndex; struct _mdlmng *lpMdlMng; int EneDataIndex, EneNo;
+    lpParts = GetMapPartsInfoByCtrlId(PARTS_ENE, ss->arg[1].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, ss->arg[1].val);
     lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_ENE];
 
 
     EneNo = ss->arg[0].val;
 
-    EneDataIndex = GetMdlDataIndexFromMapMdlInfo(2, EneNo);
+    EneDataIndex = GetMdlDataIndexFromMapMdlInfo(PARTS_ENE, EneNo);
 
     if (lpParts != NULL && EneDataIndex != -1) {
         EneAppear(EneNo, EneDataIndex, lpMdlMng, lpParts->Pos, lpParts->Ang[1], lpParts->Scl, 1,
@@ -1046,7 +1046,7 @@ static void SCR_EneAppearOutLogic(SCR_FIFO *ss)
 
 static void SCR_SetEneInLogic(SCR_FIFO *ss)
 { int MdlMngIndex; struct _mdlmng *lpMdlMng; ENECTRL *lpCtrl;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(2, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, ss->arg[0].val);
     lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_ENE];
     lpCtrl = lpMdlMng->lpCtrlSt;
 
@@ -1065,7 +1065,7 @@ static void SCR_SetEneInLogic(SCR_FIFO *ss)
 
 static void SCR_SetEneOutLogic(SCR_FIFO *ss)
 { int MdlMngIndex; struct _mdlmng *lpMdlMng; ENECTRL *lpCtrl;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(2, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, ss->arg[0].val);
     lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_ENE];
     lpCtrl = lpMdlMng->lpCtrlSt;
 
@@ -1096,7 +1096,7 @@ static void SCR_SetEneStop(SCR_FIFO *ss)
 
 static void SCR_SetEneDisableSearch(SCR_FIFO *ss)
 { int MdlMngIndex; struct _mdlmng *lpMdlMng; ENECTRL *lpCtrl;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(2, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, ss->arg[0].val);
     lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_ENE];
     lpCtrl = lpMdlMng->lpCtrlSt;
 
@@ -1115,7 +1115,7 @@ static void SCR_SetEneDisableSearch(SCR_FIFO *ss)
 
 static void SCR_SetEneHpRate(SCR_FIFO *ss)
 { int MdlMngIndex; struct _mdlmng *lpMdlMng;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(2, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, ss->arg[0].val);
     lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_ENE];
 
 
@@ -1133,7 +1133,7 @@ static void SCR_SetEneHpRate(SCR_FIFO *ss)
 
 static void SCR_SetEneRebirthTimes(SCR_FIFO *ss)
 { int MdlMngIndex; struct _mdlmng *lpMdlMng; ENECTRL *lpCtrl;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(2, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, ss->arg[0].val);
     lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_ENE];
     lpCtrl = lpMdlMng->lpCtrlSt;
 
@@ -1152,7 +1152,7 @@ static void SCR_SetEneRebirthTimes(SCR_FIFO *ss)
 
 static void SCR_CheckEneRebirth(SCR_FIFO *ss)
 { int MdlMngIndex;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(2, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, ss->arg[0].val);
 
 
     if (CheckEneRebirth(&MdlMng[MdlMngIndex + MDLMNG_ENE])) fsScr_SetPointerData(&ss->arg[1], 1);
@@ -1428,7 +1428,7 @@ static void SCR_SendMessageVoiceWithMdlAnim(SCR_FIFO *ss)
 
 static void SCR_StartDrama(SCR_FIFO *ss)
 {
-    SetFadeMng(3, (int[4]){0, 0, 0, 0}, 40, NULL, NULL, 0, 0);
+    SetFadeMng(FADE_DRAMA, (int[4]){0, 0, 0, 0}, 40, NULL, NULL, 0, 0);
     SetFadeDrama(ss->arg[1].val);
 
     ss->kind = 0;
@@ -1460,7 +1460,7 @@ static void SCR_CheckDrama(SCR_FIFO *ss)
 
 static void SCR_SetCamModePath(SCR_FIFO *ss)
 {
-    SetCamCtrlMode(0);
+    SetCamCtrlMode(CAM_CTRL_PATH);
 
     ss->kind = 0;
 }
@@ -1475,7 +1475,7 @@ static void SCR_SetCamModeFree(SCR_FIFO *ss)
 {
     sceVu0FVECTOR Pos;
     sceVu0FVECTOR Ang;
-    SetCamCtrlMode(1);
+    SetCamCtrlMode(CAM_CTRL_EVENT);
 
     Pos[0] = SCR_ARG_F(ss, 0);
     Pos[1] = SCR_ARG_F(ss, 1);
@@ -1905,7 +1905,7 @@ static void SCR_FadeInScreen(SCR_FIFO *ss)
     sceVu0IVECTOR Color = {0, 0, 0, 0};
 
     if (ss->arg[1].val == 1) *(FADE_COLOR *)Color = *(FADE_COLOR *)(int[4]){255, 255, 255, 0};
-    SetFadeMng(0, Color, ss->arg[0].val, NULL, NULL, 0, 0);
+    SetFadeMng(FADE_IN, Color, ss->arg[0].val, NULL, NULL, 0, 0);
 
     ss->kind = 0;
 }
@@ -1921,7 +1921,7 @@ static void SCR_FadeOutScreen(SCR_FIFO *ss)
     sceVu0IVECTOR Color = {0, 0, 0, 0};
 
     if (ss->arg[1].val == 1) *(FADE_COLOR *)Color = *(FADE_COLOR *)(int[4]){255, 255, 255, 0};
-    SetFadeMng(1, Color, ss->arg[0].val, NULL, NULL, 0, 0);
+    SetFadeMng(FADE_OUT, Color, ss->arg[0].val, NULL, NULL, 0, 0);
 
     ss->kind = 0;
 }
@@ -1937,7 +1937,7 @@ static void SCR_FadeOutInScreen(SCR_FIFO *ss)
     sceVu0IVECTOR Color = {0, 0, 0, 0};
 
     if (ss->arg[1].val == 3) *(FADE_COLOR *)Color = *(FADE_COLOR *)(int[4]){255, 255, 255, 0};
-    SetFadeMng(2, Color, ss->arg[0].val, NULL, NULL, ss->arg[1].val,
+    SetFadeMng(FADE_OUT_IN, Color, ss->arg[0].val, NULL, NULL, ss->arg[1].val,
                ss->arg[0].val - ss->arg[2].val);
     ss->kind = 0;
 }
@@ -1953,7 +1953,7 @@ static void SCR_FadeOutSceneLoad(SCR_FIFO *ss)
     sceVu0IVECTOR Color = {0, 0, 0, 0};
 
     if (ss->arg[2].val == 1) *(FADE_COLOR *)Color = *(FADE_COLOR *)(int[4]){255, 255, 255, 0};
-    SetFadeMng(6, Color, ss->arg[0].val, NULL, NULL, ss->arg[1].val, 0);
+    SetFadeMng(FADE_SCENE, Color, ss->arg[0].val, NULL, NULL, ss->arg[1].val, 0);
     SetFadeSceneLoad(ss->arg[3].val, ss->arg[4].val);
 
     ss->kind = 0;
@@ -1970,7 +1970,7 @@ static void SCR_FadeOutSceneLoad(SCR_FIFO *ss)
 
 static void SCR_SetObjPointLightOn(SCR_FIFO *ss)
 { int MdlMngIndex; struct _mdlmng *lpMdlMng;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(1, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, ss->arg[0].val);
     lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_OBJ];
 
     lpMdlMng->PLightIndex = GetFreePointLightIndex();
@@ -1987,7 +1987,7 @@ static void SCR_SetObjPointLightOn(SCR_FIFO *ss)
 
 static void SCR_SetObjPointLightOff(SCR_FIFO *ss)
 { int MdlMngIndex; struct _mdlmng *lpMdlMng;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(1, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, ss->arg[0].val);
     lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_OBJ];
 
     if (lpMdlMng->PLightIndex > 1) SetPointLightOff(lpMdlMng->PLightIndex);
@@ -2004,7 +2004,7 @@ static void SCR_SetObjPointLightOff(SCR_FIFO *ss)
 
 static void SCR_SetObjMovePathDirect(SCR_FIFO *ss)
 { int MdlMngIndex;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(1, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, ss->arg[0].val);
 
 
     SetObjMovePath(&MdlMng[MdlMngIndex + MDLMNG_OBJ], ss->arg[1].val, ss->arg[2].val, ss->arg[3].val);
@@ -2019,7 +2019,7 @@ static void SCR_SetObjMovePathDirect(SCR_FIFO *ss)
 
 static void SCR_FreeObjMovePath(SCR_FIFO *ss)
 { int MdlMngIndex;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(1, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, ss->arg[0].val);
 
 
     FreeObjMovePath(&MdlMng[MdlMngIndex + MDLMNG_OBJ]);
@@ -2034,7 +2034,7 @@ static void SCR_FreeObjMovePath(SCR_FIFO *ss)
 
 static void SCR_CheckObjMovePath(SCR_FIFO *ss)
 { int MdlMngIndex; struct _mdlmng *lpMdlMng; int Ret;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(1, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, ss->arg[0].val);
     lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_OBJ];
     Ret = 0;
 
@@ -2052,7 +2052,7 @@ static void SCR_CheckObjMovePath(SCR_FIFO *ss)
 
 static void SCR_SetObjTalkStart(SCR_FIFO *ss)
 { int MdlMngIndex;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(1, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, ss->arg[0].val);
 
 
     SetObjTalkStart(&MdlMng[MdlMngIndex + MDLMNG_OBJ], ss->arg[1].val, ss->arg[2].val, 0);
@@ -2067,7 +2067,7 @@ static void SCR_SetObjTalkStart(SCR_FIFO *ss)
 
 static void SCR_SetObjTalkStart2(SCR_FIFO *ss)
 { int MdlMngIndex;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(1, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, ss->arg[0].val);
 
 
     SetObjTalkStart(&MdlMng[MdlMngIndex + MDLMNG_OBJ], ss->arg[1].val, ss->arg[2].val, ss->arg[3].val);
@@ -2082,7 +2082,7 @@ static void SCR_SetObjTalkStart2(SCR_FIFO *ss)
 
 static void SCR_SetObjTalkEnd(SCR_FIFO *ss)
 { int MdlMngIndex;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(1, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, ss->arg[0].val);
 
 
     SetObjTalkEnd(&MdlMng[MdlMngIndex + MDLMNG_OBJ]);
@@ -2097,7 +2097,7 @@ static void SCR_SetObjTalkEnd(SCR_FIFO *ss)
 
 static void SCR_SetCaveFaceStart(SCR_FIFO *ss)
 { int MdlMngIndex;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(1, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, ss->arg[0].val);
 
 
     SetObjCaveFaceStart(&MdlMng[MdlMngIndex + MDLMNG_OBJ]);
@@ -2112,7 +2112,7 @@ static void SCR_SetCaveFaceStart(SCR_FIFO *ss)
 
 static void SCR_SetObjFollowMe(SCR_FIFO *ss)
 { int MdlMngIndex;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(1, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, ss->arg[0].val);
 
 
     SetObjFollowTarget(&MdlMng[MdlMngIndex + MDLMNG_OBJ], ss->arg[1].val, ss->arg[2].val, &MdlMng[MDLMNG_MY]);
@@ -2127,7 +2127,7 @@ static void SCR_SetObjFollowMe(SCR_FIFO *ss)
 
 static void SCR_FreeObjFollowMode(SCR_FIFO *ss)
 { int MdlMngIndex;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(1, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, ss->arg[0].val);
 
 
     FreeObjFollowTarget(&MdlMng[MdlMngIndex + MDLMNG_OBJ]);
@@ -2142,7 +2142,7 @@ static void SCR_FreeObjFollowMode(SCR_FIFO *ss)
 
 static void SCR_SetObjPointLightOn_Ex(SCR_FIFO *ss)
 { int MdlMngIndex; struct _mdlmng *lpMdlMng;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(1, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, ss->arg[0].val);
     lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_OBJ];
 
     lpMdlMng->hSfxPLight = SfxPLight_Create(ss->arg[7].val * 0.0166666f);
@@ -2163,7 +2163,7 @@ static void SCR_SetObjPointLightOn_Ex(SCR_FIFO *ss)
 
 static void SCR_SetObjPointLightOff_Ex(SCR_FIFO *ss)
 { int MdlMngIndex; struct _mdlmng *lpMdlMng;
-    MdlMngIndex = GetMdlMngIndexByCtrlId(1, ss->arg[0].val);
+    MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, ss->arg[0].val);
     lpMdlMng = &MdlMng[MdlMngIndex + MDLMNG_OBJ];
 
     if (lpMdlMng->hSfxPLight != 0xffff) {
@@ -2404,7 +2404,7 @@ static void SCR_SetFrontEndDraw(SCR_FIFO *ss)
 
 static void SCR_SetMovieLoad(SCR_FIFO *ss)
 {
-    SetFadeMng(7, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+    SetFadeMng(FADE_MOVIE, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
     SetFadeMovieLoad(ss->arg[0].val, ss->arg[1].val, ss->arg[2].val);
     ss->kind = 0;
 }
@@ -2626,25 +2626,25 @@ static struct _mdlmng *GetScriptMdlMng(int MdlType, int CtrlId, int bCheck)
     int MdlMngIndex;
 
     switch (MdlType) {
-    case 0:
+    case MDLTYPE_MY:
         lpMdlMng = &MdlMng[MDLMNG_MY];
         MdlMngIndex = 0;
         break;
-    case 1:
+    case MDLTYPE_ENE:
         lpMdlMng = &MdlMng[MDLMNG_ENE];
-        MdlMngIndex = GetMdlMngIndexByCtrlId(2, CtrlId);
+        MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ENE, CtrlId);
         break;
-    case 3:
+    case MDLTYPE_MAP:
         lpMdlMng = &MdlMng[MDLMNG_MAP];
-        MdlMngIndex = GetMdlMngIndexByCtrlId(0, CtrlId);
+        MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_MAP, CtrlId);
         break;
-    case 4:
+    case MDLTYPE_OBJ:
         lpMdlMng = &MdlMng[MDLMNG_OBJ];
-        MdlMngIndex = GetMdlMngIndexByCtrlId(1, CtrlId);
+        MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, CtrlId);
         break;
-    case 10:
+    case MDLTYPE_ITEM:
         lpMdlMng = &MdlMng[MDLMNG_ITEM];
-        MdlMngIndex = GetMdlMngIndexByCtrlId(7, CtrlId);
+        MdlMngIndex = GetMdlMngIndexByCtrlId(PARTS_ITEM, CtrlId);
         break;
 
     default:

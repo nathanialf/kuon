@@ -6,9 +6,6 @@
 #include <stdarg.h>
 #include <stdlib.h>
 
-/* newlib's struct __sbuf / struct __sFILE, laid out from this member's own
-   field offsets, with the newlib member names. */
-
 typedef int wchar_t;
 
 #define LONG 0x01
@@ -33,7 +30,6 @@ typedef int wchar_t;
 #define MAXEXP 308
 #define MAXFRACT 39
 #define BUF (MAXEXP + MAXFRACT + 3)
-#define EOF (-1)
 #define MAX_EXP_LEN 21 /* e, a sign and the 19 digits of a long */
 #define BufferEmpty (fp->r <= 0 && __srefill(fp))
 

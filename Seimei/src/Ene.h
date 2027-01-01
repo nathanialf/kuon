@@ -11,10 +11,7 @@
 #include "Model.h"
 #include "Pad.h"
 #include "My.h"
-
-#ifndef NULL
-#define NULL 0
-#endif
+#include "sce/stddef.h"
 
 /* Act IDs, the index of ThkFunc, ActFunc and SetActFunc; EneAct.c fills all but the jump. */
 #define ENEACT_STAY 0    /* derived name */
@@ -173,8 +170,6 @@ void SetChainDamage(struct _mdlmng *lpEne);
 
 /* Degrees to radians, with the constant the enemies' code uses. */
 #define DEG2RAD(deg) ((float)(deg) * 0.01745f) /* derived name */
-
-#define PI 3.14159265f /* derived name */
 
 /* The magnitude of x, which is evaluated twice. */
 #define ABS(x) (((x) < 0.0f) ? -(x) : (x)) /* derived name */

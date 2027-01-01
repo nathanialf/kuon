@@ -7,20 +7,13 @@
 #ifndef SCE_LIBKERNL_SIFRPC_H
 #define SCE_LIBKERNL_SIFRPC_H
 
-/* one SIF DMA transfer: the EE source, the IOP destination, the byte count
-   and the DMAC attribute bits.  src and dest are the bus addresses the DMAC
-   is handed, held as numbers: typed as pointers, _sceSifSendCmd's stores
-   into the record schedule differently from the ROM.  The attribute word is
-   reached through a union member.  Only the word member is known; the
-   developers' union may have carried a flag-bit view beside it. */
-typedef struct sceSifDmaData {
-    unsigned int src;
-    unsigned int dest;
-    int size;
-
-    union {
-        int attr;
-    } u;
+/* one SIF DMA transfer: the source and the destination as bus addresses, the
+   byte count and the DMAC's attribute bits */
+typedef struct {
+    unsigned int data;
+    unsigned int addr;
+    unsigned int size;
+    unsigned int mode;
 } sceSifDmaData;
 
 /* the function a client hands sceSifCallRpc, run when the reply lands */
@@ -105,17 +98,16 @@ void sceSifExecRequest(struct _sif_serve_data *sd);
 void sceSifExitCmd(void);
 int sceSifFreeIopHeap(int addr);
 
-unsigned int
-sceSifGetReg(unsigned int reg); /* the register number is unsigned, see sceSifResetIop */
+unsigned int sceSifGetReg(unsigned int reg);
 
 int sceSifInitIopHeap(void);
 void sceSifInitRpc(int mode);
 int sceSifLoadFileReset(void);
-int sceSifLoadModule(void *name, int arglen, const char *args);
-int sceSifLoadStartModuleBuffer(void *addr, int arglen, int args, void *ret);
+int sceSifLoadModule(const char *name, int arglen, const char *args);
+int sceSifLoadStartModuleBuffer(void *addr, int arglen, const char *args, int *result);
 int sceSifRebootIop(const char *img);
-int sceSifSetDma(struct sceSifDmaData *sdd, int len);
-unsigned int sceSifSetReg(int reg, int val); /* returns a value */
+int sceSifSetDma(sceSifDmaData *sdd, int len);
+unsigned int sceSifSetReg(int reg, int val);
 int sceSifSyncIop(void);
 void sceSifWriteBackDCache(void *addr, int len);
 void sceSifExitRpc(void);

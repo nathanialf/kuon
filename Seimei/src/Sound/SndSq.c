@@ -474,7 +474,7 @@ int SND_SqPlay(SND_PORT Port, int iBlockNum)
 
 void SND_SqSetVolume(int iVolume)
 {
-    SND_CLAMP(iVolume, 0, 127)
+    SND_CLAMP(iVolume, 0, SND_SQ_VOLUME_MAX)
 
     g_pSndMng->ucSqVolume = iVolume;
 }

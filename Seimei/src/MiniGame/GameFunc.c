@@ -941,12 +941,12 @@ static void MGDiceThrowCPU(void)
 
 }
 
+
+
 /*
  * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
- * information has one char[256] more than there are variables of that type. Lines 984 to 1034 are
- * free, and the compiler's numbers are short between MGDiceThrowCPU and MGViewResult. Each of
- * these has the one use that lists it; the form of the uses and the name are derived, and what the
- * function did is not known.
+ * information has one char[256] more than there are variables of that type. It has the one use that
+ * lists it; the form of the use and the name are derived, and what the function did is not known.
  */
 static void MGDiceThrowCPU1(void) /* derived name */
 {
@@ -1146,7 +1146,7 @@ void MGComplsionText(void)
     unsigned char *MenuPos = GetMenuPos();
 
     MGFontPrintXYSclColShadow(116.0f, 175.0f, 0.8f, 0.8f, FontCol, ShadowCol,
-                              gsGameEndMsg[0]);
+                              (char *)gsGameEndMsg[0]);
 
 
 
@@ -1164,7 +1164,7 @@ void MGComplsionText(void)
 
 
         MGFontPrintXYSclColShadow(229.0f, 245.0f, 0.8f, 0.8f, UnchoiceCol, ShadowCol,
-                                  gsGameEndMsg[2]);
+                                  (char *)gsGameEndMsg[2]);
 
 
 
@@ -1182,7 +1182,7 @@ void MGComplsionText(void)
 
 
         MGFontPrintXYSclColShadow(229.0f, 245.0f, 0.8f, 0.8f, NoCol, ShadowCol,
-                                  gsGameEndMsg[2]);
+                                  (char *)gsGameEndMsg[2]);
 
 
 
@@ -1484,10 +1484,10 @@ static void MGTutorialOnmoreText(void)
 static void MGTutorialMenuText(FONT_COLOR MenuCol, FONT_COLOR AgainCol,
                                FONT_COLOR ShadowCol) /* derived name */
 {
-        MGFontPrintXYSclColShadow(206.0f, 220.0f, 0.8f, 0.8f, MenuCol, ShadowCol,
-                                  "メニューへ");
-        MGFontPrintXYSclColShadow(169.0f, 245.0f, 0.8f, 0.8f, AgainCol, ShadowCol,
-                                  "もう一度説明を聞く");
+    MGFontPrintXYSclColShadow(206.0f, 220.0f, 0.8f, 0.8f, MenuCol, ShadowCol,
+                              "メニューへ");
+    MGFontPrintXYSclColShadow(169.0f, 245.0f, 0.8f, 0.8f, AgainCol, ShadowCol,
+                              "もう一度説明を聞く");
 }
 
 

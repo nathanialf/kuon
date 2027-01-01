@@ -10,13 +10,16 @@
 #include "ClothSimulator.h"
 #include "Draw.h"
 #include "DrawMng.h"
+#include "Event.h"
 #include "File.h"
 #include "Font.h"
 #include "FsFont.h"
 #include "KnMenuWind.h"
 #include "KuonMsg.h"
 #include "Main.h"
+#include "MathUtil.h"
 #include "Memory.h"
+#include "MenuCtrl.h"
 #include "MenuTD.h"
 #include "Model.h"
 #include "Pad.h"
@@ -32,11 +35,11 @@
 #include "sce/math.h"
 #include "sce/stdlib.h"
 #include "sfx/SfxDraw.h"
+#include "util.h"
 
 #define MENU_MODEL_NUM 15   /* derived name */
 #define MENU_MODEL_MNG 754  /* derived name: the first model of the menus in MdlMng */
 #define MENU_MODEL_DATA 272 /* derived name: the first model of the menus in MdlData */
-#define PI 3.14159265f      /* derived name */
 
 struct _KMM_DATA_ST {
     int draw_on; /* 0 */
@@ -48,8 +51,6 @@ struct _KN_MENU_MODEL_MNG_ST {
     unsigned char **pKnMenuModelFileBuf;          /* 32 */
     struct _KMM_DATA_ST KMM_Data[MENU_MODEL_NUM]; /* 36 */
 };
-
-extern sceVu0FMATRIX g_UnitMat; /* String.c */
 
 static struct _KN_MENU_MODEL_MNG_ST s_KnMenuModelMng;
 static struct _KN_MENU_MODEL_MNG_ST *pKnMenuModelMng = &s_KnMenuModelMng;
@@ -69,7 +70,6 @@ void *s_pClothMdlTexList = 0;
 void *s_GetItemBG = 0;
 
 static void KnMenuMedelDrawMap(void);
-
 
 
 
@@ -136,7 +136,6 @@ static int s_ctrler_state_init_on = 1;
 
 
 
-
 sceVu0FVECTOR s_mm_cam_pos = {0};
 sceVu0FVECTOR s_mm_cam_target_pos = {0};
 
@@ -169,7 +168,8 @@ static void AddMmCamTargetPos(float x, float y)
 
 /* derived name: move a row of the main menu towards its place */
 #define MOVE_MODEL(id)                                                                             \
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 3)                             \
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 &&                                         \
+        state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_START)                                       \
     {                                                                                              \
         for (j = 0; j < 12; j++)                                                                   \
         {                                                                                          \
@@ -208,7 +208,7 @@ void KnMenuModelMng_ResetCtrlerAnim(void)
         ChangeAnimParam(pMdlMng, 5, 0.0f);
         fsvu0_CopyVectorF(pMdlMng->Pos, MenuModelDefPos[14]);
         fsvu0_CopyVectorF(pMdlMng->Ang, g_ZeroVec);
-        pMdlMng->Ang[1] = 0.682954967f;
+        pMdlMng->Ang[1] = PI / 4.6f;
         break;
     }
 }
@@ -232,7 +232,7 @@ void Menu_SetMmCamPos(int pos_tex_id, int target_tex_id, int cursol_pos_on)
     {
         sceVu0FVECTOR my_pos;
 
-        fsvu0_CopyVectorF(my_pos, MdlMng[160].Pos);
+        fsvu0_CopyVectorF(my_pos, MdlMng[MDLMNG_MY].Pos);
         if (GameSt.sceneNo >= 51 && GameSt.sceneNo < 60)
         {
 
@@ -241,9 +241,9 @@ void Menu_SetMmCamPos(int pos_tex_id, int target_tex_id, int cursol_pos_on)
 
 
 
-            my_pos[0] -= -3.00372028f;
-            my_pos[1] -= 0.59543699f;
-            my_pos[2] -= -43.0023041f;
+            my_pos[0] -= -3.0037203f;
+            my_pos[1] -= 0.595437f;
+            my_pos[2] -= -43.002304f;
         }
         s_mm_cam_target_pos[0] = my_pos[0];
         s_mm_cam_target_pos[1] = my_pos[2];
@@ -441,7 +441,7 @@ int KnMenuModelMng_Update(void)
                             ChangeAnimParam(pMdlMng, 5, 0.0f);
                             fsvu0_CopyVectorF(pMdlMng->Pos, MenuModelDefPos[i]);
                             fsvu0_CopyVectorF(pMdlMng->Ang, g_ZeroVec);
-                            pMdlMng->Ang[1] = 0.682954967f;
+                            pMdlMng->Ang[1] = PI / 4.6f;
                             CsMngRtaSetMat((unsigned int)pMdlMng, g_UnitMat,
                                            RTA_MNG__SET_MAT_TYPE__INIT);
                         }
@@ -465,7 +465,7 @@ int KnMenuModelMng_Update(void)
                                 break; }
                                 fsvu0_CopyVectorF(pMdlMng->Pos, MenuModelDefPos[i]);
                                 fsvu0_CopyVectorF(pMdlMng->Ang, g_ZeroVec);
-                                pMdlMng->Ang[1] = 0.682954967f;
+                                pMdlMng->Ang[1] = PI / 4.6f;
                                 s_ctrler_state_counter = 2;
                             }
                         }
@@ -484,8 +484,8 @@ int KnMenuModelMng_Update(void)
                         case MSSDT_DOWN:
                             break;
                         case MSSDT_LEFT:
-                            MdlMng[MENU_MODEL_MNG + i].Ang[1] -= 0.0314159282f; break;
-                        case MSSDT_RIGHT: MdlMng[MENU_MODEL_MNG + i].Ang[1] += 0.0314159282f;
+                            MdlMng[MENU_MODEL_MNG + i].Ang[1] -= 0.01f * PI; break;
+                        case MSSDT_RIGHT: MdlMng[MENU_MODEL_MNG + i].Ang[1] += 0.01f * PI;
                             break;
                         }
                     }
@@ -605,12 +605,12 @@ int KnMenuModelMng_Draw(void)
         static sceVu0FVECTOR pl_pos = {-1.0f, 0.3f, 14.25f, 1.0f};
 
 
-        if (GameSt.GameMode != 2) { return 1; }
+        if (GameSt.GameMode != GAME_MODE_MENU) { return 1; }
 
 
         SetCameraPos(camPos);
         SetCameraAng(camAng);
-        SetCameraFov(0.436332345f);
+        SetCameraFov(25.0f / 180.0f * PI);
 
 
         DrawCalcView();
@@ -1024,7 +1024,7 @@ static void KnMenuMedelDrawMap(void)
 
 
 
-            flicker_speed = 0.05f * (0.01f * (float)MdlMng[160].Hp);
+            flicker_speed = 0.05f * (0.01f * (float)MdlMng[MDLMNG_MY].Hp);
 
 
             flicker = sinf(flicker_timer);
@@ -1218,7 +1218,7 @@ static void KnMenuMedelDrawMap(void)
 
 
 
-                struct _mdlmng *lpMy = &MdlMng[160];
+                struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
 
                 TEX_MNG *pTex = GetTexMngByName(0, "point00.tm2");
 
@@ -1229,9 +1229,9 @@ static void KnMenuMedelDrawMap(void)
                 Menu_GetTexCenter(Menu_GetTexId_now(), tex_pos_offset);
                 if (GameSt.sceneNo >= 51 && GameSt.sceneNo < 60)
                 {
-                    my_pos[0] -= -3.00372028f;
-                    my_pos[1] -= 0.59543699f;
-                    my_pos[2] -= -43.0023041f;
+                    my_pos[0] -= -3.0037203f;
+                    my_pos[1] -= 0.595437f;
+                    my_pos[2] -= -43.002304f;
                 }
                 tex_pos_offset[0] = (my_pos[0] - s_mm_cam_pos[0]) / tex_pos_offset[2];
                 tex_pos_offset[0] *= 512.0f;
@@ -1665,29 +1665,29 @@ void Menu_SetModelState(int menu_id, int ctrl_id, int state, union _VARIABLE_UN 
 
 
     int cur = KnMenuMng_GetCursorId(KUON_MENU__MAIN_MENU, 0); unsigned int j;
-    if (state == 8) { MenuModelPosState[1] = 1; }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 8) { MenuModelPosState[2] = !(pVariable->_s32 >= 0 && cur == 0); }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 8) { MenuModelPosState[3] = !(pVariable->_s32 >= 0 && cur == 6); }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 8) { MenuModelPosState[4] = !(pVariable->_s32 >= 0 && cur == 12); }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 8) { MenuModelPosState[5] = !(pVariable->_s32 >= 0 && cur == 18); }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 8) { MenuModelPosState[6] = !(pVariable->_s32 >= 0 && cur == 24); }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 8) { MenuModelPosState[7] = !(pVariable->_s32 >= 0 && cur == 30); }
+    if (state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END_INIT) { MenuModelPosState[1] = 1; }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END_INIT) { MenuModelPosState[2] = !(pVariable->_s32 >= 0 && cur == 0); }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END_INIT) { MenuModelPosState[3] = !(pVariable->_s32 >= 0 && cur == 6); }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END_INIT) { MenuModelPosState[4] = !(pVariable->_s32 >= 0 && cur == 12); }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END_INIT) { MenuModelPosState[5] = !(pVariable->_s32 >= 0 && cur == 18); }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END_INIT) { MenuModelPosState[6] = !(pVariable->_s32 >= 0 && cur == 24); }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_END_INIT) { MenuModelPosState[7] = !(pVariable->_s32 >= 0 && cur == 30); }
 
-    if (state == 11) { MenuModelPosState[1] = 3; }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 11) { MenuModelPosState[2] = 9; }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 11) { MenuModelPosState[3] = 8; }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 11) { MenuModelPosState[4] = 7; }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 11) { MenuModelPosState[5] = 6; }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 11) { MenuModelPosState[6] = 5; }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 11) { MenuModelPosState[7] = 4; }
+    if (state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_TERMINATE) { MenuModelPosState[1] = 3; }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_TERMINATE) { MenuModelPosState[2] = 9; }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_TERMINATE) { MenuModelPosState[3] = 8; }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_TERMINATE) { MenuModelPosState[4] = 7; }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_TERMINATE) { MenuModelPosState[5] = 6; }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_TERMINATE) { MenuModelPosState[6] = 5; }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_TERMINATE) { MenuModelPosState[7] = 4; }
 
-    if (state == 6) { MenuModelPosState[1] = 0; }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 6) { MenuModelPosState[2] = 0; }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 6) { MenuModelPosState[3] = 0; }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 6) { MenuModelPosState[4] = 0; }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 6) { MenuModelPosState[5] = 0; }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 6) { MenuModelPosState[6] = 0; }
-    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == 6) { MenuModelPosState[7] = 0; }
+    if (state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT) { MenuModelPosState[1] = 0; }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT) { MenuModelPosState[2] = 0; }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT) { MenuModelPosState[3] = 0; }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT) { MenuModelPosState[4] = 0; }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT) { MenuModelPosState[5] = 0; }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT) { MenuModelPosState[6] = 0; }
+    if (menu_id == KUON_MENU__MAIN_MENU && ctrl_id == 0 && state == MENU_CTRL_MNG__MENU_CTRL_STATE__EXEC_WAIT) { MenuModelPosState[7] = 0; }
 
 
 

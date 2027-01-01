@@ -72,7 +72,7 @@ void Math_VectorToAngleXY(float *Ang, float *Vec)
     }
 
     Ang[1] = atan2f(Vec[0], Vec[2]);
-    Ang[2] = 0.0f, Ang[3] = 0.0f;
+    Ang[2] = 0.0f; Ang[3] = 0.0f;
 }
 
 
