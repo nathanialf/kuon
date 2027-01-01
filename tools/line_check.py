@@ -68,6 +68,7 @@ from __future__ import annotations
 import collections
 import os
 import re
+import shlex
 import struct
 import subprocess
 import sys
@@ -79,9 +80,11 @@ from elftools.elf.elffile import ELFFile  # noqa: E402
 import debug_dump  # noqa: E402
 import gen_data_inc  # noqa: E402
 import kuon_version  # noqa: E402
-from gen_link import base_image, obj_path, read_matched  # noqa: E402
+import version_text  # noqa: E402
+from compile_game import compile_sources  # noqa: E402
+from kuon_elf import base_image, obj_path, read_link_order  # noqa: E402
 from gen_ninja import read_flags  # noqa: E402
-from quick_diff import KEEP, mwcc_command  # noqa: E402
+from quick_diff import KEEP  # noqa: E402
 
 ROOT = kuon_version.ROOT
 VERDICTS = ("equal", "rows", "format", "unclear", "text", "unproven")
@@ -120,14 +123,12 @@ def compile_g(p, src, flags, text=None, kind="g", extra=("-g",)):
     out.parent.mkdir(parents=True, exist_ok=True)
     obj = out.with_suffix(".o")
     obj.unlink(missing_ok=True)
-    cmd = mwcc_command(p, src, obj, flags, *extra)
+    include = ()
     if text is not None:
         out.write_text(text, encoding="latin-1")
-        cmd[-1] = os.path.relpath(out, ROOT)
-        after = cmd.index("src/Seimei") + 1
-        cmd[after:after] = ["-i", os.path.dirname(src)]
-    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, errors="replace",
-                       env={**os.environ, "MWCIncludes": "src/include"})
+        include = (os.path.dirname(src),)
+        src = os.path.relpath(out, ROOT)
+    r = compile_sources(p, {src: obj}, shlex.split(flags), *extra, include=include)
     if r.returncode or not obj.exists():
         raise RuntimeError(f"does not compile ({kind}): " + " ".join((r.stdout + r.stderr).split())[:300])
     return obj
@@ -313,7 +314,7 @@ class Text:
 def check(p, dump, image, src, flags, landed):
     """(problem or None, results, facts of the file)."""
     unit = next((u for path, u in dump.files.items() if path.replace("\\", "/").endswith(
-        "/Seimei/" + src.removeprefix("src/Seimei/"))), None)
+        "/" + src)), None)
     if unit is None:
         return "no such source file in the base's .debug", [], {}
     plain = Obj(obj_path(p["build"], src) if landed else compile_g(p, src, flags, None, "plain", ()))
@@ -321,7 +322,7 @@ def check(p, dump, image, src, flags, landed):
     changed = alloc_changes(plain.alloc, ours.alloc)
     if changed:
         return "-g changes allocated sections: " + "; ".join(changed), [], {}
-    text = Text((ROOT / src).read_text(encoding="latin-1"))
+    text = Text(version_text.read(src, p["slug"]))
     single = Obj(compile_g(p, src, flags, text.exploded(), "tokens"))
     changed = alloc_changes(plain.alloc, single.alloc)
     if changed:
@@ -408,10 +409,10 @@ def compare(p, named):
     """(sources, {source: what check() gives}, landed mwcc sources) of the named
     files, or of every landed game file, whose detail goes to line_check.txt."""
     flags = read_flags(p["flags"])
-    landed = {r[3] for r in read_matched(p["matched"])}
+    landed = set(read_link_order())
     row = {s: next((f for pre, f in flags if s.startswith(pre)), ("none", "")) for s in landed | set(named)}
     game = [s for s in sorted(landed) if row[s][0] == "mwcc"]
-    sources = named or [s for s in game if s.startswith("src/Seimei/")]
+    sources = named or [s for s in game if s.startswith("Seimei/")]
     for s in named:
         if row[s][0] != "mwcc" or not (ROOT / s).exists():
             raise SystemExit(f"line_check: {s} is not a game source")
@@ -477,7 +478,7 @@ def main() -> int:
         for s in sorted(ok, key=lambda s: score(s), reverse=True)[:10]:
             print("  {}: {} {} {}  of {}".format(s, *score(s), len(done[s][1])))
         print(f"detail: {(p['build'] / 'line_check.txt').relative_to(ROOT)} (untracked); not checked, no debug information in the base: "
-              f"{len(game) - len(sources)} mwcc source(s) outside src/Seimei/")
+              f"{len(game) - len(sources)} mwcc source(s) outside Seimei/")
     return 1 if len(ok) != len(sources) else 0
 
 

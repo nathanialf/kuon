@@ -1,6 +1,9 @@
 # Repo C style, matched to the existing sources (4-space indent, K&R braces,
 # pointer stars on the name). Whitespace and line breaks only: the byte gate
-# proves formatting never changes the ELF. Run tools/format.sh.
+# proves formatting never changes the ELF. Run tools/format.sh. In the game's
+# sources the line breaks and blank lines follow the base's line tables, which no
+# setting here can say: tools/layout_lines.py lays them out and takes the indents
+# and the spaces within a line from this file.
 BasedOnStyle: LLVM
 Language: Cpp
 IndentWidth: 4

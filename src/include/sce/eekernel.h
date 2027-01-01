@@ -1,0 +1,122 @@
+/*
+ * sce/eekernel.h
+ *
+ * The EE kernel calls and the thread, semaphore and interrupt calls libkernl
+ * puts over them, under the public name of the PS2 SDK header for them
+ * (eekernel.h).  Each declaration is the call's public signature as the public
+ * ps2sdk headers spell it (ee/kernel/include/kernel.h), in the SDK's own type
+ * names.  Nothing here is copied from an SDK header.
+ */
+#ifndef SCE_LIBKERNL_EEKERNEL_H
+#define SCE_LIBKERNL_EEKERNEL_H
+
+/* The kernel's parameter records, laid out as the public EE kernel ABI has
+   them (ps2sdk ee/kernel/include/kernel.h: ee_sema_t, ee_thread_t and
+   ee_thread_status_t).  The record names are the ones the SDK's public API
+   is spelled with; the field names are derived from what the kernel does with
+   them.  One ThreadParam serves CreateThread and ReferThreadStatus, 0x30 bytes
+   as libcdvd's status buffer is; the last three words are written only by
+   ReferThreadStatus. */
+struct SemaParam {
+    int currentCount;    /* 0x00 */
+    int maxCount;        /* 0x04 */
+    int initCount;       /* 0x08 */
+    int numWaitThreads;  /* 0x0C */
+    unsigned int attr;   /* 0x10 */
+    unsigned int option; /* 0x14 */
+};
+
+struct ThreadParam {
+    int status;            /* 0x00 */
+    void (*entry)(void *); /* 0x04 */
+    void *stack;           /* 0x08 */
+    int stackSize;         /* 0x0C */
+    void *gpReg;           /* 0x10 */
+    int initPriority;      /* 0x14 */
+    int currentPriority;   /* 0x18 */
+    unsigned int attr;     /* 0x1C */
+    unsigned int option;   /* 0x20 */
+    int waitType;          /* 0x24 */
+    int waitId;            /* 0x28 */
+    int wakeupCount;       /* 0x2C */
+};
+
+/* Interrupt control (public signatures, ps2sdk kernel.h). */
+int AddIntcHandler(int cause, int (*handler)(int cause), int next);
+int RemoveIntcHandler(int cause, int id);
+int AddIntcHandler2(int cause, int (*handler)(int cause), int next, void *arg);
+int AddDmacHandler2(int channel, int (*handler)(int channel, void *arg, void *addr), int next,
+                    void *arg);
+int AddDmacHandler(int channel, int (*handler)(int channel), int next);
+int RemoveDmacHandler(int channel, int id);
+int EnableIntc(int cause);
+int DisableIntc(int cause);
+int EnableDmac(int channel);
+int DisableDmac(int channel);
+int _EnableIntc(int cause);
+int _DisableIntc(int cause);
+int _EnableDmac(int channel);
+int _DisableDmac(int channel);
+int _iEnableIntc(int cause);
+int _iDisableIntc(int cause);
+int _iEnableDmac(int channel);
+int _iDisableDmac(int channel);
+int iEnableIntc(int cause);
+int iDisableIntc(int cause);
+int iEnableDmac(int channel);
+int iDisableDmac(int channel);
+
+int SetAlarm(unsigned short time, void (*handler)(int id, unsigned short time, void *arg),
+             void *arg);
+
+int DIntr(void);
+int EIntr(void);
+/* Threads. */
+int CreateThread(struct ThreadParam *param);
+int DeleteThread(int id);
+int StartThread(int id, void *arg);
+void ExitThread(void);
+void ExitDeleteThread(void);
+int TerminateThread(int id);
+int ChangeThreadPriority(int id, int priority);
+int RotateThreadReadyQueue(int priority);
+int GetThreadId(void);
+int ReferThreadStatus(int id, struct ThreadParam *info);
+int SleepThread(void);
+int WakeupThread(int id);
+int iWakeupThread(int id);
+int CancelWakeupThread(int id);
+int SuspendThread(int id);
+int ResumeThread(int id);
+int DelayThread(unsigned int usec);
+/* Semaphores. */
+int CreateSema(struct SemaParam *param);
+int DeleteSema(int sema);
+int SignalSema(int sema);
+int iSignalSema(int sema);
+int WaitSema(int sema);
+int PollSema(int sema);
+int ReferSemaStatus(int sema, struct SemaParam *info);
+/* Miscellany. */
+void Exit(int status);
+int _ExecPS2(void *entry, void *gp, int argc, char **argv);
+void _Exit(int status);
+void _LoadExecPS2(char *name, int argc, char **argv);
+void _ExecOSD(int argc, char **argv);
+void SetOsdConfigParam(void *config);
+void GetOsdConfigParam(void *config);
+void FlushCache(int operation);
+int GetMemorySize(void);
+int _InitTLB(void);
+void SyncDCache(void *start, void *end);
+unsigned int GsGetIMR(void);
+unsigned int GsPutIMR(unsigned int imr);
+void SetGsCrt(short interlace, short omode, short ffmd);
+void SetVSyncFlag(unsigned int *flag, unsigned long *csr);
+void SetVTLBRefillHandler(int cause, void *handler);
+void SetVCommonHandler(int cause, void *handler);
+void VSync(void);
+long long VSync2(void);
+void scePrintf(char *fmt, ...);
+
+#endif /* SCE_LIBKERNL_EEKERNEL_H */

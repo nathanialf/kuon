@@ -1,0 +1,4007 @@
+#include "Title.h"
+#include "Anim.h"
+#include "Camera.h"
+#include "ClothSimulator.h"
+#include "Draw.h"
+#include "DrawMng.h"
+#include "Fade.h"
+#include "File.h"
+#include "Filter.h"
+#include "Font.h"
+#include "FsFont.h"
+#include "FsFontRect.h"
+#include "Game.h"
+#include "KuonMsg.h"
+#include "Main.h"
+#include "Memory.h"
+#include "MemoryCard.h"
+#include "Model.h"
+#include "Movie.h"
+#include "My.h"
+#include "Packet.h"
+#include "Pad.h"
+#include "PointLight.h"
+#include "Scene.h"
+#include "Sound/Snd.h"
+#include "Sound/SndVoice.h"
+#include "Sound/VagStm.h"
+#include "Sprite.h"
+#include "Tex.h"
+#include "fslibpa2.h"
+#include "menu/KnMenuWind.h"
+#include "menu/KuonMenu.h"
+#include "menu/menu_util.h"
+#include "sce/math.h"
+#include "sce/stdio.h"
+#include "sce/stdlib.h"
+#include "sce/string.h"
+#include "util.h"
+
+#define PI 3.14159265f                     /* derived name */
+#define ABS(x) (((x) < 0.0f) ? -(x) : (x)) /* derived name */
+#define DEG2RAD(x) ((x) / 180.0f * PI)     /* derived name */
+
+/* TitleMng's State. Derived names. */
+#define TITLE_LOGO1_IN 0
+#define TITLE_LOGO1 1
+#define TITLE_LOGO1_OUT 2
+#define TITLE_LOGO2_IN 3
+#define TITLE_LOGO2 4
+#define TITLE_LOGO2_OUT 5
+#define TITLE_LOGO3_IN 6
+#define TITLE_LOGO3 7
+#define TITLE_LOGO3_OUT 8
+#define TITLE_IN 12
+#define TITLE_START 13
+#define TITLE_OUT 14
+#define TITLE_SELECT_IN 15
+#define TITLE_SELECT 16
+#define TITLE_SELECT_OUT 17
+#define TITLE_LOAD_MENU 18
+#define TITLE_OPTION_MENU 19
+#define TITLE_END_SAVE_MENU 20
+#define TITLE_CHAPTER_IN 24
+#define TITLE_CHAPTER 25
+#define TITLE_CHAPTER_OUT 26
+#define TITLE_MODE_IN 27
+#define TITLE_MODE 28
+#define TITLE_MODE_YESNO 29
+#define TITLE_MODE_OUT 30
+#define TITLE_BRIGHTNESS_IN 31
+#define TITLE_BRIGHTNESS 32
+#define TITLE_BRIGHTNESS_YESNO 33
+#define TITLE_BRIGHTNESS_OUT 34
+#define TITLE_STORY_IN 35
+#define TITLE_STORY 36
+#define TITLE_STORY_OUT 37
+#define TITLE_SAVED_IN 38
+#define TITLE_SAVED 39
+#define TITLE_SAVED_OUT 40
+#define TITLE_CARD_CHECK 41
+#define TITLE_CARD_CHECK_WAIT 42
+#define TITLE_CARD_SYSTEM_WAIT 43
+#define TITLE_CARD_YESNO 44
+#define TITLE_CLEAR_CHECK 45
+#define TITLE_CLEAR_CHECK_WAIT 46
+#define TITLE_CLEAR_SYSTEM_WAIT 47
+#define TITLE_FILE_WAIT 49
+#define TITLE_END 50
+
+/* Where a picture is drawn and what part of its texture it is. */
+typedef struct {
+    short x;
+    short y;
+    short w;
+    short h;
+    short u;
+    short v;
+    unsigned char Mode;
+    unsigned char unused[3];
+} TEXPOS; /* derived name */
+
+typedef struct {
+    short X;
+    short Y;
+    int MsgID;
+} TITLE_MESSAGE; /* derived name */
+
+/* A place of the title's menu, for each of its three pictures. */
+typedef struct {
+    short Pos[3][2];
+    float Scale;
+    unsigned char Alpha;
+} CURSOR_INFO; /* derived name */
+
+typedef struct {
+    unsigned char State;
+    unsigned char NextState;
+    short Counter;
+    unsigned char TitleNo;
+    unsigned char BGMStart;
+    unsigned char Select;
+    unsigned char Port;
+    unsigned char MaxChapter;
+    unsigned char MaxLevel[3];
+    unsigned char MaxEquip;
+    unsigned char MaxPenance;
+    unsigned char SelectMode;
+    unsigned char MoviePlay;
+    unsigned char Flicker;
+    unsigned char LogoAlpha;
+    unsigned char StartAlpha;
+    unsigned char SelectFlag;
+    float SelectRate;
+    float SelectAlpha;
+    float ChapterScale[3];
+    unsigned char ChapterAlpha[3];
+    unsigned char ChapterShadow[3];
+    unsigned char ChapterLight[3];
+    unsigned char MaruAlpha;
+    unsigned char LoadModel;
+    unsigned char YesNo;
+    unsigned char MsgNo;
+    unsigned char unused[3];
+    float WinkRate;
+} TITLE_MNG; /* derived name */
+
+/* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
+   value is in no image (docs/FINISHING.md, F19). */
+static int EasyTitleIndex = 0;
+static int MemoryCardCheck = 1;
+static int BrightnessSet = 0;
+static char BrightnessBK = 0;
+static unsigned char MiniGameReturn = 0;
+
+static TEXPOS TexPosInfo[119] = {
+#include "Title/TexPosInfo.inc"
+};
+
+static TITLE_MESSAGE TitleMessageInfo[78] = {
+#include "Title/TitleMessageInfo.inc"
+};
+
+static CURSOR_INFO CursorInfo[5] = {
+    {{{475, 96}, {438, 33}, {480, 84}}, 0.81f, 0},
+    {{{465, 120}, {445, 55}, {449, 127}}, 0.81f, 64},
+    {{{446, 167}, {458, 99}, {426, 170}}, 1.0f, 128},
+    {{{471, 220}, {484, 148}, {411, 213}}, 0.81f, 64},
+    {{{484, 247}, {497, 173}, {404, 256}}, 0.81f, 0},
+};
+
+static void *lpTitleTexList[3];
+static TITLE_MNG TitleMng;
+
+static void TitleControl(void);
+static void CheckMCResult(void);
+static void UpdateChapterCursor(void);
+static void TitleDraw(void);
+static unsigned int *DrawSelectCursor(unsigned int *lpPacket, TEX_MNG *lpTexMng, int Cursor);
+static unsigned int *DrawTexture(unsigned int *lpPacket, TEX_MNG *lpTexMng, TEXPOS *lpTexPos,
+                                 float Scale, unsigned char Alpha, unsigned short Mode);
+static unsigned int *DrawFullTexture(unsigned int *lpPacket, TEX_MNG *lpTexMng);
+static unsigned int *DrawBlackSprite(unsigned int *lpPacket);
+static void DrawMessage(int MsgInfoNo);
+static void LoadTitleModel(void);
+static void SetCharaPos(int Mode);
+static void FreeTitleModel(void);
+static void DrawTitleModel(void);
+static void SetPointLight(int Type);
+static void SetScreenPointLight(int Type, TEXPOS *lpTexPos);
+static int CheckSkip(void);
+static int CheckDecide(void);
+static int CheckCancel(void);
+static int CheckStart(void);
+/* Where the groups of pictures start in TexPosInfo. Derived names. */
+#define TEXPOS_TITLE(n) (1 + (n))
+#define TEXPOS_MODE(n) (58 + (n))
+#define TEXPOS_MENU(n) (86 + (n))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void LoadTitleTexture(void)
+{
+    unsigned char Select = MemoryCardCheck == 0 ? TitleMng.Select : 1; /* derived name */
+    char FileName[32];
+
+    memset(&TitleMng, 0, sizeof(TitleMng));
+    TitleMng.TitleNo = rand() % 3;
+    TitleMng.Select = Select;
+
+    if (MiniGameReturn) {
+        GameSt.Brightness = BrightnessBK;
+        MiniGameReturn = 0;
+    }
+
+
+
+
+
+    ReadTexList("tex/title_kr.tex", &lpTitleTexList[0], FILETYPE_TEX_LIST, 0);
+    sprintf(FileName, "tex/title%d.tex", TitleMng.TitleNo);
+    ReadTexList(FileName, &lpTitleTexList[1], FILETYPE_TEX_LIST, 0);
+
+    ReadTexList("tex/select_kr.tex", &lpTitleTexList[2], FILETYPE_TEX_LIST, 0);
+
+
+    KnMenuMng_ReLoadMenu(KUON_MENU_RELOAD_FLAG_TITLE);
+
+    FileReadControl(0);
+
+
+
+
+
+    GameSt.Pause = 0;
+}
+
+
+
+
+
+
+void FreeTitleTexture(void)
+{
+    if (lpTitleTexList[0]) {
+        FreeTexList(lpTitleTexList[0]);
+        MemFree(lpTitleTexList[0]);
+        lpTitleTexList[0] = NULL;
+    }
+    if (lpTitleTexList[1]) {
+        FreeTexList(lpTitleTexList[1]);
+        MemFree(lpTitleTexList[1]);
+        lpTitleTexList[1] = NULL;
+    }
+    if (lpTitleTexList[2]) {
+        FreeTexList(lpTitleTexList[2]);
+        MemFree(lpTitleTexList[2]);
+        lpTitleTexList[2] = NULL;
+    }
+
+
+    KnMenuMng_ReMakeMenu(KUON_MENU__MAKE_NONE);
+}
+
+
+
+
+
+
+
+void TitleLoop(int AfterClear)
+{
+
+
+
+
+
+
+
+    ReadMyMdl();
+
+
+    InitFadeControl();
+
+
+    SetPadDefaultRepeat();
+
+
+    SetGlareFilter(1);
+
+
+
+
+
+
+    if (MemoryCardCheck) {
+        TitleMng.State = TITLE_CARD_CHECK;
+        TitleMng.Port = 0;
+        TitleMng.Select = 1;
+        MemoryCardCheck = 0;
+    }
+    else if (AfterClear) {
+
+        KnMenuMng_CallMenu(KUON_MENU__END_SAVE_MENU, NULL, 0);
+        GameSt.GameMode = 2;
+        TitleMng.State = TITLE_END_SAVE_MENU;
+
+        GameSt.ClearCount[GameSt.PlayerId] = 1;
+        if (GameSt.PenanceMode == 1) {
+            GameSt.ExtraClear = 1;
+        }
+    }
+
+    else {
+        SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+        TitleMng.State = TITLE_IN;
+        TitleMng.BGMStart = 0;
+        TitleMng.LogoAlpha = 128;
+        TitleMng.StartAlpha = 0;
+        TitleMng.SelectFlag = 0;
+        TitleMng.SelectRate = 0.0f;
+        TitleMng.SelectAlpha = 0.0f;
+        TitleMng.WinkRate = 0.1f * (rand() % 480 + 120);
+    }
+
+
+
+
+
+
+    while (TitleMng.State != TITLE_END) {
+
+        KickMdlPacket();
+
+
+        PadUpdate();
+
+
+        switch (TitleMng.State) {
+        case TITLE_CHAPTER_IN:
+        case TITLE_CHAPTER:
+        case TITLE_CHAPTER_OUT:
+        case TITLE_MODE_IN:
+        case TITLE_MODE:
+        case TITLE_MODE_YESNO:
+        case TITLE_MODE_OUT:
+
+
+            if (!TitleMng.LoadModel) {
+                LoadTitleModel();
+                TitleMng.LoadModel = 1;
+            }
+            break;
+        default:
+            if (TitleMng.LoadModel == 2) {
+                FreeTitleModel();
+                TitleMng.LoadModel = 0;
+            }
+
+            if (TitleMng.LoadModel == 1)
+                TitleMng.LoadModel = 2;
+            break;
+        }
+
+
+        TitleControl();
+
+
+        if (TitleMng.LoadModel == 1) {
+            DrawTitleModel();
+            DrawBilinerFilter();
+            DrawGlareFilter();
+        }
+
+
+        TitleDraw();
+
+
+        DrawBrightnessFilter();
+
+
+        UpdateFadeMng();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        if (TitleMng.State < TITLE_OUT)
+            FileBackReadControl();
+
+
+
+
+
+
+        SND_Update();
+
+        DrawSynch();
+
+
+        if (TitleMng.MoviePlay) {
+            SetKuonMovie(0);
+            TitleMng.MoviePlay = 0;
+        }
+
+    }
+
+
+
+
+
+    InitFadeControl();
+
+
+    MyFree();
+
+
+    FreeTitleModel();
+
+    ResetMdlPacketMem();
+
+
+    if (TitleMng.Select != 3) {
+        GameSt.GameMode = 0; }
+    else {
+        GameSt.GameMode = 4;
+        BrightnessBK = GameSt.Brightness;
+        MiniGameReturn = 1;
+        GameSt.Brightness = 0;
+    }
+}
+
+
+
+
+
+
+static void TitleControl(void)
+{
+    PADDATA *lpPad = lpPadData[GameSt.padport]; /* derived name */
+    int MaxMode;                                /* derived name */
+    int Ret;
+    switch (TitleMng.State) {
+
+    case TITLE_LOGO1_IN:
+        if (CheckFadeEnd()) {
+            TitleMng.State = TITLE_LOGO1;
+            TitleMng.Counter = 0;
+        }
+        else if (CheckSkip()) {
+            goto LOGO1_END;
+        }
+        break;
+    case TITLE_LOGO1:
+        if (++TitleMng.Counter >= 180) {
+            SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            TitleMng.State = TITLE_LOGO1_OUT;
+        }
+        else if (CheckSkip()) {
+            goto LOGO1_END;
+        }
+        break;
+    case TITLE_LOGO1_OUT:
+        if (CheckFadeEnd()) {
+        LOGO1_END: /* derived name */
+
+            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            TitleMng.State = TITLE_LOGO2_IN;
+
+
+
+
+        }
+        else if (CheckSkip()) {
+            goto LOGO1_END;
+        }
+        break;
+
+
+
+    case TITLE_LOGO2_IN:
+        if (CheckFadeEnd()) {
+            TitleMng.State = TITLE_LOGO2;
+            TitleMng.Counter = 0;
+        }
+        else if (CheckSkip()) {
+            goto LOGO2_END;
+        }
+        break;
+    case TITLE_LOGO2:
+        if (++TitleMng.Counter >= 180) {
+            SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            TitleMng.State = TITLE_LOGO2_OUT;
+        }
+        else if (CheckSkip()) {
+            goto LOGO2_END;
+        }
+        break;
+    case TITLE_LOGO2_OUT:
+        if (CheckFadeEnd()) {
+        LOGO2_END: /* derived name */
+
+            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            TitleMng.State = TITLE_IN;
+            TitleMng.BGMStart = 0;
+            TitleMng.LogoAlpha = 128;
+            TitleMng.StartAlpha = 0;
+            TitleMng.SelectFlag = 0;
+            TitleMng.SelectRate = 0.0f;
+            TitleMng.SelectAlpha = 0.0f;
+            TitleMng.WinkRate = 0.1f * (rand() % 480 + 120);
+
+            TitleMng.MoviePlay = 1;
+
+
+
+
+
+        }
+        else if (CheckSkip()) {
+            goto LOGO2_END;
+        }
+        break;
+
+
+
+    case TITLE_LOGO3_IN:
+        if (CheckFadeEnd()) {
+            TitleMng.State = TITLE_LOGO3;
+            TitleMng.Counter = 0;
+        }
+        break;
+    case TITLE_LOGO3:
+        if (++TitleMng.Counter >= 180 || CheckSkip()) {
+            SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            TitleMng.State = TITLE_LOGO3_OUT;
+        }
+        break;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    case TITLE_LOGO3_OUT:
+        if (CheckFadeEnd()) {
+            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            TitleMng.State = TITLE_IN;
+            TitleMng.BGMStart = 0;
+            TitleMng.LogoAlpha = 128;
+            TitleMng.StartAlpha = 0;
+
+
+
+
+
+
+
+
+            TitleMng.SelectFlag = 0;
+            TitleMng.SelectRate = 0.0f;
+            TitleMng.SelectAlpha = 0.0f;
+
+            TitleMng.WinkRate = 0.1f * (rand() % 480 + 120);
+
+            TitleMng.MoviePlay = 1;
+        }
+
+        break;
+
+
+    case TITLE_IN:
+    case TITLE_SELECT_IN:
+        if (CheckFadeEnd()) {
+            if (TitleMng.State == TITLE_IN)
+                TitleMng.State = TITLE_START;
+            else
+                TitleMng.State = TITLE_SELECT;
+            TitleMng.NextState = 0;
+            TitleMng.Counter = 0;
+        }
+        break;
+    case TITLE_START:
+    case TITLE_SELECT:
+
+
+
+        TitleMng.WinkRate -= 0.1f;
+        if (TitleMng.WinkRate <= -1.0f)
+            TitleMng.WinkRate = 0.1f * (rand() % 480 + 120);
+        if (TitleMng.LogoAlpha < 125)
+            TitleMng.LogoAlpha += 3;
+        else
+            TitleMng.LogoAlpha = 128;
+        if (TitleMng.State == TITLE_START) {
+            if (!TitleMng.Flicker) {
+                if (TitleMng.StartAlpha < 127)
+                    TitleMng.StartAlpha++;
+                else {
+                    TitleMng.StartAlpha = 128;
+                    TitleMng.Flicker = 1;
+                }
+            }
+            else {
+                if (TitleMng.StartAlpha > 33)
+                    TitleMng.StartAlpha--;
+                else {
+                    TitleMng.StartAlpha = 32;
+                    TitleMng.Flicker = 0;
+                }
+            }
+
+            if (CheckSkip()) {
+                SND_Play2D(11, 100, 0);
+                TitleMng.State = TITLE_SELECT;
+                TitleMng.Counter = 0;
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+        else {
+            if (TitleMng.SelectFlag == 0) {
+
+                if (lpPad->repeat.bit.Lup) {
+
+
+
+                    TitleMng.SelectFlag = 2;
+                    TitleMng.SelectRate = 1.0f;
+                }
+
+                if (lpPad->repeat.bit.Ldown) {
+
+
+
+                    if (TitleMng.Select < (GameSt.Sugoroku == 3 ? 3 : 2))
+                        TitleMng.Select++;
+                    else
+                        TitleMng.Select = 0;
+                    TitleMng.SelectFlag = 1;
+                    TitleMng.SelectRate = 0.0f;
+                }
+            }
+            else if (TitleMng.SelectFlag == 1) {
+                TitleMng.SelectRate += 0.1f;
+                if (TitleMng.SelectRate >= 1.0f) {
+                    SND_Play2D(20, 100, 0);
+                    TitleMng.SelectFlag = 0;
+                    TitleMng.SelectRate = 0.0f;
+                }
+            }
+            else if (TitleMng.SelectFlag == 2) {
+                TitleMng.SelectRate -= 0.1f;
+                if (TitleMng.SelectRate <= 0.0f) {
+                    SND_Play2D(20, 100, 0);
+                    if (TitleMng.Select > 0)
+                        TitleMng.Select--;
+                    else
+                        TitleMng.Select = GameSt.Sugoroku == 3 ? 3 : 2;
+                    TitleMng.SelectFlag = 0;
+                    TitleMng.SelectRate = 0.0f;
+                }
+            }
+
+
+            if (TitleMng.StartAlpha > 3)
+                TitleMng.StartAlpha -= 3;
+            else
+                TitleMng.StartAlpha = 0;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            if (TitleMng.SelectAlpha < 0.95f)
+                TitleMng.SelectAlpha += 0.05f;
+            else
+                TitleMng.SelectAlpha = 1.0f;
+
+            if (TitleMng.SelectFlag == 0 && CheckDecide()) {
+                SND_Play2D(11, 100, 0);
+                if (TitleMng.Select == 2) {
+
+
+
+
+
+
+
+                    TitleMng.NextState = TITLE_LOAD_MENU;
+                }
+
+                if (TitleMng.Select == 0) {
+
+
+
+
+
+
+
+                    TitleMng.NextState = TITLE_OPTION_MENU;
+                }
+
+                if (TitleMng.Select == 1) {
+
+
+
+
+
+
+
+
+
+                    TitleMng.NextState = TITLE_CLEAR_CHECK;
+
+
+
+
+                    Menu_SetLoadSlotOffsetReset();
+                }
+
+                if (TitleMng.Select == 3) {
+
+
+
+                    TitleMng.NextState = TITLE_END;
+                }
+
+                goto TITLE_FADE;
+            }
+            else if (lpPad->repeat.set)
+                TitleMng.Counter = 0;
+        }
+        if (++TitleMng.Counter >= 3300) {
+        TITLE_FADE: /* derived name */
+
+            if (TitleMng.NextState == TITLE_END || TitleMng.NextState == 0) {
+                if (TitleMng.BGMStart == 1) {
+
+                    SetVagStmFade(0, 1, 60);
+                }
+                TitleMng.BGMStart = 2;
+            }
+
+            SetFadeMng(5, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            TitleMng.State = TITLE_SELECT_OUT;
+        }
+        break;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    case TITLE_LOAD_MENU:
+    case TITLE_OPTION_MENU:
+        KnMenuMng_Update(0);
+        if (GameSt.GameMode != 2) {
+
+            if (Menu_IsLoaded()) {
+
+
+
+
+
+                BrightnessSet = 2;
+                TitleMng.State = TITLE_END;
+
+
+                if (TitleMng.BGMStart == 1) {
+
+
+                    StopVagStm(0);
+                }
+                TitleMng.BGMStart = 2;
+
+            }
+
+
+
+
+            else {
+                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+                TitleMng.State = TITLE_SELECT_IN;
+                TitleMng.SelectFlag = 0;
+                TitleMng.SelectRate = 0.0f;
+
+            }
+
+            ResetMdlPacketMem();
+        }
+        break;
+
+    case TITLE_END_SAVE_MENU:
+        KnMenuMng_Update(0);
+        if (GameSt.GameMode == 0) {
+
+
+
+
+
+
+
+            if (GameSt.PlayerId == 2) {
+                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+                TitleMng.State = TITLE_LOGO1_IN;
+            }
+            else {
+                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+                TitleMng.State = TITLE_SAVED_IN;
+            }
+
+
+            ResetMdlPacketMem();
+        }
+        break;
+    case TITLE_OUT:
+    case TITLE_SELECT_OUT:
+        if (CheckFadeEnd()) {
+            if (TitleMng.NextState == TITLE_CLEAR_CHECK) {
+                TitleMng.Port = 0;
+            }
+
+
+            if (TitleMng.NextState == TITLE_LOAD_MENU) {
+                KnMenuMng_CallMenu(KUON_MENU__LOAD_MENU, NULL, 0);
+                GameSt.GameMode = 2;
+            }
+            else if (TitleMng.NextState == TITLE_OPTION_MENU) {
+                KnMenuMng_CallMenu(KUON_MENU__SET_MENU, NULL, 0);
+                GameSt.GameMode = 2;
+            }
+            else
+                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            TitleMng.State = TitleMng.NextState;
+        }
+        break;
+
+
+    case TITLE_CHAPTER_IN:
+        UpdateChapterCursor();
+        if (CheckFadeEnd()) {
+            TitleMng.State = TITLE_CHAPTER;
+        }
+        break;
+    case TITLE_CHAPTER:
+        UpdateChapterCursor();
+
+
+
+
+        if (CheckDecide()) {
+            SND_Play2D(11, 100, 0);
+            SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+
+            TitleMng.NextState = TITLE_MODE_IN;
+            TitleMng.State = TITLE_CHAPTER_OUT;
+            TitleMng.SelectMode = 0;
+            TitleMng.StartAlpha = 64;
+            TitleMng.MaruAlpha = 64;
+
+            GameSt.GameLevel = 1;
+            GameSt.StartEquip = 0;
+            GameSt.PenanceMode = 0;
+        }
+        else if (CheckCancel()) {
+            SND_Play2D(19, 100, 0);
+            SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            TitleMng.NextState = TITLE_SELECT_IN;
+
+            TitleMng.State = TITLE_CHAPTER_OUT;
+            TitleMng.StartAlpha = 0;
+        }
+        else if (lpPad->repeat.bit.Lleft) {
+            SND_Play2D(20, 100, 0);
+            switch (GameSt.PlayerId) { case 0:
+                GameSt.PlayerId = 1; break;
+            case 1: GameSt.PlayerId = TitleMng.MaxChapter == 2 ? 0 : 2; break;
+            case 2: GameSt.PlayerId = 0;
+                break; }
+        }
+        else if (lpPad->repeat.bit.Lright) {
+            SND_Play2D(20, 100, 0);
+            switch (GameSt.PlayerId) { case 0:
+                GameSt.PlayerId = TitleMng.MaxChapter == 2 ? 1 : 2; break;
+            case 1: GameSt.PlayerId = 0; break;
+            case 2: GameSt.PlayerId = 1;
+                break; }
+        }
+        break;
+    case TITLE_CHAPTER_OUT:
+        UpdateChapterCursor();
+        if (CheckFadeEnd()) {
+            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            TitleMng.State = TitleMng.NextState;
+            TitleMng.SelectFlag = 0;
+            TitleMng.SelectRate = 0.0f;
+            if (TitleMng.NextState == TITLE_MODE_IN)
+                SetCharaPos(1);
+
+            else {
+                TitleMng.Select = 1;
+                TitleMng.LogoAlpha = 128;
+                TitleMng.StartAlpha = 0;
+                TitleMng.SelectAlpha = 1.0f;
+                TitleMng.WinkRate = 0.1f * (rand() % 480 + 120);
+            }
+        }
+        break;
+
+
+    case TITLE_MODE_IN:
+        if (CheckFadeEnd()) {
+            TitleMng.State = TITLE_MODE;
+        }
+        break;
+    case TITLE_MODE:
+        if (!TitleMng.Flicker) {
+            if (TitleMng.StartAlpha < 126)
+                TitleMng.StartAlpha += 2;
+            else {
+                TitleMng.StartAlpha = 128;
+                TitleMng.Flicker = 1;
+            }
+        }
+        else {
+            if (TitleMng.StartAlpha > 66)
+                TitleMng.StartAlpha -= 2;
+            else {
+                TitleMng.StartAlpha = 64;
+                TitleMng.Flicker = 0;
+            }
+        }
+
+
+
+
+        MaxMode = (TitleMng.MaxEquip || TitleMng.MaxPenance) ? 3 : 1;
+        if (TitleMng.SelectFlag == 0) {
+            if (CheckStart()) {
+                TitleMng.SelectMode = MaxMode;
+
+            MODE_END: /* derived name */
+                SND_Play2D(20, 100, 0);
+                TitleMng.State = TITLE_MODE_YESNO;
+                TitleMng.YesNo = 0;
+                TitleMng.SelectMode = 255;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            }
+            else if (CheckDecide()) {
+                if (TitleMng.SelectMode < MaxMode) {
+                    SND_Play2D(20, 100, 0);
+                    TitleMng.SelectMode++;
+                }
+
+                else {
+                    goto MODE_END;
+                }
+            } else if (CheckCancel()) {
+                SND_Play2D(19, 100, 0);
+                SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+                TitleMng.NextState = TITLE_CHAPTER_IN;
+                TitleMng.State = TITLE_MODE_OUT;
+            }
+            else if (lpPad->repeat.bit.Lup) {
+                SND_Play2D(20, 100, 0);
+                if (TitleMng.SelectMode > 0)
+                    TitleMng.SelectMode--;
+                else
+                    TitleMng.SelectMode = MaxMode;
+            }
+            else if (lpPad->repeat.bit.Ldown) {
+                SND_Play2D(20, 100, 0);
+                if (TitleMng.SelectMode < MaxMode)
+                    TitleMng.SelectMode++;
+                else
+                    TitleMng.SelectMode = 0;
+            }
+            else {
+                if (TitleMng.MaxEquip || TitleMng.MaxPenance) {
+                    switch (TitleMng.SelectMode) {
+                    case 0:
+                        if (lpPad->repeat.bit.Lleft) {
+                            SND_Play2D(20, 100, 0);
+                            if (GameSt.GameLevel > 0)
+                                GameSt.GameLevel--;
+                            else
+                                GameSt.GameLevel = TitleMng.MaxLevel[GameSt.PlayerId] - 1;
+                        }
+                        if (lpPad->repeat.bit.Lright) {
+                            SND_Play2D(20, 100, 0);
+                            if (GameSt.GameLevel < TitleMng.MaxLevel[GameSt.PlayerId] - 1)
+                                GameSt.GameLevel++;
+                            else
+                                GameSt.GameLevel = 0;
+                        }
+                        break;
+                    case 1:
+                        if (lpPad->repeat.bit.Lleft) {
+                            SND_Play2D(20, 100, 0);
+                            if (GameSt.StartEquip > 0)
+                                GameSt.StartEquip--;
+                            else
+                                GameSt.StartEquip = TitleMng.MaxEquip - 1;
+                        }
+                        if (lpPad->repeat.bit.Lright) {
+                            SND_Play2D(20, 100, 0);
+                            if (GameSt.StartEquip < TitleMng.MaxEquip - 1)
+                                GameSt.StartEquip++;
+                            else
+                                GameSt.StartEquip = 0;
+                        }
+                        break;
+                    case 2:
+                        if (lpPad->repeat.bit.Lleft) {
+                            SND_Play2D(20, 100, 0);
+                            if (GameSt.PenanceMode > 0)
+                                GameSt.PenanceMode--;
+                            else
+                                GameSt.PenanceMode = TitleMng.MaxPenance - 1;
+                        }
+                        if (lpPad->repeat.bit.Lright) {
+                            SND_Play2D(20, 100, 0);
+                            if (GameSt.PenanceMode < TitleMng.MaxPenance - 1)
+                                GameSt.PenanceMode++;
+                            else
+                                GameSt.PenanceMode = 0;
+                        }
+                        break;
+                    }
+                }
+                else {
+                    switch (TitleMng.SelectMode) {
+                    case 0:
+                        if (lpPad->repeat.bit.Lleft) {
+                            TitleMng.SelectFlag = 2;
+                            TitleMng.SelectRate = 1.0f;
+                        }
+                        if (lpPad->repeat.bit.Lright) {
+                            if (GameSt.GameLevel < TitleMng.MaxLevel[GameSt.PlayerId] - 1)
+                                GameSt.GameLevel++;
+                            else
+                                GameSt.GameLevel = 0;
+                            TitleMng.SelectFlag = 1;
+                            TitleMng.SelectRate = 0.0f;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+
+        else if (TitleMng.SelectFlag == 1) {
+            TitleMng.SelectRate += 0.1f;
+            if (TitleMng.SelectRate >= 1.0f) {
+                SND_Play2D(20, 100, 0);
+                TitleMng.SelectFlag = 0;
+                TitleMng.SelectRate = 0.0f;
+            }
+        }
+        else if (TitleMng.SelectFlag == 2) {
+            TitleMng.SelectRate -= 0.1f;
+            if (TitleMng.SelectRate <= 0.0f) {
+                SND_Play2D(20, 100, 0);
+                if (GameSt.GameLevel > 0)
+                    GameSt.GameLevel--;
+                else
+                    GameSt.GameLevel = TitleMng.MaxLevel[GameSt.PlayerId] - 1;
+                TitleMng.SelectFlag = 0;
+                TitleMng.SelectRate = 0.0f;
+            }
+        }
+        break;
+
+    case TITLE_MODE_YESNO:
+        if (lpPad->repeat.bit.Lup) {
+            if (TitleMng.YesNo > 0) {
+                SND_Play2D(20, 100, 0);
+                TitleMng.YesNo--;
+            }
+        }
+        if (lpPad->repeat.bit.Ldown) {
+            if (TitleMng.YesNo < 1) {
+                SND_Play2D(20, 100, 0);
+                TitleMng.YesNo++;
+            }
+        }
+        if (CheckDecide()) {
+            if (TitleMng.YesNo == 0) {
+                SND_Play2D(11, 100, 0);
+
+                if (TitleMng.BGMStart == 1) {
+
+                    SetVagStmFade(0, 1, 60);
+                }
+                TitleMng.BGMStart = 2;
+
+                switch (GameSt.PlayerId) {
+                case 0: SetSceneLoad(36, 0); break;
+                case 1: SetSceneLoad(90, 0); break;
+                case 2: SetSceneLoad(87, 0);
+                    break; }
+                SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+                if (BrightnessSet == 0)
+                    BrightnessSet = 1;
+                if (GameSt.PlayerId == 0)
+                    TitleMng.NextState = TITLE_STORY_IN;
+                else
+                    TitleMng.NextState = TITLE_END;
+                TitleMng.State = TITLE_MODE_OUT;
+            }
+
+            else {
+                goto MODE_CANCEL;
+            }
+        } else if (CheckCancel()) {
+        MODE_CANCEL: /* derived name */
+            TitleMng.SelectMode = (TitleMng.MaxEquip || TitleMng.MaxPenance) ? 3 : 1;
+            TitleMng.State = TITLE_MODE;
+        }
+        break;
+
+    case TITLE_MODE_OUT:
+        if (CheckFadeEnd()) {
+            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            if (BrightnessSet == 1) {
+                TitleMng.State = TITLE_BRIGHTNESS_IN;
+                BrightnessSet = 2;
+            }
+            else
+                TitleMng.State = TitleMng.NextState;
+            if (TitleMng.NextState == TITLE_CHAPTER_IN)
+                SetCharaPos(0);
+        }
+        break;
+
+    case TITLE_BRIGHTNESS_IN:
+        if (CheckFadeEnd()) {
+            TitleMng.State = TITLE_BRIGHTNESS;
+            fspad_PadSetRepeat(0, 0, 0x00a0, 30, 6);
+        }
+        break;
+    case TITLE_BRIGHTNESS:
+
+
+
+
+
+
+
+
+
+
+        if (lpPad->repeat.set & 0x0080) {
+            if (GameSt.Brightness != -100) {
+                if (GameSt.Brightness > 96)
+                    GameSt.Brightness = 96;
+                else if (GameSt.Brightness < -95)
+                    GameSt.Brightness = -100;
+                else
+                    GameSt.Brightness -= 6;
+                SND_Play2D(20, 100, 600);
+            }
+            else {
+                SND_Play2D(22, 100, 0);
+            }
+        }
+        if (lpPad->repeat.set & 0x0020) {
+            if (GameSt.Brightness != 100) {
+                if (GameSt.Brightness < -96)
+                    GameSt.Brightness = -96;
+                else if (GameSt.Brightness >= 96)
+                    GameSt.Brightness = 100;
+                else
+                    GameSt.Brightness += 6;
+                SND_Play2D(20, 100, 600);
+            }
+            else {
+                SND_Play2D(22, 100, 0);
+            }
+        }
+
+        if (CheckDecide()) {
+            SND_Play2D(20, 100, 0);
+            TitleMng.State = TITLE_BRIGHTNESS_YESNO;
+        }
+        break;
+    case TITLE_BRIGHTNESS_YESNO:
+        if (CheckDecide()) {
+            SND_Play2D(11, 100, 0);
+            TitleMng.State = TITLE_BRIGHTNESS_OUT;
+            SetFadeMng(5, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            SetPadDefaultRepeat();
+        }
+        else if (CheckCancel()) {
+            SND_Play2D(19, 100, 0);
+            TitleMng.State = TITLE_BRIGHTNESS;
+        }
+        break;
+    case TITLE_BRIGHTNESS_OUT:
+        if (CheckFadeEnd()) {
+
+            TitleMng.State = TitleMng.NextState;
+            if (TitleMng.NextState == TITLE_STORY_IN)
+                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+        }
+        break;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    case TITLE_STORY_IN:
+        if (CheckFadeEnd()) {
+
+
+            StopVagStm(0);
+
+            PlayBgmVagStm(0, 13);
+
+            TitleMng.State = TITLE_STORY;
+            TitleMng.Counter = 0;
+        }
+        break;
+    case TITLE_STORY:
+        TitleMng.Counter++;
+        if (TitleMng.Counter > 2800) {
+        STORY_END: /* derived name */
+            SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            TitleMng.State = TITLE_STORY_OUT;
+
+
+            SetVagStmFade(0, 1, 60);
+
+        }
+
+        else if (CheckSkip() && CheckVagStmState(0) == 4) {
+
+
+
+
+
+
+
+
+
+
+
+            goto STORY_END;
+        }
+        break;
+
+    case TITLE_STORY_OUT:
+        TitleMng.Counter++;
+        if (CheckFadeEnd()) {
+            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            TitleMng.State = TITLE_END;
+        }
+        break;
+
+
+    case TITLE_SAVED_IN:
+        if (CheckFadeEnd()) {
+            TitleMng.State = TITLE_SAVED;
+        }
+        break;
+    case TITLE_SAVED:
+        if (CheckSkip()) {
+            SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+            TitleMng.State = TITLE_SAVED_OUT;
+        }
+        break;
+    case TITLE_SAVED_OUT:
+        if (CheckFadeEnd()) {
+            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+
+            TitleMng.State = TITLE_CLEAR_CHECK;
+            TitleMng.Port = 0;
+        }
+        break;
+
+
+    case TITLE_CARD_CHECK:
+        MemoryCardStart(0, TitleMng.Port, 0);
+        TitleMng.State = TITLE_CARD_CHECK_WAIT;
+
+    case TITLE_CARD_CHECK_WAIT:
+        if (MemoryCardProc()) {
+
+            if (ExistKuonData()) {
+
+                TitleMng.Select = 2;
+
+
+
+                MemoryCardStart(1, TitleMng.Port, 0);
+                TitleMng.State = TITLE_CARD_SYSTEM_WAIT;
+
+            }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            else {
+                CheckMCResult();
+            }
+        }
+
+        break;
+
+    case TITLE_CARD_SYSTEM_WAIT:
+        if ((Ret = MemoryCardProc())) {
+            if (Ret > 0) {
+                SAVE_SYSTEM *lpSaveSys = GetSaveSystem();
+                GameSt.Sugoroku |= lpSaveSys->Sugoroku;
+            }
+
+
+
+
+            CheckMCResult();
+        }
+
+        break;
+    case TITLE_CARD_YESNO:
+        if (!TitleMng.Flicker) {
+            if (TitleMng.StartAlpha < 126)
+                TitleMng.StartAlpha += 2;
+            else {
+                TitleMng.StartAlpha = 128;
+                TitleMng.Flicker = 1;
+            }
+        }
+        else {
+            if (TitleMng.StartAlpha > 66)
+                TitleMng.StartAlpha -= 2;
+            else {
+                TitleMng.StartAlpha = 64;
+                TitleMng.Flicker = 0;
+            }
+        }
+        if (lpPad->repeat.bit.Lup) {
+            if (TitleMng.YesNo > 0)
+                TitleMng.YesNo--;
+        }
+        if (lpPad->repeat.bit.Ldown) {
+            if (TitleMng.YesNo < 1)
+                TitleMng.YesNo++;
+        }
+        if (CheckDecide())
+            if (TitleMng.YesNo == 0) {
+
+
+
+                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+                TitleMng.State = TITLE_LOGO1_IN;
+            }
+
+
+            else {
+                TitleMng.State = TITLE_CARD_CHECK;
+                TitleMng.Port = 0;
+                TitleMng.Select = 1;
+
+                TitleMng.StartAlpha = 0;
+                TitleMng.Flicker = 0;
+            }
+        break;
+
+
+
+    case TITLE_CLEAR_CHECK:
+
+        MemoryCardStart(6, TitleMng.Port, 0);
+        TitleMng.State = TITLE_CLEAR_CHECK_WAIT;
+
+
+
+
+
+
+
+
+
+
+
+
+
+        TitleMng.MaxChapter = 2;
+        TitleMng.MaxLevel[0] = 3;
+        TitleMng.MaxLevel[1] = 3;
+        TitleMng.MaxLevel[2] = 3;
+        TitleMng.MaxEquip = 0;
+        TitleMng.MaxPenance = 0;
+
+        if (TitleMng.SelectMode >= TitleMng.MaxChapter) {
+            TitleMng.SelectMode = 0;
+        }
+        GameSt.ClearCount[0] = GameSt.ClearCount[1] = GameSt.ClearCount[2] = GameSt.ExtraClear = 0;
+
+
+
+    case TITLE_CLEAR_CHECK_WAIT:
+        if (MemoryCardProc()) {
+            MemoryCardStart(1, TitleMng.Port, 0);
+            TitleMng.State = TITLE_CLEAR_SYSTEM_WAIT;
+        }
+        break;
+
+
+    case TITLE_CLEAR_SYSTEM_WAIT:
+        if ((Ret = MemoryCardProc())) {
+            if (Ret > 0) {
+                SAVE_SYSTEM *lpSaveSys = GetSaveSystem();
+                GameSt.ClearCount[0] |= lpSaveSys->ClearCount[0];
+                GameSt.ClearCount[1] |= lpSaveSys->ClearCount[1];
+                GameSt.ClearCount[2] |= lpSaveSys->ClearCount[2];
+                GameSt.ExtraClear |= lpSaveSys->ExtraClear;
+            }
+            if (TitleMng.Port == 0) {
+                TitleMng.Port++;
+                MemoryCardStart(1, TitleMng.Port, 0);
+                TitleMng.State = TITLE_CLEAR_SYSTEM_WAIT;
+            } else {
+                int i;
+                if (GameSt.ClearCount[0] && GameSt.ClearCount[1])
+                    TitleMng.MaxChapter = 3;
+                if (GameSt.ClearCount[2]) {
+                    TitleMng.MaxEquip = 2;
+                    if (GameSt.ExtraClear)
+                        TitleMng.MaxPenance = 3;
+                    else
+                        TitleMng.MaxPenance = 2;
+                }
+                if (GameSt.ClearCount[0])
+                    TitleMng.MaxLevel[0] = 4;
+                if (GameSt.ClearCount[1])
+                    TitleMng.MaxLevel[1] = 4;
+                if (GameSt.ClearCount[2])
+                    TitleMng.MaxLevel[2] = 4;
+                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+                TitleMng.State = TITLE_CHAPTER_IN;
+                if (!GameSt.ClearCount[0])
+                    GameSt.PlayerId = 0;
+                else if (!GameSt.ClearCount[1])
+                    GameSt.PlayerId = 1;
+                else
+                    GameSt.PlayerId = 2;
+                for (i = 0; i < 3; i++) {
+                    TitleMng.ChapterAlpha[i] = 0;
+                    TitleMng.ChapterScale[i] = 1.0f;
+                    TitleMng.ChapterShadow[i] = 0;
+                    TitleMng.ChapterLight[i] = 0;
+                }
+            }
+        }
+        break;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    case TITLE_FILE_WAIT:
+        if (!FileCheckAsyncBusy()) {
+            TitleMng.State = TitleMng.NextState;
+            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+        }
+        break;
+    }
+
+
+    if (!TitleMng.BGMStart && !TitleMng.MoviePlay && TitleMng.State >= TITLE_IN &&
+        TitleMng.State <= TITLE_SELECT_OUT && !FileCheckAsyncBusy()) {
+
+
+
+        StopVagStm(0);
+
+        PlayBgmVagStm(0, 0);
+
+        TitleMng.BGMStart = 1;
+    }
+}
+
+
+
+
+
+
+static void CheckMCResult(void)
+{ int Result;
+    int i;
+    if (GetMemoryCardMessage(TitleMng.Port) == 2) {
+        TitleMng.State = TITLE_CARD_CHECK;
+    }
+
+    else if (!TitleMng.Port) {
+        TitleMng.State = TITLE_CARD_CHECK;
+        TitleMng.Port = 1;
+    }
+
+    else if (TitleMng.Select == 2) {
+        SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+        TitleMng.State = TITLE_LOGO1_IN;
+    }
+
+    else {
+        Result = 0;
+
+
+        for (i = 0; i < 2; i++) {
+            switch (GetMemoryCardMessage(i)) { case 0: case 3:
+            case 4:
+            case 2:
+                Result |= 16;
+                break;
+            case 31: Result |= 1 << i;
+                break; }
+        }
+        if (Result & 16) {
+            SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 60, NULL, NULL, 0, 0);
+            TitleMng.State = TITLE_LOGO1_IN;
+        }
+        else {
+            switch (Result) { case 1:
+                TitleMng.MsgNo = 51; break;
+            case 2: TitleMng.MsgNo = 52; break;
+            case 3: TitleMng.MsgNo = 53; break;
+            default: TitleMng.MsgNo = 50;
+                break; }
+            TitleMng.State = TITLE_CARD_YESNO;
+            TitleMng.YesNo = 0;
+            TitleMng.StartAlpha = 64;
+        }
+    }
+}
+
+static void UpdateChapterCursor(void)
+{
+    int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (i = 0; i < 3; i++) {
+        if (GameSt.PlayerId == i) {
+            if (TitleMng.ChapterAlpha[i] < 120)
+                TitleMng.ChapterAlpha[i] += 8;
+            else
+                TitleMng.ChapterAlpha[i] = 128;
+            if (TitleMng.ChapterScale[i] < 1.09f)
+                TitleMng.ChapterScale[i] += 0.01f;
+            else
+                TitleMng.ChapterScale[i] = 1.1f;
+            if (TitleMng.ChapterShadow[i] < 239)
+                TitleMng.ChapterShadow[i] += 16;
+            else
+                TitleMng.ChapterShadow[i] = 255;
+            if (TitleMng.ChapterLight[i] < 56) {
+                TitleMng.ChapterLight[i] += 8;
+                TitleMng.Flicker = 0;
+            }
+            else {
+                if (!TitleMng.Flicker) {
+                    if (TitleMng.ChapterLight[i] < 127) {
+                        TitleMng.ChapterLight[i]++; }
+                    else {
+                        TitleMng.ChapterLight[i] = 128;
+                        TitleMng.Flicker = 1;
+                    }
+                }
+                else {
+                    if (TitleMng.ChapterLight[i] > 65) {
+                        TitleMng.ChapterLight[i]--; }
+                    else {
+                        TitleMng.ChapterLight[i] = 64;
+                        TitleMng.Flicker = 0;
+                    }
+                }
+            }
+        }
+        else {
+            if (TitleMng.ChapterAlpha[i] > 8)
+                TitleMng.ChapterAlpha[i] -= 8;
+            else
+                TitleMng.ChapterAlpha[i] = 0;
+            if (TitleMng.ChapterScale[i] > 1.01f)
+                TitleMng.ChapterScale[i] -= 0.01f;
+            else
+                TitleMng.ChapterScale[i] = 1.0f;
+            if (TitleMng.ChapterShadow[i] > 16)
+                TitleMng.ChapterShadow[i] -= 16;
+            else
+                TitleMng.ChapterShadow[i] = 0;
+            if (TitleMng.ChapterLight[i] > 8)
+                TitleMng.ChapterLight[i] -= 8;
+            else
+                TitleMng.ChapterLight[i] = 0;
+        }
+    }
+}
+
+
+
+
+
+
+static void TitleDraw(void)
+{
+    unsigned int *lpPacket = lpMdlPacketMem;
+    TEX_MNG *lpTexMng;
+    char FileName[32];
+    TEXPOS WkTexPosInfo;
+
+    *lpPacket++ = DMA_CNT(2);
+    *lpPacket++ = 0;
+    *lpPacket++ = 0;
+    *lpPacket++ = VIF_DIRECTHL(2);
+
+    *lpPacket++ = GIF_EOP(1);
+    *lpPacket++ = 0x10000000;
+    *lpPacket++ = 14;
+    *lpPacket++ = 0;
+
+    if (TitleMng.State == TITLE_LOAD_MENU || TitleMng.State == TITLE_OPTION_MENU ||
+        TitleMng.State == TITLE_END_SAVE_MENU) {
+
+        *((unsigned long *)lpPacket)++ = 0;
+        *((unsigned long *)lpPacket)++ = GS_CLAMP_1;
+    }
+    else {
+        *((unsigned long *)lpPacket)++ = 5;
+        *((unsigned long *)lpPacket)++ = GS_CLAMP_1;
+    }
+
+    switch (TitleMng.State) {
+    case TITLE_LOGO1_IN:
+    case TITLE_LOGO1:
+    case TITLE_LOGO1_OUT:
+
+        if ((lpTexMng = GetTexMngByName(NULL, "YBM.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[0], 1.0f, 128, 0);
+        }
+        break;
+
+    case TITLE_LOGO2_IN:
+    case TITLE_LOGO2:
+    case TITLE_LOGO2_OUT:
+        if ((lpTexMng = GetTexMngByName(NULL, "opn_00.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(0)], 1.0f, 128, 0);
+        }
+        break;
+    case TITLE_LOGO3_IN:
+    case TITLE_LOGO3:
+    case TITLE_LOGO3_OUT:
+        if ((lpTexMng = GetTexMngByName(NULL, "opn_04.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+
+
+
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(1)], 1.0f, 128, 0);
+        }
+
+        break;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    case TITLE_IN:
+    case TITLE_START:
+    case TITLE_OUT:
+    case TITLE_SELECT_IN:
+    case TITLE_SELECT:
+    case TITLE_SELECT_OUT:
+        sprintf(FileName, "fe_ti_000%d.tm2", TitleMng.TitleNo);
+        if ((lpTexMng = GetTexMngByName(NULL, FileName))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            if (TitleMng.WinkRate >= 1.0f)
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.TitleNo + TEXPOS_TITLE(3)],
+                                       1.0f, 128, 0);
+            else {
+                memcpy(&WkTexPosInfo, &TexPosInfo[TitleMng.TitleNo + TEXPOS_TITLE(3)], sizeof(WkTexPosInfo));
+                switch (TitleMng.TitleNo) {
+                case 0: WkTexPosInfo.x -= 5.0f * (1.0f - ABS(TitleMng.WinkRate)); break;
+                case 1: WkTexPosInfo.x += 6.0f * (1.0f - ABS(TitleMng.WinkRate)); break;
+                case 2: WkTexPosInfo.y = WkTexPosInfo.y - 5.0f * (1.0f - ABS(TitleMng.WinkRate));
+                    break; }
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &WkTexPosInfo, 1.0f, 128, 0);
+            }
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(2)], 1.0f, 128, 0);
+        }
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0003.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.TitleNo + TEXPOS_TITLE(6)], 1.0f, TitleMng.LogoAlpha, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.TitleNo + TEXPOS_TITLE(9)],
+                                   1.0f, TitleMng.StartAlpha, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(16)], 3.0f,
+                                   TitleMng.LogoAlpha, 0);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0008.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(17)], 1.0f, TitleMng.LogoAlpha, 0);
+        }
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0009.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawSelectCursor(lpPacket, lpTexMng, 0);
+            lpPacket = DrawSelectCursor(lpPacket, lpTexMng, 1);
+            lpPacket = DrawSelectCursor(lpPacket, lpTexMng, 2);
+            lpPacket = DrawSelectCursor(lpPacket, lpTexMng, 3);
+        }
+
+
+
+
+
+
+
+
+        break;
+    case TITLE_LOAD_MENU:
+    case TITLE_OPTION_MENU:
+    case TITLE_END_SAVE_MENU:
+        lpMdlPacketMem = lpPacket;
+
+        KnMenuMng_Draw();
+        lpPacket = lpMdlPacketMem;
+        break;
+
+    case TITLE_CHAPTER_IN:
+    case TITLE_CHAPTER:
+    case TITLE_CHAPTER_OUT:
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0000.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(6)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(7)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(8)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(9)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(10)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(11)], 1.2f, 128, 0);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0005.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(19)], 1.0f, 128, 2);
+            if (TitleMng.ChapterShadow[0] < 128) {
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(22)], TitleMng.ChapterScale[0], 128 - TitleMng.ChapterShadow[0], 1);
+            } else {
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(23)],
+                                TitleMng.ChapterScale[0], TitleMng.ChapterShadow[0] - 128, 2);
+            }
+
+
+
+
+
+            if (TitleMng.ChapterShadow[1] < 128)
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(26)], TitleMng.ChapterScale[1], 128 - TitleMng.ChapterShadow[1], 1);
+            else
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(27)],
+                                TitleMng.ChapterScale[1], TitleMng.ChapterShadow[1] - 128, 2);
+
+
+
+
+
+
+            if (TitleMng.MaxChapter > 2) {
+                if (TitleMng.ChapterShadow[2] < 128) {
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(30)], TitleMng.ChapterScale[2], 128 - TitleMng.ChapterShadow[2], 1);
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(31)], TitleMng.ChapterScale[2], 128 - TitleMng.ChapterShadow[2], 1);
+                }
+                else {
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(32)], TitleMng.ChapterScale[2], TitleMng.ChapterShadow[2] - 128, 2);
+                    lpPacket =
+                        DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(33)],
+                                    TitleMng.ChapterScale[2], TitleMng.ChapterShadow[2] - 128, 2);
+                }
+            }
+
+
+
+
+
+
+        }
+
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0004.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(18)], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(21)],
+                                   TitleMng.ChapterScale[0], TitleMng.ChapterAlpha[0], 0);
+
+
+
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(25)],
+                                   TitleMng.ChapterScale[1], TitleMng.ChapterAlpha[1], 0);
+
+
+
+            if (TitleMng.MaxChapter > 2) {
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(29)],
+                                       TitleMng.ChapterScale[2], TitleMng.ChapterAlpha[2], 0);
+            }
+        }
+
+
+
+
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0006.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(20)], 1.0f, 128, 1);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(24)],
+                                   TitleMng.ChapterScale[0], TitleMng.ChapterLight[0], 1);
+
+
+
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(28)],
+                                   TitleMng.ChapterScale[1], TitleMng.ChapterLight[1], 1);
+
+
+
+            if (TitleMng.MaxChapter > 2) {
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_TITLE(34)],
+                                       TitleMng.ChapterScale[2], TitleMng.ChapterLight[2], 1);
+            }
+        }
+
+
+
+
+
+        if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_002.tm2"))) {
+            int i;
+
+
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[48], 1.0f, 128, 3);
+            for (i = 0; i < TitleMng.MaxChapter; i++) {
+                unsigned char Alpha = TitleMng.ChapterShadow[i] < 128 ? 128 - TitleMng.ChapterShadow[i] : TitleMng.ChapterShadow[i] - 128;
+                unsigned short Mode = TitleMng.ChapterShadow[i] < 128 ? 1 : 3;
+
+                if (TitleMng.MaxLevel[i] < 4) {
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 49], TitleMng.ChapterScale[i],
+                                           Alpha, Mode);
+                }
+                else {
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 52], TitleMng.ChapterScale[i],
+                                           Alpha, Mode);
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 55], TitleMng.ChapterScale[i],
+                                           Alpha, Mode);
+                }
+
+
+
+
+
+
+
+            }
+        }
+
+        if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_001.tm2"))) {
+            int i;
+
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[48], 1.0f, 128, 0);
+            for (i = 0; i < TitleMng.MaxChapter; i++) {
+                unsigned char Alpha = TitleMng.ChapterAlpha[i];
+
+                if (TitleMng.MaxLevel[i] < 4) {
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 49], TitleMng.ChapterScale[i],
+                                           Alpha, 0);
+                }
+                else {
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 52], TitleMng.ChapterScale[i],
+                                           Alpha, 0);
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 55], TitleMng.ChapterScale[i],
+                                           Alpha, 0);
+                }
+
+
+
+
+
+
+
+            }
+        }
+
+        if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_003.tm2"))) {
+            int i;
+
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[48], 1.0f, 128, 1);
+            for (i = 0; i < TitleMng.MaxChapter; i++) {
+                unsigned char Alpha = TitleMng.ChapterLight[i];
+
+                if (TitleMng.MaxLevel[i] < 4) {
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 49], TitleMng.ChapterScale[i],
+                                           Alpha, 1);
+                }
+                else {
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 52], TitleMng.ChapterScale[i],
+                                           Alpha, 1);
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[i + 55], TitleMng.ChapterScale[i],
+                                           Alpha, 1);
+                }
+
+
+
+
+
+
+
+            }
+        }
+
+
+        FontDrawBegin(0);
+        FsFontSetScale(0.8f, 0.8f);
+        DrawMessage(GameSt.PlayerId + 34);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        FsFontSetScale(0.8f, 0.8f);
+        DrawMessage(63);
+
+        FontDrawEnd();
+        break;
+
+
+
+    case TITLE_MODE_IN:
+    case TITLE_MODE:
+    case TITLE_MODE_YESNO:
+    case TITLE_MODE_OUT:
+        if (TitleMng.State == TITLE_MODE_YESNO)
+            lpPacket = DrawBlackSprite(lpPacket);
+
+
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0000.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(6)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(7)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(8)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(9)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(10)], 1.2f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(11)], 1.2f, 128, 0);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0019.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+
+            if (TitleMng.State == TITLE_MODE_YESNO) {
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.YesNo + TEXPOS_MENU(20)], 1.0f, TitleMng.StartAlpha, 1);
+            }
+
+            else {
+                if (TitleMng.MaxEquip || TitleMng.MaxPenance)
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.SelectMode + TEXPOS_MENU(0)], 1.0f, TitleMng.StartAlpha, 1);
+                else
+                    lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.SelectMode + TEXPOS_MENU(4)], 1.0f, TitleMng.StartAlpha, 1);
+            }
+        }
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0007.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(16)], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(17)], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(18)], 1.0f, 128, 0);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(19)], 1.0f, 128, 0);
+        }
+
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0005.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            if (GameSt.PlayerId == 0) {
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(1)], 1.0f, 128, 2);
+
+
+
+            }
+            else if (GameSt.PlayerId == 1) {
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(4)], 1.0f, 128, 2);
+
+
+
+            }
+            else if (GameSt.PlayerId == 2) {
+                lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(7)], 1.0f, 128, 2);
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(8)], 1.0f, 128, 2);
+            }
+        }
+
+
+
+
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0004.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            if (GameSt.PlayerId == 0) {
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(0)], 1.0f, 128, 0);
+
+
+
+            }
+            else if (GameSt.PlayerId == 1) {
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(3)], 1.0f, 128, 0);
+
+
+
+            }
+            else if (GameSt.PlayerId == 2) {
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(6)], 1.0f, 128, 0);
+            }
+        }
+
+
+
+
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_ti_0006.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            if (GameSt.PlayerId == 0) {
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(2)], 1.0f, 128, 1);
+
+
+
+            }
+            else if (GameSt.PlayerId == 1) {
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(5)], 1.0f, 128, 1);
+
+
+
+            }
+            else if (GameSt.PlayerId == 2) {
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MODE(9)], 1.0f, 128, 1);
+            }
+
+
+
+        }
+
+
+        if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_002.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            if (TitleMng.MaxLevel[GameSt.PlayerId] < 4) {
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 77], 1.0f, 128, 3);
+            }
+            else {
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 80], 1.0f, 128, 3);
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 83], 1.0f, 128, 3);
+            }
+        }
+        if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_001.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            if (TitleMng.MaxLevel[GameSt.PlayerId] < 4) {
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 77], 1.0f, 128, 0);
+            }
+            else {
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 80], 1.0f, 128, 0);
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 83], 1.0f, 128, 0);
+            }
+        }
+        if ((lpTexMng = GetTexMngByName(NULL, "rubi_ti_003.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            if (TitleMng.MaxLevel[GameSt.PlayerId] < 4) {
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 77], 1.0f, 128, 1);
+            }
+            else {
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 80], 1.0f, 128, 1);
+                lpPacket =
+                    DrawTexture(lpPacket, lpTexMng, &TexPosInfo[GameSt.PlayerId + 83], 1.0f, 128, 1);
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        FontDrawBegin(0);
+        FsFontSetScale(0.9f, 0.9f);
+        if (TitleMng.MaxEquip || TitleMng.MaxPenance) {
+            if (TitleMng.SelectMode == 0) {
+                FsFontSetScale(1.0f, 1.0f);
+                DrawMessage(13);
+                DrawMessage(GameSt.GameLevel + 14);
+                FsFontSetScale(0.9f, 0.9f);
+            }
+            else {
+                DrawMessage(0);
+                DrawMessage(GameSt.GameLevel + 1);
+            }
+            if (TitleMng.SelectMode == 1) {
+                FsFontSetScale(1.0f, 1.0f);
+                DrawMessage(18);
+                DrawMessage(GameSt.StartEquip + 19);
+                FsFontSetScale(0.9f, 0.9f);
+            }
+            else {
+                DrawMessage(5);
+                DrawMessage(GameSt.StartEquip + 6);
+            }
+            if (TitleMng.SelectMode == 2) {
+                FsFontSetScale(1.0f, 1.0f);
+                DrawMessage(21);
+                DrawMessage(GameSt.PenanceMode + 22);
+                FsFontSetScale(0.9f, 0.9f);
+            }
+            else {
+                DrawMessage(8);
+                DrawMessage(GameSt.PenanceMode + 9);
+            }
+            if (TitleMng.SelectMode == 3) {
+                FsFontSetScale(1.0f, 1.0f);
+                DrawMessage(25);
+                FsFontSetScale(0.9f, 0.9f);
+            }
+            else {
+                DrawMessage(12);
+            }
+        }
+
+        else {
+            short CursorX[5] = {264, 316, 388, 460, 512};
+
+
+
+            unsigned char Alpha[5] = {0, 48, 128, 48, 0}; int Cursor; int i;
+            int j;
+            FONT_COLOR Color = {127, 127, 127, 127};
+
+
+
+
+
+
+
+
+
+            DrawMessage(26);
+
+            for (i = 0, j = 0; i < 4; i++, j++) {
+                Cursor = (i + 6 - GameSt.GameLevel) % 4;
+                if (i == 3 && TitleMng.MaxLevel[GameSt.PlayerId] == 3) {
+                    if (GameSt.GameLevel < 2) j = 2;
+                    else j = 0;
+                }
+                if (TitleMng.SelectFlag == 0) {
+                    TitleMessageInfo[j + 27].X = CursorX[Cursor];
+
+
+                    Color.a = Alpha[Cursor];
+                    SetFontColor(Color);
+                }
+                else {
+                    TitleMessageInfo[j + 27].X = CursorX[Cursor] * TitleMng.SelectRate +
+                                                 CursorX[Cursor + 1] * (1.0f - TitleMng.SelectRate);
+                    Color.a = Alpha[Cursor] * TitleMng.SelectRate + Alpha[Cursor + 1] * (1.0f - TitleMng.SelectRate);
+                    SetFontColor(Color);
+                }
+                if (TitleMng.SelectMode == 0 && Cursor == 2) {
+                    FsFontSetScale(1.0f, 1.0f);
+                    TitleMessageInfo[j + 27].X -= 2;
+                    TitleMessageInfo[j + 27].Y -= 1;
+                    DrawMessage(j + 27);
+                    TitleMessageInfo[j + 27].X += 2;
+                    TitleMessageInfo[j + 27].Y += 1;
+                    FsFontSetScale(0.9f, 0.9f);
+                }
+                else {
+                    DrawMessage(j + 27);
+                }
+            }
+            Color.a = 128;
+            SetFontColor(Color);
+            if (TitleMng.SelectMode == 1) {
+                FsFontSetScale(1.0f, 1.0f);
+                DrawMessage(33);
+                FsFontSetScale(0.9f, 0.9f);
+            }
+            else {
+                DrawMessage(31);
+            }
+        }
+
+        if (TitleMng.SelectFlag == 0) {
+            FsFontSetScale(0.8f, 0.8f);
+            switch (TitleMng.SelectMode) {
+            case 0:
+                DrawMessage(GameSt.GameLevel + 37);
+                break;
+            case 1:
+                if (TitleMng.MaxEquip)
+                    DrawMessage(GameSt.StartEquip + 41);
+                else
+                    DrawMessage(46);
+                break;
+            case 2:
+                DrawMessage(GameSt.PenanceMode + 43);
+                break;
+            case 3:
+                DrawMessage(46);
+                break;
+            }
+        }
+
+        if (TitleMng.State == TITLE_MODE_YESNO) {
+
+            FsFontSetAlignment(32);
+            FsFontSetScale(0.83334f, 0.83334f);
+            DrawMessage(58);
+            if (TitleMng.YesNo == 0) {
+                FsFontSetScale(1.0f, 1.0f);
+                DrawMessage(61);
+                FsFontSetScale(0.83334f, 0.83334f);
+            }
+            else {
+                DrawMessage(59);
+            }
+            if (TitleMng.YesNo == 1) {
+                FsFontSetScale(1.0f, 1.0f);
+                DrawMessage(62);
+                FsFontSetScale(0.83334f, 0.83334f);
+            }
+            else {
+                DrawMessage(60);
+            }
+
+            FsFontSetAlignment(256);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        FsFontSetScale(0.8f, 0.8f);
+        DrawMessage(63);
+
+        FontDrawEnd();
+        break;
+
+    case TITLE_BRIGHTNESS_IN:
+    case TITLE_BRIGHTNESS:
+    case TITLE_BRIGHTNESS_YESNO:
+    case TITLE_BRIGHTNESS_OUT:
+
+        sprintf(FileName, "fe_ki_002.tm2", TitleMng.TitleNo);
+        if ((lpTexMng = GetTexMngByName(NULL, FileName))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(24)], 1.0f, 128, 0);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        sprintf(FileName, "fe_ki_001.tm2", TitleMng.TitleNo);
+        if ((lpTexMng = GetTexMngByName(NULL, FileName))) {
+            short Pos;
+
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(25)], 1.0f, 128, 0);
+
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(26)],
+                                   (GameSt.Brightness + 100) / 200.0f, 128, 0);
+            if (GameSt.Brightness == 100) Pos = 416;
+            else if (GameSt.Brightness == -100) Pos = 218;
+            else Pos = GameSt.Brightness + 317;
+            TexPosInfo[TEXPOS_MENU(27)].x = Pos;
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TEXPOS_MENU(27)], 1.0f, 128, 20);
+        }
+
+
+
+
+
+
+
+
+
+
+        FontDrawBegin(0);
+        FsFontSetScale(0.75f, 0.75f);
+        DrawMessage(47);
+        if (TitleMng.State >= TITLE_BRIGHTNESS_YESNO) {
+            FsFontSetScale(0.9f, 0.9f);
+            FsFontSetAlignment(32);
+            DrawMessage(48);
+
+            FsFontSetAlignment(256);
+        }
+        SetFontColor((FONT_COLOR){127, 127, 127, 127});
+
+        FsFontSetScale(0.8f, 0.8f);
+        if (TitleMng.State >= TITLE_BRIGHTNESS_YESNO)
+            DrawMessage(63);
+        else {
+            DrawMessage(64);
+        }
+        FontDrawEnd();
+        break;
+
+
+
+
+
+
+
+
+
+
+
+
+    case TITLE_STORY_IN:
+    case TITLE_STORY:
+    case TITLE_STORY_OUT:
+        if ((lpTexMng = GetTexMngByName(NULL, "story00.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawFullTexture(lpPacket, lpTexMng);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        if (TitleMng.State >= TITLE_STORY) { int i; float w;
+            float h;
+            float y;
+            FONT_COLOR Color = {127, 127, 127, 127};
+            unsigned short *lpMsg;
+
+            FontDrawBegin(0);
+            FsFontSetScale(0.8f, 0.8f);
+            for (i = 0; i < 16; i++) {
+                y = 300.0f + 24.0f * i - 0.2f * TitleMng.Counter;
+                if (y <= 300.0f && y >= 100.0f) {
+
+                    if (y > 280.0f) Color.a = 127.0f * (1.0f - (y - 280.0f) / 20.0f);
+                    else if (y < 120.0f) Color.a = 127.0f * (y - 100.0f) / 20.0f;
+                    else Color.a = 127;
+                    SetFontColor(Color);
+                    lpMsg = KnMsgMng_GetMsgStr(i + 120200);
+                    if (lpMsg) {
+
+                        FsFontGetSize(&w, &h, lpMsg, 0);
+                        FontPrintXY(0.5f * (512.0f - w), y, (char *)lpMsg); } }
+            }
+            FontDrawEnd();
+        }
+
+        break;
+
+    case TITLE_SAVED_IN:
+    case TITLE_SAVED:
+    case TITLE_SAVED_OUT:
+        FontDrawBegin(0);
+        FsFontSetAlignment(32);
+        FsFontSetScale(0.83334f, 0.83334f);
+        DrawMessage(49);
+
+        FsFontSetAlignment(256);
+        FontDrawEnd();
+        break;
+    case TITLE_CARD_YESNO:
+        if ((lpTexMng = GetTexMngByName(NULL, "fe_me_0019.tm2"))) {
+            lpPacket = MakeTexPacket(lpPacket, lpTexMng);
+            lpPacket = DrawTexture(lpPacket, lpTexMng, &TexPosInfo[TitleMng.YesNo + TEXPOS_MENU(22)], 1.0f, TitleMng.StartAlpha, 1);
+        }
+
+        FontDrawBegin(0);
+        FsFontSetAlignment(32);
+        FsFontSetScale(0.83334f, 0.83334f);
+        DrawMessage(TitleMng.MsgNo);
+        if (TitleMng.YesNo == 0) {
+            FsFontSetScale(1.0f, 1.0f);
+            DrawMessage(56);
+            FsFontSetScale(0.83334f, 0.83334f);
+        }
+        else {
+            DrawMessage(54);
+        }
+        if (TitleMng.YesNo == 1) {
+            FsFontSetScale(1.0f, 1.0f);
+            DrawMessage(57);
+            FsFontSetScale(0.83334f, 0.83334f);
+        }
+        else {
+            DrawMessage(55);
+        }
+
+        FsFontSetAlignment(256);
+        FontDrawEnd();
+        break;
+
+    default:
+        lpPacket = DrawBlackSprite(lpPacket);
+        break;
+    }
+
+    lpMdlPacketMem = lpPacket;
+}
+
+
+
+
+
+
+
+static unsigned int *DrawSelectCursor(unsigned int *lpPacket, TEX_MNG *lpTexMng, int Cursor)
+{
+    TEXPOS *lpTexPosInfo = &TexPosInfo[Cursor + TEXPOS_TITLE(12)];
+    CURSOR_INFO *lpCursorInfo;
+    float Scale;
+    unsigned char Alpha;
+
+    if (GameSt.Sugoroku == 3) {
+        Cursor = (Cursor + 6 - TitleMng.Select) % 4;
+    }
+    else {
+        if (Cursor != 3)
+            Cursor = (Cursor + 4 - TitleMng.Select) % 3 + 1;
+        else {
+            lpTexPosInfo = &TexPosInfo[(TitleMng.Select + 1) % 3 + TEXPOS_TITLE(12)];
+            Cursor = 0;
+        }
+    }
+    lpCursorInfo = &CursorInfo[Cursor];
+
+    if (TitleMng.SelectFlag == 0) {
+        if (Cursor == 0)
+            return lpPacket;
+        lpTexPosInfo->x = lpCursorInfo->Pos[TitleMng.TitleNo][0];
+        lpTexPosInfo->y = lpCursorInfo->Pos[TitleMng.TitleNo][1];
+        Scale = lpCursorInfo->Scale;
+        Alpha = lpCursorInfo->Alpha * TitleMng.SelectAlpha;
+    }
+    else {
+        CURSOR_INFO *lpCursorNextInfo = lpCursorInfo + 1;
+        lpTexPosInfo->x = lpCursorInfo->Pos[TitleMng.TitleNo][0] * TitleMng.SelectRate + lpCursorNextInfo->Pos[TitleMng.TitleNo][0] * (1.0f - TitleMng.SelectRate);
+        lpTexPosInfo->y = lpCursorInfo->Pos[TitleMng.TitleNo][1] * TitleMng.SelectRate + lpCursorNextInfo->Pos[TitleMng.TitleNo][1] * (1.0f - TitleMng.SelectRate);
+        Scale = lpCursorInfo->Scale * TitleMng.SelectRate + lpCursorNextInfo->Scale * (1.0f - TitleMng.SelectRate);
+        Alpha = TitleMng.SelectAlpha * (lpCursorInfo->Alpha * TitleMng.SelectRate + lpCursorNextInfo->Alpha * (1.0f - TitleMng.SelectRate));
+    }
+
+    return DrawTexture(lpPacket, lpTexMng, lpTexPosInfo, Scale, Alpha, 0);
+}
+
+
+
+
+
+static unsigned int *DrawTexture(unsigned int *lpPacket, TEX_MNG *lpTexMng, TEXPOS *lpTexPos,
+                                 float Scale, unsigned char Alpha, unsigned short Mode)
+{
+    SPRITE SpriteData;
+    sceVu0IVECTOR col = {128, 128, 128, Alpha};
+    int ScaleX;
+    int ScaleY;
+    if (Mode == 3) {
+        SetSprite(&SpriteData, (lpTexPos->x + 4) * 512 / 640 - 256, lpTexPos->y - 220, lpTexPos->w * 512 / 640, lpTexPos->h, col, lpTexMng->id, 0);
+        Mode = 2;
+    }
+
+    else
+        SetSprite(&SpriteData, lpTexPos->x * 512 / 640 - 256, lpTexPos->y - 224, lpTexPos->w * 512 / 640, lpTexPos->h, col, lpTexMng->id, 0);
+    SpriteData.Alpha = Mode;
+    if (Scale != 1.0f) {
+        ScaleX = 0.5f * ((1.0f - Scale) * (SpriteData.ver[1][0] - SpriteData.ver[0][0]));
+        ScaleY = 0.5f * ((1.0f - Scale) * (SpriteData.ver[2][1] - SpriteData.ver[0][1]));
+        if (lpTexPos->Mode == 20) {
+            SpriteData.ver[1][0] -= 2.0f * ScaleX;
+            SpriteData.ver[3][0] -= 2.0f * ScaleX;
+        }
+        else if (lpTexPos->Mode == 30) {
+            SpriteData.ver[0][1] += ScaleY;
+            SpriteData.ver[1][1] += ScaleY;
+            SpriteData.ver[2][1] -= ScaleY;
+            SpriteData.ver[3][1] -= ScaleY;
+        }
+        else {
+            SpriteData.ver[0][0] += ScaleX;
+            SpriteData.ver[1][0] -= ScaleX;
+            SpriteData.ver[2][0] += ScaleX;
+            SpriteData.ver[3][0] -= ScaleX;
+            SpriteData.ver[0][1] += ScaleY;
+            SpriteData.ver[1][1] += ScaleY;
+            SpriteData.ver[2][1] -= ScaleY;
+            SpriteData.ver[3][1] -= ScaleY;
+        }
+    }
+
+    switch (lpTexPos->Mode) {
+    case 0:
+        SpriteData.uv[0][0] = SpriteData.uv[2][0] = lpTexPos->u * 16;
+        SpriteData.uv[1][0] = SpriteData.uv[3][0] = (lpTexPos->u + lpTexPos->w) * 16;
+        SpriteData.uv[0][1] = SpriteData.uv[1][1] = lpTexPos->v * 16;
+        SpriteData.uv[2][1] = SpriteData.uv[3][1] = (lpTexPos->v + lpTexPos->h) * 16;
+        break;
+    case 1:
+    case 30:
+        SpriteData.uv[0][0] = SpriteData.uv[1][0] = lpTexPos->u * 16;
+        SpriteData.uv[2][0] = SpriteData.uv[3][0] = (lpTexPos->u + lpTexPos->h) * 16;
+        SpriteData.uv[1][1] = SpriteData.uv[3][1] = lpTexPos->v * 16;
+        SpriteData.uv[0][1] = SpriteData.uv[2][1] = (lpTexPos->v + lpTexPos->w) * 16;
+        break;
+    case 2:
+        SpriteData.uv[0][0] = SpriteData.uv[2][0] = (lpTexPos->u + lpTexPos->w) * 16;
+        SpriteData.uv[1][0] = SpriteData.uv[3][0] = lpTexPos->u * 16;
+        SpriteData.uv[0][1] = SpriteData.uv[1][1] = lpTexPos->v * 16;
+        SpriteData.uv[2][1] = SpriteData.uv[3][1] = (lpTexPos->v + lpTexPos->h) * 16;
+        break;
+    case 3:
+        SpriteData.uv[0][0] = SpriteData.uv[2][0] = lpTexPos->u * 16;
+        SpriteData.uv[1][0] = SpriteData.uv[3][0] = (lpTexPos->u + lpTexPos->w) * 16;
+        SpriteData.uv[0][1] = SpriteData.uv[1][1] = (lpTexPos->v + lpTexPos->h) * 16;
+        SpriteData.uv[2][1] = SpriteData.uv[3][1] = lpTexPos->v * 16;
+        break;
+    case 4:
+        SpriteData.uv[0][0] = SpriteData.uv[2][0] = (lpTexPos->u + lpTexPos->w) * 16;
+        SpriteData.uv[1][0] = SpriteData.uv[3][0] = lpTexPos->u * 16;
+        SpriteData.uv[0][1] = SpriteData.uv[1][1] = (lpTexPos->v + lpTexPos->h) * 16;
+        SpriteData.uv[2][1] = SpriteData.uv[3][1] = lpTexPos->v * 16;
+        break;
+    case 10:
+        SpriteData.ver[1][0] = SpriteData.ver[0][0] + 3072;
+        SpriteData.ver[3][0] = SpriteData.ver[2][0] + 3072;
+        SpriteData.ver[2][1] = SpriteData.ver[0][1] + 1024;
+        SpriteData.ver[3][1] = SpriteData.ver[1][1] + 1024;
+        break;
+    case 11:
+        SpriteData.ver[1][0] = SpriteData.ver[0][0] + 8192;
+        SpriteData.ver[3][0] = SpriteData.ver[2][0] + 8192;
+        SpriteData.ver[2][1] = SpriteData.ver[0][1] + 7168;
+        SpriteData.ver[3][1] = SpriteData.ver[1][1] + 7168;
+        break;
+    case 12:
+        SpriteData.ver[1][0] = SpriteData.ver[0][0] + 8000;
+        SpriteData.ver[3][0] = SpriteData.ver[2][0] + 8000;
+        SpriteData.ver[2][1] = SpriteData.ver[0][1] + 1600;
+        SpriteData.ver[3][1] = SpriteData.ver[1][1] + 1600;
+        break;
+    }
+
+    if (lpTexPos->Mode == 1 || lpTexPos->Mode == 21 || lpTexPos->Mode == 30)
+        lpPacket = MakeStripPacketUseSpr(&SpriteData, lpPacket);
+    else
+        lpPacket = MakeSpritePacketUseSpr(&SpriteData, lpPacket);
+
+    return lpPacket;
+}
+
+static unsigned int *DrawFullTexture(unsigned int *lpPacket, TEX_MNG *lpTexMng) /* derived name */
+{
+    SPRITE SpriteData;
+    int w;
+    int h;
+    sceVu0IVECTOR col = {128, 128, 128, 128};
+
+    w = 1 << lpTexMng->lpTm2->tex0.TW;
+    h = 1 << lpTexMng->lpTm2->tex0.TH;
+    SetSprite(&SpriteData, -w / 2, -h / 2, w, h, col, lpTexMng->id, 0);
+    return MakeSpritePacketUseSpr(&SpriteData, lpPacket);
+}
+
+static unsigned int *DrawBlackSprite(unsigned int *lpPacket) /* derived name */
+{
+    SPRITE SpriteData;
+
+    SetSprite(&SpriteData, -256, -224, 512, 448, (sceVu0IVECTOR){0, 0, 0, 96}, 0, 0);
+    return MakeSpritePacketUseSpr(&SpriteData, lpPacket);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static void DrawMessage(int MsgInfoNo)
+{
+    TITLE_MESSAGE *lpMsgInfo = &TitleMessageInfo[MsgInfoNo];
+    unsigned short *lpMsg = KnMsgMng_GetMsgStr(lpMsgInfo->MsgID); FONT_COLOR Color;
+    FONT_COLOR Shadow = {0};
+
+    if (lpMsg) {
+        switch (MsgInfoNo) {
+        case 50:
+        case 51:
+        case 52:
+        case 53: {
+            unsigned char Text[256];
+
+
+            FsFontReplaceText(Text, lpMsg, GetNeedCluster(0));
+            FontPrintXY(lpMsgInfo->X * 512 / 640, lpMsgInfo->Y, (char *)Text);
+
+
+
+
+            break; }
+        case 49: {
+            float w;
+            float h;
+            FsFontGetSize(&w, &h, lpMsg, 0);
+            FontPrintXY(0.5f * (512.0f - w), 0.5f * (448.0f - h), (char *)lpMsg);
+
+            break; }
+        default:
+            GetFontColor(&Color);
+            Shadow.a = Color.a;
+            SetFontColor(Shadow);
+            FsFontSetDisableColor();
+            FontPrintXY((lpMsgInfo->X + 2) * 512 / 640, lpMsgInfo->Y + 2, (char *)lpMsg);
+            FsFontSetEnableColor();
+            SetFontColor(Color);
+            FontPrintXY(lpMsgInfo->X * 512 / 640, lpMsgInfo->Y, (char *)lpMsg);
+            break;
+        }
+    }
+}
+
+
+
+
+
+
+
+static void LoadTitleModel(void)
+{
+    struct _mdlmng *lpMdlMng;
+    MDL_DATA *lpMdlData;
+    int i;
+
+
+    ReadMdlBndFile("menu/bnd/cloth00.bnd", 127, NULL);
+
+
+    ReadMdlBndFile("title/tc001.bnd", 124, NULL);
+    ReadMdlBndFile("title/tc002.bnd", 125, NULL);
+    if (TitleMng.MaxChapter == 3)
+        ReadMdlBndFile("title/tc003.bnd", 126, NULL);
+
+
+    FileReadControl(0);
+
+    lpMdlMng = &MdlMng[222];
+    lpMdlData = &MdlData[127];
+
+    if (lpMdlData->lpVmdHead) {
+
+        SetMdlMng(lpMdlMng, lpMdlData);
+        lpMdlMng->Pos[0] = 0.0f;
+        lpMdlMng->Pos[1] = -3.7f;
+        lpMdlMng->Pos[2] = 23.18f;
+    }
+
+    lpMdlMng = &MdlMng[219];
+    lpMdlData = &MdlData[124];
+    for (i = 0; i < 3; i++, lpMdlMng++, lpMdlData++) {
+        if (lpMdlData->lpVmdHead)
+
+            SetMdlMng(lpMdlMng, lpMdlData);
+    }
+
+    SetCharaPos(0);
+
+
+    lpDrawMng->camPos[0] = lpDrawMng->camPos[1] = lpDrawMng->camPos[2] = lpDrawMng->camAng[0] =
+        lpDrawMng->camAng[1] = lpDrawMng->camAng[2] = 0.0f;
+
+
+
+
+    SetCameraFov(DEG2RAD(25.0f));
+    DrawCalcView();
+
+    InitPointLight();
+    SetPointLightOn(0, (sceVu0FVECTOR){1.0f, 0.9f, 0.8f, 1.0f}, 3.0f);
+    SetAmbientColor((sceVu0FVECTOR){0.08f, 0.08f, 0.08f, 1.0f});
+}
+
+
+
+
+
+
+static void SetCharaPos(int Mode)
+{
+    struct _mdlmng *lpMdlMng = &MdlMng[219];
+    int i;
+    float Pos[3];
+
+    if (TitleMng.MaxChapter == 3) {
+        Pos[0] = -0.5f;
+        Pos[1] = 0.5f;
+        Pos[2] = 0.05f;
+    }
+    else {
+        Pos[0] = -0.3f;
+        Pos[1] = 0.3f;
+    }
+
+    if (Mode == 0) {
+        for (i = 0; i < 3; i++, lpMdlMng++) {
+            if (lpMdlMng->bUse) {
+
+                lpMdlMng->bErase = 0;
+                if (lpMdlMng->State[0] == 0) {
+
+                    lpMdlMng->Pos[0] = Pos[i];
+                    lpMdlMng->Pos[1] = 1.0f;
+                    lpMdlMng->Pos[2] = 5.0f;
+                    lpMdlMng->State[0] = 1;
+
+
+                    CsMngRtaSetMat((unsigned int)lpMdlMng, g_UnitMat, 1);
+                    PlayMi3(lpMdlMng);
+                    CsMngStabilize((unsigned int)lpMdlMng, 30); } }
+        }
+    }
+    else {
+        for (i = 0; i < 3; i++, lpMdlMng++) {
+            if (lpMdlMng->bUse) {
+
+                if (i == GameSt.PlayerId) {
+                    lpMdlMng->Pos[0] = -0.4f;
+                    lpMdlMng->Pos[1] = 1.2f;
+                    lpMdlMng->Pos[2] = 4.0f;
+                    lpMdlMng->State[0] = 0;
+
+
+                    CsMngRtaSetMat((unsigned int)lpMdlMng, g_UnitMat, 1);
+                    PlayMi3(lpMdlMng);
+                    CsMngStabilize((unsigned int)lpMdlMng, 30);
+                }
+                else
+                    lpMdlMng->bErase = 1;
+            }
+        }
+    }
+}
+
+static void FreeTitleModel(void) /* derived name */
+{
+    struct _mdlmng *lpMdlMng;
+    MDL_DATA *lpMdlData;
+    int i;
+
+    lpMdlMng = &MdlMng[219];
+    for (i = 0; i < 4; i++, lpMdlMng++) {
+        FreeMdlMng(lpMdlMng);
+    }
+    lpMdlData = &MdlData[124];
+    for (i = 0; i < 4; i++, lpMdlData++) {
+        if (lpMdlData->lpVmdHead) {
+            FreeMdlData(lpMdlData, 1);
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+static void DrawTitleModel(void)
+{
+    struct _mdlmng *lpMdlMng;
+    int i;
+
+    GameSt.GameMode = 2;
+
+
+    KnMenuWindMng_Update();
+
+    CsMngUpdate();
+
+    CsMngDraw();
+
+
+    SetPointLight(0);
+
+
+    lpMdlMng = &MdlMng[222];
+
+    if (lpMdlMng->bUse) {
+
+
+        PlayMi3(lpMdlMng);
+
+        DrawModel(lpMdlMng);
+    }
+
+
+    SetPointLight(1);
+
+
+    lpMdlMng = &MdlMng[219];
+    for (i = 0; i < 3; i++, lpMdlMng++) {
+        if (lpMdlMng->bUse)
+
+            if (!lpMdlMng->bErase) {
+
+
+                PlayMi3(lpMdlMng);
+
+                DrawModel(lpMdlMng); }
+    }
+
+    GameSt.GameMode = 0;
+}
+
+
+
+
+
+
+
+static void SetPointLight(int Type)
+{
+    if (TitleMng.State < TITLE_MODE_IN) {
+        switch (GameSt.PlayerId) {
+        case 0: SetScreenPointLight(Type, &TexPosInfo[TEXPOS_TITLE(21)]); break;
+        case 1: SetScreenPointLight(Type, &TexPosInfo[TEXPOS_TITLE(25)]); break;
+        case 2: SetScreenPointLight(Type, &TexPosInfo[TEXPOS_TITLE(29)]);
+            break; }
+    }
+
+
+    else if (TitleMng.State == TITLE_MODE_YESNO) {
+        SetScreenPointLight(Type, &TexPosInfo[TitleMng.YesNo + TEXPOS_MENU(20)]);
+    }
+
+    else {
+        if (TitleMng.MaxEquip || TitleMng.MaxPenance)
+            SetScreenPointLight(Type, &TexPosInfo[TitleMng.SelectMode + TEXPOS_MENU(0)]);
+        else
+            SetScreenPointLight(Type, &TexPosInfo[TitleMng.SelectMode + TEXPOS_MENU(4)]);
+    }
+}
+
+
+
+
+
+
+static void SetScreenPointLight(int Type, TEXPOS *lpTexPos)
+{
+    sceVu0FVECTOR Pos;
+    float Radius;
+    static float pl_a;
+
+    if (Type == 0) {
+        if (lpTexPos->Mode == 10) {
+            Pos[0] = (lpTexPos->x + 96) / 64.0f - 5.0f;
+            Pos[1] = (lpTexPos->y + 32) / 64.0f - 3.5f;
+        }
+        else {
+            Pos[0] = (lpTexPos->x + lpTexPos->w / 2) / 64.0f - 5.0f;
+            Pos[1] = (lpTexPos->y + lpTexPos->h / 2) / 64.0f - 3.5f;
+        }
+        Pos[2] = 20.0f;
+        Pos[3] = 1.0f;
+
+        Radius = 3.0f;
+    }
+
+
+
+
+
+
+
+
+
+
+    else {
+        if (lpTexPos->Mode == 10) {
+            Pos[0] = (lpTexPos->x + 96) / 320.0f - 1.0f;
+            Pos[1] = (lpTexPos->y + 32) / 320.0f - 0.7f;
+        }
+        else {
+            Pos[0] = (lpTexPos->x + lpTexPos->w / 2) / 320.0f - 1.0f;
+            Pos[1] = (lpTexPos->y + lpTexPos->h / 2) / 320.0f - 0.7f;
+        }
+
+        if (TitleMng.State < TITLE_MODE_IN)
+            Pos[2] = 4.0f;
+        else
+            Pos[2] = 3.0f;
+        Pos[3] = 1.0f;
+
+        Radius = 0.8f;
+    }
+
+    UpdatePointLightPos(0, Pos);
+
+
+    pl_a += 0.6f * (float)pow(0.01f * (rand() % 100), 4.0);
+    if (pl_a > PI) { pl_a -= PI; }
+
+
+
+    UpdatePointLightRadius(0, Radius * (1.0f + 0.06f * (float)pow(sinf(pl_a), 2.0)));
+
+}
+
+/* Whether the player skips what is shown, once nothing is being read. */
+static int CheckSkip(void) /* derived name */
+{
+    PADDATA *lpPad = lpPadData[GameSt.padport];
+
+    if (FileCheckAsyncBusy()) {
+        return 0;
+    }
+    if (lpPad->edge.set & 0x2008) {
+        return 1;
+    }
+    return 0;
+}
+
+static int CheckDecide(void) /* derived name */
+{
+    return (lpPadData[GameSt.padport]->edge.set & 0x2008) ? 1 : 0;
+}
+
+static int CheckCancel(void) /* derived name */
+{
+    return (lpPadData[GameSt.padport]->edge.set & 0x4000) ? 1 : 0;
+}
+
+static int CheckStart(void) /* derived name */
+{
+    return (lpPadData[GameSt.padport]->edge.set & 0x0008) ? 1 : 0;
+}
+
+/*
+ * Derived. The link removed this function (docs/DECISIONS.md, "Link-removed functions"): the debug
+ * information lists GameSt as used before lpPadData, which only a last function that uses GameSt
+ * gives, and has char[2][4], char[3][8], char[4][8], char *[2], unsigned char[256] and unsigned
+ * short[256], types no variable has. Each of these has the one use that lists it; the form of the
+ * uses and the name are derived, and what the function did is not known. EasyTitleIndex, which is
+ * listed for its initialiser alone, may have been its too.
+ */
+GAME_ST *EasyTitle(void) /* derived name */
+{
+    char OnOffStr[2][4] = {0};
+    char LevelStr[3][8] = {0};
+    char PlayerStr[4][8] = {0};
+    char *LanguageStr[2] = {0};
+    unsigned char Text[256] = {0};
+    unsigned short Msg[256] = {0};
+
+    return &GameSt;
+}

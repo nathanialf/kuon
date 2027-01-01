@@ -14,21 +14,32 @@ it.
 
 | subject | stands | replaced or narrowed |
 |---|---|---|
-| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa` on its branch, gate on the whole file; `pal`, `jpn` and `kor` known, not started, each on its branch ("`pal` is known" and "`jpn` and `kor` are known" under the records of 2026-12-31) | D2 "the gate is the whole file": `usa` only |
-| Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere; the table untracked except the names in the progress data | D4 "named by address": `usa` only. Its rule on other projects stands |
-| Game compiler and flags | D8, "Status of D1 and D8", "the measured table" and `-opt nointrinsics`: inferred, 3.0b38, the row of `config/flags.aug2.txt` | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup` |
-| Link | D2; under D8 "D2, link" (`.rodata` on 8, stripped symbols) and "D2 link fact, `.sbss`" (on 4) | |
+| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment and, by "The gate on the whole file" (2027-01-01), on the rest of the file but the rows of `config/open.aug2.txt`; `usa`, `kor`, `pal` and `jpn` beside it on `main` ("`usa` on `main`", "`kor` on `main`", "`pal` on `main`", "`jpn` on `main`, held by one function", all 2026-12-31), gate on the whole file | D2 "the gate is the whole file": `usa` only |
+| Branch per target | "A branch per target" (2027-01-01) | D7 "one branch per version" while a version is matched |
+| Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere; the table untracked except the names in the progress data; "Names and removed variables: the last pass", 1 and 2 (names from the IOP drivers, tags before typedefs) | D4 "named by address": `usa` only. Its rule on other projects stands |
+| Game compiler and flags | D8, "Status of D1 and D8", "the measured table"; "Each element of the game row" and "`bottomup` and the link alignments" (2026-12-31): inferred, 3.0b38, the row of `config/flags.aug2.txt`; `-g` and `cats off` by "The whole file against the base" and "Rulings on the whole file" | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup`, its `-O4,p -opt nointrinsics` by `-Op -opt level=4` |
+| Compiler process | "The developer's compiler process" (2026-12-31): one process in link order, which had compiled `sghKoma.c` before | "The compiler process carries state from file to file": its open study is this record |
+| Link | "The command file is tracked" (2026-12-31); D2; under D8 "D2, link" (`.rodata` on 8, stripped symbols) and "D2 link fact, `.sbss`" (on 4) | D2 on stubs and `FORCE_ACTIVE`, "The generated command file has the developer's structure" on what the tool writes: the matching branches only |
 | SDK compilers | D3, D3a, D3b; the rows of libdev, fscconv and kpatch under "Records added 2026-12-31" | D3 "Open"; D3a "Open", the `multu` members: accepted in D6 |
 | `crt0` | "D3, `crt0` settled": CodeWarrior's assembler | "D3, open: `crt0`" |
 | Assembly | D6: the `gcc2_compiled.` marker test, the operand forms, the VU0 statements, SDK statements with a row (several instructions and clobbers, `src/sce/` only) | D6 "one instruction, no clobber list" for marked SDK objects; D6 "Not accepted: `libkernl/cache.c`" was about ICO's file-scope assembly; the file has since landed as C |
 | Kernel patch code | "D6 corrected": C, built at build time, 2.9 compiler with the 2.10 assembler | the paragraph before it, "written as assembly source" |
-| `inline` in game code | withdrawn (maintainer, 2026-12-31): refused; a new ruling is awaited ("Open: the `inline` keyword") | "D6, the `inline` keyword in game code" |
-| Publishing | D5 | |
+| `inline` in game code | refused but for 31 definitions: "The bar for an `inline` exception", "Rulings by the heuristic", 1, and "`RhrCheckHitParam` is the 31st" (2026-12-31); `docs/INLINE_PROOF.md` | "D6, the `inline` keyword in game code"; its withdrawal, "Open: the `inline` keyword" and "`inline`: no more asking", as far as the 31 go |
+| Prebuilt libraries | "The movie message library was built with a later CodeWarrior", "The prebuilt libraries are whole" (2026-12-31) | |
+| VU1 programs | "VU1 microprograms are source" (2026-12-31) | |
+| Publishing | D5; of names, "D7 amended" and "Rulings by the heuristic", 2 | |
 | Initialised data | constants in code are typed, content tables are generated ("Constants in code are typed", 2026-12-31) | "in doubt, generate" (a supervisor's instruction of the same day) |
-| Witnesses | line table and counter: reports, not gates ("Records added 2026-12-31") | |
+| Whole file | "The gate on the whole file" (2027-01-01), "Rulings on the whole file", "Layout follows the base's line rows; counters stay a measure" (2026-12-31) | "The whole file against the base": its table is of that day, `docs/aug2/WHOLE_FILE.md` is the state |
+| Witnesses | line table and counter: reports, not gates ("Records added 2026-12-31"); type records too ("Rulings on the whole file", 3) | |
+| Crutches | "What a crutch is; claims may be dropped for the right code" (2026-12-31) | |
 | Steering the inliner | nothing is added ("Records added 2026-12-31") | |
-| Planned | `src/Seimei/` to `Seimei/`, not done | |
-| Open | the `inline` keyword; the eleven functions the base calls and the row expands ("Records added 2026-12-31"); D3b on libkernl's assembler; `-inline` and the row on `usa` (D8) | |
+| Functions the link removed | "Link-removed functions: only what a witness fixes" and its amendment (2026-12-31) | "Rulings by the heuristic", 3 |
+| Variables the link removed | "Stripped data is a finishing matter"; "Names and removed variables: the last pass", 3 (2026-12-31) | "without an initialiser" in the first |
+| Alignment on a typedef | "Alignment written on a type's typedef" (2026-12-31) | |
+| Derived text without bytes | "Rulings by the heuristic", 4 and 5; "The sound author's compiled-out debug message" and "The sound files landed"; "FontReplaceUnicode landed"; "PtclMng.c landed"; "The prototype has every function from source" (2026-12-31) | the earlier records on `PtclMng.c`; "Three one-function holds" |
+| Audit | "The audit's first pass: what was removed" (2026-12-31); `docs/AUDIT.md` | the counts and texts it names in "The sound files landed", "FontReplaceUnicode landed" and "What was left of `.debug`" |
+| Where the sources stand | "`Seimei/` stands at the root" (2026-12-31) | "Planned: `src/Seimei/` moves to `Seimei/`" |
+| Open | D3b on libkernl's assembler | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
 
 ## D1 The game's compiler: Metrowerks mwccps2 3.0 build 38, `-O4,p`
 
@@ -125,6 +136,10 @@ gate is the whole file from the first commit.
 - Open: the developer's own command file (segment names, how `_gp`, the
   stack and the heap were set) is not recoverable from the ELF beyond what
   the bytes fix.
+  > Corrected 2026-12-31: it is Metrowerks' own PS2 command file with the
+  > stack and heap changed ("`bottomup` and the link alignments" and "The
+  > generated command file has the developer's structure", below). `_gp` is
+  > no longer a constant.
 
 ## D3 Libraries: SCE's archives are ee-gcc objects, linked as they are
 
@@ -428,6 +443,8 @@ preview build dated 2004-08-02 (`SLUS_210.07`, 5678284 bytes, SHA-1
 The USA retail ELF (slug `usa`) is on the branch `usa`, one branch per
 version, to be joined as `VERSION_<SLUG>` blocks (`docs/FINISHING.md` F12).
 
+> Superseded 2026-12-31 by "`usa` on `main`, from the shared sources": it has joined.
+
 Measured 2026-12-30 (`readelf`, `tools/survey_elf.py`):
 
 - The ELF is not stripped: a `.symtab` with 3853 function symbols (each
@@ -445,6 +462,8 @@ Measured 2026-12-30 (`readelf`, `tools/survey_elf.py`):
   carries no symbol, line or debug record. Whole-file equality (symbol
   table, `.debug`, `.line`, `.relmain`) is the end state and a finishing
   ticket.
+  > Superseded 2027-01-01 by "The gate on the whole file": nothing is a stub any
+  more and the gate goes beyond the segment.
 - The symbol table is read from the user's own ELF at build time
   (`tools/gen_link.py` `base_symbols`); it is not tracked.
   > Superseded 2026-12-31 by "D7 amended": the table itself stays untracked, and the one ruled exception is each function's name, address, size and file in `docs/aug2/progress.json` (`docs/LEGAL.md`).
@@ -733,6 +752,7 @@ the base:
 
 So the assembler is chosen by byte equality, as in D3b. `-G 0` and `-O2` were
 not varied: unverified for this archive.
+> Superseded 2026-12-31 by "Flags that change nothing are gone": both were taken out alone; `-G 0` changes nothing and is removed, `-O2` is needed.
 
 ### Flags row `src/fslib/fscconv/`: `eegcc296 -G 0 -O2`
 
@@ -743,6 +763,7 @@ and neither under `eegcc` or `eegcc_as210`. `-O1` loses both. `-O3`, `-g`,
 settings are not fixed by the bytes: `-G 0 -O2` is a choice, unverified. That
 the file is a library of its own is an inference; the base has no debug record
 for it.
+> Superseded 2026-12-31 by "Flags that change nothing are gone", for `-G 0`: it is removed. `docs/AUDIT.md` has `-O2`.
 
 ### Flags row `src/sce/libkernl/kpatch/`: `eegcc_as210 -G 0 -O2`
 
@@ -754,6 +775,29 @@ arrays `tools/link_kpatch.py` writes: with the 2.9 assembler `tlbsrc` and
 `osdsrc` are the same and `srcfile` differs from the array that passes the
 gate; under `eegcc296` all three differ. `-G 0` and `-O2` were not varied:
 unverified.
+> Superseded 2026-12-31 by "Flags that change nothing are gone": both are measured and both are needed.
+
+### Flags that change nothing are gone (2026-12-31)
+
+`tools/proof/audit.py flags` drops each element of each row of
+`config/flags.aug2.txt` alone (`docs/AUDIT.md`). Eleven changed nothing in the
+linked file, its symbols and debug information included, and are removed (F16,
+`docs/FINISHING.md`); with all of them gone together the whole file is the same,
+byte for byte (`cmp`). Withdrawn in the records above and in D3a and D3b:
+
+- `-G 0` for `fscconv`, `libgraph`, `libmpeg`, `libdma`, `libdev` and `libgcc`.
+  It stays where its absence shows: `src/sce/`, `libc`, `libm`, `libcdvd` and
+  `kpatch`.
+- `-fno-builtin` for `libc` and `libgcc`. `libm` needs it.
+- `-gnu` for `crt0`, and `-no-abicalls -mabi=64` for the VU1 programs.
+
+`usa`, `kor` and `pal` pass their gates, whole files, without them too, and
+their flags files lost them the same day.
+
+This says what the bytes ask for and not what SCE's makefiles held: an archive
+built with `-G 0` that has no small variable looks the same. The audit also
+gives `kpatch` its measurement: without `-G 0` the array cannot be built, and
+without `-O2` it differs.
 
 ### The line table and the counter are witnesses, not gates
 
@@ -804,6 +848,7 @@ rules. The evidence gathered since the withdrawal:
 
 All of this is read through the inferred build and row ("Status of D1 and
 D8"), so it is a hypothesis about the developer's text.
+> Superseded 2026-12-31 by "The bar for an `inline` exception" and "Rulings by the heuristic", 1: the maintainer has ruled, and the exception is granted to named definitions.
 
 ### Open: functions the base calls and the row expands
 
@@ -826,6 +871,7 @@ by a worker, not rerun by the supervisor. None of the nine files has a row in
 | `sghMarker_SetTgtPos` | `src/MiniGame/sgh/sghMarker.c` |
 
 No cause is known. The files are held.
+> Superseded 2026-12-31 by "The prototype has every function from source": all nine files have landed.
 
 ### Planned: `src/Seimei/` moves to `Seimei/`
 
@@ -833,12 +879,15 @@ The maintainer agreed to move the game's tree to the root of the repository
 (supervisor's ticket). It is not done: `src/Seimei/` is where the files are,
 and the ticket is F18 of `docs/FINISHING.md` (commit be87f48).
 
+> Superseded 2026-12-31 by "`Seimei/` stands at the root" below: the move is done.
+
 ### Stripped data is a finishing matter (maintainer, 2026-12-31)
 
 "Stripped data gets named during finishing." A file is not held because
 the developer's link removed one of its variables: the variable is
 declared from its `.debug` entry without an initialiser, commented, and
 the file lands; `docs/FINISHING.md` F19 is the pass that revisits them.
+> Superseded 2026-12-31 by "Names and removed variables: the last pass", for "without an initialiser" only.
 
 ### `inline`: no more asking; look for the natural structure (maintainer, 2026-12-31)
 
@@ -853,6 +902,7 @@ function taking `unsigned int`, base symbol table). Leads to test before
 anything else: definitions that live in headers, a translation unit or
 header compiled as C++ (where a function defined in a class body is
 inline without the keyword), and a project prefix header.
+> Superseded 2026-12-31 by "Rulings by the heuristic", 1: the leads were tested and refuted ("The search for a natural structure" below), and the keyword is written on named definitions.
 
 ### The inliner's two limits, and a twelfth called function (2026-12-31)
 
@@ -911,6 +961,7 @@ list the macro's block locals and lists none.
 Standing: the keyword remains refused. The small products are written as
 header statics. Files that need the matrix product, SfxFormat.c and
 Rta.c stay held.
+> Superseded 2026-12-31 by "Rulings by the heuristic", 1: the matrix product and `SfxFormat.c`'s 27 are `inline`, and the files have landed.
 
 ### `pal` is known, on its own branch, not started (2026-12-31)
 
@@ -933,6 +984,7 @@ from 3.0b50, so the choice between those two is weak. No flag was varied for
 The link of stubs alone, on branch `pal`, gives the disc's file. It does so
 with 3.0b38's linker as well, so it says nothing about which linker build the
 developer used.
+> Superseded 2026-12-31 by "`pal` on `main`, from the shared sources": it is built whole on `main`, and its flags are measured there.
 
 ### `jpn` and `kor` are known, on their own branches, not started (2026-12-31)
 
@@ -951,6 +1003,7 @@ take the default. No flag was varied for either: unverified.
 `jpn` links the game's files in another order than the other four ELFs
 (`docs/TARGETS.md`). Its rows of `config/matched.jpn.txt` cannot be written by
 shifting another target's.
+> Superseded 2026-12-31 by "`kor` on `main`, from the shared sources" and "`jpn` on `main`, held by one function": both texts are on `main`, and the flags are measured there.
 
 ### Constants in code are typed; only content tables are generated (maintainer, 2026-12-31)
 
@@ -1028,6 +1081,7 @@ game objects of 57e43e7 (every allocated section compared):
 - `ALIGNALL(8)` on `.rodata` and `ALIGNALL(4)` on `.sbss` in the
   generated link script: reproduce the layout; the developer's cause is
   unknown. Open.
+> Superseded 2026-12-31 by "`bottomup` and the link alignments" for the first and the third, and by "Each element of the game row" for the second: `bottomup` and the alignments stay with a cause, and intrinsics are off by default, so `-opt nointrinsics` is gone.
 
 ### The hidden-buffer mechanism: plausible, unattested (2026-12-31)
 
@@ -1041,6 +1095,7 @@ accounted for; no by-value aggregate over 64 bytes exists in the game;
 between preview and retail no buffer appears or disappears. Nothing
 attests a buffer over 1024 bytes and nothing refutes one. The thirteen
 stay held; writing such a buffer would be invention.
+> Superseded 2026-12-31 by "The prototype has every function from source": all thirteen have landed, without such a buffer.
 
 ### The toolchain of the other Kuon project, for comparison (2026-12-31)
 
@@ -1056,3 +1111,1432 @@ little tested. Measured here over our 182 game objects: its flags keep 95
 (3.0b38) and 91 (3.0b52); our row on 3.0b52 keeps 161; without `auto`
 301 functions change. What we have and it does not: `auto`, `bottomup`,
 `-opt nointrinsics`, `-enum min`, and compiled SDK sources.
+
+### `bottomup` and the link alignments, examined as suspects (2026-12-31)
+
+A worker's study (compiler tests on 3.0b38, ablation over the 182 game
+objects, relinks; not rerun by the supervisor).
+
+`bottomup` stays, inferred from the bytes. Without it inlining is
+top-down with a depth set by the callee's raw statement count; with it
+leaves are expanded first and a callee is measured after its own
+expansions. Of the 31 functions that need it, 16 call a callee that is
+small as written and large once expanded (`GetMdlMngIndexByCtrlId`,
+`MakeTexListPacket`, `SifLoadModule` with `LoadModule` fourteen times,
+`UpdateCamera`), and 15 expand deeper than the top-down depth allows. No
+fixed level fits (`RemapHmdPrim` needs 1, `UpdateShadowMatrix` 2,
+`UpdateCamera` more than 3); the compiler's symbol counter agrees with
+the flag and not with a level (a Map.c interval: 362 in the base and
+with the flag, 718 with a level). Definition order is already the base's
+in all 12 files and has no effect under `deferred`. Macros are refuted
+by `.debug`. Supersedes "Open" for `bottomup` above.
+
+The `ALIGNALL` rows are the developer's: Metrowerks' own PS2 linker
+command file (`LinkSegment_PS2.lcf`, "1999-2000 Metrowerks Inc.", seen
+in a public copy inside the GameSpy SDK at
+https://github.com/openmoh/openmohaa/blob/main/code/gamespy/common/ps2/cw/LinkSegment_PS2.lcf;
+cited, never tracked) puts `ALIGNALL(0x8)` before `.text`, `.data`,
+`.rodata`, `.bss`, `COMMON` and `ALIGNALL(0x4)` before `.sdata`, `.sbss`.
+The base's symbol table has that file's symbols with the values its
+formulas give (`_align_segment` 0x80, `_gp` = `ALIGN(128) + 0x7FF0`,
+`__data_size`, `__bss_size`, `__static_init`). Relinking with the file's
+values on every row gives the base's loaded segment. `tools/gen_link.py`
+is to apply them to every section kind and derive `_gp` and the size
+symbols from the formulas. This corrects D2 where it calls the
+developer's command file not recoverable.
+
+A lead on the thirteen called functions, unattested: a prototype written
+inside the caller's body makes this compiler call the function instead
+of expanding it. With one in every same-file caller seven of the held
+files have no differing function. No trace of such a prototype is known
+in bytes, counters or symbols, and none of 477 same-file callees is
+called by one caller and expanded by another, which speaks against a
+per-caller cause. Not adopted.
+
+### Each element of the game row: a setting or source text (2026-12-31)
+
+A worker's study on build 3.0b38 over the 182 landed game objects and the
+base's own tables (not rerun by the supervisor, but the row below was
+gated by the supervisor). Verdicts:
+
+- `-inline auto`: a setting. 99 functions with an ordinary GLOBAL symbol
+  are expanded into same-file callers (43 files, 266 sites); every form
+  that marks a function `inline` leaves no out-of-line body or one with
+  binding 13, so a keyword cannot give them. The size cut is sharp: 443
+  callees under 15 units are expanded, 0 of 368 at 15 or more. No callee
+  is expanded at one site and called at another.
+- `deferred`: a setting. 99 expanded pairs have the callee on a later
+  line than its caller by the base's `.line`.
+- Intrinsics: off is the compiler's DEFAULT; `-O4` on the command line
+  switches them on as a side effect. The row is therefore written
+  `-Op -opt level=4` and `-opt nointrinsics` is gone. Evidence for off:
+  the base calls `abs` twice in `GetKeyState` (0x1da7b0) and no source
+  form keeps that call with intrinsics on. Correction to the record
+  above: `strcpy` does have ordinary forms that stay called (a pointer
+  local holding the literal), so Font.c alone does not prove it.
+- `-enum min`: a setting. All 43 tagged enumerations in `.debug` have the
+  smallest size that fits (39 of one byte, 4 of two); no source form
+  shrinks an enumeration.
+- `-str readonly`: a setting. 231 literals in 51 files, all separate
+  objects in `.rodata`.
+- Level 4, speed: a setting (`-O3,p` keeps 107, `-O4,s` 13).
+- Debug information was ON in the developer's build and was missing from
+  our row: the base's source names are full paths, which `-g` writes. Not
+  added to the row yet: with `-g` Draw.c keeps a 4-byte `.sbss` object
+  that the link otherwise drops (one of the two stripped variables of
+  F19), so the claim that it changes no allocated byte is wrong for that
+  file and the link generator refuses it. Open, with F19.
+  > Superseded 2026-12-31 by "The whole file against the base" and "Rulings on the whole file": `-g` is on the row, and the linker strips the 4 bytes.
+- Char signedness and the small-data threshold are the defaults.
+
+The row is now `-Op -opt level=4 -str readonly -inline auto,deferred,bottomup -enum min`.
+
+What `auto` leaves unexplained: the thirteen called functions. Ten of
+them measure 10 to 14 units in our text (chance 3e-5 against the
+population), which says our text of those ten is 1 to 5 units short of
+the developer's: missing statements are to be looked for, not a mark on
+the function. `SND_SetMode` (6), `_TransBankData_EE2SPU` (1) and
+`KnMenuMng_MenuIdCtrlIdCheck` (0) stay unexplained.
+
+The `inline` keyword in SfxFormat.c, new evidence: with it on exactly the
+27 binding-13 functions, the bindings, all 29 bodies AND the function
+order (the 18 "rising" neighbours D8 lists as unexplained) come out as
+in the base; plain text gives the wrong order. The 28-instruction matrix
+product (31 units, 63 sites) cannot be expanded under `auto` and needs
+the keyword or a raised limit. The keyword remains forbidden in game
+code by the maintainer's ruling; this evidence is for the maintainer.
+> Superseded 2026-12-31 by "Rulings by the heuristic", 1.
+
+### The bar for an `inline` exception (maintainer, 2026-12-31)
+
+The keyword stays out of game code. An exception can be asked for only
+when both hold: it is minimal (the fewest functions, each one named, each
+with its own evidence in the image), and it is proven that nothing else
+can be done at all, by exhausting the compiler: every mechanism the
+compiler binary offers (options, pragmas, declaration specifiers,
+attributes, header and macro structures, every build that accepts the
+row) enumerated, tested and recorded, so that the proof can be rerun.
+Until such a proof exists and the maintainer grants the exception, the
+files concerned stay held.
+
+### The compiler process carries state from file to file (2026-12-31)
+
+Measured by a worker, not rerun by the supervisor: within one `mwccps2`
+invocation the register given to a temporary such as the divisor of
+`rand() % 100` depends on which runtime helpers the process has already
+emitted (none: a0; a one-integer-argument helper: a1; a two-argument
+helper such as `dpmul`: a2), and that state survives from one source
+file to the next (`mwccps2 -c a.c b.c` against `b.c` alone). The base
+has a2 at three such sites. Inference: the developer's build compiled
+many files in one process, as the CodeWarrior IDE does. Our build runs
+one process per file. Three held functions are equal in that state
+(`MenuItemMng_Update`, `KnMenuModelMng_Draw`, `__sghKoma_AnimeMove`);
+none of 178 landed sources changes under it. A study of the state and of
+the developer's file order is under way; the build is to follow what it
+finds, as a property of the build and not a per-file switch.
+> Superseded 2026-12-31 by "The developer's compiler process" below: the study is done, four functions depend on the state, and the build runs one process.
+
+Initialisers found by search: `sghKoma_UpdatePos` goes from 141 differing
+words to equal when four of its scalars are declared `= 0` (one subset
+of 31, unique). A declaration with `= 0` is ordinary C and here the fit
+is unique, so it is accepted for that function as derived text. Where
+several subsets fit equally (`__sghEneThk_GetGoalByAddSai`,
+`sghMarker_SetTgtPos`) nothing is adopted.
+
+### The generated command file has the developer's structure (2026-12-31)
+
+`tools/gen_link.py` now writes the order of Metrowerks' file (cited in the
+record above): crt0 first, then one `ALIGNALL` per kind of section (8 for
+`.text`, `.vutext`, `.data`, `.rodata`, `.bss`, `COMMON`; 4 for `.sdata`,
+`.sbss`), the two zero words after `.text`, the word with the segment's
+address after `.rodata`, and the symbols by formula. `gate-all` on `aug2`
+gives the base's loaded segment. Linked once more with the symbol table kept,
+all 19 symbols of the file (`_gp`, `__data_start`, `__data_size`,
+`__bss_size`, `_heap_size`, ...) have the base's value and section index.
+The stubs that held only alignment fill or those words are gone, the linker
+writes them: 115 stubs instead of 434, with 743 ranges claimed.
+
+- `_stack` is 0x1f00000 in the base, where the public file has -1, so the
+  developer edited the file. `_heap_size` is 0x149cc80, which is
+  `_stack - _end`, and it has the section index of `heap`, so it is written
+  there with that formula. The formula's spelling is inferred.
+- Retail agrees: with the same tool branch `usa` gives its whole-file SHA-1
+  with `ALIGNALL` on all its rows and `_gp` by formula, and so does the stub
+  link of `pal`. (Before this change `main`'s tool failed the `usa` gate: it
+  took the retail ELF's empty symbol table for a table that lacks every name,
+  and forced no source symbol.)
+- One stub breaks the alignment of its kind: the word at 0x224a54, which is
+  the rest of `glue.c`'s `.data` (`heap_ptr.39`, not claimed). What stays
+  while stubs exist is listed in `docs/FINISHING.md`.
+
+> Superseded 2026-12-31 by "The command file is tracked": no stub is left, and `tools/gen_link.py` is gone.
+
+### The developer's compiler process (2026-12-31)
+
+Measured by a worker with build 3.0b38 and the game row, in a scratch tree
+that holds all 209 game sources (188 landed, the rest held); the retail ELFs
+are the maintainer's. Not rerun by the supervisor.
+
+**What passes from file to file.** One number: how many integer argument
+registers the runtime helpers called so far take (0, 1 or 2), a maximum that
+never falls. `fptodp` and the conversions from `float` count 0; `dptofp`,
+`litodp`, `dptoli` and the conversions from 64 bits 1; double arithmetic and
+comparison, 64-bit multiply and divide 2. Ordinary calls, structure copies and
+single-precision code do nothing.
+
+Nothing else was found to pass. 188 landed files in one process, forward or
+reversed, give the objects of 188 processes, numbered local names included (so
+the counter starts again in each file and says nothing about the order). Of 221
+on/off pragmas, 216 could be set in one file and read in the next: none passes.
+Neither do `inline_max_auto_size`, `inline_max_size`, `inline_max_total_size`,
+`inline_depth`, `always_inline`, `dont_inline`, `auto_inline`, or a `push`
+left open. No function of the 209 files is expanded or called differently in
+any order. So the thirteen functions the base calls, the functions expanded
+over the limit and the `inline` traces are NOT explained by the process.
+
+**What the images show.** In the 209 files four functions depend on the state;
+their other words are equal in all five images but for `jpn`'s two below, so the
+registers tell the state each was compiled in (0, 1 and 2 as above; `AnimeMove` separates only 2 from less):
+
+| function, in `aug2`'s link order | `aug2` | `pal` | `kor` | `usa` | `jpn` | one new process in link order |
+|---|---|---|---|---|---|---|
+| `SetScreenPointLight` (Title.c) | 2 | 2 | 2 | 0 | 0 | 0 |
+| `KnMenuModelMng_Draw` | 2 | 2 | 2 | 1 | 1 | 1 |
+| `MenuItemMng_Update` | 2 | 2 | 2 | 1 | 1 | 1 |
+| `__sghKoma_AnimeMove` | 2 | 2 | 2 | 2 | below 2 | below 2 |
+
+(In `jpn` 1 word of the first and 41 of the second differ outside the state.)
+
+- `jpn` fits one new process in link order (`aug2`'s order used): 4 of 4. A process per file is
+  refuted by it and by `usa`: `KnMenuModelMng_Draw` and the first site of
+  `MenuItemMng_Update` would be at 0. The reversed order is refuted too.
+- `usa` is the same with `sghKoma.c` compiled again later in the process,
+  or (not excluded) with a two-argument helper in a stripped function between.
+- `aug2`, `pal` and `kor` are at 2 from the first site on. In the whole image
+  only `__sghKoma_AnimeMove` calls a two-argument helper (`dpmul`), and its own
+  registers show 2 before it. So the process had compiled `sghKoma.c` (or a
+  file or function that left no trace) before: 4 of 4 functions, where a new
+  process gives 0 of 4 forward and 3 of 4 reversed.
+
+Inference: the CodeWarrior IDE, whose compiler stays loaded from one build to
+the next; a second build in one session gives state 2 everywhere, a first one
+`jpn`'s. That the IDE behaves so is not verified here.
+
+**The build.** `tools/compile_game.py` compiles the game's sources in one
+process in link order, behind `sghKoma.c` (`compiled_before` in
+`tools/kuon_version.py`). This is a property of the target, not of a file.
+A whole second pass gives the same objects. Measured: every landed object is
+byte-equal with the one-process-per-file build; a scratch gate with
+`sghKoma.c` landed passes, and fails without `compiled_before`. For the other
+branches, derived from the table and not yet built: `pal` and `kor` as `aug2`;
+`jpn` nothing before; `usa` nothing before, and `sghKoma.c` once more at the
+end.
+
+All functions equal under it (`tools/quick_diff.py`): the held `sghKoma.c`,
+`KnMenuModel.c` and `MenuItem.c` as they are, and `Title.c` with `FsFont.h`
+included, the third parameter of `KnMenuMng_CallMenu` in `KuonMenu.h` and two
+rows in `config/data.aug2.txt`. No other held function changes.
+
+### Rulings by the heuristic "what the developers would have written" (2026-12-31)
+
+The maintainer: these decisions are the supervisor's, made by that
+heuristic, not handed back. Each is subject to the finishing audit (F21).
+
+1. `inline`. The exhaustion proof (`docs/INLINE_PROOF.md`, 899 rows, none
+   untested) leaves, as the only other ways, C++ `friend` bodies inside a
+   C file and a `push`/`inline_max_auto_size`/`pop` pragma region. A 2004
+   C programmer wrote neither; the image carries the inline bit on exactly
+   28 symbols. So the developer wrote `inline` on the 27 functions of
+   SfxFormat.c and on `RtaMemAlloc`, and it is written there. For the
+   matrix product in SfxCommon.h the same author, in the same directory,
+   used the keyword 27 times and no pragma is attested anywhere in the
+   game: the product is an `inline` function too. The exception is those
+   29 definitions (30 with `GetAlpha`, ruled below) and no other; each has a row in
+   `tools/dev_native_allow.txt`. Not accepted: the four-function split of
+   DrawOT.c's product (a steer), and PtclMng.c's cast through `int` on a
+   matrix address (a steer; the file stays held).
+   > Superseded 2026-12-31 by "PtclMng.c landed", for the cast: it is written at five uses as derived text.
+2. Relayed names. `docs/LEGAL.md` stands: no symbol table is tracked. The
+   relay is a build-time step from the user's own ELFs
+   (`tools/relay_symbols.py`); a name is tracked when landed source uses
+   it. The `usa` branch's renames of functions in its sources are such
+   names and are pushed; the bulk name files of `kor`, `jpn` and `pal`
+   are not.
+3. Functions the link removed. The developers wrote a function there;
+   leaving it out is certainly not their text. Where the image proves
+   that a function stood at a place (the order of literals or variables
+   that only it explains), it is written as a minimal reconstruction: a
+   derived name, a body holding only what the traces attest (the literal
+   it used, the variable only it touched, the helper it expanded), under
+   a comment that says it was stripped and what the evidence is, as F19
+   does for data.
+   > Superseded 2026-12-31 by "Link-removed functions: only what a witness fixes".
+4. Text that leaves no bytes, where the author's habit decides. The
+   minigame (`sgh`) author initialises scalars at their declaration:
+   `sghKoma_UpdatePos` proves it uniquely (`pPos`, `knum`, `knum_c`, `i`).
+   The same author's `sghMarker_SetTgtPos` (the same variable names) and
+   `__sghEneThk_GetGoalByAddSai` are written the same way, every scalar
+   that fits initialised; the `posID` form is not taken, since `.debug`
+   lists no such local. `CheckP019AttackState` gets
+   `ENECTRL *lpTargetCtrl = NULL;` if the sibling `Thk` files of that
+   author initialise their pointers so; otherwise it stays held.
+5. Dead code with two forms that fit. A `switch` whose cases were emptied
+   is what a developer leaves behind; an `if/else` with two equal arms is
+   not. `SCR_SetPhantomBlast` gets the empty `switch (ss->arg[0].val)`,
+   Vmd.c's two functions the `switch` on the node format, marked derived.
+
+### The sound author's compiled-out debug message (2026-12-31)
+
+VagStm.c landed with a debug message macro that expands to nothing
+(`DEBUG_PRINT()`, derived name, `((void)0)`): with it in the `else`
+blocks and free lines of five functions all seven symbol-counter
+intervals of the file equal the base's, and `PauseVagStm` has the 15
+units that make the base call it. The counter is the witness: it counts
+statements that leave no bytes. By the heuristic, the same author's
+other sound files (`Snd.c`, `SndSq.c`, `SndVoice.c`) carry the same
+macro where their free lines and counter gaps call for it; this is the
+attested form of the "debug statement" cause that was only plausible
+before. For the finishing audit: the macro's name and body are derived,
+and some placements tie.
+
+### PtclMng.c: the integer conversion stays refused; the counter says why (2026-12-31)
+
+Five Act functions of `PtclMng.c` equal the base only when the address
+of `MRX1` passes through an integer conversion (the compiler's
+loop-invariant pass takes a conversion and never a bare object address;
+read in the compiler at 0x4d5320 by worker P35). The base has no
+integer use of that address: its one use per function is the second
+argument of a rotation call. About 80 constructs were compiled under
+both builds; none that matches is attested. Ruling: the cast is not
+adopted. The reason is in the symbol counter: over the three intervals
+that hold these functions the base counts 1611 / 201 / 2546 and our
+text 1500 / 194 / 2303 at best, so some 360 units of the developer's
+text that leave no bytes are missing from this file. The construct that
+carries the conversion is to be looked for in that missing text (the
+same witness that found the sound author's debug message), not chosen
+among spellings. The file stays held until its intervals are solved.
+> Superseded 2026-12-31 by "PtclMng.c: the early address, widened", for "an integer conversion" as the only text, and by "PtclMng.c landed", for the refusal and the hold.
+
+### Alignment written on a type's typedef (2026-12-31)
+
+An alignment attribute after a typedef's name also aligns file-scope
+pointers to that type and arrays of them (compiled, P35). `MDLMNG` in
+`Model.h` carries `aligned(16)` on that evidence: both file-scope
+pointers to the record stand on 16 in all five images. The same
+pattern hides behind gap stubs elsewhere (`s_pSfxMng` on 64,
+`g_pSndMng` on 16, `StmThreadBuf` on 64): a `gap_*.stubbss` entry with
+no symbol before the next object marks a declaration whose alignment
+the source does not yet state.
+
+### The sound files landed on the debug message; what the audit must recheck (2026-12-31)
+
+`Snd.c`, `SndSq.c` and `SndVoice.c` landed with the author's
+compiled-out message (`DEBUG_PRINT()`, now in `Snd.h`) and a derived
+check macro `SND_CHECK` (a `do { } while (0)` that tests, reports in a
+debug build and returns). The wrapper is attested by a `.line` row at
+the alignment nop that a plain `if` does not give; every counter
+interval of the three files equals the base's (713, 3, 69). Fitted and
+not attested, for F21: the body of `SND_CHECK` (four messages; other
+bodies tie), the count of thirteen messages in
+`_TransBankData_EE2SPU` (fitted to the inliner's units and the
+counter), one `else` message in `SndVoice.c`, and `s_aFadeInfo`'s
+alignment (64; 128 fits all five images too).
+
+### PtclMng.c: the early address, widened (2026-12-31)
+
+Correction to the record above: an integer conversion is not the only
+text that forms `MRX1`'s address before the loop. An address plus an
+offset the optimiser reduces to zero does too (`&MRX1[i][j]`,
+`(char *)MRX1 + i * 16` with the index zero; equal in aug2 and PAL on
+the functions tested, worker P36). None is attested yet. Of the 775
+counter units the held text lacked, 356 were helper placement (derived
+helpers stood above the first anchor) and the rest is still missing
+text; the file stays held.
+> Superseded 2026-12-31 by "PtclMng.c landed".
+
+### VU1 microprograms are source (2026-12-31)
+
+`docs/LEGAL.md` listed VU microcode among content tables while naming
+ICO's line as its rule; ICO assembles its five VU1 microprograms from
+tracked DVP assembler sources (`/primary/dev/ico/docs/MATCH_VU.md`).
+The two disagreed, and the heuristic decides: the 20 `Vu1Prog*`
+programs (32848 bytes of `.vutext`, the largest range not from source)
+are programs the developers wrote, in assembler (D6: assembly is their
+native form; the base's labels name the `.GSP` sources under
+`C:\cs4\Seimei\vu1\`). They are reconstructed from the bytes as
+assembler sources under a prefix of their own and assembled at build
+time, as in ICO. LEGAL.md is corrected to say so.
+
+### The movie message library was built with a later CodeWarrior (2026-12-31)
+
+(The row is now the one of all of `src/`: "The audit's first pass", 5.)
+
+`src/fslib/fsmmo/` (FromSoftware's prebuilt movie message and font
+library; no `.debug`, unlike the game's files) has a flags row of its
+own with the compiler word `mwcc52` (3.0b52-030722) and the game's
+flags. Evidence (worker P30; the gate passes with it): 40 functions of
+`fsmmo.c`, `MmoFsFont.c` and `MmoFsCConv.c` are equal under 3.0b50 and
+3.0b52, and four of them (`MmoFontInitTable`, `fsmmo_DrawSprite`, both
+`MmoFsCConv.c` functions) are not under the game's 3.0b38. The two later
+builds give the same bytes for the whole library; b52 is named because
+the PAL game shows the company had it. This is a per-prefix compiler,
+which the rules allow, for a product built apart from the game. For
+F21: recheck the four under 3.0b38 with other text before the row is
+final, and b50 against b52 when `MmoFsFontDraw.c` lands.
+The movie player `src/fslib/fsmpg/` is prebuilt too and the game's row
+gives its bytes; `mpgCallback.c` is its own file (mpg.o calls its
+functions where the automatic inliner would have expanded them).
+
+### Three one-function holds: what the compiler says, and one refusal (2026-12-31)
+
+Read in `mwccps2.exe` 3.0b38 by worker P39 (addresses are the
+compiler's):
+- `FontReplaceUnicode`: the allocator colours by cost over degree
+  (0x4c4060, 0x516530); a block's weight is set by its first statement
+  (0x4361f0) and a loop's exit label keeps the loop's weight. With the
+  `vsprintf` block's weight forced to 1 in the compiler's memory the
+  held text is equal in all 29 words. So the developer's text has, on
+  free lines 177 to 179, a statement outside the loop followed by a
+  block boundary that leaves no instructions. Its spelling is not found.
+- `IopToEeRpcDispatch`: the differing word is `addu a1,v1,zero`, the
+  peephole's fold of an add whose other operand became the zero
+  register (0x4bdb80), not a register copy. The text has the buffer
+  plus a zero that the optimiser did not fold.
+- `__sghMode_OrderPlayerEnd`: equal in all 72 words with a helper
+  `int n = spots; switch (n) { case 0: break; } return n;`. Refused as
+  written: a function that only returns its argument is a steer. It
+  shows the shape of the developer's text (an expanded helper with an
+  `int` local and an emptied `switch`); it is adopted only as a real
+  helper with a place in the file's free lines and the counter's
+  support.
+No compiler difference is indicated in any of the three.
+> Superseded 2026-12-31 by "FontReplaceUnicode landed", "fslibsd.c landed" and "The prototype has every function from source": all three have landed, the first by another cause than the one above.
+
+### The prebuilt libraries are whole; the allocator's tie-break (2026-12-31)
+
+`fsmpg` and `fsmmo` are landed whole (`audioDec.c`, `disp.c`,
+`MmoFsFontDraw.c` last). What settled their register differences was
+read in the compiler: virtual registers are numbered parameters first,
+then locals in declaration order, then temporaries, and that number
+breaks ties between equal spill costs. So declaration order is text
+the bytes attest. Accepted as developer text and listed for F21:
+`unsigned int *buf = packet;` in `clearGsMem` (a typed copy of a
+`void *` parameter, passed to `sceGifPkInit`, which takes that type;
+the parameter's `void *` is our derivation, the library has no
+`.debug`) and the cursor `uiAddr = uiTbp` in `_TransTexture` (the loop
+advances it).
+
+### PtclMng.c: a text without the cast, and what is ruled about it (2026-12-31)
+
+Worker P46 found a text with no integer conversion that is equal in all
+63 functions in aug2 and PAL, with equal `.debug` locals and clean line
+verdicts: the five Act functions set a pointer in the `for`
+initialiser from an expanded getter (`for (ii = 0, p_unit =
+UnitMatrix(); ...)`), and four of them have an emptied `switch` in the
+loop. Witnesses: the base's `.line` rows put the address instructions
+on the `for` line (a declaration would not); the base lists no such
+local, and a local is unlisted only when it takes the result of an
+expanded helper that has a local of its own and the loop holds a
+surviving `switch`; `ActDefault` has a live `switch` at exactly the
+place where the other four have free lines (2316-2324, 4217-4226,
+3778-3783).
+Rulings: (1) the emptied `switch` in the four is ruling 5's case with
+its place attested: they are copies of `ActDefault`'s loop with the
+cases emptied; it is written with `ActDefault`'s selector and labels as
+far as the free lines hold them. (2) The getter is adopted in the
+simplest body that keeps the local unlisted; if that needs a local
+inside the getter, the mechanism is the evidence that the developer's
+helper had one, and the body is listed for F21 as derived. (3) The
+integer cast stays refused. Counter intervals still short are audit
+items, not a bar.
+> Superseded 2026-12-31 by the next record for (1), and by "PtclMng.c landed" for (2) and (3).
+
+### PtclMng.c: ruling (1) of the record above is withdrawn (2026-12-31)
+
+The emptied `switch` cannot be `ActDefault`'s: its selector
+(`p_fix_param->anim_type`) does not exist in three of the four
+functions' parameter records and is already switched on in the fourth
+(worker P47, from `.debug`). Any selector and any label count give the
+same bytes, and `ActSprite2`, which needs no switch, has the same free
+lines. So the free lines do not attest a switch, the selector would be
+invented, and the getter's local rests on the mechanism alone: the
+cast-free text is a diagnostic, not the developer's text. The file
+stays held. What the diagnostic does establish: the base's temporary is
+set on the `for` line, is numbered after the loop body's locals, and is
+not a listed local.
+> Superseded 2026-12-31 by "PtclMng.c landed", for the hold.
+
+### FontReplaceUnicode landed; correction to "Three one-function holds" (2026-12-31)
+
+The cause was not a statement on free lines 177 to 179. A conditional
+inside the loop whose two arms compile to the same code makes 3.0b38
+set every statement weight to 1 (which gives the tie and s6) and
+3.0b52 not (which gives PAL's s2). The text adopted is the argument
+skip by length modifier in the integer cases
+(`if (formatType & 2) va_arg(vaList, unsigned long); else
+va_arg(vaList, unsigned int);`): the same test the function uses in its
+`c` and `s` cases, and it fills base lines 136 to 139 exactly. Equal in
+aug2 and in PAL under its build. For F21: the bytes do not choose the
+wording (80 variants tie).
+> Superseded 2026-12-31 by "The audit's first pass", 3: the test stands in the `'u'` case alone.
+Still held: `IopToEeRpcDispatch` (no text gives the `addu` with zero)
+and `__sghMode_OrderPlayerEnd` (equal only with a codeless nest after
+the last `return`, on free lines 390 to 405, whose content nothing
+attests).
+> Superseded 2026-12-31 by "fslibsd.c landed" and "The prototype has every function from source".
+
+### PtclMng.c: the hoisted address, by the exception bar (2026-12-31)
+
+Read in the compiler by worker P48 (3.0b38, same code in 3.0b52): the
+temporary in the five Act functions is created by
+`IRO_MoveInvariantExpressions` (0x52afd0) through the filter at
+0x4d5320. A leaf object never passes (hook 0x43b990 returns 0); a load
+of a `const` pointer stays a load; the front end rejects every implicit
+pointer-to-integer conversion; literal, enumerator, `sizeof`,
+`offsetof` and `const` zeros are folded before the pass. Two other
+passes that move an address are excluded by these loops' shape (the
+assignment pass needs the loop test copied; the machine-code pass gives
+up on loops with calls). So the developer's text holds an explicit
+integer conversion of the address, or a variable zero offset (two of
+them), or the getter form with an invented switch. The conversion is
+the smallest and the only one that needs no invented variable.
+Ruling: the same bar as the `inline` keyword. The conversion is
+accepted in `PtclMng.c` once the proof is complete (the four passes
+not yet read: `OptimizeNonRegAccesses` 0x537810, `CommonSubs`
+0x531d10, strength reduction 0x539a90, `SplitLifetimes` 0x533220) and
+written down with a rerunnable driver; it is an exception with rows in
+`tools/dev_native_allow.txt`, at the five uses only, and F21 audits it
+as a crutch. Its spelling is not attested and is listed as derived.
+
+### fslibsd.c landed: `volatile` leaves no record but leaves bytes (2026-12-31)
+
+`IopToEeRpcDispatch`'s `addu a1,v1,zero` comes from `g_ucErrBuf` being
+`volatile`: the compiler folds `x + 0` (0x51ac0a) only when neither
+operand names a volatile object (0x4fc0a0); `.debug` does not record
+the qualifier. A second witness was used for the first time: the
+library's IOP half (`FSSD.IRX` on the disc) is not stripped, and its
+`EeToIopRpcDispatch` is this function's twin (if/else on the module
+number; the copy helper's name `MemCopy`). Names read there are facts
+from the user's disc like the prototype's symbol table: they inform
+the source and the module is never tracked. Rule of thumb recorded:
+where an address plus zero survives in the bytes, look for a volatile
+object. `__sghMode_OrderPlayerEnd` stays held: all five images have
+the same 72 words, so history gives no tail.
+> Superseded 2026-12-31 by "The prototype has every function from source", for the hold.
+
+### PtclMng.c landed: derived text inside a proven class (2026-12-31)
+
+The proof closed with one addition (worker P50; `docs/PTCLMNG_PROOF.md`,
+`tools/proof/ptclmng_proof.py`): the four unread passes cannot make the
+temporary from plain text, `volatile` is refuted (the plain uses stop
+compiling; with a cast the address stays in place; `ActSprite2` passes
+the same matrix to the same function in place), and a fifth pass,
+scalarisation (0x526840), gives a fourth cast-free kind: a one-member
+struct local set in the `for`. So the developer's text is of one of
+four kinds, all of which compile to the image and none of which the
+image attests: an integer conversion at the argument, two variable
+zero indices, a scalarised struct, a getter with a local plus a
+`switch`. The literal bar "nothing else at all" is therefore NOT met,
+and this is not an exception of the `inline` kind. It is landed as
+derived text, like the other bytes-less choices made today: the kind
+is proven to be one of four, and the smallest member that adds no
+name, type or variable is written, `(sceVu0FVECTOR *)(int)MRX1` at the
+five uses. F21 audits it as a crutch and reruns the driver. Also for
+F21: eight of the file's ten counter intervals are short (+82 +47 +3
++124 +3 +47 +1 +25), so text that leaves no bytes is still missing
+there, and the truth about these five uses may lie in it.
+
+### The prototype has every function from source; sghMode.c is derived text (2026-12-31)
+
+`sghMode.c` landed, and with it 3853 of 3853 functions and a link with
+no stubs. Its last function, `__sghMode_OrderPlayerEnd`, is equal with
+a dead `switch` behind the last `return`
+(`docs/SGHMODE_PROOF.md`, `tools/proof/sghmode_proof.py`): read in the
+compiler (worker P53), the base needs the widened `spots1` as a
+variable, which `CommonSubs` (0x531d10) creates when `spots1` is read
+again behind the test, and a dead decision survives the clean-up only
+through a hole in label chaining (0x525f40). Sixteen kinds of text
+were compiled under both builds; two fit and the image attests
+neither: the dead `switch` (chosen: it uses only the function's own
+names, on lines 390 to 405 that the base leaves free) and an emptied
+`switch` plus a helper that returns its argument (larger; refused).
+Like `PtclMng.c`'s conversion this is derived text inside a proven
+class, not the developer's attested text, and F21 audits it as a
+crutch.
+
+### The command file is tracked (2026-12-31)
+
+With no stub left the link reads nothing from the base. `tools/gen_link.py` is
+gone; `mwldps2` links the objects in the order of `config/link_order.aug2.txt`
+with `config/link.aug2.lcf`, which has the structure of Metrowerks'
+`LinkSegment_PS2.lcf` (cited under "`bottomup` and the link alignments") with a
+wildcard for every kind of section. `gate-all` passes.
+
+- What went, each without effect on the segment: `FORCE_ACTIVE`, the lists of
+  objects, the claimed ranges and `config/symbol_addrs.aug2.txt`. A claim said
+  where a source's section lands. Now the link says it: its map gives every
+  object's sections, `tools/progress.py` and the gate's messages read it
+  (`tools/kuon_elf.py`), the gate compares every byte, and `gen_ninja.py`
+  refuses a source the link order does not list. ICO's finished tree has the
+  same two files and no list of ranges.
+- `KEEP_SECTION { .vutext, .vudata, .vubss }` stays. It is in Metrowerks' file,
+  it changes no byte of the segment, and the base's symbol table attests
+  it: the table's 301 section symbols come out only with `.vubss` kept;
+  without it `.vubss` is missing.
+- `-keeplocal off` left the command line. It empties the symbol table and drops
+  `.relmain`; the base has both. The stripped targets need it (D2).
+- Each line of the file taken out alone, segment and symbol table compared:
+  the image needs the constants, the wildcards of the kinds that have
+  input, every symbol, the `ALIGN` lines after crt0 and before `.vutext`,
+  `.data`, `.rdata`, `.sbss`, `.bss` and `.vubss`, the `ALIGNALL(0x4)` before
+  `.sdata` and the word with the segment's address. The rest shows no effect
+  here: the kinds without input (`.vudata`, `.rdata`, `.init`, `.ctor`,
+  `.vtables`, `.scommon`, `SCOMMON`, `.common`, `LITERAL`), an `ALIGNALL` that
+  repeats the one in force or that the objects' own alignment covers, an `ALIGN`
+  that falls on an aligned address, the two zero words after `.text`. They are
+  written because they are in Metrowerks' file, and are inferred.
+- `-nostdlib` changes no byte either; it only stops the linker from asking for
+  its own library path. `-main _start` is needed (the default is `__start`).
+- The order is one order for every kind of section. Six files without code
+  stand where their data does.
+
+### The whole file against the base (2026-12-31)
+
+`tools/check_elf.py --report [ELF]` prints the comparison. "As built" is the
+tree's build; "with debug" is a scratch build of the same sources with
+`-g -pragma "cats off"` added to the two CodeWarrior C rows and `-g` to the
+linker, which passes the gate's comparison too.
+
+| part | as built | with debug |
+|---|---|---|
+| ELF header | section count and table offset differ | table offset differs |
+| program headers | equal | equal |
+| `main` (the loaded segment), `heap`, `.comment` | equal | equal |
+| `.shstrtab` | `.debug` and `.line` missing, `.mwcats` too many | equal |
+| `.symtab` | 7049 symbols, want 7052; 7014 equal but for the compiler's numbers in local names | the same |
+| `.strtab` | 96463 bytes, want 97142 | the same |
+| `.relmain` | 45770 relocations as in the base; equal in offset, type and address | the same |
+| `.debug` | absent | 3452381 bytes, want 3077898 |
+| `.line` | absent | 692910 bytes, want 616404 |
+| `.mwcats` | in ours, not in the base | absent |
+| `.reginfo` | FPU mask 07ffffff, want ffffffff | the same |
+
+What a whole-file gate needs:
+
+- **`-g` on the game's row.** It breaks nothing now. With it every allocated
+  section of the 231 CodeWarrior objects is what it is without. The 4 bytes of
+  `.sbss` recorded under "Each element of the game row" are `Draw.c`'s `RegsNum`
+  (F19), a static nothing uses. They are in the object with and without `-g`,
+  and the linker strips them in both. The refusal came from `gen_link.py`, which
+  took a relocation from `.debug` for a use. F19's variables are no obstacle to
+  the flag.
+- **`cats off`.** The compiler writes a `.mwcats` section per function by
+  default, with or without `-g`; the base has none. `#pragma cats off` gives
+  that and changes no allocated byte. A setting for the whole row, inferred.
+- **No debug information for the libraries.** Ours describes 232 files, the base
+  209, in the same order. The 23 too many are the 22 of `src/fslib/` and
+  `crt0.s`.
+- **The developer's paths**: `C:\cs4\Seimei\...` in `.debug`, where the
+  compiler writes the path the file has here.
+- **Lines**: of the base's 2653 line tables 3 are equal and 743 more up to one
+  offset for the function. The rest differ in line breaks or text (`tools/build.sh
+  lines`).
+- **The compiler's numbers**: 1075 local names differ only in them
+  (`tools/build.sh counters`).
+- **35 symbols**: 5 functions of libgraph and libmpeg and 18 variables of
+  the game and its library that are static in the base and global here; three
+  libcdvd buffers and three libdma tables declared larger than the base has
+  them; `init_mp3`, a static inside a function there; `_sprtagdata`; three
+  libkernl handlers without type and size; a 2-byte constant that is 4 bytes
+  here. The base has three `$L` labels more. The report lists them.
+- **`.reginfo`**: the linker joins the masks of every input object, a stripped one
+  included, and an archive member that nothing calls too (tested with an object
+  that uses f31: the segment stays equal, the mask gets the bit). CodeWarrior's
+  objects carry no masks. Of ours only `libvu0.c` sets FPU bits, 07ffffff, under
+  each of the three ee-gcc assemblers used here, so no flag of ours is the
+  cause, and every linker build gives the same. All five images have ffffffff.
+  Inference: the developer's link was given a library member that uses f27 to
+  f31 and stripped it. Which one is unknown.
+
+The rows of `config/flags.aug2.txt` are unchanged; `-g` and `cats off` are for
+F17.
+> Superseded 2026-12-31 by "Rulings on the whole file", "Layout follows the base's line rows" and "The FPU mask names libgcc's `_eh.o`": both flags are on the row, all 2653 line tables and `.reginfo` are equal, and `docs/aug2/WHOLE_FILE.md` is the state.
+
+### Rulings on the whole file (2026-12-31)
+
+The end state for `aug2` is a gate on the whole file, as on the retail
+branch; until the parts below are equal the gate stays the loaded
+segment and `tools/build.sh report` (`docs/aug2/WHOLE_FILE.md`) is the
+measure. The developer's debug flag is on the game's row and the
+objects are compiled under the developer's paths (worker P58: the
+base's `.debug` names 209 sources under `C:\cs4\Seimei`, ours the same
+209 in the same order; no allocated section of any object changed).
+1. `_sprtagdata` in `src/sce/libmpeg/mpc.c`: the attribute
+   `section(".bss"), aligned(64)` gives the symbol the base's type and
+   size. It is SDK text under `src/sce/` (D6 allows what the SDK's own
+   source had, with a row); accepted with an allow row naming the
+   symbol's type and size in the base as evidence.
+2. `setjmp` on the register mask alone: not added. Five bits of
+   `.reginfo` say that some linked and stripped member uses f27 to
+   f31; they do not say which. It stays a named open difference in the
+   report.
+   > Superseded 2026-12-31 by "libgcc's `_eh.o` lands from GCC's text": `.reginfo` is equal.
+3. Type records are a witness for declarations: one array type per
+   spelled-out `float x[4]` against one per typedef says which
+   spelling the developer used, and a type the base has and ours lacks
+   names a declaration the file is missing. Declarations follow the
+   base's `.debug` in both.
+
+### Link-removed functions: only what a witness fixes (2026-12-31)
+
+Ruling 3 is restated after the finishing passes began writing removed
+functions with bodies modelled on siblings (for example a 72-line
+`DrawMapEvent` in `Map.c`). A function the link removed is written
+with exactly what witnesses fix: its place (variable order, free
+lines), the file variables only it used, the local arrays and types
+the base's `.debug` shows without an owner, and a name (attested or
+derived). Statements beyond those are not the developer's text and are
+not written to bring a counter interval closer: a short interval is
+recorded, not filled. Bodies already landed that go beyond their
+witnesses are trimmed to this in the audit (F21); the comment on each
+says what attests it.
+
+Amendment, same day (worker P62's measurement): mwccps2 lists neither
+an unused local nor its type in `.debug`. So an array or record type
+the base lists without an owner proves that the removed function USED
+a local of that type, and a file variable's place in the unit's list
+proves a use at that place. The minimum is therefore one use per
+attested item, in the simplest statement that makes our `.debug` list
+it as the base does; the form of that statement is derived and the
+comment says so. A bare declaration reproduces no witness and is an
+orphan local: not kept.
+
+### Layout follows the base's line rows; counters stay a measure (2026-12-31)
+
+1. Layout. A `.line` table gives the line of the developer's file each
+   statement stood on. The source's layout follows it: each function
+   and statement on the base's line, blank lines where the developer's
+   file had text we cannot know (no invented comments), line breaks
+   where the rows prove them. Only whitespace moves. Where the
+   formatter's rules and the rows disagree, the rows win (worker P68
+   builds the tool and the format check).
+2. Counters. The numbers in compiler-made symbol names (1076 symbols
+   differ only in that number, `docs/aug2/WHOLE_FILE.md`) count
+   statements and declarations that leave no bytes. After the
+   link-removed functions were cut to what witnesses fix, the game's
+   files keep intervals below the base (worker reports P62, P63, P64,
+   P66: e.g. `Map.c` 205, `Anim.c` 316, `Dizzy.c` 217). Text is not
+   written to fill them. So `.symtab` cannot become equal by attested
+   text alone, and the whole-file gate on `aug2` is bounded by that:
+   the gate covers every part that attested text makes equal, and the
+   report names the rest with its cause. An interval closes only when
+   a witness for the missing text is found (another image's bytes, a
+   type, a variable, a row).
+
+### Rta.c: two helpers stay typed and open (2026-12-31)
+
+Worker P70 measured what a helper leaves in `.debug`: a `static`
+helper lists the types of its parameters and locals even when every
+call is expanded, an `inline` one lists none, a cast alone lists
+none; line rows do not separate a macro from an expanded function.
+`SetMdlObjWMat` and `GetWindVec` need a pointer local for the bytes.
+Typed (`struct _mdlmng *`, `BLAST_MNG *`), ours lists 7 records and
+8 arrays the base lacks; `inline` on the two, or an untyped local,
+gives the base's `.debug` in full. Ruling: the typed local stays (the
+sibling `GetMdlObjWMat` in `rta_util.c` has exactly that local), the
+keyword is not added because a spelling without it reaches the base
+(the bar of `docs/INLINE_PROOF.md` is not met), and the untyped local
+is not written because nothing attests it and its only effect is on
+`.debug`. The surplus types are a named open difference of `Rta.c`.
+
+### `GetAlpha` is the 30th `inline` definition (2026-12-31)
+
+`GetAlpha` (`SfxDraw.c`, derived name) holds the author's message macro
+with its 256-byte buffer: the bytes of its two users show the buffer.
+The base's `.debug` lists one `char[256]` in the file where a plain
+`static` function gives two, and lists no such local in the users, so
+it was neither a plain function nor a macro. Worker P75 compiled 27
+other spellings (plain, global, macro, written out, other buffers);
+25 break bytes, types or locals. The two that equal the base are
+`static inline` and a plain `static` between `#pragma sym off` and
+`on`; no pragma is attested anywhere in the game and a pragma that
+only steers debug output is refused by the rule. `inline` alone adds
+two `@STRING@GetAlpha__FUi` symbols the base lacks, so it is `static
+inline`. The bar of `docs/INLINE_PROOF.md` is met (case E; the
+`minimal` table reports 30 of 30 needed) and the row is in
+`tools/dev_native_allow.txt`. The evidence is one witness, which F21
+rechecks. `SndVoice.c`'s derived `else` message, named in the records
+above, was removed by worker P74 and is no longer in the tree.
+
+### `usa` on `main`, from the shared sources (2026-12-31)
+
+`VERSION=usa tools/build.sh gate` gives the retail file's SHA-1 from `main`'s
+sources. What was settled on the way:
+
+- **Blocks are taken out before the compiler.** `aug2`'s lines are a witness
+  (`.line`), so a block for `usa` may not move them. Each target is compiled
+  from its own text in `build/<slug>/tree/` (`tools/version_text.py`); `aug2`'s
+  whole file is the same, byte for byte, with and without that step. The blocks
+  are written as in ICO, whose compiler gets them as they are, with
+  `-DVERSION_<SLUG>`. Measured here for `aug2` with plain blocks and
+  `-d VERSION_AUG2`: every allocated section is equal, and 3944 of the 4318
+  `.line` rows of the five sources with blocks move, in 354 of their 405
+  functions (`Main.c` 17 of 17, `Blast.c` 3 of 5, `KuonMenu.c` 26 of 36,
+  `MenuTD.c` 5 of 18, `menu_util.c` 303 of 329, there by up to 289 lines). A
+  `#line` with a number behind each directive moves none, but writes the
+  numbers of `aug2`'s lines into the sources, to be redone at every edit; not taken.
+- **The game's row on `usa` is `aug2`'s** without `-g`, which the stripped ELF
+  cannot show. This replaces `-O4,p -str readonly`, which D1 and D8 record for
+  branch `usa`. Measured on the whole link, one setting taken out of the two
+  3.0b38 and 3.0b52 rows at a time; "functions" are those of 3852 that no longer
+  equal the base's with address and constant fields masked:
+
+  | left out | gate | functions |
+  |---|---|---:|
+  | nothing | OK | 0 |
+  | `-Op` | fails | 1781 |
+  | `-opt level=4` | fails | 2892 |
+  | `-str readonly` | fails | 59 |
+  | `-inline auto,deferred,bottomup` | fails | 604 |
+  | `auto` | fails | 586 |
+  | `deferred` | fails | 248 |
+  | `bottomup` | fails | 74 of 3843 |
+  | `-enum min` | fails | 166 |
+  | `-pragma "cats off"` | OK | 0 |
+  | (`-g` added to the game) | OK | 0 |
+
+  So `cats off` and `-g` have their evidence in `aug2` alone. Other builds of the
+  compiler were not tried again on the whole link; the two tables of
+  `docs/TARGETS.md` have them.
+- **The compiler's process** is as "The developer's compiler process" says:
+  nothing before the game, `sghKoma.c` once more at its end. Without the second
+  one function differs, `__sghKoma_AnimeMove`: measured with the
+  209 files given once each, in link order, to one new compiler. For `aug2` the
+  same run leaves four unlike (`SetScreenPointLight`, `KnMenuModelMng_Draw`,
+  `MenuItemMng_Update`, `__sghKoma_AnimeMove`). That a file is given to the
+  compiler twice is our stand-in for a compiler that stayed loaded between two
+  builds. No single build of a project does it, and that the developers' did is
+  an inference.
+- **The linker's flags** are `-keeplocal off` without `-g`. With `-g`, or with
+  neither, the segment's functions are equal and the file has 1985284 or
+  1985268 bytes for 1409200: the symbols are in it.
+- **One stub**: the register masks of `.reginfo`, whose cause is unknown on
+  both targets ("Rulings on the whole file", 2). `aug2`'s gate does not see them;
+  a gate on the whole file does. The stub is a row of `config/stubs.usa.txt`, the
+  gate's line names it, and `tools/gen_stubs.py` refuses any for `aug2`.
+  > Superseded 2026-12-31 by "libgcc's `_eh.o` lands from GCC's text": the stub, its file and the tool are gone.
+- **The disc check** (`src/sce/ck01/`) is compiled by ee-gcc 2.9 at the end of the link. It
+  is kept under `src/sce/` for its compiler; whose code it is, Sony's or the
+  publisher's, is unverified.
+
+### `kor` on `main`, from the shared sources (2026-12-31)
+
+`VERSION=kor tools/build.sh gate` gives the Korean file's SHA-1 from `main`'s
+sources, by the way "`usa` on `main`" set. What is its own:
+
+- **The game's row is `aug2`'s**, without `-g`, and the build is 3.0b38.
+  Measured on the whole link, one setting changed at a time; "functions" are
+  those of 3833 paired by name that no longer equal the base's with address and
+  constant fields masked:
+
+  | changed | gate | functions |
+  |---|---|---:|
+  | nothing | OK | 0 |
+  | without `-Op` | fails | 1769 |
+  | without `-opt level=4` | fails | 2873 |
+  | without `-str readonly` | fails | 59 |
+  | without `-inline auto,deferred,bottomup` | fails | 599 |
+  | without `auto` | fails | 581 |
+  | without `deferred` | fails | 244 |
+  | without `bottomup` | fails | 74 of 3824 |
+  | without `-enum min` | fails | 164 |
+  | without `-pragma "cats off"` | OK | 0 |
+  | `-g` added to the game | OK | 0 |
+  | the game with 3.0b52 | fails | 126 |
+  | `src/fslib/fsmmo/` with 3.0b38 | fails | 10 |
+
+  So `cats off` and `-g` have their evidence in `aug2` alone, here too.
+- **The compiler's process** is `aug2`'s, as "The developer's compiler process"
+  derived: `compiled_before` `sghKoma.c`. One new process leaves four functions
+  unlike, `usa`'s way (`sghKoma.c` again at the end) three.
+- **The linker** has `usa`'s `-keeplocal off`; with `-g`, or with neither, the
+  file has 1977308 or 1977292 bytes for 1404592.
+- **One stub**, `usa`'s: the register masks of `.reginfo`
+  (`config/stubs.kor.txt`).
+  > Superseded 2026-12-31 by "libgcc's `_eh.o` lands from GCC's text": the stub is gone.
+- **Four content tables have other values** than `aug2`'s, and one another
+  length. `tools/gen_data_inc.py` finds a table by its contents in `aug2`; it
+  now also takes one whose neighbours on both sides moved by the same distance,
+  and two columns say the rest: `count=` and `place=`
+  (`config/data.kor.txt`). The gate proves the places.
+- **`CursorInfo` is a row of `config/data.kor.txt`.** `Title.c` types this small
+  table for the other two. With `kor`'s rows typed beside them
+  `tools/check_content.py` counts 56 numbers for one name (its limit is 48, and
+  each target alone is under it) and refuses. Its two ways out are a row in
+  `tools/content_allow.txt` and the values from the ELF; the second needs no
+  exception and was taken for `kor`. Open for a ruling: to type it, by an
+  exception or by counting each target's text.
+  > Superseded 2026-12-31 by "`jpn` on `main`, held by one function", for the counting: `tools/check_content.py` counts each target's text by itself. The rows of `kor` and `jpn` are gone and `Title.c` types the table for each target.
+- **A block is where the text differs.** The bit order of `PADBIT` is one block
+  in `Pad.h` for the 60 functions it changes. No block names two targets: where
+  `usa` has another text than `aug2`, `kor` has `aug2`'s.
+- **Removed functions keep `aug2`'s text.** `FontPrint` and `FontGetSize`
+  (`Font.c`) are in no image; their `char[768]` is `aug2`'s debug information's.
+  Whether they had 512 in `kor`, as the two that are left, nothing shows.
+
+### `pal` on `main`, from the shared sources (2026-12-31)
+
+`VERSION=pal tools/build.sh gate` gives the European file's SHA-1 from `main`'s
+sources, by the way "`usa` on `main`" set. What is its own:
+
+- **The game's compiler is 3.0b52**, with `aug2`'s row without `-g`. Measured on
+  the whole link, one setting changed at a time; "functions" are those of 3861
+  paired by name that no longer equal the base's with address and constant fields
+  masked:
+
+  | changed | gate | functions |
+  |---|---|---:|
+  | nothing | OK | 0 |
+  | without `-Op` | fails | 1790 |
+  | without `-opt level=4` | fails | 2108 of 3067 |
+  | without `-str readonly` | fails | 60 |
+  | without `-inline auto,deferred,bottomup` | fails | 605 |
+  | without `auto` | fails | 587 |
+  | without `deferred` | fails | 251 |
+  | without `bottomup` | fails | 74 of 3852 |
+  | without `-enum min` | fails | 166 |
+  | without `-pragma "cats off"` | OK | 0 |
+  | `-g` added to the game | OK | 0 |
+  | compiler and linker 3.0b38 | fails | 136 |
+  | compiler and linker 3.0b50 | fails | 2 |
+  | the linker alone 3.0b38 | OK | 0 |
+  | `src/fslib/fsmmo/` with 3.0b38 | fails | 12 |
+
+  So `cats off` and `-g` have their evidence in `aug2` alone, here too, and
+  nothing tells the linker's build. The two functions that tell 3.0b52 from
+  3.0b50 are `MyActCrouch` and `FontReplaceUnicode`. Two of the 12 of the last
+  row are those of `tlbtrap.s`, by an address the linker places.
+- **The compiler's process** is `aug2`'s, as "The developer's compiler process"
+  derived: `compiled_before` `sghKoma.c`. One new process leaves four functions
+  unlike, `usa`'s way (`sghKoma.c` again at the end) three.
+- **The linker** has `usa`'s `-keeplocal off`; with `-g`, or with neither, the
+  file has 2021060 or 2021044 bytes for 1434928.
+- **The second build corrected shared text.** Several texts of one meaning give
+  `aug2` its bytes under 3.0b38, and only one of them gives `pal` its own under
+  3.0b52. That one stands now for every target: loops that run up, where the
+  text ran down or was a chain of stores (3.0b38 turns the loop round, 3.0b52
+  does not); `*p++ =` for a packet's words, where the text had indices; a
+  pointer's step in the head of its loop. 13 files changed (commit "Shared text
+  corrected by a second compiler build"). `aug2`'s line rows and debug
+  information are as they were (`docs/aug2/WHOLE_FILE.md`).
+- **`ChangeAnimParam` and `GetAnimParam` (`Anim.c`) have blocks and equal
+  meaning.** `pal`'s text gives `aug2` its bytes as well, but with it `aug2`'s
+  `.debug` lists names the base's has not. So the two texts were different.
+- **Blocks that name two targets.** Where `usa` differs from `aug2`, `pal` has
+  `usa`'s text, and the block names both.
+- **The save's name is a macro**, `SAVE_NAME` (name derived), in place of the
+  directory typed at 13 places. With three discs the literals would be three
+  arms at each.
+- **Three tables are found by address.** `MGInitTexInfo.a_table`, its German
+  sister and `TexPosInfo` have values of their own and nothing in the ELF names
+  them: `at=` in `config/data.pal.txt`, for a stripped target's C source only.
+- **Two rows of `tools/content_allow.txt`** are the movie file names of
+  `Movie.c`, 24 and 30 strings: the program's own table by display, voice and
+  language, with no content in it.
+
+### `jpn` on `main`, held by one function (2026-12-31)
+
+> The hold ended the same day: "`RhrCheckHitParam` is the 31st `inline` definition"
+> below. `jpn` is a configured target. What follows is the record of the search.
+
+The Japanese ELF's text and configuration are in the shared tree, in the way
+"`usa` on `main`" set. Of its 3842 functions one is not matched: `RhrCheckHit`
+(`Rta.c`, 0x169940). So `jpn` is not a configured target: `held` in
+`tools/kuon_version.py` keeps it out of `gate-all`, and the checks of the version
+blocks and the link orders still cover it. `VERSION=jpn tools/build.sh gate`
+builds it and fails. When the function is solved, that line goes, nothing else.
+
+**Nothing else is open.** With prototypes of `GetMdlObjWMat` and `GetDist_`
+inside the helper that calls them, the two calls stand, and the gate said
+`OK [jpn] ... SHA-1 da035f4d0075fa441ebb2a202e1d7785f40b5769`. That is a
+measurement, not the text: the ruling of the same day calls it a declaration
+trick, and it is not in the tree.
+
+**What is known of it.** The disc's `RhrCheckHit` has 668 bytes, `aug2`'s word for
+word but for 15 address fields; `GetDist_` (72) and `GetMdlObjWMat` (68) are
+`aug2`'s without a difference. In `aug2` the two are external functions of other
+files (`util.c`, `rta_util.c`), so they are calls everywhere. In `jpn` they stand
+behind `RhrCheckHit` in `Rta.o`, `RtaMngUpdate_CalcRta` and `RtaMngSetMat` have
+them expanded, and `RhrCheckHit` alone calls them, once each (0x169a94,
+0x169af0). Our text gives 348 bytes: the two are expanded into
+`RhrCheckHitSphere`, and `RhrCheckHitParam` becomes a function.
+
+**What was tried**, each compiled and compared; "no change" is the 348 bytes:
+
+| the ruling's point | form | result |
+|---|---|---|
+| (a) depth | 1, 2, 3, 4, 6, 8 static functions between `RhrCheckHitParam` and `RhrCheckHitSphere` | no change |
+| | 1 to 4 between `RhrCheckHit` and `RhrCheckHitParam` | no change |
+| | 1, 2, 3, 5 between `RhrCheckHitSphere` and the two | no change |
+| | the text of one, two or all three helpers in `RhrCheckHit` itself | 788 bytes, both expanded |
+| (b) budget | the bytes of the two and of `RhrCheckHit` against `aug2`'s | no difference that could be other text |
+| | 6 to 200 empty statements in the ground or the block helper or in `RhrCheckHit` | no change |
+| | the same in `RhrCheckHitSphere` | 516 bytes, both still expanded |
+| | the same, 12, in the two themselves | `RhrCheckHit` equal, `RtaMngSetMat` and `RtaMngUpdate_CalcRta` no longer |
+| (c) order, place | 12 orders of the six functions; the two at the top of the file, as from a header, or at its end; the sphere helper, the two, or all behind `RhrCheckHit` | no change |
+| | the helpers static or not, in all 8 combinations; the two static, not static, `inline` | no change |
+| | the two declared again at file scope, with `extern`, without parameter types | no change |
+| | the call's place in the statement (in the `if`, behind a comma, through a pointer) | no change |
+| | `RhrCheckHit` in a source of its own | refuted: `Rta_BndReadEndCallBack` stands before it, and its strings behind `Rta.c`'s first one |
+| (d) process | `Rta.c` in `jpn`'s link order and in `aug2`'s | no change |
+| flags | `level=2` for `bottomup` | equal, but 10 functions of `Anim.c` and 7 of `Map.c` are not |
+| | `level=3`, `4`, `8`; `auto,deferred`, `level=1`, `all` | 788; 436 |
+| compiler | 3.0b52 for 3.0b38 | not equal either |
+
+No plain text that was tried keeps the two calls. The compiler's code says why,
+and names the text that does.
+
+**How this compiler expands, bottom-up** (`mwccps2.exe` 3.0b38; addresses in its
+disassembly). Bodies are kept as they were parsed and nothing is expanded in them.
+A function is then written in up to eight passes over its statements (0x468f00 to
+0x468fc3); an expansion made in one pass has its own calls looked at in the next.
+At a call, 0x467700 answers yes or no:
+
+1. The callee must have the keyword's bit 0x10 or the mark 0x800 (at most 15
+   statements), and a kept body. All of this belongs to the declared object, not to the call.
+2. Its size is counted (0x467450): its nodes, plus in full those of every callee
+   below it that could be expanded. Over 256 (`inline_max_size`) the answer is no.
+   A callee deeper than the passes that are left counts as over.
+3. One exception (0x4677ad to 0x4677be): in the last pass a function with the
+   **keyword**, not one with the mark, is taken whatever its size.
+
+So a marked function goes in with everything below it or not at all: if the whole
+is small enough each level goes in one pass after the other, and if not it is
+refused in the first pass and in each later one, where the count is never smaller.
+That is the 348 bytes: the helper is over 256 with the two leaves in it (the count
+lies above 300 and at most at 400: `inline_max_size(400)` takes it), and in `aug2`
+it is under, because the leaves are external there and count 1. Neither depth, order,
+place nor the caller's size enters the answer. "Helper expanded, leaves called"
+is what rule 3 gives: taken in the last pass, no pass is left for its calls.
+
+**The text that gives the disc's bytes** is one helper with the whole `switch` in it,
+written `static inline`; it was predicted from rule 3 and was equal in the first
+compile. A measurement, not in the tree, because the keyword is refused in game
+code beyond the ruled definitions (30 then):
+
+| form, `jpn` | `RhrCheckHit` |
+|---|---|
+| one helper, `static inline` or `inline` | equal, 14 of 14 functions of `Rta.c`; the gate says `OK [jpn]` |
+| the same, `static` only | 348 |
+| the helper that calls the ground and sphere helpers, keyword on it or on all three | 436, the two helpers stay calls |
+| keyword on the ground and sphere helpers only | 348 |
+| one helper, `static inline`, rule 3 off: `#pragma inline_bottom_up_once off`, or the branch at 0x4677bc of a copy of the compiler made unconditional | 348 |
+| one helper, `static inline`, `inline_max_size(1000)` | 788 |
+| no keyword, `inline_depth` 0 to 8; `inline_max_size` 64 to 1000 (11 values), alone and with `inline_max_auto_size(200)` on one helper | 348 or 788, never 668 |
+| no keyword, `inline_bottom_up off` with `inline_depth(2)` | equal: the `level=2` of the table above for one file |
+
+A block-scope prototype works by rule 1: it makes another object, without mark
+and body, so the call counts 1 and stays. No other declaration that was tried does that.
+
+**The same text in `aug2`.** The loaded segment and all 15 line tables stay equal.
+`.debug` is a second witness, by the measure of `docs/INLINE_PROOF.md`: with the
+helper's parameter and locals written with their own types (`struct _RHR_PARAM_ST *`,
+`RHR_MATRIX`) and the keyword, the unit is the size and has the types of
+the tree's text; the same without the keyword adds `_RHR_PARAM_ST`,
+`RHR_MATRIX` and their arrays, which the image lacks. The `unsigned char *` and the casts
+of the three helpers in the tree are there only to keep those types out.
+
+This was open for a ruling, and is ruled: "`RhrCheckHitParam` is the 31st `inline` definition".
+
+**What is `jpn`'s own:**
+
+- **The game's row is `aug2`'s**, without `-g`, and the build is 3.0b38. One
+  setting changed at a time over the game and the libraries this compiler
+  built. "Functions" are those of 2878 paired by name whose bytes differ from the
+  disc's with relocated fields masked; four more, whose listed size has padding
+  in it, are left out:
+
+  | changed | functions |
+  |---|---:|
+  | nothing | 1 |
+  | without `-Op` | 1726 |
+  | without `-opt level=4` | 2804 |
+  | without `-str readonly` | 60 |
+  | without `-inline auto,deferred,bottomup` | 570 |
+  | without `auto` | 552 |
+  | without `deferred` | 247 |
+  | without `bottomup` | 71 |
+  | without `-enum min` | 176 |
+  | without `-pragma "cats off"` | 1 |
+  | `-g` added to the game | 1 |
+  | the game with 3.0b52 | 121 |
+  | `src/fslib/fsmmo/` with 3.0b38 | 11 |
+
+- **The order of compilation is not the order of the link.** A new process, as
+  `usa`'s. `jpn` links `SfxFileIO.c`, whose helper calls leave the compiler's
+  counter at 1, before `Title.c`; `SetScreenPointLight` has the registers of a
+  counter at 0. In `aug2`'s order `Title.c` comes first, and the function is equal
+  (`compiled_in_order_of`).
+- **The stack and the heap** are -1 in `crt0`'s words (0x1001b0, 0x1001dc): the
+  command file has them as constants.
+- **A block can stand in a VU1 program**, `.vsm`: `tools/version_text.py` writes the
+  target's text to `build/<slug>/vu/`, where `dvp-as` looks first.
+- **`tools/check_content.py` counts each target's text by itself** (ruling of the
+  same day). The tables it finds in the other targets are the same five. A row
+  of `tools/content_allow.txt` gives each count where targets differ.
+- **The proof drivers** (`tools/proof/`) read a source with version blocks as `aug2`'s
+  own text of it, since the image they prove against is `aug2`'s.
+- **`gen_data_inc.py`** writes a `char *` in an object `at=` names as its string: the
+  item list of `ItemMng.c` has such a member.
+
+### `Seimei/` stands at the root (2026-12-31)
+
+`src/Seimei/` is now `Seimei/` (F18). The base's `.debug` names 209 source
+files and every one is under `C:\cs4\Seimei\`: `src` with its five
+subdirectories, `fslib\lib` and `lib` (`tu_map.txt`, written by
+`tools/build.sh debug`); the labels of the VU1 programs name
+`C:\cs4\Seimei\vu1\`. So the root of the repository stands for `C:\cs4`, and
+`tools/compile_game.py` shows it to the compiler there.
+
+`src/fslib/`, `src/sce/` and `src/include/` stay. No path in the base's
+strings lies outside `C:\cs4\Seimei\` (searched for drive letters, `/usr/`
+and `../`), so nothing says where the developer kept Sony's files or the five
+FromSoftware libraries without debug information (`fscconv`, `fsmfstrm`,
+`fsmmo`, `fsmpg`, `fssdivag`). `Seimei/fslib/` is the developer's directory
+and holds only `lib`, whose files `.debug` names; putting the five beside it
+would claim a place nothing attests. `src/` therefore means: placed by us.
+
+Three `#include` lines cross between the two trees and changed with the move:
+`Movie.c`, `VagStm.c` and `fssdivag.c`. Their relative paths are ours, as they
+were before; the image records no header path.
+
+### What was left of `.debug`, and the search for the FPU mask (2026-12-31)
+
+1. Function types are records of `.debug` too: the compiler writes one per
+   spelling of a pointer to a function. `tools/file_report.py` counts them
+   under "types" now. `fslibsd.c` shares one between `s_psrcFunc` and the
+   parameter of `fssdRegister` (a typedef); `fslibhit.c` (three) and
+   `fslibsdsynth.c` (two) have some that no function left uses, so a removed
+   function did. One use for each is written, by the rule of "Link-removed
+   functions".
+2. `SfxDebug_TmrGraph.c`: a file static with an initialiser is listed as a
+   local variable, one without as a global one, and those without come in the
+   order code is generated in, last function first. So the two counts have no
+   initialiser, and a function that used `s_aCPUCountSum` stood last.
+3. `sfx/SfxMatrix.h` (name derived) holds `SFX_ApplyMatrix` and
+   `MakeMatrixFromAngPos`. In `SfxCommon.h` each gave `SfxFileIO.c`,
+   `SfxPLight.c` and `SfxScriptIF.c` a `float[4]` the base lacks. Of the
+   headers the users have in common only `Anim.h` would not contradict the
+   type lists, and it has nothing to do with the effects.
+   `MakeMatrixFromAngPos` is a function and no macro: with its arguments
+   spelled out `P008ActAppear` is two instructions longer and `E032ActAttack`,
+   `E034ActAttack` and `E035ActAttack` differ.
+4. `Rta.c` alone keeps `.debug` from the base's size. `SetMdlObjWMat`'s typed
+   local brings 6 records and 8 arrays, `GetWindVec`'s 1 record. "Rta.c: two
+   helpers stay typed and open" stands.
+5. `.reginfo`: no source for f27 to f31 is found. Ruled out: a member that is
+   linked (no function of the base outside CodeWarrior's objects, which carry
+   no masks, names a register above f26; `libvu0.o`, the one object that
+   reaches f26, is linked whole), the VU0 macro instructions (the assembler
+   counts no `$vf` and no `$vi` as an FPU register), and a trace of the name
+   (`.strtab` has no string without a symbol, and no symbol is undefined).
+   What fits is an archive member nothing calls: an object that names f27 to
+   f31, in an archive or on its own, makes `.reginfo` equal and changes no
+   other section (linked both ways). `setjmp` of libc.a is the likely one,
+   unverified, and by "Rulings on the whole file", 2, it is not added.
+   > Superseded 2026-12-31 by the next record: it is libgcc's `_eh.o`.
+
+### The FPU mask names libgcc's `_eh.o` (2026-12-31)
+
+This replaces the guess at `setjmp` in item 5 above. The `.reginfo` of all five
+images has the general mask f7fffffe, the FPU mask ffffffff and zero for the
+other coprocessors. Ours lacks f27 to f31 and nothing else.
+
+1. **The linker's rule.** `mwldps2` joins the mask of every member of every
+   archive it is given, called or not. Two archives of one-register probe
+   members that nothing refers to set exactly their bits, by path and by `-l`,
+   with builds 2.4, 3.0b38, b50, b52 and 3.0.1b103.
+   A caller adds nothing, no probe leaves a symbol, and only `.reginfo`
+   changes. So the bits need no reference from a removed function: they
+   follow from which archives were on the command line.
+2. **The archive.** The image has 27 members of libgcc.a, in the order of
+   GCC's own list (`LIB2FUNCS`, `FPBIT_FUNCS`, `DPBIT_FUNCS` in
+   `gcc/Makefile.in`), with those nothing calls left out. The same Makefile
+   puts `_eh` (`LIB2FUNCS_EH`) into every libgcc.a.
+3. **The member.** `_eh.o` holds `__throw` and `__rethrow`. Both call
+   `__builtin_unwind_init`, for which ee-gcc 2.96 saves every register a
+   function must preserve, f20 to f31. That part of `libgcc2.c` is under
+   `DWARF2_UNWIND_INFO`; this compiler writes `.eh_frame`, so it is on
+   (inferred). GCC's public text (gcc-mirror/gcc at 6ead1e9971df, 2.96
+   20000731), compiled by our ee-gcc 2.96 with four sets of flags, has the FPU
+   mask fff00000 each time.
+4. **The link.** With that object, loose or in an archive, and without the
+   stub, `usa` has the disc's SHA-1 (`daaee747...`), and `aug2`'s `.reginfo`
+   is equal with no other section changed.
+5. **Other candidates.** Of newlib 1.10.0's libm and libc 387 C members compile
+   with ee-gcc 2.96 and none names a register above f26; 17 did not compile
+   here. Of the 33 other parts of `libgcc2.c`, 27 compile and none does; the
+   six 64-bit conversions did not, and all but `_fixsfdi` are in the image.
+   The rest of `fp-bit.c` and `frame-dwarf2.c` were not compiled.
+   `setjmp.S` of the 2.9-ee-991111 toolchain's published newlib
+   (`newlib/libc/machine/r5900`, github.com/ethteck/gcc-kh1) saves no FPU
+   register. The text of 2.96's is not known. No image holds `setjmp`: the one
+   run that saves f20 to f31 is in `DrawSetViewScreenClipMatrix`, a CodeWarrior
+   function, and those objects carry no masks.
+
+What is shown: `_eh.o` was in the developer's link and is enough for the whole
+difference. What is not: that it is the only member with those bits. SDK
+members the game does not call are unmeasured, since the SDK is no input here
+(`docs/LEGAL.md`), and so is 2.96's `setjmp.o`.
+
+Not landed at first; the next record is the ruling. No byte of the image attests the member's text, so a version
+written here could only be fitted to the mask, and a short function that calls
+`__builtin_unwind_init` would be a crutch. The only known text is GCC's, under
+the GPL with the libgcc exception; this repository is MIT and pastes no
+other project's code (`docs/LEGAL.md`). The stub of `usa` stays until the
+maintainer rules on one of these: GCC's text tracked under its own licence, or
+fetched at a pinned commit by `tools/setup.sh`, as the source of `dvp-as` is,
+and compiled at build time.
+> Superseded 2026-12-31 by the next record: the second.
+
+### libgcc's `_eh.o` lands from GCC's text (ruling, 2026-12-31)
+
+The member is built from GCC's own 2.96-era source, which `tools/setup.sh`
+fetches at a pinned commit with a pinned SHA-256 per file, as it does with the
+source of `dvp-as`. Nothing of GCC's text is tracked.
+
+The reasoning: the developer gave the linker libgcc.a whole. The image's 27
+members in the Makefile's order attest the archive, the Makefile puts `_eh` in
+every libgcc.a, and the linker joins every member's mask. So the member belongs
+in the link as the developer's toolchain made it, and a text of our own for it
+would be fitting.
+
+- `src/sce/libgcc/_eh.c` defines `L_eh` and includes `libgcc2.c`, as the
+  archive's Makefile compiles it. `src/include/sce/tconfig.h` has the target's
+  settings, which GCC's build generates. `sce/stddef.h` gained `size_t` and
+  `ptrdiff_t`, which that text needs; both gates hold with it.
+- It stands after the `LIB2FUNCS` members and before `fp-bit.c`'s, where GCC's
+  `mklibgcc.in` lists it, in the link order of each target. Its compiler and
+  flags are the row `src/sce/libgcc/`, `-G 0 -O2 -g -fno-builtin` when it landed
+  and `-O2 -g` since "Flags that change nothing are gone"; the mask is the same.
+- The flags are not fitted. The FPU mask is fff00000 under that row, and was
+  under the four sets tried before it: `-O2`, `-O2 -fexceptions`,
+  `-O2 -g -fexceptions -fno-builtin` and `-O0 -fexceptions`. GCC's Makefile
+  compiles the member with `-fexceptions`; the row has no such flag, and the
+  mask is the same.
+- The stubs of `usa` and `kor`, their `config/stubs.<slug>.txt` and
+  `tools/gen_stubs.py` are gone. Both whole files are built from source, and
+  `aug2`'s `.reginfo` is equal (`docs/aug2/WHOLE_FILE.md`). `jpn` needs
+  the one line in its link order; `pal` has it.
+- A build without the fetched files stops and names them; there is no stand-in.
+- What is not proven stays on the audit list (`docs/FINISHING.md`, F21).
+
+This supersedes "Rulings on the whole file", 2, and "One stub" in "`usa` on
+`main`, from the shared sources" and in the record of `kor`.
+
+### The audit's first pass: what was removed (2026-12-31)
+
+Rulings on the first run of `tools/proof/audit.py` (F21, `docs/AUDIT.md`), each
+measured again on `aug2`, `usa`, `kor` and `pal`: every gate passes.
+`docs/aug2/WHOLE_FILE.md` did not change: it counts the symbols whose number
+differs, 1078, and not by how much. `tools/build.sh counters`
+does show it: intervals that were equal in `VagStm.c`, `SndVoice.c` and
+`Binder.c` are not any more. That is the price of "counters stay a measure".
+
+1. Text that only a counter held is gone: `GetAllBindPath` (`Binder.c`),
+   `SetState` (`SfxMng.c`), the local `pDie` of `MG2PMode2PDiceThrowPlayer2`,
+   eight `DEBUG_PRINT()` of `VagStm.c` with the `else` they stood in, and
+   `SND_CHECK` at 18 places of `SndVoice.c`, now a plain `if`. None is named by
+   the base's `.debug` or `.symtab`. The conditions with two sides are written
+   `!(a <= x && x <= b)`: with `x < a || x > b` the bytes differ.
+   What stays has a witness: in `VagStm.c` the message in `StopVagStm` behind the
+   last `if` (a line row) and the three of `PauseVagStm` (without any one of them
+   the function is expanded in its callers and its symbol is gone); in
+   `SndVoice.c` five `SND_CHECK` (`_Proc2D` and `_Proc3D` are called, not
+   expanded; rows in `SND_Play3DPoint` and `_GetBankInfo`); all of `Snd.c`'s and
+   `SndSq.c`'s, which rows or bytes hold when they change together. The helpers
+   that could as well be macros stay functions, the plain form.
+2. Text that no witness held is gone: `MmoFsFontGetLineHeight`,
+   `MmoFsFontDrawTextInRect` and `MmoFsFontReplaceText` (`MmoFsFont.c`). Their
+   compiled bytes, relocated words masked, stand once in each of the five images
+   (`aug2`, `usa`, `kor`, `pal`, `jpn`), and that copy is the game's own
+   `FsFontGetLineHeight`, `FsFontDrawTextInRect` and `FsFontReplaceText`
+   (`aug2`'s symbols; in `pal` and `jpn` by its place among the neighbours, which
+   have a second copy where the movie library kept theirs). And the single
+   statements on `LoadMenuIndex`, `LoadDefaultCamera` (`LoadMenuLoop`),
+   `SandClutBuf` (`UpdateSandEffect`), `s_pBuff_ItemList`
+   (`ItemMng_LoadFile_ItemList`) and `MorphMng` (`PlayMorph`): the variables stay,
+   `.debug` lists them with or without a use. `SetSurroundVolume` lost its `else`
+   branch. Its `SinFunc = _Sinf511` stays though nothing holds it, since the call
+   through `SinFunc` below would have no function; without the `if` two type
+   records are lost.
+3. The smallest form that passes: one `case` in `SCR_SetPhantomBlast` (three
+   before), the test for a long argument in `FontReplaceUnicode` in the `'u'` case
+   alone, whose lines it fills (3.0b52 gives the same code for the two texts
+   too). `SND_CHECK` with four messages, `_TransBankData_EE2SPU` with thirteen and
+   the `switch`es of `Vmd.c` were the smallest already.
+4. Other ties are left as they are and listed: the initialisers, the places of
+   helpers, `static`, assembly in one statement or several, the clobber lists and
+   `.set noreorder` of the SDK's statements.
+5. Flags. The removals of "Flags that change nothing are gone" hold for `usa`,
+   `kor` and `pal`. `bottomup` in the `src/` row had no effect on `aug2`, `usa`
+   and `kor` (not tested alone on `pal`); the row
+   now names `mwcc52` and is the one row of FromSoftware's libraries built apart
+   from the game. The `fsmmo` row, equal to it word for word, is gone, and
+   `fsmmo` needs `bottomup`, so the row holds nothing without effect. Every
+   target's file is the same byte for byte.
+6. The lines of the link command file stay, also those that change nothing: they
+   are the Metrowerks project template the developer's file came from ("The
+   command file is tracked").
+
+### `RhrCheckHitParam` is the 31st `inline` definition, and `jpn` is a target (2026-12-31)
+
+Ruling of the supervisor on "`jpn` on `main`, held by one function", by the
+maintainer's direction to decide by what the developers wrote. The helper of the
+hit check in `Rta.c` (derived name) is one function with the whole `switch`,
+`static inline`, one text for all five targets. The reasons:
+
+- `jpn`'s bytes show the helper expanded and the two functions it calls standing as
+  calls, while the file's other functions have those two expanded. The compiler's
+  code has one rule that gives this, and it is for a function with the keyword
+  (taken in the last pass whatever its size, 0x4677ad to 0x4677be).
+- `aug2`'s `.debug` lists neither `_RHR_PARAM_ST` nor `RHR_MATRIX`, which a plain
+  function with that parameter and local adds. The casts that hid the two types
+  in the tree are gone.
+- What else is equal in both: the function as a friend in a C++ class, which sets
+  the same bit. What is equal in the bytes and adds types that `aug2` lacks: the two
+  called functions declared again in a block, and the pragma pair
+  `inline_bottom_up off` with `inline_depth(2)`. Written with the casts neither
+  would add a type, so there it is the rule that refuses them, a declaration trick and
+  a pragma attested nowhere in the game.
+
+`tools/proof/inline_proof.py`, part `hit`, compiles 46 forms against `jpn`'s bytes
+and `aug2`'s bytes and types (`docs/INLINE_PROOF.md`, case F); `minimal` reports 31 of
+31 needed. The `held` line is gone and `gate-all` builds five targets.
+`config/flags.jpn.txt` has `kor`'s rows ("Flags that change nothing are gone", "The
+audit's first pass", 5): the whole file is the same with them.
+
+**Not extended to `SetMdlObjWMat` and `GetWindVec`** ("Rta.c: two helpers stay typed
+and open"). The rule says nothing about them: both are under the limits (expanded
+from `inline_max_size` 68 and 84 on, of 256), so plain text is expanded in the
+first pass, and `Rta.c`'s functions are equal in all five targets with and without the
+keyword on either. The keyword on both would take the 15 surplus types of `Rta.c`'s
+`.debug`, 14 by `SetMdlObjWMat` and 1 by `GetWindVec`, and none would be missing. An
+untyped local does that without a keyword, so the bar is not met. The surplus
+stays 5543 bytes; `RhrCheckHitParam` did not move it.
+
+### Names and removed variables: the last pass (2026-12-31)
+
+`docs/NAMES.md` has the tables, `tools/names_report.py` writes and checks them.
+
+1. **More than one image attests names.** `aug2`'s `.debug` and `.symtab` come
+   first. The strings `__FUNCTION__` left give four more names, and the game's
+   own IOP drivers, which `aug2`, `jpn` and `kor` carry unstripped, give the name
+   of a function whose twin on the EE has the same body: `_GetInfo`, `_LinkInfo`
+   and `_UnlinkInfo` (`FSSDIVAG.IRX`, for `fsspummng.c`) and `_CallRpcSyncWait`
+   (`FSMFSTRM.IRX`, for `fsmfstrm.c`), compared by their disassembly. As with
+   `MemCopy`, the module informs the source and is never tracked.
+2. **A record with a tag in `.debug` is written by its tag.** Where the tree had
+   a typedef of our own beside an attested tag and used it as a type, the typedef
+   is gone (`struct CARD_WINDOW_ST_`, `struct _FS_FONT_RECT_ST` and others). No
+   record says that the developer had no typedef; the tag is the part that is
+   attested. `MDLMNG` and `SFX_MNG` stay: they carry the alignment
+   ("Alignment written on a type's typedef").
+3. **A removed variable's initialiser is attested, its value is not.** `.debug`
+   lists a file's initialised variables first, in the file's order, and the
+   others behind them. So 53 of the 71 are written with an initialiser, by the
+   order of the base's list, and the source says that the value is unknown.
+   Fifteen in `menu_util.c` had none. With them, and with two variables of the map moved, the
+   file's list of variables is in the base's order.
+
+### The gate on the whole file (2027-01-01)
+
+This carries out item 2 of "Layout follows the base's line rows; counters stay a
+measure". `tools/check_elf.py --gate` on `aug2` still asks for the loaded segment
+first, unchanged, and then compares every other byte of the file part by part
+(`tools/whole_file.py`, `beyond_segment` in `tools/kuon_version.py`). What
+differs has to be a row of `config/open.aug2.txt` with its reason. The gate prints
+the rows on every run and fails on a row that has become equal.
+
+What the comparison found, each measured by it or by a scratch link:
+
+1. **The numbers.** 1078 of 7052 symbol names differ, each in the compiler's
+   number alone. With the base's numbers written into scratch copies of our
+   objects the link gives a `.strtab` of the base's 97142 bytes, and all 7052 symbols
+   are equal in every field. So the size of `.strtab` is the numbers and nothing
+   else. `mwldps2` writes the statics of an object in an order that depends on
+   their names: a wrong number moves other symbols of the same object too. That, not
+   the relocations, is why `.relmain` differs in its bytes: decoded, the 45770
+   entries are equal and in the base's order.
+2. **`fsmmo.c` was two sources.** With the numbers right, the 14 statics of
+   `fsmmo.c` still stood in another order. The base has the seven of the
+   functions 0x219f00 to 0x21a9b0 and then the seven of the rest, each group in
+   the order ours has them: two objects. `fsmmoCalc.c` (name derived) holds the
+   movements now, and the order is the base's. Every target keeps its bytes.
+3. **Two places the report does not see.** The gate compares the records of a source
+   file as a graph, each reference followed, and everything that is no type in
+   order. `tools/file_report.py` counts, and had missed two differences.
+   `menu_util.c`: 15 statics the link removed stand among the others in the
+   base's `.debug` and stood behind them in ours, which says that they had an
+   initialiser ("What was left of `.debug`", 2). They have one now; its value is
+   not in the image. `MenuTD.c`: `tex_data` is a plain `float tex_data[4]`, as in
+   the twin of the code in `menu_util.c`, and not an `sceVu0FVECTOR`. The function
+   `Menu_TD_SetPos`, derived only to own an array of four floats that seemed to
+   be left over, is gone: the array is `tex_data`'s.
+4. **`.debug`.** 208 of 209 files have the base's records. The 5543 bytes the
+   section is too long are all `Rta.c`'s ("Rta.c: two helpers stay typed and open").
+   In most files the type records stand in another order. The compiler writes them
+   by address in its heap, so the order counts the same lost text the numbers count.
+   The number in a record's `@anon<n>` is its place in that order.
+5. **The place of 52 global symbols.** They are 26 pairs of neighbours, one name of
+   the game, its library or the movie library and one of the SDK. A scratch link with
+   the SDK as archives behind the game and `fsmmo` behind those has every global
+   symbol in the base's place, but the SDK's code then lies behind the game's.
+   With the archives in front, by path or by `-l`, the order is ours. Inference:
+   the developer linked in the IDE, which takes in the project's own objects before
+   its libraries and still places them by the project's link order. The command line
+   tool has no such option that we found (`mwldps2 -help`).
+6. **`cdvd000.c`.** Two pairs of its statics stand the other way round: the
+   base's object has `_scmd_bind` behind `sceCdCb_Gp` and `_it_bind` behind
+   `PowerOffCB`. The two flags were declared further down, but many texts do that
+   and nothing says which, so none is written.
+7. **`tools/quick_diff.py` on a stripped target.** The relay table gives the
+   addresses. What it lacks comes from the target's last link, if that passed the
+   gate. A name neither has is taken from the first field that refers to it and
+   listed, so there a wrong callee shows only in the gate. Where the compiler's
+   process was a new one (`usa`, `jpn`) the tool compiles first the earlier files that
+   call runtime helpers; without them `KnMenuModelMng_Draw`, `MenuItemMng_Update`
+   and `__sghKoma_AnimeMove` differ in one register on `usa`.
+
+### A branch per target (2027-01-01)
+
+`docs/FINISHING.md` F20 asks for ICO's end shape: `main` builds every target, and
+each target has a branch with its single-target tree as history. In ICO such a
+branch is a tree that was finished alone, then frozen but for hotfixes, and carries
+main's shared build layer file for file (its `README.md`, "Targets and branches",
+and `tools/check_shared_layer.sh`). What is true here, and what follows:
+
+1. **`aug2` has such a tree**: `3abbbc8`, the first parent of `ed7575d`, by which
+   `usa` joined. Its `docs/aug2/PROGRESS.md` has 3853 of 3853 functions. Under
+   today's shared layer its loaded segment is equal, and the rest of the file
+   fails the gate that came later: `.reginfo`, the place of `sMmoData`, and the
+   `.debug` of `menu_util.c` and `MenuTD.c`. All of these `main` corrected after
+   `3abbbc8`. So the branch is that commit, then main's text for the target, as
+   ICO ports a fix to a frozen branch.
+2. **`usa`, `pal`, `jpn` and `kor` never had one.** Branch `usa` stopped at 805 of
+   3856 functions (`12c67cd`), the other three at a configuration without source.
+   All were finished on `main`, from shared sources. None is made up: each branch
+   keeps its own commits as they are, and one commit on top, whose message names
+   the commit of `main`, holds main's text for the target.
+3. **The text** is what `tools/version_text.py` gives the compiler on `main`. So a
+   branch has no version blocks, as in ICO, and its game sources keep `aug2`'s line
+   layout. `tools/layout_lines.py` owns them on a stripped target too, where it
+   has no lines to check them against; clang-format would move them.
+4. **The shared layer** is `tools/` without `dev_native_allow.txt` and
+   `content_allow.txt` (each lists sites of its own branch's sources), `build.sh`,
+   `.github/`, `docs/index.html`, `.clang-format` and `.gitignore`. ICO's check leaves
+   the last two out; here nothing in them belongs to one target.
+5. **`config/link_order.aug2.txt` is on branch `jpn` too**: that target was compiled
+   in `aug2`'s order (`compiled_in_order_of`).
+6. **The documents** are main's, with the target's own directory of `docs/` alone;
+   `README.md` is written for the branch.
