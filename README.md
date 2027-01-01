@@ -1,93 +1,62 @@
-# kuon
+# kuon, branch `aug2`
 
-A matching decompilation of Kuon (FromSoftware, 2004, PlayStation 2): C
-source that, compiled and linked with the developer's own tools, gives the
-game's boot ELF.
+A source tree for Kuon (FromSoftware, 2004, PlayStation 2) that rebuilds the
+boot ELF of the preview build of 2004-08-02 (`SLUS_210.07`, `VER = 1.00`), with the
+developer's own compiler and linker. It builds this one target. Work goes on on
+[`main`](https://github.com/nathanialf/kuon), which builds all five from one set of
+sources; its `README.md`, "Targets and branches", lists them.
 
-There are five targets, one branch each (`docs/DECISIONS.md` D7):
+All 3853 functions come from source (`docs/aug2/PROGRESS.md`).
+The gate compares the loaded segment (address, size, every byte; 1407104 bytes,
+SHA-1 `294a1d49a96589c9caf68837b8d914b7a1ba2ce1`) and then the rest of the file but for
+the rows of `config/open.aug2.txt`, which it prints with their reasons. This is the
+one ELF of the five that is not stripped: its symbol table and debug sections
+name every function, its source file and its lines, and the tree uses them.
 
-| slug | branch | base ELF | what every commit proves |
-|---|---|---|---|
-| `aug2` | `main` | the preview build of 2004-08-02 | the loaded segment is equal: address, size, every byte |
-| `usa` | `usa` | the USA retail disc, SLUS-21007 | the whole file has the disc's SHA-1 |
-| `pal` | `pal` | the European disc, SLES-53411 | the same; ready, not started: no source yet |
-| `jpn` | `jpn` | the Japanese disc, SLPS-25329 | the same; ready, not started: no source yet |
-| `kor` | `kor` | the Korean disc, SLKA-25171 | the same; ready, not started: no source yet |
-
-Every known release, preview and promotional disc, held or not, is listed in
-`docs/TARGETS.md`, "Known versions".
-
-This branch is `aug2`. Its base ELF is not stripped: the ELF's own symbol
-table and debug sections name every function, its source file and its lines.
-The tree uses those names and the developer's own file layout.
-
-No game data is in this repository. You bring your own disc image; the
-build reads the ELF from it, takes the values of the game's content tables
-from that ELF (`docs/LEGAL.md`) and compares the result with it.
-
-## State
-
-Every function of the ELF comes from source, and the build takes nothing from
-your ELF but the content tables' values. The figures are in
-`docs/aug2/PROGRESS.md` and on the dashboard page (`docs/index.html`).
-
-The rebuilt file is not yet equal outside the loaded segment: its symbol
-names, debug information and line tables still differ
-(`docs/aug2/WHOLE_FILE.md`). Closing that, and the audit of every text the
-image does not attest, is the finishing work (`docs/FINISHING.md`).
+No game data is in this repository. You bring your own disc image (`docs/LEGAL.md`).
 
 ## Build
 
 ```sh
+git clone -b aug2 https://github.com/nathanialf/kuon.git
+cd kuon
 mkdir -p baserom
 ln -s "/path/to/your/preview-build image" baserom/Kuon_Aug2.bin
 ./build.sh
 ```
 
-You need x86-64 Linux that runs 32-bit programs, with the 32-bit C library;
-`python3` (3.9 or later) with `venv`; `git`, `curl`, `tar`, `xz`; a C compiler
-and `make`. On Debian or Ubuntu:
+It ends with `gate: OK [aug2]`. The host needs x86-64 Linux that runs 32-bit
+programs; `docs/BUILDING.md` lists the packages and describes each step.
 
-```sh
-sudo apt install python3-venv git curl xz-utils gcc make libc6-dev libc6-i386
-```
+## Where this tree comes from
 
-`./build.sh` fetches wibo, Metrowerks CodeWarrior for PlayStation 2 and ee-gcc
-from public archives, each checked against a pinned SHA-256, builds the VU
-assembler `dvp-as` from public source, extracts the ELF, builds and runs the
-gate. The first run takes a few minutes and about 1 GB of disk, most of it
-temporary. It ends with `gate: OK [aug2]`.
-For a retail ELF, check out branch `usa`,
-`pal`, `jpn` or `kor` and read its own `README.md`. Details: `docs/BUILDING.md`.
+The history of this branch is that of the single-target tree: up to `3abbbc8`, the
+last commit of `main` before a second target joined it, `main` built the preview
+build alone, and there it had all 3853 functions from source. What follows
+is what `main` corrected in this target's text afterwards, without the blocks of
+the other targets, and the build layer all branches share.
+
+No branch is merged into `main`, nor `main` into one. `tools/`, `build.sh`, `.github/`,
+`docs/index.html`, `.clang-format` and `.gitignore` are `main`'s, file for file
+(`tools/check_shared_layer.sh`), but for the two lists of allowed sites in `tools/`, which are
+this tree's own.
+
+## Documents
+
+`docs/aug2/` is this target's. The others in `docs/` are `main`'s as they were when they were
+carried over: where they say `main` they mean that branch, and the version blocks
+and the other targets' files they name are there, not here.
 
 ## Layout
 
-- `Seimei/`: the game, in the developer's own directories
-  (`C:\cs4\Seimei\` in the debug information; the root of the repository
-  stands for `C:\cs4`).
-- `src/fslib/`: FromSoftware's libraries that carry no debug information in
-  the base.
-- `src/sce/`: Sony's SDK libraries and the C runtime, written from the bytes.
-- `src/include/`: the headers of `src/sce/`.
-
-## How it is done
-
-- The method for a function: `docs/MATCH.md`.
-- The end state and how the tree gets there: `docs/FINISHING.md`.
-- Which compiler and linker, how that was measured, and every ruling:
-  `docs/DECISIONS.md`, `docs/TARGETS.md`.
-- The tools: `tools/README.md`.
-
-The aim is the developer's source and the developer's bytes. Equal bytes are
-necessary and not sufficient (`docs/MATCH.md`, "The standard"). Nothing in a
-source file exists only to steer the compiler (`tools/check_dev_native.py`).
-
-## Related
-
-Mulberry (https://github.com/weirdbeardgame/Mulberry) is an independent
-decompilation of the same game. This project shares no code with it.
+- `Seimei/`: the game, in the developer's own directories (`C:\cs4\Seimei\` in the
+  preview build's debug information).
+- `src/fslib/`: FromSoftware's libraries that carry no debug information.
+- `src/sce/`, `src/include/`: Sony's SDK libraries and the C runtime, written from the
+  bytes, and their headers.
+- `config/`: the link order, the linker command file, the flags, the list of content tables.
 
 ## License
 
-The tools and the source written here are under the MIT license
-(`LICENSE`). Kuon is the property of its owners.
+The tools and the source written here are under the MIT license (`LICENSE`). Kuon is
+the property of its owners. This project is not affiliated with them.
