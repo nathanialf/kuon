@@ -24,11 +24,11 @@
 #include "sce/stddef.h"
 #include "sce/string.h"
 
-/* What moves the game's camera, SetCamCtrlMode's argument. */
-#define CAM_CTRL_PATH 0  /* derived name */
-#define CAM_CTRL_EVENT 1 /* derived name */
-#define CAM_CTRL_PEEP 2  /* derived name */
-#define CAM_CTRL_FREE 3  /* derived name */
+
+
+
+
+
 
 /* CAM_REVERB.type, in the order of the sound library's reverb modes. */
 #define CAM_REVERB_OFF 0     /* derived name */
@@ -95,13 +95,13 @@ void InitCamera(void)
 
 
 
-    struct _mdlmng *lpMy = &MdlMng[160];
+    struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
     sceVu0FVECTOR CharPos, CharAng;
     CAM_INFO *lpCamInfo = &GameCamInfo;
     SAVE_DATA *lpSaveData;
     CamCtrlMode = CAM_CTRL_PATH;
 
-    if (GameSt.GameMode == 4) {
+    if (GameSt.GameMode == GAME_MODE_MINIGAME) {
         memset(&GameCamInfo, 0, sizeof(CAM_INFO));
         SetCameraPos((sceVu0FVECTOR){0.0f, -0.5f, -5.0f, 1.0f});
         SetCameraAng((sceVu0FVECTOR){0.0f, 0.0f, 0.0f, 1.0f});
@@ -294,13 +294,13 @@ void UpdateCamera(void)
             break;
 
         case CAM_CTRL_EVENT:
-            UpdateCamIndex(&GameCamInfo, &MdlMng[160]);
+            UpdateCamIndex(&GameCamInfo, &MdlMng[MDLMNG_MY]);
             break;
 
         case CAM_CTRL_FREE:
-            UpdateTargetCam(&GameCamInfo, CamId4FreeTarget, &MdlMng[160]);
+            UpdateTargetCam(&GameCamInfo, CamId4FreeTarget, &MdlMng[MDLMNG_MY]);
 
-            UpdateCamIndex(&GameCamInfo, &MdlMng[160]);
+            UpdateCamIndex(&GameCamInfo, &MdlMng[MDLMNG_MY]);
             break;
 
         case CAM_CTRL_PEEP:
@@ -394,7 +394,7 @@ static void UpdateCamIndex(CAM_INFO *lpCamInfo, struct _mdlmng *lpTarget)
 /* Never emitted: expanded in UpdateCamera.  Derived name. */
 static void UpdatePathCam(void)
 {
-    struct _mdlmng *lpTarget = &MdlMng[160];
+    struct _mdlmng *lpTarget = &MdlMng[MDLMNG_MY];
     CAM_INFO *lpCamInfo = &GameCamInfo;
 
     if (lpCamInfo->lpCamData) {
@@ -751,8 +751,8 @@ static int CheckHitCamWall(CAM_INFO *lpCamInfo, struct _mdlmng *lpTarget, int in
                     if (lpWall->scene_id == 0xffff) { return lpWall->cam_id; }
 
                     if (GameSt.sceneNo != lpWall->scene_id) {
-                        lpMy = &MdlMng[160];
-                        if (CheckNowFade(8)) {
+                        lpMy = &MdlMng[MDLMNG_MY];
+                        if (CheckNowFade(FADE_DOOR)) {
 
 
 
@@ -763,9 +763,9 @@ static int CheckHitCamWall(CAM_INFO *lpCamInfo, struct _mdlmng *lpTarget, int in
 
                             SetSceneLoad(lpWall->scene_id, lpWall->cam_id);
                         }
-                        else if (!CheckNowFade(6) && lpMy->Hp > 0) {
+                        else if (!CheckNowFade(FADE_SCENE) && lpMy->Hp > 0) {
 
-                            SetFadeMng(6, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+                            SetFadeMng(FADE_SCENE, (int[4]){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
                             SetFadeSceneLoad(lpWall->scene_id, lpWall->cam_id);
                         }
                     }
@@ -1153,7 +1153,7 @@ int GetCurCamID(void)
 CAM_INFO *GetCamInfo(void)
 {
     switch (GameSt.GameMode) {
-    case 1:
+    case GAME_MODE_DRAMA:
         return &DramaCamInfo[lpDramaMng->cut_id];
     default:
         return &GameCamInfo;

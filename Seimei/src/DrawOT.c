@@ -359,7 +359,7 @@ void DrawReverseByOT(void)
     sceVu0FMATRIX mOldWS;
     DrawSetViewRange16();
     DrawCalcView();
-    lpDrawMng->DrawFlag = 3;
+    lpDrawMng->DrawFlag = DRAWFLAG_MIRROR | DRAWFLAG_16;
 
     sceVu0UnitMatrix(ReverseMat);
     ReverseMat[1][1] = -ReverseMat[1][1];

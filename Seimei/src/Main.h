@@ -61,6 +61,13 @@ typedef struct {
 #define TEXT_GERMAN 3
 #endif
 
+/* GameSt.GameMode */
+#define GAME_MODE_GAME 0     /* derived name */
+#define GAME_MODE_DRAMA 1    /* derived name */
+#define GAME_MODE_MENU 2     /* derived name */
+#define GAME_MODE_RIDDLE 3   /* derived name */
+#define GAME_MODE_MINIGAME 4 /* derived name */
+
 extern GAME_ST GameSt;
 
 int main(int argc, char **argv);

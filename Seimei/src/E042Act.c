@@ -49,7 +49,7 @@ static void E042ActStay(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
 
 
-    struct _mdlmng *lpMy = &MdlMng[160];
+    struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
 
     EneSetTarget(lpEne, lpCtrl, lpMy);
     sceVu0CopyVector(lpEne->Pos, lpMy->Pos);
@@ -73,7 +73,7 @@ static void E042ActAttack(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     float CorrectAng = lpEnePrm->Attack[lpEne->AttackNo].angCorrect / 10.0f;
 
 
-    EneSetTarget(lpEne, lpCtrl, &MdlMng[160]);
+    EneSetTarget(lpEne, lpCtrl, &MdlMng[MDLMNG_MY]);
 
     switch (lpEne->IndexAnim) {
     case 100:

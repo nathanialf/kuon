@@ -8,6 +8,7 @@
 
 #include "DrawMng.h"
 #include "Model.h"
+#include "Packet.h"
 #include "Vmd.h"
 
 /* GS pixel formats. */
@@ -16,17 +17,12 @@
 #define PSMT8H 27 /* derived name */
 #define PSMZ24 49 /* derived name */
 
-/* GS registers by address. */
-#define GS_RGBAQ 1      /* derived name */
-#define GS_FRAME_1 76   /* derived name */
-#define GS_ST 2         /* derived name */
-#define GS_XYZ2 5       /* derived name */
-#define GS_CLAMP_1 8    /* derived name */
-#define GS_ZBUF_1 78    /* derived name */
-#define GS_BITBLTBUF 80 /* derived name */
-#define GS_TRXPOS 81    /* derived name */
-#define GS_TRXREG 82    /* derived name */
-#define GS_TRXDIR 83    /* derived name */
+/* Where in the GS's memory the filters keep their copy of the frame. */
+#define BUF_BP 0x2A00 /* derived name */
+
+/* GS registers by address; Packet.h has the others. */
+#define GS_ST 2   /* derived name */
+#define GS_XYZ2 5 /* derived name */
 
 /* Values of GS registers.  Derived names. */
 #define GS_SET_BITBLTBUF(sbp, sbw, spsm, dbp, dbw, dpsm)                                           \
@@ -34,12 +30,18 @@
      ((unsigned long)(dbp) << 32) | ((unsigned long)(dbw) << 48) | ((unsigned long)(dpsm) << 56))
 #define GS_SET_TRXREG(rrw, rrh) ((unsigned long)(rrw) | ((unsigned long)(rrh) << 32))
 #define GS_SET_FRAME(fbp, fbw, psm, fbmsk)                                                         \
-    ((unsigned long)((fbp) | ((fbw) << 16) | ((psm) << 24)) | ((unsigned long)(fbmsk) << 32))
+    ((unsigned long)(fbp) | ((unsigned long)(fbw) << 16) | ((unsigned long)(psm) << 24) |          \
+     ((unsigned long)(fbmsk) << 32))
 #define GS_SET_ZBUF(zbp, psm, zmsk)                                                                \
     ((unsigned long)(zbp) | ((unsigned long)(psm) << 24) | ((unsigned long)(zmsk) << 32))
 #define GS_SET_RGBAQ(r, g, b, a, q)                                                                \
     ((unsigned long)(r) | ((unsigned long)(g) << 8) | ((unsigned long)(b) << 16) |                 \
      ((unsigned long)(a) << 24) | ((unsigned long)(q) << 32))
+#define GS_SET_CLAMP(wms, wmt, minu, maxu, minv, maxv)                                             \
+    ((unsigned long)(wms) | ((unsigned long)(wmt) << 2) | ((unsigned long)(minu) << 4) |           \
+     ((unsigned long)(maxu) << 14) | ((unsigned long)(minv) << 24) |                               \
+     ((unsigned long)(maxv) << 34))
+#define GS_SET_UV(u, v) ((unsigned long)((u) * 16) | ((unsigned long)((v) * 16) << 16))
 #define GS_SET_ST(s, t) ((unsigned long)(s) | ((unsigned long)(t) << 32))
 #define GS_SET_XYZ(x, y, z)                                                                        \
     ((unsigned long)(x) | ((unsigned long)(y) << 16) | ((unsigned long)(z) << 32))

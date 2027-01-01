@@ -11,10 +11,10 @@
 #include "sce/libgraph.h"
 #include "sce/string.h"
 
-#define DEPTH_W 512     /* derived name: the size of the screen */
-#define DEPTH_H 448     /* derived name */
-#define DEPTH_BLOCK 8   /* derived name: the depth is sampled once a block of 8 x 8 pixels */
-#define DEPTH_BP 0x2A00 /* derived name: where the copy of the frame and its alpha are built */
+#define DEPTH_W 512   /* derived name: the size of the screen */
+#define DEPTH_H 448   /* derived name */
+#define DEPTH_BLOCK 8 /* derived name: the depth is sampled once a block of 8 x 8 pixels */
+
 
 static unsigned char AlphaData[DEPTH_W * DEPTH_H];
 static unsigned int DMABuf[4096];
@@ -118,7 +118,7 @@ void DrawDepthOfField(void)
 
 
 
-    lpCurDMA = LoadImage(DEPTH_BP, DEPTH_W / 64, PSMT8H, 0, 0, DEPTH_W, DEPTH_H, AlphaData,
+    lpCurDMA = LoadImage(BUF_BP, DEPTH_W / 64, PSMT8H, 0, 0, DEPTH_W, DEPTH_H, AlphaData,
                          GetTexSize(DEPTH_W, DEPTH_H, PSMT8H), lpCurDMA);
 
 
@@ -306,20 +306,20 @@ static unsigned int *CopyFrameBuffer(unsigned int *lpCurDMA, int Mode)
 
 
     *lpCurDMA++ = 6;
-    *lpCurDMA++ = 0x10000000;
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GIF_PACKED(1);
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
     *((unsigned long *)lpCurDMA)++ = GS_TEXFLUSH;
     if (Mode == 0) {
 
-        *((unsigned long *)lpCurDMA)++ = GS_SET_BITBLTBUF(lpDrawEnv->frame1.FBP << 5, 8, PSMCT24, DEPTH_BP, 8, PSMCT24);
+        *((unsigned long *)lpCurDMA)++ = GS_SET_BITBLTBUF(lpDrawEnv->frame1.FBP << 5, 8, PSMCT24, BUF_BP, 8, PSMCT24);
         *((unsigned long *)lpCurDMA)++ = GS_BITBLTBUF;
     } else {
 
 
-        *((unsigned long *)lpCurDMA)++ = GS_SET_BITBLTBUF(DEPTH_BP, 8, PSMCT24, lpDrawEnv->frame1.FBP << 5, 8, PSMCT24);
+        *((unsigned long *)lpCurDMA)++ = GS_SET_BITBLTBUF(BUF_BP, 8, PSMCT24, lpDrawEnv->frame1.FBP << 5, 8, PSMCT24);
         *((unsigned long *)lpCurDMA)++ = GS_BITBLTBUF;
     }
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -331,7 +331,7 @@ static unsigned int *CopyFrameBuffer(unsigned int *lpCurDMA, int Mode)
 
 
     if (Mode == 0) {
-        *((unsigned long *)lpCurDMA)++ = GS_SET_FRAME(DEPTH_BP >> 5, 8, 0, 0xFF000000);
+        *((unsigned long *)lpCurDMA)++ = GS_SET_FRAME(BUF_BP >> 5, 8, PSMCT32, 0xFF000000);
         *((unsigned long *)lpCurDMA)++ = GS_FRAME_1;
     } else {
 
@@ -371,9 +371,9 @@ static unsigned int *DrawBlurTexture(unsigned int *lpCurDMA)
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_DIRECTHL(7);
 
-    *lpCurDMA++ = 0x8000 | 6;
-    *lpCurDMA++ = 0x10000000;
-    *lpCurDMA++ = 14;
+    *lpCurDMA++ = GIF_EOP(6);
+    *lpCurDMA++ = GIF_PACKED(1);
+    *lpCurDMA++ = GS_AD;
     *lpCurDMA++ = 0;
 
     *((unsigned long *)lpCurDMA)++ = 0;
@@ -394,7 +394,7 @@ static unsigned int *DrawBlurTexture(unsigned int *lpCurDMA)
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA(0, 1, 1, 1, 32);
 
     *((unsigned long *)lpCurDMA)++ = GS_ALPHA_1;
-    *((unsigned long *)lpCurDMA)++ = 0x3F80000080808080;
+    *((unsigned long *)lpCurDMA)++ = GS_SET_RGBAQ(128, 128, 128, 128, 0x3F800000);
     *((unsigned long *)lpCurDMA)++ = GS_RGBAQ;
 
     for (i = 0; i < 8; i++) {
@@ -411,7 +411,7 @@ static unsigned int *DrawBlurTexture(unsigned int *lpCurDMA)
 
 
 
-        *lpCurDMA++ = 0x8000 | 2;
+        *lpCurDMA++ = GIF_EOP(2);
         *lpCurDMA++ = GIF_PRIM(2, 0x1D6);
         *lpCurDMA++ = 0x43;
         *lpCurDMA++ = 0;

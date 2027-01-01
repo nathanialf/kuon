@@ -12,12 +12,12 @@
 #include "sce/stdlib.h"
 #include "sce/string.h"
 
-#define MDLMNG_ENE_END 219 /* derived name: the end of the enemies in MdlMng */
 
-/* The act of an enemy that wards off attacks from the front. */
-#define ENEACT_WARD 9 /* derived name */
 
-static int CheckEneWard(struct _mdlmng *lpEne, DAMAGEPARAM *lpDmgPrm);
+
+
+
+static int CheckEneGuard(struct _mdlmng *lpEne, DAMAGEPARAM *lpDmgPrm);
 
 
 
@@ -115,7 +115,7 @@ void SetEneDamageProc(void *lpDamageParam)
     int AnimID;
     struct _mdlmng *lpEne = lpDmgPrm->lpTarget;
 
-    if (lpEneCtrl->func.actID == ENEACT_WARD) {
+    if (lpEneCtrl->func.actID == ENEACT_GUARD) {
 
         if (lpEnePrm->no == 34) {
             float azim;
@@ -129,8 +129,8 @@ void SetEneDamageProc(void *lpDamageParam)
         }
         return;
     }
-    if (CheckEneWard(lpEne, lpDmgPrm)) {
-        lpEneCtrl->func.SetActFunc[ENEACT_WARD](lpEne, lpEneCtrl, 120);
+    if (CheckEneGuard(lpEne, lpDmgPrm)) {
+        lpEneCtrl->func.SetActFunc[ENEACT_GUARD](lpEne, lpEneCtrl, 120);
 
         lpEneCtrl->noDamage = 20;
         return;
@@ -441,7 +441,7 @@ void SetChainDamage(struct _mdlmng *lpEne)
     float angY;
     float angDist;
 
-    for (lpTarget = &MdlMng[MDLMNG_ENE]; lpTarget != &MdlMng[MDLMNG_ENE_END]; lpTarget++) {
+    for (lpTarget = &MdlMng[MDLMNG_ENE]; lpTarget != &MdlMng[MDLMNG_DRAMA]; lpTarget++) {
         if (!lpTarget->bUse) continue;
         if (lpTarget->Hp <= 0) continue;
         if (lpTarget == lpEne) continue;
@@ -487,7 +487,7 @@ void SetChainDamage(struct _mdlmng *lpEne)
 }
 
 /* Never emitted: expanded in SetEneDamageProc.  Derived name. */
-static int CheckEneWard(struct _mdlmng *lpEne, DAMAGEPARAM *lpDmgPrm)
+static int CheckEneGuard(struct _mdlmng *lpEne, DAMAGEPARAM *lpDmgPrm)
 {
     float Ang;
 

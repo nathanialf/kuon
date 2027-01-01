@@ -31,7 +31,7 @@ unsigned int CheckHitChar(struct _mdlmng *lpChar)
     if (lpChar->HitOff) { return 0; }
     if (lpChar->CharHitOutOff) { return 0; }
 
-    for (lpTarget = &MdlMng[160]; lpTarget != &MdlMng[219]; lpTarget++) {
+    for (lpTarget = &MdlMng[MDLMNG_MY]; lpTarget != &MdlMng[MDLMNG_DRAMA]; lpTarget++) {
         if (lpTarget->bUse && lpTarget != lpChar) {
 
             if (lpTarget->HitOff)
