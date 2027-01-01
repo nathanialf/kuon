@@ -185,7 +185,7 @@ a whole.
 | src/: -str readonly | -str readonly,noreuse | bytes: first at strFileOpen+0x154; symbols: 205 with another value, size or binding; .debug: differs | breaks |
 | src/: -inline auto,deferred,bottomup | dropped | bytes: first at _start+0x11c; symbols: adds AddResource, AlignRect, BeginText and 49 more; 4231 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
 | src/: -inline auto,deferred,bottomup | without auto | bytes: first at _start+0x11d; symbols: adds AddResource, AlignRect, BeginText and 49 more; 4218 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/: -inline auto,deferred,bottomup | without deferred | bytes: first at _start+0x11d; symbols: adds MmoFsFontSetColor, MmoFsFontSetScale, SetRubyScale; 4063 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/: -inline auto,deferred,bottomup | without deferred | bytes: first at _start+0x11d; symbols: adds MmoFsFontSetColor, MmoFsFontSetScale, SetRubyScale; 4062 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/: -inline auto,deferred,bottomup | without bottomup | bytes: first at _start+0x11c; symbols: lacks Calc_Screen; adds AlignRect, _CloseDmaPacket; 2324 with another value, size or binding; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/: -inline auto,deferred,bottomup | -inline on | bytes: first at _start+0x11c; symbols: adds AddResource, AlignRect, BeginText and 49 more; 4231 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/: -inline auto,deferred,bottomup | -inline smart | bytes: first at _start+0x11c; symbols: adds AddResource, AlignRect, BeginText and 49 more; 4231 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
@@ -801,7 +801,7 @@ Each line of `config/link.aug2.lcf` and each option of the command line in
 | -nostdlib | taken out | nothing | WITHOUT EFFECT |
 | -main _start | taken out | link: Undefined : "__start" | breaks |
 | -map | taken out | nothing | WITHOUT EFFECT |
-| the order of 430 objects | config/link_order | an address of every object | the image's |
+| the order of 431 objects | config/link_order | an address of every object | the image's |
 <!-- /link -->
 
 ## Assembly outside the SDK
@@ -1026,7 +1026,7 @@ The items of F21, each at its line.
 Global functions that the image has no symbol of, with `static`:
 
 <!-- linkage -->
-60 rows, 0 untested: 60 TIES
+59 rows, 0 untested: 59 TIES
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
@@ -1087,7 +1087,6 @@ Global functions that the image has no symbol of, with `static`:
 | MenuItemMng_GetPacketBuf (src/menu/MenuItem.c:1361) | `static`; nothing in its file calls it | nothing | TIES |
 | MGFontPrintXY (src/MiniGame/MGFont.c:45) | `static`; nothing in its file calls it | nothing | TIES |
 | MGSGHMenuChoise (src/MiniGame/TMKSpriteInit.c:4426) | `static`; nothing in its file calls it | nothing | TIES |
-| Menu_TD_SetPos (src/menu/MenuTD.c:216) | `static`; nothing in its file calls it | nothing | TIES |
 | MmoFsFontSetColor (src/fslib/fsmmo/MmoFsFont.c:214) | `static` | nothing | TIES |
 | MmoFsFontSetScale (src/fslib/fsmmo/MmoFsFont.c:232) | `static` | nothing | TIES |
 <!-- /linkage -->
@@ -1097,7 +1096,7 @@ statement or local at a time. Only the rows that do not break a witness are
 listed; the count is of all.
 
 <!-- removed -->
-147 rows, 0 untested: 146 breaks, 1 TIES
+145 rows, 0 untested: 144 breaks, 1 TIES
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
@@ -1167,7 +1166,7 @@ the rows that do not break a witness are listed; the count is of all.
 | EnePullInProc (src/Ene.c:1136) | a macro | nothing | TIES |
 | EnePullInProc (src/Ene.c:1136) | a macro with a local for each argument | nothing | TIES |
 | CheckClothStop (src/ClothSimulator.c:9) | a macro | nothing | TIES |
-| RtaMngReadBnd (src/Rta.c:63) | a macro | counter: 0 equal intervals lost, 0 won; off by 168, as landed 169 | COUNTER ONLY |
+| RtaMngReadBnd (src/Rta.c:63) | a macro | counter: 0 equal intervals lost, 0 won; off by 162, as landed 163 | COUNTER ONLY |
 | IsScript (fslib/lib/fslibscr.c:118) | a macro | nothing | TIES |
 | ReplaceText (fslib/lib/FsFont.c:66) | a macro | compile: illegal implicit conversion from 'unsigned short[512]' to | no macro |
 | BeginText (fslib/lib/FsFont.c:84) | a macro | nothing | TIES |
@@ -1191,7 +1190,7 @@ the rows that do not break a witness are listed; the count is of all.
 | SetTVFlash (src/Filter.c:2717) | a macro | counter: 1 equal intervals lost, 0 won; off by 106, as landed 103 | COUNTER ONLY |
 | CountUpIconFlick (src/msg_util.c:165) | a macro | counter: 0 equal intervals lost, 0 won; off by 4, as landed 1 | COUNTER ONLY |
 | _IsItem (src/ItemMng.c:86) | a macro with a local for each argument | nothing | TIES |
-| _IsHeartItem (src/ItemMng.c:93) | a macro | counter: 0 equal intervals lost, 0 won; off by 91, as landed 95 | COUNTER ONLY |
+| _IsHeartItem (src/ItemMng.c:93) | a macro | counter: 0 equal intervals lost, 0 won; off by 89, as landed 93 | COUNTER ONLY |
 | _InitItemData (src/ItemMng.c:759) | a macro | compile: a preprocessor line in the body | no macro |
 | CheckDecide (src/Title.c:3952) | a macro | counter: 0 equal intervals lost, 0 won; off by 222, as landed 214 | COUNTER ONLY |
 | CheckCancel (src/Title.c:3957) | a macro | counter: 0 equal intervals lost, 0 won; off by 222, as landed 214 | COUNTER ONLY |
