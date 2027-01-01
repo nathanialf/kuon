@@ -236,7 +236,7 @@ void ResetGameData(void)
 
 
 
-    MyReset(&MdlMng[160]);
+    MyReset(&MdlMng[MDLMNG_MY]);
     StabilizeMyCloth();
 
 
@@ -393,7 +393,7 @@ int GameLoop(void)
 
 
 
-            MyPlay(&MdlMng[160]);
+            MyPlay(&MdlMng[MDLMNG_MY]);
 
 
 
@@ -444,7 +444,7 @@ int GameLoop(void)
 
             TmpMenuMng_Update(&g_TmpMenuMng);
 
-            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
+            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++) {
                 if (lpMdlMng->bUse) {
 
                     PlayMi3(lpMdlMng);
@@ -508,7 +508,7 @@ int GameLoop(void)
             KnMenuMng_Update(1);
 
 
-            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
+            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++) {
                 if (lpMdlMng->bUse)
                     if (CheckDramaDrawModel(lpMdlMng)) {
 
@@ -561,7 +561,7 @@ int GameLoop(void)
             PlayRiddle();
 
 
-            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
+            for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++) {
                 if (lpMdlMng->bUse)
                     if (CheckRiddleDrawModel(lpMdlMng)) {
 

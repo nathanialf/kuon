@@ -1132,7 +1132,7 @@ static void MakeSaveData(int Index)
     SaveData.PlayerInfo.CameraNo = GetCurCamID();
 
 
-    lpMy = &MdlMng[160];
+    lpMy = &MdlMng[MDLMNG_MY];
     lpMyCtrl = lpMy->lpCtrlSt;
     lpEquip = GetMyEquip(lpMy, 0);
 

@@ -300,11 +300,11 @@ int ItemMng_GetItemProc(int ItemId, int EventFlag, int CtrlObjType, int CtrlObjI
         switch (CtrlObjType) {
         case 1:
             MdlIndex = GetMdlMngIndexByCtrlId(1, CtrlObjId);
-            lpMdlMng = &MdlMng[MdlIndex + 48];
+            lpMdlMng = &MdlMng[MDLMNG_OBJ + MdlIndex];
             break;
         case 7:
             MdlIndex = GetMdlMngIndexByCtrlId(7, CtrlObjId);
-            lpMdlMng = &MdlMng[MdlIndex + 144];
+            lpMdlMng = &MdlMng[MDLMNG_ITEM + MdlIndex];
             break;
         }
     }
@@ -667,7 +667,7 @@ int ItemMng_GetReadMark(unsigned short idx_)
 
 unsigned short ItemMng_GetPcEquip(unsigned short btn_)
 {
-    MY_EQUIP *pEquip = GetMyEquip(&MdlMng[160], btn_);
+    MY_EQUIP *pEquip = GetMyEquip(&MdlMng[MDLMNG_MY], btn_);
     unsigned int id = pEquip->id;
     if (pEquip->type == 0) id += 40000;
     else if (pEquip->type == 1) id += 30000;
@@ -697,7 +697,7 @@ int ItemMng_ConsumeItem(unsigned short item_id_)
 
 
 
-        SetHeartRate(&MdlMng[160], (idx - 23) * 30, 9);
+        SetHeartRate(&MdlMng[MDLMNG_MY], (idx - 23) * 30, 9);
         bOk = 1;
     }
     else if (type == 1)

@@ -136,7 +136,7 @@ static TEX_MNG *_GetButtonTex(unsigned short btn_)
 }
 static struct _mdlmng *_GetEne(unsigned short btn_)
 {
-    return &MdlMng[211 + _GetEquipButton(btn_)];
+    return &MdlMng[MDLMNG_EQUIP + _GetEquipButton(btn_)];
 }
 static int _GetMaxHp(const struct _mdlmng *p_)
 {
@@ -377,7 +377,7 @@ static void _Action(struct CARD_WINDOW_ST_ *pWnd_, float dt_)
 
 
 
-    pEquip = GetMyEquip(&MdlMng[160], _GetEquipButton(pWnd_->btn));
+    pEquip = GetMyEquip(&MdlMng[MDLMNG_MY], _GetEquipButton(pWnd_->btn));
     if (pEquip && pEquip->type == 1) pWnd_->num = ItemMng_GetItemNum(3, pEquip->id);
     else pWnd_->num = 0;
 

@@ -14,6 +14,7 @@
 #include "MdlLink.h"
 #include "Memory.h"
 #include "Mirror.h"
+#include "Packet.h"
 #include "Param.h"
 #include "ShadowVolume.h"
 #include "Tex.h"
@@ -25,8 +26,8 @@
 #include "sce/stddef.h"
 #include "sce/string.h"
 
-struct _mdlmng MdlMng[770];
-MDL_DATA MdlData[304];
+struct _mdlmng MdlMng[MDLMNG_MAX];
+MDL_DATA MdlData[MDLDATA_MAX];
 static unsigned int MdlPacketMem[524288] __attribute__((aligned(16)));
 static unsigned int TmpMdlBuf[98304] __attribute__((aligned(16)));
 static unsigned int TmpTexBuf[8192] __attribute__((aligned(16)));
@@ -100,8 +101,7 @@ void InitMdlMng(void)
 
 
 
-
-    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++) {
+    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++) {
         lpMdlMng->bUse = 0;
     }
 }
@@ -274,10 +274,10 @@ void SetMdlData(int Index, void *lpMdlLink)
 
 
     switch (lpMdlData->MdlType) {
-    case 0:
-    case 5:
-    case 6:
-    case 7:
+    case MDLTYPE_MY:
+    case MDLTYPE_DRAMA:
+    case MDLTYPE_SFX:
+    case MDLTYPE_WEP:
         SetObjectParamMirror(lpMdlData);
         break;
     }
@@ -292,49 +292,49 @@ static void SetMdlType(MDL_DATA *lpMdlData)
 {
     int MdlNo = lpMdlData - MdlData;
 
-    if (MdlNo < 4) {
-        lpMdlData->MdlType = 0;
+    if (MdlNo < MDLDATA_ENE) {
+        lpMdlData->MdlType = MDLTYPE_MY;
         lpMdlData->MdlNo = MdlNo;
     }
-    else if (MdlNo < 20) {
-        lpMdlData->MdlType = 1;
-        lpMdlData->MdlNo = MdlNo - 4;
+    else if (MdlNo < MDLDATA_EQUIP) {
+        lpMdlData->MdlType = MDLTYPE_ENE;
+        lpMdlData->MdlNo = MdlNo - MDLDATA_ENE;
     }
-    else if (MdlNo < 28) {
-        lpMdlData->MdlType = 2;
-        lpMdlData->MdlNo = MdlNo - 20;
+    else if (MdlNo < MDLDATA_MAP) {
+        lpMdlData->MdlType = MDLTYPE_EQUIP;
+        lpMdlData->MdlNo = MdlNo - MDLDATA_EQUIP;
     }
-    else if (MdlNo < 76) {
-        lpMdlData->MdlType = 3;
-        lpMdlData->MdlNo = MdlNo - 28;
+    else if (MdlNo < MDLDATA_OBJ) {
+        lpMdlData->MdlType = MDLTYPE_MAP;
+        lpMdlData->MdlNo = MdlNo - MDLDATA_MAP;
     }
-    else if (MdlNo < 124) {
-        lpMdlData->MdlType = 4;
-        lpMdlData->MdlNo = MdlNo - 76;
+    else if (MdlNo < MDLDATA_DRAMA) {
+        lpMdlData->MdlType = MDLTYPE_OBJ;
+        lpMdlData->MdlNo = MdlNo - MDLDATA_OBJ;
     }
-    else if (MdlNo < 140) {
-        lpMdlData->MdlType = 5;
-        lpMdlData->MdlNo = MdlNo - 124;
+    else if (MdlNo < MDLDATA_SFX) {
+        lpMdlData->MdlType = MDLTYPE_DRAMA;
+        lpMdlData->MdlNo = MdlNo - MDLDATA_DRAMA;
     }
-    else if (MdlNo < 268) {
-        lpMdlData->MdlType = 6;
-        lpMdlData->MdlNo = MdlNo - 140;
+    else if (MdlNo < MDLDATA_WEP) {
+        lpMdlData->MdlType = MDLTYPE_SFX;
+        lpMdlData->MdlNo = MdlNo - MDLDATA_SFX;
     }
-    else if (MdlNo < 271) {
-        lpMdlData->MdlType = 7;
-        lpMdlData->MdlNo = MdlNo - 268;
+    else if (MdlNo < MDLDATA_271) {
+        lpMdlData->MdlType = MDLTYPE_WEP;
+        lpMdlData->MdlNo = MdlNo - MDLDATA_WEP;
     }
-    else if (MdlNo < 272) {
-        lpMdlData->MdlType = 8;
-        lpMdlData->MdlNo = MdlNo - 271;
+    else if (MdlNo < MDLDATA_MENU) {
+        lpMdlData->MdlType = MDLTYPE_8;
+        lpMdlData->MdlNo = MdlNo - MDLDATA_271;
     }
-    else if (MdlNo < 288) {
-        lpMdlData->MdlType = 9;
-        lpMdlData->MdlNo = MdlNo - 272;
+    else if (MdlNo < MDLDATA_ITEM) {
+        lpMdlData->MdlType = MDLTYPE_MENU;
+        lpMdlData->MdlNo = MdlNo - MDLDATA_MENU;
     }
     else {
-        lpMdlData->MdlType = 10;
-        lpMdlData->MdlNo = MdlNo - 288;
+        lpMdlData->MdlType = MDLTYPE_ITEM;
+        lpMdlData->MdlNo = MdlNo - MDLDATA_ITEM;
     }
 }
 
@@ -598,7 +598,7 @@ void FreeAllMdlMng(void)
 {
     struct _mdlmng *lpMdlMng;
 
-    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[770]; lpMdlMng++)
+    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++)
         if (lpMdlMng->bUse) {
             FreeMdlMng(lpMdlMng);
         }
@@ -627,7 +627,7 @@ void KickMdlPacket(void)
         lpDMA = MDL_PACKET_HALF(MdlPacketMemID);
 
         lpPacket = lpMdlPacketMem;
-        lpPacket[0] = 0x70000000;
+        lpPacket[0] = DMA_END(0);
         lpPacket[1] = 0;
         lpPacket[2] = 0;
         lpPacket[3] = 0;
@@ -647,7 +647,7 @@ void KickMdlPacket(void)
         *D1_QWC = 0;
         *D1_MADR = 0;
         *D1_TADR = (int)lpDMA;
-        *D1_CHCR = 325;
+        *D1_CHCR = 0x145;
     }
 
     MdlPacketMemID = 1 - MdlPacketMemID;
