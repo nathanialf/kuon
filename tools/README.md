@@ -33,6 +33,9 @@
 | `proof/sghmode_proof.py` | the proof behind the emptied `switch` in `sghMode.c`: the image, the compiler's passes, the kinds of text tried, the landed switch with each part taken out; `--check` against `docs/SGHMODE_PROOF.md` |
 | `proof/audit.py` | the audit of the exceptions (F21): every flag, link setting, allowed exception, assembly statement and derived text taken out or written the plain way, and what then differs; `--check` against `docs/AUDIT.md` |
 | `check_content.py` | refuses a bulk content table typed into the game's source; exceptions in `content_allow.txt`, one row per symbol with its reason; each target's own text is counted (`--self-test`) |
+| `check_shared_layer.sh` | the shared layer (this directory without its two allow lists, `build.sh`, `.github/`, `docs/index.html`, `.clang-format`, `.gitignore`) is main's, file for file, on the branch of a target; the pre-push hook runs it there |
+| `carry_to_branch.sh` | brings main's work to the branches of the targets: `layer`, the shared layer alone, or `tree`, with the target's sources, configuration and documents; scanners, gate and commit for each (`docs/BUILDING.md`, "The target branches") |
+| `target_tree.py` | main's tree for one target, without version blocks and without what only other targets have; `carry_to_branch.sh tree` runs it |
 | `install_hooks.sh` | installs the pre-commit and pre-push hooks |
 
 `debug_dump.py` (`tools/build.sh debug`) decodes the Metrowerks debug
