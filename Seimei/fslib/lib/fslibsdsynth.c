@@ -78,13 +78,6 @@ typedef struct {
 } TRANSBANK; /* derived name */
 
 typedef struct {
-    unsigned int data;
-    unsigned int addr;
-    unsigned int size;
-    unsigned int mode;
-} SIF_DMA_PACKET; /* derived name */
-
-typedef struct {
     void *iopp;
     int size;
     int bt_idx;
@@ -154,10 +147,10 @@ typedef struct {
 static void SetSurroundVolume2(int *Vol_l, int *Vol_r, int n_velo, int n_pan, int max_pan);
 
 static unsigned char s_ucSeBuf[SE_STREAM_SIZE] __attribute__((aligned(64)));
-static SIF_DMA_PACKET s_sddPacket;
+static sceSifDmaData s_sddPacket;
 static SIF_DMA_INFO s_sdiData;
 static ESM_DATA s_esmData;
-static SIF_DMA_PACKET s_sddSeTrans;
+static sceSifDmaData s_sddSeTrans;
 static SE_SURROUND s_svpBuf[SE_SURROUND_MAX] __attribute__((aligned(64)));
 static int s_iPortSpuMap[PORT_MAX];
 VOICE_INFO g_voice __attribute__((aligned(64)));
@@ -174,6 +167,13 @@ signed short _Sinf511(int theta)
 {
     int idx;
     int step;
+
+
+
+
+
+
+
 
 
 
@@ -676,7 +676,7 @@ int fssdsynthSifTransBuffer(char *iop_buff, char *ee_buff, unsigned int size)
     FlushCache(0);
 
 
-    s_sdiData.did = sceSifSetDma((sceSifDmaData *)&s_sddPacket, 1);
+    s_sdiData.did = sceSifSetDma(&s_sddPacket, 1);
     if (!s_sdiData.did)
     {
 
@@ -746,7 +746,7 @@ int fssdsynthSifTransSync(void)
     FlushCache(0);
 
 
-    s_sdiData.did = sceSifSetDma((sceSifDmaData *)&s_sddPacket, 1);
+    s_sdiData.did = sceSifSetDma(&s_sddPacket, 1);
 
 
 
@@ -1460,7 +1460,7 @@ FSSD_SYNTH_TRANSBANK fssdsynthTransBankStatus(void)
 
 
     case _TRANSBANK_EXECUTE_DIVTRANSBD_TRANSEETOIOP:
-        s_TransBank.iDma = sceSifSetDma((sceSifDmaData *)&s_sddPacket, 1);
+        s_TransBank.iDma = sceSifSetDma(&s_sddPacket, 1);
         if (s_TransBank.iDma == 0)
         {
             sceSifFreeIopHeap((int)s_TransBank.ucDivPacketIopPtr);
@@ -3030,7 +3030,7 @@ int fssdsynthSeFlush(void)
 
     FlushCache(0);
 
-    did = sceSifSetDma((sceSifDmaData *)&s_sddSeTrans, 1);
+    did = sceSifSetDma(&s_sddSeTrans, 1);
 
     if (!did)
     {

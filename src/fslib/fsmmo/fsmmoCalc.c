@@ -1,8 +1,7 @@
 /*
- * fsmmoCalc.c (file name derived): the movie message's movements: place and colour at a time.
- * A source of its own: the base's symbol table lists the statics object by object, and those
- * of this code before those of fsmmo.c. The image has no debug record of this file: the functions
- * carry the image's names, the rest (file, types, members, parameters, macros) is derived.
+ * fsmmoCalc.c: the movie message's movements: place and colour at a time.
+ * The image has no debug record of this file: the functions carry the image's names, the
+ * rest (file, types, members, parameters, macros) is derived.
  */
 
 #include "fsmmoCalc.h"

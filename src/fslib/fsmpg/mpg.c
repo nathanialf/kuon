@@ -24,13 +24,10 @@
 #define DIGITAL_SIZE (AUDIO_SIZE * 3)
 #define AUDIO_IOP_SIZE 0x6000
 #define MPEG_WORK_SIZE(w, h) ((w) * (h) * 9 / 2 + 10240)
-#define READBUF_AREA 0x70040
 #define VIDEO_STACK_SIZE 0x4000
 #define DEF_STACK_SIZE 0x2000
 #define TS_NUM 512
-#define TS_SIZE (TS_NUM * 24)
-#define DBUFF_SIZE 0x230
-#define DRAW_PACKET_SIZE 0x90
+#define TS_SIZE (TS_NUM * sizeof(TimeStamp))
 
 /* the largest whole request to the reader */
 #define READ_UNIT 0x10000
@@ -64,7 +61,7 @@ typedef struct MpgMng {
     VoBuf voBuf;                    /* 0x1E0 */
     int videoTh;                    /* 0x1F4 */
     int defTh;                      /* 0x1F8 */
-    int unk1FC;                     /* 0x1FC */
+    int pad1FC;                     /* 0x1FC */
     int hasAudio;                   /* 0x200 */
     sceGsDBuff *dbuff;              /* 0x204 */
     unsigned long *fadeColor[2][2]; /* 0x208, by picture and field */
@@ -74,7 +71,7 @@ typedef struct MpgMng {
         unsigned char c[4]; /* red, green, blue, alpha */
     } color;                /* 0x218 */
 
-    int unk220[2];
+    int pad220[2];
     int fadeStart;             /* 0x228, the picture the fade starts at */
     int fadeFrames;            /* 0x22C */
     int isFading;              /* 0x230 */
@@ -94,7 +91,6 @@ static int s_isInit = 0;
 static void (*s_pfCallback)(int frame) = 0;
 static void (*s_pfVSyncCallback)(int frame) = 0;
 
-static void _updateFadeColor(void);
 static void _initAll(void);
 
 void mpg_CallRegisteredFunc(int frame)
@@ -205,8 +201,8 @@ int mpg_GetRequiredBufferSize(int mode, int isDigital)
         tag = ALIGN64(TAG_AREA(width, height));
         work = ALIGN64(MPEG_WORK_SIZE(width, height));
         size = 64 + sizeof(MpgMng) + image + tag + VIBUF_SIZE + VIBUF_TAG_SIZE + AUDIO_SIZE + work +
-               READBUF_AREA + VIDEO_STACK_SIZE + DEF_STACK_SIZE + TS_SIZE + DBUFF_SIZE +
-               DRAW_PACKET_SIZE;
+               ALIGN64(sizeof(ReadBuf)) + VIDEO_STACK_SIZE + DEF_STACK_SIZE + TS_SIZE +
+               sizeof(sceGsDBuff) + sizeof(MpgDrawPacket);
         if (isDigital) {
             size += DIGITAL_SIZE;
         }
@@ -217,8 +213,8 @@ int mpg_GetRequiredBufferSize(int mode, int isDigital)
         tag = ALIGN64(TAG_AREA(width, height));
         work = ALIGN64(MPEG_WORK_SIZE(width, height));
         size = 64 + sizeof(MpgMng) + image + tag + VIBUF_SIZE + VIBUF_TAG_SIZE + AUDIO_SIZE + work +
-               READBUF_AREA + VIDEO_STACK_SIZE + DEF_STACK_SIZE + TS_SIZE + DBUFF_SIZE +
-               DRAW_PACKET_SIZE;
+               ALIGN64(sizeof(ReadBuf)) + VIDEO_STACK_SIZE + DEF_STACK_SIZE + TS_SIZE +
+               sizeof(sceGsDBuff) + sizeof(MpgDrawPacket);
         if (isDigital) {
             size += DIGITAL_SIZE;
         }
@@ -258,9 +254,11 @@ int mpg_InitPss(void *buff, int size, int mode, unsigned int color, unsigned int
     s_pMpgMng->tag = p;
     p += ALIGN64(MPG_TAG_SIZE * 2);
     s_pMpgMng->viData = p;
-    s_pMpgMng->viTag = (long *)(p + VIBUF_SIZE);
-    s_pMpgMng->audioBuff = p + VIBUF_SIZE + VIBUF_TAG_SIZE;
-    p += VIBUF_SIZE + VIBUF_TAG_SIZE + AUDIO_SIZE;
+    p += VIBUF_SIZE;
+    s_pMpgMng->viTag = (long *)p;
+    p += VIBUF_TAG_SIZE;
+    s_pMpgMng->audioBuff = p;
+    p += AUDIO_SIZE;
     if (isDigital) {
         s_pMpgMng->digitalBuff = p;
         p += DIGITAL_SIZE;
@@ -268,13 +266,16 @@ int mpg_InitPss(void *buff, int size, int mode, unsigned int color, unsigned int
     s_pMpgMng->mpegWork = p;
     p += ALIGN64(MPEG_WORK_SIZE(g_MPG_MAX_WIDTH, g_MPG_MAX_HEIGHT));
     s_pMpgMng->readBuf = (ReadBuf *)p;
-    s_pMpgMng->videoStack = p + READBUF_AREA;
-    s_pMpgMng->defStack = p + READBUF_AREA + VIDEO_STACK_SIZE;
-    s_pMpgMng->ts = (TimeStamp *)(p + READBUF_AREA + VIDEO_STACK_SIZE + DEF_STACK_SIZE);
-    s_pMpgMng->dbuff =
-        (sceGsDBuff *)(p + READBUF_AREA + VIDEO_STACK_SIZE + DEF_STACK_SIZE + TS_SIZE);
-    s_pMpgMng->drawPacket = (MpgDrawPacket *)(p + READBUF_AREA + VIDEO_STACK_SIZE + DEF_STACK_SIZE +
-                                              TS_SIZE + DBUFF_SIZE);
+    p += ALIGN64(sizeof(ReadBuf));
+    s_pMpgMng->videoStack = p;
+    p += VIDEO_STACK_SIZE;
+    s_pMpgMng->defStack = p;
+    p += DEF_STACK_SIZE;
+    s_pMpgMng->ts = (TimeStamp *)p;
+    p += TS_SIZE;
+    s_pMpgMng->dbuff = (sceGsDBuff *)p;
+    p += sizeof(sceGsDBuff);
+    s_pMpgMng->drawPacket = (MpgDrawPacket *)p;
 
     s_pMpgMng->defTh = -1;
     s_pMpgMng->videoTh = -1;
@@ -497,10 +498,13 @@ static void _initAll(void)
         mpg_audioDecCreate(&s_pMpgMng->digitalDec, s_pMpgMng->digitalBuff, AUDIO_SIZE,
                            s_pMpgMng->digitalBuff + AUDIO_SIZE, AUDIO_SIZE, 1);
     }
-    videoDecSetStream(&s_pMpgMng->videoDec, 0, 0, mpg_videoCallback, s_pMpgMng->readBuf);
+    videoDecSetStream(&s_pMpgMng->videoDec, sceMpegStrM2V, 0, mpg_videoCallback,
+                      s_pMpgMng->readBuf);
     if (s_pMpgMng->hasAudio) {
-        videoDecSetStream(&s_pMpgMng->videoDec, 2, 0, mpg_pcmCallback, s_pMpgMng->readBuf);
-        videoDecSetStream(&s_pMpgMng->videoDec, 4, 0, mpg_dataCallback, s_pMpgMng->readBuf);
+        videoDecSetStream(&s_pMpgMng->videoDec, sceMpegStrPCM, 0, mpg_pcmCallback,
+                          s_pMpgMng->readBuf);
+        videoDecSetStream(&s_pMpgMng->videoDec, sceMpegStrDATA, 0, mpg_dataCallback,
+                          s_pMpgMng->readBuf);
     }
     voBufCreate(&s_pMpgMng->voBuf, (char *)UNCACHED((int)s_pMpgMng->image), s_pMpgMng->tag, 2);
 

@@ -1,17 +1,15 @@
 /*
  * sce/libkernl_internal.h  (derived name: the file name is ours)
  *
- * libkernl's declarations that are not in the public headers
- * (eekernel.h, sifdev.h, sifrpc.h, sifcmd.h): the start-up
- * helpers _InitSys calls, the DECI2 and tty layer, the file stub's and the
- * SIF members' internal helpers, and the assembled TLB and cache entry
- * points the C members call.
+ * libkernl's declarations that are not in the public headers (eekernel.h,
+ * sifdev.h, sifrpc.h, sifcmd.h): the start-up helpers _InitSys calls, the
+ * DECI2 and tty layer, the file stub's and the SIF members' internal helpers,
+ * and the assembled TLB and cache entry points the C members call.
  */
 #ifndef SCE_LIBKERNL_LIBKERNL_INTERNAL_H
 #define SCE_LIBKERNL_LIBKERNL_INTERNAL_H
 
-void sceSifExecNotifyHandler(int system,
-                             int arg0); /* sceSifResetIop's and sceSifSyncIop's callee */
+void sceSifExecNotifyHandler(int system, int arg0);
 int Deci2Call(int req, void *args);
 void *EndOfHeap(void);
 void InitAlarm(void);
@@ -26,7 +24,7 @@ int sceDeci2ExRecv(int s, void *buf, unsigned short len);
 int sceDeci2ExSend(int s, void *buf, unsigned short len);
 int sceDeci2Open(unsigned short protocol, void *opt, void *handler);
 void sceDeci2Poll(int s);
-int sceDeci2ReqSend(int s, signed char a1);
+int sceDeci2ReqSend(int s, signed char node);
 int sceFsInit(void);
 void sceResetttyinit(void);
 int sceTtyInit(void);

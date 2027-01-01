@@ -16,16 +16,16 @@ static void _request_rdata(void *pkt, void *data);
 static void _request_bind(void *pkt, void *data);
 static void _request_call(void *pkt, void *data);
 
-/* sifrpc.o's .data: set once sceSifInitRpc has run, cleared by sceSifExitRpc */
+/* set once sceSifInitRpc has run, cleared by sceSifExitRpc */
 static int _sceSifInitCheck = 0;
 
 /* The words every RPC packet carries after the command header. */
-typedef struct {         /* field names derived */
-    SifCmdHeader header; /* 0x00 */
-    int recId;           /* 0x10, the slot index << 16 | 5; bit 0 marks the slot taken */
-    void *pktAddr;       /* 0x14, the packet's own address on the sending side */
-    int rpcId;           /* 0x18 */
-} SifRpcPktHeader;       /* derived name */
+typedef struct {          /* field names derived */
+    SifCmdHeader header;  /* 0x00 */
+    int recId;            /* 0x10, the slot index << 16 | 5; bit 0 marks the slot taken */
+    unsigned int pktAddr; /* 0x14, the packet's own address on the sending side */
+    int rpcId;            /* 0x18 */
+} SifRpcPktHeader;        /* derived name */
 
 /* a 64-byte packet slot: the header, then the command's own words (the
    records below) */
@@ -37,33 +37,69 @@ typedef struct { /* field names derived */
 /* the bind request */
 typedef struct { /* field names derived */
     SifRpcPktHeader rpch;
-    void *client;     /* 0x1C */
-    unsigned int sid; /* 0x20 */
-} SifRpcBindPkt;      /* derived name */
+    unsigned int client; /* 0x1C */
+    unsigned int sid;    /* 0x20 */
+} SifRpcBindPkt;         /* derived name */
 
 /* the request for data from the other side */
 typedef struct { /* field names derived */
     SifRpcPktHeader rpch;
-    void *receive;    /* 0x1C, the requester's receive record */
-    void *src;        /* 0x20 */
-    void *dest;       /* 0x24 */
-    int size;         /* 0x28 */
-} SifRpcOtherDataPkt; /* derived name */
+    unsigned int receive; /* 0x1C, the requester's record */
+    unsigned int src;     /* 0x20 */
+    unsigned int dest;    /* 0x24 */
+    int size;             /* 0x28 */
+} SifRpcOtherDataPkt;     /* derived name */
 
-/* the answer that finishes a request: cid is the request's command, and a
+/* An address of the other processor is a number in these records, one of our
+   own a pointer.  The client's record, whose types are the public header's,
+   has pointers for both: its serve, buff and gp go through a number's
+   address where the compiler would else take them for unrelated to these. */
+
+/* the answer that finishes our request: cid is the request's command, and a
    bind answer carries the server's record and buffers */
 typedef struct { /* field names derived */
     SifRpcPktHeader rpch;
-    void *client;            /* 0x1C */
-    unsigned int cid;        /* 0x20 */
-    sceSifServeData *server; /* 0x24 */
-    void *buff;              /* 0x28 */
-    void *cbuff;             /* 0x2C */
-} SifRpcRendPkt;             /* derived name */
+    sceSifRpcClientData *client; /* 0x1C */
+    unsigned int cid;            /* 0x20 */
+    unsigned int server;         /* 0x24 */
+    unsigned int buff;           /* 0x28 */
+    unsigned int cbuff;          /* 0x2C */
+} SifRpcRendPkt;                 /* derived name */
 
-/* sifrpc.o's RPC state record.  Field names follow the public SDK naming of
-   this record; the packet table is a void *, the two byte tables unsigned
-   char *. */
+/* the same as we send it for a bind */
+typedef struct { /* field names derived */
+    SifRpcPktHeader rpch;
+    unsigned int client; /* 0x1C */
+    unsigned int cid;    /* 0x20 */
+    void *server;        /* 0x24, our sceSifServeData */
+    void *buff;          /* 0x28 */
+    void *cbuff;         /* 0x2C */
+} SifRpcBindEndPkt;      /* derived name */
+
+/* the answer to a request for data; the alarm that sends it again reads the
+   transfer back from it */
+typedef struct { /* field names derived */
+    SifRpcPktHeader rpch;
+    unsigned int receive; /* 0x1C */
+    unsigned int cid;     /* 0x20 */
+    unsigned int src;     /* 0x24 */
+    unsigned int dest;    /* 0x28 */
+    int size;             /* 0x2C */
+} SifRpcRdataEndPkt;      /* derived name */
+
+/* the call */
+typedef struct { /* field names derived */
+    SifRpcPktHeader rpch;
+    unsigned int client;  /* 0x1C */
+    unsigned int fno;     /* 0x20 */
+    int ssize;            /* 0x24 */
+    unsigned int receive; /* 0x28 */
+    int rsize;            /* 0x2C */
+    int rmode;            /* 0x30 */
+    unsigned int server;  /* 0x34 */
+} SifRpcCallPkt;          /* derived name */
+
+/* the state of the RPC */
 typedef struct { /* field names derived */
     int pid;
     void *pkt_table;
@@ -78,10 +114,8 @@ typedef struct { /* field names derived */
     sceSifQueueData *active_queue;
 } SifRpcData; /* derived name */
 
-/* sifrpc.o's .bss, in link order: the 32 64-byte command packets, the
-   32 receive-data slots and the 32 client slots sceSifInitRpc hands the
-   record (each table a cache line per entry, and 64-aligned for the SIF DMA),
-   then the record itself. */
+/* the command packets, the receive slots and the client slots, a cache line
+   each, 64-byte aligned for the SIF DMA */
 static SifRpcPkt _packet_buffer[32] __attribute__((aligned(64)));
 
 static int _free_buffer[512] __attribute__((aligned(64)));
@@ -152,7 +186,7 @@ static void *_sceRpcGetPacket(SifRpcData *rd)
             } else {
                 sid = rd->pid;
             }
-            p->rpch.pktAddr = p;
+            p->rpch.pktAddr = (unsigned int)p;
             p->rpch.rpcId = sid;
             EIntr();
             return p;
@@ -180,15 +214,9 @@ static void *_sceRpcGetFPacket(SifRpcData *rd)
 
 static void *_sceRpcGetFPacket2(SifRpcData *rd, int rid)
 {
-    if (rid < 0) {
-        goto err;
+    if (rid < 0 || rid >= rd->client_table_len) {
+        return _sceRpcGetFPacket(rd);
     }
-    if (rid < rd->client_table_len) {
-        goto elem;
-    }
-err:
-    return _sceRpcGetFPacket(rd);
-elem:
     return rd->client_table + rid * 64;
 }
 
@@ -209,9 +237,8 @@ static void _request_end(void *pkt, void *data)
         break;
     case 0x80000009:
         c = rend->client;
-        /* serve and buff, moved as words: the ROM orders the two copies as one integer alias set */
-        ((int *)c)[9] = ((int *)rend)[9];
-        ((int *)c)[5] = ((int *)rend)[10];
+        *(unsigned int *)&c->serve = rend->server;
+        c->buff = (void *)rend->buff;
         break;
     /* nothing to finish for an RDATA reply, but the case is present */
     case 0x8000000C:
@@ -228,48 +255,40 @@ static void _request_end(void *pkt, void *data)
 /* the timer alarm that sends an answer again until the SIF takes it */
 static long _alarm_rdata(int id, unsigned long target, unsigned long now, void *arg, void *addr)
 {
-    int *rend = arg;
+    SifRpcRdataEndPkt *rend = arg;
 
-    return isceSifSendCmd(0x80000008, rend, 64, (void *)rend[9], (void *)rend[10], rend[11])
+    return isceSifSendCmd(0x80000008, rend, 64, (void *)rend->src, (void *)rend->dest, rend->size)
                ? 0
                : RPC_RETRY;
 }
 
-/* The answer to an IOP's request for EE data is built word by word: the
-   ROM orders the copies of the request's words and the stores of the
-   answer's as one integer alias set, which typed packet records do not
-   reproduce. */
 static void _request_rdata(void *pkt, void *data)
 {
-    int *req = pkt;
-    int *rend;
-    int paddr;
-    int client;
+    SifRpcOtherDataPkt *req = pkt;
+    SifRpcRdataEndPkt *rend;
+    unsigned int paddr;
+    unsigned int receive;
 
-    if (req[4] & 4) {
-        rend = _sceRpcGetFPacket2(data, (unsigned int)req[4] >> 16);
+    if (req->rpch.recId & 4) {
+        rend = _sceRpcGetFPacket2(data, (unsigned int)req->rpch.recId >> 16);
     } else {
         rend = _sceRpcGetFPacket(data);
     }
-    paddr = req[5];
-    client = req[7];
-    rend[5] = paddr;
-    rend[7] = client;
-    rend[8] = 0x8000000C;
-    rend[9] = req[8];
-    rend[10] = req[9];
-    rend[11] = req[10];
-    if (isceSifSendCmd(0x80000008, rend, 64, (void *)req[8], (void *)req[9], req[10]) == 0) {
+    paddr = req->rpch.pktAddr;
+    receive = req->receive;
+    rend->rpch.pktAddr = paddr;
+    rend->receive = receive;
+    rend->cid = 0x8000000C;
+    rend->src = req->src;
+    rend->dest = req->dest;
+    rend->size = req->size;
+    if (isceSifSendCmd(0x80000008, rend, 64, (void *)req->src, (void *)req->dest, req->size) == 0) {
         iSetTimerAlarm(RPC_RETRY, _alarm_rdata, rend);
     }
 }
 
 int sceSifGetOtherData(sceSifReceiveData *rd, void *src, void *dest, int size, int mode)
 {
-    /* the request fields the SIF command callback reads back (see
-       _request_end): written through a volatile view of the record, as
-       sceSifCallRpc writes its four */
-    volatile sceSifReceiveData *vrd = rd;
     SifRpcOtherDataPkt *pkt;
     struct SemaParam buf;
     int pid;
@@ -279,13 +298,13 @@ int sceSifGetOtherData(sceSifReceiveData *rd, void *src, void *dest, int size, i
         return -1;
     }
     pid = pkt->rpch.rpcId;
-    vrd->rpcd.paddr = pkt;
-    vrd->rpcd.pid = pid;
-    pkt->src = src;
-    pkt->dest = dest;
+    rd->rpcd.paddr = pkt;
+    rd->rpcd.pid = pid;
+    pkt->src = (unsigned int)src;
+    pkt->dest = (unsigned int)dest;
     pkt->size = size;
-    pkt->rpch.pktAddr = pkt;
-    pkt->receive = rd;
+    pkt->rpch.pktAddr = (unsigned int)pkt;
+    pkt->receive = (unsigned int)rd;
     if ((mode & 1) == 0) {
         buf.maxCount = 1;
         buf.initCount = 0;
@@ -311,7 +330,7 @@ int sceSifGetOtherData(sceSifReceiveData *rd, void *src, void *dest, int size, i
     return 0;
 }
 
-static void *_search_svdata(unsigned int sid, SifRpcData *rd)
+static sceSifServeData *_search_svdata(unsigned int sid, SifRpcData *rd)
 {
     sceSifQueueData *q;
     sceSifServeData *s;
@@ -330,26 +349,26 @@ static long _alarm_bind(int id, unsigned long target, unsigned long now, void *a
     return isceSifSendCmd(0x80000008, arg, 64, 0, 0, 0) ? 0 : RPC_RETRY;
 }
 
-/* the bind answer is built word by word, as _request_rdata's is, and the
-   server record's buffer word is read the same way */
 static void _request_bind(void *pkt, void *data)
 {
-    int *req = pkt;
-    int *rend = _sceRpcGetFPacket(data);
-    int paddr = req[5];
-    int client = req[7];
-    int *sv;
+    SifRpcBindPkt *req = pkt;
+    SifRpcBindEndPkt *rend = _sceRpcGetFPacket(data);
+    sceSifServeData *sd;
+    unsigned int paddr;
+    unsigned int client;
 
-    rend[7] = client;
-    rend[5] = paddr;
-    rend[8] = 0x80000009;
-    sv = _search_svdata(req[8], data);
-    if (sv == 0) {
-        rend[9] = 0;
-        rend[10] = 0;
+    paddr = req->rpch.pktAddr;
+    client = req->client;
+    rend->client = client;
+    rend->rpch.pktAddr = paddr;
+    rend->cid = 0x80000009;
+    sd = _search_svdata(req->sid, data);
+    if (sd == 0) {
+        rend->server = 0;
+        rend->buff = 0;
     } else {
-        rend[9] = (int)sv;
-        rend[10] = sv[2];
+        rend->server = sd;
+        rend->buff = sd->buff;
     }
     if (isceSifSendCmd(0x80000008, rend, 64, 0, 0, 0) == 0) {
         iSetTimerAlarm(RPC_RETRY, _alarm_bind, rend);
@@ -358,10 +377,6 @@ static void _request_bind(void *pkt, void *data)
 
 int sceSifBindRpc(sceSifRpcClientData *cd, unsigned int sid, int mode)
 {
-    /* the request fields the SIF command callback reads back (see
-       _request_end): written through a volatile view of the client record,
-       as sceSifCallRpc writes its four */
-    volatile sceSifRpcClientData *vcd = cd;
     SifRpcBindPkt *pkt;
     struct SemaParam buf;
     int pid;
@@ -373,11 +388,11 @@ int sceSifBindRpc(sceSifRpcClientData *cd, unsigned int sid, int mode)
         return -1;
     }
     pid = pkt->rpch.rpcId;
-    vcd->rpcd.paddr = pkt;
-    vcd->rpcd.pid = pid;
+    cd->rpcd.paddr = pkt;
+    cd->rpcd.pid = pid;
     pkt->sid = sid;
-    pkt->rpch.pktAddr = pkt;
-    pkt->client = cd;
+    pkt->rpch.pktAddr = (unsigned int)pkt;
+    pkt->client = (unsigned int)cd;
     if ((mode & 1) == 0) {
         buf.maxCount = 1;
         buf.initCount = 0;
@@ -403,9 +418,8 @@ int sceSifBindRpc(sceSifRpcClientData *cd, unsigned int sid, int mode)
     return 0;
 }
 
-/* The call request is queued on its server word by word: the ROM orders
-   every load and store here (the packet's words, the server record's
-   request words, the queue's start and end) as one integer alias set. */
+/* queues a call on its server.  Words all: the base keeps the order of every
+   load and store here, which the records' pointer members do not. */
 static void _request_call(void *pkt, void *data)
 {
     int *req = pkt;
@@ -442,14 +456,7 @@ int sceSifCallRpc(sceSifRpcClientData *cd, unsigned int rpc_number, unsigned int
                   void *sendbuf, int ssize, void *recvbuf, int rsize, sceSifEndFunc end_func,
                   void *end_param)
 {
-    /* The request words of the client record are written through a volatile
-       word view: the record is shared with _request_end above, which runs
-       from the SIF command callback and reads back the end function and its
-       parameter, tests the semaphore and clears the packet pointer.  The
-       four stores below reach the record in the order written, and the ROM
-       orders them with the packet's words as one integer alias set. */
-    volatile int *vc = (volatile int *)cd;
-    int *pkt;
+    SifRpcCallPkt *pkt;
     struct SemaParam buf;
     int pid;
 
@@ -457,19 +464,19 @@ int sceSifCallRpc(sceSifRpcClientData *cd, unsigned int rpc_number, unsigned int
     if (pkt == 0) {
         return -1;
     }
-    pid = pkt[6];
-    vc[8] = (int)end_param;
-    vc[1] = pid;
-    vc[0] = (int)pkt;
-    vc[7] = (int)end_func;
-    vc[6] = GetGp();
-    pkt[8] = rpc_number;
-    pkt[9] = ssize;
-    pkt[10] = (int)recvbuf;
-    pkt[11] = rsize;
-    pkt[5] = (int)pkt;
-    pkt[13] = ((int *)cd)[9]; /* serve */
-    pkt[7] = (int)cd;
+    pid = pkt->rpch.rpcId;
+    cd->para = end_param;
+    cd->rpcd.pid = pid;
+    cd->rpcd.paddr = pkt;
+    cd->func = end_func;
+    *(unsigned int *)&cd->gp = GetGp();
+    pkt->fno = rpc_number;
+    pkt->ssize = ssize;
+    pkt->receive = (unsigned int)recvbuf;
+    pkt->rsize = rsize;
+    pkt->rpch.pktAddr = (unsigned int)pkt;
+    pkt->server = *(unsigned int *)&cd->serve;
+    pkt->client = (unsigned int)cd;
     if ((mode & 2) == 0) {
         if (sendbuf == recvbuf) {
             sceSifWriteBackDCache(sendbuf, (ssize < rsize) ? rsize : ssize);
@@ -484,9 +491,9 @@ int sceSifCallRpc(sceSifRpcClientData *cd, unsigned int rpc_number, unsigned int
     }
     if (mode & 1) {
         if (end_func == 0) {
-            pkt[12] = 0;
+            pkt->rmode = 0;
         } else {
-            pkt[12] = 1;
+            pkt->rmode = 1;
         }
         cd->rpcd.tid = -1;
         if (sceSifSendCmd(0x8000000A, pkt, 64, sendbuf, cd->buff, ssize) != 0) {
@@ -502,8 +509,9 @@ int sceSifCallRpc(sceSifRpcClientData *cd, unsigned int rpc_number, unsigned int
         _sceRpcFreePacket(pkt);
         return -3;
     }
-    pkt[12] = 1;
-    if (sceSifSendCmd(0x8000000A, pkt, 64, sendbuf, (void *)((int *)cd)[5], ssize) == 0) {
+    pkt->rmode = 1;
+    if (sceSifSendCmd(0x8000000A, pkt, 64, sendbuf, (void *)*(unsigned int *)&cd->buff, ssize) ==
+        0) {
         DeleteSema(cd->rpcd.tid);
         _sceRpcFreePacket(pkt);
         return -2;
@@ -516,15 +524,10 @@ int sceSifCallRpc(sceSifRpcClientData *cd, unsigned int rpc_number, unsigned int
 int sceSifCheckStatRpc(sceSifRpcClientData *cd)
 {
     SifRpcPkt *p = cd->rpcd.paddr;
-    if (p == 0)
-        goto ret0;
-    if (cd->rpcd.pid != p->rpch.rpcId)
-        goto ret0;
-    if (p->rpch.recId & 1)
-        goto ret1;
-ret0:
-    return 0;
-ret1:
+
+    if (p == 0 || cd->rpcd.pid != p->rpch.rpcId || (p->rpch.recId & 1) == 0) {
+        return 0;
+    }
     return 1;
 }
 
@@ -618,17 +621,15 @@ sceSifQueueData *sceSifRemoveRpcQueue(sceSifQueueData *qd)
 sceSifServeData *sceSifGetNextRequest(sceSifQueueData *qd)
 {
     sceSifServeData *p;
-    sceSifServeData *v;
+
     DIntr();
     p = qd->start;
     if (p == 0) {
         qd->active = 0;
-        goto after;
+    } else {
+        qd->active = 1;
+        qd->start = p->next;
     }
-    v = p->next;
-    qd->active = 1;
-    qd->start = v;
-after:
     EIntr();
     return p;
 }
@@ -672,25 +673,24 @@ void sceSifExecRequest(sceSifServeData *sd)
     i = 0;
     pkt->rpch.recId = 0;
     if (size > 0) {
-        dmat[0].src = (unsigned int)rec;
-        dmat[0].dest = (unsigned int)sd->receive;
+        dmat[0].data = (unsigned int)rec;
+        dmat[0].addr = (unsigned int)sd->receive;
         dmat[0].size = size;
-        dmat[0].u.attr = 0;
+        dmat[0].mode = 0;
         i = 1;
     }
-    dmat[i].src = (unsigned int)pkt;
-    dmat[i].dest = (unsigned int)sd->paddr;
+    dmat[i].data = (unsigned int)pkt;
+    dmat[i].addr = (unsigned int)sd->paddr;
     dmat[i].size = 64;
-    dmat[i].u.attr = 0;
+    dmat[i].mode = 0;
     i++;
     do {
         r = sceSifSetDma(dmat, i);
         if (r != 0) {
             break;
         }
-        for (j = 0x100000; j != -1; j--) {
-            ;
-        }
+        j = 0x100000;
+        while (j--) {}
     } while (r == 0);
 }
 

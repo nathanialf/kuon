@@ -21,10 +21,10 @@ int ck01Check(int *result) /* derived name */
     *result = 0;
     addr = sceSifAllocIopHeap(size);
     if (addr) {
-        dma.src = (unsigned int)ck01_irx_start;
-        dma.dest = addr;
+        dma.data = (unsigned int)ck01_irx_start;
+        dma.addr = addr;
         dma.size = size;
-        dma.u.attr = 0;
+        dma.mode = 0;
         do {
             id = sceSifSetDma(&dma, 1);
         } while (!id);

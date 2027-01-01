@@ -208,16 +208,16 @@ typedef struct MpegSys {                   /* field names derived */
 
 /* the bitstream reader state: the 64 bit accumulator _sysbitFlush shifts
  * bits out of, the ring of bytes the IPU feeds it from, and the bit position */
-typedef struct {         /* field names derived */
-    long long buf;       /* 0x00 */
-    unsigned char *base; /* 0x08 */
-    unsigned char *p;    /* 0x0C */
-    unsigned int cnt;    /* 0x10 */
-    long long pos;       /* 0x18 */
-    unsigned char *wrap; /* 0x20 */
-    unsigned char *end;  /* 0x24 */
-    int size;            /* 0x28 */
-} SysBit;                /* derived name */
+typedef struct {            /* field names derived */
+    unsigned long long buf; /* 0x00 */
+    unsigned char *base;    /* 0x08 */
+    unsigned char *p;       /* 0x0C */
+    unsigned int cnt;       /* 0x10 */
+    unsigned long long pos; /* 0x18 */
+    unsigned char *wrap;    /* 0x20 */
+    unsigned char *end;     /* 0x24 */
+    int size;               /* 0x28 */
+} SysBit;                   /* derived name */
 
 void _ErrMessage(char *msg);
 void _Error(MpegSys *p, char *msg);
@@ -233,7 +233,7 @@ int _defRestartDMA(sceMpeg *mp, void *cbdata, void *data);
 int _defStopDMA(sceMpeg *mp, void *cbdata, void *data);
 void _dispRefImage(MpegSys *p, RefImage *img, int frame);
 void _dispRefImageField(MpegSys *p, RefImage *top, RefImage *bot, int frame);
-int _dispatchMpegCallback(sceMpeg *mp, int *cbdata);
+int _dispatchMpegCallback(sceMpeg *mp, sceMpegCbData *cbdata);
 int _dispatchMpegCbNodata(sceMpeg *mp);
 void _extensionAndUserData(MpegSys *p);
 
@@ -262,12 +262,12 @@ void _outputFrame(MpegSys *p, int frame, int refCount);
 int _sceMpegFlush(sceMpeg *mp);
 void _sendDataToIPU(MpegSys *p, int data, int size);
 void _sendIpuCommand(MpegSys *p, unsigned int cmd);
-int _sysbitGet(int *self, int n);
-void _sysbitInit(int *bs, int base, int wrap, int size);
-void _sysbitJump(int *bs, int bytes);
-int _sysbitMarker(int *self);
-int _sysbitNext(void *bs, int n);
-int _sysbitPtr(int *bs, int bits);
+int _sysbitGet(SysBit *bs, int n);
+void _sysbitInit(SysBit *bs, unsigned char *base, unsigned char *wrap, int size);
+void _sysbitJump(SysBit *bs, int bytes);
+int _sysbitMarker(SysBit *bs);
+int _sysbitNext(SysBit *bs, int n);
+unsigned char *_sysbitPtr(SysBit *bs, int bits);
 long long _type2id(int type, int ch);
 int _updateRefImage(MpegSys *p, int second);
 void _waitIpuIdle(MpegSys *p);

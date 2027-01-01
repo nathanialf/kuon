@@ -127,6 +127,7 @@ void *sbuf_AllocStreamBuffer(unsigned char *pAddr, int iSize)
 void sbuf_FreeStreamBuffer(void *pHandle)
 {
     STRMBUFFINFO *pBuf;
+
     if (!s_StrmBuffMng.bInit) {
         return;
     }
@@ -194,6 +195,7 @@ unsigned char *sbuf_AllocReadBlock(void *pHandle, READBLOCK *pBlock)
 int sbuf_FreeReadBlock(void *pHandle)
 {
     STRMBUFFINFO *pBuf;
+
     if (!s_StrmBuffMng.bInit) {
         return 0;
     }
@@ -222,6 +224,7 @@ int sbuf_FreeReadBlock(void *pHandle)
 int sbuf_CancelReadBlock(void *pHandle)
 {
     STRMBUFFINFO *pBuf;
+
     if (!s_StrmBuffMng.bInit) {
         return 0;
     }
@@ -243,6 +246,7 @@ int sbuf_CancelReadBlock(void *pHandle)
 int sbuf_SyncReadBlock(void *pHandle, int iIsWait)
 {
     STRMBUFFINFO *pBuf;
+
     if (!s_StrmBuffMng.bInit) {
         return 0;
     }
@@ -293,6 +297,7 @@ int sbuf_ClearData(void *pHandle)
 int sbuf_RequiredRead(void *pHandle)
 {
     STRMBUFFINFO *pBuf;
+
     if (!s_StrmBuffMng.bInit) {
         return 0;
     }
@@ -309,6 +314,7 @@ int sbuf_RequiredRead(void *pHandle)
 int sbuf_GetBufferSize(void *pHandle)
 {
     STRMBUFFINFO *pBuf;
+
     if (!s_StrmBuffMng.bInit) {
         return -1;
     }

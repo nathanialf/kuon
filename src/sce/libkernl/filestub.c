@@ -5,6 +5,8 @@
 #include <string.h>
 #include <libkernl_internal.h>
 #include <sifcmd.h>
+#include <sifdev.h>
+#include <stdarg.h>
 
 /* the async requests: the semaphores _sceFs_Rcv_Intr matches a reply against,
    -1 for a free slot, read and written under _fs_fsq_semid.  The interrupt
@@ -77,7 +79,7 @@ typedef struct { /* field names derived */
     int sema;
     int *result;
     int mode;
-    void *stat;
+    struct sce_stat *stat;
     unsigned char name[1024];
 } FsGetstatReq; /* derived name */
 
@@ -160,23 +162,16 @@ typedef struct { /* field names derived */
     int *result;
     int mode;
     int fd;
-    int buf;
+    struct sce_dirent *buf;
     int pad5[3];
 } FsDreadReq; /* derived name */
-
-/* the 64-byte stat record the request carries; the copy in sceChstat is a record
-   assignment, which gcc expands inline, since memcpy stays a call at
-   -fno-builtin */
-typedef struct { /* field names derived */
-    char v[64];
-} SceFsStat; /* derived name */
 
 typedef struct { /* field names derived */
     int sema;
     int *result;
     int mode;
-    int mask;
-    SceFsStat stat;
+    unsigned int mask;
+    struct sce_stat stat;
     unsigned char name[1024];
 } FsChstatReq; /* derived name */
 
@@ -298,7 +293,7 @@ static void _sceFsIobSemaMK(void)
     }
 }
 
-static void *new_iob(void)
+static SceIob *new_iob(void)
 {
     SceIob *p;
     SceIob *end;
@@ -319,70 +314,45 @@ static void *new_iob(void)
     return 0;
 }
 
-static void *get_iob(unsigned int i)
+static SceIob *get_iob(unsigned int i)
 {
     SceIob *p;
 
     _sceFsIobSemaMK();
     WaitSema(_fs_iob_semid);
-    if (i < 32) {
-        goto ok;
+    if (i >= 32) {
+        SignalSema(_fs_iob_semid);
+        return 0;
     }
-    SignalSema(_fs_iob_semid);
-    return 0;
-ok:
     p = &_iob[i];
     SignalSema(_fs_iob_semid);
     return p;
 }
 
-/* The four-byte filesystem version stamp the IOP hands back
-   in the RPC receive buffer; _fs_version() memcmps it against the two
-   built-in stamps. */
-typedef struct { /* field names derived */
-    char v[4];
-} SceFsVersion; /* derived name */
-
-/* the FS reply packet the IOP leaves in _rcv_data_cmd; the handler reads it
-   through the uncached accelerated window, so every record copy below is a
-   byte-array assignment and gcc expands each one inline with the unaligned
-   pairs the window forces. */
-/* the readdir reply record and the 0x40-byte stat record */
-typedef struct { /* field names derived */
-    char v[324];
-} SceFsDirent; /* derived name */
-
-typedef struct { /* field names derived */
-    char v[64];
-} SceFsStatRec; /* derived name */
-
-/* The SIF command handler for the FS reply.  Each reply word is its own
-   local (the header's request id, command, buffer and size, then a
-   command's destination and length), filled by a four-byte record copy
-   through the uncached window. */
+/* the SIF command handler of the FS replies; the packet is read through the
+   uncached window */
 static void _sceFs_Rcv_Intr(void *pkt, void *arg)
 {
     int id;
     int cmd;
-    int buf;
+    int *buf;
     int size;
-    int addr;
-    int len;
+    void *addr;
+    unsigned int len;
     char *rcv;
     int *q;
     char *dst;
     char *udst;
     int i;
-    int k;
 
     ee_retbuf_sel = _fs_rcv_bufdbl != 0 ? ((SifCmdHeader *)pkt)->opt : 0;
     rcv = (char *)((int)&_rcv_data_cmd[ee_retbuf_sel] | 0x20000000);
-    *(SceFsVersion *)&id = *(SceFsVersion *)(rcv + 0);
-    *(SceFsVersion *)&cmd = *(SceFsVersion *)(rcv + 4);
-    *(SceFsVersion *)&buf = *(SceFsVersion *)(rcv + 8);
-    *(SceFsVersion *)&size = *(SceFsVersion *)(rcv + 12);
+    memcpy(&id, rcv, 4);
+    memcpy(&cmd, rcv + 4, 4);
+    memcpy(&buf, rcv + 8, 4);
+    memcpy(&size, rcv + 12, 4);
     if (id >= 0) {
-        memcpy((void *)buf, rcv + 16, size);
+        memcpy(buf, rcv + 16, size);
     }
     switch (cmd) {
     case 2:
@@ -409,26 +379,24 @@ static void _sceFs_Rcv_Intr(void *pkt, void *arg)
         }
         break;
     case 11:
-        if (*(int *)buf > 0) {
-            *(SceFsVersion *)&addr = *(SceFsVersion *)(rcv + 20);
-            *(SceFsDirent *)addr = *(SceFsDirent *)(rcv + 24);
+        if (*buf > 0) {
+            memcpy(&addr, rcv + 20, 4);
+            memcpy(addr, rcv + 24, sizeof(struct sce_dirent));
         }
         break;
     case 12:
-        *(SceFsVersion *)&addr = *(SceFsVersion *)(rcv + 20);
-        *(SceFsStatRec *)addr = *(SceFsStatRec *)(rcv + 24);
+        memcpy(&addr, rcv + 20, 4);
+        memcpy(addr, rcv + 24, sizeof(struct sce_stat));
         break;
     case 23:
     case 25:
     case 26:
-        *(SceFsVersion *)&addr = *(SceFsVersion *)(rcv + 20);
-        *(SceFsVersion *)&len = *(SceFsVersion *)(rcv + 24);
-        k = len;
-        if (1024 < (unsigned int)k) {
+        memcpy(&addr, rcv + 20, 4);
+        memcpy(&len, rcv + 24, 4);
+        if (len > 1024) {
             len = 1024;
-            k = 1024;
         }
-        memcpy((void *)addr, rcv + 28, k);
+        memcpy(addr, rcv + 28, len);
         break;
     }
     if (id < 0) {
@@ -524,16 +492,15 @@ int sceFsInit(void)
     if (eie) {
         EIntr();
     }
-    for (;;) {
+    while (1) {
         if (sceSifBindRpc(&_cd, 0x80000001, 0) < 0) {
             return -1;
         }
         if (_cd.serve != 0) {
             break;
         }
-        for (i = 0x100000; i != -1; i--) {
-            ;
-        }
+        i = 0x100000;
+        while (i--) {}
     }
     _sceFsIobSemaMK();
     WaitSema(_fs_iob_semid);
@@ -549,35 +516,22 @@ int sceFsInit(void)
     if (sceSifCallRpc(&_cd, 255, 0, rcv_adr, 8, _rcv_data_rpc, 8, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
-    *(SceFsVersion *)_fsversion = *(SceFsVersion *)((int)&_rcv_data_rpc[0] | 0x20000000);
-    *(SceFsVersion *)&version = *(SceFsVersion *)((int)&_rcv_data_rpc[1] | 0x20000000);
+    memcpy(_fsversion, (void *)((int)&_rcv_data_rpc[0] | 0x20000000), 4);
+    memcpy(&version, (void *)((int)&_rcv_data_rpc[1] | 0x20000000), 4);
     _fs_rcv_bufdbl = version == 2;
     _fs_init = 1;
     return 0;
 }
 
-/* the stamp _fs_version accepts besides the library's own.  Defined here,
-   after _sceFs_Rcv_Intr, its four dots follow that function's jump table in
-   the member's .rodata, and the pointer is still the member's last .data
-   word. */
+/* the stamp _fs_version accepts besides the library's own */
 static char *_fswildcard = "....";
 
 static int _fs_version(void)
 {
-    char *s3 = __ps2_klibinfo__ + 12;
-    char *s1 = _fsversion;
-    int s2 = 0;
-    int v0;
-    v0 = memcmp(s1, s3, 4);
-    if (v0 == 0)
-        goto done;
-    v0 = memcmp(s1, _fswildcard, 4);
-    if (v0 == 0)
-        goto done;
-    v0 = memcmp(s3, _fswildcard, 4);
-    s2 = (unsigned)0 < (unsigned)v0;
-done:
-    return s2;
+    char *version = __ps2_klibinfo__ + 12;
+
+    return memcmp(_fsversion, version, 4) != 0 && memcmp(_fsversion, _fswildcard, 4) != 0 &&
+           memcmp(version, _fswildcard, 4) != 0;
 }
 
 int sceFsReset(void)
@@ -587,13 +541,10 @@ int sceFsReset(void)
     return 0;
 }
 
-/* Varargs: the mode is the first anonymous argument, read after the
-   new_iob() check.  One status local, rc, carries the RPC result, the
-   uncached reply word and the returned index, the way sceLseek keeps its
-   own.  The descriptor is stored before the in-use flag is or-ed. */
-int sceOpen(unsigned char *name, int flags, ...)
+int sceOpen(char *name, int flags, ...)
 {
     FsOpenReq *g = &_send_data.op;
+    va_list ap;
     int mode;
     SceIob *iob;
     int i;
@@ -615,7 +566,9 @@ int sceOpen(unsigned char *name, int flags, ...)
         _sceFsSigSema();
         return -19;
     }
-    mode = *(int *)((char *)__builtin_next_arg(flags) - 48);
+    va_start(ap, flags);
+    mode = va_arg(ap, int);
+    va_end(ap);
     for (i = 0; i < 1024; i++) {
         g->name[i] = name[i];
         if (g->name[i] == 0) {
@@ -663,11 +616,10 @@ int sceOpen(unsigned char *name, int flags, ...)
     return rc;
 }
 
-int sceClose(unsigned int fd)
+int sceClose(int fd)
 {
     FsCloseReq *g = &_send_data.cl;
     SceIob *iob;
-    int handle;
     int uv;
     int h;
     int rc;
@@ -684,8 +636,7 @@ int sceClose(unsigned int fd)
         _sceFsSigSema();
         return -9;
     }
-    handle = iob->fd;
-    g->fd = handle;
+    g->fd = iob->fd;
     g->iob = iob - _iob;
     buf.maxCount = 1;
     buf.initCount = 0;
@@ -714,15 +665,13 @@ int sceClose(unsigned int fd)
     return 0;
 }
 
-/* whether a descriptor was opened with the no-wait flag (0x8000, SCE_NOWAIT
-   in the public SDK naming), read from the open-mode half of the
-   descriptor's in-use word.  The name is ours. */
+/* whether a descriptor was opened with SCE_NOWAIT */
 static inline int isNowait(unsigned short mode) /* derived name */
 {
-    return mode & 0x8000;
+    return mode & SCE_NOWAIT;
 }
 
-int sceLseek(unsigned int fd, int offset, int whence)
+int sceLseek(int fd, int offset, int whence)
 {
     FsLseekReq *g = &_send_data.ls;
     SceIob *iob;
@@ -754,7 +703,7 @@ int sceLseek(unsigned int fd, int offset, int whence)
     _send_data.ls.sema = h = CreateSema(&buf);
     g->result = &result;
     g->mode = 4;
-    if (inuse & 0x8000) {
+    if (inuse & SCE_NOWAIT) {
         WaitSema(_fs_fsq_semid);
         for (i = 0; i < 32; i++) {
             if (_sceFs_q[i] == -1) {
@@ -818,7 +767,7 @@ int sceRead(int fd, void *buf, int nbyte)
     _send_data.rd.sema = h = CreateSema(&sema);
     g->result = &result;
     g->mode = 4;
-    if (inuse & 0x8000) {
+    if (inuse & SCE_NOWAIT) {
         WaitSema(_fs_fsq_semid);
         for (i = 0; i < 32; i++) {
             if (_sceFs_q[i] == -1) {
@@ -889,7 +838,7 @@ int sceWrite(int fd, void *buf, int nbyte)
     _send_data.wr.sema = h = CreateSema(&sema);
     g->result = &result;
     g->mode = 4;
-    if (inuse & 0x8000) {
+    if (inuse & SCE_NOWAIT) {
         WaitSema(_fs_fsq_semid);
         for (i = 0; i < 32; i++) {
             if (_sceFs_q[i] == -1) {
@@ -939,10 +888,6 @@ int sceWrite(int fd, void *buf, int nbyte)
     return result;
 }
 
-typedef struct { /* field names derived */
-    char b[1024];
-} SceIoctlArg; /* derived name */
-
 int sceIoctl(unsigned int fd, int request, void *argp)
 {
     static int *ip0;
@@ -950,13 +895,10 @@ int sceIoctl(unsigned int fd, int request, void *argp)
     SceIob *iob;
     int uv;
     int h;
-    int rc;
+    int rc = 1;
     int i;
     int result;
     struct SemaParam sema;
-
-    rc = 1; /* a dead assignment the source carried: the sceSifCallRpc
-               result below overwrites it, and nothing reads it before. */
 
     iob = get_iob(fd);
     _sceFsWaitS(5);
@@ -1001,7 +943,7 @@ int sceIoctl(unsigned int fd, int request, void *argp)
         g->arglen = 0;
     } else {
         g->arglen = 1024;
-        *(SceIoctlArg *)(g->arg) = *(SceIoctlArg *)argp;
+        memcpy(g->arg, argp, 1024);
     }
     sema.maxCount = 1;
     sema.initCount = 0;
@@ -1028,8 +970,7 @@ int sceIoctl(unsigned int fd, int request, void *argp)
     return result;
 }
 
-int sceIoctl2(unsigned int fd, int request, void *argp, unsigned int arglen, void *bufp,
-              unsigned int buflen)
+int sceIoctl2(int fd, int request, void *argp, unsigned int arglen, void *bufp, unsigned int buflen)
 {
     FsIoctlReq *g = &_send_data.io;
     SceIob *iob;
@@ -1134,7 +1075,7 @@ static int _sceCallCode(void *name, int code)
     return result;
 }
 
-int sceRemove(void *name)
+int sceRemove(char *name)
 {
     return _sceCallCode(name, 6);
 }
@@ -1187,12 +1128,12 @@ int sceMkdir(char *name, int mode)
     return result;
 }
 
-int sceRmdir(void *name)
+int sceRmdir(char *name)
 {
     return _sceCallCode(name, 8);
 }
 
-int sceFormat(unsigned char *dev, unsigned char *blockdev, unsigned char *arg, int arglen)
+int sceFormat(char *dev, char *blockdev, void *arg, int arglen)
 {
     FsFormatReq *g = &_send_data.fm;
     int uv;
@@ -1233,7 +1174,7 @@ int sceFormat(unsigned char *dev, unsigned char *blockdev, unsigned char *arg, i
         return -7;
     }
     for (i = 0; i < arglen; i++) {
-        g->arg[i] = arg[i];
+        g->arg[i] = ((char *)arg)[i];
     }
     g->arglen = arglen;
     buf.maxCount = 1;
@@ -1302,7 +1243,7 @@ int sceDelDrv(void *name)
     return _sceCallCode(name, 16);
 }
 
-int sceDopen(void *name)
+int sceDopen(char *name)
 {
     SceIob *iob;
     int rc;
@@ -1330,11 +1271,10 @@ int sceDopen(void *name)
     return rc;
 }
 
-int sceDclose(unsigned int fd)
+int sceDclose(int fd)
 {
     FsCloseReq *g = &_send_data.cl;
     SceIob *iob;
-    int handle;
     int uv;
     int h;
     int rc;
@@ -1351,8 +1291,7 @@ int sceDclose(unsigned int fd)
         _sceFsSigSema();
         return -9;
     }
-    handle = iob->fd;
-    g->fd = handle;
+    g->fd = iob->fd;
     buf.maxCount = 1;
     buf.initCount = 0;
     buf.option = 0;
@@ -1380,12 +1319,12 @@ int sceDclose(unsigned int fd)
     return 0;
 }
 
-int sceDread(unsigned int fd, int dbuf)
+int sceDread(int fd, struct sce_dirent *dbuf)
 {
     FsDreadReq *g = &_send_data.dr;
     SceIob *iob;
-    int handle;
     int uv;
+    int h;
     int rc;
     int result;
     struct SemaParam buf;
@@ -1400,33 +1339,32 @@ int sceDread(unsigned int fd, int dbuf)
         _sceFsSigSema();
         return -9;
     }
-    handle = iob->fd;
+    g->fd = iob->fd;
     g->buf = dbuf;
-    g->fd = handle;
     buf.maxCount = 1;
     buf.initCount = 0;
     buf.option = 0;
-    _send_data.dr.sema = dbuf = CreateSema(&buf);
+    _send_data.dr.sema = h = CreateSema(&buf);
     g->result = &result;
     g->mode = 4;
     rc = sceSifCallRpc(&_cd, 11, 0, g, 32, _rcv_data_rpc, 4, 0, 0);
     if (rc < 0) {
-        WaitSema(dbuf);
+        WaitSema(h);
         _sceFsSigSema();
         return -11;
     }
     uv = *(int *)((int)_rcv_data_rpc | 0x20000000);
     _sceFsSigSema();
     if (uv == 0) {
-        DeleteSema(dbuf);
+        DeleteSema(h);
         return -11;
     }
-    WaitSema(dbuf);
-    DeleteSema(dbuf);
+    WaitSema(h);
+    DeleteSema(h);
     return result;
 }
 
-int sceGetstat(unsigned char *name, void *stat)
+int sceGetstat(char *name, struct sce_stat *stat)
 {
     FsGetstatReq *g = &_send_data.st;
     int uv;
@@ -1474,7 +1412,7 @@ int sceGetstat(unsigned char *name, void *stat)
     return result;
 }
 
-int sceChstat(unsigned char *name, void *stat, int mask)
+int sceChstat(char *name, struct sce_stat *stat, unsigned int mask)
 {
     FsChstatReq *g = &_send_data.cs;
     int uv;
@@ -1498,7 +1436,7 @@ int sceChstat(unsigned char *name, void *stat, int mask)
         g->name[1023] = 0;
         i = 1023;
     }
-    g->stat = *(SceFsStat *)stat;
+    g->stat = *stat;
     g->mask = mask;
     buf.maxCount = 1;
     buf.initCount = 0;
@@ -1524,7 +1462,7 @@ int sceChstat(unsigned char *name, void *stat, int mask)
     return result;
 }
 
-int sceRename(unsigned char *oldname, unsigned char *newname)
+int sceRename(char *oldname, char *newname)
 {
     FsRenameReq *g = &_send_data.rn;
     int uv;
@@ -1580,12 +1518,12 @@ int sceRename(unsigned char *oldname, unsigned char *newname)
     return result;
 }
 
-int sceChdir(void *name)
+int sceChdir(char *name)
 {
     return _sceCallCode(name, 18);
 }
 
-int sceSync(unsigned char *name, int flag)
+int sceSync(char *name, int flag)
 {
     FsSyncReq *g = &_send_data.sy;
     int uv;
@@ -1632,8 +1570,7 @@ int sceSync(unsigned char *name, int flag)
     return result;
 }
 
-int sceMount(unsigned char *fsname, unsigned char *devname, int flag, unsigned char *arg,
-             int arglen)
+int sceMount(char *fsname, char *devname, int flag, void *arg, int arglen)
 {
     FsMountReq *g = &_send_data.mt;
     int uv;
@@ -1670,7 +1607,7 @@ int sceMount(unsigned char *fsname, unsigned char *devname, int flag, unsigned c
         return -7;
     }
     for (i = 0; i < arglen; i++) {
-        g->arg[i] = arg[i];
+        g->arg[i] = ((char *)arg)[i];
     }
     g->arglen = arglen;
     g->flag = flag;
@@ -1698,12 +1635,12 @@ int sceMount(unsigned char *fsname, unsigned char *devname, int flag, unsigned c
     return result;
 }
 
-int sceUmount(void *name)
+int sceUmount(char *name)
 {
     return _sceCallCode(name, 21);
 }
 
-long long sceLseek64(int fd, long long offset, int whence)
+long sceLseek64(int fd, long offset, int whence)
 {
     FsLseek64Req *g = &_send_data.ls64;
     SceIob *iob;
@@ -1736,7 +1673,7 @@ long long sceLseek64(int fd, long long offset, int whence)
     g->result = &result;
     g->mode = 8;
     _send_data.ls64.sema = h;
-    if (inuse & 0x8000) {
+    if (inuse & SCE_NOWAIT) {
         WaitSema(_fs_fsq_semid);
         for (i = 0; i < 32; i++) {
             if (_sceFs_q[i] == -1) {
@@ -1768,8 +1705,7 @@ long long sceLseek64(int fd, long long offset, int whence)
     return result;
 }
 
-int sceDevctl(unsigned char *name, int cmd, unsigned char *arg, unsigned int arglen, void *bufp,
-              unsigned int buflen)
+int sceDevctl(char *name, int cmd, void *arg, unsigned int arglen, void *bufp, unsigned int buflen)
 {
     FsDevctlReq *g = &_send_data.dc;
     int uv;
@@ -1797,7 +1733,7 @@ int sceDevctl(unsigned char *name, int cmd, unsigned char *arg, unsigned int arg
         return -22;
     }
     for (i = 0; i < arglen; i++) {
-        g->arg[i] = arg[i];
+        g->arg[i] = ((char *)arg)[i];
     }
     g->arglen = arglen;
     g->cmd = cmd;
@@ -1828,7 +1764,7 @@ int sceDevctl(unsigned char *name, int cmd, unsigned char *arg, unsigned int arg
     return result;
 }
 
-int sceSymlink(unsigned char *existing, unsigned char *newpath)
+int sceSymlink(char *existing, char *newpath)
 {
     FsRenameReq *g = &_send_data.rn;
     int uv;
@@ -1883,7 +1819,7 @@ int sceSymlink(unsigned char *existing, unsigned char *newpath)
     return result;
 }
 
-int sceReadlink(unsigned char *name, void *buf, unsigned int len)
+int sceReadlink(char *name, char *buf, unsigned int len)
 {
     FsReadlinkReq *g = &_send_data.rl;
     int uv;
