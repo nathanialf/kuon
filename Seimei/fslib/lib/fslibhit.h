@@ -1,6 +1,6 @@
 /*
- * fslibhit.h: declarations of fslibhit.c. The image does not name the header; its name is derived from
- * the source file's.
+ * fslibhit.h: declarations of fslibhit.c. The image does not name the header; its name is derived
+ * from the source file's.
  */
 #ifndef FSLIBHIT_H
 #define FSLIBHIT_H

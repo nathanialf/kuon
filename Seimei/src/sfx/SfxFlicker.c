@@ -9,26 +9,15 @@
 #include "sce/string.h"
 
 /* derived names */
-#define SFXFLICKER_NONE 0xFFFF
-#define SFX_PI 3.1415927f
-#define DEG_TO_RAD(deg) (0.01745f * (float)(deg))
-#define CIRCLE_DIV 8                    /* the corners of the circle */
-#define CIRCLE_VERTS (CIRCLE_DIV + 1)   /* and its centre */
-#define CIRCLE_INDICES (CIRCLE_DIV + 2) /* the fan closes on its first corner */
+#define DEG_TO_RAD(deg) (0.01745f * (float)(deg)) /* derived name */
+#define CIRCLE_DIV 8                              /* the corners of the circle */
+#define CIRCLE_VERTS (CIRCLE_DIV + 1)             /* and its centre */
+#define CIRCLE_INDICES (CIRCLE_DIV + 2)           /* the fan closes on its first corner */
 #define MESH_COLS 10
 #define MESH_ROWS 20
 #define MESH_VERTS (MESH_COLS * MESH_ROWS)
 #define MESH_STEP 10 /* the side of one cell */
 #define MESH_INDICES ((MESH_ROWS - 1) * MESH_COLS * 2)
-
-/* derived names */
-enum {
-    SFXFLICKER_RECT_2D,
-    SFXFLICKER_CIRCLE_2D,
-    SFXFLICKER_RECT_3D,
-    SFXFLICKER_CIRCLE_3D,
-    SFXFLICKER_CIRCLE_3D_YAXIS
-};
 
 struct FLICKER_OBJ_ST_ {
     float pos_x;         /* 0 */
@@ -58,15 +47,6 @@ struct MODEL_VERTEX_ST_ {
     unsigned int color; /* 32 */
 };
 
-/* derived: the line table gives each expansion one source line */
-#define SFX_SCALE_MATRIX(mrx, scale)                                                               \
-    {                                                                                              \
-        sceVu0UnitMatrix(mrx);                                                                     \
-        (mrx)[0][0] = scale;                                                                       \
-        (mrx)[1][1] = scale;                                                                       \
-        (mrx)[2][2] = scale;                                                                       \
-    }
-
 static int _DrawFanCircle_2D(struct FLICKER_OBJ_ST_ *pFlicker_);
 static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_);
 static int _DrawFanCircle_3D_YAxis(struct FLICKER_OBJ_ST_ *pFlicker_);
@@ -80,6 +60,26 @@ static void *s_pObjList = 0;
 /* The link removed this variable: its name, its type and that it had an initialiser are .debug's, the
    value is in no image (docs/FINISHING.md, F19). */
 static float s_zoffset = 0.0f;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -336,7 +336,7 @@ static int _DrawFanCircle_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
         rect[1] = pFlicker_->pos_y - radius;
         rect[2] = pFlicker_->pos_x + radius;
         rect[3] = pFlicker_->pos_y + radius;
-        SfxDraw_SetPrimitiveType(5);
+        SfxDraw_SetPrimitiveType(PRIM_TRIFAN);
         SfxDraw_SetTexture_FrameBuff(8, 8, &rect);
         SfxDraw_DrawIndexedPrimitive(aPos, aST, s_aCircleIndices, CIRCLE_INDICES);
         SfxDraw_SetRenderStateBlock(sb);
@@ -374,7 +374,7 @@ static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
         sceVu0Normalize(vDir, vDir);
         SfxCalc_MakeMatrixFromDir(mRot, vDir);
         sceVu0CopyVector(mRot[3], vPos);
-        SFX_SCALE_MATRIX(mScl, pFlicker_->scale);
+        SFX_SCALE_MATRIX(mScl, pFlicker_->scale, pFlicker_->scale, pFlicker_->scale);
         SFX_MUL_MATRIX(mTrn, mRot, mScl);
         SFX_MUL_MATRIX(mTrn, lpDrawMng->wsMat, mTrn);
     }
@@ -434,8 +434,8 @@ static int _DrawFanCircle_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
         u_long128 sb = SfxDraw_GetRenderStateBlock();
         sceVu0FVECTOR rect;
         sceVu0CopyVector(rect, bound_rect);
-        SfxDraw_SetPrimitiveType(5);
-        SfxDraw_SetBlendType(0);
+        SfxDraw_SetPrimitiveType(PRIM_TRIFAN);
+        SfxDraw_SetBlendType(BLEND_ALPHA);
         SfxDraw_SetTexture_FrameBuff(8, 8, &rect);
         SfxDraw_UseST(1);
         SfxDraw_DrawIndexedPrimitive2(aPos, aColor, aST, s_aCircleIndices, CIRCLE_INDICES);
@@ -476,7 +476,7 @@ static int _DrawFanCircle_3D_YAxis(struct FLICKER_OBJ_ST_ *pFlicker_)
         mMdl[3][2] = pFlicker_->pos_z;
         mMdl[3][3] = 1.0f;
 
-        SFX_SCALE_MATRIX(mScl, pFlicker_->scale);
+        SFX_SCALE_MATRIX(mScl, pFlicker_->scale, pFlicker_->scale, pFlicker_->scale);
         SFX_MUL_MATRIX(mTrn, mMdl, mScl);
         SFX_MUL_MATRIX(mTrn, lpDrawMng->wsMat, mTrn);
     }
@@ -536,8 +536,8 @@ static int _DrawFanCircle_3D_YAxis(struct FLICKER_OBJ_ST_ *pFlicker_)
         u_long128 sb = SfxDraw_GetRenderStateBlock();
         sceVu0FVECTOR rect;
         sceVu0CopyVector(rect, bound_rect);
-        SfxDraw_SetPrimitiveType(5);
-        SfxDraw_SetBlendType(0);
+        SfxDraw_SetPrimitiveType(PRIM_TRIFAN);
+        SfxDraw_SetBlendType(BLEND_ALPHA);
         SfxDraw_SetTexture_FrameBuff(8, 8, &rect);
         SfxDraw_UseST(1);
         SfxDraw_DrawIndexedPrimitive2(aPos, aColor, aST, s_aCircleIndices, CIRCLE_INDICES);
@@ -590,8 +590,8 @@ static int _DrawRectMesh_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
             aIndex[count++] = i * MESH_COLS + j;
             aIndex[count++] = (i + 1) * MESH_COLS + j;
         }
-        aIndex[i * MESH_COLS * 2] += 0x8000;
-        aIndex[i * MESH_COLS * 2 + 1] += 0x8000;
+        aIndex[i * MESH_COLS * 2] += IDX_INHIBIT;
+        aIndex[i * MESH_COLS * 2 + 1] += IDX_INHIBIT;
     }
 
 
@@ -615,7 +615,7 @@ static int _DrawRectMesh_2D(struct FLICKER_OBJ_ST_ *pFlicker_)
 
 
 
-        SfxDraw_SetPrimitiveType(4);
+        SfxDraw_SetPrimitiveType(PRIM_TRISTRIP);
         SfxDraw_UseTexture(1);
 
         SfxDraw_SetColor(0x80808040);
@@ -671,8 +671,8 @@ static int _DrawRectMesh_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
             aIndex[count++] = i * MESH_COLS + j;
             aIndex[count++] = (i + 1) * MESH_COLS + j;
         }
-        aIndex[i * MESH_COLS * 2] += 0x8000;
-        aIndex[i * MESH_COLS * 2 + 1] += 0x8000;
+        aIndex[i * MESH_COLS * 2] += IDX_INHIBIT;
+        aIndex[i * MESH_COLS * 2 + 1] += IDX_INHIBIT;
     }
 
 
@@ -696,7 +696,7 @@ static int _DrawRectMesh_3D(struct FLICKER_OBJ_ST_ *pFlicker_)
 
 
 
-        SfxDraw_SetPrimitiveType(4);
+        SfxDraw_SetPrimitiveType(PRIM_TRISTRIP);
         SfxDraw_UseTexture(1);
 
         SfxDraw_SetColor(0x80808040);

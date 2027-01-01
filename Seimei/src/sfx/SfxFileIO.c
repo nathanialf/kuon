@@ -5,13 +5,13 @@
 #include "../Model.h"
 #include "Sfx.h"
 #include "SfxCommon.h"
+#include "SfxModel.h"
 #include "SfxFog.h"
 #include "sce/stddef.h"
 #include "sce/stdio.h"
 #include "sce/stdlib.h"
 #include "sce/string.h"
 
-#define SFX_MDLDATA_TOP 140 /* derived name */
 
 /* s_SfxBndFile_LoadState */
 #define LOADSTATE_NONE 0    /* derived name */
@@ -65,7 +65,7 @@ static void SetModelFile(char *pData, char *pszFilename) /* derived name */
     int index;
 
     strncpy(num, pszFilename + 4, 3);
-    index = SFX_MDLDATA_TOP + (unsigned short)atoi(num);
+    index = MDLDATA_SFX + (unsigned short)atoi(num);
 
     MdlData[index].lpBndFile = pData;
     RemapBinderFile(pData);

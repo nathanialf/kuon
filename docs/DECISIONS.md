@@ -2545,3 +2545,19 @@ and `tools/check_shared_layer.sh`). What is true here, and what follows:
    in `aug2`'s order (`compiled_in_order_of`).
 6. **The documents** are main's, with the target's own directory of `docs/` alone;
    `README.md` is written for the branch.
+
+### The effect files' shared constants (2027-01-01)
+
+`SfxCommon.h`, `SfxDraw.h` and the headers of the modules hold the constants and
+macros that more than one file of `Seimei/src/sfx/` uses. Two forms stay, the
+first by the bytes (`tools/quick_diff.py`, `aug2`), the second by our tools:
+
+- `DEG_TO_RAD` is defined per file. `PtclMng.c` (`__SFX_ActDefault`) and
+  `SfxFlicker.c` (`_DrawFanCircle_2D`) need the `(float)` cast in it, `SfxMng.c`
+  (`__SFXMNG_Default_Act`, `__SFXMNG_Default2_Act`) needs none: the constants'
+  loads stand in another order. The image shows two texts.
+- `SFXDBG_SET_MSG` takes the line as an argument. `__LINE__` in the macro gives the
+  same bytes (`PtclMng.c` and `SfxMng.c` on `aug2`; `jpn` not measured) and would
+  take the line's `VERSION_JPN` blocks out of `PtclMng.c`, but `tools/layout_lines.py` and
+  `tools/line_check.py` read a file's rows from a compile with one token a line,
+  where `__LINE__` changes the code, and refuse such a file.

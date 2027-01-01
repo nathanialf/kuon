@@ -9,6 +9,8 @@
 
 #include "sce/libvu0.h"
 
+#define SFXPLIGHT_NONE 0xFFFF /* derived name: no light */
+
 void SfxPLight_Initialize(void);
 unsigned short SfxPLight_Create(float fade_time_);
 int SfxPLight_Delete(unsigned short hSfxPLight_, float fade_time_);

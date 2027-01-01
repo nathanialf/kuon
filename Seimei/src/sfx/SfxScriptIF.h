@@ -1,8 +1,8 @@
 /*
  * SfxScriptIF.h
  *
- * What the event scripts call of the effects. The image does not name its headers: this one's name is
- * derived from the source it declares for (SfxScriptIF.c).
+ * What the event scripts call of the effects. The image does not name its headers: this one's name
+ * is derived from the source it declares for (SfxScriptIF.c).
  */
 #ifndef SEIMEI_SFXSCRIPTIF_H
 #define SEIMEI_SFXSCRIPTIF_H
