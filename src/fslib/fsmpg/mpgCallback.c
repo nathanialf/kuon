@@ -12,7 +12,7 @@
 
 int mpg_videoCallback(sceMpeg *mp, void *cbdata, void *anydata)
 {
-    MpgCbStr *cb = cbdata;
+    sceMpegCbDataStr *cb = cbdata;
     ReadBuf *rb = anydata;
     int first;
     int rest;
@@ -41,7 +41,7 @@ int mpg_videoCallback(sceMpeg *mp, void *cbdata, void *anydata)
 
 int mpg_pcmCallback(sceMpeg *mp, void *cbdata, void *anydata)
 {
-    MpgCbStr *cb = cbdata;
+    sceMpegCbDataStr *cb = cbdata;
     ReadBuf *rb = anydata;
     unsigned char *data;
     int len;
@@ -68,7 +68,7 @@ int mpg_pcmCallback(sceMpeg *mp, void *cbdata, void *anydata)
 
 int mpg_dataCallback(sceMpeg *mp, void *cbdata, void *anydata)
 {
-    MpgCbStr *cb = cbdata;
+    sceMpegCbDataStr *cb = cbdata;
     ReadBuf *rb = anydata;
     AudioDec *ad;
     unsigned char *data;
