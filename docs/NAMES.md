@@ -41,7 +41,7 @@ ones it kept nowhere.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `Seimei/fslib/lib` | 40 |  |  | 33 |  | 53 | 75 | 21 | 22 | 3 | 2 |
 | `Seimei/lib` | 3 |  |  | 2 |  |  |  | 1 |  |  |  |
-| `Seimei/src` | 169 | 2 | 2 | 189 | 8 | 62 | 311 | 94 | 197 | 149 | 3 |
+| `Seimei/src` | 169 | 2 | 2 | 188 | 7 | 62 | 338 | 90 | 197 | 149 | 3 |
 | `Seimei/src/FrontEnd` | 14 |  |  |  |  | 14 | 11 |  | 7 | 2 |  |
 | `Seimei/src/MiniGame` | 17 |  |  | 22 |  | 30 | 54 | 5 | 103 | 3 |  |
 | `Seimei/src/Sound` | 16 |  |  | 27 |  | 30 | 22 | 14 | 5 | 2 |  |
@@ -64,18 +64,18 @@ ones it kept nowhere.
 | `src/sce/libpad` |  |  | 1 | 2 | 24 |  | 1 |  |  |  | 5 |
 | `src/sce/libsdr` |  |  |  | 1 | 1 |  |  |  |  |  |  |
 | `src/sce/libvu0` |  |  |  | 1 |  |  |  |  |  |  |  |
-| **all** | 487 | 33 | 17 | 433 | 643 | 235 | 794 | 244 | 473 | 599 | 73 |
+| **all** | 487 | 33 | 17 | 432 | 642 | 235 | 821 | 240 | 473 | 599 | 73 |
 
 | Kind | Derived | of these in a version's text | Public | Why it stays |
 |---|---:|---:|---:|---|
 | function | 487 | 3 | 15 | never emitted: its calls are expanded in place and `.symtab` has only what was linked; or a later version's |
 | variable | 33 | 3 | 58 | a later version's own; an array sized at compile time; a kernel patch's, linked as bytes without symbols |
 | record or enumeration tag | 17 | 0 | 23 | in a file without `.debug` (`src/`), or no emitted function used the record |
-| typedef | 433 | 0 | 128 | `.debug` has the record without a name when it had no tag: a typedef's name is not recorded |
-| member | 643 | 3 | 140 | the record is in a file without `.debug` (`src/`), or in none the base's `.debug` lists |
+| typedef | 432 | 0 | 128 | `.debug` has the record without a name when it had no tag: a typedef's name is not recorded |
+| member | 642 | 3 | 140 | the record is in a file without `.debug` (`src/`), or in none the base's `.debug` lists |
 | enumerator | 235 | 1 | 8 | the enumeration is not in `.debug`: no function the base has used its type |
-| constant | 794 | 97 | 402 | `#define` names are gone after the preprocessor |
-| macro | 244 | 11 | 124 | the same, with parameters |
+| constant | 821 | 97 | 401 | `#define` names are gone after the preprocessor |
+| macro | 240 | 11 | 124 | the same, with parameters |
 | local | 473 | 38 | 0 | the compiler records a local it kept; one it removed or an expanded function's is nowhere |
 | parameter | 599 | 20 | 0 | an expanded function's, or one the compiler dropped |
 | label | 73 | 0 | 40 | no table records a label |

@@ -36,6 +36,10 @@
 #define PSMCT16 2  /* derived name */
 #define PSMT4 20   /* derived name */
 #define GS_TEXA 59 /* derived name */
+
+
+
+
 /* Values of GS registers.  Derived names. */
 #define GS_SET_TEST(ate, atst, aref, afail, date, datm, zte, ztst)                                 \
     ((unsigned long)(ate) | ((unsigned long)(atst) << 1) | ((unsigned long)(aref) << 4) |          \
@@ -43,10 +47,6 @@
      ((unsigned long)(datm) << 15) | ((unsigned long)(zte) << 16) | ((unsigned long)(ztst) << 17))
 #define GS_SET_TEXA(ta0, aem, ta1)                                                                 \
     ((unsigned long)(ta0) | ((unsigned long)(aem) << 15) | ((unsigned long)(ta1) << 32))
-
-
-
-
 #define GS_SET_TEX0_CLUT(tbp, tbw, psm, tw, th, tcc, tfx, cbp, cpsm, csm, csa, cld)                \
     (GS_SET_TEX0(tbp, tbw, psm, tw, th, tcc, tfx) | ((unsigned long)(cbp) << 37) |                 \
      ((unsigned long)(cpsm) << 51) | ((unsigned long)(csm) << 55) | ((unsigned long)(csa) << 56) | \
