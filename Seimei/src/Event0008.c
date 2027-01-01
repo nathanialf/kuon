@@ -80,7 +80,7 @@ static void InitS0008Event000(EVENT_MNG_ST *lpEvent)
 
 
 
-    ObjIndex = GetMdlMngIndexByCtrlId(1, 14);
+    ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 14);
     lpEvent->lpMdl[0] = &lpObj[ObjIndex];
 
     if (GameSt.PlayerId != 1 || CheckEventFlag(1355)) {
@@ -108,7 +108,7 @@ static void PlayS0008Event000(EVENT_MNG_ST *lpEvent)
         Range = (sceVu0FVECTOR){49.2f, -38.5f, 51.8f, -37.7f};
         if (CheckSquareRange(lpMy->Pos, Range))
         {
-            SetCamCtrlMode(1);
+            SetCamCtrlMode(CAM_CTRL_EVENT);
             SetCameraPos((sceVu0FVECTOR){47.0f, -0.2f, -38.1f, 1.0f});
             SetCameraAng((sceVu0FVECTOR){DEG2RAD(21.3f), DEG2RAD(91.5f), 0.0f, 0.0f});
             SetEventFlag(1355);
@@ -121,7 +121,7 @@ static void PlayS0008Event000(EVENT_MNG_ST *lpEvent)
     case 1:
         if (++lpEvent->State[1] == 30)
         {
-            SetCamCtrlMode(0);
+            SetCamCtrlMode(CAM_CTRL_PATH);
 
             lpEvent->lpMdl[0]->bErase = 1;
             lpEvent->State[0] = 2;
@@ -149,7 +149,7 @@ static void InitS0008Event001(EVENT_MNG_ST *lpEvent)
     if (!GameSt.PlayerId) {
         struct _mdlmng *lpObj = &MdlMng[MDLMNG_OBJ];
         int ObjIndex;
-        ObjIndex = GetMdlMngIndexByCtrlId(1, 10);
+        ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 10);
         FreeMdlMng(&lpObj[ObjIndex]);
     }
 }

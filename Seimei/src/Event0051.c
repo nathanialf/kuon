@@ -123,10 +123,10 @@ static void InitS0051Event000(EVENT_MNG_ST *lpEvent)
     int ObjIndex;
 
 
-    ObjIndex = GetMdlMngIndexByCtrlId(1, 19);
+    ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 19);
     lpEvent->lpMdl[0] = &lpObj[ObjIndex];
 
-    ObjIndex = GetMdlMngIndexByCtrlId(1, 10);
+    ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 10);
     lpEvent->lpMdl[1] = &lpObj[ObjIndex];
 
     lpEvent->lpMdl[0]->bErase = 1;
@@ -262,7 +262,7 @@ static void InitS0051Event001(EVENT_MNG_ST *lpEvent)
     int ObjIndex;
 
 
-    ObjIndex = GetMdlMngIndexByCtrlId(1, 20);
+    ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 20);
     lpEvent->lpMdl[0] = &lpObj[ObjIndex];
 
 
@@ -426,8 +426,8 @@ static void ActiS0051Event001(EVENT_MNG_ST *lpEvent, unsigned int Id)
 
 static void InitS0051Event002(EVENT_MNG_ST *lpEvent)
 {
-    lpEvent->lpMdl[0] = &MdlMng[GetMdlMngIndexByCtrlId(1, 37) + MDLMNG_OBJ];
-    lpEvent->lpMdl[1] = 0;
+    lpEvent->lpMdl[0] = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_OBJ, 37) + MDLMNG_OBJ];
+    lpEvent->lpMdl[1] = NULL;
 
     if (GameSt.PlayerId || CheckEventFlag(1739))
     {
@@ -438,12 +438,12 @@ static void InitS0051Event002(EVENT_MNG_ST *lpEvent)
         EasyEneAppear(3);
         lpEvent->State[0] = 2;
 
-        lpEvent->lpMdl[1] = &MdlMng[GetMdlMngIndexByCtrlId(2, 3) + MDLMNG_ENE];
+        lpEvent->lpMdl[1] = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_ENE, 3) + MDLMNG_ENE];
     }
     else
     {
         EasyEneAppearEx(3, 82, 1);
-        lpEvent->lpMdl[1] = &MdlMng[GetMdlMngIndexByCtrlId(2, 3) + MDLMNG_ENE];
+        lpEvent->lpMdl[1] = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_ENE, 3) + MDLMNG_ENE];
 
 
 

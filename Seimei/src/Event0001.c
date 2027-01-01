@@ -91,7 +91,7 @@ static void PlayS0001Event000(EVENT_MNG_ST *lpEvent)
             lpEvent->State[1] = 0;
             SetEventFlag(1750);
 
-            SetCamCtrlMode(0);
+            SetCamCtrlMode(CAM_CTRL_PATH);
         }
     }
 }
@@ -112,7 +112,7 @@ static void ActiS0001Event000(EVENT_MNG_ST *lpEvent, unsigned int Id)
             lpEvent->State[0] = 1;
             lpEvent->State[1] = 0;
 
-            SetCamCtrlMode(1);
+            SetCamCtrlMode(CAM_CTRL_EVENT);
             SetCameraPos((sceVu0FVECTOR){-11.7f, -2.8f, 9.7f, 1.0f});
             SetCameraAng((sceVu0FVECTOR){DEG2RAD(-15.0f), DEG2RAD(-5.0f), 0.0f, 0.0f});
         }

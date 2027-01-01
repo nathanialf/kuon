@@ -10,6 +10,9 @@
 #include "sghDice.h"
 #include "sghMap.h"
 
+#define POS_END 255 /* derived name: ends a list of positions */
+#define POS_GOAL 19 /* derived name: the first position of the goal */
+
 typedef struct {
     unsigned char spots;  /* 0 */
     unsigned char komaID; /* 1 */
@@ -20,8 +23,8 @@ typedef struct {
 } SGHACTLIST;      /* derived name */
 
 typedef struct {
-    unsigned char pos[25]; /* 0 */
-} SGHPOSLIST;              /* derived name */
+    unsigned char pos[MAP_NUM]; /* 0 */
+} SGHPOSLIST;                   /* derived name */
 
 unsigned int sghEneThk_ScoreInit(void);
 void sghEneThk_SetActList(SGHACTLIST *actlist_);

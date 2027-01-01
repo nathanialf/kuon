@@ -168,7 +168,7 @@ int SetE011ClingAndPush(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
     if (!lpTargetPrm->clingTarget) { return 0; }
 
 
-    if (GetCamCtrlMode() == 2) { return 0; }
+    if (GetCamCtrlMode() == CAM_CTRL_PEEP) { return 0; }
 
     lpMyCtrl = lpEne->Target.lpMdl->lpCtrlSt;
 
