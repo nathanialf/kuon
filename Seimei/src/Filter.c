@@ -236,14 +236,14 @@ static void CopySmallFrameBuffer(void)
 
 
 
-/* Makes an image of 24-bit pixels gray. */
+
 void MakeFadedFilter(void)
 {
     MakeGrayImage(FrameBuffer[1 - FrameID], 128 * 112);
 
 }
 
-/* Derived name: expanded where it is called, so the image keeps no name for it. */
+/* Makes an image of 24-bit pixels gray. Derived name: expanded where it is called. */
 static void MakeGrayImage(unsigned char *lpImage, int Num)
 {
     unsigned char *lpPixel = lpImage;
@@ -1311,7 +1311,7 @@ void DrawDarkFilter(void)
 
 
 
-    if (MdlMng[160].IndexAnim == 47) {
+    if (MdlMng[MDLMNG_MY].IndexAnim == 47) {
         if (DarkFilterMng.State == 1)
             SetDarkFilterOn();
         else if (DarkFilterMng.State == 0)
@@ -1333,7 +1333,7 @@ void DrawDarkFilter(void)
         Color[1] += (1.0f - Color[1]) * DarkFilterMng.Alpha / 100.0f;
         Color[2] += (1.0f - Color[2]) * DarkFilterMng.Alpha / 100.0f;
 
-        for (lpMdlMng = &MdlMng[144]; lpMdlMng < &MdlMng[219]; lpMdlMng++) {
+        for (lpMdlMng = &MdlMng[MDLMNG_ITEM]; lpMdlMng < &MdlMng[MDLMNG_DRAMA]; lpMdlMng++) {
 
 
 
@@ -1342,7 +1342,7 @@ void DrawDarkFilter(void)
                 sceVu0CopyVector(lpMdlMng->AmbientCol, Color);
         }
 
-        for (lpMdlMng = &MdlMng[48]; lpMdlMng < &MdlMng[144]; lpMdlMng++) {
+        for (lpMdlMng = &MdlMng[MDLMNG_OBJ]; lpMdlMng < &MdlMng[MDLMNG_ITEM]; lpMdlMng++) {
             if (lpMdlMng->bUse && lpMdlMng->Priority == 5)
 
                 sceVu0CopyVector(lpMdlMng->AmbientCol, Color);
@@ -1417,7 +1417,7 @@ static void SetCharaPriority(unsigned char Priority)
     VMDHEADPARAM *lpVmdHeadParam;
 
 
-    for (lpMdlMng = &MdlMng[144]; lpMdlMng < &MdlMng[219]; lpMdlMng++) {
+    for (lpMdlMng = &MdlMng[MDLMNG_ITEM]; lpMdlMng < &MdlMng[MDLMNG_DRAMA]; lpMdlMng++) {
 
 
 
@@ -1428,7 +1428,7 @@ static void SetCharaPriority(unsigned char Priority)
         if (lpVmdHeadParam && lpVmdHeadParam->AmbientID) {
             continue; }
 
-        if (lpMdlMng->lpMdlData->MdlType == 1 && CheckEneDead(lpMdlMng)) {
+        if (lpMdlMng->lpMdlData->MdlType == MDLTYPE_ENE && CheckEneDead(lpMdlMng)) {
             continue;
         }
         lpMdlMng->Priority = Priority;
@@ -1442,7 +1442,7 @@ static void SetCharaPriority(unsigned char Priority)
     }
 
 
-    for (lpMdlMng = &MdlMng[48]; lpMdlMng < &MdlMng[144]; lpMdlMng++) {
+    for (lpMdlMng = &MdlMng[MDLMNG_OBJ]; lpMdlMng < &MdlMng[MDLMNG_ITEM]; lpMdlMng++) {
         if (!lpMdlMng->bUse) {
             continue;
         }
@@ -1481,7 +1481,7 @@ static void ResetCharaPriority(unsigned char Priority)
 
 
 
-    for (lpMdlMng = &MdlMng[144]; lpMdlMng < &MdlMng[219]; lpMdlMng++) {
+    for (lpMdlMng = &MdlMng[MDLMNG_ITEM]; lpMdlMng < &MdlMng[MDLMNG_DRAMA]; lpMdlMng++) {
 
 
 
@@ -1496,7 +1496,7 @@ static void ResetCharaPriority(unsigned char Priority)
     }
 
 
-    for (lpMdlMng = &MdlMng[48]; lpMdlMng < &MdlMng[144]; lpMdlMng++) {
+    for (lpMdlMng = &MdlMng[MDLMNG_OBJ]; lpMdlMng < &MdlMng[MDLMNG_ITEM]; lpMdlMng++) {
         if (!lpMdlMng->bUse) {
             continue;
         }
@@ -1770,12 +1770,12 @@ void DrawGlareFilter(void)
     for (i = 0; i < 8; i++) {
 
         if (!(i & 1)) {
-            Fbp = 344;
-            Tbp = 10752;
+            Fbp = BUF_BP / 32 + 8;
+            Tbp = BUF_BP;
         }
         else {
-            Fbp = 336;
-            Tbp = 11008;
+            Fbp = BUF_BP / 32;
+            Tbp = BUF_BP + 256;
         }
 
         *lpCurDMA++ = GIF_EOP(3);
@@ -2678,7 +2678,7 @@ void CheckTVEffect(void)
     if (TVEffectMng.AlreadyOn == 0) {
 
 
-        if (GameSt.Pause == 1 || GameSt.GameMode == 2) {
+        if (GameSt.Pause == 1 || GameSt.GameMode == GAME_MODE_MENU) {
             TVEffectMng.WaitCounter++;
         }
         else {

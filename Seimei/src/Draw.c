@@ -45,7 +45,7 @@ typedef struct {
         x, y, z, w                                                                                 \
     }
 #define GS_SET_CLAMP(wms, wmt) ((wms) | ((wmt) << 2)) /* derived name */
-#define MDLMNG_MY 160                                 /* derived name */
+
 /* TexScroll of an object: from 200 on it scrolls an environment map; 100 is the scroll of an
    effect. */
 #define TEXSCROLL_ENV 200 /* derived name */
@@ -121,7 +121,7 @@ void DrawInit(void)
 
 
     SyncDCache(lpDrawMng, lpDrawMng + 1);
-    SyncDCache(MdlMng, &MdlMng[770]);
+    SyncDCache(MdlMng, &MdlMng[MDLMNG_MAX]);
 
 
 
@@ -297,7 +297,7 @@ static float GetScreenDist(float fov)
 
 void InitLightMat(void)
 {
-    if (GameSt.GameMode == 4) {
+    if (GameSt.GameMode == GAME_MODE_MINIGAME) {
         sceVu0CopyVector(sgLightMat[0], (sceVu0FVECTOR){0.1f, -0.2f, -0.1f, 1.0f});
         sceVu0CopyVector(sgLightMat[1], (sceVu0FVECTOR){0.0f, 0.0f, 0.0f, 0.0f});
         sceVu0CopyVector(sgLightMat[2], (sceVu0FVECTOR){1.0f, 2.0f, 1.0f, 1.0f});
@@ -593,7 +593,7 @@ void UpdateWorldMatrixWithAnim(struct _mdlmng *lpMdlMng, void *lpAnimCtrlSt,
     if (lpAnimCtrl->ClothJoint == 2)
         return;
 
-    if (!(lpAnimCtrl->Flag & 8))
+    if (!(lpAnimCtrl->Flag & ANIM_FLAG_NO_WORLD))
         sceVu0MulMatrix(lpMdlMng->lpObjMat[lpAnimCtrl->ObjId], ParentMat, lpAnimCtrl->LocalMat);
 
 
@@ -701,8 +701,8 @@ static void DrawVmdModel(struct _mdlmng *lpMdlMng)
 
 
     if (!lpMdlMng->bUse) return;
-    if ((lpDrawMng->DrawFlag & 1) && !lpVmdHead->lpHeadParam->Mirror) return;
-    if ((lpDrawMng->DrawFlag & 1) && lpMdlMng->flags.inhibit_mirror_sfx == 1) return;
+    if ((lpDrawMng->DrawFlag & DRAWFLAG_MIRROR) && !lpVmdHead->lpHeadParam->Mirror) return;
+    if ((lpDrawMng->DrawFlag & DRAWFLAG_MIRROR) && lpMdlMng->flags.inhibit_mirror_sfx == 1) return;
 
     lpCurDMA = lpMdlPacketMem;
 
@@ -717,7 +717,7 @@ static void DrawVmdModel(struct _mdlmng *lpMdlMng)
 
     *lpCurDMA++ = 0;
     *lpCurDMA++ = VIF_UNPACK(V4_32, 1, 0);
-    if (!(lpDrawMng->DrawFlag & 2))
+    if (!(lpDrawMng->DrawFlag & DRAWFLAG_16))
         sceVu0CopyVector(*((sceVu0FVECTOR *)lpCurDMA)++, lpDrawMng->FogParam);
     else
         sceVu0CopyVector(*((sceVu0FVECTOR *)lpCurDMA)++, lpDrawMng->FogParam16);
@@ -784,7 +784,7 @@ static void DrawVmdModel(struct _mdlmng *lpMdlMng)
     *lpCurDMA++ = 0;
     *lpCurDMA++ = 0;
 
-    if (!(lpDrawMng->DrawFlag & 2)) {
+    if (!(lpDrawMng->DrawFlag & DRAWFLAG_16)) {
 
 
         *lpCurDMA++ = DMA_CNT(3);
@@ -841,7 +841,7 @@ static void DrawVmdModel(struct _mdlmng *lpMdlMng)
             struct _mdlmng *lpLightTarget = lpMdlMng;
 
 
-            if (lpMdlMng->lpMdlData->MdlType == 7) lpLightTarget = &MdlMng[MDLMNG_MY];
+            if (lpMdlMng->lpMdlData->MdlType == MDLTYPE_WEP) lpLightTarget = &MdlMng[MDLMNG_MY];
 
             CheckPointLightValid(lpLightTarget, NULL, 0);
             lpPointLightMng = GetPointLightMng();
@@ -926,7 +926,7 @@ static void DrawVmdModel(struct _mdlmng *lpMdlMng)
     lpVmdObj = lpVmdHead->lpObject;
     while (lpVmdObj) {
         if (lpVmdObj->GeomObjectId != -1)
-            if (!(lpDrawMng->DrawFlag & 1) || lpVmdObj->lpObjParam->Mirror)
+            if (!(lpDrawMng->DrawFlag & DRAWFLAG_MIRROR) || lpVmdObj->lpObjParam->Mirror)
 
                 if (CheckDrawMyWrist(lpMdlMng, lpVmdObj->ObjectId))
 
@@ -951,7 +951,7 @@ static void DrawVmdModel(struct _mdlmng *lpMdlMng)
 
 
 
-    if (!(lpDrawMng->DrawFlag & 2)) {
+    if (!(lpDrawMng->DrawFlag & DRAWFLAG_16)) {
 
 
         *lpCurDMA++ = DMA_CNT(2);
@@ -1984,35 +1984,35 @@ unsigned int CheckDrawModel(struct _mdlmng *lpMdlMng)
     if (lpMdlMng->bErase) return 0;
     if (lpMdlMng->Alpha == 0.0f) return 0;
 
-    if (GameSt.GameMode == 4) return 1;
+    if (GameSt.GameMode == GAME_MODE_MINIGAME) return 1;
 
     switch (lpMdlMng->lpMdlData->MdlType) {
-    case 0:
-    case 5:
-    case 8:
-    case 9:
+    case MDLTYPE_MY:
+    case MDLTYPE_DRAMA:
+    case MDLTYPE_8:
+    case MDLTYPE_MENU:
         break;
-    case 1:
+    case MDLTYPE_ENE:
         if (CheckBackOfCamera(lpMdlMng->Pos)) return 0;
         if (lpMdlMng->bEraseByMapDraw) return 0;
         break;
 
-    case 2:
+    case MDLTYPE_EQUIP:
         if (CheckBackOfCamera(lpMdlMng->Pos)) return 0;
         if (lpMdlMng->sceneNo != GameSt.sceneNo) return 0;
         if (lpMdlMng->bEraseByMapDraw) return 0;
         break;
-    case 3:
+    case MDLTYPE_MAP:
         if (!CheckDrawMapByCamParam(lpMdlMng - MdlMng)) return 0;
         break;
-    case 6:
-        if ((lpDrawMng->DrawFlag & 1) && lpMdlMng->flags.inhibit_mirror_sfx) return 0;
+    case MDLTYPE_SFX:
+        if ((lpDrawMng->DrawFlag & DRAWFLAG_MIRROR) && lpMdlMng->flags.inhibit_mirror_sfx) return 0;
         break;
-    case 4:
-    case 10:
+    case MDLTYPE_OBJ:
+    case MDLTYPE_ITEM:
         if (lpMdlMng->bEraseByMapDraw) return 0;
         break;
-    case 7:
+    case MDLTYPE_WEP:
 
 
         if (MdlMng[MDLMNG_MY].bErase) return 0;
@@ -2335,7 +2335,7 @@ void MakePresetMdlMatrix(struct _mdlmng *lpMdlMng)
         MAKE_MATRIX(lw_mat, lpMdlMng->Pos, lpMdlMng->Ang, lpMdlMng->Scl);
         UpdateWorldMatrixNoAnim(lpMdlMng, lw_mat);
 
-        if (lpMdlMng->lpMdlData->MdlType != 7)
+        if (lpMdlMng->lpMdlData->MdlType != MDLTYPE_WEP)
 
 
             lpMdlMng->bPresetMatrix = 1; }
@@ -2351,12 +2351,12 @@ int CheckDramaDrawModel(struct _mdlmng *lpMdlMng)
     if (GetDramaFreeFlag()) return 0;
 
     switch (lpMdlMng->lpMdlData->MdlType) {
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 8:
-    case 10:
+    case MDLTYPE_MAP:
+    case MDLTYPE_OBJ:
+    case MDLTYPE_DRAMA:
+    case MDLTYPE_SFX:
+    case MDLTYPE_8:
+    case MDLTYPE_ITEM:
         return 1;
     }
     return 0;
@@ -2372,8 +2372,8 @@ int CheckRiddleDrawModel(struct _mdlmng *lpMdlMng)
     if (GetRiddleFreeState()) return 0;
 
     switch (lpMdlMng->lpMdlData->MdlType) {
-    case 5:
-    case 8:
+    case MDLTYPE_DRAMA:
+    case MDLTYPE_8:
         return 1;
     }
     return 0;

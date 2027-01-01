@@ -50,7 +50,7 @@ static void InitS0009Event000(EVENT_MNG_ST *lpEvent)
 
 
 
-    ObjIndex = GetMdlMngIndexByCtrlId(1, 1);
+    ObjIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, 1);
     lpEvent->lpMdl[0] = &lpObj[ObjIndex];
 
     if (GameSt.PlayerId != 1 || CheckEventFlag(1354)) {

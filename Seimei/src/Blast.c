@@ -66,7 +66,7 @@ void SetBlast(float power, float frame, float *Pos0, float *Pos1, int HeartAdd)
 {
 
     BLAST_MNG *lpBlast = BlastMng;
-    struct _mdlmng *lpMy = &MdlMng[160];
+    struct _mdlmng *lpMy = &MdlMng[MDLMNG_MY];
     MY_CTRL *lpCtrl;
     if (!lpBlast || lpBlast->bUse) { return; }
 
@@ -144,7 +144,7 @@ void UpdateBlast(void)
             sceVu0Normalize(lpBlast->Dir, lpBlast->Dir);
             sceVu0ScaleVector(lpBlast->Dir, lpBlast->Dir, lpBlast->Power);
             if (lpBlast->Frame <= 0.0f) {
-                lpMy = &MdlMng[160];
+                lpMy = &MdlMng[MDLMNG_MY];
 
 
                 if (!GameSt.GameMode) {
