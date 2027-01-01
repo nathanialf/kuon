@@ -39,7 +39,7 @@ it.
 | Derived text without bytes | "Rulings by the heuristic", 4 and 5; "The sound author's compiled-out debug message" and "The sound files landed"; "FontReplaceUnicode landed"; "PtclMng.c landed"; "The prototype has every function from source" (2026-12-31) | the earlier records on `PtclMng.c`; "Three one-function holds" |
 | Audit | "The audit's first pass: what was removed" (2026-12-31); `docs/AUDIT.md` | the counts and texts it names in "The sound files landed", "FontReplaceUnicode landed" and "What was left of `.debug`" |
 | Where the sources stand | "`Seimei/` stands at the root" (2026-12-31) | "Planned: `src/Seimei/` moves to `Seimei/`" |
-| IOP modules | "The IOP modules wait for their compiler" (2027-01-01); `docs/IRX.md` | |
+| IOP modules | "The IOP modules are not targets" (2027-01-01); `docs/IRX.md` | "The IOP modules wait for their compiler" |
 | Open | D3b on libkernl's assembler | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
 
 ## D1 The game's compiler: Metrowerks mwccps2 3.0 build 38, `-O4,p`
@@ -2577,3 +2577,14 @@ that compiler is at hand:
 2. No target, gate or stub is added until a function comes from source: a module
    put together from the user's own bytes passes its SHA-1 and proves nothing.
 3. No stand-in compiler: the EE compiler's output is not turned into R3000 code.
+
+### The IOP modules are not targets (2027-01-01)
+
+Supersedes "The IOP modules wait for their compiler" of the same day. The
+maintainer withdrew the four modules as targets: ICO's disc carries an IOP module
+that is not one of SCE's stock names (`SNDN2DRV.IRX`, 20941 bytes, in the directory
+of the Korean image; who built it is not examined) and ICO, whose shape this
+repository takes (F20), does not build it. The scope stays the boot ELF of each
+version. `docs/IRX.md` and `tools/irx_survey.py` stay as the record of what was
+measured; no source, target, gate or compiler for the IOP is added, and the search
+for CodeWarrior's IOP compiler stopped.

@@ -159,8 +159,7 @@ read from the tree on 2026-12-31: done, partly or open.
   tags go on are there (F20). Before tagging: the review sweeps end on `main`, then
   `tools/carry_to_branch.sh tree all`; the tag goes on each branch's tip.
 - **F12 Join.** Branch `usa` joins `main` (D7), and any later target (another
-  region's disc, or the disc's FromSoftware IRX modules `FSSD.IRX`,
-  `FSSDIVAG.IRX`, `FSSDSYTH.IRX`, `FSMFSTRM.IRX`) the same way, as ICO's did:
+  region's disc) the same way, as ICO's did:
   its differences inline in the shared files as `VERSION_<SLUG>` blocks, never
   a per-target copy; its slug in `tools/kuon_version.py`; its progress on the
   dashboard. Done for `usa`: 3856 of 3856 functions from the shared sources
@@ -178,9 +177,9 @@ read from the tree on 2026-12-31: done, partly or open.
   `docs/jpn/DIFFERENCES.md`; its last function, `RhrCheckHit`, needed the 31st
   `inline` definition (`docs/INLINE_PROOF.md`, case F).
   `tools/quick_diff.py` works on a stripped ELF, with the names of the relay table.
-  Open for the four IRX modules, targets by the maintainer's ruling of 2027-01-01:
-  surveyed, 298 of 301 functions equal between their two versions, nothing built.
-  They wait for CodeWarrior's IOP compiler (`docs/IRX.md`, "The toolchain").
+  The four IRX modules are not targets (maintainer, 2027-01-01: ICO's disc has an
+  IOP module of its own too and ICO does not build it): surveyed, nothing built
+  (`docs/IRX.md`).
 - **F20 The repository's end shape is ICO's** (maintainer, 2026-12-31).
   When the prototype is whole, the other versions follow, one after the
   other, each carrying over as much as possible from those before it

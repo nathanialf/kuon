@@ -119,9 +119,9 @@ Building it needs `aug2`'s disc too.
 
 Every other known version is under "Known versions". The FromSoftware
 IRX modules on the disc (`FSSD.IRX`, `FSSDIVAG.IRX`, `FSSDSYTH.IRX`,
-`FSMFSTRM.IRX`) are targets too by the maintainer's ruling of 2027-01-01, and none is
-built: they were made with CodeWarrior's IOP compiler, which is not at hand
-(`docs/IRX.md`). `aug2`, `jpn` and `kor` carry them with their symbol tables
+`FSMFSTRM.IRX`) are not targets (maintainer, 2027-01-01): the scope is ICO's, the boot ELF, and
+ICO does not build the IOP module of its own disc either. They were surveyed
+(`docs/IRX.md`): made with CodeWarrior's IOP compiler, which is not at hand. `aug2`, `jpn` and `kor` carry them with their symbol tables
 ("Known versions"). `usa`, `pal`, `jpn` and `kor` have joined `main`, their
 differences inline in the shared files as `VERSION_<SLUG>` blocks, never a
 per-target copy (D7, `docs/FINISHING.md` F12); any later target joins the same
