@@ -67,7 +67,8 @@ In the file the debug information names. `C:\cs4\Seimei\src\Pad.c` is
 `src/menu`, `src/Sound`, `src/MiniGame`, `src/FrontEnd`, `fslib/lib`, `lib`).
 `tools/build.sh debug` writes `baserom/aug2/debug/tu_map.txt`: every source
 file with its address range, functions and lines. `src/unknown/`,
-`src/include/unknown.h` and one-function files exist on branch `usa` only.
+`src/include/unknown.h` and one-function files exist only in the history of
+branch `usa` (`12c67cd`).
 
 In the file, functions stand in the order of their source lines, which is
 the reverse of their address order (D8: deferred inlining; the exception is
@@ -152,7 +153,7 @@ matching branch it starts at step 1.
 
 Each of these was measured against a base; the function or file named is the
 evidence. A `FUN_<addr>` and a file under `src/unknown/` are on branch `usa`
-and its addresses are the retail ELF's. Add to the list only with a
+at `12c67cd` and its addresses are the retail ELF's. Add to the list only with a
 measurement.
 
 - Functions come out in the reverse of their source order (`-inline
@@ -322,8 +323,8 @@ available:
 - **Matched siblings.** A function already in the tree with the same shape
   is a worked example of the source form that produces it; grep
   `docs/COOKBOOK.md`, `Seimei/` and `src/` before writing C for a shape.
-- **The retail source.** Branch `usa` holds functions written from the
-  stripped ELF. They are drafts here: their names and types give way to the
+- **The retail source.** Branch `usa` at `12c67cd` holds functions written
+  from the stripped ELF. They are drafts here: their names and types give way to the
   debug information.
 - **The base's bytes.** What the developer's build emitted for other
   functions of the same file or the same idiom.

@@ -34,8 +34,7 @@ main() {
     mode="${1:-}"
     shift || true
     if [[ "$mode" != layer && "$mode" != tree ]] || [[ $# -eq 0 ]]; then
-        sed -n '2,/^# ====.*$/{/^#/p}' "$0" >&2
-        sed -n '5,10p' "$0" >&2
+        sed -n '2,/^set /{/^#/p}' "$0" >&2
         return 2
     fi
     local py=".venv/bin/python -I" shared
@@ -71,7 +70,7 @@ main() {
         fi
         # Given the files by name the scanners read them all, not the staged ones.
         FILES="$(git ls-files)" tools/check_no_rom.sh
-        git ls-files -- Seimei src | grep -E '\.(c|h)$' | xargs $py tools/check_dev_native.py
+        git ls-files -- Seimei src | grep -E '\.(c|h)$' | xargs $py tools/check_dev_native.py | grep -v ': ALLOWED '
         git ls-files -- Seimei src | grep -E '\.(c|h)$' | xargs $py tools/check_content.py
         tools/build.sh gate-all
         tools/build.sh progress
@@ -81,7 +80,7 @@ main() {
         else
             git commit --quiet -m "$slug: the target's tree and the shared layer as main has them ($at)" ${WHY:+-m "$WHY"}
         fi
-        MAIN_REF="$ref" tools/check_shared_layer.sh
+        MAIN_REF="$at" tools/check_shared_layer.sh
         echo "carry_to_branch: $branch is at $(git rev-parse --short HEAD)"
     done
     git switch --quiet "$home"
