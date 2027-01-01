@@ -2,44 +2,35 @@
 #include <reent.h>
 #include <stdlib.h>
 #include <libc_internal.h>
+#include <stdio.h>
 
 int __swsetup(Fil *fp)
 {
-    do {
-        if (fp->data == 0) {
-            fp->data = _impure_ptr;
-        }
-        if (!fp->data->sdidinit) {
-            __sinit(fp->data);
-        }
-    } while (0);
+    CHECK_INIT(fp);
 
-    if ((fp->flags & 8) == 0) {
-        if ((fp->flags & 0x10) == 0) {
-            return -1;
+    if ((fp->flags & __SWR) == 0) {
+        if ((fp->flags & __SRW) == 0) {
+            return EOF;
         }
-        if (fp->flags & 4) {
-            if (fp->ub.base != 0) {
-                if (fp->ub.base != fp->ubuf) {
-                    _free_r(fp->data, fp->ub.base);
-                }
-                fp->ub.base = 0;
+        if (fp->flags & __SRD) {
+            if (HASUB(fp)) {
+                FREEUB(fp);
             }
-            fp->flags &= ~0x24;
+            fp->flags &= ~(__SRD | __SEOF);
             fp->r = 0;
             fp->p = fp->bf.base;
         }
-        fp->flags |= 8;
+        fp->flags |= __SWR;
     }
 
     if (fp->bf.base == 0) {
         __smakebuf(fp);
     }
-    if (fp->flags & 1) {
+    if (fp->flags & __SLBF) {
         fp->w = 0;
         fp->lbfsize = -fp->bf.size;
     } else {
-        fp->w = (fp->flags & 2) ? 0 : fp->bf.size;
+        fp->w = (fp->flags & __SNBF) ? 0 : fp->bf.size;
     }
     return 0;
 }

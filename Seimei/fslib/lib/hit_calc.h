@@ -1,6 +1,6 @@
 /*
- * hit_calc.h: declarations of hit_calc.c. The image does not name the header; its name is derived from
- * the source file's.
+ * hit_calc.h: declarations of hit_calc.c. The image does not name the header; its name is derived
+ * from the source file's.
  */
 #ifndef HIT_CALC_H
 #define HIT_CALC_H

@@ -229,7 +229,7 @@ void ClearZBuffer(void)
     *lpCurDMA++ = VIF_DIRECTHL(4);
 
     *lpCurDMA++ = 1;
-    *lpCurDMA++ = 0x10034000;
+    *lpCurDMA++ = GIF_PRIM(1, 6);
     *lpCurDMA++ = 14;
     *lpCurDMA++ = 0;
 
@@ -237,7 +237,7 @@ void ClearZBuffer(void)
     *((unsigned long *)lpCurDMA)++ = GS_TEST_1;
 
     *lpCurDMA++ = 2;
-    *lpCurDMA++ = 0x14000000;
+    *lpCurDMA++ = GIF_REGLIST(1);
     *lpCurDMA++ = 4;
     *lpCurDMA++ = 0;
 

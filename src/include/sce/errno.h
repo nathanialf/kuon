@@ -8,6 +8,9 @@
 #ifndef SCE_LIBC_ERRNO_H
 #define SCE_LIBC_ERRNO_H
 
+#define ENOMEM 12
+#define ERANGE 34
+
 extern int errno;
 int *__errno(void);
 

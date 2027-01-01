@@ -11,6 +11,23 @@
 #include "sce/libvu0.h"
 #include "../MiniGame/MGSprite.h"
 
+enum { BLEND_ALPHA, BLEND_ADD, BLEND_SUB, BLEND_COPY }; /* derived names */
+
+enum { FVF_COLOR = 1, FVF_TEX = 2, FVF_NORMAL = 4, FVF_POS = 8 }; /* derived names */
+
+/* the GS's primitives (derived names) */
+#define PRIM_TRISTRIP 4
+#define PRIM_TRIFAN 5
+
+/* a vertex of SfxDraw_DrawIndexedPrimitive3 with colour, texture and position */
+struct VERT_ST_ {
+    float stq[3];      /* 0 */
+    unsigned int rgba; /* 12 */
+    sceVu0FVECTOR pos; /* 16 */
+};
+
+#define IDX_INHIBIT 0x8000 /* derived name: the bit of an index that restarts the strip */
+
 void SfxDraw_SetBlendType(unsigned short type_);
 void SfxDraw_SetTexWrapMode(unsigned short mode_);
 void SfxDraw_SetColor(unsigned int rgba_);

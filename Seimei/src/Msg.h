@@ -9,6 +9,8 @@
 #include "MsgFile.h"
 #include "sce/libvu0.h"
 
+#define MSG_SELECT_MAX 64 /* derived name */
+
 enum _MSG_STATE_EN {
     MSG_MNG__MSG_STATE__NONE,
     MSG_MNG__MSG_STATE__EXEC_START,
@@ -61,7 +63,7 @@ struct _MSG_MNG_ST {
     int befor_select;
     int select;
     int select_num;
-    unsigned short *aSelectPtr[64];
+    unsigned short *aSelectPtr[MSG_SELECT_MAX];
     int msg_clear_counter;
 };
 

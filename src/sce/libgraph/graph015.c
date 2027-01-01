@@ -1,9 +1,8 @@
 /* libgraph.a member graph015.o */
 #include <eekernel.h>
 #include <eestruct.h>
+#include <eetypes.h>
 #include <libgraph.h>
-
-typedef unsigned int u128 __attribute__((mode(TI))); /* derived name */
 
 int sceGsSetDefLoadImage(sceGsLoadImage *di, short dbp, short dbw, short dpsm, short dsax,
                          short dsay, short rrw, short rrh)
@@ -39,7 +38,7 @@ int sceGsSetDefLoadImage(sceGsLoadImage *di, short dbp, short dbw, short dpsm, s
         scePrintf("sceGsSetDefLoadImage: too big size\r\n");
         return 0;
     }
-    *(u128 *)&di->giftag0 = 0;
+    *(u_long128 *)&di->giftag0 = 0;
     di->giftag0.NLOOP = 4;
     di->giftag0.NREG = 1;
     di->giftag0.REGS0 = 0xE;
@@ -52,7 +51,7 @@ int sceGsSetDefLoadImage(sceGsLoadImage *di, short dbp, short dbw, short dpsm, s
     di->trxregaddr = 0x52;
     *(long *)&di->trxdir = 0;
     di->trxdiraddr = 0x53;
-    *(u128 *)&di->giftag1 = 0;
+    *(u_long128 *)&di->giftag1 = 0;
     di->giftag1.NLOOP = size;
     di->giftag1.EOP = 1;
     di->giftag1.FLG = 2;

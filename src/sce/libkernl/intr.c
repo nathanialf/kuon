@@ -1,11 +1,7 @@
 /* libkernl.a(intr.o) */
 #include <eekernel.h>
+#include <eeregs.h>
 #include <libkernl_internal.h>
-
-/* COP0 Status ($12): bit 0 = IE, the interrupt enable, bit 16 = EIE, which
-   DIntr and EIntr switch */
-#define STATUS_IE 1        /* derived name */
-#define STATUS_EIE 0x10000 /* derived name */
 
 int QueryIntrContext(void)
 {

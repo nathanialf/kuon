@@ -9,6 +9,11 @@
 
 #include <stdarg.h>
 
+#define BUFSIZ 1024
+#define EOF (-1)
+
+#define SEEK_END 2
+
 struct Fil; /* reent.h's stream record */
 
 int printf(const char *fmt, ...);

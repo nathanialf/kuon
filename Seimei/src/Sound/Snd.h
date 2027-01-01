@@ -54,22 +54,13 @@ typedef enum {
 #define SND_BANK_MAX 16   /* derived name */
 #define SND_SE_ID_MAX 128 /* derived name */
 
-/*
- * A debug message, compiled out. The text of the messages is not in the image; that there were such
- * statements is read from it: PauseVagStm and _TransBankData_EE2SPU are called, not expanded, because
- * they hold that many statements, and StopVagStm has a line row for one. Derived name.
- */
+/* A debug message, compiled out; what the messages say is not known. Derived name. */
 #define DEBUG_PRINT() ((void)0)
 
 #define SND_DEBUG 0 /* whether SND_CHECK reports; derived name */
 
-/*
- * Checks a condition, reports the failure in a debug build and returns. Derived names. The image
- * shows a macro: _GetBankInfo and SND_LoadSecFromFile have a line row for a check where only a loop or
- * block around the test gives one; and SND_SetMode, SND_SqStop, _Proc2D and _Proc3D are called, not
- * expanded, because each check holds that many statements. A check that shows neither is a plain if.
- * What it reports is not known.
- */
+/* Checks a condition, reports the failure in a debug build and returns; what it reports is not
+   known. Derived names. */
 #define SND_CHECK(expr, ret)                                                                       \
     do {                                                                                           \
         if (!(expr)) {                                                                             \

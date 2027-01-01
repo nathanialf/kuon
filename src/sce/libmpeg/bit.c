@@ -5,22 +5,22 @@
 
 static void _sysbitFlush(SysBit *bs, int n);
 
-void _sysbitInit(int *bs, int base, int wrap, int size)
+void _sysbitInit(SysBit *bs, unsigned char *base, unsigned char *wrap, int size)
 {
-    bs[2] = base;
-    bs[3] = base;
-    *(long long *)bs = 0;
-    bs[4] = 0;
-    *(long long *)(bs + 6) = 0;
-    bs[8] = wrap;
-    bs[9] = wrap + size;
-    bs[10] = size;
-    _sysbitFlush((SysBit *)bs, 0);
+    bs->base = base;
+    bs->p = base;
+    bs->buf = 0;
+    bs->cnt = 0;
+    bs->pos = 0;
+    bs->wrap = wrap;
+    bs->end = wrap + size;
+    bs->size = size;
+    _sysbitFlush(bs, 0);
 }
 
-int _sysbitNext(void *bs, int n)
+int _sysbitNext(SysBit *bs, int n)
 {
-    return *(unsigned long long *)bs >> (64 - n);
+    return bs->buf >> (64 - n);
 }
 
 static void _sysbitFlush(SysBit *bs, int n)
@@ -37,40 +37,38 @@ static void _sysbitFlush(SysBit *bs, int n)
     bs->pos += n;
 }
 
-int _sysbitGet(int *self, int n)
+int _sysbitGet(SysBit *bs, int n)
 {
-    int ret = _sysbitNext(self, n);
-    _sysbitFlush((SysBit *)self, n);
+    int ret = _sysbitNext(bs, n);
+    _sysbitFlush(bs, n);
     return ret;
 }
 
-int _sysbitMarker(int *self)
+int _sysbitMarker(SysBit *bs)
 {
-    int ret = _sysbitNext(self, 1);
-    _sysbitFlush((SysBit *)self, 1);
+    int ret = _sysbitNext(bs, 1);
+    _sysbitFlush(bs, 1);
     return ret;
 }
 
-void _sysbitJump(int *bs, int bytes)
+void _sysbitJump(SysBit *bs, int bytes)
 {
-    long long x = *(long long *)(bs + 6) + (bytes << 3);
-    int v;
-    *(long long *)bs = 0;
-    bs[4] = 0;
-    *(long long *)(bs + 6) = x;
-    v = bs[2] + (int)(x >> 3);
-    bs[3] = v;
-    if ((unsigned int)v >= (unsigned int)bs[9]) {
-        bs[3] = v - bs[10];
+    bs->buf = 0;
+    bs->cnt = 0;
+    bs->pos += bytes << 3;
+    bs->p = bs->base + (bs->pos >> 3);
+    if (bs->p >= bs->end) {
+        bs->p -= bs->size;
     }
-    _sysbitFlush((SysBit *)bs, 0);
+    _sysbitFlush(bs, 0);
 }
 
-int _sysbitPtr(int *bs, int bits)
+unsigned char *_sysbitPtr(SysBit *bs, int bits)
 {
-    int v = bs[2] + (bits >> 3);
-    if ((unsigned int)v >= (unsigned int)bs[9]) {
-        v -= bs[10];
+    unsigned char *p = bs->base + (bits >> 3);
+
+    if (p >= bs->end) {
+        p -= bs->size;
     }
-    return v;
+    return p;
 }

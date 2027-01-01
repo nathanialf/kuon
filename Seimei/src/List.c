@@ -425,7 +425,7 @@ int ListMng_AddList(struct _LIST_MNG_ST *pListMng, unsigned char *pData)
     return -1;
 
 }
-/* Puts a node ahead of the one before it.  Derived name: the image has no copy of this function. */ static void ListMng_ExchangeNode(struct _LIST_MNG_ST *pListMng, int now_node_id, int prev_node_id)
+static void ListMng_ExchangeNode(struct _LIST_MNG_ST *pListMng, int now_node_id, int prev_node_id) /* derived name: puts a node ahead of the one before it */
 {
     pListMng->pList[now_node_id].prev = pListMng->pList[prev_node_id].prev;
     pListMng->pList[prev_node_id].next = pListMng->pList[now_node_id].next;

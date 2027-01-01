@@ -1,9 +1,9 @@
 /*
  * src/fslib/fsmpg/copy2area.h
  *
- * An address's uncached view, and copy2area: copy the two runs s0, s1 into the two areas d0, d1 as one run into one
- * area; nothing is copied when they do not fit.  The file and function names
- * are derived.
+ * An address's uncached view, and copy2area, which copies the two runs ps0, ps1
+ * into the two areas pd0, pd1 as one run into one area; nothing is copied when
+ * they do not fit.  The file and function names are derived.
  */
 
 #ifndef COPY2AREA_H

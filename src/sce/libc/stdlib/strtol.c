@@ -3,12 +3,8 @@
 #include <string.h>
 #include <reent.h>
 #include <ctype.h>
+#include <errno.h>
 
-/* libc.a member strtol.o: this is the reentrant worker `strtol` calls, i.e.
-   newlib's _strtol_r.  _strtoul_r sits in the
-   strtoul.o member. */
-
-#define ERANGE 34
 #define LONG_MAX 0x7FFFFFFFFFFFFFFFL
 #define LONG_MIN (-LONG_MAX - 1L)
 

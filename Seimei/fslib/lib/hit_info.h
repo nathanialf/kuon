@@ -1,6 +1,6 @@
 /*
- * hit_info.h: declarations of hit_info.c. The image does not name the header; its name is derived from
- * the source file's.
+ * hit_info.h: declarations of hit_info.c. The image does not name the header; its name is derived
+ * from the source file's.
  */
 #ifndef HIT_INFO_H
 #define HIT_INFO_H

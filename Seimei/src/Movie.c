@@ -9,6 +9,7 @@
 #include "String.h"
 #include "VagStm.h"
 #include "Vu1.h"
+#include "../../src/fslib/fsmmo/fsmmo.h"
 #include "../../src/fslib/fsmpg/fsmpg.h"
 #include "sce/stdio.h"
 #include "sce/string.h"
@@ -26,7 +27,6 @@ static unsigned char *MovieFilePath[5] = {
     (unsigned char *)"ending01.pss", (unsigned char *)"ending02.pss",
     (unsigned char *)"mid.pss",
 };
-
 static unsigned char *MovieFilePathEnglish[5] = {
     (unsigned char *)"opening.pss",  (unsigned char *)"ending0e.pss",
     (unsigned char *)"ending1e.pss", (unsigned char *)"ending2e.pss",
@@ -53,7 +53,7 @@ static int PlayMovie(unsigned char *lpPath);
 static void LoadMovieMessage(int MovieId);
 static void SetMovieMessageMovie(void);
 static void ClearMovieMessage(void);
-static void _MovieMessage(int);
+static void _MovieMessage(int frame);
 
 
 static int InitMovie(void *lpWork)
@@ -262,7 +262,7 @@ int SetKuonMovie(int MovieId)
     }
 
 
-    if (GameSt.VoiceLanguage == 1)
+    if (GameSt.VoiceLanguage == VOICE_ENGLISH)
         Play = PlayMovie(MovieFilePathEnglish[MovieId]);
 
     else
@@ -288,7 +288,7 @@ int SetKuonMovie(int MovieId)
 
 
 
-static void _MovieMessage(int)
+static void _MovieMessage(int frame)
 {
 
 

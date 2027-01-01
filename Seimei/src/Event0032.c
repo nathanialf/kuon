@@ -61,14 +61,14 @@ static void InitS0032Event000(EVENT_MNG_ST *lpEvent)
 {
     if (GameSt.PlayerId != 1 || CheckEventFlag(1742))
     {
-        FreeMdlMng(&MdlMng[GetMdlMngIndexByCtrlId(1, 17) + MDLMNG_OBJ]);
-        FreeMdlMng(&MdlMng[GetMdlMngIndexByCtrlId(1, 18) + MDLMNG_OBJ]);
+        FreeMdlMng(&MdlMng[GetMdlMngIndexByCtrlId(PARTS_OBJ, 17) + MDLMNG_OBJ]);
+        FreeMdlMng(&MdlMng[GetMdlMngIndexByCtrlId(PARTS_OBJ, 18) + MDLMNG_OBJ]);
         lpEvent->State[0] = 3;
         SetEventFlag(1742);
     }
     else
     {
-        lpEvent->lpMdl[0] = &MdlMng[GetMdlMngIndexByCtrlId(1, 18) + MDLMNG_OBJ];
+        lpEvent->lpMdl[0] = &MdlMng[GetMdlMngIndexByCtrlId(PARTS_OBJ, 18) + MDLMNG_OBJ];
 
         lpEvent->lpMdl[0]->bErase = 1;
         lpEvent->State[0] = 0;
@@ -93,9 +93,9 @@ static void PlayS0032Event000(EVENT_MNG_ST *lpEvent)
             lpEvent->lpMdl[0]->bErase = 0;
             ChangeAnimParam(lpEvent->lpMdl[0], 1, 0.0f);
 
-            FreeMdlMng(&MdlMng[GetMdlMngIndexByCtrlId(1, 17) + MDLMNG_OBJ]);
+            FreeMdlMng(&MdlMng[GetMdlMngIndexByCtrlId(PARTS_OBJ, 17) + MDLMNG_OBJ]);
 
-            SetCamCtrlMode(1);
+            SetCamCtrlMode(CAM_CTRL_EVENT);
 
             SetCameraPos((sceVu0FVECTOR){20.9f, -1.8f, -9.3f, 1.0f});
             SetCameraAng((sceVu0FVECTOR){DEG2RAD(-14.0f), DEG2RAD(186.0f), 0.0f, 0.0f});
@@ -109,7 +109,7 @@ static void PlayS0032Event000(EVENT_MNG_ST *lpEvent)
             FreeMdlMng(lpEvent->lpMdl[0]);
             lpEvent->State[0] = 3;
 
-            SetCamCtrlMode(0);
+            SetCamCtrlMode(CAM_CTRL_PATH);
             SetEventFlag(1742);
 
             SetEventFlag(1328);
@@ -121,7 +121,7 @@ static void PlayS0032Event000(EVENT_MNG_ST *lpEvent)
     case 2:
         if (KnMsgMng_CheckMsgNone())
         {
-            SetCamCtrlMode(0);
+            SetCamCtrlMode(CAM_CTRL_PATH);
             lpEvent->State[0] = 0;
         }
         break;
@@ -141,7 +141,7 @@ static void ActiS0032Event000(EVENT_MNG_ST *lpEvent, unsigned int Id)
 {
     if (!lpEvent->State[0] && Id == 1)
     {
-        SetCamCtrlMode(1);
+        SetCamCtrlMode(CAM_CTRL_EVENT);
 
         SetCameraPos((sceVu0FVECTOR){20.9f, -1.8f, -9.3f, 1.0f});
         SetCameraAng((sceVu0FVECTOR){DEG2RAD(-14.0f), DEG2RAD(186.0f), 0.0f, 0.0f});

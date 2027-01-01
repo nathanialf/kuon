@@ -2,9 +2,6 @@
 #include <math_private.h>
 #include <math.h>
 
-/* fdlibm's constant table: the member's whole .rodata (0x10, four words in
- * declaration order).  The code loads each one as an immediate, so the table
- * is referenced by nothing. */
 static const float two25 = 3.355443200e+07, /* 0x4c000000 */
     twom25 = 2.9802322388e-08,              /* 0x33000000 */
     huge = 1.0e+30, tiny = 1.0e-30;

@@ -44,7 +44,7 @@ int SND_SecLoadPlayer(int id)
 
 
 
-    if (GameSt.VoiceLanguage == 0)
+    if (GameSt.VoiceLanguage == VOICE_JAPANESE)
         sprintf((char *)aFileName, "sound\\char\\c%03d.sec", id);
     else
         sprintf((char *)aFileName, "sound\\char\\c%03de.sec", id);
@@ -70,7 +70,7 @@ int SND_SecLoadMap(int id)
 
 
 
-    if (GameSt.VoiceLanguage == 0)
+    if (GameSt.VoiceLanguage == VOICE_JAPANESE)
         sprintf((char *)aFileName, "sound\\map\\s%04d.sec", id);
     else
         sprintf((char *)aFileName, "sound\\map\\s%04de.sec", id);
@@ -82,7 +82,7 @@ int SND_SecLoadMap(int id)
 
 
 
-    if (GameSt.VoiceLanguage == 0)
+    if (GameSt.VoiceLanguage == VOICE_JAPANESE)
         sprintf((char *)aFileName, "sound\\ene\\s%04d_e.sec", id);
     else
         sprintf((char *)aFileName, "sound\\ene\\s%04d_ee.sec", id);
@@ -115,7 +115,7 @@ int SND_SecLoadSpirit(int button, int id)
 
 
 
-    if (GameSt.VoiceLanguage == 0)
+    if (GameSt.VoiceLanguage == VOICE_JAPANESE)
         sprintf((char *)aFileName, "sound\\per\\p%03d.sec", id);
     else
         sprintf((char *)aFileName, "sound\\per\\p%03de.sec", id);

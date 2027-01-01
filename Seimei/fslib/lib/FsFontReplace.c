@@ -4,13 +4,13 @@
  * A formatted text in UTF-16: the format and its strings go through UTF-8.
  */
 #include "FsFontReplace.h"
+#include "FsFont.h"
 #include "sce/stdio.h"
 #include "stdarg.h"
 
 /* fscconv.c */
 int FsCConvUTF16To8(char *, unsigned short *);
 int FsCConvUTF8To16(unsigned short *, char *);
-
 
 
 
@@ -72,7 +72,7 @@ int FontReplaceUnicode(unsigned short *destStr, unsigned short *fmtStr, char *va
     pUTF8 = tmpUTF8;
     ret = FsCConvUTF16To8(pUTF8, fmtStr);
     if (ret < 0)
-        return -11;
+        return FSFONT_ERR_CONV;
     pUTF8 += ret;
 
 
@@ -102,7 +102,7 @@ int FontReplaceUnicode(unsigned short *destStr, unsigned short *fmtStr, char *va
                     case 'c':
                     case 'C':
                         if (formatType & 2)
-                            return -10;
+                            return FSFONT_ERR_WIDE;
                         *p = 's';
 
 
@@ -111,7 +111,7 @@ int FontReplaceUnicode(unsigned short *destStr, unsigned short *fmtStr, char *va
 
                         ret = FsCConvUTF16To8(pUTF8, (unsigned short *)ppListPos);
                         if (ret < 0)
-                            return -11;
+                            return FSFONT_ERR_CONV;
                         *ppListPos = pUTF8;
                         pUTF8 += ret;
                         break;
@@ -119,14 +119,14 @@ int FontReplaceUnicode(unsigned short *destStr, unsigned short *fmtStr, char *va
                     case 's':
                     case 'S':
                         if (formatType & 2)
-                            return -10;
+                            return FSFONT_ERR_WIDE;
 
 
 
                         ppListPos = &va_arg(vaList, char *);
                         ret = FsCConvUTF16To8(pUTF8, (unsigned short *)*ppListPos);
                         if (ret < 0)
-                            return -11;
+                            return FSFONT_ERR_CONV;
                         *ppListPos = pUTF8;
                         pUTF8 += ret;
                         break;
@@ -179,12 +179,12 @@ int FontReplaceUnicode(unsigned short *destStr, unsigned short *fmtStr, char *va
 
     ret = vsprintf(tmp, tmpUTF8, saveVaList);
     if (ret < 0)
-        return -9;
+        return FSFONT_ERR_FORMAT;
 
 
     ret = FsCConvUTF8To16(destStr, tmp);
 
-    return ret < 0 ? -11 : 0;
+    return ret < 0 ? FSFONT_ERR_CONV : 0;
 
 
 }

@@ -86,12 +86,12 @@ void _Error(MpegSys *p, char *msg)
 {
     sceMpeg *mp = p->mp;
 
-    if (mp != 0 && p != 0 && p->cb[0].func != 0) {
-        int cbdata[2];
+    if (mp != 0 && p != 0 && p->cb[sceMpegCbError].func != 0) {
+        sceMpegCbDataError cbdata;
 
-        cbdata[0] = 0;
-        cbdata[1] = (int)msg;
-        _dispatchMpegCallback(mp, cbdata);
+        cbdata.type = sceMpegCbError;
+        cbdata.errMessage = msg;
+        _dispatchMpegCallback(mp, (sceMpegCbData *)&cbdata);
         return;
     }
     _ErrMessage(msg);
@@ -242,11 +242,11 @@ static void _initRefImages(RefImage *frame0, RefImage *frame1, RefImage *frame2,
 
 static void _setDefaultQM(MpegSys *p, int cmd, unsigned char *qm)
 {
-    int cbdata[8];
+    sceMpegCbData cbdata;
     int on;
 
-    cbdata[0] = 2;
-    _dispatchMpegCallback(p->mp, cbdata);
+    cbdata.type = sceMpegCbStopDMA;
+    _dispatchMpegCallback(p->mp, &cbdata);
     _waitIpuIdle(p);
     *IPU_CMD = 0;
     _waitIpuIdle(p);
@@ -260,8 +260,8 @@ static void _setDefaultQM(MpegSys *p, int cmd, unsigned char *qm)
     }
     _sendIpuCommand(p, cmd);
     _waitIpuIdle(p);
-    cbdata[0] = 3;
-    _dispatchMpegCallback(p->mp, cbdata);
+    cbdata.type = sceMpegCbRestartDMA;
+    _dispatchMpegCallback(p->mp, &cbdata);
 }
 
 void _sequenceExtension(MpegSys *p)

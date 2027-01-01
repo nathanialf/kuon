@@ -15,6 +15,9 @@
 /* the picture's display state, in a cache line of its own */
 #define MPG_TAG_HEAD 64
 
+#define VO_STATE_EMPTY 0
+#define VO_STATE_READY 2 /* decoded and to be shown */
+
 /* one picture's tag block: the state and a packet for each field */
 #define MPG_TAG_SIZE (MPG_PACKET_WORDS * 2 * 4 + MPG_TAG_HEAD)
 

@@ -10,10 +10,9 @@
 /* The packet records are made of the registers of eestruct.h, which the
    including file includes first. */
 
-/* The record sceGsGetGParam hands back (graph001.o's .data), laid out from
-   the offsets sceGsResetGraph writes; graph003, graph004, graph005, graph009
-   and graph011 read it.  graph005 and graph009 test two of its shorts in one
-   doubleword load, which shows its alignment. */
+/* The record sceGsGetGParam hands back, which sceGsResetGraph fills.  graph005
+   and graph009 test two of its shorts in one doubleword load, which shows its
+   alignment. */
 typedef struct {   /* field names derived */
     short inter;   /* 0x0 */
     short omode;   /* 0x2 */

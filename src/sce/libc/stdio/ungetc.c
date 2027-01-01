@@ -5,24 +5,19 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-/* newlib's struct __sbuf / struct __sFILE, laid out from this member's own
-   field offsets, with the newlib member names.  Only this member needs the
-   typed form: the loop below copies fp->ubuf[i] through the real array
-   member. */
-
 int __submore(Fil *fp)
 {
     int i;
     unsigned char *p;
 
     if (fp->ub.base == fp->ubuf) {
-        p = (unsigned char *)_malloc_r(fp->data, 1024);
+        p = (unsigned char *)_malloc_r(fp->data, BUFSIZ);
         if (p == 0)
             return -1;
         fp->ub.base = p;
-        fp->ub.size = 1024;
-        p += 1024 - 3;
-        for (i = 3; --i >= 0;)
+        fp->ub.size = BUFSIZ;
+        p += BUFSIZ - sizeof(fp->ubuf);
+        for (i = sizeof(fp->ubuf); --i >= 0;)
             p[i] = fp->ubuf[i];
         fp->p = p;
         return 0;
@@ -40,32 +35,26 @@ int __submore(Fil *fp)
 
 int ungetc(int c, Fil *fp)
 {
-    if (c == -1)
-        return -1;
-    /* newlib's CHECK_INIT(fp), a do-while-zero macro wrapper */
-    do {
-        if (fp->data == 0)
-            fp->data = _impure_ptr;
-        if (fp->data->sdidinit == 0)
-            __sinit(fp->data);
-    } while (0);
-    fp->flags &= ~0x20;
-    if ((fp->flags & 4) == 0) {
-        if ((fp->flags & 0x10) == 0)
-            return -1;
-        if (fp->flags & 8) {
+    if (c == EOF)
+        return EOF;
+    CHECK_INIT(fp);
+    fp->flags &= ~__SEOF;
+    if ((fp->flags & __SRD) == 0) {
+        if ((fp->flags & __SRW) == 0)
+            return EOF;
+        if (fp->flags & __SWR) {
             if (fflush(fp))
-                return -1;
-            fp->flags &= ~8;
+                return EOF;
+            fp->flags &= ~__SWR;
             fp->w = 0;
             fp->lbfsize = 0;
         }
-        fp->flags |= 4;
+        fp->flags |= __SRD;
     }
     c = (unsigned char)c;
-    if (fp->ub.base != 0) {
+    if (HASUB(fp)) {
         if (fp->r >= fp->ub.size && __submore(fp))
-            return -1;
+            return EOF;
         *--fp->p = c;
         fp->r += 1;
         return c;
@@ -78,7 +67,7 @@ int ungetc(int c, Fil *fp)
     fp->ur = fp->r;
     fp->up = fp->p;
     fp->ub.base = fp->ubuf;
-    fp->ub.size = 3;
+    fp->ub.size = sizeof(fp->ubuf);
     fp->ubuf[2] = c;
     fp->p = &fp->ubuf[2];
     fp->r = 1;

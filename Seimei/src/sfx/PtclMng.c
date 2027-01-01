@@ -21,24 +21,15 @@
 #include "sce/string.h"
 
 /* derived names, to the end of the macros */
-#define SFX_PI 3.1415927f
-#define ANGLE_PI 3.14159f
-#define LIFE_ENDLESS 0x7FFFFFFF
 #define PROG_NUM 12
 #define PTCL_NUM_MAX 256
 #define TEX_NUM 255
-#define MODEL_NONE 0xFFFF
+#define DEG_TO_RAD(deg) (0.01745f * (float)(deg))
 
 #define PROG_DEFAULT 1 /* derived name */
 #define PROG_MODEL2 11 /* derived name */
 
-#define SEQ_FLOAT 6  /* derived name */
-#define SEQ_U_CHAR 1 /* derived name */
 
-#define DEG_TO_RAD(deg) (0.01745f * (float)(deg))      /* derived name */
-#define TURN_TO_RAD(turn) 2.0f * SFX_PI *(float)(turn) /* derived name */
-#define SEQ_KEY(p_sfx, no)                                                                         \
-    ((struct SeqQmdVecIPHeadSt *)(p_sfx)->p_seq_param[no].pKeyTop) /* derived name */
 #define FUNC_TABLE(prog_no)                                                                        \
     s_FuncTable[s_mngp->p_param_table[prog_no]->ProgramId] /* derived name */
 
@@ -55,13 +46,6 @@
         (ang)[2] = IntoAngle((ang)[2]);                                                            \
     }
 
-#define SFX_ADD_SCALED(dst, base, vec, scale) /* derived name */                                   \
-    {                                                                                              \
-        sceVu0FVECTOR vt;                                                                          \
-        sceVu0ScaleVector(vt, vec, scale);                                                         \
-        sceVu0AddVector(dst, vt, base);                                                            \
-    }
-
 #define SFX_SET_MATRIX(m, v0, v1, v2, v3) /* derived name */                                       \
     {                                                                                              \
         sceVu0CopyVector((m)[0], v0);                                                              \
@@ -70,7 +54,7 @@
         sceVu0CopyVector((m)[3], v3);                                                              \
     }
 
-#define SFX_SCALE_MATRIX(m, scl) /* derived name */                                                \
+#define SFX_SCALE_AXES(m, scl) /* derived name */                                                  \
     {                                                                                              \
         sceVu0ScaleVector((m)[0], VX, (scl)[0]);                                                   \
         sceVu0ScaleVector((m)[1], VY, (scl)[1]);                                                   \
@@ -336,6 +320,22 @@ static float IntoAngle(float rad)
         return SfxCalc_IntoAngle_0_2PI(rad) - 2.0f * ANGLE_PI;
     return rad;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void PtclMng_EnableMillorMode(int bEnable_)
 { s_mng.flags.bMillorMode = bEnable_; }
 
@@ -1451,7 +1451,7 @@ static void __SFX_InitDefault(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ 
 
 
             p_ext_data->model_id = SfxMdl_Alloc(p_fix_param->model_id, SFX_ConfirmReflect(p_sfx->sfx_sttdata_idx, 0));
-            if (p_ext_data->model_id == MODEL_NONE) SFXDBG_SET_MSG(0, "3D\xD3\xC3\xDE\xD9\x8A\x84\x82\xE8\x93\x96\x82\xC4\x8E\xB8\x94s", 1454);
+            if (p_ext_data->model_id == SFXMDL_NONE) SFXDBG_SET_MSG(0, "3D\xD3\xC3\xDE\xD9\x8A\x84\x82\xE8\x93\x96\x82\xC4\x8E\xB8\x94s", 1454);
 
             SfxMdl_SetZOffset(p_ext_data->model_id, p_fix_param->z_offset);
         }
@@ -1583,7 +1583,7 @@ static void __SFX_ActDefault(struct PTCL_EMTR_ST_ *p_sfx, float dt_)
 
                     fsvu0_MulMatrix(mrx, *p_sfx->p_matrix, p_sfx->matrix);
                     SfxCalc_Vector2Angle(tmp_vector, &mrx[0][2]);
-                    /* derived: the conversion, here and in four more steps (docs/PTCLMNG_PROOF.md) */ sceVu0RotMatrixY(mrx, (sceVu0FVECTOR *)(int)MRX1, -tmp_vector[1]);
+                    sceVu0RotMatrixY(mrx, (sceVu0FVECTOR *)(int)MRX1, -tmp_vector[1]);
                     sceVu0RotMatrixX(mrx, mrx, -tmp_vector[0]);
                     SFX_ApplyMatrix(vec_gravity, mrx, VY);
                     calc_gravity = 1;
@@ -1857,7 +1857,7 @@ static void __SFX_EndPtclDefault(struct PTCL_DATA_ST_ *pPtcl_)
 {
 
 
-    if (((struct SFX_EXTDAT_DEF_ST_ *)pPtcl_->extra_data)->model_id != MODEL_NONE)
+    if (((struct SFX_EXTDAT_DEF_ST_ *)pPtcl_->extra_data)->model_id != SFXMDL_NONE)
     {
         SfxMdl_Free(((struct SFX_EXTDAT_DEF_ST_ *)pPtcl_->extra_data)->model_id);
     }
@@ -3089,9 +3089,9 @@ static void __SFX_InitDistortion(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_S
 
 
 
-            hFlicker = SfxFlicker_Create(3);
+            hFlicker = SfxFlicker_Create(SFXFLICKER_CIRCLE_3D);
             ((struct SFX_EXTDAT_DST_ST_ *)p_ptcl->extra_data)->hFlicker = hFlicker;
-            if (hFlicker != 0xFFFF)
+            if (hFlicker != SFXFLICKER_NONE)
             {
                 float ratio = Rand01(); /* derived name */
                 SfxFlicker_SetCycle(hFlicker, p_fix_param->cycle + p_fix_param->cycle_rand * (ratio - 0.5f));
@@ -3177,7 +3177,7 @@ static void __SFX_ActDistortion(struct PTCL_EMTR_ST_ *p_sfx, float dt_)
 
 
 
-        if (p_ext_data->hFlicker != 0xFFFF)
+        if (p_ext_data->hFlicker != SFXFLICKER_NONE)
         {
             float amplitude;
             float scale;
@@ -3249,7 +3249,7 @@ static void __SFX_DrawDistortion(struct PTCL_EMTR_ST_ *p_sfx)
 static void __SFX_EndPtclDistortion(struct PTCL_DATA_ST_ *pPtcl_)
 {
 
-    if (((struct SFX_EXTDAT_DST_ST_ *)pPtcl_->extra_data)->hFlicker != 0xFFFF)
+    if (((struct SFX_EXTDAT_DST_ST_ *)pPtcl_->extra_data)->hFlicker != SFXFLICKER_NONE)
     {
         SfxFlicker_Delete(((struct SFX_EXTDAT_DST_ST_ *)pPtcl_->extra_data)->hFlicker);
     }
@@ -3267,7 +3267,7 @@ static void __SFX_DrawPtclDistortion(struct PTCL_DATA_ST_ *pPtcl_)
     sceVu0FVECTOR pos;
 
 
-    if (p_ext_data->hFlicker == 0xFFFF)
+    if (p_ext_data->hFlicker == SFXFLICKER_NONE)
         return;
 
     if (s_mng.flags.bMillorMode)
@@ -3284,7 +3284,7 @@ static void __SFX_DrawPtclDistortion(struct PTCL_DATA_ST_ *pPtcl_)
     }
 
 
-    if (p_ext_data->hFlicker != 0xFFFF)
+    if (p_ext_data->hFlicker != SFXFLICKER_NONE)
     {
         SfxFlicker_SetPos(p_ext_data->hFlicker, pos);
         SfxFlicker_Draw(p_ext_data->hFlicker);
@@ -3410,7 +3410,7 @@ static void __SFX_InitTracer(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ *
                 hTracer = SfxTracer_Create(&params);
             }
             ((struct SFX_EXTDAT_TRACER_ST_ *)p_ptcl->extra_data)->hTracer = hTracer;
-            if (hTracer == 0xFFFF)
+            if (hTracer == SFXTRACER_NONE)
             {
                 SFXDBG_SET_MSG(0, "\x83g\x83\x8c\x81[\x83T\x83I\x83u\x83W\x83\x46\x83N\x83g\x82\xcc\x8d\xec\x90\xac\x82\xc9\x8e\xb8\x94s\x82\xb5\x82\xdc\x82\xb5\x82\xbd",
                                3416);
@@ -3478,7 +3478,7 @@ static void __SFX_ActTracer(struct PTCL_EMTR_ST_ *p_sfx, float dt_)
         }
 
 
-        if (p_ext_data->hTracer != 0xFFFF) {
+        if (p_ext_data->hTracer != SFXTRACER_NONE) {
             sceVu0FVECTOR pos0;
             sceVu0FMATRIX mrx;
             sceVu0FVECTOR qtn;
@@ -3520,7 +3520,7 @@ static void __SFX_ActTracer(struct PTCL_EMTR_ST_ *p_sfx, float dt_)
 static void __SFX_EndPtclTracer(struct PTCL_DATA_ST_ *pPtcl_)
 {
 
-    if (((struct SFX_EXTDAT_TRACER_ST_ *)pPtcl_->extra_data)->hTracer != 0xFFFF)
+    if (((struct SFX_EXTDAT_TRACER_ST_ *)pPtcl_->extra_data)->hTracer != SFXTRACER_NONE)
     {
         SfxTracer_Kill(((struct SFX_EXTDAT_TRACER_ST_ *)pPtcl_->extra_data)->hTracer);
     }
@@ -5213,7 +5213,7 @@ static void __SFX_DrawPtclFireFly(struct PTCL_DATA_ST_ *pPtcl_)
     {
         u_long128 sb = SfxDraw_GetRenderStateBlock();
         SfxDraw_UseTexture(1);
-        SfxDraw_SetBlendType(1);
+        SfxDraw_SetBlendType(BLEND_ADD);
         SfxDraw_SetTexture(pEmtrExDat->pTex);
         SfxDraw_EnableFog(0);
         SfxDraw_UseST(1);
@@ -5506,7 +5506,7 @@ static void __SFX_InitPlume(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ *d
 
 
         pPtclExDat->hModel = SfxMdl_Alloc(p_fix_param->model_id, SFX_ConfirmReflect(p_sfx->sfx_sttdata_idx, 0));
-        if (pPtclExDat->hModel == MODEL_NONE) SFXDBG_SET_MSG(0, "3D\xD3\xC3\xDE\xD9\x8A\x84\x82\xE8\x93\x96\x82\xC4\x8E\xB8\x94s", 5509);
+        if (pPtclExDat->hModel == SFXMDL_NONE) SFXDBG_SET_MSG(0, "3D\xD3\xC3\xDE\xD9\x8A\x84\x82\xE8\x93\x96\x82\xC4\x8E\xB8\x94s", 5509);
 
 
 
@@ -5663,7 +5663,7 @@ static void __SFX_EndPtclPlume(struct PTCL_DATA_ST_ *pPtcl_)
 {
 
 
-    if (((struct PTCL_EXTDAT_PLUME_ST_ *)pPtcl_->extra_data)->hModel != MODEL_NONE)
+    if (((struct PTCL_EXTDAT_PLUME_ST_ *)pPtcl_->extra_data)->hModel != SFXMDL_NONE)
     {
         SfxMdl_Free(((struct PTCL_EXTDAT_PLUME_ST_ *)pPtcl_->extra_data)->hModel);
     }
@@ -5919,7 +5919,7 @@ static void __SFX_InitModel2(struct PTCL_EMTR_ST_ *p_sfx, struct PTCL_DESC_ST_ *
                 (struct SFX_EXTDAT_MODEL2_ST_ *)p_ptcl->extra_data;
 
             p_ext_data->model_id = SfxMdl_Alloc(p_fix_param->model_id, SFX_ConfirmReflect(p_sfx->sfx_sttdata_idx, 0));
-            if (p_ext_data->model_id == MODEL_NONE) SFXDBG_SET_MSG(0, "3D\xD3\xC3\xDE\xD9\x8A\x84\x82\xE8\x93\x96\x82\xC4\x8E\xB8\x94s", 5922);
+            if (p_ext_data->model_id == SFXMDL_NONE) SFXDBG_SET_MSG(0, "3D\xD3\xC3\xDE\xD9\x8A\x84\x82\xE8\x93\x96\x82\xC4\x8E\xB8\x94s", 5922);
 
             SfxMdl_SetZOffset(p_ext_data->model_id, p_fix_param->z_offset);
         }
@@ -6313,7 +6313,7 @@ static void _Model2_SetMdlParamToMdlMng(struct PTCL_DATA_ST_ *pPtcl_)
     {
         sceVu0FMATRIX mScale;
 
-        SFX_SCALE_MATRIX(mScale, pPtcl_->scale);
+        SFX_SCALE_AXES(mScale, pPtcl_->scale);
         SFX_MUL_MATRIX(mrx, mrx, mScale);
     }
 
@@ -6407,7 +6407,7 @@ static void __SFX_EndPtclModel2(struct PTCL_DATA_ST_ *pPtcl_)
 {
 
 
-    if (((struct SFX_EXTDAT_MODEL2_ST_ *)pPtcl_->extra_data)->model_id != MODEL_NONE)
+    if (((struct SFX_EXTDAT_MODEL2_ST_ *)pPtcl_->extra_data)->model_id != SFXMDL_NONE)
     {
         SfxMdl_Free(((struct SFX_EXTDAT_MODEL2_ST_ *)pPtcl_->extra_data)->model_id);
     }

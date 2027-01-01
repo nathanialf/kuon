@@ -2,9 +2,8 @@
    function holds the interrupts off, since handlers use VU0's registers too. */
 #include <eekernel.h>
 #include <eeregs.h>
+#include <eetypes.h>
 #include <libvu0.h>
-
-typedef int quad __attribute__((mode(TI))); /* derived name */
 
 static char __ps2_libinfo__[16] = "PsIIlibvu0  2800";
 
@@ -1117,8 +1116,8 @@ void sceVpu0Reset(void)
                          :
                          : "$8", "memory");
     /* volatile: the FIFO takes each quadword as it is written */
-    *(volatile quad *)VIF0_FIFO = ((quad *)init_vif_regs)[0];
-    *(volatile quad *)VIF0_FIFO = ((quad *)init_vif_regs)[1]; /* volatile: the same */
+    *(volatile u_long128 *)VIF0_FIFO = ((u_long128 *)init_vif_regs)[0];
+    *(volatile u_long128 *)VIF0_FIFO = ((u_long128 *)init_vif_regs)[1]; /* volatile: the same */
     if (eie) {
         EIntr();
     }

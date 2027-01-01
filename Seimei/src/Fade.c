@@ -58,13 +58,13 @@ void SetFadeMng(unsigned char Type, int *Col, int Timer, void (*lpMidFunc)(void)
 
 
     if (FadeMng.Timer) NowFade = 1;
-    else if (FadeMng.Type == 5) NowFade = 1;
+    else if (FadeMng.Type == FADE_OUT_KEEP) NowFade = 1;
 
     FadeMng.Type = Type;
     FadeMng.Timer = Timer;
     switch (FadeMng.Type) {
-    case 0:
-    case 11:
+    case FADE_IN:
+    case FADE_MENU_IN:
         FadeMng.Alpha = 128.0f;
         FadeMng.AlphaStep = 128.0f / Timer;
         FadeMng.Col[0] = Col[0];
@@ -72,9 +72,9 @@ void SetFadeMng(unsigned char Type, int *Col, int Timer, void (*lpMidFunc)(void)
         FadeMng.Col[2] = Col[2];
         FadeMng.Col[3] = FadeMng.Alpha;
         break;
-    case 1:
-    case 3:
-    case 7:
+    case FADE_OUT:
+    case FADE_DRAMA:
+    case FADE_MOVIE:
         FadeMng.Alpha = 0.0f;
         FadeMng.AlphaStep = 128.0f / Timer;
         FadeMng.Col[0] = Col[0];
@@ -82,7 +82,7 @@ void SetFadeMng(unsigned char Type, int *Col, int Timer, void (*lpMidFunc)(void)
         FadeMng.Col[2] = Col[2];
         FadeMng.Col[3] = FadeMng.Alpha;
         break;
-    case 10:
+    case FADE_TITLE:
         FadeMng.Alpha = 0.0f;
         FadeMng.AlphaStep = 128.0f / (Timer - 3);
         FadeMng.Col[0] = Col[0];
@@ -90,7 +90,7 @@ void SetFadeMng(unsigned char Type, int *Col, int Timer, void (*lpMidFunc)(void)
         FadeMng.Col[2] = Col[2];
         FadeMng.Col[3] = FadeMng.Alpha;
         break;
-    case 6:
+    case FADE_SCENE:
         FadeMng.Alpha = 0.0f;
         FadeMng.AlphaStep = 128.0f / ((float)Timer - (float)OutEnd - 3.0f);
         FadeMng.Col[0] = Col[0];
@@ -98,7 +98,7 @@ void SetFadeMng(unsigned char Type, int *Col, int Timer, void (*lpMidFunc)(void)
         FadeMng.Col[2] = Col[2];
         FadeMng.Col[3] = FadeMng.Alpha;
         break;
-    case 5:
+    case FADE_OUT_KEEP:
         if (NowFade) {
             FadeMng.AlphaStep = (128.0f - FadeMng.Alpha) / Timer;
         }
@@ -111,7 +111,7 @@ void SetFadeMng(unsigned char Type, int *Col, int Timer, void (*lpMidFunc)(void)
             FadeMng.Col[3] = FadeMng.Alpha;
         }
         break;
-    case 9:
+    case FADE_MENU_OUT:
         if (NowFade) {
             FadeMng.AlphaStep = (128.0f - FadeMng.Alpha) / (Timer - 3);
         }
@@ -124,8 +124,8 @@ void SetFadeMng(unsigned char Type, int *Col, int Timer, void (*lpMidFunc)(void)
             FadeMng.Col[3] = FadeMng.Alpha;
         }
         break;
-    case 2:
-    case 8:
+    case FADE_OUT_IN:
+    case FADE_DOOR:
         FadeMng.Alpha = 0.0f;
         FadeMng.OutEnd = Timer - OutEnd;
         FadeMng.StartIn = Timer - StartIn;
@@ -135,7 +135,7 @@ void SetFadeMng(unsigned char Type, int *Col, int Timer, void (*lpMidFunc)(void)
         FadeMng.Col[2] = Col[2];
         FadeMng.Col[3] = FadeMng.Alpha;
         break;
-    case 4:
+    case FADE_SKIP:
         FadeMng.OutEnd = Timer - OutEnd;
         FadeMng.StartIn = Timer - StartIn;
         if (NowFade) {
@@ -167,9 +167,9 @@ void UpdateFadeMng(void)
     if (FadeMng.Timer == 0) {
 
         switch (FadeMng.Type) {
-        case 5:
-        case 3:
-        case 9:
+        case FADE_OUT_KEEP:
+        case FADE_DRAMA:
+        case FADE_MENU_OUT:
             FadeMng.Col[3] = FadeMng.Alpha;
             SetSprite(&SpFade, -256, -224, 512, 448, FadeMng.Col, 0, 0);
             MakeAndKickSpritePacket(&SpFade);
@@ -186,19 +186,19 @@ void UpdateFadeMng(void)
         FadeMng.Timer--;
 
         switch (FadeMng.Type) {
-        case 0:
-        case 11:
+        case FADE_IN:
+        case FADE_MENU_IN:
             FadeMng.Alpha -= FadeMng.AlphaStep;
             if (FadeMng.Alpha < 0.0f) FadeMng.Alpha = 0.0f;
             break;
-        case 1:
-        case 5:
-        case 9:
-        case 10:
+        case FADE_OUT:
+        case FADE_OUT_KEEP:
+        case FADE_MENU_OUT:
+        case FADE_TITLE:
             FadeMng.Alpha += FadeMng.AlphaStep;
             if (FadeMng.Alpha > 128.0f) FadeMng.Alpha = 128.0f;
             break;
-        case 3:
+        case FADE_DRAMA:
             FadeMng.Alpha += FadeMng.AlphaStep;
             if (FadeMng.Alpha > 128.0f) FadeMng.Alpha = 128.0f;
             if (FadeMng.Timer == 0 && FadeDramaId != -1) {
@@ -206,7 +206,7 @@ void UpdateFadeMng(void)
                 FadeDramaId = -1;
             }
             break;
-        case 6:
+        case FADE_SCENE:
             FadeMng.Alpha += FadeMng.AlphaStep;
             if (FadeMng.Alpha > 128.0f) FadeMng.Alpha = 128.0f;
             if (FadeMng.Timer == 0 && FadeLoadScene != -1) {
@@ -215,7 +215,7 @@ void UpdateFadeMng(void)
                 FadeLoadCam = -1;
             }
             break;
-        case 7:
+        case FADE_MOVIE:
             FadeMng.Alpha += FadeMng.AlphaStep;
             if (FadeMng.Alpha > 128.0f) FadeMng.Alpha = 128.0f;
             if (FadeMng.Timer == 0 && FadeLoadMovie != -1) {
@@ -226,9 +226,9 @@ void UpdateFadeMng(void)
                 FadeLoadMovie = -1;
             }
             break;
-        case 2:
-        case 4:
-        case 8:
+        case FADE_OUT_IN:
+        case FADE_SKIP:
+        case FADE_DOOR:
             if (FadeMng.Timer < FadeMng.StartIn) {
                 FadeMng.Alpha -= FadeMng.AlphaStep;
                 if (FadeMng.Alpha < 0.0f) {
