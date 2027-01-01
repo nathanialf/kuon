@@ -118,7 +118,7 @@ matching branch it starts at step 1.
    `config/data.aug2.txt` gets its row (`tools/README.md`, "Values").
 
 4. **Diff, then reason.** `.venv/bin/python -I tools/quick_diff.py
-   <source.c>` compiles the file with its prefix's flags and compares each
+   <source.c>` (`VERSION=<slug>` for another target) compiles the file with its prefix's flags and compares each
    function with the base at its address. It prints `ok`, or the first
    differing instruction with five of context on each side. Work the
    divergences in the function's own order: the first one first, because

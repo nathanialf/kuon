@@ -173,7 +173,8 @@ read from the tree on 2026-12-31: done, partly or open.
   joins lists `src/sce/libgcc/_eh.c` in its link order. Done for `jpn`: 3842 of
   3842 (`docs/jpn/PROGRESS.md`), the same gate, its differences in
   `docs/jpn/DIFFERENCES.md`; its last function, `RhrCheckHit`, needed the 31st
-  `inline` definition (`docs/INLINE_PROOF.md`, case F). `tools/quick_diff.py` does not work on a stripped ELF.
+  `inline` definition (`docs/INLINE_PROOF.md`, case F).
+  `tools/quick_diff.py` works on a stripped ELF, with the names of the relay table.
 - **F20 The repository's end shape is ICO's** (maintainer, 2026-12-31).
   When the prototype is whole, the other versions follow, one after the
   other, each carrying over as much as possible from those before it
@@ -287,18 +288,18 @@ read from the tree on 2026-12-31: done, partly or open.
   (`docs/AUDIT.md` has every row, element and build; `docs/DECISIONS.md`, "Flags
   that change nothing are gone"). The lines of the command file that change
   nothing stay by ruling ("The audit's first pass", 6).
-- **F17 Whole-file equality** (`aug2`). The rebuilt file equals the base in
-  its symbol table, `.debug`, `.line` and `.relmain` as well as in its loaded
-  segment, and the gate becomes the whole file's (D7). Partly: the state,
-  section by section and file by file, is `docs/aug2/WHOLE_FILE.md`
-  (`tools/build.sh report`), the causes are in `docs/DECISIONS.md`, "The whole
-  file against the base". The debug information is built, under the developer's
-  paths, and `.line`, `.comment` and `.reginfo` are equal. Left are the types of
-  `Rta.c`, the order of the type records in most files, and the numbers in the
-  compiler's symbol names (1078 symbols), which attested text alone does not
-  close: by ruling the gate then covers every part that attested text makes
-  equal, and the report names the rest ("Layout follows the base's line rows;
-  counters stay a measure").
+- **F17 Whole-file equality** (`aug2`). The gate covers the whole file
+  since 2027-01-01: the loaded segment, the headers, every other section, the
+  symbols, the relocations, the line tables and the debug records of 208 of 209
+  source files (`tools/whole_file.py`; `docs/DECISIONS.md`, "The gate on the
+  whole file"). What attested text does not make equal is a row of
+  `config/open.aug2.txt` with its reason, five in all; the gate prints them, and
+  fails when one has become equal, so the list only gets shorter. Left are those
+  rows: the numbers in the compiler's symbol names, the place of 52 global
+  symbols and of 4 statics of `cdvd000.c`, the order of the type records, and
+  `Rta.c`'s type records. `docs/aug2/WHOLE_FILE.md` (`tools/build.sh report`) has
+  the numbers. A row closes when a witness for its text is found, never by text
+  fitted to a counter.
 - **F18 Root-level `Seimei/`** (done 2026-12-31). The game's tree stands at
   the root of the repository, so that the tree below it is the developer's
   own: the 209 source files `.debug` names are all under `C:\cs4\Seimei\`

@@ -14,10 +14,11 @@
 | `test_gen_data_inc.py` | the self-test of `gen_data_inc.py`'s `expr=` and `from=` options and of its string pointers, on made-up input |
 | `kuon_elf.py` | what the other tools read from the base ELF (segment, symbol table), from the link order, and from the link map: which source each address comes from |
 | `relay_symbols.py` | pairs `aug2`'s functions and data objects with those of a stripped target and writes the names it can place, with a class per row ("Names for the other targets" below) |
-| `check_elf.py` | `--gate`: the rebuilt ELF against the base. `aug2`: the loaded segment (address, memory size, every byte); the others: the whole file's SHA-1. On failure the first differing addresses and their owners. `--report` runs `file_report.py` |
+| `check_elf.py` | `--gate`: the rebuilt ELF against the base. `aug2`: the loaded segment (address, memory size, every byte), then the rest of the file by `whole_file.py`; the others: the whole file's SHA-1. On failure the first differing addresses and their owners. `--report` runs `file_report.py` |
+| `whole_file.py` | the part of `aug2`'s gate beyond the loaded segment: headers and padding, sections, symbols, relocations, and `.debug` file by file as a graph of records; allows what `config/open.<slug>.txt` names, prints it, and fails on any other difference and on a row that has become equal |
 | `file_report.py` | a report, not a gate: the whole file against the base, one line per header and section, and what `.debug`, `.line` and the symbol numbers differ in per source file; `tools/build.sh report` writes it to `docs/<slug>/WHOLE_FILE.md`, the detail (names and types of the base) to `build/<slug>/file_report.txt`, untracked |
 | `names_report.py` | a report, not a gate: which names of the tree the base has and which are derived, whether each derived one is marked; `--write` puts the table into `docs/NAMES.md`, `--check` compares it |
-| `quick_diff.py` | for `aug2`: compiles one source and compares each of its functions and initialised variables with the base at its address, relocated fields included (symbol plus addend); names what it could not compare and why |
+| `quick_diff.py` | compiles one source for the target `VERSION` names (a stripped one gets its names from the relay table, below) and compares each of its functions and initialised variables with the base at its address, relocated fields included (symbol plus addend); names what it could not compare and why |
 | `line_check.py` | a report, not a gate: compiles game sources with `-g` and compares each function's line table with the base's; says where equal bytes hide another text |
 | `layout_lines.py` | puts each function and statement of a game source on the line the base's `.line` gives it, by white space alone, and proves the tokens and the object unchanged; the formatter of record of those sources ("Layout" below) |
 | `counter_check.py` | a report, not a gate: compares the numbers the compiler gave its local symbols (`@<n>`, `<name>$<n>`) with the base's; constructs without bytes or lines count in them |
@@ -125,6 +126,8 @@ and classes, never a byte, to `build/relay/`:
 - `report.<slug>.txt`: counts, checks, the files that differ, every changed
   function with its evidence, and what could not be paired with the reason.
 
+`quick_diff.py` reads the first file for a stripped target.
+
 `--compare <symbol_addrs file> [<source dir>]` adds how the names of an existing
 tree agree. The classes are in `docs/TARGETS.md`, "Names for the other
 targets", and in the tool's docstring. It runs on `main`, for any target whose
@@ -152,6 +155,7 @@ know when the gate fails after a change:
 | `sha1sums.aug2.txt` | the whole base ELF's SHA-1, which identifies the input; never edited |
 | `link_order.aug2.txt` | the sources in link order, one per line; a source under `Seimei/` or `src/` that is not listed is an error |
 | `link.aug2.lcf` | the linker command file |
+| `open.aug2.txt` | `<part> <what>  # <reason>`: what of the rebuilt file is not the base's yet; the gate prints the rows and refuses one that has become equal, so rows are only ever taken out |
 | `functions.aug2.txt` | `<address> <size>`: the function list from `survey_elf.py` |
 | `data.aug2.txt` | `<source> <symbol> [options]`: the definitions whose values are written at build time |
 | `flags.aug2.txt` | compiler word and flags by source path prefix (`-g` where the base has debug information), the longest prefix wins: `mwcc`, `mwcc52` (the later CodeWarrior build, for the libraries below `src/`), `mwas` (CodeWarrior's assembler), `eegcc`, `eegcc_as210`, `eegcc296`, `dvpas` (the VU assembler) (`gen_ninja.py`) |

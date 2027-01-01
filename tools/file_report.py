@@ -5,8 +5,9 @@
     file_report.py --write  the same, into docs/<slug>/WHOLE_FILE.md with a table per
                             source file, and the detail into build/<slug>/file_report.txt
 
-A REPORT, not a gate (docs/FINISHING.md F17). It needs a base with a symbol
-table and debug sections (`aug2`). The tracked file holds counts and the names
+A REPORT, not a gate: tools/whole_file.py, which the gate runs, decides what
+is equal and compares more (the order of a file's variables, which records share
+a type). It needs a base with a symbol table and debug sections (`aug2`). The tracked file holds counts and the names
 of our own sources; names, types and lines of the base stand only in the
 detail, which stays untracked (docs/LEGAL.md).
 
@@ -38,7 +39,6 @@ from __future__ import annotations
 import bisect
 import collections
 import os
-import re
 import struct
 import sys
 
@@ -47,14 +47,10 @@ from elftools.elf.elffile import ELFFile  # noqa: E402
 
 import debug_dump as dd  # noqa: E402
 import kuon_version  # noqa: E402
+from whole_file import NUMBER, unnumbered  # noqa: E402
 
-NUMBER = re.compile(r"^@\d+$|(?<=[.$])\d+$")
 HEAD = ("sh_type", "sh_flags", "sh_addr", "sh_info", "sh_addralign", "sh_entsize")
 COLUMNS = (".debug", "±", ".line", "±", "types", "arrays", "variables", "names", "order", "places", "sequence", "lines", "numbers")
-
-
-def unnumbered(name):
-    return "@" + name.split("@", 2)[1] if name.startswith("@STRING@") else NUMBER.sub("#", name)
 
 
 def symbol_key(s, name):
@@ -70,7 +66,8 @@ def compare_symbols(a, b):
              for sign, only in (("+", ca - cb), ("-", cb - ca))
              for (name, bind, kind, value, size), _ in sorted(only.items(), key=lambda x: x[0][3])]
     return (f"{exact.total()} of {len(b)} symbols equal, {same - exact.total()} more but for the number in the name, "
-            f"{(ca - cb).total()} ours only, {(cb - ca).total()} the base's only"), lines
+            f"{(ca - cb).total()} ours only, {(cb - ca).total()} the base's only; "
+            f"{sum(symbol_key(s, unnumbered(s.name)) != symbol_key(t, unnumbered(t.name)) for s, t in zip(a, b))} in another place"), lines
 
 
 def compare_relocs(a, b, sa, sb):
@@ -338,8 +335,8 @@ def main() -> int:
     out.write_text("\n".join(detail) + "\n", encoding="utf-8")
     doc = [f"# The whole file: {kuon_version.DISCS[p['slug']]['region']}", "",
            "Written by `tools/build.sh report` (`tools/file_report.py`): the rebuilt ELF against the base,",
-           "part by part. A report, not the gate; what is missing and why is in `docs/DECISIONS.md`, \"The",
-           "whole file against the base\". The columns are explained in the tool's docstring.", "",
+           "part by part. A report; the gate's own comparison is `tools/whole_file.py`, and what is open, with the",
+           "reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, \"The gate on the whole file\"). The columns are explained in the tool's docstring.", "",
            "| part | against the base |", "|---|---|", *(f"| `{n}` | {t} |" for n, t in parts.items()), "",
            f"## By source file ({len(files)})", "",
            "| source | " + " | ".join(COLUMNS) + " |", "|---|" + "---:|" * len(COLUMNS),

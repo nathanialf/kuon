@@ -18,7 +18,8 @@ A name there that is not in the tree is left out, with a note.
 Nothing else passes from file to file, so a single file behind the same
 `compiled_before` gives the object the whole process gives: the tools that
 compile one file (quick_diff.py, line_check.py, counter_check.py) use
-compile_sources() below. An object that comes out as it was is not touched.
+compile_sources() below. Where the process was a new one (`usa`, `jpn`) the files
+it took before count, and quick_diff.py puts the first one that matters in front. An object that comes out as it was is not touched.
 
 `-g` writes a source's full path into the debug information, as the compiler
 gets it: C:\\cs4\\Seimei\\src\\Pad.c on the developer's machine (`source_root` of
@@ -81,16 +82,16 @@ def namespaces():
     return ok
 
 
-def compile_sources(p, objects, flags, *extra, include=(), compiler="mwcc", again=()):
-    """Compile the sources {source: object to write} in order, in one process,
-    and those of `again` once more behind them: the later object stands."""
+def compile_sources(p, objects, flags, *extra, include=(), compiler="mwcc", again=(), behind=()):
+    """Compile the sources {source: object to write} in order, in one process, after
+    those of `behind`, and those of `again` once more at the end: the later object stands."""
     if len({os.path.basename(s).lower() for s in objects}) != len(objects):
         raise SystemExit("compile_game: two sources share a base name; one output directory cannot hold both")
     build = p["build"]
     build.mkdir(parents=True, exist_ok=True)
     root = kuon_version.DISCS[p["slug"]].get("source_root")
     with tempfile.TemporaryDirectory(prefix="cc_", dir=build) as out:
-        before = compiled_before(p["slug"])[0] if compiler == "mwcc" else []
+        before = [*(compiled_before(p["slug"])[0] if compiler == "mwcc" else []), *behind]
         mwcc = ROOT / "tools" / "cc" / kuon_version.MWCC[compiler] / "mwccps2.exe"
         tree = target_tree(p["slug"], GAME)
         enter, home = [], os.path.relpath(tree, ROOT)
