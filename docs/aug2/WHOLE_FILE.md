@@ -1,8 +1,8 @@
 # The whole file: preview build of 2004-08-02
 
 Written by `tools/build.sh report` (`tools/file_report.py`): the rebuilt ELF against the base,
-part by part. A report, not the gate; what is missing and why is in `docs/DECISIONS.md`, "The
-whole file against the base". The columns are explained in the tool's docstring.
+part by part. A report; the gate's own comparison is `tools/whole_file.py`, and what is open, with the
+reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole file"). The columns are explained in the tool's docstring.
 
 | part | against the base |
 |---|---|
@@ -12,7 +12,7 @@ whole file against the base". The columns are explained in the tool's docstring.
 | `(null)` | equal |
 | `.shstrtab` | equal |
 | `.strtab` | differs: 96459 bytes, want 97142 |
-| `.symtab` | differs: 112832 bytes, want 112832; 5974 of 7052 symbols equal, 1078 more but for the number in the name, 0 ours only, 0 the base's only |
+| `.symtab` | differs: 112832 bytes, want 112832; 5974 of 7052 symbols equal, 1078 more but for the number in the name, 0 ours only, 0 the base's only; 1795 in another place |
 | `main` | equal |
 | `.relmain` | differs: 366160 bytes, want 366160; 45770 of 45770 equal in offset, type and address; 0 out of order |
 | `heap` | equal |

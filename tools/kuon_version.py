@@ -24,14 +24,16 @@ VERSIONS = ("aug2", "usa", "pal", "jpn", "kor")
 # image: the file (or symlink) the user puts under baserom/.
 DISCS = {
     # The preview build dated 2004-08-02 (its ELF carries the symbol table
-    # and Metrowerks' debug sections). gate "segment": the loaded segment
-    # is compared, not the whole file (docs/DECISIONS.md D7).
+    # and Metrowerks' debug sections). gate "segment": the loaded segment has
+    # to be equal, and "beyond_segment" every other part of the file but the
+    # rows of config/open.<slug>.txt (tools/whole_file.py; docs/DECISIONS.md D7,
+    # "The gate on the whole file").
     "aug2": {
         "region": "preview build of 2004-08-02",
         "product": "SLUS-21007",
         "image": "Kuon_Aug2.bin",
         "text": (0x100000, 0x21C634),
-        "gate": "segment", "publish_unmatched_names": True,
+        "gate": "segment", "beyond_segment": True, "publish_unmatched_names": True,
         # With the symbol table, the debug information and the relocations.
         "ldflags": "-g",
         # The developer's compiler process had compiled this file before it
@@ -142,6 +144,7 @@ def paths(slug: str | None = None) -> dict[str, Path]:
         "sha1sums": ROOT / "config" / f"sha1sums.{s}.txt",
         "link_order": ROOT / "config" / f"link_order.{s}.txt",
         "lcf": ROOT / "config" / f"link.{s}.lcf",
+        "open": ROOT / "config" / f"open.{s}.txt",
         "functions": ROOT / "config" / f"functions.{s}.txt",
         "flags": ROOT / "config" / f"flags.{s}.txt",
         "build": ROOT / "build" / s,

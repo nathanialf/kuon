@@ -14,7 +14,7 @@ it.
 
 | subject | stands | replaced or narrowed |
 |---|---|---|
-| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment; `usa`, `kor` and `pal` beside it on `main` ("`usa` on `main`", "`kor` on `main`", "`pal` on `main`", 2026-12-31), gate on the whole file; `jpn` in the tree but not configured ("`jpn` on `main`, held by one function") | D2 "the gate is the whole file": `usa` only |
+| Target, branches, gate | D7: `aug2` on `main`, gate on the loaded segment and, by "The gate on the whole file" (2026-12-31), on the rest of the file but the rows of `config/open.aug2.txt`; `usa`, `kor` and `pal` beside it on `main` ("`usa` on `main`", "`kor` on `main`", "`pal` on `main`", 2026-12-31), gate on the whole file; `jpn` in the tree but not configured ("`jpn` on `main`, held by one function") | D2 "the gate is the whole file": `usa` only |
 | Names | D7 and "D7 amended" (2026-12-31, under D8): the image's names everywhere; the table untracked except the names in the progress data | D4 "named by address": `usa` only. Its rule on other projects stands |
 | Game compiler and flags | D8, "Status of D1 and D8", "the measured table"; "Each element of the game row" and "`bottomup` and the link alignments" (2026-12-31): inferred, 3.0b38, the row of `config/flags.aug2.txt`; `-g` and `cats off` by "The whole file against the base" and "Rulings on the whole file" | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup`, its `-O4,p -opt nointrinsics` by `-Op -opt level=4` |
 | Compiler process | "The developer's compiler process" (2026-12-31): one process in link order, which had compiled `sghKoma.c` before | "The compiler process carries state from file to file": its open study is this record |
@@ -28,7 +28,7 @@ it.
 | VU1 programs | "VU1 microprograms are source" (2026-12-31) | |
 | Publishing | D5; of names, "D7 amended" and "Rulings by the heuristic", 2 | |
 | Initialised data | constants in code are typed, content tables are generated ("Constants in code are typed", 2026-12-31) | "in doubt, generate" (a supervisor's instruction of the same day) |
-| Whole file | "Rulings on the whole file", "Layout follows the base's line rows; counters stay a measure" (2026-12-31) | "The whole file against the base": its table is of that day, `docs/aug2/WHOLE_FILE.md` is the state |
+| Whole file | "The gate on the whole file", "Rulings on the whole file", "Layout follows the base's line rows; counters stay a measure" (2026-12-31) | "The whole file against the base": its table is of that day, `docs/aug2/WHOLE_FILE.md` is the state |
 | Witnesses | line table and counter: reports, not gates ("Records added 2026-12-31"); type records too ("Rulings on the whole file", 3) | |
 | Crutches | "What a crutch is; claims may be dropped for the right code" (2026-12-31) | |
 | Steering the inliner | nothing is added ("Records added 2026-12-31") | |
@@ -461,6 +461,8 @@ Measured 2026-12-30 (`readelf`, `tools/survey_elf.py`):
   carries no symbol, line or debug record. Whole-file equality (symbol
   table, `.debug`, `.line`, `.relmain`) is the end state and a finishing
   ticket.
+  > Superseded 2026-12-31 by "The gate on the whole file": nothing is a stub any
+  more and the gate goes beyond the segment.
 - The symbol table is read from the user's own ELF at build time
   (`tools/gen_link.py` `base_symbols`); it is not tracked.
   > Superseded 2026-12-31 by "D7 amended": the table itself stays untracked, and the one ruled exception is each function's name, address, size and file in `docs/aug2/progress.json` (`docs/LEGAL.md`).
@@ -2349,3 +2351,62 @@ does show it: intervals that were equal in `VagStm.c`, `SndVoice.c` and
 6. The lines of the link command file stay, also those that change nothing: they
    are the Metrowerks project template the developer's file came from ("The
    command file is tracked").
+
+### The gate on the whole file (2026-12-31)
+
+This carries out item 2 of "Layout follows the base's line rows; counters stay a
+measure". `tools/check_elf.py --gate` on `aug2` still asks for the loaded segment
+first, unchanged, and then compares every other byte of the file part by part
+(`tools/whole_file.py`, `beyond_segment` in `tools/kuon_version.py`). What
+differs has to be a row of `config/open.aug2.txt` with its reason. The gate prints
+the rows on every run and fails on a row that has become equal.
+
+What the comparison found, each measured by it or by a scratch link:
+
+1. **The numbers.** 1078 of 7052 symbol names differ, each in the compiler's
+   number alone. With the base's numbers written into scratch copies of our
+   objects the link gives a `.strtab` of the base's 97142 bytes, and all 7052 symbols
+   are equal in every field. So the size of `.strtab` is the numbers and nothing
+   else. `mwldps2` writes the statics of an object in an order that depends on
+   their names: a wrong number moves other symbols of the same object too. That, not
+   the relocations, is why `.relmain` differs in its bytes: decoded, the 45770
+   entries are equal and in the base's order.
+2. **`fsmmo.c` was two sources.** With the numbers right, the 14 statics of
+   `fsmmo.c` still stood in another order. The base has the seven of the
+   functions 0x219f00 to 0x21a9b0 and then the seven of the rest, each group in
+   the order ours has them: two objects. `fsmmoCalc.c` (name derived) holds the
+   movements now, and the order is the base's. Every target keeps its bytes.
+3. **Two places the report does not see.** The gate compares the records of a source
+   file as a graph, each reference followed, and everything that is no type in
+   order. `tools/file_report.py` counts, and had missed two differences.
+   `menu_util.c`: 15 statics the link removed stand among the others in the
+   base's `.debug` and stood behind them in ours, which says that they had an
+   initialiser ("What was left of `.debug`", 2). They have one now; its value is
+   not in the image. `MenuTD.c`: `tex_data` is a plain `float tex_data[4]`, as in
+   the twin of the code in `menu_util.c`, and not an `sceVu0FVECTOR`. The function
+   `Menu_TD_SetPos`, derived only to own an array of four floats that seemed to
+   be left over, is gone: the array is `tex_data`'s.
+4. **`.debug`.** 208 of 209 files have the base's records. The 5543 bytes the
+   section is too long are all `Rta.c`'s ("Rta.c: two helpers stay typed and open").
+   In most files the type records stand in another order. The compiler writes them
+   by address in its heap, so the order counts the same lost text the numbers count.
+   The number in a record's `@anon<n>` is its place in that order.
+5. **The place of 52 global symbols.** They are 26 pairs of neighbours, one name of
+   the game, its library or the movie library and one of the SDK. A scratch link with
+   the SDK as archives behind the game and `fsmmo` behind those has every global
+   symbol in the base's place, but the SDK's code then lies behind the game's.
+   With the archives in front, by path or by `-l`, the order is ours. Inference:
+   the developer linked in the IDE, which takes in the project's own objects before
+   its libraries and still places them by the project's link order. The command line
+   tool has no such option that we found (`mwldps2 -help`).
+6. **`cdvd000.c`.** Two pairs of its statics stand the other way round: the
+   base's object has `_scmd_bind` behind `sceCdCb_Gp` and `_it_bind` behind
+   `PowerOffCB`. The two flags were declared further down, but many texts do that
+   and nothing says which, so none is written.
+7. **`tools/quick_diff.py` on a stripped target.** The relay table gives the
+   addresses. What it lacks comes from the target's last link, if that passed the
+   gate. A name neither has is taken from the first field that refers to it and
+   listed, so there a wrong callee shows only in the gate. Where the compiler's
+   process was a new one (`usa`, `jpn`) the tool compiles first the earlier files that
+   call runtime helpers; without them `KnMenuModelMng_Draw`, `MenuItemMng_Update`
+   and `__sghKoma_AnimeMove` differ in one register on `usa`.

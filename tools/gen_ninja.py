@@ -221,7 +221,8 @@ def main() -> int:
     out += [
         f"build {b}/kuon.elf | {b}/kuon.elf.xMAP: ld {' '.join(objs)} | {p['lcf'].relative_to(ROOT)}",
         f"  lcf = {p['lcf'].relative_to(ROOT)}",
-        f"build {b}/gate.stamp: gate {b}/kuon.elf | tools/check_elf.py config/sha1sums.{slug}.txt",
+        f"build {b}/gate.stamp: gate {b}/kuon.elf | tools/check_elf.py tools/kuon_version.py config/sha1sums.{slug}.txt"
+        + (f" tools/whole_file.py tools/debug_dump.py {p['open'].relative_to(ROOT)}" if kuon_version.DISCS[slug].get("beyond_segment") else ""),
         f"default {b}/gate.stamp",
         "",
     ]

@@ -431,5 +431,6 @@ src/fslib/fsmmo/MmoFsFont.c
 src/fslib/fsmmo/MmoFsFontDraw.c
 src/fslib/fsmmo/MmoFsFontRect.c
 src/fslib/fsmmo/MmoFsFontReplace.c
+src/fslib/fsmmo/fsmmoCalc.c
 src/fslib/fsmmo/fsmmo.c
 src/fslib/fsmmo/MmoFont.c

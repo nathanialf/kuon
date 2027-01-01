@@ -2560,18 +2560,18 @@ static int memoca_index_offset = 0;
 static enum _MENU_MEMOCA_STATE_EN s_memoca_state = MENU_MEMOCA_STATE_00;
 /* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
    (docs/FINISHING.md, F19). */
-static int s_memoca_state_init_checking;
+static int s_memoca_state_init_checking = 0;
 static int use_memoca_slot = 0;
 /* The link removed these: that they had an initialiser is read from .debug, the values are not in the image
    (docs/FINISHING.md, F19). */
-static int select_memoca_slot;
-static int check_slot_0;
-static int check_slot_1;
-static int checking_on;
-static int s_mc_retry_num;
-static unsigned char s_now_mode;
-static unsigned char s_now_port;
-static unsigned char s_now_data;
+static int select_memoca_slot = 0;
+static int check_slot_0 = 0;
+static int check_slot_1 = 0;
+static int checking_on = 0;
+static int s_mc_retry_num = 0;
+static unsigned char s_now_mode = 0;
+static unsigned char s_now_port = 0;
+static unsigned char s_now_data = 0;
 
 static struct {
     unsigned char state[2];         /* 0 */
@@ -3661,7 +3661,7 @@ void MI_Check_Memoca(union _VARIABLE_UN *pVariable, int id)
 
 /* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
    (docs/FINISHING.md, F19). */
-static unsigned char s_aTmpMemocaPlayStateStr[512];
+static unsigned char s_aTmpMemocaPlayStateStr[512] = "";
 static unsigned char aTmpMemocaData[4][5][64] = {0};
 
 
@@ -5293,7 +5293,7 @@ static unsigned char aTmpBtnGuide[30][128] = {0};
 #endif
 /* The link removed this one: that it had an initialiser is read from .debug, the value is not in the image
    (docs/FINISHING.md, F19). */
-static unsigned char aTmpBtnGuide2[256];
+static unsigned char aTmpBtnGuide2[256] = "";
 
 
 
@@ -6002,14 +6002,14 @@ static struct _MM_TEX_INFO_ST s_tex_id_table[MENU_MAP_TEX_NUM] = {
 static struct _MENU_MAP_DATA_ST s_MapData;
 
 static enum _MENU_RELOAD_MAP_TYPE_EN s_MapTex_SorL = MENU_RELOAD_MAP_TYPE__SMAP;
+/* The link removed s_menu_map_now_map_id, s_menu_map_old_tex_id, pMenuMapTexList and s_menu_map_text_id: that they had an
+   initialiser is read from .debug, the values are not in the image (docs/FINISHING.md, F19). */
+static int s_menu_map_now_map_id = 0;
 static int s_menu_map_now_tex_id = 0;
+static int s_menu_map_old_tex_id = 0;
+static void *pMenuMapTexList = NULL;
 static unsigned char s_menu_map_name[256] = "";
-/* The link removed these: that they had an initialiser is read from .debug, the values are not in the image
-   (docs/FINISHING.md, F19). */
-static int s_menu_map_now_map_id;
-static int s_menu_map_old_tex_id;
-static void *pMenuMapTexList;
-static int s_menu_map_text_id;
+static int s_menu_map_text_id = 0;
 
 /* derived name */
 static float Menu_GetTexEdge(float *r, float *t, int a, int b)

@@ -51,6 +51,9 @@ extracted (it checks the ELF's SHA-1 against `config/sha1sums.aug2.txt`), then
 gate: OK [aug2] build/aug2/kuon.elf loaded segment SHA-1 294a1d49a96589c9caf68837b8d914b7a1ba2ce1 (1407104 bytes at 0x100000)
 ```
 
+Before it the gate prints what of the file outside the loaded segment is still
+open, a line per row of `config/open.aug2.txt`, and what is equal there.
+
 That SHA-1 is the loaded segment's. The one in `config/sha1sums.aug2.txt` is
 the whole base ELF's, and identifies your input.
 
@@ -140,8 +143,11 @@ before the build when a tool is missing, and name it.
    Both are tracked. It also writes the map `build/aug2/kuon.elf.xMAP`.
 6. `tools/check_elf.py --gate` compares the loaded segment with the base's:
    address, size in memory and every byte. On a mismatch it names the first
-   differing addresses and, from the map, the source that owns them. On the
-   other branches it compares the SHA-1 of the whole file.
+   differing addresses and, from the map, the source that owns them. Then it
+   compares the rest of the file part by part (`tools/whole_file.py`) and fails on
+   any difference that is not a row of `config/open.aug2.txt`, and on a row that
+   has become equal. For the other targets it compares the SHA-1 of the whole
+   file.
 
 What these steps read from your ELF (`baserom/aug2/baseelf.elf`), and nothing
 else:
@@ -149,8 +155,8 @@ else:
 - step 2: the values of the definitions `config/data.aug2.txt` names, with
   what it takes to write them as C (their addresses and types from `.symtab`
   and `.debug`, the names of pointers from `.relmain`);
-- step 6: the whole file for its SHA-1 (`config/sha1sums.aug2.txt`), then the
-  loaded segment.
+- step 6: the whole file, for its SHA-1 (`config/sha1sums.aug2.txt`) and for the
+  comparison.
 
 `tools/build.sh progress` and the reports below read its symbol table and debug
 sections too; they are not steps of the build.
@@ -226,8 +232,9 @@ the developer's `C:\cs4\Seimei` with the layout below it. `src/` holds what the
 base's debug information does not place (`docs/DECISIONS.md`, "`Seimei/` stands
 at the root"). On a system that forbids unprivileged user namespaces (some
 distributions restrict them, and most containers do) the tool prints a note
-and compiles by the paths of this machine: the loaded segment and the gate are
-the same, the names in `.debug` are not.
+and compiles by the paths of this machine. The loaded segment is the same and the
+gate compares all the rest; that the paths in `.debug` are not the developer's it
+says in a note. Where the namespaces are allowed, another path fails the gate.
 
 ### Constants are typed, a bulk content table is refused
 
@@ -264,8 +271,15 @@ tools/build.sh debug                        # once: the base's debug information
 $EDITOR Seimei/src/Pad.c
 .venv/bin/python -I tools/quick_diff.py Seimei/src/Pad.c
 .venv/bin/ninja                             # link and gate
+VERSION=pal .venv/bin/python -I tools/quick_diff.py Seimei/src/Pad.c   # the same source on another target
 # after adding a file: its line in config/link_order.aug2.txt, then tools/build.sh regen
 ```
+
+The other targets' ELFs are stripped. There `quick_diff.py` takes the addresses
+from the relay table (`build/relay/symbol_addrs.<slug>.txt`), which it writes by
+`tools/relay_symbols.py` when it is missing: that needs a built `aug2` and its
+`tools/build.sh debug`. A function the table does not place is compared where the
+target's last link put it, if that link passed the gate, and marked so.
 
 `tools/build.sh debug` writes `baserom/aug2/debug/`: for each source file its
 functions with parameters, locals and lines, its variables and its types
@@ -302,8 +316,10 @@ reach 0 by attested text (`docs/DECISIONS.md`, "Layout follows the base's line
 rows"). `build/aug2/file_report.txt` has the detail: which
 types, variables and locals, which members share an array typedef in the base,
 which symbols. `tools/check_elf.py --report [ELF]` prints the first part for
-any ELF. What is still missing and why is in `docs/DECISIONS.md`, "The whole
-file against the base".
+any ELF. The gate does not read the report: it makes its own, stricter comparison
+(`tools/whole_file.py`), and what is still open, with the reason, is
+`config/open.aug2.txt`. When the gate says that a row "is equal now", take the
+row out; when it names another difference, the change of the source did it.
 
 ## The proof drivers
 

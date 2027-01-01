@@ -18,14 +18,16 @@ volume date is 2004-09-21.
 
 | slug | what is compared |
 |---|---|
-| `aug2` | the loaded segment: address, size in memory, every byte (`"gate": "segment"` in `tools/kuon_version.py`, `tools/check_elf.py`) |
+| `aug2` | the loaded segment: address, size in memory, every byte; then every other part of the file but the rows of `config/open.aug2.txt` (`"gate": "segment"` and `"beyond_segment"` in `tools/kuon_version.py`; `tools/check_elf.py`, `tools/whole_file.py`) |
 | `usa`, `pal`, `jpn`, `kor` | the whole file's SHA-1 |
 
-The rebuilt `aug2` file differs from the base outside the loaded segment, in
-its symbol table, `.debug`, `.line`, `.relmain` and `.reginfo`
-(`docs/aug2/WHOLE_FILE.md`; the causes are in `docs/DECISIONS.md`, "The whole
-file against the base"). The gate on the whole file is a finishing ticket
-(`docs/FINISHING.md` F17).
+The rebuilt `aug2` file differs from the base outside the loaded segment in the rows of
+`config/open.aug2.txt`, which the gate prints with their reasons: the numbers in
+the compiler's symbol names and what hangs on them, the place of 56 symbols, the
+order of the type records and the type records of `Rta.c`. Everything else, the
+headers, `.line`, `.relmain`, `.reginfo`, `.comment`, the symbols and the debug
+records of the other 208 files, is compared on every build
+(`docs/DECISIONS.md`, "The gate on the whole file"; `docs/aug2/WHOLE_FILE.md`).
 
 ## The ELFs
 
@@ -306,7 +308,8 @@ with the most functions that are not equal or not paired:
 | `jpn` | `MGPad.c` 52 of 71, `menu_util.c` 45 of 308, `GameFunc.c` 42 of 44, `TMKSpriteInit.c` 30 of 31, `sghMsg.c` 12 of 13 |
 | `pal` | `TMKSpriteInit.c` 30 of 31, `menu_util.c` 25 of 308, `GameFunc.c` 22 of 44, `MGPad.c` 20 of 71, `Filter.c` 15 of 27 |
 
-The output goes to `build/relay/`, untracked. Written out in full it is most of
+`tools/quick_diff.py` reads the table to compare one source with a stripped target
+(`VERSION=<slug>`). The output goes to `build/relay/`, untracked. Written out in full it is most of
 the preview build's symbol table at other addresses, and `docs/LEGAL.md` keeps
 symbol tables out of the tree but for one ruled exception. So the bulk files are
 not published; a name is tracked when landed source uses it

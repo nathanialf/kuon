@@ -9,7 +9,7 @@ one set of sources, which holds `jpn`'s text too (`docs/DECISIONS.md` D7):
 
 | slug | branch | base ELF | what every commit proves |
 |---|---|---|---|
-| `aug2` | `main` | the preview build of 2004-08-02 | the loaded segment is equal: address, size, every byte |
+| `aug2` | `main` | the preview build of 2004-08-02 | the loaded segment is equal: address, size, every byte; so is the rest of the file but for five named rows (`config/open.aug2.txt`) |
 | `usa` | `main` | the USA retail disc, SLUS-21007 | the whole file has the disc's SHA-1 |
 | `pal` | `main` | the European disc, SLES-53411 | the same |
 | `kor` | `main` | the Korean disc, SLKA-25171 | the same |
@@ -32,9 +32,11 @@ Every function of the four ELFs comes from source, and the build takes nothing
 from your ELF but the content tables' values. The figures are in
 `docs/<slug>/PROGRESS.md` and on the dashboard page (`docs/index.html`).
 
-The rebuilt `aug2` file is not yet equal outside the loaded segment: its symbol
-names, debug information and line tables still differ
-(`docs/aug2/WHOLE_FILE.md`). Closing that, and the audit of every text the
+Outside the loaded segment the rebuilt `aug2` file differs from the base in the
+numbers the compiler put into 1078 symbol names, in the order of some symbols
+and of the type records, and in one file's type records. The gate names these
+and holds everything else equal (`config/open.aug2.txt`,
+`docs/aug2/WHOLE_FILE.md`). Closing them, and the audit of every text the
 image does not attest, is the finishing work (`docs/FINISHING.md`).
 
 ## Build
