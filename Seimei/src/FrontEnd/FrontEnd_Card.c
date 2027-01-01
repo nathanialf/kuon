@@ -268,7 +268,7 @@ void FECard_Action(float dt_)
 
 
 
-    FECard_SetFade(FADE_GAME, GameSt.DizzyTest == 0 && GameSt.GameMode == 0);
+    FECard_SetFade(FADE_GAME, GameSt.DizzyTest == 0 && GameSt.GameMode == GAME_MODE_GAME);
 
 
 

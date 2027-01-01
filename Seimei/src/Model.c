@@ -26,8 +26,8 @@
 #include "sce/stddef.h"
 #include "sce/string.h"
 
-struct _mdlmng MdlMng[MDLMNG_NUM];
-MDL_DATA MdlData[MDLDATA_NUM];
+struct _mdlmng MdlMng[MDLMNG_MAX];
+MDL_DATA MdlData[MDLDATA_MAX];
 static unsigned int MdlPacketMem[524288] __attribute__((aligned(16)));
 static unsigned int TmpMdlBuf[98304] __attribute__((aligned(16)));
 static unsigned int TmpTexBuf[8192] __attribute__((aligned(16)));
@@ -101,7 +101,7 @@ void InitMdlMng(void)
 
 
 
-    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_NUM]; lpMdlMng++) {
+    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++) {
         lpMdlMng->bUse = 0;
     }
 }
@@ -120,7 +120,7 @@ void ReadMdlBndFile(char *filename, int Index, void *lpFixBuf)
     }
     else {
         lpMdlData->lpBndFile = lpFixBuf;
-        ReadBinderFile(filename, &lpMdlData->lpBndFile, Index, FILETYPE_MDL_BND_FIX);
+        ReadBinderFile(filename, &lpMdlData->lpBndFile, Index, FILETYPE_MDL_BND | FILETYPE_FIXBUF);
     }
 }
 
@@ -534,7 +534,7 @@ void FreeMdlData(MDL_DATA *lpMdlData, int bDataFree)
     if (lpMdlData == NULL)
         return;
 
-    if (lpMdlData->MdlType != 2 || GameSt.GameMode == 4) {
+    if (lpMdlData->MdlType != MDLTYPE_EQUIP || GameSt.GameMode == GAME_MODE_MINIGAME) {
         MemFree(lpMdlData->lpPacket);
         MemFree(lpMdlData->lpTexPacket);
     }
@@ -598,7 +598,7 @@ void FreeAllMdlMng(void)
 {
     struct _mdlmng *lpMdlMng;
 
-    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_NUM]; lpMdlMng++)
+    for (lpMdlMng = MdlMng; lpMdlMng != &MdlMng[MDLMNG_MAX]; lpMdlMng++)
         if (lpMdlMng->bUse) {
             FreeMdlMng(lpMdlMng);
         }
@@ -667,7 +667,7 @@ static void RemakeTexPacket(MDL_DATA *lpMdlData)
     lpMdlData->TexPacketSize =
         (lpMdlData->lpTexCurrent - lpMdlData->lpTexPacket) * sizeof(unsigned int);
     lpMdlData->lpTexPacket = NULL;
-    if (lpMdlData->MdlType == 2 && GameSt.GameMode != 4) {
+    if (lpMdlData->MdlType == MDLTYPE_EQUIP && GameSt.GameMode != GAME_MODE_MINIGAME) {
         memset(FrdFixTexPacketBuf[lpMdlData->MdlNo], 0, sizeof(FrdFixTexPacketBuf[0]));
         lpMdlData->lpTexPacket = FrdFixTexPacketBuf[lpMdlData->MdlNo];
     }
@@ -682,7 +682,7 @@ static void RemakeMdlPacket(MDL_DATA *lpMdlData)
 {
     lpMdlData->MdlPacketSize = (lpMdlData->lpCurrent - lpMdlData->lpPacket) * sizeof(unsigned int);
     lpMdlData->lpPacket = NULL;
-    if (lpMdlData->MdlType == 2 && GameSt.GameMode != 4) {
+    if (lpMdlData->MdlType == MDLTYPE_EQUIP && GameSt.GameMode != GAME_MODE_MINIGAME) {
         memset(FrdFixMdlPacketBuf[lpMdlData->MdlNo], 0, sizeof(FrdFixMdlPacketBuf[0]));
         lpMdlData->lpPacket = FrdFixMdlPacketBuf[lpMdlData->MdlNo];
     } else {

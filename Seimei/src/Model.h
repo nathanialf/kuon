@@ -14,7 +14,8 @@
 #define MDLMNG_MY 160    /* derived name */
 #define MDLMNG_ENE 161   /* derived name */
 #define MDLMNG_EQUIP 211 /* derived name */
-#define MDLMNG_NUM 770   /* derived name */
+#define MDLMNG_DRAMA 219 /* derived name: a drama's, a riddle's or the title's */
+#define MDLMNG_MAX 770   /* derived name */
 
 /* The element of MdlData that each kind of model begins at; the player's are the first. */
 #define MDLDATA_ENE 4     /* derived name */
@@ -27,7 +28,7 @@
 #define MDLDATA_271 271   /* derived name: no model of this kind is known */
 #define MDLDATA_MENU 272  /* derived name */
 #define MDLDATA_ITEM 288  /* derived name */
-#define MDLDATA_NUM 304   /* derived name */
+#define MDLDATA_MAX 304   /* derived name */
 
 /* The kinds themselves: MDL_DATA's MdlType. */
 #define MDLTYPE_MY 0    /* derived name */
@@ -184,8 +185,8 @@ typedef struct _mdlmng {
 } MDLMNG __attribute__((aligned(16))); /* derived name */
 
 extern unsigned int *lpMdlPacketMem;
-extern struct _mdlmng MdlMng[MDLMNG_NUM];
-extern MDL_DATA MdlData[MDLDATA_NUM];
+extern struct _mdlmng MdlMng[MDLMNG_MAX];
+extern MDL_DATA MdlData[MDLDATA_MAX];
 
 void InitMdlMng(void);
 void ReadMdlBndFile(char *filename, int Index, void *lpFixBuf);

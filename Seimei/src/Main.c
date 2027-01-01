@@ -352,7 +352,7 @@ int main(int argc, char **argv)
 
         while (1)
         {
-            if (GameSt.GameMode == 4)
+            if (GameSt.GameMode == GAME_MODE_MINIGAME)
             {
 
 
@@ -733,7 +733,7 @@ int CheckGoToTitleFlag(void)
 
 void SetGoToTitleFade(void)
 {
-    SetFadeMng(10, (int[4]){0, 0, 0, 0}, 30, NULL, SetGoToTitleFlag, 0, 0);
+    SetFadeMng(FADE_TITLE, (int[4]){0, 0, 0, 0}, 30, NULL, SetGoToTitleFlag, 0, 0);
     GameSt.Pause = 0;
     SND_RemoveSound();
 }
@@ -775,7 +775,7 @@ int CheckGoToEndingFlag(void)
 
 void SetGoToEndingFade(void)
 {
-    SetFadeMng(1, (int[4]){0, 0, 0, 0}, 30, NULL, SetGoToEndingFlag, 0, 0);
+    SetFadeMng(FADE_OUT, (int[4]){0, 0, 0, 0}, 30, NULL, SetGoToEndingFlag, 0, 0);
     SND_RemoveSound();
 }
 

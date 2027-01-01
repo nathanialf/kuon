@@ -48,7 +48,9 @@ typedef struct {
     sceVu0FVECTOR FogParam16;
 } DRAWMNG; /* derived name */
 
-/* SfxDraw.c's name for the record. */
+/* DRAWMNG.DrawFlag */
+#define DRAWFLAG_MIRROR 1 /* derived name: the picture in the water */
+#define DRAWFLAG_16 2     /* derived name: drawn into the 16-bit buffer */
 
 extern DRAWMNG *lpDrawMng;
 

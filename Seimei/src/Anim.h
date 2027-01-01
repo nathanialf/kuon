@@ -108,6 +108,7 @@ struct _animCtrl {
 /* struct _animCtrl.Flag */
 #define ANIM_FLAG_OFF 0x1      /* derived name */
 #define ANIM_FLAG_LOCAL 0x4    /* derived name */
+#define ANIM_FLAG_NO_WORLD 0x8 /* derived name: the object's world matrix stays */
 #define ANIM_FLAG_NO_MOVE 0x10 /* derived name */
 #define ANIM_FLAG_DIRECT 0x20  /* derived name */
 #define ANIM_FLAG_KEEP 0x80    /* derived name */

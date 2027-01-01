@@ -514,7 +514,7 @@ restart:
                 }
                 {
                     PADDATA *lpPad = lpPadData[GameSt.padport];
-                    if (((GameSt.GameMode == 0 || GameSt.GameMode == 3) && !GameSt.Pause && (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown)) || pMsgMng->msg_clear_counter > 0)
+                    if (((GameSt.GameMode == GAME_MODE_GAME || GameSt.GameMode == GAME_MODE_RIDDLE) && !GameSt.Pause && (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown)) || pMsgMng->msg_clear_counter > 0)
                     {
                         pNowMsgData->counter = 0;
 
@@ -633,15 +633,15 @@ restart:
                 else
                 {
                     PADDATA *lpPad = lpPadData[GameSt.padport];
-                    if ((GameSt.GameMode == 0 || GameSt.GameMode == 3) && !GameSt.Pause &&
+                    if ((GameSt.GameMode == GAME_MODE_GAME ||
+                         GameSt.GameMode == GAME_MODE_RIDDLE) &&
 #ifdef VERSION_JPN
-                        (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown))
+                        !GameSt.Pause && (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown))
 #else
-                        (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown) && !CheckNowFade(10))
+                        !GameSt.Pause && (lpPad->edge.bit.Rright || lpPad->edge.bit.Rdown) &&
+                        !CheckNowFade(10))
 #endif
                     {
-
-
                         pNowMsgData->counter = 0;
 
 #if !defined(VERSION_KOR) && !defined(VERSION_JPN)
@@ -855,9 +855,9 @@ int MsgMng_Draw(struct _MSG_MNG_ST *pMsgMng)
 
 
 
-        if (GameSt.GameMode != 1 && pMsgMng->now_draw_msg.state == MSG_MNG__MSG_STATE__EXEC_WAIT)
+        if (GameSt.GameMode != GAME_MODE_DRAMA &&
+            pMsgMng->now_draw_msg.state == MSG_MNG__MSG_STATE__EXEC_WAIT)
         {
-
             Msg_DrawPageIcon(456, 404);
         }
 

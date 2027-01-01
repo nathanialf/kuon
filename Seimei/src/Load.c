@@ -774,7 +774,7 @@ void LoadLoadingTexture(void)
 
 
 
-    if (GameSt.sceneNo == 90 || GameSt.sceneNo == 41 || GameSt.sceneNo == 36 || GameSt.GameMode == 4)
+    if (GameSt.sceneNo == 90 || GameSt.sceneNo == 41 || GameSt.sceneNo == 36 || GameSt.GameMode == GAME_MODE_MINIGAME)
         TextureNo = 0;
     else if (GameSt.sceneNo >= 81) TextureNo = 7;
     else if (GameSt.sceneNo >= 71) TextureNo = 6;
@@ -872,7 +872,7 @@ void LoadingLoop(void)
 
 
 
-    SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+    SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
 
 
     do {
@@ -884,13 +884,13 @@ void LoadingLoop(void)
             break;
         case 2:
             if (!FileCheckAsyncBusy()) {
-                SetFadeMng(1, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+                SetFadeMng(FADE_OUT, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
                 State = 3;
             }
             break;
         case 3:
             if (CheckFadeEnd()) {
-                SetFadeMng(0, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
+                SetFadeMng(FADE_IN, (sceVu0IVECTOR){0, 0, 0, 0}, 30, NULL, NULL, 0, 0);
                 State = 0;
             }
             break;
@@ -906,7 +906,7 @@ void LoadingLoop(void)
         DrawBrightnessFilter();
 
 
-        if (GameSt.GameMode != 4) {
+        if (GameSt.GameMode != GAME_MODE_MINIGAME) {
             DrawMapTitle(MoveFontRange);
             if (MoveFontRange > 2) MoveFontRange -= 2;
             else MoveFontRange = 0;

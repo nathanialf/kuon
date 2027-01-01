@@ -41,6 +41,13 @@
 /* The second word of a GIF tag of the packed format that sets PRIM. */
 #define GIF_PRIM(nreg, prim) (((nreg) << 28) | ((prim) << 15) | 0x4000) /* derived name */
 
+/* The same of one that leaves PRIM alone. */
+#define GIF_PACKED(nreg) ((nreg) << 28) /* derived name */
+
+/* The register a packed tag names when each quadword brings its own register's address.  Derived
+   name. */
+#define GS_AD 14
+
 /* The first word of a GIF tag that ends its packet, and the second word of one that carries an image. */
 #define GIF_EOP(nloop) (0x8000 | (nloop)) /* derived name */
 /* The second word of a GIF tag of the register-list format. */
@@ -69,8 +76,8 @@
 #define GS_SET_XYOFFSET(ofx, ofy)                                                                  \
     ((unsigned long)(ofx) | ((unsigned long)(ofy) << 32)) /* derived name */
 #define GS_SET_SCISSOR(x0, x1, y0, y1)                                                             \
-    (((unsigned long)((x0) | ((x1) << 16))) |                                                      \
-     ((unsigned long)((y0) | ((y1) << 16)) << 32)) /* derived name */
+    ((unsigned long)(x0) | ((unsigned long)(x1) << 16) | ((unsigned long)(y0) << 32) |             \
+     ((unsigned long)(y1) << 48)) /* derived name */
 #define GS_ALPHA(a, b, c, d, fix)                                                                  \
     ((unsigned long)((a) | ((b) << 2) | ((c) << 4) | ((d) << 6)) |                                 \
      ((unsigned long)(fix) << 32)) /* derived name */

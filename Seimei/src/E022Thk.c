@@ -110,7 +110,7 @@ static unsigned int CheckE022StayState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
             lpCtrl->func.SetActFunc[ENEACT_JUMP](lpEne, lpCtrl, 89);
 
-            lpAnimCtrl->Flag |= 0x10;
+            lpAnimCtrl->Flag |= ANIM_FLAG_NO_MOVE;
             return 1;
         }
         return 0;
@@ -228,9 +228,9 @@ static unsigned int CheckE022JumpState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 
     lpEne->Acc[0] = dist / 35.0f;
 
-    lpAnimCtrl->Flag |= 0x10;
+    lpAnimCtrl->Flag |= ANIM_FLAG_NO_MOVE;
 
-    lpAnimCtrl->Flag |= 0x20;
+    lpAnimCtrl->Flag |= ANIM_FLAG_DIRECT;
 
     return 1;
 }

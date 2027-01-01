@@ -213,7 +213,7 @@ void DssPlay(struct _mdlmng *lpMdlMng)
 
 
 
-            if (lpMdlMng->lpMdlData->MdlType == 0) {
+            if (lpMdlMng->lpMdlData->MdlType == MDLTYPE_MY) {
                 MY_CTRL *lpCtrl = lpMdlMng->lpCtrlSt;
                 /* The player's footstep effects. */
                 switch (dssSfx->sfxID) {
@@ -226,7 +226,7 @@ void DssPlay(struct _mdlmng *lpMdlMng)
                         skip = 1;
                     break; }
             }
-            else if (lpMdlMng->lpMdlData->MdlType == 1) {
+            else if (lpMdlMng->lpMdlData->MdlType == MDLTYPE_ENE) {
                 ENECTRL *lpCtrl = lpMdlMng->lpCtrlSt;
                 /* An enemy on fire leaves no blood. */
                 switch (dssSfx->sfxID) {
@@ -241,7 +241,7 @@ void DssPlay(struct _mdlmng *lpMdlMng)
 
 
             if (!skip) {
-                if (lpMdlMng->lpMdlData->MdlType == 1) {
+                if (lpMdlMng->lpMdlData->MdlType == MDLTYPE_ENE) {
 
                     if (SFX_IsBloodPool(dssSfx->sfxID)) {
 
@@ -394,7 +394,7 @@ static void DssPlaySfx(struct _mdlmng *lpMdlMng, DSS_SFX *lpDssSfx)
     ENEPARAM *lpEnePrm = lpMdlMng->lpMdlData->lpPrm;
 
 
-    if (GameSt.GameMode == 2)
+    if (GameSt.GameMode == GAME_MODE_MENU)
         return;
     if (lpDssSfx->dmyID == DSS_DMY_NONE) {
 
@@ -543,7 +543,7 @@ static void DssPlayFlg(struct _mdlmng *lpMdlMng, DSS_FLG *lpDssFlg)
         MdlType = lpMdlMng->lpMdlData->MdlType;
 
 
-        if (MdlType != 1 && MdlType != 2) {
+        if (MdlType != MDLTYPE_ENE && MdlType != MDLTYPE_EQUIP) {
 
             break;
         }
@@ -638,7 +638,7 @@ static int ChangeSfxId(struct _mdlmng *lpMdlMng, unsigned short *sfxIndex)
 
         if (((MY_CTRL *)lpMdlMng->lpCtrlSt)->func.actID == 3) {
 
-            if (lpMdlMng->lpMdlData->MdlType == 0) {
+            if (lpMdlMng->lpMdlData->MdlType == MDLTYPE_MY) {
 
                 if (((MY_CTRL *)lpMdlMng->lpCtrlSt)->WepId == 0) return 0;
                 *sfxIndex = *sfxIndex + ((MY_CTRL *)lpMdlMng->lpCtrlSt)->WepId;
@@ -647,9 +647,9 @@ static int ChangeSfxId(struct _mdlmng *lpMdlMng, unsigned short *sfxIndex)
     }
     else if (*sfxIndex >= 710 && *sfxIndex <= 714) {
 
-        if (lpMdlMng->lpMdlData->MdlType == 1 || lpMdlMng->lpMdlData->MdlType == 2) {
+        if (lpMdlMng->lpMdlData->MdlType == MDLTYPE_ENE ||
+            lpMdlMng->lpMdlData->MdlType == MDLTYPE_EQUIP) {
             ENECTRL *lpCtrl = lpMdlMng->lpCtrlSt;
-
 
             if (lpCtrl->func.actID == ENEACT_REBIRTH) return 0;
         }

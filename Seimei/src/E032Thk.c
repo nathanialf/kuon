@@ -99,7 +99,7 @@ static unsigned int CheckE032AttackState(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 struct _mdlmng *CheckE032UseSpirit(struct _mdlmng *lpEne, ENECTRL *lpCtrl)
 {
     int i;
-    struct _mdlmng *lpSpirit = &MdlMng[166];
+    struct _mdlmng *lpSpirit = &MdlMng[MDLMNG_ENE + 5];
 
     for (i = 0; i < 1; i++, lpSpirit++)
         if (!lpSpirit->bUse) {

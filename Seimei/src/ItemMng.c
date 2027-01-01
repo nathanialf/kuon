@@ -92,7 +92,7 @@ static int _IsItem(unsigned short item_id_)
    Derived name: the image has no copy of this function. */
 static int _IsHeartItem(unsigned short item_id_)
 {
-    return ITEM_TYPE(item_id_) == 1 && item_id_ % 100 >= 24 && item_id_ % 100 < 27;
+    return ITEM_TYPE(item_id_) == ITEM_TYPE_TOOL && item_id_ % 100 >= 24 && item_id_ % 100 < 27;
 }
 
 
@@ -298,12 +298,12 @@ int ItemMng_GetItemProc(int ItemId, int EventFlag, int CtrlObjType, int CtrlObjI
     {
 
         switch (CtrlObjType) {
-        case 1:
-            MdlIndex = GetMdlMngIndexByCtrlId(1, CtrlObjId);
+        case PARTS_OBJ:
+            MdlIndex = GetMdlMngIndexByCtrlId(PARTS_OBJ, CtrlObjId);
             lpMdlMng = &MdlMng[MDLMNG_OBJ + MdlIndex];
             break;
-        case 7:
-            MdlIndex = GetMdlMngIndexByCtrlId(7, CtrlObjId);
+        case PARTS_ITEM:
+            MdlIndex = GetMdlMngIndexByCtrlId(PARTS_ITEM, CtrlObjId);
             lpMdlMng = &MdlMng[MDLMNG_ITEM + MdlIndex];
             break;
         }
