@@ -6,9 +6,10 @@
 
 #include "MmoFsFontReplace.h"
 #include "MmoFsCConv.h"
+#include "MmoFsFont.h"
 #include "sce/stdio.h"
 
-#define FSFONT_ERR_FORMAT -9
+/* beside MmoFsFont.h's codes: a wide conversion in the format, and text that does not convert */
 #define FSFONT_ERR_WIDE -10
 #define FSFONT_ERR_CONV -11
 
@@ -109,5 +110,5 @@ int MmoFontReplaceUnicode(unsigned short *destStr, unsigned short *fmtStr, va_li
         return FSFONT_ERR_FORMAT;
     if (MmoFsCConvUTF8To16(destStr, (unsigned char *)outStr) < 0)
         return FSFONT_ERR_CONV;
-    return 0;
+    return FSFONT_OK;
 }
