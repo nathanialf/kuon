@@ -57,10 +57,6 @@ static int _sf_bind = -1;
 
 static int _scmd_dr_bind = -1;
 
-static int _scmd_bind = -1;
-
-static int _it_bind = -1;
-
 /* the function an N command's end is told to, and the gp it was given under */
 static void (*sceCdCbfunc)(int);
 static unsigned int sceCdCb_Gp;
@@ -466,6 +462,8 @@ int sceCdSyncS(int mode)
     return sceSifCheckStatRpc(&_sceCd_cd_scmd);
 }
 
+static int _scmd_bind = -1;
+
 /* The scmd counterpart of _sceCd_ncmd_prechk. */
 int _sceCd_scmd_prechk(int cmd)
 {
@@ -527,6 +525,8 @@ int _sceCdSC(int which, int *out)
                 : _sceCd_ncmd_semid);
     return 1;
 }
+
+static int _it_bind = -1;
 
 /* Binds the init RPC and reads the IOP module's version reply; mode 5 shuts the
  * library down. */

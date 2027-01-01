@@ -2495,10 +2495,15 @@ What the comparison found, each measured by it or by a scratch link:
    the developer linked in the IDE, which takes in the project's own objects before
    its libraries and still places them by the project's link order. The command line
    tool has no such option that we found (`mwldps2 -help`).
-6. **`cdvd000.c`.** Two pairs of its statics stand the other way round: the
+6. **`cdvd000.c`.** Two pairs of its statics stood the other way round: the
    base's object has `_scmd_bind` behind `sceCdCb_Gp` and `_it_bind` behind
-   `PowerOffCB`. The two flags were declared further down, but many texts do that
-   and nothing says which, so none is written.
+   `PowerOffCB`, and the assembler enters a symbol where the text first names it.
+   So both flags are declared further down than the other four: `_scmd_bind`
+   behind `sceCdCallback`, `_it_bind` behind `sceCdPOffCallback`, and, by the
+   order of `.data`, `_scmd_bind` before `_it_bind` and both before `c_cnt` of
+   `sceCdInit`. Each now stands in front of the first function that uses it,
+   which lies in that range, and the order is the base's. The range is
+   attested; the exact line in it is an inference.
 7. **`tools/quick_diff.py` on a stripped target.** The relay table gives the
    addresses. What it lacks comes from the target's last link, if that passed the
    gate. A name neither has is taken from the first field that refers to it and
