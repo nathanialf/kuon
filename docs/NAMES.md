@@ -88,8 +88,8 @@ image uses, so the link left them out. The names and types are `.debug`'s and
 the rebuilt file's `.debug` has the same (`docs/aug2/WHOLE_FILE.md`). `.debug`
 lists a file's initialised variables first, in the order of the file, and the
 others behind them; that tells which had an initialiser. Its value is in no
-image: `usa`, `pal` and `kor` are rebuilt whole and their link leaves out the same
-variables (`build/<slug>/kuon.elf.xMAP`), so no later image shows more. The
+image: `usa`, `pal`, `jpn` and `kor` are rebuilt whole and their link leaves out the same
+variables (`build/<slug>/kuon.elf.xMAP`), so no other image shows more. The
 `0`, `""` or `{0}` in the source stands for the unknown value. Two exceptions:
 `HALF_SCREEN_W` and `HALF_SCREEN_H` are constants the code was compiled with,
 and `lpDebugSystem` is set to the only record of its type, by inference.

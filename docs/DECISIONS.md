@@ -1973,7 +1973,7 @@ sources, by the way "`usa` on `main`" set. What is its own:
   `tools/content_allow.txt` and the values from the ELF; the second needs no
   exception and was taken for `kor`. Open for a ruling: to type it, by an
   exception or by counting each target's text.
-  > Superseded 2026-12-31 by "`jpn` on `main`, held by one function", for the counting: `tools/check_content.py` counts each target's text by itself. The row is still there (`config/data.kor.txt`, and one in `config/data.jpn.txt`).
+  > Superseded 2026-12-31 by "`jpn` on `main`, held by one function", for the counting: `tools/check_content.py` counts each target's text by itself. The rows of `kor` and `jpn` are gone and `Title.c` types the table for each target.
 - **A block is where the text differs.** The bit order of `PADBIT` is one block
   in `Pad.h` for the 60 functions it changes. No block names two targets: where
   `usa` has another text than `aug2`, `kor` has `aug2`'s.

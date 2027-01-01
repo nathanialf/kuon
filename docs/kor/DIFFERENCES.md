@@ -109,8 +109,8 @@ file names: `KuonMsg.c` and `Font.c` (`hangle` for `english`), `Title.c`
 Of the 60 content tables of `config/data.aug2.txt` four have other values:
 `IconSys` (`MemoryCard.c`), `MGInitTexInfo.a_table` (`MGInit.c`), `TexPosInfo`
 and `TitleMessageInfo` (`Title.c`; 78 rows for 65). They are read from the
-user's ELF at build time like the others (`config/data.kor.txt`), and so is
-`CursorInfo` (`Title.c`), which the other two targets have typed.
+user's ELF at build time like the others (`config/data.kor.txt`). `CursorInfo`
+(`Title.c`) has values of its own too and is typed, as in every target.
 
 ## The file
 

@@ -122,10 +122,11 @@ read from the tree on 2026-12-31: done, partly or open.
   `src/fslib/` is recorded. Two placeholders are left there: `unk1FC` and `unk220`
   in `fsmpg/mpg.c`.
 - **F6 Stale declarations.** Declarations nothing in the link defines or names
-  are removed; headers that held only them go. Open: a scan of 2026-12-31 found
-  20 prototypes in `src/include/sce/` of functions that nothing under `src/`
+  are removed; headers that held only them go. Done, with one exception: a scan
+  of 2026-12-31 found 20 prototypes in `src/include/sce/` of functions that nothing under `src/`
   defines or calls (`sceGsGetIMR`, `matherr`, `_kill_r`, `raise`, `qsort`,
-  `strstr` and others).
+  `strstr` and others). They stay: an SDK header declares its library's public
+  functions, used or not.
 - **F7 File conventions.** Encodings (the game's strings may be Shift-JIS
   or EUC-JP; the bytes decide), line endings and the include order the
   developer's tree shows; `.clang-format` applied everywhere but where the
@@ -140,7 +141,7 @@ read from the tree on 2026-12-31: done, partly or open.
   source; what stays unverified is stated (an ordering the bytes cannot
   fix, a name the image does not attest). Plain, short, accurate. Done over the
   tree of 2026-12-31, with the five targets, F13, F19 and F21's first pass in it;
-  repeated when `jpn` or F17 changes what the documents describe.
+  repeated when F17 changes what the documents describe.
 - **F9 Warnings** (rule 10), under the gate. Done: a clean build prints the
   three of `docs/BUILDING.md`, "The warnings a clean build prints", each with
   its reason there.

@@ -289,7 +289,7 @@ No function or object is paired twice and none is out of its file's order. The
 check of calls is independent for the class `a` rows of 6 instructions or more,
 placed by their own text alone; the others are partly placed by those calls. On `usa` the relay can be
 held against names found without it (byte equality with a build of known
-source): of 577 rows of `config/symbol_addrs.usa.txt` 568 agree, 6 differ and 3
+source): of 577 rows of `config/symbol_addrs.usa.txt` (branch `usa`) 568 agree, 6 differ and 3
 have no counterpart.
 
 The equal functions (`a` and `b`) are the ones whose `aug2` source should carry

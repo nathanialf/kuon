@@ -89,9 +89,13 @@ programs are the same.
 
 ## Data
 
-The rows of `config/data.jpn.txt` with `at=` or a length of their own are tables
-with other values. They are read from the user's ELF at build time, as is
-`CursorInfo` (`Title.c`), which `aug2` and `usa` have typed.
+Of the 60 content tables of `config/data.aug2.txt` five have other values:
+`IconSys` (`MemoryCard.c`), `szTexFileName` (`MGLoad.c`), `MGInitTexInfo.a_table`
+(`MGInit.c`, 82 rows), `TexPosInfo` and `TitleMessageInfo` (`Title.c`, 99 and 63
+rows). They are read from the user's ELF at build time like the others
+(`config/data.jpn.txt`, the last three by their address). The title cursor's
+small table, `CursorInfo` (`Title.c`), has places of its own and is typed, as in every
+target.
 
 ## The file
 

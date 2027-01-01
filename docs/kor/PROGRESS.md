@@ -12,7 +12,7 @@ The function table is a scan of the stripped ELF (`tools/survey_elf.py`), so the
 | bytes of the segment | objects | linker | content tables | total |
 |---|---:|---:|---:|---:|
 | code | 1143500 | 18328 | 0 | 1161828 |
-| data | 90087 | 4302 | 147815 | 242204 |
+| data | 90187 | 4302 | 147715 | 242204 |
 | bss | 8300499 | 1581 | 0 | 8302080 |
 
 `objects`: compiled from tracked source. `linker`: the alignment between the objects and the words `config/link.kor.lcf` writes. `content tables`: compiled from source whose values are read from the user's own ELF at build time (`config/data.kor.txt`; the strings such a table points to are counted under objects). Nothing else of the segment comes from that ELF.
