@@ -24,8 +24,10 @@ typedef struct {
     unsigned int flag;
 } sceCdlFILE;
 
-/* sceCdRMode's data pattern: 2048 bytes a sector */
+/* sceCdRMode's data pattern: the bytes a sector */
 #define SCECdSecS2048 0
+#define SCECdSecS2328 1
+#define SCECdSecS2340 2
 
 /* sceCdGetError's codes: aborted, a command the drive does not take now, the
    tray opened while reading, and the two of a read that failed */
