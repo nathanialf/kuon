@@ -6585,7 +6585,7 @@ static void ClearTmpMsgDlgStr(void) /* derived name */
 {
     MsgStrCpy((unsigned short *)s_aTmpMsgDlgStr, (const unsigned short *)"");
 }
-/* The stick moves the cursor once per push. */
+/* The stick moves the cursor once per push.  Derived name. */
 #define SET_STICK_UDLR(type)                                                                       \
     if (s_stick_udlr_old != (type) || !s_stick_cursol_on)                                          \
     {                                                                                              \
