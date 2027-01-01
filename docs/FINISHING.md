@@ -9,7 +9,7 @@ standard from the start.
 
 It is written for `aug2`, the preview build on `main` (`docs/DECISIONS.md`
 D7). `usa`, `pal`, `jpn` and `kor`, stripped retail ELFs, are built from the same sources; their
-gate is the whole file. Branch `usa` is the earlier single-target tree.
+gate is the whole file. Each target has a branch that builds it alone (F20).
 
 ## Phase 1 ended on 2026-12-31 (`aug2`)
 
@@ -20,8 +20,9 @@ file, no stub is written, and the scaffolding of the stubs is gone
 objects, the places, constants and names read from the base's symbol table, the
 claimed ranges (`config/matched.aug2.txt`) and the address file
 (`config/symbol_addrs.aug2.txt`). The link is `config/link.aug2.lcf` over
-`config/link_order.aug2.txt`. The matching branches keep their own copy of the
-old tools; a target that joins while it has stubs needs them back from there.
+`config/link_order.aug2.txt`. The branches of the other targets have the old
+tools in their history (`usa` at `12c67cd`); a target that joins while it has
+stubs needs them back from there.
 
 ## Standing rules for a finishing worker
 
@@ -154,7 +155,9 @@ read from the tree on 2026-12-31: done, partly or open.
   on `usa`), a GitHub release that names the base ELF's SHA-1 and the
   compiler and linker builds, the dashboard at 100 %. Open: the dashboard's
   figures are at 100 % (`docs/aug2/PROGRESS.md`), and no tag exists
-  (`git tag`). No target takes a stub any more (F12).
+  (`git tag`). No target takes a stub any more (F12), and the five branches the
+  tags go on are there (F20). Before tagging: the review sweeps end on `main`, then
+  `tools/carry_to_branch.sh tree all`; the tag goes on each branch's tip.
 - **F12 Join.** Branch `usa` joins `main` (D7), and any later target (another
   region's disc, or the disc's FromSoftware IRX modules `FSSD.IRX`,
   `FSSDIVAG.IRX`, `FSSDSYTH.IRX`, `FSMFSTRM.IRX`) the same way, as ICO's did:
@@ -186,8 +189,13 @@ read from the tree on 2026-12-31: done, partly or open.
   "Targets and branches": branches are not merged into `main` nor `main`
   into them; they share the build layer). Names reach the stripped
   targets from the prototype's symbol table by pairing
-  (`docs/TARGETS.md`), as far as the evidence carries. Open: the pairing tool is
-  there (`tools/relay_symbols.py`) and all four are done (F12).
+  (`docs/TARGETS.md`), as far as the evidence carries. Done: all four joined
+  (F12), and each of the five has its branch, which passes its gate and the
+  scanners with main's shared layer (`README.md`, "Targets and branches";
+  `docs/DECISIONS.md`, "A branch per target"). Only `aug2` ever had a complete
+  single-target tree; the others' branches say so. What `main` changes until
+  the release is carried over by `tools/carry_to_branch.sh` (`docs/BUILDING.md`,
+  "The target branches").
 - **F21 Audit every exception as a crutch** (maintainer, 2026-12-31). At
   finishing, each thing that is not plain C written from the image is
   treated as a crutch until proven otherwise, and the proof is rerun, not

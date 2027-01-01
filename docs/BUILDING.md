@@ -348,4 +348,27 @@ fails; the other two need 3.0b52 beside the game's. None is part of the gate.
 pre-push hook. Pre-commit runs `check_no_rom.sh`, `check_dev_native.py`,
 `check_content.py` and `format.sh --check` on staged C, then, when a staged path is under `Seimei/`, `src/`,
 `config/` or `tools/` or is `build.sh`, `tools/build.sh gate-all` and
-`progress-all`. Pre-push runs the gate on the pushed tip.
+`progress-all`. Pre-push runs the gate on the pushed tip, and for the branch of
+a target `check_shared_layer.sh` against `origin/main`.
+
+## The target branches
+
+Each target has a branch of its name that builds it alone (`README.md`, "Targets
+and branches"). Work lands on `main`. Two commands bring it to the branches, each
+in a clean working tree that has `.venv`, `tools/cc/` and `baserom/`:
+
+```sh
+tools/carry_to_branch.sh tree all     # before a target's release: sources, configuration, documents, shared layer
+tools/carry_to_branch.sh layer all    # after it: the shared layer alone
+```
+
+`all` can be a list of slugs. For each one the command switches to the branch,
+copies, runs the scanners over every tracked file and the gate of the one target
+from a clean build directory, and commits; a branch that has it all gets no
+commit. `tree` writes a file with version blocks as the target's own text, which
+is what the compiler is given on `main` (`tools/target_tree.py`). It refuses a
+target whose `<slug>-v1.0.0` is tagged: from then on a fix is ported by hand, as
+a hotfix release. `README.md` is each branch's own. Nothing is pushed: push
+`main` first, since the pre-push hook compares with `origin/main`.
+`tools/check_shared_layer.sh` says at any time whether the checked-out branch
+has main's shared layer.
