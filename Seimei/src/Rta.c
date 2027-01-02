@@ -244,12 +244,12 @@ int RtaMngDeleteRtaData(unsigned int data_id)
 }
 
 /*
- * A world matrix of an object of a model: buf_id says which.
- * The typed locals of this function and of GetWindVec are a ruling in docs/DECISIONS.md, "Rta.c: two
- * helpers stay typed and open".
+ * Sets a world matrix of an object of a model: buf_id says which.
+ * Never emitted, as GetWindVec: both are expanded where they are called (docs/INLINE_PROOF.md, cases
+ * G and H).
  */
-static void SetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id, unsigned int buf_id,
-                          sceVu0FMATRIX mat) /* derived name */
+static inline void SetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id,
+                                 unsigned int buf_id, sceVu0FMATRIX mat) /* derived name */
 {
     struct _mdlmng *lpMdlMng = (struct _mdlmng *)mdl_handle;
 
@@ -449,7 +449,7 @@ static void GetFpPos(float *pos, sceVu0FMATRIX mat, float len) /* derived name *
     fsvu0_AddVector(pos, pos, mat[3]);
 }
 
-static void GetWindVec(float *wind_vec, float *pos, int id) /* derived name */
+static inline void GetWindVec(float *wind_vec, float *pos, int id) /* derived name */
 {
     BLAST_MNG *lpBlast;
 

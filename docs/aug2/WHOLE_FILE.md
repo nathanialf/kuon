@@ -6,7 +6,7 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 
 | part | against the base |
 |---|---|
-| `ELF header` | e_shoff 5682708, want 5677844 |
+| `ELF header` | e_shoff 5677156, want 5677844 |
 | `program header 0` | equal |
 | `program header 1` | equal |
 | `(null)` | equal |
@@ -16,7 +16,7 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 | `main` | equal |
 | `.relmain` | differs: 366160 bytes, want 366160; 45770 of 45770 equal in offset, type and address; 0 out of order |
 | `heap` | equal |
-| `.debug` | differs: 3083441 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 208 files with the base's types and variables, 21 in its order; functions: 0 differ in names or types, 0 in order, 0 in places |
+| `.debug` | differs: 3077898 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 209 files with the base's types and variables, 21 in its order; functions: 0 differ in names or types, 0 in order, 0 in places |
 | `.line` | equal; of 2653 tables 2653 equal, 0 up to one offset |
 | `.comment` | equal |
 | `.reginfo` | equal |
@@ -25,7 +25,6 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 
 | source | .debug | ± | .line | ± | types | arrays | variables | names | order | places | sequence | lines | numbers |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| src/Rta.c | 15029 | +5543 | 4990 | +0 | 0 / 7 | +8 | 0 | 0 | 0 | 0 | no | 15 / 0 / 0 | 8 |
 | fslib/lib/FsFont.c | 14519 | +0 | 6454 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 28 / 0 / 0 | 0 |
 | fslib/lib/FsFontDraw.c | 16165 | +0 | 5256 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 17 / 0 / 0 | 0 |
 | fslib/lib/FsFontRect.c | 597 | +0 | 58 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 1 / 0 / 0 | 0 |
@@ -184,6 +183,7 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 | src/Peep.c | 26990 | +0 | 5488 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 16 / 0 / 0 | 4 |
 | src/PointLight.c | 20296 | +0 | 1396 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 0 | 0 |
 | src/Riddle.c | 36372 | +0 | 9338 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 21 / 0 / 0 | 6 |
+| src/Rta.c | 15029 | +0 | 4990 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 15 / 0 / 0 | 8 |
 | src/SandEffect.c | 6337 | +0 | 56 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 2 / 0 / 0 | 0 |
 | src/Scene.c | 13077 | +0 | 1864 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 13 / 0 / 0 | 3 |
 | src/Script.c | 57496 | +0 | 11848 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 121 / 0 / 0 | 7 |
