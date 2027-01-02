@@ -159,8 +159,7 @@ read from the tree on 2026-12-31: done, partly or open.
   tags go on are there (F20). Before tagging: the review sweeps end on `main`, then
   `tools/carry_to_branch.sh tree all`; the tag goes on each branch's tip.
 - **F12 Join.** Branch `usa` joins `main` (D7), and any later target (another
-  region's disc, or the disc's FromSoftware IRX modules `FSSD.IRX`,
-  `FSSDIVAG.IRX`, `FSSDSYTH.IRX`, `FSMFSTRM.IRX`) the same way, as ICO's did:
+  region's disc) the same way, as ICO's did:
   its differences inline in the shared files as `VERSION_<SLUG>` blocks, never
   a per-target copy; its slug in `tools/kuon_version.py`; its progress on the
   dashboard. Done for `usa`: 3856 of 3856 functions from the shared sources
@@ -178,9 +177,9 @@ read from the tree on 2026-12-31: done, partly or open.
   `docs/jpn/DIFFERENCES.md`; its last function, `RhrCheckHit`, needed the 31st
   `inline` definition (`docs/INLINE_PROOF.md`, case F).
   `tools/quick_diff.py` works on a stripped ELF, with the names of the relay table.
-  Open for the four IRX modules, targets by the maintainer's ruling of 2027-01-01:
-  surveyed, 298 of 301 functions equal between their two versions, nothing built.
-  They wait for CodeWarrior's IOP compiler (`docs/IRX.md`, "The toolchain").
+  The four IRX modules are not targets (maintainer, 2027-01-01: ICO's disc has an
+  IOP module of its own too and ICO does not build it): surveyed, nothing built
+  (`docs/IRX.md`).
 - **F20 The repository's end shape is ICO's** (maintainer, 2026-12-31).
   When the prototype is whole, the other versions follow, one after the
   other, each carrying over as much as possible from those before it
@@ -215,9 +214,10 @@ read from the tree on 2026-12-31: done, partly or open.
   Audited, and the first pass applied (`docs/DECISIONS.md`, "The audit's first
   pass: what was removed"): `tools/proof/audit.py` runs all of it again,
   `docs/AUDIT.md` holds the tables and the result. What is left there as a tie is
-  a named difference from certainty, not a claim. Open: what is not measured of
-  libgcc's `_eh.o` (below); what only `pal` or `jpn` has. The derived text,
-  item by item ("fits" are the workers' counts from before the audit):
+  a named difference from certainty, not a claim. The second pass decided every tie and
+  tries each on all five targets (`docs/DECISIONS.md`, "The audit's second pass: the
+  ties"). The derived text, item by item ("fits" are the workers' counts from before the
+  audit):
   - `sfx/PtclMng.c`: `(sceVu0FVECTOR *)(int)MRX1`, five uses
     (`docs/PTCLMNG_PROOF.md`).
   - `sghMode.c`, `__sghMode_OrderPlayerEnd`: the dead `switch` behind the last
@@ -231,12 +231,13 @@ read from the tree on 2026-12-31: done, partly or open.
     bodies and places; the thirteen messages of `_TransBankData_EE2SPU`; the
     alignment of `s_aFadeInfo`.
   - Initialisers at the declaration that no byte of their own shows:
-    `sghKoma_UpdatePos` (one subset fits), `sghMarker_SetTgtPos`,
-    `__sghEneThk_GetGoalByAddSai`, `FontFindGlyph`.
+    `sghKoma_UpdatePos` (one subset fits); `sghMarker_SetTgtPos`,
+    `__sghEneThk_GetGoalByAddSai` and `FontFindGlyph` (the fewest that fit).
   - `fsmpg/disp.c`, `clearGsMem`: the local `buf`; `fsmmo/MmoFsFontDraw.c`,
     `_TransTexture`: the cursor `uiAddr`.
   - The `src/` row of the flags files, `mwcc52`: four functions of
-    `src/fslib/fsmmo/` that 3.0b38 does not give, and 3.0b50 against 3.0b52.
+    `src/fslib/fsmmo/` that 3.0b38 does not give, and 3.0b50 against 3.0b52, a
+    tie on all five targets, decided by `pal`'s game.
   - The places of derived helpers: `sfx/SfxBugs.c` (weak: 3 of 162 layouts
     tie), `DrawOT.c`, `Dss.c` and `Ene.c` (several gaps fit).
   - Seven functions with ordinary linkage that the link strips here, that have no
@@ -245,9 +246,8 @@ read from the tree on 2026-12-31: done, partly or open.
     `Menu_IsDialogUse` (`menu_util.c`); `MmoFsFontSetColor` and
     `MmoFsFontSetScale` (`MmoFsFont.c`). Each is called in its own file.
   - `src/sce/libgcc/_eh.c`: the member is in every libgcc.a and gives the FPU
-    mask of `.reginfo`, but it is not proven to be the only one with f27 to f31.
-    Not measured: 2.96's `setjmp.o`, the SDK members the game does not call,
-    `frame-dwarf2.c`, the rest of `fp-bit.c`. Its text is GCC's of 2000-07-31,
+    mask of `.reginfo`, the only member of libgcc.a that has f27 to f31. Not to be
+    measured: 2.96's `setjmp.o`, the SDK members the game does not call. Its text is GCC's of 2000-07-31,
     which no byte ties to Sony's; `DWARF2_UNWIND_INFO` in `sce/tconfig.h` is
     inferred from the compiler's `.eh_frame`.
   - The functions the link removed, held to `docs/DECISIONS.md`,
@@ -301,15 +301,14 @@ read from the tree on 2026-12-31: done, partly or open.
   nothing stay by ruling ("The audit's first pass", 6).
 - **F17 Whole-file equality** (`aug2`). The gate covers the whole file
   since 2027-01-01: the loaded segment, the headers, every other section, the
-  symbols, the relocations, the line tables and the debug records of 208 of 209
+  symbols, the relocations, the line tables and the debug records of all 209
   source files (`tools/whole_file.py`; `docs/DECISIONS.md`, "The gate on the
   whole file"). What attested text does not make equal is a row of
-  `config/open.aug2.txt` with its reason, four in all; the gate prints them, and
+  `config/open.aug2.txt` with its reason, two in all; the gate prints them, and
   fails when one has become equal, so the list only gets shorter. Left are those
-  rows: the numbers in the compiler's symbol names, the place of 52 global
-  symbols, the order of the type records, and
-  `Rta.c`'s type records. `docs/aug2/WHOLE_FILE.md` (`tools/build.sh report`) has
-  the numbers. A row closes when a witness for its text is found, never by text
+  rows: the numbers in the compiler's symbol names and the order of the type
+  records. `docs/aug2/WHOLE_FILE.md` (`tools/build.sh report`) has the numbers. A row
+  closes when a witness for its text is found, never by text
   fitted to a counter.
 - **F18 Root-level `Seimei/`** (done 2026-12-31). The game's tree stands at
   the root of the repository, so that the tree below it is the developer's
@@ -341,7 +340,7 @@ as a stub) is documented as such in F8's terms and released as
 rule for its held branches was no F1, no F11, no F12 until the last row
 matched, and it holds here.
 
-A file that is equal only with an `inline` keyword outside the ruled 30
+A file that is equal only with an `inline` keyword outside the ruled 33
 definitions, a filler statement or another steer is a hold too, not a match (D6,
 2026-12-31). On `aug2` no file is held: the inliner residuals named in D8 and D6
 (`Rta.c`, `Snd.c`, `SndSq.c`, `SndVoice.c`, `KuonMenu.c`) have landed, on the

@@ -216,7 +216,7 @@ compiler rather than to express what the code does. The ban is a test, not a
 list: `register` pins, `asm` blocks in a function that was compiled C,
 `#pragma` codegen controls (`optimization_level`, `opt_*`, `dont_inline`,
 `inline_depth`, `peephole`, `scheduling`, `push`/`pop` and the rest),
-`__declspec`, the `inline` keyword in game code but for the 31 ruled
+`__declspec`, the `inline` keyword in game code but for the 33 ruled
 definitions, filler statements that keep the inliner off a function, dead
 stores after the last read, orphan carrier locals, an empty `do { } while (0)`,
 `volatile` applied to a value the program never treats as volatile, a
@@ -236,7 +236,7 @@ deduced from how the compiler behaves under an inferred row is not the
 developer's text (D6, the maintainer's withdrawal of 2026-12-31). An exception
 needs a minimal set and a proof that exhausts the compiler
 (`docs/DECISIONS.md`, "The bar for an `inline` exception"). One is granted, for
-31 definitions of the effect files and `Rta.c` (`docs/INLINE_PROOF.md`, a row
+33 definitions of the effect files and `Rta.c` (`docs/INLINE_PROOF.md`, a row
 each in `tools/dev_native_allow.txt`; a macro of `SfxFormat.c` has one row for
 its seven).
 
@@ -283,7 +283,8 @@ Each was open while files were held on it; the records are in
   functions of `sfx/SfxFormat.c` and the string of `RtaMemAlloc`
   (`readelf -s` on the base). Beside the keyword only a C++ `friend` gives it
   (`docs/INLINE_PROOF.md`), so the keyword is written on those 28 and on the
-  effect files' matrix product ("Rulings by the heuristic", 1), and nowhere
+  effect files' matrix product ("Rulings by the heuristic", 1), on four helpers
+  whose types `aug2`'s `.debug` lacks (the same document, cases E to H), and nowhere
   else.
 
 ## The compiler is fixed inside the loop
