@@ -3033,7 +3033,7 @@ developer's; a removed function or a local there makes it too large, a derived h
 | enumerations without a tag, strings of static data | 640 of them in one header is no text anyone writes, and unused static data would be in `.debug` |
 | fslib's headers | `fslibmc.c` has 13; `fslibscr.c` (at most 708) and `fslibsdsynth.c` (904) stand behind removed functions and decide nothing |
 
-`libgraph.h`, `eeregs.h`, `eestruct.h`, `libdma.h` and `libpad.h` are not excluded by a number; nothing speaks for them.
+Of SCE's headers only `libvu0.h` and `libpad.h` are not excluded by a number ("What the toolchain puts in front of a file"); nothing speaks for them.
 
 **What speaks for the game's own.** Expansions of such functions are in the image:
 
@@ -3185,6 +3185,47 @@ parameters, its body), from our text of it. The sums are of the functions that t
 
 **What is left.** The floor is not text of a library that we have. Functions nobody called leave nothing, so
 neither this nor the two sections before can say what it was.
+
+### What the toolchain puts in front of a file, and a bound from the libraries (2027-01-02)
+
+Could the units that our headers are short of be no functions at all, but something the compiler, an option
+or a kind of declaration adds? **No. Nothing is landed in the sources.** All tests are small files or our headers,
+compiled with the real `mwccps2` and read at the number of a static behind the text.
+
+- **Options.** An empty file, and 20 each of prototypes, `extern` variables, records, `typedef`s, macros, enumerations
+  without a tag, inline functions and constants, under the game's row and 66 variants of it (`-g`, `-sym`, each
+  `-inline` and `-opt` setting, `-str`, `-enum`, `-sdatathreshold`, `-msext`, `-gccinc`, `-RTTI`, `-Cpp_exceptions`, `-ansi` and
+  others): the counts are the same wherever the text compiles, but for C++ below. The 11 builds here from 3.0b38 to 3.0.1b119 that
+  run give the same counts too. 66 rarer forms of declaration cost 0 or what `tools/text_cost.py` says.
+- **Each header alone.** 217 of our 220 headers compile by themselves, and the compiler's count is the model's in all.
+- **Prefix file and precompiled header.** `-prefix` with a text or a `.mch`, and `#include` of a `.mch`, give the number that the
+  text gives. A precompiled header restores the counter it ended with. So either is possible for the common header, and the number does not tell.
+- **C++.** Here a record without a tag costs 1. But such a record is then named in `.debug` by its `typedef` or `@class`, where C has
+  `@anon<n>`. The base has `@anon<n>` and no `@class`, all its units say C, and its function names are not mangled.
+- **Counts of declarations.** Of 87 files with a number from the reading of the text, what is short was fitted to 15 counts of what
+  their headers hold (prototypes, parameters, records, members, `typedef`s, variables, macros, names and so on). In `Seimei/src/` the best
+  single one explains 41% (parameters, 95 units rms), and all together with a constant of 596 leave 95 rms and 2 of 84 files within 3.
+  `fslibmc.c` has 71 prototypes and is short of 12, `libaio.c` 130 and 246, `P004Thk.c` 253 and 630.
+
+**The bound.** FromSoftware's libraries under `src/fslib/` have no `.debug`, so `--heads` leaves them out, but `.symtab` has numbers of theirs:
+
+| File | Number, base and ours | What it says |
+|---|---|---|
+| `fsmmo/fsmmo.c` | 337, 430 | given behind the last line; the functions that are linked take 291 of it, so all its headers hold 46 at most. It uses the kernel's calls, the DMA and GIF registers and `libgraph` |
+| `fsmpg/disp.c` | 193, 16 | its first function: the headers hold 182 at most. It uses `libpkt`, `libdma`, `libgraph`, `GS_CSR` and the GS records |
+| `fsmpg/videoDec.c` | 127, 89 | short of 38; `libmpeg` |
+| `fsmfstrm/strm.c`, `fssdivag/fssdivag.c` | 83, 22; 197, 135 | short of 61 and 62, removed functions included |
+| `fsmmo/MmoFsCConv.c` | 29, 29 | equal; it needs no header but its own |
+
+So the floor is not in `eekernel.h`, `eeregs.h`, `eestruct.h`, `libgraph.h`, `libdma.h`, `libpkt.h` or `libmpeg.h`, as far as the libraries
+read the same release of them as the game. Accessor functions for each hardware register, which would have had about the size, are out with that.
+`libpkt.h` and `libdma.h` are not the drawing files' step either: `DepthAlpha.c` reads `libpkt.h` and is at the floor.
+
+**Emitted copies.** A header's function whose address is taken, or that is too long to expand, is emitted in each file that uses it. In none of
+the five images does a small local function stand in two of the game's objects under one name with one body. The equal bodies (512 bytes at most)
+are `setup`, `Copy`, `kCopy` and `GetEntryAddress` in `libkernl`'s patches and `setD4_CHCR` in `libipu`, all SCE's, and states of
+enemies that were copied with their file (`E003ActStay`, `E011ActStay`, `E016ActStay` and the like). The later images have 13 functions
+that `aug2` lacks, each in one object.
 
 ### What the sources hold between two numbers: the counter inside the files (2027-01-02)
 
