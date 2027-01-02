@@ -33,6 +33,10 @@ sequence        `yes`: the types of the unit come in the base's order.
 lines           line tables equal / equal up to one offset / different
 numbers         numbered local symbols (`@12`, `x$34`) with another number than the
                 base's; right exactly when the text before them is (counter_check.py)
+
+The second table has the intervals between two numbered symbols of a file in which the
+compiler counted more or less for the base's text than for ours (`tools/text_cost.py --lost`,
+whose docstring has what each construct costs).
 """
 from __future__ import annotations
 
@@ -47,6 +51,9 @@ from elftools.elf.elffile import ELFFile  # noqa: E402
 
 import debug_dump as dd  # noqa: E402
 import kuon_version  # noqa: E402
+import text_cost  # noqa: E402
+from compile_game import GAME  # noqa: E402
+from version_text import target_tree  # noqa: E402
 from whole_file import NUMBER, unnumbered  # noqa: E402
 
 HEAD = ("sh_type", "sh_flags", "sh_addr", "sh_info", "sh_addralign", "sh_entsize")
@@ -333,6 +340,8 @@ def main() -> int:
         return 0
     out = p["build"] / "file_report.txt"
     out.write_text("\n".join(detail) + "\n", encoding="utf-8")
+    gaps = text_cost.intervals(p, [f"Seimei/{n}" for n in sorted(files)], str(target_tree(p["slug"], GAME)))
+    open_gaps = [g for g in gaps if g[1]]
     doc = [f"# The whole file: {kuon_version.DISCS[p['slug']]['region']}", "",
            "Written by `tools/build.sh report` (`tools/file_report.py`): the rebuilt ELF against the base,",
            "part by part. A report; the gate's own comparison is `tools/whole_file.py`, and what is open, with the",
@@ -340,7 +349,13 @@ def main() -> int:
            "| part | against the base |", "|---|---|", *(f"| `{n}` | {t} |" for n, t in parts.items()), "",
            f"## By source file ({len(files)})", "",
            "| source | " + " | ".join(COLUMNS) + " |", "|---|" + "---:|" * len(COLUMNS),
-           *(f"| {n} | " + " | ".join(cells_of(c)) + " |" for n, c in sorted(files.items(), key=lambda x: (-abs(x[1]["d"]), x[0]))), ""]
+           *(f"| {n} | " + " | ".join(cells_of(c)) + " |" for n, c in sorted(files.items(), key=lambda x: (-abs(x[1]["d"]), x[0]))), "",
+           f"## Where the compiler counted another text ({len(open_gaps)} of {len(gaps)} intervals)", "",
+           "An interval lies between two numbered symbols of a file. `by` is what the compiler counted for the base",
+           "less what it counted for ours; `lines` are our lines between the two (`+`: and the code made behind them;",
+           "`code`: that alone). Which construct it was the number does not say, so these are sites and not text.", "",
+           "| source | lines | by | functions |", "|---|---|---:|---|",
+           *(f"| {n.removeprefix('Seimei/')} | {lines} | {by:+d} | {functions} |" for n, by, _, lines, functions in open_gaps), ""]
     (p["docs"] / "WHOLE_FILE.md").write_text("\n".join(doc), encoding="utf-8")
     print(f"written: docs/{p['slug']}/WHOLE_FILE.md, {out.relative_to(kuon_version.ROOT)} (untracked)")
     return 0
