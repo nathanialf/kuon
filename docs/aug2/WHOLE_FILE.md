@@ -12,7 +12,7 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 | `(null)` | equal |
 | `.shstrtab` | equal |
 | `.strtab` | differs: 96461 bytes, want 97142 |
-| `.symtab` | differs: 112832 bytes, want 112832; 5974 of 7052 symbols equal, 1078 more but for the number in the name, 0 ours only, 0 the base's only; 1813 in another place |
+| `.symtab` | differs: 112832 bytes, want 112832; 5974 of 7052 symbols equal, 1078 more but for the number in the name, 0 ours only, 0 the base's only; 1761 in another place |
 | `main` | equal |
 | `.relmain` | differs: 366160 bytes, want 366160; 45770 of 45770 equal in offset, type and address; 0 out of order |
 | `heap` | equal |

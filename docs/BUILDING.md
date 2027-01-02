@@ -140,7 +140,11 @@ before the build when a tool is missing, and name it.
    assembler, the VU1 programs by `dvp-as`.
 5. `mwldps2.exe` links `build/aug2/kuon.elf` from the objects, in the order of
    `config/link_order.aug2.txt`, with the command file `config/link.aug2.lcf`.
-   Both are tracked. It also writes the map `build/aug2/kuon.elf.xMAP`.
+   Both are tracked. It also writes the map `build/aug2/kuon.elf.xMAP`. For
+   `aug2` it reads Sony's libraries (`build/aug2/lib/`, made of the same objects by
+   `mwldps2 -library`) a second time in front of the movie message library and
+   ignores what they define; only the order of `.symtab` tells (`docs/DECISIONS.md`,
+   "The SDK is defined twice in the link").
 6. `tools/check_elf.py --gate` compares the loaded segment with the base's:
    address, size in memory and every byte. On a mismatch it names the first
    differing addresses and, from the map, the source that owns them. Then it

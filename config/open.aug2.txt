@@ -4,5 +4,4 @@
 # list only gets shorter (tools/whole_file.py; docs/DECISIONS.md, "The gate on the whole file").
 
 .symtab numbers  # they count statements and declarations that left no byte, row or type; no text is written to fit them
-.symtab order:src/sce/  # 26 pairs whose names share a place in the linker's table; the base has the game's name entered before the SDK's, and no command line tried gives that and the segment
 .debug order  # the compiler writes a file's type records by address in its heap, which counts the same lost text as the numbers

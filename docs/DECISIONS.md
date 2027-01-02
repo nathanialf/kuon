@@ -20,6 +20,7 @@ it.
 | Game compiler and flags | D8, "Status of D1 and D8", "the measured table"; "Each element of the game row" and "`bottomup` and the link alignments" (2026-12-31): inferred, 3.0b38, the row of `config/flags.aug2.txt`; `-g` and `cats off` by "The whole file against the base" and "Rulings on the whole file" | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup`, its `-O4,p -opt nointrinsics` by `-Op -opt level=4` |
 | Compiler process | "The developer's compiler process" (2026-12-31): one process in link order, which had compiled `sghKoma.c` before | "The compiler process carries state from file to file": its open study is this record |
 | Link | "The command file is tracked" (2026-12-31); D2; under D8 "D2, link" (`.rodata` on 8, stripped symbols) and "D2 link fact, `.sbss`" (on 4) | D2 on stubs and `FORCE_ACTIVE`, "The generated command file has the developer's structure" on what the tool writes: the matching branches only |
+| The SDK's second reading | "The SDK is defined twice in the link" (2027-01-02), `aug2` only | "The gate on the whole file", 5 |
 | SDK compilers | D3, D3a, D3b; the rows of libdev, fscconv and kpatch under "Records added 2026-12-31" | D3 "Open"; D3a "Open", the `multu` members: accepted in D6 |
 | `crt0` | "D3, `crt0` settled": CodeWarrior's assembler | "D3, open: `crt0`" |
 | Assembly | D6: the `gcc2_compiled.` marker test, the operand forms, the VU0 statements, SDK statements with a row (several instructions and clobbers, `src/sce/` only) | D6 "one instruction, no clobber list" for marked SDK objects; D6 "Not accepted: `libkernl/cache.c`" was about ICO's file-scope assembly; the file has since landed as C |
@@ -2500,6 +2501,7 @@ What the comparison found, each measured by it or by a scratch link:
    the developer linked in the IDE, which takes in the project's own objects before
    its libraries and still places them by the project's link order. The command line
    tool has no such option that we found (`mwldps2 -help`).
+   > Superseded 2027-01-02 by "The SDK is defined twice in the link": the place is the base's, and the inference is refuted.
 6. **`cdvd000.c`.** Two pairs of its statics stood the other way round: the
    base's object has `_scmd_bind` behind `sceCdCb_Gp` and `_it_bind` behind
    `PowerOffCB`, and the assembler enters a symbol where the text first names it.
@@ -2591,6 +2593,65 @@ repository takes (F20), does not build it. The scope stays the boot ELF of each
 version. `docs/IRX.md` and `tools/irx_survey.py` stay as the record of what was
 measured; no source, target, gate or compiler for the IOP is added, and the search
 for CodeWarrior's IOP compiler stopped.
+
+### The SDK is defined twice in the link (2027-01-02)
+
+Closes the row `.symtab order:src/sce/` of `config/open.aug2.txt`. Read in
+`mwldps2.exe` 3.0 build 25 (of 3.0b38, `objdump -d`; addresses are its own), then
+tested with scratch links of the gated objects.
+
+1. **What orders the globals.** `.symtab` lists them by walking a table of 4096
+   chains (0x43b440, 0x43b480; the hash is at 0x43b0a0, and the base's 2943 names
+   stand in its order). A new definition goes to the front of its chain (0x43b530).
+   A name that is looked up and found moves to the front too (0x43b760, 0x43b7f0).
+   So the name in front is the one entered or looked up last. The lookups are:
+   every global definition read from an object, before it is entered (0x432146);
+   the undefined names of the code the link keeps, traced from the entry point
+   (0x432c6b); the entry point itself; and the names a command file uses or lists
+   under `FORCE_ACTIVE` (0x42e20e, 0x433207).
+2. **What orders the objects.** One loop (0x431e20) reads the inputs as they come,
+   archive members in the archive's order, and enters the names in the same pass.
+   The static symbols are written in that order (0x43cf40). In the base they come
+   SDK first, so the SDK was read before the game.
+3. **What the 26 pairs are.** They are all the pairs in which neither an SDK name nor the
+   game's is undefined in any object, so no trace looks either up. The game's, read
+   later, should stand in front. In all 26 the SDK's does. So the SDK's names were
+   looked up again after the game was read. An unused name can be looked up
+   in two ways: a second definition, which the linker finds, reports as
+   multiply defined and ignores, or `FORCE_ACTIVE`.
+4. **It is a second definition.** `FORCE_ACTIVE` is worked off when everything is
+   read, so it would put the SDK in front of `fsmmo` as well, but
+   `MmoFontCharCheck_SJIS` stands in front of `sceSifUnloadModule`. And the second
+   reading had the order of the first: with the libraries in reverse order, 21
+   symbols stand in another place.
+5. **Where.** Behind `menu_util.c` and ahead of `fsmmo`'s second member; every place
+   between, tried one by one, gives the base's order. Ruling: in front of `fsmmo`,
+   library beside library.
+6. **Which libraries.** `libkernl`, `libdma`, `libdev`, `libmpeg`, `libsdr`, `libcdvd`,
+   `libmc` and `libc` each have a name that is misplaced if that library is read
+   once. For the other seven (`libgraph`, `libpkt`, `libvu0`, `libipu`, `libpad`, `libm`,
+   `libgcc`) nothing tells. Ruling: the whole list, since eight of fifteen, among
+   them some the movie library does not use, say that it was the project's list
+   twice and not a choice.
+7. **The IDE inference is refuted.** If all libraries came after the project's objects,
+   `g_ucRet_RpcBuff` of the prebuilt `fsmfstrm` would stand in front of
+   `MI_Get_HelpStr` and `s_fixed_fail_msg_id` of `menu_util.c`. In the base it stands
+   behind them: `fsmfstrm` was read once, in its place.
+
+Result: all 2943 globals are in the base's place, the loaded segment and every
+part that was equal stay equal. `tools/gen_ninja.py` makes the archives with
+`mwldps2 -library` from the objects already built and lists them in front of
+`fsmmo` (`sdk_again_before` in `tools/kuon_version.py`). Nothing is rewritten, and no
+byte comes from the second reading.
+
+What is inferred, not attested: that the second copies were the same archives. The
+command line tool drops a file given twice under one path without a word, so
+the developer's two copies had two paths, or the IDE passed one twice; the
+IDE's linker is not at hand. The linker warns of each ignored definition (886)
+and exits with 0. No flag silences it: `-w off` changes no byte and nothing
+attests it. The messages go to `build/<slug>/kuon.elf.log`, and
+`tools/link_log.py` shows their number and every other message whole. The other four targets have no symbol table to tell. With the
+second reading their SHA-1s are the same, so they keep the plain link.
 
 ### Rta.c's two helpers: what the base's records prove (2027-01-02)
 

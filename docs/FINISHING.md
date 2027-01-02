@@ -303,11 +303,11 @@ read from the tree on 2026-12-31: done, partly or open.
   symbols, the relocations, the line tables and the debug records of all 209
   source files (`tools/whole_file.py`; `docs/DECISIONS.md`, "The gate on the
   whole file"). What attested text does not make equal is a row of
-  `config/open.aug2.txt` with its reason, three in all; the gate prints them, and
+  `config/open.aug2.txt` with its reason, two in all; the gate prints them, and
   fails when one has become equal, so the list only gets shorter. Left are those
-  rows: the numbers in the compiler's symbol names, the place of 52 global
-  symbols, and the order of the type records. `docs/aug2/WHOLE_FILE.md` (`tools/build.sh
-  report`) has the numbers. A row closes when a witness for its text is found, never by text
+  rows: the numbers in the compiler's symbol names and the order of the type
+  records. `docs/aug2/WHOLE_FILE.md` (`tools/build.sh report`) has the numbers. A row
+  closes when a witness for its text is found, never by text
   fitted to a counter.
 - **F18 Root-level `Seimei/`** (done 2026-12-31). The game's tree stands at
   the root of the repository, so that the tree below it is the developer's
