@@ -3,6 +3,12 @@
 
     text_cost.py                  the headers of the game's files: cost, fit and place of each
     text_cost.py <header.h> ...   a header's records in text order with the base's order beside them
+    text_cost.py --heads          per source: what its headers cost the counter in the base, and here
+    text_cost.py --fit            what is short of that, and what the headers' macros and constants
+                                  would cost as functions and as enumerations
+    text_cost.py --costs <source.c> ...
+                                  each function of a source, an SDK's too, in units: what a header would
+                                  cost that held it `inline`
     text_cost.py --check          the cost model against our own build: exit 1 if it misses one
     text_cost.py --lost [<source.c> ...]
                                   the places inside the sources where the base counts more or less than we do
@@ -70,6 +76,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from elftools.elf.elffile import ELFFile  # noqa: E402
+
 import counter_check  # noqa: E402
 import debug_dump as dd  # noqa: E402
 import kuon_version  # noqa: E402
@@ -123,7 +131,7 @@ class Text:
         self.large, self.floats = 0, set()  # of a function: its parameters that are records by value, the float ones
         self.shared = False  # the function is `inline` without `static`: its strings and statics are the linker's
         self.dirs = [d for d, _, _ in os.walk(os.path.join(tree, "Seimei"))]
-        self.dirs += [os.path.join(ROOT, "src/include"), os.path.join(ROOT, f"build/{kuon_version.version()}/inc")]
+        self.dirs += [os.path.join(ROOT, "src/include"), os.path.join(ROOT, f"build/{kuon_version.version()}/inc"), os.path.join(ROOT, "src/include/sce"), os.path.dirname(source)]
         self.heap, self.count = 0, 1
         self.part = 0  # the bodies and initialisers so far: the place behind one is not known
         self.names, self.scope, self.objects, self.tags, self.once = set(KNOWN), set(), set(), {}, set()
@@ -1129,13 +1137,104 @@ def one_place(files, header, place):
     return top, n, spans([t for t in sorted(good) if good[t] == top]) if n > 3 and top else ""
 
 
+def measured(p, tree):
+    """Per source: (is the first number of the codegen phase, the base's units, ours, its own text, source, owner, headers)"""
+    sources, done = counter_check.compare(p, [])
+    rows = []
+    for s in sources:
+        if done[s][1]:
+            first, text = done[s][1][0], Text(os.path.join(tree, s), tree)
+            rows.append((first.phase != "parse", first.base - first.ours + text.count - 1, text.count - 1,
+                         first.ours - text.count, s, first.owner, sorted(text.headers)))
+    return sorted(rows)
+
+
+def heads(p, tree):
+    """What the headers of a source cost the counter: the base's first paired number less what our text
+    counts from the end of the headers to there. Text of the source that the base has more of in front of
+    that symbol adds to it, text it has elsewhere takes away. Behind the last line's text (`codegen`) the
+    code of the functions behind the symbol is in it too, so that figure is at most the headers'."""
+    print(f"{'source':<44}{'base':>6}{'ours':>6}{'own text':>10}  the first numbered symbol's owner")
+    for late, base, ours, own, s, owner, _ in measured(p, tree):
+        print(f"{s:<44}{base:>6}{ours:>6}{own:>10}  {owner}{' (codegen: at most)' if late else ''}")
+    return 0
+
+
+MACRO = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(\w+)\(([^)]*)\)((?:[^\n\\]|\\.)*)", re.M | re.S)
+CONSTANT = re.compile(r"\s*#\s*define\s+\w+\s+\(?-?(0x[0-9a-fA-F]+|\d+)\)?\s*(/\*.*)?$")
+WORDS = {"if": 2, "else": 1, "for": 5, "while": 5, "do": 4, "switch": 1, "case": 1, "default": 1, "&&": 1, "||": 1}
+
+
+def other_form(path):
+    """What a header would cost more with each function-like macro a function (at most: 3, the parameters, the
+    body's statements and locals) and each run of constants an enumeration without a tag."""
+    with open(path, encoding="latin-1") as f:
+        text = re.sub(r"/\*.*?\*/", "", f.read(), flags=re.S)
+    macros = 0
+    for _, parameters, body in MACRO.findall(text):
+        macros += 3 + sum(bool(x.strip()) for x in parameters.split(","))
+        macros += sum(WORDS.get(w, 0) for w in re.findall(r"\w+|&&|\|\|", body))
+        macros += len(re.findall(r"\b(?:char|int|float|sceVu0F\w+) +\w+ *[;\[=]", body)) + 4 * len(re.findall(r"\) *\{\w", body))
+    runs = [bool(CONSTANT.match(line)) for line in text.split("\n")]
+    return macros, sum(a and not b for a, b in zip(runs, [*runs[1:], False]))
+
+
+# two sources whose headers here are nearly the same, or the nearest there are: the least of a group and one of the next
+STEPS = (("P004Thk", "E044Act"), ("Event0041", "Event0033"), ("Event0041", "Event0032"), ("E044Act", "Event0001"),
+         ("Event0032", "Event0002"), ("Event0032", "Event0031"), ("Event0032", "Event0008"), ("DepthAlpha", "Mirror"),
+         ("DepthAlpha", "Model"), ("Mirror", "Anim"), ("Mirror", "Draw"), ("Mirror", "Shadow"), ("E044Act", "E032Act"),
+         ("Event0032", "Event0006"), ("Event0008", "Event0010"))
+
+
+def fit(p, tree):
+    """Can what is short of the base be the headers' own macros and constants in the other form? Per file and per step."""
+    rows = {s: (base - ours, headers) for late, base, ours, _, s, _, headers in measured(p, tree) if not late}
+    form = {h: other_form(h) for _, headers in rows.values() for h in headers}
+    most = lambda headers: [sum(form[h][i] for h in headers) for i in (0, 1)]  # noqa: E731
+    print(f"{'header':<44}{'as functions':>13}{'as enumerations':>17}")
+    for h in sorted(form, key=lambda h: (-sum(form[h]), h)):
+        if any(form[h]):
+            print(f"{os.path.relpath(h, tree if h.startswith(tree + os.sep) else ROOT):<44}{form[h][0]:>13}{form[h][1]:>17}")
+    print(f"\n{'source':<44}{'short':>6}{'functions':>11}{'enumerations':>14}{'left':>6}")
+    for s, (short, headers) in sorted(rows.items(), key=lambda r: r[1][0]):
+        print(f"{s:<44}{short:>6}{most(headers)[0]:>11}{most(headers)[1]:>14}{short - sum(most(headers)):>6}")
+    print(f"\n{'step':<44}{'short':>6}{'functions':>11}{'enumerations':>14}{'left':>6}  by what the second reads and the first does not")
+    for a, b in STEPS:
+        (low, first), (high, second) = rows[f"Seimei/src/{a}.c"], rows[f"Seimei/src/{b}.c"]
+        more = [h for h in second if h not in first]
+        names = " ".join(os.path.basename(h) for h in more if any(form[h]))
+        print(f"{a + ' -> ' + b:<44}{high - low:>6}{most(more)[0]:>11}{most(more)[1]:>14}{high - low - sum(most(more)):>6}  {names or '-'}")
+    return 0
+
+
+def functions(named, tree):
+    """The units of each function of a source, its helpers that the base's .symtab does not name marked."""
+    with open(kuon_version.paths()["baseelf"], "rb") as f:
+        linked = {s.name for s in ELFFile(f).get_section_by_name(".symtab").iter_symbols() if s["st_info"]["type"] == "STT_FUNC"}
+    for s in named:
+        cost = collections.Counter()
+        for c in Text(os.path.join(tree if s.startswith("Seimei/") else ROOT, s), tree, whole=True).costs:
+            if c.line and c.function:
+                cost[c.function] += c.count
+        held = [n for n in cost if n in linked]
+        print(f"{s}: {len(held)} functions of .symtab, {sum(cost[n] for n in held)} units; with {len(cost) - len(held)} helpers {sum(cost.values())}")
+        print("   ", " ".join(f"{n}{'' if n in linked else ' (helper)'} {c}" for n, c in cost.items()))
+    return 0
+
+
 def main() -> int:
     args = sys.argv[1:]
-    if any(a.startswith("-") and a not in ("--check", "--lost") for a in args):
+    if any(a.startswith("-") and a not in ("--check", "--heads", "--fit", "--costs", "--lost") for a in args):
         print(__doc__)
         return 2
     p = kuon_version.paths()
     tree = str(target_tree(p["slug"], GAME))
+    if "--heads" in args:
+        return heads(p, tree)
+    if "--fit" in args:
+        return fit(p, tree)
+    if "--costs" in args:
+        return functions([os.path.relpath(os.path.abspath(a), ROOT) for a in args if a != "--costs"], tree)
     ours, base = Side(p["elf"]), Side(p["baseelf"])
     sources = [f.replace("\\", "/") for f in ours.dump.files]
     sources = ["Seimei/" + s.split("/Seimei/", 1)[1] for s in sources if "/Seimei/" in s]

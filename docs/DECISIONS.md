@@ -2949,6 +2949,8 @@ function's body makes, none elsewhere. 3.0b52 was not traced.
 - The heap takes room for nearly everything: a name the first time it is read, a
   macro, a member, a prototype, the header's path.
 
+> The next paragraph's figures and its "no trace" are superseded 2027-01-02 by "What the lost bodies are" below.
+
 **The numbers cannot be closed by declarations.** The first paired number is short by
 630 or more in every file of `Seimei/src/` that has one and by 12 in
 `fslibmc.c` (`P004Thk.c`, whose first function is at line 30, is the cleanest at 630).
@@ -2992,6 +2994,197 @@ What moved is the records outside the base's cycle, 3465 of 9544 from 3523 (`too
 types is in `.debug`, so their place and size are inside the preamble's unknown
 distance. Real newlib text would be used through `tools/setup.sh` once that distance is a
 number that it can meet; until then our reduced copies stay.
+
+### What the lost bodies are (2027-01-02)
+
+The question was whose the header text with function bodies is that `Seimei/src/` reads and ours
+lacks. Most likely it is the game's own, in several headers: that is by elimination and by what such
+headers left in the image, no witness names one. No text of it can be fetched and none is written.
+
+**The measure, per file.** `tools/build.sh textcost --heads`: the units that a file's headers cost in
+the base, ours beside them. It is exact where our text in front of the first number is the
+developer's; a removed function or a local there makes it too large, a derived helper in the wrong place too small.
+
+| Group | Base | Ours | Files |
+|---|---:|---:|---|
+| fslib | 13 | 1 | `fslibmc.c` |
+| the floor of `Seimei/src/` | 640 to 652 | 0 to 7 | `Param.c` (640, at most), `Fade.c` (641, at most), `DepthAlpha.c` 642, `E044Act.c` and `Event0041.c` 649, `Event0033.c` and `Font.c` 650, `Sprite.c` 651, `Mirror.c` 652 |
+| the floor and about 26 | 674 to 676 | 6 to 7 | `Event0001.c`, `0051`, `0032`, `0002`, `0031` |
+| the floor and about 163 | 812 to 827 | 6 to 13 | `Model.c`, `Anim.c`, `Draw.c`, `Shadow.c`, `Dizzy.c` |
+| the floor and 192 | 841 | 48 | `E032Act.c`, `E034Act.c`, `E035Act.c`; `P008Act.c` 842 |
+| the floor and about 380 and more | 1028 to 1101 | 0 to 54 | `Debug.c`, `Ene.c`, `Load.c`, `MyAct.c`, `Drama.c`, `My.c`, `Script.c`, `Game.c` |
+
+- `P004Thk.c` (636) is not the cleanest file, as was said. Its helper `SetHairScale` is at the
+  end by our choice. Above the first function, where the prototypes leave 21 lines without code, the
+  bytes are the same and the figure is 675. The helper is not moved: that would fit text to the counter.
+- **192 belongs to the effects' header.** `E044Act.c` and `E032Act.c` read the same headers here but
+  for `Sfx.h`, `SfxCommon.h` and `SfxMatrix.h` (and `DrawMng.h`, 0, and `Map.h`, 1), and differ by 192; `Event0032.c` and `Camera.c` differ by 192 too, with more headers between them. No file that
+  reads `SfxCommon.h` or `Sfx.h` is below 837. Ours hold 42 of the 192.
+- **26 goes with `Camera.h`**: of the first five event files `Event0041.c` and `0033` do without it,
+  four of the five in the group read it, and `Event0031.c` does not here.
+- What separates the groups of 163 and 380 is no single header of ours: `Debug.c` reads six of the game's here, without a unit in them.
+
+**What it is not.**
+
+| Candidate | Against it |
+|---|---|
+| SCE's `eekernel.h`, `sifdev.h`, `libcdvd.h`, `sifrpc.h`, `libmc.h`; the C library's `string.h`, `stdio.h`, `stddef.h` | `libaio.c`, `fslibsd.c` and `fslibmc.c` need them and have 247, at most 207 and 13 units for all their headers |
+| bodies under SCE's or the C library's own names: an inline `libvu0.h`, the float wrappers and `fabsf`, `abs` and `toupper` that Metrowerks' MSL is thought to define in its headers (unverified: no PS2 listing was found) | the game calls `sceVu0CopyVector` (47 files), `sinf` (21), `cosf`, `fabsf`, `atan2f`, `abs` and `toupper` in the libraries; files that read such a body would have it expanded |
+| enumerations without a tag, strings of static data | 640 of them in one header is no text anyone writes, and unused static data would be in `.debug` |
+| fslib's headers | `fslibmc.c` has 13; `fslibscr.c` (at most 708) and `fslibsdsynth.c` (904) stand behind removed functions and decide nothing |
+
+`libgraph.h`, `eeregs.h`, `eestruct.h`, `libdma.h` and `libpad.h` are not excluded by a number; nothing speaks for them.
+
+**What speaks for the game's own.** Expansions of such functions are in the image:
+
+- in the effects' header the matrix product, the outer product and the apply-matrix (36 units),
+  which are twins of fslib's `fsvu0_` functions, and perhaps the random numbers of 0 to 1 that four effect files expand;
+- in the headers that `Anim.c`, `Draw.c`, `Hmd.c`, `Mirror.c` and `My.c` share, the matrix from a position, an
+  angle and a scale, at 13 sites. Here it is the macro `MAKE_MATRIX` (`MathUtil.h`), with two more round it
+  (`MAKE_MATRIX_AT`, `MAKE_MATRIX_ONCE`) that take an argument once, and the function `NormAngles`. That a text needs those two is how a function reads. Written as ONE function
+  `static inline void MakeMatrix(mat, pos, ang, scl)` with the plain text and none of the three,
+  all five targets are equal, `.line` and `.debug` of `aug2` too (the five long calls each on one line). Since `Mirror.c` is among them, its header is inside the floor.
+
+**Ruling.** `MakeMatrix` is not landed. Without the keyword it is called, not expanded (25 statements, the limit
+is 15), and the bar for the keyword ("The bar for an `inline` exception") is that nothing else gives the bytes: the macro does, as for `MakeRotMatrix` in
+`Rta.c`. It would close no number: it costs 10 of the 640 units, and our `NormAngles` has 5 of them already. The other
+functions of these headers were not called or cannot be told from macros. Their names, number and text are in no witness, and the
+row stays open with that cause.
+
+**What would settle it**: the header itself, or an image of this code base with `.debug` or `.symtab` in which one of these
+functions was emitted. The later ELFs are stripped and tell nothing.
+
+### The headers' own macros and constants against the steps (2027-01-02)
+
+Three things in a header move the counter: a function's body, an enumeration without a tag, a string
+of a static initialiser. Could our headers' macros and `#define` groups be functions and
+enumerations in the developers' text, and is that what is short? `tools/build.sh textcost --fit`
+counts every function-like macro as a function (3, its parameters, its statements and locals) and
+every run of integer constants as an enumeration, the most either can give. **No file and no
+isolated step is met. Nothing of this is landed.**
+
+**Enumerations.** One without a tag costs 1, whether it has 1 enumerator or 60, bare, in a `typedef` or
+inside a record; one with a tag costs 0 (small files compiled with the game's row).
+The base's `.debug` has 43 different ones, in 24 files:
+
+| Form | Number | Files |
+|---|---:|---|
+| with a tag, `_MENU_CTRL_STATE_EN`, `_LIST_MNG__LIST_TYTPE_EN` | 28 | the menus, `KuonMsg.c`, `Msg.c`, `msg_util.c`, `List.c`, `TmpMenu.c`, `Rta.c`, `ClothSimulator.c` |
+| without, `SND_MODE_MONO`, `AIOC_NONE`, `FSFONT_MODE_TRANS`, `X` | 15 | `Sound/`, `MemoryCard.c` (`Snd.h`'s), `sgh/`, `fslib/`, `libaio.c` |
+
+- So both forms are the developers', each with its own authors, and the larger group's form is free.
+  Eleven stand in headers (more than one file lists them), three of them without a tag.
+- No enumeration is listed by `Camera.c`, `Model.c`, `Ene.c`, `My.c`, `Main.c`, `Fade.c`, `Map.c`, `Anim.c`,
+  `ItemMng.c`, `Dss.c`, `Event.c`, `Script.c`, `Draw.c` or `Drama.c`, where most of our groups are. That does not
+  exclude one: an enumeration of which only the enumerators are used is not written to `.debug` (compiled and read).
+- No variable, member or parameter that is an integer here is an enumeration in the base: the
+  types in `.debug` are equal but for their order (`config/open.aug2.txt`).
+- The heap is a second witness where a group stands between two records: an enumerator takes 0x30 bytes, a
+  `#define` about 0x10 and its value. In `Snd.h` 64 bytes more between its enumerations and its records
+  keep the base's order and 128 break it in all 7 files. `SND_SQSONG_MAX` and its two neighbours are no enumeration, and no function stands there.
+
+**Strings.** No candidate. A static table in a header is in the `.debug` of every file that reads it,
+used or not (compiled and read). The base lists two statics of a header in more than one file, `CL_CHOICE` and
+`CL_UNCHOICE` (`MGMsg.h`, colours); `s_FuncTable` and `s_pObjList` are different objects of one name.
+
+**The steps.** Two files with nearly the same headers; `short` is the base's difference less ours:
+
+| Header or family | Files | Base | Short | Ours in the other form, at most | Left |
+|---|---|---:|---:|---|---:|
+| `Camera.h` | `Event0041.c`, `Event0032.c` (`E044Act.c`, `Event0001.c` also 26) | 26 | 26 | 1: `CAM_CTRL_*` | 25 |
+| the effects' (`SfxCommon.h`, `SfxMatrix.h`, `Sfx.h`, `DrawMng.h`) | `E044Act.c`, `E032Act.c` | 192 | 151 | 38 and 2: the five macros of `SfxCommon.h`, one of which has `__FILE__` and is a macro | 111 |
+| the drawing and model files' | `Mirror.c`, `Anim.c` | 164 | 163 | 25 and 4 | 134 |
+| the same | `DepthAlpha.c`, `Model.c` | 170 | 164 | 22 and 7 | 135 |
+| `Snd.h`, `SndVoice.h` | `Event0032.c`, `Event0008.c` | 9 | 4 | 2: `SND_DEBUG`, `SND_NO_VOICE`; its macros are macros, below | 2 |
+| `Blast.h`; `Riddle.h` | `Event0032.c`, `Event0002.c`; `Event0031.c` | 1; 1 | 1; 1 | nothing in them | 1; 1 |
+| `Ene.h`, `MovePath.h`, `Object.h` | `Event0041.c`, `Event0033.c` | 1 | 1 | `ENEACT_*` 1, but `E044Act.c` reads `Ene.h` and is short of the same as `Event0041.c` | 1 |
+| `MathUtil.h` | `DepthAlpha.c`, `Mirror.c` | 10 | 5 | `MakeMatrix`, 5 more than now: below | |
+| none of ours | `Event0032.c`, `Event0006.c`; `Event0008.c`, `Event0010.c` | 200; 206 | 200; 206 | 0; 1 | 200; 205 |
+| `Map.h`, `Param.h` and what comes with them | `P004Thk.c`, `E044Act.c` | 13 | 12 | 0 | 12 |
+| fslib | `fslibmc.c` alone | 13 | 12 | 3: `MC_MSG_*`, one each in `sifdev.h` and `stddef.h` | 9 |
+| the floor | `P004Thk.c`, the least | 636 | 630 | 34 and 6 | 590 |
+
+- A whole file is short by 375 or more with every macro and group of all its headers in the other
+  form (`Filter.c`, the best), `libaio.c` by 241.
+- A step of 1 is not a header's for certain: one local that the optimiser removed in the text in front
+  of the number is the same 1. fslib's 12 is in doubt for that reason: the next three unequal intervals
+  of `fslibmc.c`, among functions of the same making, are short of 11, 5 and 2.
+- **`Snd.h`.** `DEBUG_PRINT` as an empty function (3) and one group would be 4. But `Snd.c` has 13 uses
+  of it behind its first number, where the interval is the base's, 713. With the function it is 778. So it
+  is a macro. `SND_CHECK` returns from its caller, `SND_ARRAY_NUM` needs the array; `SND_CLAMP` would cost 10.
+- **`MakeMatrix`** in `MathUtil.h` costs 10 and takes out `NormAngles`, 5, which is the 5 that `Mirror.c` has more than
+  `DepthAlpha.c`. It is not an exact fit of the header: `E044Act.c`, `Event0041.c` and `DepthAlpha.c` are now short of
+  the same 642, where the first two read `MathUtil.h` and the third does not, so the header's step is what it
+  holds, 5. With `MakeMatrix` those two would be 5 over it. `Mirror.c` reads `DrawOT.h`, `Main.h`, `Mirror.h` and `Sprite.h` too. `NORM_ANGLE` as a
+  function and one group would give the same 5. No header of ours is read by the function's users and not by these three.
+- **Shapes written more than once.** `SfxBugs.c` and `PtclMng.c` each have the random number of 0 to 1 (3) and the matrix
+  from three angles and a place (6), which `SfxMatrix.h` has as well. They look like a header's, but the
+  interval of `SfxBugs.c` that holds both is the base's, 180, with them in the file and 171 with them in a header. With all of `fslibvu0.c`'s eight functions (92, of
+  which we have three) the effects' header is still short.
+
+**Ruling.** An exact fit would have let the keyword in, as attested by the counter. There is none, so
+`docs/INLINE_PROOF.md` and the 33 definitions stay, and no group becomes an enumeration on the ground of the counter.
+What is short is text that our headers do not have in another form either.
+
+### A header of inline twins of library functions against the steps (2027-01-02)
+
+The effects expand a matrix product, an outer product and an apply-matrix that are `fsvu0_`
+functions of fslib under another storage. Could the floor be a FromSoftware header of such twins,
+which the game's files read and fslib's own do not? **No: no family has the size, and where twins
+were readable the game called the library. Nothing is landed.**
+
+**The size.** `tools/build.sh textcost --costs <source.c>` gives each function in the counter's units (3, its
+parameters, its body), from our text of it. The sums are of the functions that the base's `.symtab` names:
+
+| Family | Functions | Units | Against the floor (630 short in `P004Thk.c`, 642 in `DepthAlpha.c`, `E044Act.c`, `Event0041.c`) |
+|---|---:|---:|---|
+| `libvu0.c`, `sceVu0*` | 42 | 572; 470 without the interrupt lock of 34 of them | 58 to 70 short; 160 to 172 |
+| `fslibvu0.c`, `fsvu0_*` | 8 | 92 | 538 to 550 |
+| `fsmmoCalc.c` | 7 | 77; 122 with its helpers | 508 or more |
+| `MathUtil.c`, `Math_*` | 12 | 197 | 433 or more |
+| `libdma.c` | 19 | 176 | 454 or more |
+| `util.c`; `Memory.c`; `List.c`; `String.c`; `rta_util.c`; `StaticList.c` | 2 to 9 each | 50; 94; 117; 39; 20; 85 | 513 or more |
+| `libkernl`, the small ones (24 units at most) | 213 | 2036 | 1394 too many |
+| libc's strings; libm's small ones; `libgraph`'s small ones | 3; 11; 14 | 26; 140; 173 | 457 or more |
+
+- None of 116 sums (the library sources and the game's helper files, whole and their small functions
+  alone) is between 625 and 647; the nearest are 622 (libmpeg's `mpc.c`, the small ones), 605 (`Draw.c`) and 590 (`libcdvd`). Of two together 91 of 6670 are, of three 5451 of 253460.
+  So a union that fits is no evidence. `libvu0.c` and `fslibvu0.c` together are 664, and six of the eight are the same functions twice.
+- The other steps are hit by single sums only where the files cannot want the family: 163 to 170 by
+  `fsmfstrm.c` and libmpeg's `init.c` (167 each) for `Model.c`, `Anim.c`, `Draw.c`; 200 to 206 by `MmoFsFontDraw.c`
+  (205) and `mpg.c` (203) for `Event0006.c` and `0010`; what the effects are short of, 151, by none:
+  149 are `videoDec.c` and the kernel's patches. `libaio.c`'s 246: none from 241 to 247. 26 (`Camera.h`): libc's `locale`.
+- The effects' 192 is not the `fsvu0_` set, which is 92 as a whole and of which three are in our headers.
+
+**The bytes.** Twins that a file reads are used in it. Of VU0 twins there is no trace outside the effects:
+
+- 9 of the 193 game sources have a VU0 instruction: six effect files and `SfxCommon.c`, `DrawOT.c`
+  (the effects' matrix product, which it already takes from `SfxCommon.h`), and `MathUtil.c` (its own statement in
+  `Math_GetDist`). No file by which the floor is measured is among them.
+- The files call the library, in the effects as elsewhere:
+
+  | Function | `sceVu0*`, effects | elsewhere | `fsvu0_*`, effects | elsewhere | expanded in the effects and `DrawOT.c` |
+  |---|---:|---:|---:|---:|---|
+  | CopyVector | 149 | 246 | 0 | 51 | no |
+  | AddVector | 65 | 15 | 0 | 24 | no |
+  | SubVector | 33 | 18 | 0 | 10 | no |
+  | ScaleVector | 92 | 19 | 0 | 35 | no |
+  | Normalize | 38 | 12 | 0 | 13 | no |
+  | ApplyMatrix | 74 | 36 | 0 | 2 | yes |
+  | MulMatrix | 0 | 32 | 2 | 5 | yes |
+  | OuterProduct | 0 | 0 | 0 | 2 | yes |
+
+  The effects call neither `sceVu0MulMatrix` nor `sceVu0OuterProduct`, which they have as twins (`fsvu0_MulMatrix` twice), and call the library
+  377 times for the five of the set that they do not expand. So their header had those three and not the set.
+- A twin of a system call, an interrupt lock or a cache function would leave `syscall`, `di`, `ei`, `mfc0`, `sync` or `cache`
+  in a game function: there is none. `sqrt.s` is in 11 of the files, and it is what the compiler makes of
+  `sqrtf` from its prototype. `memcpy`, `memset`, `strcpy` and `fabsf` are called (128, 187, 39 and 10 times).
+
+**Names.** The `SFX_` names in `SfxCommon.h` and `SfxMatrix.h` are ours, made from the effects' own prefix
+(`SFX_Create_OnDir`), and marked derived; the image names the `fsvu0_` functions only. They stay.
+
+**What is left.** The floor is not text of a library that we have. Functions nobody called leave nothing, so
+neither this nor the two sections before can say what it was.
 
 ### What the sources hold between two numbers: the counter inside the files (2027-01-02)
 
