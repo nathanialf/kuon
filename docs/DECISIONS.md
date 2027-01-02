@@ -3196,7 +3196,7 @@ compiled with the real `mwccps2` and read at the number of a static behind the t
   without a tag, inline functions and constants, under the game's row and 66 variants of it (`-g`, `-sym`, each
   `-inline` and `-opt` setting, `-str`, `-enum`, `-sdatathreshold`, `-msext`, `-gccinc`, `-RTTI`, `-Cpp_exceptions`, `-ansi` and
   others): the counts are the same wherever the text compiles, but for C++ below. The 11 builds here from 3.0b38 to 3.0.1b119 that
-  run give the same counts too. 60 rarer forms of declaration cost 0 or what `tools/text_cost.py` says.
+  run give the same counts too. 66 rarer forms of declaration cost 0 or what `tools/text_cost.py` says.
 - **Each header alone.** 217 of our 220 headers compile by themselves, and the compiler's count is the model's in all.
 - **Prefix file and precompiled header.** `-prefix` with a text or a `.mch`, and `#include` of a `.mch`, give the number that the
   text gives. A precompiled header restores the counter it ended with. So either is possible for the common header, and the number does not tell.
