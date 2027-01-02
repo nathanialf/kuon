@@ -2750,9 +2750,23 @@ random bytes more in each header, standing for lost text, the peak moves to anot
 length; with up to 512 it is gone (20 to 22 files at every length). So the
 test can find a path only when the headers' text is complete, and ours is not.
 
-**Ruling.** The path is not confirmed and not refuted, and it is not chosen by its
-score. `tools/compile_game.py` shows the repository to the compiler as `/kuon_root`, a
-name of ours that claims nothing. The whole `aug2` ELF is then the same file, byte for
-byte, from a checkout at another path. The symbol numbers do not depend on the path
-(1078 in all runs), and the other four targets have no `.debug`: their SHA-1s are the
-discs'. The scan is worth another run only when the headers' lost text is found.
+**Ruling.** The root is attested, the place of the SDK's and the C library's headers is
+not. The repository stands where `C:\cs4` stood, so that is the name the compiler
+gets for it, drive letter and spelling included (`tools/compile_game.py`). There is one
+binding: the repository is `C:\cs4`, and in it `Seimei` is the target's own text
+(`build/aug2/tree/Seimei`). Before, `C:\cs4` held that text alone, and the headers of
+`src/include/` went by the checkout's own path. The source names in `.debug` were the
+base's already, because `-g` writes a source's name as the command line gives it
+and that was `C:\cs4\Seimei\...`; the game's own headers resolved there too.
+
+The headers of SCE, of the C library and of the libraries without `.debug` stay where
+the repository has them, now `C:\cs4\src\include\...` and `C:\cs4\src\fslib\...`, and
+the arrays written at build time are in `C:\cs4\build\aug2\inc\`. Those three are the
+unattested part: our layout, no claim about the developer's. The root was not chosen by
+its score; 188 of 209 files are out of order with it, as with the neutral name
+tried before it.
+
+The whole `aug2` ELF is the same file, byte for byte, from a checkout at another path.
+The symbol numbers do not depend on the path (1078 in all runs), and the other four
+targets have no `.debug`: their SHA-1s are the discs'. The scan is worth another
+run only when the headers' lost text is found.

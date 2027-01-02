@@ -230,8 +230,8 @@ of it changes a byte of the loaded segment.
 base's are `C:\cs4\Seimei\src\...`. `tools/compile_game.py` gives the sources by
 those paths. wibo takes `C:\` for the root of the file system, so the compiler
 runs in a user and mount namespace of its own (`unshare`, from util-linux)
-whose root is the host's with the game's sources added as `/cs4`, and the repository
-as `/kuon_root`, so that `.debug` does not depend on where the checkout lies
+whose root is the host's with the repository added as `/cs4`, its `Seimei/` being the
+target's own text, so that `.debug` does not depend on where the checkout lies
 (`docs/DECISIONS.md`, "The developers' header paths"). Nothing is written
 outside the build directory and no privilege is needed. `Seimei/` is
 the developer's `C:\cs4\Seimei` with the layout below it. `src/` holds what the
