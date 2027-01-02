@@ -10,7 +10,7 @@ one set of sources (`docs/DECISIONS.md` D7); each also has a branch of its own
 
 | slug | base ELF | what every commit proves |
 |---|---|---|
-| `aug2` | the preview build of 2004-08-02 | the loaded segment is equal: address, size, every byte; so is the rest of the file but for four named rows (`config/open.aug2.txt`) |
+| `aug2` | the preview build of 2004-08-02 | the loaded segment is equal: address, size, every byte; so is the rest of the file but for three named rows (`config/open.aug2.txt`) |
 | `usa` | the USA retail disc, SLUS-21007 | the whole file has the disc's SHA-1 |
 | `pal` | the European disc, SLES-53411 | the same |
 | `kor` | the Korean disc, SLKA-25171 | the same |

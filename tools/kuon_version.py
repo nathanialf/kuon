@@ -34,7 +34,11 @@ DISCS = {
         "text": (0x100000, 0x21C634),
         "gate": "segment", "beyond_segment": True, "publish_unmatched_names": True,
         # With the symbol table, the debug information and the relocations.
-        "ldflags": "-g",
+        # No warnings: the linker gives one for each definition it ignores (the next key).
+        "ldflags": "-g -w off",
+        # The link reads Sony's libraries again in front of this source
+        # (docs/DECISIONS.md, "The SDK is defined twice in the link").
+        "sdk_again_before": "src/fslib/fsmmo/MmoFsCConv.c",
         # The developer's compiler process had compiled this file before it
         # compiled the rest (tools/compile_game.py; docs/DECISIONS.md, "The
         # developer's compiler process").
