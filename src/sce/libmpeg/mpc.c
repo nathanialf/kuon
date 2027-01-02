@@ -353,9 +353,7 @@ void _rix_000(MCRefDesc *ref)
                          "daddu $15, $0, $0\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15",
-                           "memory");
+                         : "r"(ref));
 }
 
 /* chroma: the Cb block, then the Cr block 64 bytes on */
@@ -401,9 +399,7 @@ void _ri0_000(MCRefDesc *ref)
                          "daddu $24, $0, $0\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15",
-                           "$24", "memory");
+                         : "r"(ref));
 }
 
 void _rix_001(MCRefDesc *ref)
@@ -456,9 +452,7 @@ void _rix_001(MCRefDesc *ref)
                          "daddu $11, $0, $0\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$2", "$3", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13",
-                           "$14", "$15", "$24", "$25", "memory");
+                         : "r"(ref));
 }
 
 void _ri0_001(MCRefDesc *ref)
@@ -518,9 +512,7 @@ void _ri0_001(MCRefDesc *ref)
                          "andi $11, $11, 0xFFFE\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15",
-                           "$24", "$25", "memory");
+                         : "r"(ref));
 }
 
 void _rix_010(MCRefDesc *ref)
@@ -570,9 +562,7 @@ void _rix_010(MCRefDesc *ref)
                          "daddu $11, $0, $0\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$2", "$3", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13",
-                           "$14", "$15", "$24", "$25", "memory");
+                         : "r"(ref));
 }
 
 void _ri0_010(MCRefDesc *ref)
@@ -626,9 +616,7 @@ void _ri0_010(MCRefDesc *ref)
                          "daddu $12, $0, $0\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$2", "$3", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13",
-                           "$14", "$24", "$25", "memory");
+                         : "r"(ref));
 }
 
 void _rix_011(MCRefDesc *ref)
@@ -698,9 +686,7 @@ void _rix_011(MCRefDesc *ref)
                          "daddu $11, $0, $0\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$2", "$3", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13",
-                           "$14", "$15", "$24", "$25", "memory");
+                         : "r"(ref));
 }
 
 void _ri0_011(MCRefDesc *ref)
@@ -772,9 +758,7 @@ void _ri0_011(MCRefDesc *ref)
                          "andi $11, $11, 0xFFFE\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15",
-                           "$24", "$25", "memory");
+                         : "r"(ref));
 }
 
 void _rix_100(MCRefDesc *ref)
@@ -820,9 +804,7 @@ void _rix_100(MCRefDesc *ref)
                          "daddu $11, $0, $0\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$2", "$3", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13",
-                           "$14", "$15", "$25", "memory");
+                         : "r"(ref));
 }
 
 void _ri0_100(MCRefDesc *ref)
@@ -873,9 +855,7 @@ void _ri0_100(MCRefDesc *ref)
                          "daddu $12, $0, $0\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$2", "$3", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13",
-                           "$14", "memory");
+                         : "r"(ref));
 }
 
 void _rix_101(MCRefDesc *ref)
@@ -938,9 +918,7 @@ void _rix_101(MCRefDesc *ref)
                          "daddu $11, $0, $0\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$2", "$3", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13",
-                           "$14", "$15", "$24", "$25", "memory");
+                         : "r"(ref));
 }
 
 void _ri0_101(MCRefDesc *ref)
@@ -1006,9 +984,7 @@ void _ri0_101(MCRefDesc *ref)
                          "andi $11, $11, 0xFFFE\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15",
-                           "$24", "$25", "memory");
+                         : "r"(ref));
 }
 
 void _rix_110(MCRefDesc *ref)
@@ -1068,9 +1044,7 @@ void _rix_110(MCRefDesc *ref)
                          "daddu $11, $0, $0\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$2", "$3", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13",
-                           "$14", "$15", "$24", "$25", "memory");
+                         : "r"(ref));
 }
 
 void _ri0_110(MCRefDesc *ref)
@@ -1130,9 +1104,7 @@ void _ri0_110(MCRefDesc *ref)
                          "daddu $12, $0, $0\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$2", "$3", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13",
-                           "$14", "$24", "$25", "memory");
+                         : "r"(ref));
 }
 
 void _rix_111(MCRefDesc *ref)
@@ -1212,9 +1184,7 @@ void _rix_111(MCRefDesc *ref)
                          "daddu $11, $0, $0\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$2", "$3", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13",
-                           "$14", "$15", "$24", "$25", "memory");
+                         : "r"(ref));
 }
 
 void _ri0_111(MCRefDesc *ref)
@@ -1292,9 +1262,7 @@ void _ri0_111(MCRefDesc *ref)
                          "andi $11, $11, 0xFFFE\n"
                          ".set reorder"
                          :
-                         : "r"(ref)
-                         : "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15",
-                           "$24", "$25", "memory");
+                         : "r"(ref));
 }
 
 /* prediction plus residual, clamped to 0..255 and packed to bytes */
@@ -1325,8 +1293,7 @@ void _copyAddRefImage(void *dst, void *ref, void *diff)
                          "sq $10, -0x10(%0)\n"
                          ".set reorder"
                          :
-                         : "r"(dst), "r"(ref), "r"(diff)
-                         : "$2", "$8", "$9", "$10", "$11", "$12", "$13", "memory");
+                         : "r"(dst), "r"(ref), "r"(diff));
 }
 
 /* the same for one source */
@@ -1358,8 +1325,7 @@ void _copyRefImage(void *dst, void *src)
                          ".word 0x00FF00FF\n"
                          ".set reorder"
                          :
-                         : "r"(dst), "r"(src)
-                         : "$8", "$9", "$10", "$11", "$12", "memory");
+                         : "r"(dst), "r"(src));
 }
 
 void _ipuSetMPEG1(int on)

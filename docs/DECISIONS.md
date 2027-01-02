@@ -38,7 +38,7 @@ it.
 | Variables the link removed | "Stripped data is a finishing matter"; "Names and removed variables: the last pass", 3 (2026-12-31) | "without an initialiser" in the first |
 | Alignment on a typedef | "Alignment written on a type's typedef" (2026-12-31) | |
 | Derived text without bytes | "Rulings by the heuristic", 4 and 5; "The sound author's compiled-out debug message" and "The sound files landed"; "FontReplaceUnicode landed"; "PtclMng.c landed"; "The prototype has every function from source" (2026-12-31) | the earlier records on `PtclMng.c`; "Three one-function holds" |
-| Audit | "The audit's first pass: what was removed" (2026-12-31); `docs/AUDIT.md` | the counts and texts it names in "The sound files landed", "FontReplaceUnicode landed" and "What was left of `.debug`" |
+| Audit | "The audit's second pass: the ties" (2027-01-02), "The audit's first pass: what was removed" (2026-12-31); `docs/AUDIT.md` | the counts and texts it names in "The sound files landed", "FontReplaceUnicode landed" and "What was left of `.debug`" |
 | Where the sources stand | "`Seimei/` stands at the root" (2026-12-31) | "Planned: `src/Seimei/` moves to `Seimei/`" |
 | IOP modules | "The IOP modules are not targets" (2027-01-01); `docs/IRX.md` | "The IOP modules wait for their compiler" |
 | Open | D3b on libkernl's assembler | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
@@ -2359,6 +2359,7 @@ does show it: intervals that were equal in `VagStm.c`, `SndVoice.c` and
    expanded; rows in `SND_Play3DPoint` and `_GetBankInfo`); all of `Snd.c`'s and
    `SndSq.c`'s, which rows or bytes hold when they change together. The helpers
    that could as well be macros stay functions, the plain form.
+   > Superseded 2027-01-02 by "The audit's second pass: the ties", 3, for `SndSq.c` and `SND_Init`.
 2. Text that no witness held is gone: `MmoFsFontGetLineHeight`,
    `MmoFsFontDrawTextInRect` and `MmoFsFontReplaceText` (`MmoFsFont.c`). Their
    compiled bytes, relocated words masked, stand once in each of the five images
@@ -2381,6 +2382,7 @@ does show it: intervals that were equal in `VagStm.c`, `SndVoice.c` and
 4. Other ties are left as they are and listed: the initialisers, the places of
    helpers, `static`, assembly in one statement or several, the clobber lists and
    `.set noreorder` of the SDK's statements.
+   > Superseded 2027-01-02 by "The audit's second pass: the ties", 2 and 3: the lists, the `.set` lines and three initialisers are gone.
 5. Flags. The removals of "Flags that change nothing are gone" hold for `usa`,
    `kor` and `pal`. `bottomup` in the `src/` row had no effect on `aug2`, `usa`
    and `kor` (not tested alone on `pal`); the row
@@ -2850,3 +2852,76 @@ The whole `aug2` ELF is the same file, byte for byte, from a checkout at another
 The symbol numbers do not depend on the path (1078 in all runs), and the other four
 targets have no `.debug`: their SHA-1s are the discs'. The scan is worth another
 run only when the headers' lost text is found.
+
+### The audit's second pass: the ties (2027-01-02)
+
+Every item `docs/AUDIT.md` listed as a tie or as not measured was taken up again,
+on the five targets. `tools/proof/audit.py` measures what is said here, but for 6:
+the parts `flags`, `builds`, `link`, `masks`, `allow`, `texts` and `others`. A tie
+that stays is decided by the smallest form; where several texts are equally small,
+by what the same author writes where the image does tell.
+
+1. **Settings.**
+   - `-inline ...,level=<n>`: none. Read from the compiler with a chain of twelve
+     functions, each calling the next: under `bottomup` the code without a level is that of
+     `level=8` and `level=0`, in 3.0b38 and 3.0b52. So `level=8` is the same
+     setting in more words. `level=4` differs only where more than four calls
+     are expanded in each other.
+   - The build of `src/`: 3.0b52 (`mwcc52`). 3.0b38 is out: the image holds one
+     text, `FontInitTable`, compiled twice, in the game and as the library's
+     `MmoFontInitTable`, and 19 of its 81 words are 3.0b38's in the one and
+     3.0b50's or 3.0b52's in the other. 3.0b50 gives every byte of `src/` too, on all
+     five targets, so this is a tie. 3.0b52 is the build already needed elsewhere:
+     `pal`'s game has it. One thing leans the same way and proves nothing:
+     the game's text of `FontReplaceUnicode`, as it stands, gives the library's copy
+     under 3.0b52 and is 29 words off under 3.0b50; but without its test for a long
+     argument it gives it under both.
+   - `-O2` against `-O3` for `libm` and `libgcc`: `-O2`, the level every other row
+     of SCE's archives is shown to have.
+   - The linker, and the assembler of `crt0`: of the package the target's
+     compiler comes from. The image does not tell them from the same tools of several other packages.
+2. **The SDK's statements** (D6). "With the clobber list equality needs" holds for
+   every statement now. Gone: the lists of `mpc.c`'s 18 statements, of 30 in
+   `libvu0.c`, of `GetSystemTime` and of six `gp` statements of `pack.c` and `mpeg.c`;
+   and `.set noreorder` of eleven statements of `libvu0.c`. Left, each needed: `"$2"` in `sceVu0InnerProduct`, `"$8"` in
+   `sceVpu0Reset`, `"memory"` in `GetGp`, `SetGp`, `iSetTimerHandler`, `sceMpegAddStrCallback` and the switch in
+   `_dispatchMpegCallback`. The list of `sceVpu0Reset` had passed as a tie because the test
+   left the statement's empty operand parts behind; without those the compiler
+   exchanges two registers. The two `mtc0`/`sync.p` pairs of `InitTLB32MB` are
+   two statements each, one instruction a statement, and one row of the allow file less.
+3. **Derived text.**
+   - `SND_CHECK` in `SndSq.c`: one site in `SND_SqStop` and one in `SND_SqPlay` are
+     needed, since without them the two are expanded where the base calls them. Of the four pairs that
+     fit, the two checks of `SND_IS_SQ_PORT(Port)` stay, the same check in both. The
+     other eight are a plain `if`, as in `SndVoice.c`, and so is `SND_Init`'s.
+   - `SND_CHECK` in `Snd.c`: nine sites differ in the counter alone. They stay: the numbers of `Snd.c`
+     are the base's now, and they are bytes of `.symtab`, an
+     open row that a plain `if` would make worse.
+   - Initialisers: `sghMarker_SetTgtPos` needs three of its four, the three numbers
+     stay and `pPos` has none; `__sghEneThk_GetGoalByAddSai` needs that of `i` or
+     of `pos`, and `i` stays (`sghKoma_UpdatePos` has the same, needed);
+     `FontFindGlyph` needs that of `high` or of `cur`, and `cur` stays, since `high` is
+     set by the next statement. An initialiser whose value is used (`pMap` in
+     `__sghEneThk_GetGoalByAddSai`) stays at the declaration: a statement is more text.
+   - The four messages of `SND_CHECK` are more than a tie: `aug2` refuses three and
+     fewer, and `usa` refuses five to eight (`__sghKoma_AnimeMove`, by the state the
+     compiler process carries from file to file).
+   - The emptied `switch`es of `Vmd.c` and `Script.c`, the thirteen messages and the
+     one test of `FontReplaceUnicode` are the smallest texts that give `aug2`; no
+     other target tells them from a longer one.
+4. **Kept though the plain form ties.** A helper stays a function and not a macro,
+   and has no `static` where nothing shows one: no text is shorter for the change. A
+   helper's place is decided by nothing, so it is not moved. The lines of the link
+   command file are attested by the template ("The command file is tracked").
+5. **The library's text.** `MmoFontReplaceUnicode` has the game's names now, which `.debug`
+   gives for the same function; it had names of our own.
+6. **libgcc's `_eh.o`** (F21). Compiled by our ee-gcc 2.96 at `-O2 -g` from GCC's text
+   at the pinned commit: the 42 parts of `config/fp-bit.c`, `frame-dwarf2.c` and the
+   six 64-bit conversions of `libgcc2.c` (`MIN_UNITS_PER_WORD` 4). None names a
+   register above f26. With the 27 parts measured before, `_eh.o` is the only member
+   of libgcc.a that does. This was done by hand, with the files fetched for it: the tree's
+   build does not use them, so `tools/setup.sh` does not fetch them. What cannot be
+   measured: `setjmp.o` of 2.96's libc, whose text is not published as far as was found, and the
+   SDK's members that the game does not call, since the SDK is no input
+   (`docs/LEGAL.md`). Neither can take `_eh.o` out of the link: its member is in every
+   libgcc.a, and one more member with the same bits would change nothing.
