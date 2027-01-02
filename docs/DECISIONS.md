@@ -3125,3 +3125,91 @@ used or not (compiled and read). The base lists two statics of a header in more 
 **Ruling.** An exact fit would have let the keyword in, as attested by the counter. There is none, so
 `docs/INLINE_PROOF.md` and the 33 definitions stay, and no group becomes an enumeration on the ground of the counter.
 What is short is text that our headers do not have in another form either.
+
+### What the sources hold between two numbers: the counter inside the files (2027-01-02)
+
+Behind the headers' amount ("What a header held") 71 of 109 files have intervals of their
+own in which the base's counter advances by another amount than ours. Each is a place where
+the developers' text had something that left no byte, no line row and no `.debug` entry.
+
+**The model.** `tools/text_cost.py` reads a whole source and gives the counter at each
+construct; its docstring has the costs of a body's constructs. They were measured with small
+files under the game's flags (3.0b38). `--check` holds them against our own build: 1065
+numbered symbols of 209 objects, all where the model has them or, for an `@<n>`, behind the
+end of the source. A second test, not tracked, put a static into every function of every
+game file and read its number: 3251 of 3251 as modelled. Two limits:
+
+- Only the reading of the source is a function of its text. Behind its last line the
+  counter goes on while code is made (each expansion counts its arguments, locals and
+  labels again, a copied record 2 an element), and that part has no model. A text is tried
+  there by compiling it.
+- An `@<n>` behind the end of the source is a number of that second part, and the model
+  says nothing of it.
+
+**The places.** `tools/build.sh textcost --lost` lists them, and `docs/aug2/WHOLE_FILE.md`
+keeps the list: 222 of 940 intervals, and in two ours is more.
+
+**What was written.** One text, which we had in another place: `SetTm2Ext` (`Tex.c`) stands
+behind `SetTm2Data` and not in front of it. `SetTm2Data` names two strings one after the
+other, `"tm2"` through this helper, and their numbers are 26 apart in the base and were 1
+apart in ours. So the first was numbered in the code of something defined further down that
+has the string, and the helper has it. In the 25 free lines behind `SetTm2Data` the
+interval is equal; what it lacked is in the interval before it now (30, it was 7). Bytes, line
+table and `.debug` are the base's as before. Four other functions have such a pair (in `Load.c`, `Binder.c`,
+`MemoryCard.c` and `PtclMng.c`); no helper of ours explains theirs.
+
+**What is refused.**
+
+- *A helper's place by its amount.* Each derived helper was tried in every gap that has
+  its lines, in the files up to `PtclMng.c` in the link's order (2097 trials; the effect, menu
+  and minigame files behind it were not run). Six helpers close an interval of 6 or more to
+  exactly 0, and seven leave 3: that is chance. `DrawShadowSprite` closes one of 8 at a place
+  that the order of `.debug` contradicts (its comment). So the amount moves no helper; `SetTm2Ext` moved for its string.
+- *A construct by its amount.* 1 is an unused local, an `else`, a `default` or a label; 2 an
+  unused local with an initialiser that is an array or a record, an empty `if`, or two
+  locals. mwccps2 does not list an unused local, so none has a name, and it leaves nothing in
+  the other four images either. "Text that only a counter held is gone"
+  (the audit's first pass) stands.
+
+**Ours is more at two places.**
+
+- `Binder.c` behind `CalcHash`: 38, with 116 less in the interval behind it. The string
+  `"All.bnd"` is numbered before the code of `CalcHash` and `GetAllBindInfo` is made in the base
+  and behind it in ours. So a function that the link removed stood further down and named
+  that file. That is what `GetAllBindPath` was written for, which the audit's first pass took
+  out; it stays out, since its body has no witness.
+- `FrontEnd_Card.c` from `_CardFuncs_Draw_CrossFade` to `_Action`: 9. The derived helpers of this
+  file are expanded more often than what the developers had there. Each of their 32 calls was
+  written out in turn: nine keep the bytes and move this interval, and they take 2, 4, 6 or 8 away, so none explains the 9
+  and several pairs and triples go past it. `alpha` declared before `color` in the cross fade
+  takes the odd 1, and the order of the locals in `.debug` refutes it. Left as it was.
+
+**The narrow sites**, where one construct would do. Lines are those of `aug2`'s own text
+(`build/aug2/tree/`); where free lines mark the spot they are named.
+
+| File | Function, lines | Lacks | What fits |
+|---|---|---|---|
+| `Binder.c` | `SetAllBindInfo`, 164-170 | 1 | a local before `CdRMode` (one free line there) |
+| `Event0006.c` | `PlayS0006Event000` to `PlayS0006Event001`, 147-295 | 3 | locals, or `default` labels |
+| `Event0010.c` | `PlayS0010Event002` to `PlayS0010Event003`, 401-491 | 2 | the same |
+| `Event0051.c` | `PlayS0051Event000`, 176-202 | 1 | a local of a block, an `else` or a `default` |
+| `EtcEvent.c` | `EtcEventMng_EneExtGeneEvent_Start_Room`, 219-239, and `_Start_Corpse`, 242-258 | 1 each | a local at the two free lines before `size` in each loop |
+| `ItemMng.c` | `_InitSequenceData`, 961-1008 and 1055-1111 | 4 each | two locals with initialisers in the 30 and 39 free lines behind each player's books |
+| `Drama.c` | `SetDramaData`, 207-261 | 2 | not known |
+| `Title.c` | `TitleDraw`, 3077-3279 | 1 | not known |
+| `FrontEnd/FrontEnd_Card.c` | `_CardFuncs_Draw_Vanish` to `_CardFuncs_Draw_Reload`, 817-848 | 2 | two locals, `w` and `h` as in the cross fade, but using them changes the bytes |
+| `Movie.c` | `SetKuonMovie`, 60-85 | 3 | not known |
+| `menu/KnMenuModel.c` | `KnMenuModelMng_Draw`, 605-619 and 620-767 | 2, 3 | not known |
+| `menu/KnMenuModel.c` | `KnMenuMedelDrawMap`, 1016-1019, 1020-1042, 1042-1126, 1126-1151, 1151-1226 | 2, 2, 1, 2, 3 | the first lies among the declarations: locals |
+| `menu/menu_util.c` | `Menu_DialogDraw`, 7101-7123 | 1 | not known |
+| `MiniGame/GameFunc.c` | `MGChoisePiecePlayer`, `MGChoiseDiePlayer` and the function behind each, and their two-player forms, 864-968, 1355-1384, 2164-2369 | 2 each, ten times | two locals; the functions of this kind that have the free line behind the `{` lack them, `MGDiceThrowPlayer1` without that line does not |
+| `sfx/SfxMng.c` | `__SFXMNG_Karyu_Init`, 3658-3665, and the interval behind it | 2, 2 | one compound literal more without an image: 2 where it stands and 2 at the function's end |
+| `sfx/SfxDraw.c` | `SfxDraw_DrawSprite_Wld` to `SfxDraw_DrawSprite_Wld2Pt`, 302-338 and 338-538 | 1, 1 | not known |
+| `sfx/SfxTracer.c` | `_DrawCross` to `_DrawBelt`, 352-633 | 4 | a small removed function (150 free lines) |
+
+The large ones (100 and more in `Anim.c`, `Camera.c`, `Draw.c`, `Map.c`, `Dizzy.c`, `menu_util.c`,
+`SfxDraw.c`, `SfxMng.c` and others) lie where many lines are free: functions that the link
+removed ("Link-removed functions").
+
+**The result.** One interval more is equal. The rows `.symtab numbers` and `.debug order` count what
+they did: every number also carries the amount of its headers.

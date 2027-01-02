@@ -12,7 +12,7 @@
 #   lines [FILE]  build/<slug>/line_check.txt: our line tables against the base's (a report)
 #   layout FILE   put the statements of a game source on the base's lines (tools/layout_lines.py)
 #   counters [FILE]  build/<slug>/counter_check.txt: the numbers in local symbol names (a report)
-#   textcost [HEADER] what each header costs the compiler's counter and heap, and how the base's records fit it (a report)
+#   textcost [HEADER] what each header costs the compiler's counter and heap, and how the base's records fit it; --lost: the places in the sources (a report)
 #   losttext [FILE]  where text that left no byte shows: the order of the type records and the numbers (a report)
 #   fidelity      lines and counters over every landed game file: one table per directory (a report)
 #   report        docs/<slug>/WHOLE_FILE.md: the whole file against the base, part by part and per source file

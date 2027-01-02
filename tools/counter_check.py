@@ -17,20 +17,10 @@ config/flags.aug2.txt; each cost measured on a small file; `-g` changes none):
 
 parse     The whole file from the top, headers included. Numbered here: images
           of initialised local aggregates, function statics, `__FUNCTION__`,
-          strings in initialisers of variables with static storage. Costs:
-            function defined 3, and 1 per parameter (static, `inline` or never
-            called alike, in a header too); local 1, used or not, static or
-            not; initialised aggregate or compound literal 2 (a compound
-            literal 2 more at the end of its function); `if` 2, `else` 1;
-            each `&&` and `||` in a condition 1; `for` 5 (1 of it after the
-            body), `while` 5, `do` 4 (also `do {} while (0)`), `break` and
-            `continue` 0; `switch` 1 and 1 per label, `default` included;
-            `goto` label 1; operand of a GNU asm statement 2; enum without a
-            tag 1; string of a static initialiser 1.
-            0: prototypes, records, typedefs, tagged enums, macros, variables
-            of the file, calls, expressions, `?:`, `sizeof`, blocks, empty
-            statements, `return` (its `if` 2), asm without operands. Text the
-            compiler drops (`if (0)`) costs what it costs elsewhere.
+          strings in initialisers of variables with static storage. What each
+          construct costs is in tools/text_cost.py, which reads a source and
+          has to give every one of these numbers of our own build (--check);
+          its --lost says between which lines an interval that differs lies.
 codegen   After the last line, function by function from the LAST defined to
           the first (deferred inlining). Numbered here: strings used in
           functions and jump tables, 1 each. Costs: function 1 (an `inline`
