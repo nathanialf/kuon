@@ -2766,6 +2766,7 @@ it is not ours; an alphabetical header that declares every GS register fits it
 better (0.874 of the triples of records, 0.476 now), but that is an inference, and
 neither this repository nor the ICO tree, which has no `eestruct.h`, establishes
 the header's text.
+> Superseded 2027-01-02 by "What a header held": the alphabetical header, measured in bytes, is adopted.
 
 **The result.** One file closed, `MultiStm.c`: 188 of 209 files are out of order,
 189 before (`tools/check_elf.py --gate`). With `Rta.c`'s two helpers as `inline`
@@ -2925,3 +2926,69 @@ by what the same author writes where the image does tell.
    SDK's members that the game does not call, since the SDK is no input
    (`docs/LEGAL.md`). Neither can take `_eh.o` out of the link: its member is in every
    libgcc.a, and one more member with the same bits would change nothing.
+
+### What a header held: the counter and the heap as costs (2027-01-02)
+
+The two open rows of `aug2` (`.symtab numbers`, `.debug order`) measure header text
+that left no byte. The costs of that text are known now, so a header can be tried
+against the base in bytes. Rule for the use: a measure confirms text that has its
+own source and never supplies any. A header whose measure is not met stays and is
+listed.
+
+**The costs.** `tools/text_cost.py` has them as code and as a table. They were read
+in `mwccps2.exe` and in a trace of every allocation of a compile of the 209 game
+files (3.0b38): 833691 events of the headers, none different, the counter equal at each.
+The trace is not tracked; `text_cost.py --check` repeats the part that our own build
+shows: 1825 records of the headers, 6 of them written earlier by a pointer that a
+function's body makes, none elsewhere. 3.0b52 was not traced.
+
+- The counter has one variable (0x5820a4) and 13 callers. In a header only three
+  things move it: a function with a BODY (3, its parameters, its body's own), an
+  enumeration without a tag, a string of a static initialiser. Prototypes, records,
+  typedefs, macros and `extern` cost 0.
+- The heap takes room for nearly everything: a name the first time it is read, a
+  macro, a member, a prototype, the header's path.
+
+**The numbers cannot be closed by declarations.** The first paired number is short by
+630 or more in every file of `Seimei/src/` that has one and by 12 in
+`fslibmc.c` (`P004Thk.c`, whose first function is at line 30, is the cleanest at 630).
+So a header that all of `Seimei/src/` reads, and `fslib` does not, holds functions
+with bodies, 630 units of them, which is some fifty at 9 to 15 units each. They were
+`inline`: a static one that is emitted is in `.symtab`, and none is. A second step of
+about 163 is in the effect files. No name, type, line or byte of these functions is in
+`aug2`, the later ELFs are stripped, and no public text is known. C library and compiler
+headers are not the place: newlib's only bodies are behind `__GNUC__`, which
+this compiler does not define. The row stays open with that cause.
+
+**The preamble.** In the base the records of `sce/eestruct.h`, `Pad.h`, `Main.h` and
+`Model.h` keep one order and one place (modulo 4096) in nearly every file that reads
+them, whatever else it includes. `Snd.c`, `SfxCommon.c` and `PtclMng.c` are clearly
+other; some effect and menu files have the same order, turned by a little.
+With one address for each header 102 of 152 files have all those records in the
+base's order; with the headers as they were it was 41. So the developers' files
+begin with the same text, a common header that reads these four and `libgraph.h`. Ours do not,
+and no order of these headers with nothing between them gives the base's distances (all
+orders of `Pad.h`, `Main.h`, `Model.h` tried). What stands between them is the lost
+text above. The common header is not written yet: its content would be a guess.
+
+**Three texts follow.**
+
+| Text | Source | Measure |
+|---|---|---|
+| The record of an enemy's stick and buttons stands in `Ene.h`, between its function table and its control record, not in `Pad.h` | only `Ene.h` uses it, and `My.h` has the same three records in that order | with one free address a header, 3 of 37 enemy and `P0xx` files had the base's order, now 34 |
+| `Model.h` declares `MdlMng`, `MdlData`, `lpMdlPacketMem` in this order | `Model.c` defines them so | `MdlMng` stood behind `MDL_DRAW_REGS` and is in front of it in the base |
+| `sce/eestruct.h` lists the GS registers by the alphabet, those this program does not use among them | the register set and its fields are public (ps2sdk `gs_gp.h`, `libgs.h`, commit 30ee563); the names are derived | 17 used records; a shuffle of the same records gives 28 pairs out of order at the least in 300 tries, the alphabet 0 behind the GS's other registers and 1 in our tree (24 bytes, one name read earlier) |
+
+Of the GS registers `HWREG`, `LABEL`, `TEXFLUSH` and `NOP` are left out: the measure
+does not ask for them. Each of the others is asked for: without any one the order
+breaks. The place of `sceGifTag` is not solved: 1 KB more stands in front of it
+than the header has. So is that of the records `libgraph.h` has for the privileged registers.
+
+**The result.** Both rows count what they did, 1078 numbers and 189 files: a file closes
+only when every distance in front of its records is right, and the preamble's are not.
+What moved is the records outside the base's cycle, 3465 of 9544 from 3523 (`tools/build.sh losttext`).
+
+**Not decidable from `aug2`.** The C library's and the compiler's headers: none of their
+types is in `.debug`, so their place and size are inside the preamble's unknown
+distance. Real newlib text would be used through `tools/setup.sh` once that distance is a
+number that it can meet; until then our reduced copies stay.

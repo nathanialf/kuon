@@ -186,9 +186,9 @@ typedef struct _mdlmng {
     unsigned short blood_pool_sfx_idx;
 } MDLMNG __attribute__((aligned(16))); /* derived name */
 
-extern unsigned int *lpMdlPacketMem;
 extern struct _mdlmng MdlMng[MDLMNG_MAX];
 extern MDL_DATA MdlData[MDLDATA_MAX];
+extern unsigned int *lpMdlPacketMem;
 
 void InitMdlMng(void);
 void ReadMdlBndFile(char *filename, int Index, void *lpFixBuf);

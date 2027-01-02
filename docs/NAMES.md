@@ -51,7 +51,7 @@ ones it kept nowhere.
 | `src/fslib/fsmmo` | 32 |  | 1 | 23 | 42 | 1 | 47 | 8 |  |  |  |
 | `src/fslib/fsmpg` | 17 |  | 8 | 10 | 80 | 10 | 47 | 13 |  |  |  |
 | `src/fslib/fssdivag` |  |  |  | 4 | 5 |  | 3 |  |  |  |  |
-| `src/include` | 2 |  | 3 | 19 | 223 |  | 29 |  |  |  |  |
+| `src/include` | 2 |  | 3 | 19 | 291 |  | 29 |  |  |  |  |
 | `src/sce/ck01` | 1 |  |  |  |  |  |  |  |  |  |  |
 | `src/sce/libcdvd` |  |  |  | 4 | 13 |  |  |  |  |  |  |
 | `src/sce/libdev` |  |  |  | 2 | 18 |  |  |  |  |  |  |
@@ -63,15 +63,15 @@ ones it kept nowhere.
 | `src/sce/libmpeg` | 2 |  | 1 | 7 | 16 |  |  |  |  |  |  |
 | `src/sce/libpad` |  |  |  | 2 | 24 |  | 1 |  |  |  |  |
 | `src/sce/libsdr` |  |  |  | 1 | 1 |  |  |  |  |  |  |
-| **all** | 487 | 33 | 15 | 411 | 647 | 228 | 806 | 228 | 473 | 599 | 10 |
+| **all** | 487 | 33 | 15 | 411 | 715 | 228 | 806 | 228 | 473 | 599 | 10 |
 
 | Kind | Derived | of these in a version's text | Public | Why it stays |
 |---|---:|---:|---:|---|
 | function | 487 | 3 | 11 | never emitted: its calls are expanded in place and `.symtab` has only what was linked; or a later version's |
 | variable | 33 | 3 | 44 | a later version's own; an array sized at compile time; a kernel patch's, linked as bytes without symbols |
 | record or enumeration tag | 15 | 0 | 14 | in a file without `.debug` (`src/`), or no emitted function used the record |
-| typedef | 411 | 0 | 95 | `.debug` has the record without a name when it had no tag: a typedef's name is not recorded |
-| member | 647 | 3 | 124 | the record is in a file without `.debug` (`src/`), or in none the base's `.debug` lists |
+| typedef | 411 | 0 | 113 | `.debug` has the record without a name when it had no tag: a typedef's name is not recorded |
+| member | 715 | 3 | 124 | the record is in a file without `.debug` (`src/`), or in none the base's `.debug` lists |
 | enumerator | 228 | 1 | 19 | the enumeration is not in `.debug`: no function the base has used its type |
 | constant | 806 | 97 | 363 | `#define` names are gone after the preprocessor |
 | macro | 228 | 11 | 83 | the same, with parameters |

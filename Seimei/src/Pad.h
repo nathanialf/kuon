@@ -67,16 +67,6 @@ typedef struct {
     PADBUTTON repeat;         /* 34 */
 } PADDATA;                    /* derived name */
 
-/* The stick and buttons a character is driven by. */
-typedef struct {
-    PADDATA *lpPad;         /* 0 */
-    char L3H;               /* 4 */
-    char L3V;               /* 5 */
-    char R3H;               /* 6 */
-    char R3V;               /* 7 */
-    unsigned int unused[2]; /* 8 */
-} PADKEY;                   /* derived name */
-
 extern PADDATA *lpPadData[2];
 
 void InitPad(void);

@@ -300,6 +300,7 @@ tools/build.sh lines                          # every landed game file: a summar
 tools/build.sh counters Seimei/src/Pad.c  # the same for the numbers in local symbol names
 tools/build.sh counters                       # and build/aug2/counter_check.txt
 tools/build.sh losttext                       # per file, ranked: where lost text shows in the type order and the numbers
+tools/build.sh textcost                       # per header: its cost in the counter and the heap, and how the base's records fit it
 tools/build.sh fidelity                       # both over every landed game file: one table per directory
 ```
 
@@ -314,7 +315,10 @@ rows. Equal rows do not prove equal text (the docstring of
 (`@<n>`, `<name>$<n>`). Constructs that leave no byte and no line count in
 them (the docstring of `tools/counter_check.py`). `losttext` puts the gaps
 beside the first type record that stands out of the base's order
-(`tools/lost_text.py`).
+(`tools/lost_text.py`). `textcost` is the same witness for headers: with a
+header's name it lists its records in text order with the base's order beside
+them, and `--check` holds its cost model against our own build
+(`tools/text_cost.py`).
 
 `tools/build.sh report` compares the whole file with the base and writes
 `docs/aug2/WHOLE_FILE.md`: a line for each header and section, then a table per

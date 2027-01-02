@@ -24,6 +24,7 @@
 | `line_check.py` | a report, not a gate: compiles game sources with `-g` and compares each function's line table with the base's; says where equal bytes hide another text |
 | `layout_lines.py` | puts each function and statement of a game source on the line the base's `.line` gives it, by white space alone, and proves the tokens and the object unchanged; the formatter of record of those sources ("Layout" below) |
 | `counter_check.py` | a report, not a gate: compares the numbers the compiler gave its local symbols (`@<n>`, `<name>$<n>`) with the base's; constructs without bytes or lines count in them |
+| `text_cost.py` | a report, not a gate: what each header's text costs the compiler's counter and heap, and how the base's type records fit it; `--check` holds the cost model against our own build |
 | `fidelity.py` | a report, not a gate: runs the two above over every landed game source and prints one table per directory |
 | `progress.py` | `docs/<slug>/progress.json` and `PROGRESS.md` from the link map, only on a tree that passes the gate: the functions, and for each part of the segment the bytes of the objects, of the linker (alignment, command file) and of the content tables |
 | `build.sh` | `setup`, `regen`, `gate`, `gate-all`, `progress`, `progress-all`, `survey`, `debug`, `lines`, `layout`, `counters`, `fidelity`, `report`, `tools`, `missing`, `clean` |
