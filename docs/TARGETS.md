@@ -23,10 +23,10 @@ volume date is 2004-09-21.
 
 The rebuilt `aug2` file differs from the base outside the loaded segment in the rows of
 `config/open.aug2.txt`, which the gate prints with their reasons: the numbers in
-the compiler's symbol names and what hangs on them, the place of 56 symbols, the
-order of the type records and the type records of `Rta.c`. Everything else, the
+the compiler's symbol names and what hangs on them, and the
+order of the type records. Everything else, the
 headers, `.line`, `.relmain`, `.reginfo`, `.comment`, the symbols and the debug
-records of the other 208 files, is compared on every build
+records of all 209 files, is compared on every build
 (`docs/DECISIONS.md`, "The gate on the whole file"; `docs/aug2/WHOLE_FILE.md`).
 
 ## The ELFs
@@ -119,9 +119,9 @@ Building it needs `aug2`'s disc too.
 
 Every other known version is under "Known versions". The FromSoftware
 IRX modules on the disc (`FSSD.IRX`, `FSSDIVAG.IRX`, `FSSDSYTH.IRX`,
-`FSMFSTRM.IRX`) are targets too by the maintainer's ruling of 2027-01-01, and none is
-built: they were made with CodeWarrior's IOP compiler, which is not at hand
-(`docs/IRX.md`). `aug2`, `jpn` and `kor` carry them with their symbol tables
+`FSMFSTRM.IRX`) are not targets (maintainer, 2027-01-01): the scope is ICO's, the boot ELF, and
+ICO does not build the IOP module of its own disc either. They were surveyed
+(`docs/IRX.md`): made with CodeWarrior's IOP compiler, which is not at hand. `aug2`, `jpn` and `kor` carry them with their symbol tables
 ("Known versions"). `usa`, `pal`, `jpn` and `kor` have joined `main`, their
 differences inline in the shared files as `VERSION_<SLUG>` blocks, never a
 per-target copy (D7, `docs/FINISHING.md` F12); any later target joins the same

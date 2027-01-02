@@ -208,10 +208,9 @@ int sceMpegDemuxPssRing(sceMpeg *mp, void *buf, int size, int ring, int ringSize
                     rec.dts = pkt->pes.dts;
                     __asm__ __volatile__("move %0, $28\n\tmove $28, %1"
                                          : "=&r"(old)
-                                         : "r"(tbl[i].gp)
-                                         : "memory");
+                                         : "r"(tbl[i].gp));
                     cont = tbl[i].func(mp, &rec, tbl[i].arg);
-                    __asm__ __volatile__("move $28, %0" : : "r"(old) : "memory");
+                    __asm__ __volatile__("move $28, %0" : : "r"(old));
                     break;
                 }
             }
@@ -222,12 +221,9 @@ int sceMpegDemuxPssRing(sceMpeg *mp, void *buf, int size, int ring, int ringSize
                 rec.len = pkt->pes.datalen;
                 rec.pts = pkt->pes.pts;
                 rec.dts = pkt->pes.dts;
-                __asm__ __volatile__("move %0, $28\n\tmove $28, %1"
-                                     : "=&r"(old)
-                                     : "r"(gp)
-                                     : "memory");
+                __asm__ __volatile__("move %0, $28\n\tmove $28, %1" : "=&r"(old) : "r"(gp));
                 cont = func(mp, &rec, arg);
-                __asm__ __volatile__("move $28, %0" : : "r"(old) : "memory");
+                __asm__ __volatile__("move $28, %0" : : "r"(old));
             }
             if (cont != 0) {
                 ret = (int)(bs->pos >> 3);

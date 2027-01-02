@@ -20,11 +20,12 @@ it.
 | Game compiler and flags | D8, "Status of D1 and D8", "the measured table"; "Each element of the game row" and "`bottomup` and the link alignments" (2026-12-31): inferred, 3.0b38, the row of `config/flags.aug2.txt`; `-g` and `cats off` by "The whole file against the base" and "Rulings on the whole file" | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup`, its `-O4,p -opt nointrinsics` by `-Op -opt level=4` |
 | Compiler process | "The developer's compiler process" (2026-12-31): one process in link order, which had compiled `sghKoma.c` before | "The compiler process carries state from file to file": its open study is this record |
 | Link | "The command file is tracked" (2026-12-31); D2; under D8 "D2, link" (`.rodata` on 8, stripped symbols) and "D2 link fact, `.sbss`" (on 4) | D2 on stubs and `FORCE_ACTIVE`, "The generated command file has the developer's structure" on what the tool writes: the matching branches only |
+| The SDK's second reading | "The SDK is defined twice in the link" (2027-01-02), `aug2` only | "The gate on the whole file", 5 |
 | SDK compilers | D3, D3a, D3b; the rows of libdev, fscconv and kpatch under "Records added 2026-12-31" | D3 "Open"; D3a "Open", the `multu` members: accepted in D6 |
 | `crt0` | "D3, `crt0` settled": CodeWarrior's assembler | "D3, open: `crt0`" |
 | Assembly | D6: the `gcc2_compiled.` marker test, the operand forms, the VU0 statements, SDK statements with a row (several instructions and clobbers, `src/sce/` only) | D6 "one instruction, no clobber list" for marked SDK objects; D6 "Not accepted: `libkernl/cache.c`" was about ICO's file-scope assembly; the file has since landed as C |
 | Kernel patch code | "D6 corrected": C, built at build time, 2.9 compiler with the 2.10 assembler | the paragraph before it, "written as assembly source" |
-| `inline` in game code | refused but for 31 definitions: "The bar for an `inline` exception", "Rulings by the heuristic", 1, and "`RhrCheckHitParam` is the 31st" (2026-12-31); `docs/INLINE_PROOF.md` | "D6, the `inline` keyword in game code"; its withdrawal, "Open: the `inline` keyword" and "`inline`: no more asking", as far as the 31 go |
+| `inline` in game code | refused but for 33 definitions: "The bar for an `inline` exception", "Rulings by the heuristic", 1, "`RhrCheckHitParam` is the 31st" (2026-12-31) and "`SetMdlObjWMat` and `GetWindVec` are the 32nd and 33rd" (2027-01-02); `docs/INLINE_PROOF.md` | "D6, the `inline` keyword in game code"; its withdrawal, "Open: the `inline` keyword" and "`inline`: no more asking", as far as the 33 go; "Rta.c: two helpers stay typed and open" |
 | Prebuilt libraries | "The movie message library was built with a later CodeWarrior", "The prebuilt libraries are whole" (2026-12-31) | |
 | VU1 programs | "VU1 microprograms are source" (2026-12-31) | |
 | Publishing | D5; of names, "D7 amended" and "Rulings by the heuristic", 2 | |
@@ -37,9 +38,9 @@ it.
 | Variables the link removed | "Stripped data is a finishing matter"; "Names and removed variables: the last pass", 3 (2026-12-31) | "without an initialiser" in the first |
 | Alignment on a typedef | "Alignment written on a type's typedef" (2026-12-31) | |
 | Derived text without bytes | "Rulings by the heuristic", 4 and 5; "The sound author's compiled-out debug message" and "The sound files landed"; "FontReplaceUnicode landed"; "PtclMng.c landed"; "The prototype has every function from source" (2026-12-31) | the earlier records on `PtclMng.c`; "Three one-function holds" |
-| Audit | "The audit's first pass: what was removed" (2026-12-31); `docs/AUDIT.md` | the counts and texts it names in "The sound files landed", "FontReplaceUnicode landed" and "What was left of `.debug`" |
+| Audit | "The audit's second pass: the ties" (2027-01-02), "The audit's first pass: what was removed" (2026-12-31); `docs/AUDIT.md` | the counts and texts it names in "The sound files landed", "FontReplaceUnicode landed" and "What was left of `.debug`" |
 | Where the sources stand | "`Seimei/` stands at the root" (2026-12-31) | "Planned: `src/Seimei/` moves to `Seimei/`" |
-| IOP modules | "The IOP modules wait for their compiler" (2027-01-01); `docs/IRX.md` | |
+| IOP modules | "The IOP modules are not targets" (2027-01-01); `docs/IRX.md` | "The IOP modules wait for their compiler" |
 | Open | D3b on libkernl's assembler | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
 
 ## D1 The game's compiler: Metrowerks mwccps2 3.0 build 38, `-O4,p`
@@ -1849,6 +1850,7 @@ keyword is not added because a spelling without it reaches the base
 (the bar of `docs/INLINE_PROOF.md` is not met), and the untyped local
 is not written because nothing attests it and its only effect is on
 `.debug`. The surplus types are a named open difference of `Rta.c`.
+> Superseded 2027-01-02 by "`SetMdlObjWMat` and `GetWindVec` are the 32nd and 33rd `inline` definitions": both have the keyword, and the difference is closed.
 
 ### `GetAlpha` is the 30th `inline` definition (2026-12-31)
 
@@ -2357,6 +2359,7 @@ does show it: intervals that were equal in `VagStm.c`, `SndVoice.c` and
    expanded; rows in `SND_Play3DPoint` and `_GetBankInfo`); all of `Snd.c`'s and
    `SndSq.c`'s, which rows or bytes hold when they change together. The helpers
    that could as well be macros stay functions, the plain form.
+   > Superseded 2027-01-02 by "The audit's second pass: the ties", 3, for `SndSq.c` and `SND_Init`.
 2. Text that no witness held is gone: `MmoFsFontGetLineHeight`,
    `MmoFsFontDrawTextInRect` and `MmoFsFontReplaceText` (`MmoFsFont.c`). Their
    compiled bytes, relocated words masked, stand once in each of the five images
@@ -2379,6 +2382,7 @@ does show it: intervals that were equal in `VagStm.c`, `SndVoice.c` and
 4. Other ties are left as they are and listed: the initialisers, the places of
    helpers, `static`, assembly in one statement or several, the clobber lists and
    `.set noreorder` of the SDK's statements.
+   > Superseded 2027-01-02 by "The audit's second pass: the ties", 2 and 3: the lists, the `.set` lines and three initialisers are gone.
 5. Flags. The removals of "Flags that change nothing are gone" hold for `usa`,
    `kor` and `pal`. `bottomup` in the `src/` row had no effect on `aug2`, `usa`
    and `kor` (not tested alone on `pal`); the row
@@ -2425,6 +2429,7 @@ keyword on either. The keyword on both would take the 15 surplus types of `Rta.c
 `.debug`, 14 by `SetMdlObjWMat` and 1 by `GetWindVec`, and none would be missing. An
 untyped local does that without a keyword, so the bar is not met. The surplus
 stays 5543 bytes; `RhrCheckHitParam` did not move it.
+> Superseded 2027-01-02 by "`SetMdlObjWMat` and `GetWindVec` are the 32nd and 33rd `inline` definitions": the untyped local is a crutch and does not count against the bar.
 
 ### Names and removed variables: the last pass (2026-12-31)
 
@@ -2489,6 +2494,7 @@ What the comparison found, each measured by it or by a scratch link:
    In most files the type records stand in another order. The compiler writes them
    by address in its heap, so the order counts the same lost text the numbers count.
    The number in a record's `@anon<n>` is its place in that order.
+   > Superseded 2027-01-02, as to `Rta.c`, by "`SetMdlObjWMat` and `GetWindVec` are the 32nd and 33rd `inline` definitions": all 209 files have the base's records.
 5. **The place of 52 global symbols.** They are 26 pairs of neighbours, one name of
    the game, its library or the movie library and one of the SDK. A scratch link with
    the SDK as archives behind the game and `fsmmo` behind those has every global
@@ -2497,6 +2503,7 @@ What the comparison found, each measured by it or by a scratch link:
    the developer linked in the IDE, which takes in the project's own objects before
    its libraries and still places them by the project's link order. The command line
    tool has no such option that we found (`mwldps2 -help`).
+   > Superseded 2027-01-02 by "The SDK is defined twice in the link": the place is the base's, and the inference is refuted.
 6. **`cdvd000.c`.** Two pairs of its statics stood the other way round: the
    base's object has `_scmd_bind` behind `sceCdCb_Gp` and `_it_bind` behind
    `PowerOffCB`, and the assembler enters a symbol where the text first names it.
@@ -2577,3 +2584,344 @@ that compiler is at hand:
 2. No target, gate or stub is added until a function comes from source: a module
    put together from the user's own bytes passes its SHA-1 and proves nothing.
 3. No stand-in compiler: the EE compiler's output is not turned into R3000 code.
+
+### The IOP modules are not targets (2027-01-01)
+
+Supersedes "The IOP modules wait for their compiler" of the same day. The
+maintainer withdrew the four modules as targets: ICO's disc carries an IOP module
+that is not one of SCE's stock names (`SNDN2DRV.IRX`, 20941 bytes, in the directory
+of the Korean image; who built it is not examined) and ICO, whose shape this
+repository takes (F20), does not build it. The scope stays the boot ELF of each
+version. `docs/IRX.md` and `tools/irx_survey.py` stay as the record of what was
+measured; no source, target, gate or compiler for the IOP is added, and the search
+for CodeWarrior's IOP compiler stopped.
+
+### The SDK is defined twice in the link (2027-01-02)
+
+Closes the row `.symtab order:src/sce/` of `config/open.aug2.txt`. Read in
+`mwldps2.exe` 3.0 build 25 (of 3.0b38, `objdump -d`; addresses are its own), then
+tested with scratch links of the gated objects.
+
+1. **What orders the globals.** `.symtab` lists them by walking a table of 4096
+   chains (0x43b440, 0x43b480; the hash is at 0x43b0a0, and the base's 2943 names
+   stand in its order). A new definition goes to the front of its chain (0x43b530).
+   A name that is looked up and found moves to the front too (0x43b760, 0x43b7f0).
+   So the name in front is the one entered or looked up last. The lookups are:
+   every global definition read from an object, before it is entered (0x432146);
+   the undefined names of the code the link keeps, traced from the entry point
+   (0x432c6b); the entry point itself; and the names a command file uses or lists
+   under `FORCE_ACTIVE` (0x42e20e, 0x433207).
+2. **What orders the objects.** One loop (0x431e20) reads the inputs as they come,
+   archive members in the archive's order, and enters the names in the same pass.
+   The static symbols are written in that order (0x43cf40). In the base they come
+   SDK first, so the SDK was read before the game.
+3. **What the 26 pairs are.** They are all the pairs in which neither an SDK name nor the
+   game's is undefined in any object, so no trace looks either up. The game's, read
+   later, should stand in front. In all 26 the SDK's does. So the SDK's names were
+   looked up again after the game was read. An unused name can be looked up
+   in two ways: a second definition, which the linker finds, reports as
+   multiply defined and ignores, or `FORCE_ACTIVE`.
+4. **It is a second definition.** `FORCE_ACTIVE` is worked off when everything is
+   read, so it would put the SDK in front of `fsmmo` as well, but
+   `MmoFontCharCheck_SJIS` stands in front of `sceSifUnloadModule`. And the second
+   reading had the order of the first: with the libraries in reverse order, 21
+   symbols stand in another place.
+5. **Where.** Behind `menu_util.c` and ahead of `fsmmo`'s second member; every place
+   between, tried one by one, gives the base's order. Ruling: in front of `fsmmo`,
+   library beside library.
+6. **Which libraries.** `libkernl`, `libdma`, `libdev`, `libmpeg`, `libsdr`, `libcdvd`,
+   `libmc` and `libc` each have a name that is misplaced if that library is read
+   once. For the other seven (`libgraph`, `libpkt`, `libvu0`, `libipu`, `libpad`, `libm`,
+   `libgcc`) nothing tells. Ruling: the whole list, since eight of fifteen, among
+   them some the movie library does not use, say that it was the project's list
+   twice and not a choice.
+7. **The IDE inference is refuted.** If all libraries came after the project's objects,
+   `g_ucRet_RpcBuff` of the prebuilt `fsmfstrm` would stand in front of
+   `MI_Get_HelpStr` and `s_fixed_fail_msg_id` of `menu_util.c`. In the base it stands
+   behind them: `fsmfstrm` was read once, in its place.
+
+Result: all 2943 globals are in the base's place, the loaded segment and every
+part that was equal stay equal. `tools/gen_ninja.py` makes the archives with
+`mwldps2 -library` from the objects already built and lists them in front of
+`fsmmo` (`sdk_again_before` in `tools/kuon_version.py`). Nothing is rewritten, and no
+byte comes from the second reading.
+
+What is inferred, not attested: that the second copies were the same archives. The
+command line tool drops a file given twice under one path without a word, so
+the developer's two copies had two paths, or the IDE passed one twice; the
+IDE's linker is not at hand. The linker warns of each ignored definition (886)
+and exits with 0. No flag silences it: `-w off` changes no byte and nothing
+attests it. The messages go to `build/<slug>/kuon.elf.log`, and
+`tools/link_log.py` shows their number and every other message whole. The other four targets have no symbol table to tell. With the
+second reading their SHA-1s are the same, so they keep the plain link.
+
+### Rta.c's two helpers: what the base's records prove (2027-01-02)
+
+The measurement behind the ruling below. Each form is compiled in place of the one in
+the tree and compared in bytes, bindings, order, types and locals
+(`tools/proof/inline_proof.py typed`; `docs/INLINE_PROOF.md`, cases G and H).
+
+**The difference.** The base lacks 15 types that ours lists, and lists none that
+ours lacks. 14 come with `SetMdlObjWMat`: `struct _mdlmng`, five records without a
+tag that it reaches, and the arrays `[2]` of pointers to a record of 448 bytes, `[32]`
+of a record of 48, `float[3]`, `int[10]`, `short[5]`, `unsigned char[2]`,
+`unsigned int[2]` and `[3]`. One comes with `GetWindVec`: `BLAST_MNG`. So no function
+that the base's `Rta.c` compiled for itself has a parameter or a local of these types.
+
+**`SetMdlObjWMat`: the bytes want a pointer made from the handle, once, in the helper.**
+
+| form | `RtaMngSetMat`, `RtaMngUpdate_CalcRta` | types |
+|---|---|---|
+| typed local; `const`, `register`, set in a statement of its own; the helper not `static` | equal | the 14 |
+| the helper behind its callers, or at the end of the file, with a prototype | equal | the 14 |
+| `static inline`, typed local | equal | none |
+| local `void *` or `sceVu0FMATRIX **`, cast at each use | equal | none |
+| no local, the parameter cast at each use; its 24 orders of parameters; `int` parameter; `int` result; the `switch` inside the `if`; two nested helpers | differ (the registers of `mdl_handle` and `buf_id`, or the order of their loads) | none |
+| local `unsigned int` in place of the pointer | differ | none |
+| `s_RtaMng` read in the helper | differ | none |
+| a macro with the typed local | differ, and the callers list `lpMdlMng`, which the base does not | the 14 |
+| parameter `struct _mdlmng *`, or a function that returns one | differ | the 14 |
+| parameter `void *`, cast at the call | differ | none |
+
+`usa`, `pal`, `jpn` and `kor` say the same: without the local these two functions
+differ in all four; typed, with the keyword, or `void *`, they are equal.
+
+**`GetWindVec`: the bytes want the result of `GetFirstBlastDir` kept in a local.**
+`BLAST_MNG *`, `void *` and `unsigned int` give the bytes, and only the first adds its
+type. Calling the function twice, a `float *` to the member, and a macro differ.
+
+**What follows.** Ruled out: a macro, another place in the file, a helper without the
+local, a typed parameter. A prototype alone (the body in another source) is ruled
+out by the bytes: both are expanded in their callers. Left are two texts for each, the typed
+local under the keyword and a local of a type that is no record. Nothing in the
+images tells them apart: the bytes of all five and aug2's `.debug`, but for the
+order of its records, are the same. Nor do the two measures: with either text the
+records of `Rta.c` stand in another order than the base's, and the two texts give its
+symbols the same numbers but for one interval, short of the base's 731 in both (605
+with the keyword, 624 with `void *`, `tools/build.sh counters`). The sibling `GetMdlObjWMat`, whose
+typed local the base lists in `rta_util.c`, speaks for the typed one.
+
+A comparison of `pal`'s functions outside the build has to take `pal`'s compiler, 3.0b52
+(`compiler` in `tools/kuon_version.py`): with the others' 3.0b38, `RtaMngInitialize`, which
+neither helper touches, is one of the functions that come out otherwise.
+
+### `SetMdlObjWMat` and `GetWindVec` are the 32nd and 33rd `inline` definitions (2027-01-02)
+
+Ruling of the supervisor, which supersedes "Rta.c: two helpers stay typed and open". Both
+have the typed local and `static inline`:
+
+1. A `void *` or integer local that is cast back to the record at each use is not text
+   a programmer writes. It exists only to keep a type out of `.debug`, which is a crutch
+   ("What a crutch is"), so it does not count as another form under the bar.
+2. The typed local is the developers' habit: the sibling `GetMdlObjWMat` has it, and the
+   base lists its types in `rta_util.c`. The handle is an integer, so one cast where the local
+   is made is natural. `GetFirstBlastDir` returns a pointer to the record in the base's own
+   entry for it in `Blast.c`, and its value is used as one, so nothing is untyped there.
+3. The base's `.debug` lacks exactly the types the two locals bring. A typed local in a
+   function with the keyword explains that, and no other form does but the two the rules
+   refuse (a C++ friend, `#pragma sym off`).
+4. The keyword is attested in the same file: `RhrCheckHitParam` (case F), and `RtaMemAlloc`
+   (case B).
+
+With the cast refused, every other form breaks bytes or types, so the bar ("The bar for an
+`inline` exception") is met. Each keyword is needed alone: without it the 14 types, or the
+one, come back (part `minimal`, 33 of 33 needed). The functions of `Rta.c` are equal in all
+five targets. `inline` without `static` is equal too; `static inline` is written, as on
+`RhrCheckHitParam`. The row `.debug Seimei/src/Rta.c` is gone from `config/open.aug2.txt`: all 209
+files of `.debug` have the base's records, and the order of them is the other open row's.
+
+### Type order as a witness (2027-01-02)
+
+The open rows `.debug order` and `.symtab numbers` both measure text that left no
+byte. No text is written to fit either. What they can attest was worked out on
+`aug2`:
+
+**The mechanism**, read in `mwccps2.exe` (3.0b38). Types go into a table of 1024
+buckets, keyed by `(address >> 2) & 0x3ff` of their place in the compiler's heap
+(0x50c820); the writer walks the buckets upward (0x50ed30), and a pointer type's
+bucket writes its target first if that is not out yet (0x50cf90). Everything
+parsed takes room in the heap, so the sequence is the count of bytes allocated
+before each type, modulo 4096. A simulation from traced addresses gives our own
+order in 208 of 209 files; `KnMenuModel.c` was not simulated. One file's order
+therefore attests nothing: any lost text turns it, and a file with few records can
+come out equal by chance. All files that are equal have at most 9 records
+(`tools/lost_text.py`).
+
+**What is a witness.** When records of one header keep the same cyclic order in
+the base in every file that has them, whatever those files include before, the
+order and the rough distances belong to the header. Three texts follow:
+
+| Text | Files of the base that agree | Change |
+|---|---|---|
+| `Model.h` | 117 of 117 | `MDL_TARGET` stands before `MDL_DRAW_REGS`; the flag bits are a struct inside `struct _mdlmng`, not a typedef before it |
+| `Sound/Snd.h` | 7 of 7 | the order is `SND_SQSONG`, `SND_BANK_PARAM`, `SND_BANK_INFO`, `SND_PARAM`, `SND_LISTENER` |
+| `MultiStm.c` | the one file | `STM_MNG` is declared in the source, right before its array: its record stands directly before the array's, behind one of `libcdvd.h` |
+
+`MultiStm.c` is one file with 6 records, so it was tried against chance: with the
+type in the source its order is the base's at 11 of 12 lengths of the checkout's path
+(next record), with the type in the header at none.
+
+`sce/eestruct.h` stays as it was. Its records keep one order in 35 of 35 files and
+it is not ours; an alphabetical header that declares every GS register fits it
+better (0.874 of the triples of records, 0.476 now), but that is an inference, and
+neither this repository nor the ICO tree, which has no `eestruct.h`, establishes
+the header's text.
+
+**The result.** One file closed, `MultiStm.c`: 188 of 209 files are out of order,
+189 before (`tools/check_elf.py --gate`). With `Rta.c`'s two helpers as `inline`
+definitions its records are the base's too, in another order, so the gate counts that
+file as well and the figure is 189.
+
+**What stays open, and why.**
+
+- The numbers: 1078 before and after. In all 109 files with a paired symbol the
+  first number already differs (`tools/lost_text.py`), by 630 to 1940 in the files
+  of `Seimei/src/`. The text is above the first symbol, where the headers are, and
+  nothing names it.
+- `Memory.c` and `MGFont.c` differ by a turn alone, and `Mi2.c`, `fsspummng.c` and
+  `sghMap.c` are equal in the simulation when all addresses move by one amount:
+  only text at the head differs, and no witness names it.
+- `Vmd.h`: the base's order is steady in 10 files and is not ours. A search over
+  the order of its declarations agreed with 389 of 723 records (318 now) and gave
+  no single answer. It is left as it is.
+- Include order: the source's own header moved to the last place in 133 files left
+  the sum of agreeing records the same (43 files better, 43 worse), and four
+  orders of the common headers put first closed no file. Neither was kept.
+
+### The developers' header paths (2027-01-02)
+
+The order of the types in `.debug` also depends on where the headers lie, so the
+developers' paths were looked for as a fact.
+
+**What the images attest.** All of `strings` over the five boot ELFs, and a search of
+the five disc images for drive letters, `/usr/local`, `cs4`, `sce` and `include`
+(compressed data is not seen):
+
+| Path | Attested | By |
+|---|---|---|
+| the game's sources, and fslib's under `fslib\lib` | yes | 209 absolute names `C:\cs4\Seimei\...` in `aug2`'s `.debug`, backslashes, the case of the tree here; `vu1\` in VU1 labels |
+| `__FILE__` in the effect files | the file's own name only | `PtclMng.c`, `SfxMng.c` and four more strings of `aug2` |
+| the game's and fslib's headers | no, inferred | beside their sources; no string names a header |
+| SCE's headers | no | the SDK's usual root is `/usr/local/sce/ee/include`; under a drive letter that is `C:\usr\local\sce\ee\include`, unverified |
+| the C library's headers (SCE's gcc or CodeWarrior's MSL) | no | nothing |
+| the FromSoftware libraries without `.debug` | no | nothing |
+
+The four later ELFs hold those `__FILE__` names and no path. The discs' other paths are the artists'
+(`G:\PS2\...`, `cs4\cs4-2\PS2\...`), on `aug2` only.
+
+**The mechanism**, read in `mwccps2.exe` (3.0b38) and seen in traced runs. When a
+header is opened, each time, 0x43c210 copies its resolved full name into the heap of
+the types (0x4346f0: length + 1, rounded up to 8). The first time in a file
+0x440910 also enters `$` and the name in the table of identifiers, without regard to
+case (0x433e00: length + 13, rounded up to 8). The `-i` argument as typed is not
+kept; the working directory counts because a relative argument is resolved against it.
+So only the length counts, in steps of 8. From one trace this gives the exact
+order of 193 and 194 of 209 files for two other directories; the rest was not followed up.
+
+**The test.** For every length of the directory from 4 to 132 letters the order of all
+files was computed and compared with the base:
+
+- Records in the base's cyclic order: 2363 to 2426 of 5948, mean 2394, no peak. The
+  usual root (28 letters with the last separator) gives 2416, 22 letters the most.
+  With the C library's headers in four other places, assumed ones: 2414 to 2424.
+- Files equal: 20 to 23, growing with the length, all with few records.
+
+A control says what that means. With our own order at 28 letters taken as the truth
+the same scan finds it: 209 files at 28, 91 at 27, 78 at 24, 60 at 32. With up to 64
+random bytes more in each header, standing for lost text, the peak moves to another
+length; with up to 512 it is gone (20 to 22 files at every length). So the
+test can find a path only when the headers' text is complete, and ours is not.
+
+**Ruling.** The root is attested, the place of the SDK's and the C library's headers is
+not. The repository stands where `C:\cs4` stood, so that is the name the compiler
+gets for it, drive letter and spelling included (`tools/compile_game.py`). There is one
+binding: the repository is `C:\cs4`, and in it `Seimei` is the target's own text
+(`build/aug2/tree/Seimei`). Before, `C:\cs4` held that text alone, and the headers of
+`src/include/` went by the checkout's own path. The source names in `.debug` were the
+base's already, because `-g` writes a source's name as the command line gives it
+and that was `C:\cs4\Seimei\...`; the game's own headers resolved there too.
+
+The headers of SCE, of the C library and of the libraries without `.debug` stay where
+the repository has them, now `C:\cs4\src\include\...` and `C:\cs4\src\fslib\...`, and
+the arrays written at build time are in `C:\cs4\build\aug2\inc\`. Those three are the
+unattested part: our layout, no claim about the developer's. The root was not chosen by
+its score; 188 of 209 files were out of order with it, as with the neutral name
+tried before it (189 since `Rta.c` is counted).
+
+The whole `aug2` ELF is the same file, byte for byte, from a checkout at another path.
+The symbol numbers do not depend on the path (1078 in all runs), and the other four
+targets have no `.debug`: their SHA-1s are the discs'. The scan is worth another
+run only when the headers' lost text is found.
+
+### The audit's second pass: the ties (2027-01-02)
+
+Every item `docs/AUDIT.md` listed as a tie or as not measured was taken up again,
+on the five targets. `tools/proof/audit.py` measures what is said here, but for 6:
+the parts `flags`, `builds`, `link`, `masks`, `allow`, `texts` and `others`. A tie
+that stays is decided by the smallest form; where several texts are equally small,
+by what the same author writes where the image does tell.
+
+1. **Settings.**
+   - `-inline ...,level=<n>`: none. Read from the compiler with a chain of twelve
+     functions, each calling the next: under `bottomup` the code without a level is that of
+     `level=8` and `level=0`, in 3.0b38 and 3.0b52. So `level=8` is the same
+     setting in more words. `level=4` differs only where more than four calls
+     are expanded in each other.
+   - The build of `src/`: 3.0b52 (`mwcc52`). 3.0b38 is out: the image holds one
+     text, `FontInitTable`, compiled twice, in the game and as the library's
+     `MmoFontInitTable`, and 19 of its 81 words are 3.0b38's in the one and
+     3.0b50's or 3.0b52's in the other. 3.0b50 gives every byte of `src/` too, on all
+     five targets, so this is a tie. 3.0b52 is the build already needed elsewhere:
+     `pal`'s game has it. One thing leans the same way and proves nothing:
+     the game's text of `FontReplaceUnicode`, as it stands, gives the library's copy
+     under 3.0b52 and is 29 words off under 3.0b50; but without its test for a long
+     argument it gives it under both.
+   - `-O2` against `-O3` for `libm` and `libgcc`: `-O2`, the level every other row
+     of SCE's archives is shown to have.
+   - The linker, and the assembler of `crt0`: of the package the target's
+     compiler comes from. The image does not tell them from the same tools of several other packages.
+2. **The SDK's statements** (D6). "With the clobber list equality needs" holds for
+   every statement now. Gone: the lists of `mpc.c`'s 18 statements, of 30 in
+   `libvu0.c`, of `GetSystemTime` and of six `gp` statements of `pack.c` and `mpeg.c`;
+   and `.set noreorder` of eleven statements of `libvu0.c`. Left, each needed: `"$2"` in `sceVu0InnerProduct`, `"$8"` in
+   `sceVpu0Reset`, `"memory"` in `GetGp`, `SetGp`, `iSetTimerHandler`, `sceMpegAddStrCallback` and the switch in
+   `_dispatchMpegCallback`. The list of `sceVpu0Reset` had passed as a tie because the test
+   left the statement's empty operand parts behind; without those the compiler
+   exchanges two registers. The two `mtc0`/`sync.p` pairs of `InitTLB32MB` are
+   two statements each, one instruction a statement, and one row of the allow file less.
+3. **Derived text.**
+   - `SND_CHECK` in `SndSq.c`: one site in `SND_SqStop` and one in `SND_SqPlay` are
+     needed, since without them the two are expanded where the base calls them. Of the four pairs that
+     fit, the two checks of `SND_IS_SQ_PORT(Port)` stay, the same check in both. The
+     other eight are a plain `if`, as in `SndVoice.c`, and so is `SND_Init`'s.
+   - `SND_CHECK` in `Snd.c`: nine sites differ in the counter alone. They stay: the numbers of `Snd.c`
+     are the base's now, and they are bytes of `.symtab`, an
+     open row that a plain `if` would make worse.
+   - Initialisers: `sghMarker_SetTgtPos` needs three of its four, the three numbers
+     stay and `pPos` has none; `__sghEneThk_GetGoalByAddSai` needs that of `i` or
+     of `pos`, and `i` stays (`sghKoma_UpdatePos` has the same, needed);
+     `FontFindGlyph` needs that of `high` or of `cur`, and `cur` stays, since `high` is
+     set by the next statement. An initialiser whose value is used (`pMap` in
+     `__sghEneThk_GetGoalByAddSai`) stays at the declaration: a statement is more text.
+   - The four messages of `SND_CHECK` are more than a tie: `aug2` refuses three and
+     fewer, and `usa` refuses five to eight (`__sghKoma_AnimeMove`, by the state the
+     compiler process carries from file to file).
+   - The emptied `switch`es of `Vmd.c` and `Script.c`, the thirteen messages and the
+     one test of `FontReplaceUnicode` are the smallest texts that give `aug2`; no
+     other target tells them from a longer one.
+4. **Kept though the plain form ties.** A helper stays a function and not a macro,
+   and has no `static` where nothing shows one: no text is shorter for the change. A
+   helper's place is decided by nothing, so it is not moved. The lines of the link
+   command file are attested by the template ("The command file is tracked").
+5. **The library's text.** `MmoFontReplaceUnicode` has the game's names now, which `.debug`
+   gives for the same function; it had names of our own.
+6. **libgcc's `_eh.o`** (F21). Compiled by our ee-gcc 2.96 at `-O2 -g` from GCC's text
+   at the pinned commit: the 42 parts of `config/fp-bit.c`, `frame-dwarf2.c` and the
+   six 64-bit conversions of `libgcc2.c` (`MIN_UNITS_PER_WORD` 4). None names a
+   register above f26. With the 27 parts measured before, `_eh.o` is the only member
+   of libgcc.a that does. This was done by hand, with the files fetched for it: the tree's
+   build does not use them, so `tools/setup.sh` does not fetch them. What cannot be
+   measured: `setjmp.o` of 2.96's libc, whose text is not published as far as was found, and the
+   SDK's members that the game does not call, since the SDK is no input
+   (`docs/LEGAL.md`). Neither can take `_eh.o` out of the link: its member is in every
+   libgcc.a, and one more member with the same bits would change nothing.

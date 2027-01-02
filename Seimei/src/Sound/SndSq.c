@@ -374,7 +374,7 @@ void SND_SqStop(SND_PORT Port)
     SND_CHECK_VOID(SND_IS_SQ_PORT(Port));
 
 
-    SND_CHECK_VOID(FSSD_SYNTH_IS_SQ(g_pSndMng->aSqSong[Port].sid));
+    if (!FSSD_SYNTH_IS_SQ(g_pSndMng->aSqSong[Port].sid)) return;
 
     ucWork <<= Port;
     if (ucWork & s_Mng.sq_now) {
@@ -442,7 +442,7 @@ int SND_SqPlay(SND_PORT Port, int iBlockNum)
 {
     SND_SQSONG *pSqSong = &g_pSndMng->aSqSong[Port];
 
-    SND_CHECK(g_pSndMng != NULL, 1);
+    if (g_pSndMng == NULL) return 1;
     SND_CHECK(SND_IS_SQ_PORT(Port), 1);
 
     if (fssdsynthPlaySq(pSqSong->sid, iBlockNum, 1) == 0) {
@@ -491,8 +491,8 @@ void SND_SqFadeStart(SND_PORT Port, SND_SQSONG_FADE Fade)
 {
     int iFadeNum = SND_SQ_FADE_STEP;
 
-    SND_CHECK_VOID(g_pSndMng != NULL);
-    SND_CHECK_VOID(SND_IS_SQ_PORT(Port));
+    if (g_pSndMng == NULL) return;
+    if (!SND_IS_SQ_PORT(Port)) return;
 
     if (s_Mng.sq_now & (1 << Port)) {
         switch (Fade) {
@@ -523,8 +523,8 @@ static void _VolSet(SND_PORT Port)
 {
     SND_SQSONG *pSqSong = &g_pSndMng->aSqSong[Port];
     signed short sCalcedVol;
-    SND_CHECK_VOID(g_pSndMng != NULL);
-    SND_CHECK_VOID(SND_IS_SQ_PORT(Port));
+    if (g_pSndMng == NULL) return;
+    if (!SND_IS_SQ_PORT(Port)) return;
 
 
     if (s_Mng.sq_now & (1 << Port)) {
@@ -566,8 +566,8 @@ static void _VolSet(SND_PORT Port)
 
 void SND_SqVolSetValue(SND_PORT Port, int iVol)
 {
-    SND_CHECK_VOID(g_pSndMng != NULL);
-    SND_CHECK_VOID(SND_IS_SQ_PORT(Port));
+    if (g_pSndMng == NULL) return;
+    if (!SND_IS_SQ_PORT(Port)) return;
 
     if (s_Mng.sq_now & (1 << Port)) {
 

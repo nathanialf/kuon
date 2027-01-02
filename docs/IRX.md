@@ -1,9 +1,10 @@
 # The IOP modules
 
 FromSoftware's four IOP modules, `FSSD.IRX`, `FSSDIVAG.IRX`, `FSSDSYTH.IRX` and
-`FSMFSTRM.IRX`, are targets by the maintainer's ruling of 2027-01-01: the
-developer's source and the developer's bytes, the gate the SHA-1 of each file.
-**None is built yet. Their compiler is known, and the source this project uses has no build of it** ("The
+`FSMFSTRM.IRX`, were targets for part of 2027-01-01 and are not targets now
+(`docs/DECISIONS.md`, "The IOP modules are not targets"): the scope is the boot
+ELF, as ICO's is. This is the survey made while they were.
+**None is built. Their compiler is known, and the source this project uses has no build of it** ("The
 toolchain"), so there is no source, no gate and no target in the build for them.
 
 The tables are the output of `tools/irx_survey.py`, which reads the modules from

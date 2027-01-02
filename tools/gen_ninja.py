@@ -157,10 +157,17 @@ def main() -> int:
         f"  command = {py} tools/link_kpatch.py $name $out $addr 256 $in",
         "  description = KPATCH $name",
         "rule ld",
-        "  command = rm -f $out && MWLibraries=. $wibo $mwld $ldflags -nostdlib -main _start -map -o $out $lcf @$out.rsp",
+        "  command = rm -f $out && MWLibraries=. $wibo $mwld $ldflags -nostdlib -main _start -map -o $out $lcf @$out.rsp > $out.log 2>&1; "
+        f"{py} tools/link_log.py $$? $out.log",
         "  rspfile = $out.rsp",
         "  rspfile_content = $in",
         "  description = LD $out",
+        # Sony's library from its members, by the developer's own linker.
+        "rule mwlib",
+        "  command = rm -f $out && MWLibraries=. $wibo $mwld -library -nostdlib -o $out @$out.rsp",
+        "  rspfile = $out.rsp",
+        "  rspfile_content = $in",
+        "  description = LIB $out",
         "rule gate",
         f"  command = VERSION={slug} {py} tools/check_elf.py --gate && touch $out",
         "  description = GATE",
@@ -218,8 +225,20 @@ def main() -> int:
         out.append(f"build {' '.join(i for v in incs.values() for i in v)}: geninc | "
                    f"{schema_path(slug).relative_to(ROOT)} {p['baseelf'].relative_to(ROOT)} "
                    "tools/gen_data_inc.py tools/debug_dump.py")
+    inputs = list(objs)
+    if place := kuon_version.DISCS[slug].get("sdk_again_before"):
+        # The link reads Sony's libraries a second time, in their own order, in
+        # front of this source (docs/DECISIONS.md, "The SDK is defined twice in
+        # the link"). The linker ignores every one of these definitions.
+        libs = {}
+        for s, o in zip(sources, objs):
+            if s.startswith("src/sce/") and not s.startswith("src/sce/crt0/"):
+                libs.setdefault(f"{b}/lib/{s.split('/')[2]}.a", []).append(o)
+        out += [f"build {a}: mwlib {' '.join(members)}" for a, members in libs.items()]
+        at = sources.index(place)
+        inputs[at:at] = libs
     out += [
-        f"build {b}/kuon.elf | {b}/kuon.elf.xMAP: ld {' '.join(objs)} | {p['lcf'].relative_to(ROOT)}",
+        f"build {b}/kuon.elf | {b}/kuon.elf.xMAP: ld {' '.join(inputs)} | {p['lcf'].relative_to(ROOT)} tools/link_log.py",
         f"  lcf = {p['lcf'].relative_to(ROOT)}",
         f"build {b}/gate.stamp: gate {b}/kuon.elf | tools/check_elf.py tools/kuon_version.py config/sha1sums.{slug}.txt"
         + (f" tools/whole_file.py tools/debug_dump.py {p['open'].relative_to(ROOT)}" if kuon_version.DISCS[slug].get("beyond_segment") else ""),

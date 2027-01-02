@@ -53,7 +53,7 @@ cd "$ROOT"
 failed=0
 while read -r local_ref local_sha remote_ref remote_sha; do
     [[ "$local_sha" =~ ^0+$ ]] && continue
-    if [[ "$(git rev-parse HEAD)" != "$local_sha" ]] || ! git diff --quiet HEAD -- Seimei src config tools; then
+    if [[ "$(git rev-parse HEAD)" != "$(git rev-parse "$local_sha^{commit}")" ]] || ! git diff --quiet HEAD -- Seimei src config tools; then
         echo "pre-push: the working tree is not the tip being pushed ($local_ref); check it out clean first." >&2
         failed=1
         continue

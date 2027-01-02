@@ -382,7 +382,7 @@ struct _FS_CCM_GLYPH_ST *FontFindGlyph(unsigned short code)
     struct _FS_CCM_GLYPH_ST *pGlyph = sCurrentP->pCCM->pGlyph;
     struct _FS_CCM_BLOCK_ST *pBlock = sCurrentP->pCCM->pBlock;
     int low = 0;
-    int high = 0;
+    int high;
     int cur = 0;
     high = sCurrentP->pCCM->nBlock - 1;
 
