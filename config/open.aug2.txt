@@ -4,4 +4,4 @@
 # list only gets shorter (tools/whole_file.py; docs/DECISIONS.md, "The gate on the whole file").
 
 .symtab numbers  # they count statements and declarations that left no byte, row or type; no text is written to fit them
-.debug order  # the compiler writes a file's type records by address in its heap, which counts the same lost text as the numbers
+.debug order  # the compiler writes a file's type records by address in its heap, which counts the same lost text as the numbers, and the length of the headers' paths

@@ -230,7 +230,9 @@ of it changes a byte of the loaded segment.
 base's are `C:\cs4\Seimei\src\...`. `tools/compile_game.py` gives the sources by
 those paths. wibo takes `C:\` for the root of the file system, so the compiler
 runs in a user and mount namespace of its own (`unshare`, from util-linux)
-whose root is the host's with the repository added as `/cs4`. Nothing is written
+whose root is the host's with the repository added as `/cs4`, its `Seimei/` being the
+target's own text, so that `.debug` does not depend on where the checkout lies
+(`docs/DECISIONS.md`, "The developers' header paths"). Nothing is written
 outside the build directory and no privilege is needed. `Seimei/` is
 the developer's `C:\cs4\Seimei` with the layout below it. `src/` holds what the
 base's debug information does not place (`docs/DECISIONS.md`, "`Seimei/` stands
@@ -297,6 +299,7 @@ tools/build.sh lines Seimei/src/Pad.c     # one file, the detail on the terminal
 tools/build.sh lines                          # every landed game file: a summary, and build/aug2/line_check.txt
 tools/build.sh counters Seimei/src/Pad.c  # the same for the numbers in local symbol names
 tools/build.sh counters                       # and build/aug2/counter_check.txt
+tools/build.sh losttext                       # per file, ranked: where lost text shows in the type order and the numbers
 tools/build.sh fidelity                       # both over every landed game file: one table per directory
 ```
 
@@ -309,7 +312,9 @@ rows. Equal rows do not prove equal text (the docstring of
 
 `counters` compares the numbers the compiler gave its unnamed symbols
 (`@<n>`, `<name>$<n>`). Constructs that leave no byte and no line count in
-them (the docstring of `tools/counter_check.py`).
+them (the docstring of `tools/counter_check.py`). `losttext` puts the gaps
+beside the first type record that stands out of the base's order
+(`tools/lost_text.py`).
 
 `tools/build.sh report` compares the whole file with the base and writes
 `docs/aug2/WHOLE_FILE.md`: a line for each header and section, then a table per
