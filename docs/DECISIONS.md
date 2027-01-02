@@ -24,7 +24,7 @@ it.
 | `crt0` | "D3, `crt0` settled": CodeWarrior's assembler | "D3, open: `crt0`" |
 | Assembly | D6: the `gcc2_compiled.` marker test, the operand forms, the VU0 statements, SDK statements with a row (several instructions and clobbers, `src/sce/` only) | D6 "one instruction, no clobber list" for marked SDK objects; D6 "Not accepted: `libkernl/cache.c`" was about ICO's file-scope assembly; the file has since landed as C |
 | Kernel patch code | "D6 corrected": C, built at build time, 2.9 compiler with the 2.10 assembler | the paragraph before it, "written as assembly source" |
-| `inline` in game code | refused but for 31 definitions: "The bar for an `inline` exception", "Rulings by the heuristic", 1, and "`RhrCheckHitParam` is the 31st" (2026-12-31); `docs/INLINE_PROOF.md` | "D6, the `inline` keyword in game code"; its withdrawal, "Open: the `inline` keyword" and "`inline`: no more asking", as far as the 31 go |
+| `inline` in game code | refused but for 33 definitions: "The bar for an `inline` exception", "Rulings by the heuristic", 1, "`RhrCheckHitParam` is the 31st" (2026-12-31) and "`SetMdlObjWMat` and `GetWindVec` are the 32nd and 33rd" (2027-01-02); `docs/INLINE_PROOF.md` | "D6, the `inline` keyword in game code"; its withdrawal, "Open: the `inline` keyword" and "`inline`: no more asking", as far as the 33 go; "Rta.c: two helpers stay typed and open" |
 | Prebuilt libraries | "The movie message library was built with a later CodeWarrior", "The prebuilt libraries are whole" (2026-12-31) | |
 | VU1 programs | "VU1 microprograms are source" (2026-12-31) | |
 | Publishing | D5; of names, "D7 amended" and "Rulings by the heuristic", 2 | |
@@ -40,7 +40,7 @@ it.
 | Audit | "The audit's first pass: what was removed" (2026-12-31); `docs/AUDIT.md` | the counts and texts it names in "The sound files landed", "FontReplaceUnicode landed" and "What was left of `.debug`" |
 | Where the sources stand | "`Seimei/` stands at the root" (2026-12-31) | "Planned: `src/Seimei/` moves to `Seimei/`" |
 | IOP modules | "The IOP modules are not targets" (2027-01-01); `docs/IRX.md` | "The IOP modules wait for their compiler" |
-| Open | D3b on libkernl's assembler; `Rta.c`'s type records: "Rta.c: two helpers stay typed and open" (2026-12-31) and "Rta.c's two helpers: what the base's records prove" (2027-01-02) | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
+| Open | D3b on libkernl's assembler | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
 
 ## D1 The game's compiler: Metrowerks mwccps2 3.0 build 38, `-O4,p`
 
@@ -1849,8 +1849,7 @@ keyword is not added because a spelling without it reaches the base
 (the bar of `docs/INLINE_PROOF.md` is not met), and the untyped local
 is not written because nothing attests it and its only effect is on
 `.debug`. The surplus types are a named open difference of `Rta.c`.
-"Rta.c's two helpers: what the base's records prove" (2027-01-02) has
-the forms tried.
+> Superseded 2027-01-02 by "`SetMdlObjWMat` and `GetWindVec` are the 32nd and 33rd `inline` definitions": both have the keyword, and the difference is closed.
 
 ### `GetAlpha` is the 30th `inline` definition (2026-12-31)
 
@@ -2427,6 +2426,7 @@ keyword on either. The keyword on both would take the 15 surplus types of `Rta.c
 `.debug`, 14 by `SetMdlObjWMat` and 1 by `GetWindVec`, and none would be missing. An
 untyped local does that without a keyword, so the bar is not met. The surplus
 stays 5543 bytes; `RhrCheckHitParam` did not move it.
+> Superseded 2027-01-02 by "`SetMdlObjWMat` and `GetWindVec` are the 32nd and 33rd `inline` definitions": the untyped local is a crutch and does not count against the bar.
 
 ### Names and removed variables: the last pass (2026-12-31)
 
@@ -2491,6 +2491,7 @@ What the comparison found, each measured by it or by a scratch link:
    In most files the type records stand in another order. The compiler writes them
    by address in its heap, so the order counts the same lost text the numbers count.
    The number in a record's `@anon<n>` is its place in that order.
+   > Superseded 2027-01-02, as to `Rta.c`, by "`SetMdlObjWMat` and `GetWindVec` are the 32nd and 33rd `inline` definitions": all 209 files have the base's records.
 5. **The place of 52 global symbols.** They are 26 pairs of neighbours, one name of
    the game, its library or the movie library and one of the SDK. A scratch link with
    the SDK as archives behind the game and `fsmmo` behind those has every global
@@ -2593,10 +2594,9 @@ for CodeWarrior's IOP compiler stopped.
 
 ### Rta.c's two helpers: what the base's records prove (2027-01-02)
 
-Measured again for "Rta.c: two helpers stay typed and open", which stands: the text
-is as it was and the row stays in `config/open.aug2.txt`. Each form was compiled
-in place of the one in the tree and compared by `told()` of
-`tools/proof/inline_proof.py` (bytes, bindings, order, types, locals).
+The measurement behind the ruling below. Each form is compiled in place of the one in
+the tree and compared in bytes, bindings, order, types and locals
+(`tools/proof/inline_proof.py typed`; `docs/INLINE_PROOF.md`, cases G and H).
 
 **The difference.** The base lacks 15 types that ours lists, and lists none that
 ours lacks. 14 come with `SetMdlObjWMat`: `struct _mdlmng`, five records without a
@@ -2613,7 +2613,7 @@ that the base's `Rta.c` compiled for itself has a parameter or a local of these 
 | the helper behind its callers, or at the end of the file, with a prototype | equal | the 14 |
 | `static inline`, typed local | equal | none |
 | local `void *` or `sceVu0FMATRIX **`, cast at each use | equal | none |
-| no local, the parameter cast at each use; its 24 orders of parameters; `int` parameter; `int` result; the `switch` inside the `if`; two nested helpers; the member read through a function | differ (the registers of `mdl_handle` and `buf_id`, or the order of their loads) | none |
+| no local, the parameter cast at each use; its 24 orders of parameters; `int` parameter; `int` result; the `switch` inside the `if`; two nested helpers | differ (the registers of `mdl_handle` and `buf_id`, or the order of their loads) | none |
 | local `unsigned int` in place of the pointer | differ | none |
 | `s_RtaMng` read in the helper | differ | none |
 | a macro with the typed local | differ, and the callers list `lpMdlMng`, which the base does not | the 14 |
@@ -2636,6 +2636,33 @@ order of its records, are the same. Nor do the two measures: with either text th
 records of `Rta.c` stand in another order than the base's, and the two texts give its
 symbols the same numbers but for one interval, short of the base's 731 in both (605
 with the keyword, 624 with `void *`, `tools/build.sh counters`). The sibling `GetMdlObjWMat`, whose
-typed local the base lists in `rta_util.c`, speaks for the typed one. So the earlier
-ruling is not moved: no 32nd and 33rd keyword, since the bar is not met, and no
-untyped local, which nothing attests.
+typed local the base lists in `rta_util.c`, speaks for the typed one.
+
+A comparison of `pal`'s functions outside the build has to take `pal`'s compiler, 3.0b52
+(`compiler` in `tools/kuon_version.py`): with the others' 3.0b38, `RtaMngInitialize`, which
+neither helper touches, is one of the functions that come out otherwise.
+
+### `SetMdlObjWMat` and `GetWindVec` are the 32nd and 33rd `inline` definitions (2027-01-02)
+
+Ruling of the supervisor, which supersedes "Rta.c: two helpers stay typed and open". Both
+have the typed local and `static inline`:
+
+1. A `void *` or integer local that is cast back to the record at each use is not text
+   a programmer writes. It exists only to keep a type out of `.debug`, which is a crutch
+   ("What a crutch is"), so it does not count as another form under the bar.
+2. The typed local is the developers' habit: the sibling `GetMdlObjWMat` has it, and the
+   base lists its types in `rta_util.c`. The handle is an integer, so one cast where the local
+   is made is natural. `GetFirstBlastDir` returns a pointer to the record in the base's own
+   entry for it in `Blast.c`, and its value is used as one, so nothing is untyped there.
+3. The base's `.debug` lacks exactly the types the two locals bring. A typed local in a
+   function with the keyword explains that, and no other form does but the two the rules
+   refuse (a C++ friend, `#pragma sym off`).
+4. The keyword is attested in the same file: `RhrCheckHitParam` (case F), and `RtaMemAlloc`
+   (case B).
+
+With the cast refused, every other form breaks bytes or types, so the bar ("The bar for an
+`inline` exception") is met. Each keyword is needed alone: without it the 14 types, or the
+one, come back (part `minimal`, 33 of 33 needed). The functions of `Rta.c` are equal in all
+five targets. `inline` without `static` is equal too; `static inline` is written, as on
+`RhrCheckHitParam`. The row `.debug Seimei/src/Rta.c` is gone from `config/open.aug2.txt`: all 209
+files of `.debug` have the base's records, and the order of them is the other open row's.

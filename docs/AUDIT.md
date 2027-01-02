@@ -70,7 +70,7 @@ listed as a tie below is a named difference from certainty, not a claim.
 - **Allow lists.** Every assembly statement of the SDK sources breaks the image
   when it is taken out. Parts of some do not: clobber lists, `.set noreorder`,
   and the two `mtc0`/`sync.p` pairs of `InitTLB32MB`, which could be two
-  statements each. They stay as they are. All 31 `inline` definitions and all content
+  statements each. They stay as they are. All 33 `inline` definitions and all content
   rows are needed.
 - **Link.** 45 of the lines and options can each go alone. The lines stay: they
   are those of the Metrowerks project template the developer's link file came
@@ -596,7 +596,7 @@ Each row of `tools/content_allow.txt`:
 
 ## The proofs with a driver of their own
 
-`inline_proof.py minimal` takes the keyword from each of the 31 definitions
+`inline_proof.py minimal` takes the keyword from each of the 33 definitions
 alone; the other two are run whole against their documents.
 
 <!-- drivers -->
