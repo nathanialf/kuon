@@ -10,10 +10,12 @@ prose is written by hand and gives a number only with the part it comes from.
 .venv/bin/python -I tools/proof/audit.py link       # one part, its rows printed
 ```
 
-The whole run takes 20 minutes on the maintainer's machine (four cores, in
-parallel, about 1500 variants), 33 with other work on it. The target is `aug2`, and
+The whole run took 34 minutes on three cores of a machine with other work on it
+(2027-01-02). The target is `aug2`, and
 a line number is that of the target's own text (`tools/version_text.py`). The part
-`process` builds every configured target. It needs a built tree and is not part of the gate.
+`process` builds every configured target, and the part `others`, the last of a whole run,
+tries on each of them what `aug2` does not tell apart. So every target has to be built
+(`tools/build.sh gate-all`, then `VERSION=aug2 tools/build.sh gate`). It is not part of the gate.
 The CodeWarrior builds it finds in `tools/cc/` are rows, so with others there the
 check fails.
 
@@ -46,9 +48,10 @@ The verdicts:
 
 Limits:
 
-- The order of the type records in `.debug` changes with the addresses the
-  compiler's heap returns, also for an unchanged source compiled alone, so it is
-  no witness here.
+- The order of the type records in `.debug` follows the addresses in the compiler's
+  heap, so any changed text turns it, and so does the length of the headers' path:
+  in one file it is hardly a witness, and these tables do not read it. What many files agree on is one (`docs/DECISIONS.md`, "Type order
+  as a witness").
 - A macro is its expansion. No run can tell `SND_CHECK` or `DEBUG_PRINT()` from
   the same tokens written out; their names are inferred.
 - "Breaks" says that the plain texts tried do not give the image. It is not a
@@ -57,25 +60,35 @@ Limits:
   this tool. The parts `helpers`, `removed` and `linkage` find their items
   themselves: each function defined in the source that the image has no copy of.
 - A test on more than one place at once is made only where a row says so.
+- The other four ELFs are stripped: there the loaded bytes are the one witness.
+- "Smallest" is said of each item alone. That no smaller set of sites
+  passes was tried by hand for the initialisers and for `SndSq.c`, on the five
+  targets (`docs/DECISIONS.md`, "The audit's second pass: the ties", 3).
 
 ## Result
 
-This is the state after the first pass: what the audit found without a witness is
-gone (`docs/DECISIONS.md`, "The audit's first pass: what was removed"). What is
-listed as a tie below is a named difference from certainty, not a claim.
+This is the state after two passes: what the audit found without a witness is
+gone, and each tie is decided (`docs/DECISIONS.md`, "The audit's first pass: what
+was removed" and "The audit's second pass: the ties"). What is listed as a tie
+below is a named difference from certainty, not a claim.
 
-- **Flags.** Every element of every row breaks something when it is dropped.
+- **Flags.** Every element of every row breaks something when it is dropped. What
+  ties is a longer spelling (`level=8` is the depth that `bottomup` has without a
+  level, part `builds`), a higher level (`-O3` for `libm` and `libgcc`), and the build
+  of `src/`: 3.0b50 and 3.0b52 give the same bytes on all five targets, and 3.0b52
+  stands because `pal`'s game needs it. That it is not the game's 3.0b38 is shown by
+  one text the image holds from both (part `builds`, `FontInitTable`).
 - **The compiler's process.** The second compile of `sghKoma.c` is needed on each
   target (part `process`).
 - **Allow lists.** Every assembly statement of the SDK sources breaks the image
-  when it is taken out. Parts of some do not: clobber lists, `.set noreorder`,
-  and the two `mtc0`/`sync.p` pairs of `InitTLB32MB`, which could be two
-  statements each. They stay as they are. All 31 `inline` definitions and all content
-  rows are needed.
-- **Link.** 45 of the lines and options can each go alone. The lines stay: they
+  when it is taken out, and so does every clobber list, every `.set noreorder` and
+  every joining of several instructions in one statement. All 33 `inline` definitions
+  and all content rows are needed.
+- **Link.** 45 of the lines and options can each go alone on `aug2`. The lines stay: they
   are those of the Metrowerks project template the developer's link file came
   from (`docs/DECISIONS.md`, "The command file is tracked"). The options are
-  `-nostdlib`, `-map` (writes the map, no byte) and `MWLibraries=.`.
+  `-nostdlib`, `-map` (writes the map, no byte) and `MWLibraries=.`. Several builds of
+  the linker tie; the one used is of the compiler's own package.
 - **Game assembly.** Every statement breaks the image when it is taken out, and
   no C form tried gives it. The eight of `fslibvu0.c` could be one statement an
   instruction.
@@ -84,19 +97,22 @@ listed as a tie below is a named difference from certainty, not a claim.
   `SND_CHECK`, thirteen in `_TransBankData_EE2SPU`, one test for a long argument
   in `FontReplaceUnicode`. The alignment of `s_aFadeInfo`, the casts of
   `PtclMng.c`, `buf` in `clearGsMem` and `uiAddr` in `_TransTexture` are needed.
-- **Alone and together.** `SND_CHECK` sites of `SndSq.c` tie one by one, and bytes
-  break when all of them change; so do rows for those of `Snd.c`, and bytes for
-  the initialisers of the sgh functions and `FontFindGlyph`. So a site in the
-  list below may be held by its group: the rows "together" say which.
+- **Alone and together.** The sites of `SND_CHECK` in `Snd.c` that the counter alone
+  holds one by one break a line row when all of them change; the rows "together" say so.
+  Their numbers are the base's as they stand, and those are bytes of `.symtab`.
 - **Helpers.** As a macro some break nothing and some the counter alone, so the
   image does not say that these were functions. They are functions here, the
   plain form.
 - **Places.** No witness but the counter fixes the place of the 25 helpers tested.
-- **Linkage.** No witness tells `static` from none for a function the image lacks.
+- **Linkage.** No witness of `aug2` tells `static` from none for a function the image
+  lacks; `usa` and `jpn` refuse it for `MenuItemMng_GetPacketBuf` (part `others`).
+- **libgcc's `_eh.o`.** Without it the link lacks f27 to f31 in the FPU mask, and with
+  it nothing is lacking (part `masks`). No other member of libgcc.a names a
+  register above f26 (measured by hand, `docs/DECISIONS.md`, "The audit's second
+  pass: the ties", 6).
 
-Not covered here: libgcc's `_eh.o` (`src/sce/libgcc/_eh.c`), which landed after
-the first pass. That it is the only member with f27 to f31 is not proven
-(`docs/DECISIONS.md`, "libgcc's `_eh.o` lands from GCC's text").
+Not measured, and not to be: `setjmp.o` of ee-gcc 2.96's libc, whose text is not known here,
+and the SDK's members the game does not call, since the SDK is no input (`docs/LEGAL.md`).
 
 ### Not told apart from the plain text
 
@@ -104,7 +120,7 @@ The items for which every test that compiled breaks nothing:
 
 <!-- ties -->
 - `allow`, 0: none.
-- `texts`, 23: SND_CHECK(FSSD_SYNTH_IS_SQ(g_pSndMng->aSqSong[Port].sid)) in SND_SqStop (src/Sound/SndSq.c:377); SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqFadeStart (src/Sound/SndSq.c:495); SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqPlay (src/Sound/SndSq.c:446); SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqStop (src/Sound/SndSq.c:374); SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqVolSetValue (src/Sound/SndSq.c:570); SND_CHECK(SND_IS_SQ_PORT(Port)) in _VolSet (src/Sound/SndSq.c:527); SND_CHECK(g_pSndMng != NULL) in SND_SqFadeStart (src/Sound/SndSq.c:494); SND_CHECK(g_pSndMng != NULL) in SND_SqPlay (src/Sound/SndSq.c:445); SND_CHECK(g_pSndMng != NULL) in SND_SqVolSetValue (src/Sound/SndSq.c:569); SND_CHECK(g_pSndMng != NULL) in _VolSet (src/Sound/SndSq.c:526); SND_CHECK(g_pSndMng == NULL) in SND_Init (src/Sound/Snd.c:85); the initialiser of cur in FontFindGlyph (fslib/lib/FsFont.c:388); the initialiser of d in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:51); the initialiser of h in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:50); the initialiser of high in FontFindGlyph (fslib/lib/FsFont.c:387); the initialiser of i in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:691); the initialiser of knum in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:49); the initialiser of pMap in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:695); the initialiser of pPos in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:48); the initialiser of paMap_w in sghKoma_UpdatePos (src/MiniGame/sgh/sghKoma.c:166); the initialiser of pos in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:693); the local buffer of ClearHmdName (src/Hmd.c:192); the test for a long argument in FontReplaceUnicode (fslib/lib/FsFontReplace.c:145).
+- `texts`, 3: the initialiser of pMap in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:695); the local buffer of ClearHmdName (src/Hmd.c:192); the test for a long argument in FontReplaceUnicode (fslib/lib/FsFontReplace.c:145).
 - `removed`, 0: none.
 - `helpers`, 20: BeginText (fslib/lib/FsFont.c:84); BindEeToIopRpc (fslib/lib/fslibsd.c:212); CheckClothStop (src/ClothSimulator.c:9); ClearDss (src/Dss.c:35); DeleteList (src/menu/MenuTD.c:130); EnePullInProc (src/Ene.c:1136); EneTimerProc (src/Ene.c:576); GetMdlMngIdx (src/sfx/SfxModel.c:17); IsHex (fslib/lib/FsFont.c:118); IsScript (fslib/lib/fslibscr.c:118); KnMenuMng_Delete (src/menu/KuonMenu.c:163); KnMsgMng_Delete (src/KuonMsg.c:171); KnMsgMng_Free (src/KuonMsg.c:164); SetHairScale (src/P004Thk.c:98); SetMyStairsAnim (src/MyAct.c:1481); SetWaterSurface (src/Mirror.c:535); _ConvY (fslib/lib/FsFontDraw.c:639); _ExecReverb (src/Sound/SndReverb.c:269); _GetBankParam (src/Sound/SndVoice.c:884); _RemoveReverb (src/Sound/SndReverb.c:275).
 <!-- /ties -->
@@ -117,7 +133,7 @@ The items for which every test that compiled breaks the counter and nothing else
 - `allow`, 0: none.
 - `texts`, 9: SND_CHECK(SeData.uiBdSize != 0) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:574); SND_CHECK(SeData.uiHdSize != 0) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:572); SND_CHECK(SeKind < SE_KIND_MAX) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:561); SND_CHECK(g_pSndMng != NULL) in SND_GetVol (src/Sound/Snd.c:472); SND_CHECK(g_pSndMng->Handle[SeKind] == -1) in SND_LoadSecFromFile (src/Sound/Snd.c:515); SND_CHECK(g_pSndMng->Handle[SeKind] >= 0) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:581); SND_CHECK(pFileName != NULL) in SND_LoadSecFromFile (src/Sound/Snd.c:511); SND_CHECK(pHd != NULL) in MakeBankInfo (src/Sound/Snd.c:628); SND_CHECK(pSec != NULL) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:560).
 - `removed`, 0: none.
-- `helpers`, 36: CheckCancel (src/Title.c:3957); CheckDecide (src/Title.c:3952); CheckMyControl (src/My.c:1155); CheckStart (src/Title.c:3962); Clamp (src/sfx/SfxDraw.c:711); ClearMovieMessage (src/Movie.c:103); CountUpIconFlick (src/msg_util.c:165); EnePadProc (src/Ene.c:892); FreePtcl (src/sfx/PtclMng.c:589); FreeSfx (src/sfx/SfxMng.c:541); GetState (src/sfx/SfxMng.c:220); IntoAngle_PI (src/sfx/SfxDraw.c:699); IsActive (src/sfx/SfxMng.c:284); IsMBTrail (src/Msg.c:174); IsPlay (src/sfx/SfxMng.c:3313); IsProg96To100 (src/sfx/PtclMng.c:1778); IsProgInFog (src/sfx/PtclMng.c:1788); KnMenuMng_EndSound (src/menu/KuonMenu.c:944); KnMenuMng_Restore (src/menu/KuonMenu.c:748); ListMng_ExchangeNode (src/List.c:428); ListMng_Free (src/List.c:119); LoadMovieMessage (src/Movie.c:75); Menu_MemocaCheckStart (src/menu/menu_util.c:2663); Menu_SetMemocaPortState (src/menu/menu_util.c:2674); PtnToAngle (src/sfx/SfxBugs.c:428); RandSpread (src/sfx/PtclMng.c:288); RtaMngReadBnd (src/Rta.c:63); SetDarkFilterOff (src/Filter.c:757); SetDarkFilterOn (src/Filter.c:750); SetMyMoveParam (src/MyThk.c:388); SetTVFlash (src/Filter.c:2717); SetTVNoise (src/Filter.c:2709); SetTVSwitch (src/Filter.c:2699); StartMovie (src/Movie.c:217); _GetEquipCardTex (src/FrontEnd/FrontEnd_Card.c:411); _IsHeartItem (src/ItemMng.c:93).
+- `helpers`, 35: CheckCancel (src/Title.c:3957); CheckDecide (src/Title.c:3952); CheckMyControl (src/My.c:1155); CheckStart (src/Title.c:3962); Clamp (src/sfx/SfxDraw.c:711); ClearMovieMessage (src/Movie.c:103); CountUpIconFlick (src/msg_util.c:165); EnePadProc (src/Ene.c:892); FreePtcl (src/sfx/PtclMng.c:589); FreeSfx (src/sfx/SfxMng.c:541); GetState (src/sfx/SfxMng.c:220); IntoAngle_PI (src/sfx/SfxDraw.c:699); IsActive (src/sfx/SfxMng.c:284); IsMBTrail (src/Msg.c:174); IsPlay (src/sfx/SfxMng.c:3313); IsProg96To100 (src/sfx/PtclMng.c:1778); IsProgInFog (src/sfx/PtclMng.c:1788); KnMenuMng_EndSound (src/menu/KuonMenu.c:944); KnMenuMng_Restore (src/menu/KuonMenu.c:748); ListMng_ExchangeNode (src/List.c:428); ListMng_Free (src/List.c:119); LoadMovieMessage (src/Movie.c:75); Menu_MemocaCheckStart (src/menu/menu_util.c:2663); Menu_SetMemocaPortState (src/menu/menu_util.c:2674); PtnToAngle (src/sfx/SfxBugs.c:428); RandSpread (src/sfx/PtclMng.c:288); RtaMngReadBnd (src/Rta.c:63); SetDarkFilterOff (src/Filter.c:757); SetDarkFilterOn (src/Filter.c:750); SetMyMoveParam (src/MyThk.c:388); SetTVFlash (src/Filter.c:2717); SetTVNoise (src/Filter.c:2709); SetTVSwitch (src/Filter.c:2699); _GetEquipCardTex (src/FrontEnd/FrontEnd_Card.c:411); _IsHeartItem (src/ItemMng.c:93).
 <!-- /counter -->
 
 ## Flags
@@ -127,7 +143,7 @@ values, then the row's compiler. A row that another row also covers is dropped a
 a whole.
 
 <!-- flags -->
-171 rows, 0 untested: 104 breaks, 60 needed, 7 ties
+185 rows, 0 untested: 117 breaks, 47 needed, 21 ties
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
@@ -144,19 +160,19 @@ a whole.
 | the game: -str readonly | -str reuse | bytes: first at _start+0x11d; symbols: 5292 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: -str readonly | -str readonly,pool | bytes: first at _start+0x11c; symbols: adds @stringBase0; 1473 with another value, size or binding; .debug: differs; .reginfo: differs | breaks |
 | the game: -str readonly | -str readonly,noreuse | bytes: first at _start+0x114; symbols: 3270 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: -inline auto,deferred,bottomup | dropped | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 364 more; 5450 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
-| the game: -inline auto,deferred,bottomup | without auto | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 364 more; 5443 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: -inline auto,deferred,bottomup | dropped | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 362 more; 5450 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
+| the game: -inline auto,deferred,bottomup | without auto | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 362 more; 5443 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: -inline auto,deferred,bottomup | without deferred | bytes: first at _start+0x11d; symbols: adds AddRelation, AllocEmitter, CalcFog and 152 more; 5437 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: -inline auto,deferred,bottomup | without bottomup | bytes: first at _start+0x11c; symbols: lacks CalcMi3ObjectMatrix, CheckE003RollState, CheckE011RollState and 4 more; adds CallRpcSyncWait, CheckMyEquipSet, CheckMyNearEnemy and 17 more; 5374 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: -inline auto,deferred,bottomup | -inline on | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 364 more; 5450 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: -inline auto,deferred,bottomup | -inline smart | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 364 more; 5450 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: -inline auto,deferred,bottomup | -inline on | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 362 more; 5450 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| the game: -inline auto,deferred,bottomup | -inline smart | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 362 more; 5450 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: -inline auto,deferred,bottomup | -inline off | bytes: first at _start+0x114; symbols: adds AddChild, AddMmCamTargetPos, AddRelation and 368 more; 5450 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: -inline auto,deferred,bottomup | -inline auto,deferred,bottomup,level=1 | bytes: first at _start+0x11d; symbols: adds AllocEmitter, AllocSfx, CalcFog and 68 more; 5415 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | the game: -inline auto,deferred,bottomup | -inline auto,deferred,bottomup,level=4 | nothing | ties |
 | the game: -inline auto,deferred,bottomup | -inline auto,deferred,bottomup,level=8 | nothing | ties |
 | the game: -enum min | dropped | bytes: first at _start+0x11d; symbols: 4601 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
 | the game: -enum min | -enum int | bytes: first at _start+0x11d; symbols: 4601 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| the game: mwcc | 2.4-001213 | compile: src/AniFile: ### mwccps2.exe Usage Error: | needed |
+| the game: mwcc | 2.4-001213 | compile: src/AniFile: ### mwccps2.exe Usage Error: | breaks |
 | the game: mwcc | 3.0-011126 | compile: src/AniFile: ### mwccps2.exe Usage Error: | breaks |
 | the game: mwcc | 3.0.1-020123 | compile: src/AniFile: ### mwccps2.exe Usage Error: | breaks |
 | the game: mwcc | 3.0.1b103-040528 | bytes: first at _start+0x11c; symbols: 5331 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
@@ -195,7 +211,7 @@ a whole.
 | src/: -inline auto,deferred,bottomup | -inline auto,deferred,bottomup,level=8 | nothing | ties |
 | src/: -enum min | dropped | bytes: first at mpg_audioDecCreate+0x30 | needed |
 | src/: -enum min | -enum int | bytes: first at mpg_audioDecCreate+0x30 | breaks |
-| src/: mwcc52 | 2.4-001213 | compile: src/fslib/fsmpg/audioDec: ### mwccps2.exe Usage Error: | needed |
+| src/: mwcc52 | 2.4-001213 | compile: src/fslib/fsmpg/audioDec: ### mwccps2.exe Usage Error: | breaks |
 | src/: mwcc52 | 3.0-011126 | compile: src/fslib/fsmpg/audioDec: ### mwccps2.exe Usage Error: | breaks |
 | src/: mwcc52 | 3.0.1-020123 | compile: src/fslib/fsmpg/audioDec: ### mwccps2.exe Usage Error: | breaks |
 | src/: mwcc52 | 3.0.1b103-040528 | bytes: first at _start+0x11c; symbols: 3981 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
@@ -214,19 +230,33 @@ a whole.
 | src/fslib/fscconv/: -O2 | -O1 | bytes: first at gcc2_compiled.+0x2; symbols: 2 with another value, size or binding | breaks |
 | src/fslib/fscconv/: -O2 | -O3 | bytes: first at gcc2_compiled.+0x3; symbols: 2 with another value, size or binding | breaks |
 | src/fslib/fscconv/: -O2 | -Os | bytes: first at PlayMi3+0xac; symbols: 2073 with another value, size or binding; .line: differs; .debug: differs | breaks |
-| src/fslib/fscconv/: eegcc296 | eegcc | bytes: first at gcc2_compiled.+0x4; symbols: 1 with another value, size or binding | needed |
+| src/fslib/fscconv/: eegcc296 | eegcc | bytes: first at gcc2_compiled.+0x4; symbols: 1 with another value, size or binding | breaks |
 | src/fslib/fscconv/: eegcc296 | eegcc_as210 | bytes: first at gcc2_compiled.+0x4; symbols: 1 with another value, size or binding | breaks |
 | src/sce/: the row | dropped: src/ holds | compile: src/sce/libpkt/gifpkinit: the file 'libpkt.h' cannot be opened | needed |
 | src/sce/: -G 0 | dropped | bytes: first at _start+0x11d; symbols: adds .lit4, .sbss, .sdata; 6676 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
 | src/sce/: -G 0 | -G 8 | bytes: first at _start+0x11d; symbols: adds .lit4, .sbss, .sdata; 6676 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/: -O2 | dropped | bytes: first at _start+0x114; symbols: adds GetGp, GetSystemTime, SetGp and 4 more; 6908 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
-| src/sce/: -O2 | -O1 | bytes: first at _start+0x11d; symbols: 6498 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| src/sce/: -O2 | -O1 | bytes: first at _start+0x11d; symbols: 6495 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/: -O2 | -O3 | link: ### mwldps2.exe Linker Error: | breaks |
 | src/sce/: -O2 | -Os | bytes: first at _start+0x11c; symbols: 6621 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/sce/: eegcc | eegcc296 | compile: src/sce/libkernl/kprintf: e/libkernl/kprintf.c:329: `char' is promoted to `int' when passed through `...' ninja: build stopped: subcommand f | needed |
+| src/sce/: eegcc | eegcc296 | compile: src/sce/libkernl/kprintf: e/libkernl/kprintf.c:329: `char' is promoted to `int' when passed through `...' ninja: build stopped: subcommand f | breaks |
 | src/sce/: eegcc | eegcc_as210 | bytes: first at _start+0x11c; symbols: 6142 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
 | src/sce/crt0/: the row | dropped: src/sce/ holds | bytes: first at _start+0x1b8; symbols: 5 with another value, size or binding | needed |
 | src/sce/crt0/: -nodebug | dropped | .line: differs; .debug: the list of sources: differs | needed |
+| src/sce/crt0/: mwas | 2.4-001213 | nothing | ties |
+| src/sce/crt0/: mwas | 3.0-011126 | nothing | ties |
+| src/sce/crt0/: mwas | 3.0.1-020123 | nothing | ties |
+| src/sce/crt0/: mwas | 3.0.1b103-040528 | nothing | ties |
+| src/sce/crt0/: mwas | 3.0.1b119-040914 | nothing | ties |
+| src/sce/crt0/: mwas | 3.0.1b44-030325 | nothing | ties |
+| src/sce/crt0/: mwas | 3.0.1b51-030512 | nothing | ties |
+| src/sce/crt0/: mwas | 3.0.1b74-030811 | nothing | ties |
+| src/sce/crt0/: mwas | 3.0.1b75-030916 | nothing | ties |
+| src/sce/crt0/: mwas | 3.0.1b87-031208 | nothing | ties |
+| src/sce/crt0/: mwas | 3.0.1b95-040309 | nothing | ties |
+| src/sce/crt0/: mwas | 3.0.3-020716 | nothing | ties |
+| src/sce/crt0/: mwas | 3.0b50-030527 | nothing | ties |
+| src/sce/crt0/: mwas | 3.0b52-030722 | nothing | ties |
 | src/sce/libc/: the row | dropped: src/sce/ holds | bytes: first at _start+0x11d; symbols: lacks $L10, $L11, $L12 and 26 more; 5820 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
 | src/sce/libc/: -G 0 | dropped | link: ### mwldps2.exe Linker Error: | needed |
 | src/sce/libc/: -G 0 | -G 8 | link: ### mwldps2.exe Linker Error: | breaks |
@@ -235,7 +265,7 @@ a whole.
 | src/sce/libc/: -O2 | -O3 | bytes: first at _start+0x114; symbols: lacks __sbprintf, __sprint, std; 5730 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libc/: -O2 | -Os | bytes: first at _start+0x11d; symbols: 5748 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libc/: -g | dropped | bytes: first at _start+0x11c; symbols: lacks $L10, $L11, $L12 and 26 more; 5567 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | needed |
-| src/sce/libc/: eegcc296 | eegcc | bytes: first at _start+0x11d; symbols: 5898 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
+| src/sce/libc/: eegcc296 | eegcc | bytes: first at _start+0x11d; symbols: 5898 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libc/: eegcc296 | eegcc_as210 | bytes: first at _start+0x11d; symbols: 5898 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libcdvd/: the row | dropped: src/sce/ holds | bytes: first at _start+0x11c; symbols: 5805 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | needed |
 | src/sce/libcdvd/: -G 0 | dropped | bytes: first at _start+0x11d; symbols: adds .sbss, .sdata; 6003 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
@@ -244,21 +274,21 @@ a whole.
 | src/sce/libcdvd/: -O2 | -O1 | bytes: first at _start+0x200; symbols: 3527 with another value, size or binding; .line: differs; .debug: differs; .relmain: differs | breaks |
 | src/sce/libcdvd/: -O2 | -O3 | bytes: first at _start+0x11c; symbols: lacks cmd_sem_init; 6015 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libcdvd/: -O2 | -Os | bytes: first at _start+0x11d; symbols: 5906 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/sce/libcdvd/: eegcc_as210 | eegcc | bytes: first at _start+0x11c; symbols: 5805 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | needed |
+| src/sce/libcdvd/: eegcc_as210 | eegcc | bytes: first at _start+0x11c; symbols: 5805 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
 | src/sce/libcdvd/: eegcc_as210 | eegcc296 | bytes: first at _start+0x11d; symbols: 5991 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libdev/: the row | dropped: src/sce/ holds | bytes: first at _start+0x1e0; symbols: 4369 with another value, size or binding; .line: differs; .debug: differs | needed |
 | src/sce/libdev/: -O2 | dropped | bytes: first at _start+0x11c; symbols: 6917 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | needed |
 | src/sce/libdev/: -O2 | -O1 | bytes: first at _start+0x11c; symbols: 6677 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
 | src/sce/libdev/: -O2 | -O3 | bytes: first at _start+0x11d; symbols: lacks sceVu0MemReadQ, sceVu0MemWriteQ, sceVuCheckBusy; 6833 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libdev/: -O2 | -Os | bytes: first at _start+0x11c; symbols: 6664 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| src/sce/libdev/: eegcc_as210 | eegcc | bytes: first at _start+0x1e0; symbols: 4369 with another value, size or binding; .line: differs; .debug: differs | needed |
+| src/sce/libdev/: eegcc_as210 | eegcc | bytes: first at _start+0x1e0; symbols: 4369 with another value, size or binding; .line: differs; .debug: differs | breaks |
 | src/sce/libdev/: eegcc_as210 | eegcc296 | bytes: first at _start+0x11c; symbols: 6677 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
 | src/sce/libdma/: the row | dropped: src/sce/ holds | bytes: first at sceDmaReset+0x94; symbols: 2 with another value, size or binding | needed |
 | src/sce/libdma/: -O2 | dropped | bytes: first at _start+0x11d; symbols: 6919 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | needed |
 | src/sce/libdma/: -O2 | -O1 | bytes: first at gcc2_compiled.+0x4; symbols: 333 with another value, size or binding | breaks |
 | src/sce/libdma/: -O2 | -O3 | bytes: first at _start+0x11c; symbols: lacks CheckAddress, WaitDma, WatchDma and 1 more; 6847 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libdma/: -O2 | -Os | bytes: first at gcc2_compiled.+0x0; symbols: 341 with another value, size or binding; .relmain: differs | breaks |
-| src/sce/libdma/: eegcc_as210 | eegcc | bytes: first at sceDmaReset+0x94; symbols: 2 with another value, size or binding | needed |
+| src/sce/libdma/: eegcc_as210 | eegcc | bytes: first at sceDmaReset+0x94; symbols: 2 with another value, size or binding | breaks |
 | src/sce/libdma/: eegcc_as210 | eegcc296 | bytes: first at _start+0x11c; symbols: 6688 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
 | src/sce/libgcc/: the row | dropped: src/sce/ holds | compile: src/sce/libgcc/_eh: ../../gcc/jump.c:3791: Internal compiler error in function mark_jump_label | needed |
 | src/sce/libgcc/: -O2 | dropped | bytes: first at _start+0x114; symbols: adds __negdi2, __udivmoddi4, _fpdiv_parts and 6 more; 5873 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
@@ -266,24 +296,24 @@ a whole.
 | src/sce/libgcc/: -O2 | -O3 | nothing | ties |
 | src/sce/libgcc/: -O2 | -Os | bytes: first at _start+0x11c; symbols: 5766 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libgcc/: -g | dropped | bytes: first at _start+0x11c; symbols: 5607 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | needed |
-| src/sce/libgcc/: eegcc296 | eegcc | compile: src/sce/libgcc/_eh: ../../gcc/jump.c:3791: Internal compiler error in function mark_jump_label | needed |
+| src/sce/libgcc/: eegcc296 | eegcc | compile: src/sce/libgcc/_eh: ../../gcc/jump.c:3791: Internal compiler error in function mark_jump_label | breaks |
 | src/sce/libgcc/: eegcc296 | eegcc_as210 | compile: src/sce/libgcc/_eh: ../../gcc/jump.c:3791: Internal compiler error in function mark_jump_label | breaks |
 | src/sce/libgraph/: the row | dropped: src/sce/ holds | bytes: first at _start+0x1e0; symbols: 4473 with another value, size or binding; .line: differs; .debug: differs | needed |
 | src/sce/libgraph/: -O2 | dropped | bytes: first at _start+0x114; symbols: 6993 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
 | src/sce/libgraph/: -O2 | -O1 | bytes: first at _start+0x11c; symbols: 6762 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
 | src/sce/libgraph/: -O2 | -O3 | bytes: first at _start+0x11c; symbols: lacks _GetGsDxDyOffset, checkModelVersion; 6746 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libgraph/: -O2 | -Os | bytes: first at _start+0x11d; symbols: 6835 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| src/sce/libgraph/: eegcc_as210 | eegcc | bytes: first at _start+0x1e0; symbols: 4473 with another value, size or binding; .line: differs; .debug: differs | needed |
+| src/sce/libgraph/: eegcc_as210 | eegcc | bytes: first at _start+0x1e0; symbols: 4473 with another value, size or binding; .line: differs; .debug: differs | breaks |
 | src/sce/libgraph/: eegcc_as210 | eegcc296 | bytes: first at _start+0x11d; symbols: 6840 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| src/sce/libkernl/kpatch/: the row | dropped: src/sce/ holds | bytes: first at srcfile+0x264; .debug: differs | needed |
+| src/sce/libkernl/kpatch/: the row | dropped: src/sce/ holds | bytes: first at srcfile+0x264 | needed |
 | src/sce/libkernl/kpatch/: -G 0 | dropped | compile: KeyError: (0, 11) | needed |
 | src/sce/libkernl/kpatch/: -G 0 | -G 8 | compile: KeyError: (0, 11) | breaks |
 | src/sce/libkernl/kpatch/: -O2 | dropped | bytes: first at _start+0x114; symbols: 2117 with another value, size or binding; .debug: differs; .reginfo: differs | needed |
-| src/sce/libkernl/kpatch/: -O2 | -O1 | bytes: first at tlbsrc+0x0; .debug: differs | breaks |
+| src/sce/libkernl/kpatch/: -O2 | -O1 | bytes: first at tlbsrc+0x0 | breaks |
 | src/sce/libkernl/kpatch/: -O2 | -O3 | bytes: first at _start+0x11d; symbols: 1938 with another value, size or binding; .debug: differs; .reginfo: differs | breaks |
-| src/sce/libkernl/kpatch/: -O2 | -Os | bytes: first at tlbsrc+0x0; .debug: differs | breaks |
-| src/sce/libkernl/kpatch/: eegcc_as210 | eegcc | bytes: first at srcfile+0x264; .debug: differs | needed |
-| src/sce/libkernl/kpatch/: eegcc_as210 | eegcc296 | bytes: first at tlbsrc+0x14; .debug: differs | breaks |
+| src/sce/libkernl/kpatch/: -O2 | -Os | bytes: first at tlbsrc+0x0 | breaks |
+| src/sce/libkernl/kpatch/: eegcc_as210 | eegcc | bytes: first at srcfile+0x264 | breaks |
+| src/sce/libkernl/kpatch/: eegcc_as210 | eegcc296 | bytes: first at tlbsrc+0x14 | breaks |
 | src/sce/libm/: the row | dropped: src/sce/ holds | bytes: first at _start+0x11d; symbols: lacks fabs; 5898 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
 | src/sce/libm/: -G 0 | dropped | bytes: first at _start+0x11c; symbols: lacks half, invpio2, pio2_1 and 9 more; adds .lit4, .sdata; 5952 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
 | src/sce/libm/: -G 0 | -G 8 | bytes: first at _start+0x11c; symbols: lacks half, invpio2, pio2_1 and 9 more; adds .lit4, .sdata; 5952 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
@@ -293,14 +323,14 @@ a whole.
 | src/sce/libm/: -O2 | -Os | bytes: first at _start+0x11c; symbols: 5883 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libm/: -g | dropped | bytes: first at _start+0x11c; symbols: 5926 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | needed |
 | src/sce/libm/: -fno-builtin | dropped | bytes: first at _start+0x11d; symbols: lacks fabs; 5816 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
-| src/sce/libm/: eegcc296 | eegcc | bytes: first at _start+0x11c; symbols: 5890 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
+| src/sce/libm/: eegcc296 | eegcc | bytes: first at _start+0x11c; symbols: 5890 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libm/: eegcc296 | eegcc_as210 | bytes: first at _start+0x11c; symbols: 5892 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libmpeg/: the row | dropped: src/sce/ holds | bytes: first at _start+0x1e0; symbols: 4226 with another value, size or binding; .line: differs; .debug: differs | needed |
 | src/sce/libmpeg/: -O2 | dropped | bytes: first at _start+0x114; symbols: adds _stopIpu, _uncachedAddr; 6788 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | needed |
 | src/sce/libmpeg/: -O2 | -O1 | bytes: first at _start+0x11d; symbols: 6701 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libmpeg/: -O2 | -O3 | bytes: first at _start+0x114; symbols: lacks _RefImageInit, _decode_motion_vector, _doCSC and 3 more; 6774 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 | src/sce/libmpeg/: -O2 | -Os | bytes: first at _start+0x11d; symbols: 6767 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| src/sce/libmpeg/: eegcc_as210 | eegcc | bytes: first at _start+0x1e0; symbols: 4226 with another value, size or binding; .line: differs; .debug: differs | needed |
+| src/sce/libmpeg/: eegcc_as210 | eegcc | bytes: first at _start+0x1e0; symbols: 4226 with another value, size or binding; .line: differs; .debug: differs | breaks |
 | src/sce/libmpeg/: eegcc_as210 | eegcc296 | bytes: first at _start+0x11d; symbols: 6614 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
 <!-- /flags -->
 
@@ -320,6 +350,64 @@ code then differs:
 | kor: compiled_before src/MiniGame/sgh/sghKoma.c | taken out | bytes: 4 functions: KnMenuModel.c: KnMenuModelMng_Draw; MenuItem.c: MenuItemMng_Update; Title.c: SetScreenPointLight; sghKoma.c: __sghKoma_AnimeMove | breaks |
 <!-- /process -->
 
+### What the compilers say of a tie
+
+The depth of the inliner, from a chain of calls of our own; and two functions that
+the image holds twice, in the game and in the movie library: the game's text, under
+each of three builds, against both copies.
+
+<!-- builds -->
+8 rows, 0 untested: 8 read
+
+| Item | Test | What differs | Verdict |
+| --- | --- | --- | --- |
+| the depth of `-inline auto,deferred,bottomup`, 3.0b38-030307 | 12 functions, each calling the next, with level=0 to 8 | the code without a level: 0, 8; other code: 1, 2, 3, 4, 5, 6, 7 | read |
+| the depth of `-inline auto,deferred,bottomup`, 3.0b52-030722 | 12 functions, each calling the next, with level=0 to 8 | the code without a level: 0, 8; other code: 1, 2, 3, 4, 5, 6, 7 | read |
+| the game's text of FontInitTable | compiled by 3.0b38-030307 | against the library's MmoFontInitTable: 19 of 81 words differ; against the game's own: equal | read |
+| the game's text of FontInitTable | compiled by 3.0b50-030527 | against the library's MmoFontInitTable: equal; against the game's own: 19 of 81 words differ | read |
+| the game's text of FontInitTable | compiled by 3.0b52-030722 | against the library's MmoFontInitTable: equal; against the game's own: 19 of 81 words differ | read |
+| the game's text of FontReplaceUnicode | compiled by 3.0b38-030307 | against the library's MmoFontReplaceUnicode: 29 of 182 words differ; against the game's own: equal | read |
+| the game's text of FontReplaceUnicode | compiled by 3.0b50-030527 | against the library's MmoFontReplaceUnicode: 29 of 182 words differ; against the game's own: equal | read |
+| the game's text of FontReplaceUnicode | compiled by 3.0b52-030722 | against the library's MmoFontReplaceUnicode: equal; against the game's own: 29 of 182 words differ | read |
+<!-- /builds -->
+
+## The other targets
+
+Each test that differs in nothing but the counter on `aug2`, on the four others; and each
+test that only another target's text has. A row that ties there too is counted and
+not listed: it stands in the table of its own part. "Not in its text": the target has other text at that place.
+
+<!-- others -->
+392 rows, 0 untested: 368 TIES, 24 breaks
+
+| Item | Test | What differs | Verdict |
+| --- | --- | --- | --- |
+| flags: src/: -inline auto,deferred,bottomup | without bottomup | usa: bytes: first at 0x100124; .reginfo: differs; pal: bytes: first at 0x100124; .reginfo: differs; jpn: bytes: first at 0x100124; .reginfo: differs; kor: bytes: first at 0x100124; .reginfo: differs | breaks |
+| link: . = ALIGN(0x80); (ahead of * (.rdata)) | 0x80 to 0x40 | kor: bytes: first at 0x100124; .reginfo: differs; nothing: usa, pal, jpn | breaks |
+| link: . = ALIGN(0x80); (ahead of _fbss = .;) | 0x80 to 0x40 | jpn: bytes: first at 0x100124; nothing: usa, pal, kor | breaks |
+| texts: the body of SND_CHECK (src/Sound/Snd.h) | 5 messages | usa: bytes: __sghKoma_AnimeMove; nothing: pal, jpn, kor | breaks |
+| texts: the body of SND_CHECK (src/Sound/Snd.h) | 6 messages | usa: bytes: __sghKoma_AnimeMove; nothing: pal, jpn, kor | breaks |
+| texts: the body of SND_CHECK (src/Sound/Snd.h) | 7 messages | usa: bytes: __sghKoma_AnimeMove; nothing: pal, jpn, kor | breaks |
+| texts: the body of SND_CHECK (src/Sound/Snd.h) | 8 messages | usa: bytes: __sghKoma_AnimeMove; nothing: pal, jpn, kor | breaks |
+| texts: the initialiser of paMap_w in sghKoma_UpdatePos (src/MiniGame/sgh/sghKoma.c) | a statement behind the declarations | usa: bytes: __sghKoma_AnimeMove; nothing: pal, jpn, kor | breaks |
+| texts: the initialiser of i in sghKoma_UpdatePos (src/MiniGame/sgh/sghKoma.c) | a statement behind the declarations | usa: bytes: __sghKoma_AnimeMove; nothing: pal, jpn, kor | breaks |
+| texts: the alignment of s_aFadeInfo (src/Sound/SndVoice.c) | 32 | jpn: bytes: first at 0x12476c; nothing: usa, pal, kor | breaks |
+| linkage: MenuItemMng_GetPacketBuf (src/menu/MenuItem.c) | `static`; nothing in its file calls it | usa: bytes: MenuItemMng_Update; jpn: bytes: MenuItemMng_Draw, MenuItemMng_Update; nothing: pal, kor | breaks |
+| helpers: StartMovie (src/Movie.c) | a macro | pal: bytes: SetKuonMovie; nothing: usa, jpn, kor | breaks |
+| link: -keeplocal off | taken out (not in aug2's text) | usa: symbols: adds #, $L10, $L11 and 5050 more; .shstrtab: differs; .relmain: differs; ELF header: e_shnum; pal: symbols: adds #, $L10, $L11 and 5058 more; .shstrtab: differs; .relmain: differs; ELF header: e_shnum; jpn: symbols: adds #, $L10, $L11 and 5031 more; .shstrtab: differs; .relmain: differs; ELF header: e_shnum; kor: symbols: adds #, $L10, $L11 and 5031 more; .shstrtab: differs; .relmain: differs; ELF header: e_shnum | breaks |
+| flags: the game: mwcc | 3.0b38-030307 (not in aug2's text) | pal: bytes: first at 0x100124; .reginfo: differs; usa: not in its text; jpn: not in its text; kor: not in its text | breaks |
+| helpers: StartupMovie (src/Movie.c) | a macro with a local for each argument (not in aug2's text) | pal: bytes: SetKuonMovie; usa: not in its text; jpn: not in its text; kor: not in its text | breaks |
+| link: _stack = 0xFFFFFFFF; | taken out (not in aug2's text) | jpn: link: Undefined : "_stack" # Referenced from "_start" in src__sce__crt0__crt0.o; usa: not in its text; pal: not in its text; kor: not in its text | breaks |
+| link: _stack = 0xFFFFFFFF; | 0xFFFFFFFF to 0xffffffef (not in aug2's text) | jpn: bytes: first at 0x1001b0; usa: not in its text; pal: not in its text; kor: not in its text | breaks |
+| link: _stack = 0xFFFFFFFF; | 0xFFFFFFFF to 0x10000000f (not in aug2's text) | jpn: bytes: first at 0x1001b0; usa: not in its text; pal: not in its text; kor: not in its text | breaks |
+| link: _heap_size = 0xFFFFFFFF; | taken out (not in aug2's text) | jpn: link: Undefined : "_heap_size" # Referenced from "_start" in src__sce__crt0__crt0.o; usa: not in its text; pal: not in its text; kor: not in its text | breaks |
+| link: _heap_size = 0xFFFFFFFF; | 0xFFFFFFFF to 0xffffffef (not in aug2's text) | jpn: bytes: first at 0x1001dc; usa: not in its text; pal: not in its text; kor: not in its text | breaks |
+| link: _heap_size = 0xFFFFFFFF; | 0xFFFFFFFF to 0x10000000f (not in aug2's text) | jpn: bytes: first at 0x1001dc; usa: not in its text; pal: not in its text; kor: not in its text | breaks |
+| helpers: IsMBFirst (src/Msg.c) | a macro (not in aug2's text) | jpn: bytes: MsgMng_Update; usa: not in its text; pal: not in its text; kor: not in its text | breaks |
+| helpers: MGTutorialMenuText (src/MiniGame/GameFunc.c) | a macro (not in aug2's text) | jpn: bytes: first at 0x1a29a8; usa: not in its text; pal: not in its text; kor: not in its text | breaks |
+| helpers: MGTutorialMenuText (src/MiniGame/GameFunc.c) | a macro with a local for each argument (not in aug2's text) | jpn: bytes: first at 0x1a29a8; usa: not in its text; pal: not in its text; kor: not in its text | breaks |
+<!-- /others -->
+
 ## The exceptions of the checkers
 
 Each site of each row of `tools/dev_native_allow.txt` outside the game (the 30
@@ -328,7 +416,7 @@ The item names the instructions C cannot spell and the registers the statement
 names itself.
 
 <!-- allow -->
-244 rows, 0 untested: 175 breaks, 69 TIES
+175 rows, 0 untested: 175 breaks
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
@@ -363,11 +451,10 @@ names itself.
 | sce/libkernl/timer.c:73 SetT2: mtc0, sync.p, eret | taken out | bytes: first at _start+0x200; symbols: 3642 with another value, size or binding; .line: differs; .debug: differs | breaks |
 | sce/libkernl/timer.c:73 SetT2: mtc0, sync.p, eret | without .set noreorder | bytes: first at gcc2_compiled.+0x64; symbols: 1 with another value, size or binding | breaks |
 | sce/libkernl/timer.c:367 GetSystemTime: beqz, daddiu, dsllv; names $0, $8, $9, $10 | taken out | bytes: first at _start+0x11c; symbols: 5905 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| sce/libkernl/timer.c:367 GetSystemTime: beqz, daddiu, dsllv; names $0, $8, $9, $10 | no clobber list | nothing | TIES |
 | sce/libkernl/timer.c:367 GetSystemTime: beqz, daddiu, dsllv; names $0, $8, $9, $10 | without .set noreorder | bytes: first at iGetTimerSystemTime+0x1c; symbols: 2 with another value, size or binding | breaks |
 | sce/libkernl/timer.c:336 cbTimerHandler: names $28 | taken out | bytes: first at cbTimerHandler+0x3c; symbols: 1 with another value, size or binding | breaks |
-| sce/libkernl/timer.c:692 iSetTimerHandler: names $28 | taken out | bytes: first at _start+0x208; symbols: 711 with another value, size or binding | breaks |
-| sce/libkernl/timer.c:692 iSetTimerHandler: names $28 | no clobber list | bytes: first at _start+0x208; symbols: 711 with another value, size or binding | breaks |
+| sce/libkernl/timer.c:691 iSetTimerHandler: names $28 | taken out | bytes: first at _start+0x208; symbols: 711 with another value, size or binding | breaks |
+| sce/libkernl/timer.c:691 iSetTimerHandler: names $28 | no clobber list | bytes: first at _start+0x208; symbols: 711 with another value, size or binding | breaks |
 | include/sce/gpreg.h:14 GetGp: names $28 | taken out | bytes: first at _start+0x11c; symbols: 6109 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
 | include/sce/gpreg.h:14 GetGp: names $28 | no clobber list | bytes: first at _start+0x11c; symbols: 6115 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
 | include/sce/gpreg.h:23 SetGp: names $28 | taken out | bytes: first at _start+0x11d; symbols: 6196 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
@@ -379,182 +466,117 @@ names itself.
 | sce/libcdvd/cdvd000.c:261 : names $28 | taken out | bytes: first at _start+0x208; symbols: 638 with another value, size or binding; .relmain: differs | breaks |
 | sce/libcdvd/cdvd000.c:274 _sceCd_Poff_Intr: names $28 | taken out | bytes: first at _start+0x200; symbols: 3538 with another value, size or binding; .line: differs; .debug: differs; .relmain: differs | breaks |
 | sce/libmpeg/pack.c:209 sceMpegDemuxPssRing: names $28 | taken out | bytes: first at gcc2_compiled.+0xcc; symbols: 90 with another value, size or binding | breaks |
-| sce/libmpeg/pack.c:209 sceMpegDemuxPssRing: names $28 | no clobber list | nothing | TIES |
-| sce/libmpeg/pack.c:225 sceMpegDemuxPssRing: names $28 | taken out | bytes: first at gcc2_compiled.+0xcc; symbols: 90 with another value, size or binding | breaks |
-| sce/libmpeg/pack.c:225 sceMpegDemuxPssRing: names $28 | no clobber list | nothing | TIES |
-| sce/libmpeg/pack.c:214 sceMpegDemuxPssRing: names $28 | taken out | bytes: first at sceMpegDemuxPssRing+0x13e | breaks |
-| sce/libmpeg/pack.c:214 sceMpegDemuxPssRing: names $28 | no clobber list | nothing | TIES |
-| sce/libmpeg/pack.c:230 sceMpegDemuxPssRing: names $28 | taken out | bytes: first at gcc2_compiled.+0xcc; symbols: 90 with another value, size or binding | breaks |
-| sce/libmpeg/pack.c:230 sceMpegDemuxPssRing: names $28 | no clobber list | nothing | TIES |
-| sce/libmpeg/pack.c:269 sceMpegAddStrCallback: names $28 | taken out | bytes: first at gcc2_compiled.+0xcc; symbols: 88 with another value, size or binding | breaks |
-| sce/libmpeg/pack.c:269 sceMpegAddStrCallback: names $28 | no clobber list | bytes: first at sceMpegAddStrCallback+0x46; symbols: 1 with another value, size or binding | breaks |
+| sce/libmpeg/pack.c:224 sceMpegDemuxPssRing: names $28 | taken out | bytes: first at gcc2_compiled.+0xcc; symbols: 90 with another value, size or binding | breaks |
+| sce/libmpeg/pack.c:213 sceMpegDemuxPssRing: names $28 | taken out | bytes: first at sceMpegDemuxPssRing+0x13e | breaks |
+| sce/libmpeg/pack.c:226 sceMpegDemuxPssRing: names $28 | taken out | bytes: first at gcc2_compiled.+0xcc; symbols: 90 with another value, size or binding | breaks |
+| sce/libmpeg/pack.c:265 sceMpegAddStrCallback: names $28 | taken out | bytes: first at gcc2_compiled.+0xcc; symbols: 88 with another value, size or binding | breaks |
+| sce/libmpeg/pack.c:265 sceMpegAddStrCallback: names $28 | no clobber list | bytes: first at sceMpegAddStrCallback+0x46; symbols: 1 with another value, size or binding | breaks |
 | sce/libmpeg/mpeg.c:235 sceMpegAddCallback: names $28 | taken out | bytes: first at gcc2_compiled.+0xcc; symbols: 67 with another value, size or binding | breaks |
-| sce/libmpeg/mpeg.c:235 sceMpegAddCallback: names $28 | no clobber list | nothing | TIES |
 | sce/libmpeg/mpeg.c:250 _dispatchMpegCallback: names $28 | taken out | bytes: first at gcc2_compiled.+0xcc; symbols: 66 with another value, size or binding | breaks |
 | sce/libmpeg/mpeg.c:250 _dispatchMpegCallback: names $28 | no clobber list | bytes: first at gcc2_compiled.+0xcc; symbols: 66 with another value, size or binding | breaks |
 | sce/libmpeg/mpeg.c:255 _dispatchMpegCallback: names $28 | taken out | bytes: first at gcc2_compiled.+0xcc; symbols: 66 with another value, size or binding | breaks |
-| sce/libmpeg/mpeg.c:255 _dispatchMpegCallback: names $28 | no clobber list | nothing | TIES |
 | sce/libmpeg/mpc.c:325 _rix_000: mtsab, addi, qfsrv, pextlb and 2 more; names $0, $5, $6, $7 | taken out | bytes: first at _start+0x11c; symbols: 6530 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:325 _rix_000: mtsab, addi, qfsrv, pextlb and 2 more; names $0, $5, $6, $7 | no clobber list | nothing | TIES |
 | sce/libmpeg/mpc.c:325 _rix_000: mtsab, addi, qfsrv, pextlb and 2 more; names $0, $5, $6, $7 | without .set noreorder | bytes: first at _rix_000+0x48 | breaks |
-| sce/libmpeg/mpc.c:364 _ri0_000: mtsab, pcpyld, qfsrv, pextlb and 2 more; names $0, $5, $6, $7 | taken out | bytes: first at _start+0x11c; symbols: 6529 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:364 _ri0_000: mtsab, pcpyld, qfsrv, pextlb and 2 more; names $0, $5, $6, $7 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:364 _ri0_000: mtsab, pcpyld, qfsrv, pextlb and 2 more; names $0, $5, $6, $7 | without .set noreorder | bytes: first at _ri0_000+0x48 | breaks |
-| sce/libmpeg/mpc.c:411 _rix_001: pnor, psrlh, mtsab, qfsrv and 6 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6603 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:411 _rix_001: pnor, psrlh, mtsab, qfsrv and 6 more; names $0, $2, $3, $5 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:411 _rix_001: pnor, psrlh, mtsab, qfsrv and 6 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _rix_001+0x38 | breaks |
-| sce/libmpeg/mpc.c:466 _ri0_001: pnor, psrlh, mtsab, pcpyld and 7 more; names $0, $5, $6, $7 | taken out | bytes: first at _start+0x11d; symbols: 6602 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:466 _ri0_001: pnor, psrlh, mtsab, pcpyld and 7 more; names $0, $5, $6, $7 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:466 _ri0_001: pnor, psrlh, mtsab, pcpyld and 7 more; names $0, $5, $6, $7 | without .set noreorder | bytes: first at _ri0_001+0x3c; symbols: 1 with another value, size or binding | breaks |
-| sce/libmpeg/mpc.c:528 _rix_010: pnor, psrlh, mtsab, qfsrv and 5 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6601 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:528 _rix_010: pnor, psrlh, mtsab, qfsrv and 5 more; names $0, $2, $3, $5 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:528 _rix_010: pnor, psrlh, mtsab, qfsrv and 5 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _rix_010+0x80 | breaks |
-| sce/libmpeg/mpc.c:580 _ri0_010: pnor, psrlh, pcpyld, mtsab and 5 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6600 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:580 _ri0_010: pnor, psrlh, pcpyld, mtsab and 5 more; names $0, $2, $3, $5 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:580 _ri0_010: pnor, psrlh, pcpyld, mtsab and 5 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _ri0_010+0x6c | breaks |
-| sce/libmpeg/mpc.c:636 _rix_011: pnor, psrlh, psllh, mtsab and 7 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6604 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:636 _rix_011: pnor, psrlh, psllh, mtsab and 7 more; names $0, $2, $3, $5 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:636 _rix_011: pnor, psrlh, psllh, mtsab and 7 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _rix_011+0x58 | breaks |
-| sce/libmpeg/mpc.c:708 _ri0_011: pnor, psrlh, psllh, pcpyld and 8 more; names $0, $5, $6, $7 | taken out | bytes: first at _start+0x11d; symbols: 6603 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:708 _ri0_011: pnor, psrlh, psllh, pcpyld and 8 more; names $0, $5, $6, $7 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:708 _ri0_011: pnor, psrlh, psllh, pcpyld and 8 more; names $0, $5, $6, $7 | without .set noreorder | bytes: first at _ri0_011+0x54; symbols: 1 with another value, size or binding | breaks |
-| sce/libmpeg/mpc.c:782 _rix_100: mtsab, qfsrv, pextlb, pextub and 5 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11c; symbols: 6522 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:782 _rix_100: mtsab, qfsrv, pextlb, pextub and 5 more; names $0, $2, $3, $5 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:782 _rix_100: mtsab, qfsrv, pextlb, pextub and 5 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _rix_100+0x70 | breaks |
-| sce/libmpeg/mpc.c:830 _ri0_100: mtsab, pcpyld, qfsrv, pextlb and 5 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6596 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:830 _ri0_100: mtsab, pcpyld, qfsrv, pextlb and 5 more; names $0, $2, $3, $5 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:830 _ri0_100: mtsab, pcpyld, qfsrv, pextlb and 5 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _ri0_100+0x60 | breaks |
-| sce/libmpeg/mpc.c:883 _rix_101: pnor, psrlh, mtsab, qfsrv and 7 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6595 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:883 _rix_101: pnor, psrlh, mtsab, qfsrv and 7 more; names $0, $2, $3, $5 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:883 _rix_101: pnor, psrlh, mtsab, qfsrv and 7 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _rix_101+0x38 | breaks |
-| sce/libmpeg/mpc.c:948 _ri0_101: pnor, psrlh, mtsab, pcpyld and 8 more; names $0, $5, $6, $7 | taken out | bytes: first at _start+0x11d; symbols: 6594 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:948 _ri0_101: pnor, psrlh, mtsab, pcpyld and 8 more; names $0, $5, $6, $7 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:948 _ri0_101: pnor, psrlh, mtsab, pcpyld and 8 more; names $0, $5, $6, $7 | without .set noreorder | bytes: first at _ri0_101+0x3c; symbols: 1 with another value, size or binding | breaks |
-| sce/libmpeg/mpc.c:1016 _rix_110: pnor, psrlh, mtsab, qfsrv and 6 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6593 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:1016 _rix_110: pnor, psrlh, mtsab, qfsrv and 6 more; names $0, $2, $3, $5 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:1016 _rix_110: pnor, psrlh, mtsab, qfsrv and 6 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _rix_110+0xa8 | breaks |
-| sce/libmpeg/mpc.c:1078 _ri0_110: pnor, psrlh, pcpyld, mtsab and 6 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6592 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:1078 _ri0_110: pnor, psrlh, pcpyld, mtsab and 6 more; names $0, $2, $3, $5 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:1078 _ri0_110: pnor, psrlh, pcpyld, mtsab and 6 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _ri0_110+0x84 | breaks |
-| sce/libmpeg/mpc.c:1140 _rix_111: pnor, psrlh, psllh, mtsab and 7 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6596 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:1140 _rix_111: pnor, psrlh, psllh, mtsab and 7 more; names $0, $2, $3, $5 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:1140 _rix_111: pnor, psrlh, psllh, mtsab and 7 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _rix_111+0x58 | breaks |
-| sce/libmpeg/mpc.c:1222 _ri0_111: pnor, psrlh, psllh, pcpyld and 9 more; names $0, $5, $6, $7 | taken out | bytes: first at _start+0x11d; symbols: 6595 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libmpeg/mpc.c:1222 _ri0_111: pnor, psrlh, psllh, pcpyld and 9 more; names $0, $5, $6, $7 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:1222 _ri0_111: pnor, psrlh, psllh, pcpyld and 9 more; names $0, $5, $6, $7 | without .set noreorder | bytes: first at _ri0_111+0x54; symbols: 1 with another value, size or binding | breaks |
-| sce/libmpeg/mpc.c:1303 _copyAddRefImage: addi, paddh, pminh, pmaxh and 2 more; names $0, $2, $8, $9 | taken out | bytes: first at _start+0x11c; symbols: 6511 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| sce/libmpeg/mpc.c:1303 _copyAddRefImage: addi, paddh, pminh, pmaxh and 2 more; names $0, $2, $8, $9 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:1303 _copyAddRefImage: addi, paddh, pminh, pmaxh and 2 more; names $0, $2, $8, $9 | without .set noreorder | bytes: first at gcc2_compiled.+0xcc; symbols: 159 with another value, size or binding | breaks |
-| sce/libmpeg/mpc.c:1335 _copyRefImage: addi, pminh, pmaxh, ppacb and 1 more; names $0, $8, $9, $10 | taken out | link: ### mwldps2.exe Linker Error: | breaks |
-| sce/libmpeg/mpc.c:1335 _copyRefImage: addi, pminh, pmaxh, ppacb and 1 more; names $0, $8, $9, $10 | no clobber list | nothing | TIES |
-| sce/libmpeg/mpc.c:1335 _copyRefImage: addi, pminh, pmaxh, ppacb and 1 more; names $0, $8, $9, $10 | without .set noreorder | bytes: first at _copyRefImage+0x34 | breaks |
-| sce/libmpeg/mpc.c:2607 dmaRefImage: the symbol's type and size | without the section | symbols: 1 with another value, size or binding | breaks |
-| sce/libmpeg/mpc.c:2607 dmaRefImage: the symbol's type and size | without the alignment | bytes: first at dmaRefImage+0x24; symbols: 8 with another value, size or binding | breaks |
-| sce/libmpeg/mpc.c:2607 dmaRefImage: the symbol's type and size | no attribute | bytes: first at dmaRefImage+0x24; symbols: 8 with another value, size or binding | breaks |
+| sce/libmpeg/mpc.c:362 _ri0_000: mtsab, pcpyld, qfsrv, pextlb and 2 more; names $0, $5, $6, $7 | taken out | bytes: first at _start+0x11c; symbols: 6529 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libmpeg/mpc.c:362 _ri0_000: mtsab, pcpyld, qfsrv, pextlb and 2 more; names $0, $5, $6, $7 | without .set noreorder | bytes: first at _ri0_000+0x48 | breaks |
+| sce/libmpeg/mpc.c:407 _rix_001: pnor, psrlh, mtsab, qfsrv and 6 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6603 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libmpeg/mpc.c:407 _rix_001: pnor, psrlh, mtsab, qfsrv and 6 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _rix_001+0x38 | breaks |
+| sce/libmpeg/mpc.c:460 _ri0_001: pnor, psrlh, mtsab, pcpyld and 7 more; names $0, $5, $6, $7 | taken out | bytes: first at _start+0x11d; symbols: 6602 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libmpeg/mpc.c:460 _ri0_001: pnor, psrlh, mtsab, pcpyld and 7 more; names $0, $5, $6, $7 | without .set noreorder | bytes: first at _ri0_001+0x3c; symbols: 1 with another value, size or binding | breaks |
+| sce/libmpeg/mpc.c:520 _rix_010: pnor, psrlh, mtsab, qfsrv and 5 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6601 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libmpeg/mpc.c:520 _rix_010: pnor, psrlh, mtsab, qfsrv and 5 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _rix_010+0x80 | breaks |
+| sce/libmpeg/mpc.c:570 _ri0_010: pnor, psrlh, pcpyld, mtsab and 5 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6600 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libmpeg/mpc.c:570 _ri0_010: pnor, psrlh, pcpyld, mtsab and 5 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _ri0_010+0x6c | breaks |
+| sce/libmpeg/mpc.c:624 _rix_011: pnor, psrlh, psllh, mtsab and 7 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6604 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libmpeg/mpc.c:624 _rix_011: pnor, psrlh, psllh, mtsab and 7 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _rix_011+0x58 | breaks |
+| sce/libmpeg/mpc.c:694 _ri0_011: pnor, psrlh, psllh, pcpyld and 8 more; names $0, $5, $6, $7 | taken out | bytes: first at _start+0x11d; symbols: 6603 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libmpeg/mpc.c:694 _ri0_011: pnor, psrlh, psllh, pcpyld and 8 more; names $0, $5, $6, $7 | without .set noreorder | bytes: first at _ri0_011+0x54; symbols: 1 with another value, size or binding | breaks |
+| sce/libmpeg/mpc.c:766 _rix_100: mtsab, qfsrv, pextlb, pextub and 5 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11c; symbols: 6522 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libmpeg/mpc.c:766 _rix_100: mtsab, qfsrv, pextlb, pextub and 5 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _rix_100+0x70 | breaks |
+| sce/libmpeg/mpc.c:812 _ri0_100: mtsab, pcpyld, qfsrv, pextlb and 5 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6596 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libmpeg/mpc.c:812 _ri0_100: mtsab, pcpyld, qfsrv, pextlb and 5 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _ri0_100+0x60 | breaks |
+| sce/libmpeg/mpc.c:863 _rix_101: pnor, psrlh, mtsab, qfsrv and 7 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6595 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libmpeg/mpc.c:863 _rix_101: pnor, psrlh, mtsab, qfsrv and 7 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _rix_101+0x38 | breaks |
+| sce/libmpeg/mpc.c:926 _ri0_101: pnor, psrlh, mtsab, pcpyld and 8 more; names $0, $5, $6, $7 | taken out | bytes: first at _start+0x11d; symbols: 6594 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libmpeg/mpc.c:926 _ri0_101: pnor, psrlh, mtsab, pcpyld and 8 more; names $0, $5, $6, $7 | without .set noreorder | bytes: first at _ri0_101+0x3c; symbols: 1 with another value, size or binding | breaks |
+| sce/libmpeg/mpc.c:992 _rix_110: pnor, psrlh, mtsab, qfsrv and 6 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6593 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libmpeg/mpc.c:992 _rix_110: pnor, psrlh, mtsab, qfsrv and 6 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _rix_110+0xa8 | breaks |
+| sce/libmpeg/mpc.c:1052 _ri0_110: pnor, psrlh, pcpyld, mtsab and 6 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6592 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libmpeg/mpc.c:1052 _ri0_110: pnor, psrlh, pcpyld, mtsab and 6 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _ri0_110+0x84 | breaks |
+| sce/libmpeg/mpc.c:1112 _rix_111: pnor, psrlh, psllh, mtsab and 7 more; names $0, $2, $3, $5 | taken out | bytes: first at _start+0x11d; symbols: 6596 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libmpeg/mpc.c:1112 _rix_111: pnor, psrlh, psllh, mtsab and 7 more; names $0, $2, $3, $5 | without .set noreorder | bytes: first at _rix_111+0x58 | breaks |
+| sce/libmpeg/mpc.c:1192 _ri0_111: pnor, psrlh, psllh, pcpyld and 9 more; names $0, $5, $6, $7 | taken out | bytes: first at _start+0x11d; symbols: 6595 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libmpeg/mpc.c:1192 _ri0_111: pnor, psrlh, psllh, pcpyld and 9 more; names $0, $5, $6, $7 | without .set noreorder | bytes: first at _ri0_111+0x54; symbols: 1 with another value, size or binding | breaks |
+| sce/libmpeg/mpc.c:1271 _copyAddRefImage: addi, paddh, pminh, pmaxh and 2 more; names $0, $2, $8, $9 | taken out | bytes: first at _start+0x11c; symbols: 6511 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| sce/libmpeg/mpc.c:1271 _copyAddRefImage: addi, paddh, pminh, pmaxh and 2 more; names $0, $2, $8, $9 | without .set noreorder | bytes: first at gcc2_compiled.+0xcc; symbols: 159 with another value, size or binding | breaks |
+| sce/libmpeg/mpc.c:1302 _copyRefImage: addi, pminh, pmaxh, ppacb and 1 more; names $0, $8, $9, $10 | taken out | link: ### mwldps2.exe Linker Error: | breaks |
+| sce/libmpeg/mpc.c:1302 _copyRefImage: addi, pminh, pmaxh, ppacb and 1 more; names $0, $8, $9, $10 | without .set noreorder | bytes: first at _copyRefImage+0x34 | breaks |
+| sce/libmpeg/mpc.c:2573 dmaRefImage: the symbol's type and size | without the section | symbols: 1 with another value, size or binding | breaks |
+| sce/libmpeg/mpc.c:2573 dmaRefImage: the symbol's type and size | without the alignment | bytes: first at dmaRefImage+0x24; symbols: 8 with another value, size or binding | breaks |
+| sce/libmpeg/mpc.c:2573 dmaRefImage: the symbol's type and size | no attribute | bytes: first at dmaRefImage+0x24; symbols: 8 with another value, size or binding | breaks |
 | sce/libvu0/libvu0.c:15 sceVu0ApplyMatrix: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 2 more | taken out | bytes: first at _start+0x11c; symbols: 6590 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:15 sceVu0ApplyMatrix: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 2 more | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:69 sceVu0OuterProduct: lqc2, vopmula.xyz, vopmsub.xyz, vsub.w and 1 more | taken out | bytes: first at _start+0x11c; symbols: 6590 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:69 sceVu0OuterProduct: lqc2, vopmula.xyz, vopmsub.xyz, vsub.w and 1 more | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:112 sceVu0Normalize: lqc2, vmul.xyz, vaddy.x, vaddz.x and 8 more | taken out | bytes: first at _start+0x11c; symbols: 6585 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:112 sceVu0Normalize: lqc2, vmul.xyz, vaddy.x, vaddz.x and 8 more | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:278 sceVu0AddVector: lqc2, vadd.xyzw, sqc2 | taken out | bytes: first at _start+0x11c; symbols: 6582 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:278 sceVu0AddVector: lqc2, vadd.xyzw, sqc2 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:295 sceVu0SubVector: lqc2, vsub.xyzw, sqc2 | taken out | bytes: first at _start+0x11c; symbols: 6581 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:295 sceVu0SubVector: lqc2, vsub.xyzw, sqc2 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:312 sceVu0MulVector: lqc2, vmul.xyzw, sqc2 | taken out | bytes: first at _start+0x11c; symbols: 6580 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:312 sceVu0MulVector: lqc2, vmul.xyzw, sqc2 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:408 sceVu0FTOI4Vector: lqc2, vftoi4.xyzw, sqc2 | taken out | bytes: first at sceVu0FTOI4Vector+0x0; symbols: 223 with another value, size or binding | breaks |
-| sce/libvu0/libvu0.c:408 sceVu0FTOI4Vector: lqc2, vftoi4.xyzw, sqc2 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:424 sceVu0FTOI0Vector: lqc2, vftoi0.xyzw, sqc2 | taken out | bytes: first at sceVu0FTOI0Vector+0x0; symbols: 222 with another value, size or binding | breaks |
-| sce/libvu0/libvu0.c:424 sceVu0FTOI0Vector: lqc2, vftoi0.xyzw, sqc2 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:440 sceVu0ITOF4Vector: lqc2, vitof4.xyzw, sqc2 | taken out | bytes: first at sceVu0ITOF4Vector+0x0; symbols: 221 with another value, size or binding | breaks |
-| sce/libvu0/libvu0.c:440 sceVu0ITOF4Vector: lqc2, vitof4.xyzw, sqc2 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:456 sceVu0ITOF0Vector: lqc2, vitof0.xyzw, sqc2 | taken out | bytes: first at sceVu0ITOF0Vector+0x0; symbols: 220 with another value, size or binding | breaks |
-| sce/libvu0/libvu0.c:456 sceVu0ITOF0Vector: lqc2, vitof0.xyzw, sqc2 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:38 sceVu0MulMatrix: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 3 more; names $0, $7 | taken out | bytes: first at _start+0x11c; symbols: lacks _loopMulMatrix; 6591 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:38 sceVu0MulMatrix: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 3 more; names $0, $7 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:38 sceVu0MulMatrix: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 3 more; names $0, $7 | without .set noreorder | bytes: first at _loopMulMatrix+0x24; symbols: 239 with another value, size or binding | breaks |
-| sce/libvu0/libvu0.c:89 sceVu0InnerProduct: lqc2, vmul.xyz, vaddy.x, vaddz.x and 1 more; names $2 | taken out | bytes: first at _start+0x11c; symbols: 6589 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:89 sceVu0InnerProduct: lqc2, vmul.xyz, vaddy.x, vaddz.x and 1 more; names $2 | no clobber list | bytes: first at sceVu0InnerProduct+0x20; symbols: 55 with another value, size or binding | breaks |
-| sce/libvu0/libvu0.c:89 sceVu0InnerProduct: lqc2, vmul.xyz, vaddy.x, vaddz.x and 1 more; names $2 | without .set noreorder | nothing | TIES |
-| sce/libvu0/libvu0.c:169 sceVu0InversMatrix: lqc2, vmove.xyzw, vsub.xyz, qmfc2 and 9 more; names $8, $9, $10, $11 | taken out | bytes: first at _start+0x11c; symbols: 6589 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:169 sceVu0InversMatrix: lqc2, vmove.xyzw, vsub.xyz, qmfc2 and 9 more; names $8, $9, $10, $11 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:169 sceVu0InversMatrix: lqc2, vmove.xyzw, vsub.xyz, qmfc2 and 9 more; names $8, $9, $10, $11 | without .set noreorder | nothing | TIES |
-| sce/libvu0/libvu0.c:210 sceVu0DivVector: lqc2, qmtc2, vdiv, vwaitq and 2 more; names $8 | taken out | bytes: first at _start+0x11c; symbols: 6585 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:210 sceVu0DivVector: lqc2, qmtc2, vdiv, vwaitq and 2 more; names $8 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:210 sceVu0DivVector: lqc2, qmtc2, vdiv, vwaitq and 2 more; names $8 | without .set noreorder | nothing | TIES |
-| sce/libvu0/libvu0.c:232 sceVu0DivVectorXYZ: lqc2, qmtc2, vdiv, vwaitq and 2 more; names $8 | taken out | bytes: first at _start+0x11c; symbols: 6584 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:232 sceVu0DivVectorXYZ: lqc2, qmtc2, vdiv, vwaitq and 2 more; names $8 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:232 sceVu0DivVectorXYZ: lqc2, qmtc2, vdiv, vwaitq and 2 more; names $8 | without .set noreorder | nothing | TIES |
-| sce/libvu0/libvu0.c:254 sceVu0InterVector: lqc2, qmtc2, vaddw.x, vsub.x and 3 more; names $8 | taken out | bytes: first at _start+0x11c; symbols: 6583 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:254 sceVu0InterVector: lqc2, qmtc2, vaddw.x, vsub.x and 3 more; names $8 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:254 sceVu0InterVector: lqc2, qmtc2, vaddw.x, vsub.x and 3 more; names $8 | without .set noreorder | nothing | TIES |
-| sce/libvu0/libvu0.c:329 sceVu0ScaleVector: lqc2, qmtc2, vmulx.xyzw, sqc2; names $8 | taken out | bytes: first at _start+0x11c; symbols: 6579 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:329 sceVu0ScaleVector: lqc2, qmtc2, vmulx.xyzw, sqc2; names $8 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:329 sceVu0ScaleVector: lqc2, qmtc2, vmulx.xyzw, sqc2; names $8 | without .set noreorder | nothing | TIES |
-| sce/libvu0/libvu0.c:496 _sceVu0ecossin: lqc2, vmr32.w, vaddx.x, vmul.x and 17 more; names $7, $8 | taken out | bytes: first at _start+0x11c; symbols: lacks S5432, _ecossin_01, _ecossin_02; 6569 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| sce/libvu0/libvu0.c:496 _sceVu0ecossin: lqc2, vmr32.w, vaddx.x, vmul.x and 17 more; names $7, $8 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:496 _sceVu0ecossin: lqc2, vmr32.w, vaddx.x, vmul.x and 17 more; names $7, $8 | without .set noreorder | bytes: first at _sceVu0ecossin+0x54 | breaks |
-| sce/libvu0/libvu0.c:541 sceVu0RotMatrixZ: qmtc2, vmove.xyzw, vsub.xyz, vmr32.xyzw and 12 more; names $0, $6, $7, $8 | taken out | bytes: first at _start+0x11d; symbols: lacks _RotMatrixZ_01, _RotMatrixZ_02, _loopRotMatrixZ; 6642 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| sce/libvu0/libvu0.c:541 sceVu0RotMatrixZ: qmtc2, vmove.xyzw, vsub.xyz, vmr32.xyzw and 12 more; names $0, $6, $7, $8 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:541 sceVu0RotMatrixZ: qmtc2, vmove.xyzw, vsub.xyz, vmr32.xyzw and 12 more; names $0, $6, $7, $8 | without .set noreorder | bytes: first at sceVu0RotMatrixZ+0x38; symbols: 215 with another value, size or binding | breaks |
-| sce/libvu0/libvu0.c:596 sceVu0RotMatrixX: qmtc2, vmove.xyzw, vaddw.x, vaddw.w and 12 more; names $0, $6, $7, $8 | taken out | bytes: first at _start+0x11d; symbols: lacks _RotMatrixX_01, _RotMatrixX_02, _loopRotMatrixX; 6638 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| sce/libvu0/libvu0.c:596 sceVu0RotMatrixX: qmtc2, vmove.xyzw, vaddw.x, vaddw.w and 12 more; names $0, $6, $7, $8 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:596 sceVu0RotMatrixX: qmtc2, vmove.xyzw, vaddw.x, vaddw.w and 12 more; names $0, $6, $7, $8 | without .set noreorder | bytes: first at sceVu0RotMatrixX+0x38; symbols: 211 with another value, size or binding | breaks |
-| sce/libvu0/libvu0.c:652 sceVu0RotMatrixY: qmtc2, vmove.xyzw, vaddw.y, vaddw.w and 12 more; names $0, $6, $7, $8 | taken out | bytes: first at _start+0x11d; symbols: lacks _RotMatrixY_01, _RotMatrixY_02, _loopRotMatrixY; 6634 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
-| sce/libvu0/libvu0.c:652 sceVu0RotMatrixY: qmtc2, vmove.xyzw, vaddw.y, vaddw.w and 12 more; names $0, $6, $7, $8 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:652 sceVu0RotMatrixY: qmtc2, vmove.xyzw, vaddw.y, vaddw.w and 12 more; names $0, $6, $7, $8 | without .set noreorder | bytes: first at sceVu0RotMatrixY+0x38; symbols: 207 with another value, size or binding | breaks |
-| sce/libvu0/libvu0.c:715 sceVu0ClampVector: lqc2, qmtc2, vmaxx.xyzw, vminix.xyzw and 1 more; names $8, $9 | taken out | bytes: first at _start+0x11c; symbols: 6554 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:715 sceVu0ClampVector: lqc2, qmtc2, vmaxx.xyzw, vminix.xyzw and 1 more; names $8, $9 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:715 sceVu0ClampVector: lqc2, qmtc2, vmaxx.xyzw, vminix.xyzw and 1 more; names $8, $9 | without .set noreorder | nothing | TIES |
-| sce/libvu0/libvu0.c:856 sceVu0RotTransPersN: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 9 more; names $0 | taken out | bytes: first at _start+0x11c; symbols: lacks _rotTPN, _rotTPN_loop; 6549 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:856 sceVu0RotTransPersN: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 9 more; names $0 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:856 sceVu0RotTransPersN: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 9 more; names $0 | without .set noreorder | bytes: first at _rotTPN_loop+0x1c; symbols: 1 with another value, size or binding | breaks |
-| sce/libvu0/libvu0.c:894 sceVu0RotTransPers: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 8 more | taken out | bytes: first at _start+0x11c; symbols: lacks _rotTP; 6547 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:894 sceVu0RotTransPers: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 8 more | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:894 sceVu0RotTransPers: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 8 more | without .set noreorder | bytes: first at sceVu0RotTransPers+0x58 | breaks |
-| sce/libvu0/libvu0.c:933 sceVu0InterVectorXYZ: lqc2, qmtc2, vmove.w, vaddw.x and 4 more; names $8 | taken out | bytes: first at _start+0x11c; symbols: 6542 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:933 sceVu0InterVectorXYZ: lqc2, qmtc2, vmove.w, vaddw.x and 4 more; names $8 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:933 sceVu0InterVectorXYZ: lqc2, qmtc2, vmove.w, vaddw.x and 4 more; names $8 | without .set noreorder | nothing | TIES |
-| sce/libvu0/libvu0.c:958 sceVu0ScaleVectorXYZ: lqc2, qmtc2, vmulx.xyz, sqc2; names $8 | taken out | bytes: first at _start+0x11c; symbols: 6541 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:958 sceVu0ScaleVectorXYZ: lqc2, qmtc2, vmulx.xyz, sqc2; names $8 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:958 sceVu0ScaleVectorXYZ: lqc2, qmtc2, vmulx.xyz, sqc2; names $8 | without .set noreorder | nothing | TIES |
-| sce/libvu0/libvu0.c:981 sceVu0ClipScreen: vsub.xyzw, lqc2, qmtc2, ctc2 and 4 more | taken out | bytes: first at _start+0x11c; symbols: 6540 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:981 sceVu0ClipScreen: vsub.xyzw, lqc2, qmtc2, ctc2 and 4 more | without .set noreorder | nothing | TIES |
-| sce/libvu0/libvu0.c:1015 sceVu0ClipScreen3: vsub.xyzw, lqc2, qmtc2, ctc2 and 4 more | taken out | bytes: first at _start+0x11c; symbols: 6542 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:1015 sceVu0ClipScreen3: vsub.xyzw, lqc2, qmtc2, ctc2 and 4 more | without .set noreorder | nothing | TIES |
-| sce/libvu0/libvu0.c:1055 sceVu0ClipAll: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 9 more; names $0 | taken out | bytes: first at _start+0x11d; symbols: lacks end_clip_all, loop_clip_all; 6614 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:1055 sceVu0ClipAll: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 9 more; names $0 | without .set noreorder | bytes: first at loop_clip_all+0x4c; symbols: 2 with another value, size or binding | breaks |
-| sce/libvu0/libvu0.c:139 sceVu0TransposeMatrix: pextlw, pextuw, pcpyld, pcpyud; names $8, $9, $10, $11 | taken out | bytes: first at _start+0x11c; symbols: 6587 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:139 sceVu0TransposeMatrix: pextlw, pextuw, pcpyld, pcpyud; names $8, $9, $10, $11 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:349 sceVu0TransMatrix: lqc2, vadd.xyz, sqc2; names $7, $8, $9 | taken out | bytes: first at _start+0x11c; symbols: 6575 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:349 sceVu0TransMatrix: lqc2, vadd.xyz, sqc2; names $7, $8, $9 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:372 sceVu0CopyVector: names $6 | taken out | bytes: first at sceVu0CopyVector+0x0; symbols: 225 with another value, size or binding | breaks |
-| sce/libvu0/libvu0.c:372 sceVu0CopyVector: names $6 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:387 sceVu0CopyMatrix: names $6, $7, $8, $9 | taken out | bytes: first at _start+0x11c; symbols: 6576 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:387 sceVu0CopyMatrix: names $6, $7, $8, $9 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:472 sceVu0UnitMatrix: vsub.xyzw, vadd.w, vmr32.xyzw, sqc2 | taken out | bytes: first at _start+0x11c; symbols: 6571 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libvu0/libvu0.c:472 sceVu0UnitMatrix: vsub.xyzw, vadd.w, vmr32.xyzw, sqc2 | no clobber list | nothing | TIES |
-| sce/libvu0/libvu0.c:1114 sceVpu0Reset: cfc2, ctc2, sync.p; names $8 | taken out | bytes: first at sceVpu0Reset+0x24; symbols: 183 with another value, size or binding | breaks |
-| sce/libvu0/libvu0.c:1114 sceVpu0Reset: cfc2, ctc2, sync.p; names $8 | no clobber list | nothing | TIES |
+| sce/libvu0/libvu0.c:67 sceVu0OuterProduct: lqc2, vopmula.xyz, vopmsub.xyz, vsub.w and 1 more | taken out | bytes: first at _start+0x11c; symbols: 6590 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:86 sceVu0InnerProduct: lqc2, vmul.xyz, vaddy.x, vaddz.x and 1 more; names $2 | taken out | bytes: first at _start+0x11c; symbols: 6589 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:86 sceVu0InnerProduct: lqc2, vmul.xyz, vaddy.x, vaddz.x and 1 more; names $2 | no clobber list | bytes: first at sceVu0InnerProduct+0x20; symbols: 55 with another value, size or binding | breaks |
+| sce/libvu0/libvu0.c:107 sceVu0Normalize: lqc2, vmul.xyz, vaddy.x, vaddz.x and 8 more | taken out | bytes: first at _start+0x11c; symbols: 6585 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:200 sceVu0DivVector: lqc2, qmtc2, vdiv, vwaitq and 2 more; names $8 | taken out | bytes: first at _start+0x11c; symbols: 6585 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:219 sceVu0DivVectorXYZ: lqc2, qmtc2, vdiv, vwaitq and 2 more; names $8 | taken out | bytes: first at _start+0x11c; symbols: 6584 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:238 sceVu0InterVector: lqc2, qmtc2, vaddw.x, vsub.x and 3 more; names $8 | taken out | bytes: first at _start+0x11c; symbols: 6583 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:259 sceVu0AddVector: lqc2, vadd.xyzw, sqc2 | taken out | bytes: first at _start+0x11c; symbols: 6582 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:275 sceVu0SubVector: lqc2, vsub.xyzw, sqc2 | taken out | bytes: first at _start+0x11c; symbols: 6581 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:291 sceVu0MulVector: lqc2, vmul.xyzw, sqc2 | taken out | bytes: first at _start+0x11c; symbols: 6580 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:307 sceVu0ScaleVector: lqc2, qmtc2, vmulx.xyzw, sqc2; names $8 | taken out | bytes: first at _start+0x11c; symbols: 6579 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:380 sceVu0FTOI4Vector: lqc2, vftoi4.xyzw, sqc2 | taken out | bytes: first at sceVu0FTOI4Vector+0x0; symbols: 223 with another value, size or binding | breaks |
+| sce/libvu0/libvu0.c:395 sceVu0FTOI0Vector: lqc2, vftoi0.xyzw, sqc2 | taken out | bytes: first at sceVu0FTOI0Vector+0x0; symbols: 222 with another value, size or binding | breaks |
+| sce/libvu0/libvu0.c:410 sceVu0ITOF4Vector: lqc2, vitof4.xyzw, sqc2 | taken out | bytes: first at sceVu0ITOF4Vector+0x0; symbols: 221 with another value, size or binding | breaks |
+| sce/libvu0/libvu0.c:425 sceVu0ITOF0Vector: lqc2, vitof0.xyzw, sqc2 | taken out | bytes: first at sceVu0ITOF0Vector+0x0; symbols: 220 with another value, size or binding | breaks |
+| sce/libvu0/libvu0.c:889 sceVu0InterVectorXYZ: lqc2, qmtc2, vmove.w, vaddw.x and 4 more; names $8 | taken out | bytes: first at _start+0x11c; symbols: 6542 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:911 sceVu0ScaleVectorXYZ: lqc2, qmtc2, vmulx.xyz, sqc2; names $8 | taken out | bytes: first at _start+0x11c; symbols: 6541 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:37 sceVu0MulMatrix: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 3 more; names $0, $7 | taken out | bytes: first at _start+0x11c; symbols: lacks _loopMulMatrix; 6591 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:37 sceVu0MulMatrix: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 3 more; names $0, $7 | without .set noreorder | bytes: first at _loopMulMatrix+0x24; symbols: 239 with another value, size or binding | breaks |
+| sce/libvu0/libvu0.c:463 _sceVu0ecossin: lqc2, vmr32.w, vaddx.x, vmul.x and 17 more; names $7, $8 | taken out | bytes: first at _start+0x11c; symbols: lacks S5432, _ecossin_01, _ecossin_02; 6569 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| sce/libvu0/libvu0.c:463 _sceVu0ecossin: lqc2, vmr32.w, vaddx.x, vmul.x and 17 more; names $7, $8 | without .set noreorder | bytes: first at _sceVu0ecossin+0x54 | breaks |
+| sce/libvu0/libvu0.c:505 sceVu0RotMatrixZ: qmtc2, vmove.xyzw, vsub.xyz, vmr32.xyzw and 12 more; names $0, $6, $7, $8 | taken out | bytes: first at _start+0x11d; symbols: lacks _RotMatrixZ_01, _RotMatrixZ_02, _loopRotMatrixZ; 6642 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| sce/libvu0/libvu0.c:505 sceVu0RotMatrixZ: qmtc2, vmove.xyzw, vsub.xyz, vmr32.xyzw and 12 more; names $0, $6, $7, $8 | without .set noreorder | bytes: first at sceVu0RotMatrixZ+0x38; symbols: 215 with another value, size or binding | breaks |
+| sce/libvu0/libvu0.c:559 sceVu0RotMatrixX: qmtc2, vmove.xyzw, vaddw.x, vaddw.w and 12 more; names $0, $6, $7, $8 | taken out | bytes: first at _start+0x11d; symbols: lacks _RotMatrixX_01, _RotMatrixX_02, _loopRotMatrixX; 6638 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| sce/libvu0/libvu0.c:559 sceVu0RotMatrixX: qmtc2, vmove.xyzw, vaddw.x, vaddw.w and 12 more; names $0, $6, $7, $8 | without .set noreorder | bytes: first at sceVu0RotMatrixX+0x38; symbols: 211 with another value, size or binding | breaks |
+| sce/libvu0/libvu0.c:614 sceVu0RotMatrixY: qmtc2, vmove.xyzw, vaddw.y, vaddw.w and 12 more; names $0, $6, $7, $8 | taken out | bytes: first at _start+0x11d; symbols: lacks _RotMatrixY_01, _RotMatrixY_02, _loopRotMatrixY; 6634 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs; .relmain: differs | breaks |
+| sce/libvu0/libvu0.c:614 sceVu0RotMatrixY: qmtc2, vmove.xyzw, vaddw.y, vaddw.w and 12 more; names $0, $6, $7, $8 | without .set noreorder | bytes: first at sceVu0RotMatrixY+0x38; symbols: 207 with another value, size or binding | breaks |
+| sce/libvu0/libvu0.c:814 sceVu0RotTransPersN: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 9 more; names $0 | taken out | bytes: first at _start+0x11c; symbols: lacks _rotTPN, _rotTPN_loop; 6549 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:814 sceVu0RotTransPersN: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 9 more; names $0 | without .set noreorder | bytes: first at _rotTPN_loop+0x1c; symbols: 1 with another value, size or binding | breaks |
+| sce/libvu0/libvu0.c:851 sceVu0RotTransPers: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 8 more | taken out | bytes: first at _start+0x11c; symbols: lacks _rotTP; 6547 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:851 sceVu0RotTransPers: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 8 more | without .set noreorder | bytes: first at sceVu0RotTransPers+0x58 | breaks |
+| sce/libvu0/libvu0.c:1001 sceVu0ClipAll: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 9 more; names $0 | taken out | bytes: first at _start+0x11d; symbols: lacks end_clip_all, loop_clip_all; 6614 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:1001 sceVu0ClipAll: lqc2, vmulax.xyzw, vmadday.xyzw, vmaddaz.xyzw and 9 more; names $0 | without .set noreorder | bytes: first at loop_clip_all+0x4c; symbols: 2 with another value, size or binding | breaks |
+| sce/libvu0/libvu0.c:133 sceVu0TransposeMatrix: pextlw, pextuw, pcpyld, pcpyud; names $8, $9, $10, $11 | taken out | bytes: first at _start+0x11c; symbols: 6587 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:162 sceVu0InversMatrix: lqc2, vmove.xyzw, vsub.xyz, qmfc2 and 9 more; names $8, $9, $10, $11 | taken out | bytes: first at _start+0x11c; symbols: 6589 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:324 sceVu0TransMatrix: lqc2, vadd.xyz, sqc2; names $7, $8, $9 | taken out | bytes: first at _start+0x11c; symbols: 6575 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:346 sceVu0CopyVector: names $6 | taken out | bytes: first at sceVu0CopyVector+0x0; symbols: 225 with another value, size or binding | breaks |
+| sce/libvu0/libvu0.c:360 sceVu0CopyMatrix: names $6, $7, $8, $9 | taken out | bytes: first at _start+0x11c; symbols: 6576 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:440 sceVu0UnitMatrix: vsub.xyzw, vadd.w, vmr32.xyzw, sqc2 | taken out | bytes: first at _start+0x11c; symbols: 6571 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:931 sceVu0ClipScreen: vsub.xyzw, lqc2, qmtc2, ctc2 and 4 more | taken out | bytes: first at _start+0x11c; symbols: 6540 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:963 sceVu0ClipScreen3: vsub.xyzw, lqc2, qmtc2, ctc2 and 4 more | taken out | bytes: first at _start+0x11c; symbols: 6542 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:676 sceVu0ClampVector: lqc2, qmtc2, vmaxx.xyzw, vminix.xyzw and 1 more; names $8, $9 | taken out | bytes: first at _start+0x11c; symbols: 6554 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
+| sce/libvu0/libvu0.c:1060 sceVpu0Reset: cfc2, ctc2, sync.p; names $8 | taken out | bytes: first at sceVpu0Reset+0x24; symbols: 183 with another value, size or binding | breaks |
+| sce/libvu0/libvu0.c:1060 sceVpu0Reset: cfc2, ctc2, sync.p; names $8 | no clobber list | bytes: first at sceVpu0Reset+0x16 | breaks |
 | sce/libkernl/alarm.c:28 setup: syscall; names $3 | taken out | bytes: first at _start+0x208; symbols: 749 with another value, size or binding | breaks |
 | sce/libkernl/alarm.c:34 Copy: syscall; names $3 | taken out | bytes: first at _start+0x208; symbols: 748 with another value, size or binding | breaks |
 | sce/libkernl/alarm.c:51 GetEntryAddress: syscall; names $3 | taken out | bytes: first at _start+0x208; symbols: 746 with another value, size or binding | breaks |
-| sce/libkernl/kpatch/srcfile.c:107 iSetAlarm: names $28 | taken out | bytes: first at srcfile+0x168; .debug: differs | breaks |
-| sce/libkernl/kpatch/srcfile.c:189 AlarmHandler: names $28 | taken out | bytes: first at srcfile+0x4b6; .debug: differs | breaks |
-| sce/libkernl/kpatch/srcfile.c:190 AlarmHandler: names $28 | taken out | bytes: first at srcfile+0x514; .debug: differs | breaks |
-| sce/libkernl/kpatch/srcfile.c:193 AlarmHandler: names $28 | taken out | bytes: first at srcfile+0x488; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:58 kPutTLBEntry: tlbwr | taken out | bytes: first at tlbsrc+0x6c; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:60 kPutTLBEntry: tlbp | taken out | bytes: first at tlbsrc+0x6c; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:105 kProbeTLBEntry: tlbp | taken out | bytes: first at tlbsrc+0x160; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:77 kSetTLBEntry: tlbwi | taken out | bytes: first at tlbsrc+0xcc; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:154 kExpandScratchPad: tlbwi | taken out | bytes: first at tlbsrc+0x1d8; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:168 kExpandScratchPad: tlbwi | taken out | bytes: first at tlbsrc+0x1d8; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:90 kGetTLBEntry: tlbr | taken out | bytes: first at tlbsrc+0x124; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:111 kProbeTLBEntry: tlbr | taken out | bytes: first at tlbsrc+0x174; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:149 kExpandScratchPad: mtc0 | taken out | bytes: first at tlbsrc+0x1d8; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:151 kExpandScratchPad: mtc0 | taken out | bytes: first at tlbsrc+0x1d8; .debug: differs | breaks |
-| sce/libkernl/kpatch/tlbsrc.c:152 kExpandScratchPad: mtc0 | taken out | bytes: first at tlbsrc+0x1d8; .debug: differs | breaks |
+| sce/libkernl/kpatch/srcfile.c:107 iSetAlarm: names $28 | taken out | bytes: first at srcfile+0x168 | breaks |
+| sce/libkernl/kpatch/srcfile.c:189 AlarmHandler: names $28 | taken out | bytes: first at srcfile+0x4b6 | breaks |
+| sce/libkernl/kpatch/srcfile.c:190 AlarmHandler: names $28 | taken out | bytes: first at srcfile+0x514 | breaks |
+| sce/libkernl/kpatch/srcfile.c:193 AlarmHandler: names $28 | taken out | bytes: first at srcfile+0x488 | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:58 kPutTLBEntry: tlbwr | taken out | bytes: first at tlbsrc+0x6c | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:60 kPutTLBEntry: tlbp | taken out | bytes: first at tlbsrc+0x6c | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:105 kProbeTLBEntry: tlbp | taken out | bytes: first at tlbsrc+0x160 | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:77 kSetTLBEntry: tlbwi | taken out | bytes: first at tlbsrc+0xcc | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:154 kExpandScratchPad: tlbwi | taken out | bytes: first at tlbsrc+0x1d8 | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:168 kExpandScratchPad: tlbwi | taken out | bytes: first at tlbsrc+0x1d8 | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:90 kGetTLBEntry: tlbr | taken out | bytes: first at tlbsrc+0x124 | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:111 kProbeTLBEntry: tlbr | taken out | bytes: first at tlbsrc+0x174 | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:149 kExpandScratchPad: mtc0 | taken out | bytes: first at tlbsrc+0x1d8 | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:151 kExpandScratchPad: mtc0 | taken out | bytes: first at tlbsrc+0x1d8 | breaks |
+| sce/libkernl/kpatch/tlbsrc.c:152 kExpandScratchPad: mtc0 | taken out | bytes: first at tlbsrc+0x1d8 | breaks |
 | sce/libkernl/osd.c:32 setup: syscall; names $3 | taken out | bytes: first at _start+0x208; symbols: 770 with another value, size or binding | breaks |
 | sce/libkernl/osd.c:38 Copy: syscall; names $3 | taken out | bytes: first at _start+0x208; symbols: 769 with another value, size or binding | breaks |
 | sce/libkernl/osd.c:55 GetEntryAddress: syscall; names $3 | taken out | bytes: first at _start+0x208; symbols: 767 with another value, size or binding | breaks |
@@ -572,10 +594,7 @@ names itself.
 | sce/libkernl/tlbfunc.c:224 ExpandScratchPad: syscall; names $3 | taken out | bytes: first at _start+0x11c; symbols: 5973 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
 | sce/libkernl/tlbfunc.c:243 InitTLB32MB: one register over calls | `register` without the name of one | bytes: first at InitTLB32MB+0x0; symbols: 1 with another value, size or binding | breaks |
 | sce/libkernl/tlbfunc.c:243 InitTLB32MB: one register over calls | a plain local | bytes: first at InitTLB32MB+0x0; symbols: 1 with another value, size or binding | breaks |
-| sce/libkernl/tlbfunc.c:250 InitTLB32MB: mtc0, sync.p | taken out | bytes: first at _start+0x11c; symbols: 5971 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libkernl/tlbfunc.c:250 InitTLB32MB: mtc0, sync.p | C and single instructions | nothing | TIES |
-| sce/libkernl/tlbfunc.c:271 InitTLB32MB: mtc0, sync.p | taken out | bytes: first at _start+0x11c; symbols: 5971 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
-| sce/libkernl/tlbfunc.c:271 InitTLB32MB: mtc0, sync.p | C and single instructions | nothing | TIES |
+| sce/libkernl/tlbfunc.c:250 InitTLB32MB: mtc0 | taken out | bytes: first at _start+0x11c; symbols: 5971 with another value, size or binding; .line: differs; .debug: differs; .reginfo: differs | breaks |
 <!-- /allow -->
 
 Each row of `tools/content_allow.txt`:
@@ -596,7 +615,7 @@ Each row of `tools/content_allow.txt`:
 
 ## The proofs with a driver of their own
 
-`inline_proof.py minimal` takes the keyword from each of the 31 definitions
+`inline_proof.py minimal` takes the keyword from each of the 33 definitions
 alone; the other two are run whole against their documents.
 
 <!-- drivers -->
@@ -604,7 +623,7 @@ alone; the other two are run whole against their documents.
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
-| inline_proof.py minimal | minimal | 31 rows, 0 untested: 31 needed | OK |
+| inline_proof.py minimal | minimal | 33 rows, 0 untested: 33 needed | OK |
 | ptclmng_proof.py --check | image | 7 rows, 0 untested: 5 AHEAD, 2 IN PLACE | OK |
 | ptclmng_proof.py --check | makers | 29 rows, 0 untested: 27 read, 1 never, 1 one | OK |
 | ptclmng_proof.py --check | classes | 18 rows, 0 untested: 11 no, 2 fits, needs: variable, 1 fits, needs: a counter added to the address, 1 fits, needs: a loop without a call, 1 fits, needs: conversion, 1 fits, needs: variable, helper, switch, 1 fits, needs: variable, type | OK |
@@ -621,7 +640,7 @@ Each line of `config/link.aug2.lcf` and each option of the command line in
 `tools/gen_ninja.py` taken out, and each constant changed to its neighbours.
 
 <!-- link -->
-177 rows, 0 untested: 84 breaks, 47 ties, 45 WITHOUT EFFECT, 1 the image's
+188 rows, 0 untested: 88 breaks, 54 ties, 45 WITHOUT EFFECT, 1 the image's
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
@@ -801,8 +820,39 @@ Each line of `config/link.aug2.lcf` and each option of the command line in
 | -nostdlib | taken out | nothing | WITHOUT EFFECT |
 | -main _start | taken out | link: Undefined : "__start" | breaks |
 | -map | taken out | nothing | WITHOUT EFFECT |
+| the linker, 3.0b38-030307 | 2.4-001213 | .relmain: differs | breaks |
+| the linker, 3.0b38-030307 | 3.0.1b103-040528 | symbols: 3 with another value, size or binding | breaks |
+| the linker, 3.0b38-030307 | 3.0.1b119-040914 | symbols: 3 with another value, size or binding | breaks |
+| the linker, 3.0b38-030307 | 3.0.1b44-030325 | nothing | ties |
+| the linker, 3.0b38-030307 | 3.0.1b51-030512 | nothing | ties |
+| the linker, 3.0b38-030307 | 3.0.1b74-030811 | nothing | ties |
+| the linker, 3.0b38-030307 | 3.0.1b75-030916 | nothing | ties |
+| the linker, 3.0b38-030307 | 3.0.1b87-031208 | nothing | ties |
+| the linker, 3.0b38-030307 | 3.0.1b95-040309 | symbols: adds .debug, .debug_ActiEventFunc, .debug_ActiS0001Event000 and 5298 more; 3 with another value, size or binding | breaks |
+| the linker, 3.0b38-030307 | 3.0b50-030527 | nothing | ties |
+| the linker, 3.0b38-030307 | 3.0b52-030722 | nothing | ties |
 | the order of 431 objects | config/link_order | an address of every object | the image's |
 <!-- /link -->
+
+## The mask of the coprocessor registers
+
+What `.reginfo` joins from every object, without the member `_eh.o` and with it, and
+that member's mask under other flags.
+
+<!-- masks -->
+8 rows, 0 untested: 6 read, 1 breaks, 1 needed
+
+| Item | Test | What differs | Verdict |
+| --- | --- | --- | --- |
+| every object but _eh.o, 430 | the FPU masks joined | 07ffffff; 0 of them name a register above f26; the image has ffffffff | breaks |
+| _eh.o | its FPU mask | fff00000; joined ffffffff | needed |
+| _eh.c | -O0 | fff00000 | read |
+| _eh.c | -O1 | fff00000 | read |
+| _eh.c | -O2 | fff00000 | read |
+| _eh.c | -O3 | fff00000 | read |
+| _eh.c | -O2 -fexceptions | fff00000 | read |
+| _eh.c | -O2 -g -G 0 -fno-builtin | fff00000 | read |
+<!-- /masks -->
 
 ## Assembly outside the SDK
 
@@ -866,7 +916,7 @@ does the same, and split into one statement an instruction.
 The items of F21, each at its line.
 
 <!-- texts -->
-151 rows, 0 untested: 88 breaks, 54 TIES, 9 COUNTER ONLY
+132 rows, 0 untested: 91 breaks, 32 TIES, 9 COUNTER ONLY
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
@@ -917,7 +967,6 @@ The items of F21, each at its line.
 | the 13 messages of _TransBankData_EE2SPU (src/Sound/Snd.c:691) | 18 | nothing | TIES |
 | the 13 messages of _TransBankData_EE2SPU (src/Sound/Snd.c:691) | 19 | nothing | TIES |
 | the 13 messages of _TransBankData_EE2SPU (src/Sound/Snd.c:691) | 20 | nothing | TIES |
-| SND_CHECK(g_pSndMng == NULL) in SND_Init (src/Sound/Snd.c:85) | a plain `if` | nothing | TIES |
 | SND_CHECK(g_pSndMng != NULL) in SND_SetMode (src/Sound/Snd.c:285) | a plain `if` | bytes: SND_Init; rows: SND_Init; places of locals: SND_Init | breaks |
 | SND_CHECK(SND_MODE_MONO <= mode && mode <= SND_MODE_SURROUND) in SND_SetMode (src/Sound/Snd.c:286) | a plain `if` | bytes: SND_Init; rows: SND_Init; places of locals: SND_Init | breaks |
 | SND_CHECK(g_pSndMng != NULL) in SND_GetVol (src/Sound/Snd.c:472) | a plain `if` | counter: 1 equal intervals lost, 0 won; off by 7, as landed 0 | COUNTER ONLY |
@@ -931,16 +980,8 @@ The items of F21, each at its line.
 | SND_CHECK(SeData.uiBdSize != 0) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:574) | a plain `if` | counter: 1 equal intervals lost, 0 won; off by 12, as landed 0 | COUNTER ONLY |
 | SND_CHECK(g_pSndMng->Handle[SeKind] >= 0) in SND_LoadSecFromFileInMemory (src/Sound/Snd.c:581) | a plain `if` | counter: 1 equal intervals lost, 0 won; off by 12, as landed 0 | COUNTER ONLY |
 | SND_CHECK(pHd != NULL) in MakeBankInfo (src/Sound/Snd.c:628) | a plain `if` | counter: 1 equal intervals lost, 0 won; off by 12, as landed 0 | COUNTER ONLY |
-| SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqStop (src/Sound/SndSq.c:374) | a plain `if` | nothing | TIES |
-| SND_CHECK(FSSD_SYNTH_IS_SQ(g_pSndMng->aSqSong[Port].sid)) in SND_SqStop (src/Sound/SndSq.c:377) | a plain `if` | nothing | TIES |
-| SND_CHECK(g_pSndMng != NULL) in SND_SqPlay (src/Sound/SndSq.c:445) | a plain `if` | nothing | TIES |
-| SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqPlay (src/Sound/SndSq.c:446) | a plain `if` | nothing | TIES |
-| SND_CHECK(g_pSndMng != NULL) in SND_SqFadeStart (src/Sound/SndSq.c:494) | a plain `if` | nothing | TIES |
-| SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqFadeStart (src/Sound/SndSq.c:495) | a plain `if` | nothing | TIES |
-| SND_CHECK(g_pSndMng != NULL) in _VolSet (src/Sound/SndSq.c:526) | a plain `if` | nothing | TIES |
-| SND_CHECK(SND_IS_SQ_PORT(Port)) in _VolSet (src/Sound/SndSq.c:527) | a plain `if` | nothing | TIES |
-| SND_CHECK(g_pSndMng != NULL) in SND_SqVolSetValue (src/Sound/SndSq.c:569) | a plain `if` | nothing | TIES |
-| SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqVolSetValue (src/Sound/SndSq.c:570) | a plain `if` | nothing | TIES |
+| SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqStop (src/Sound/SndSq.c:374) | a plain `if` | bytes: SND_SqManageProc, SND_SqRemove; rows: SND_SqManageProc, SND_SqRemove; places of locals: SND_SqManageProc, SND_SqRemove | breaks |
+| SND_CHECK(SND_IS_SQ_PORT(Port)) in SND_SqPlay (src/Sound/SndSq.c:446) | a plain `if` | bytes: SND_SqManageProc; rows: SND_SqManageProc; places of locals: SND_SqManageProc | breaks |
 | SND_CHECK(pVoice != NULL) in _Proc2D (src/Sound/SndVoice.c:269) | a plain `if` | bytes: SND_VoiceProc; rows: SND_VoiceProc; places of locals: SND_VoiceProc; symbols: lacks _Proc2D | breaks |
 | SND_CHECK(pVoice != NULL) in _Proc3D (src/Sound/SndVoice.c:298) | a plain `if` | bytes: SND_VoiceProc; rows: SND_VoiceProc; places of locals: SND_VoiceProc; symbols: lacks _Proc3D | breaks |
 | SND_CHECK(Pos != NULL) in SND_Play3DPoint (src/Sound/SndVoice.c:793) | a plain `if` | rows: SND_Play3DPoint | breaks |
@@ -951,8 +992,8 @@ The items of F21, each at its line.
 | DEBUG_PRINT() in PauseVagStm (src/Sound/VagStm.c:470) | taken out with its `else` | bytes: #, UpdateVagStmFade, SetVagStmFade; rows: UpdateVagStmFade, SetVagStmFade, PauseVagStm; locals: UpdateVagStmFade; symbols: lacks PauseVagStm | breaks |
 | DEBUG_PRINT() in PauseVagStm (src/Sound/VagStm.c:479) | taken out with its `else` | bytes: #, UpdateVagStmFade, SetVagStmFade; rows: UpdateVagStmFade, SetVagStmFade, PauseVagStm; locals: UpdateVagStmFade; symbols: lacks PauseVagStm | breaks |
 | the body of SND_CHECK (src/Sound/Snd.h:64) | 0 messages | bytes: Snd.c: SND_Init; SndSq.c: SND_SqManageProc, SND_SqRemove; SndVoice.c: SND_VoiceProc; rows: Snd.c: SND_LoadSecFromFile, SND_Init; SndSq.c: SND_SqManageProc, SND_SqRemove; SndVoice.c: SND_Play3DPoint, SND_VoiceProc; places of locals: Snd.c: SND_Init; SndSq.c: SND_SqManageProc, SND_SqRemove; SndVoice.c: SND_VoiceProc; symbols: lacks _Proc2D, _Proc3D | breaks |
-| the body of SND_CHECK (src/Sound/Snd.h:64) | 1 message | bytes: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; rows: Snd.c: SND_LoadSecFromFile, SND_Init; SndVoice.c: SND_Play3DPoint, SND_VoiceProc; places of locals: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; symbols: lacks _Proc2D, _Proc3D | breaks |
-| the body of SND_CHECK (src/Sound/Snd.h:64) | 2 messages | bytes: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; rows: Snd.c: SND_Init; SndVoice.c: SND_Play3DPoint, SND_VoiceProc; places of locals: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; symbols: lacks _Proc2D, _Proc3D | breaks |
+| the body of SND_CHECK (src/Sound/Snd.h:64) | 1 message | bytes: Snd.c: SND_Init; SndSq.c: SND_SqManageProc, SND_SqRemove; SndVoice.c: SND_VoiceProc; rows: Snd.c: SND_LoadSecFromFile, SND_Init; SndSq.c: SND_SqManageProc, SND_SqRemove; SndVoice.c: SND_Play3DPoint, SND_VoiceProc; places of locals: Snd.c: SND_Init; SndSq.c: SND_SqManageProc, SND_SqRemove; SndVoice.c: SND_VoiceProc; symbols: lacks _Proc2D, _Proc3D | breaks |
+| the body of SND_CHECK (src/Sound/Snd.h:64) | 2 messages | bytes: Snd.c: SND_Init; SndSq.c: SND_SqManageProc, SND_SqRemove; SndVoice.c: SND_VoiceProc; rows: Snd.c: SND_Init; SndSq.c: SND_SqManageProc, SND_SqRemove; SndVoice.c: SND_Play3DPoint, SND_VoiceProc; places of locals: Snd.c: SND_Init; SndSq.c: SND_SqManageProc, SND_SqRemove; SndVoice.c: SND_VoiceProc; symbols: lacks _Proc2D, _Proc3D | breaks |
 | the body of SND_CHECK (src/Sound/Snd.h:64) | 3 messages | bytes: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; rows: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; places of locals: Snd.c: SND_Init; SndVoice.c: SND_VoiceProc; symbols: lacks _Proc2D | breaks |
 | the body of SND_CHECK (src/Sound/Snd.h:64) | 5 messages | nothing | TIES |
 | the body of SND_CHECK (src/Sound/Snd.h:64) | 6 messages | nothing | TIES |
@@ -975,30 +1016,24 @@ The items of F21, each at its line.
 | the initialiser of i in sghKoma_UpdatePos (src/MiniGame/sgh/sghKoma.c:172) | a statement behind the declarations | nothing | TIES |
 | the initialiser of pMap in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:46) | a statement behind the declarations | bytes: sghMarker_SetTgtPos; rows: sghMarker_SetTgtPos; places of locals: sghMarker_SetTgtPos | breaks |
 | the initialiser of paPosList in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:47) | a statement behind the declarations | rows: sghMarker_SetTgtPos | breaks |
-| the initialiser of pPos in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:48) | taken out | nothing | TIES |
-| the initialiser of pPos in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:48) | a statement behind the declarations | nothing | TIES |
-| the initialiser of knum in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:49) | taken out | nothing | TIES |
+| the initialiser of knum in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:49) | taken out | bytes: sghMarker_SetActPossible; rows: sghMarker_SetActPossible; locals: sghMarker_SetActPossible | breaks |
 | the initialiser of knum in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:49) | a statement behind the declarations | nothing | TIES |
-| the initialiser of h in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:50) | taken out | nothing | TIES |
+| the initialiser of h in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:50) | taken out | bytes: sghMarker_SetActPossible; rows: sghMarker_SetActPossible; locals: sghMarker_SetActPossible | breaks |
 | the initialiser of h in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:50) | a statement behind the declarations | nothing | TIES |
-| the initialiser of d in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:51) | taken out | nothing | TIES |
+| the initialiser of d in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:51) | taken out | bytes: sghMarker_SetActPossible; rows: sghMarker_SetActPossible; locals: sghMarker_SetActPossible | breaks |
 | the initialiser of d in sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c:51) | a statement behind the declarations | nothing | TIES |
 | the initialiser of poslist in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:690) | a statement behind the declarations | bytes: __sghEneThk_GetGoalByAddSai; rows: __sghEneThk_GetGoalByAddSai; order of locals: __sghEneThk_GetGoalByAddSai | breaks |
-| the initialiser of i in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:691) | taken out | nothing | TIES |
+| the initialiser of i in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:691) | taken out | bytes: __sghEneThk_MarkingAfter; rows: __sghEneThk_MarkingAfter; order of locals: __sghEneThk_MarkingAfter; symbols: lacks __sghEneThk_GetGoalByAddSai | breaks |
 | the initialiser of i in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:691) | a statement behind the declarations | nothing | TIES |
-| the initialiser of cnt in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:692) | taken out | bytes: __sghEneThk_GetGoalByAddSai; rows: __sghEneThk_GetGoalByAddSai; locals: __sghEneThk_GetGoalByAddSai | breaks |
+| the initialiser of cnt in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:692) | taken out | bytes: __sghEneThk_MarkingAfter, __sghEneThk_GetGoalByAddSai; rows: __sghEneThk_MarkingAfter, __sghEneThk_GetGoalByAddSai; locals: __sghEneThk_GetGoalByAddSai; symbols: lacks __sghEneThk_GetGoalByAddSai | breaks |
 | the initialiser of cnt in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:692) | a statement behind the declarations | nothing | TIES |
-| the initialiser of pos in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:693) | taken out | nothing | TIES |
-| the initialiser of pos in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:693) | a statement behind the declarations | nothing | TIES |
 | the initialiser of player in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:694) | a statement behind the declarations | bytes: __sghEneThk_GetGoalByAddSai; rows: __sghEneThk_GetGoalByAddSai; locals: __sghEneThk_GetGoalByAddSai | breaks |
 | the initialiser of pMap in __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c:695) | a statement behind the declarations | nothing | TIES |
 | the initialiser of pGlyph in FontFindGlyph (fslib/lib/FsFont.c:384) | a statement behind the declarations | bytes: FontFindGlyph; rows: FontFindGlyph | breaks |
 | the initialiser of pBlock in FontFindGlyph (fslib/lib/FsFont.c:385) | a statement behind the declarations | rows: FontFindGlyph | breaks |
-| the initialiser of low in FontFindGlyph (fslib/lib/FsFont.c:386) | taken out | bytes: FontFindGlyph | breaks |
+| the initialiser of low in FontFindGlyph (fslib/lib/FsFont.c:386) | taken out | bytes: FontDrawChar, FontFindGlyph, FontGetLineSize; rows: FontDrawChar, FontGetLineSize; locals: FontGetLineSize; symbols: lacks FontFindGlyph | breaks |
 | the initialiser of low in FontFindGlyph (fslib/lib/FsFont.c:386) | a statement behind the declarations | nothing | TIES |
-| the initialiser of high in FontFindGlyph (fslib/lib/FsFont.c:387) | taken out | nothing | TIES |
-| the initialiser of high in FontFindGlyph (fslib/lib/FsFont.c:387) | a statement behind the declarations | nothing | TIES |
-| the initialiser of cur in FontFindGlyph (fslib/lib/FsFont.c:388) | taken out | nothing | TIES |
+| the initialiser of cur in FontFindGlyph (fslib/lib/FsFont.c:388) | taken out | bytes: FontDrawChar, FontGetLineSize; rows: FontDrawChar, FontGetLineSize; locals: FontGetLineSize; symbols: lacks FontFindGlyph | breaks |
 | the initialiser of cur in FontFindGlyph (fslib/lib/FsFont.c:388) | a statement behind the declarations | nothing | TIES |
 | the local buf of clearGsMem (src/fslib/fsmpg/disp.c:77) | the parameter in its place | bytes: first at clearGsMem+0x26 | breaks |
 | the cursor uiAddr of _TransTexture (src/fslib/fsmmo/MmoFsFontDraw.c:651) | the parameter in its place | bytes: first at _TransTexture+0x2e | breaks |
@@ -1016,11 +1051,7 @@ The items of F21, each at its line.
 | the local buffer of ClearHmdName (src/Hmd.c:194) | a buffer of 19 | types: 1 lost; 1 too many | breaks |
 | the local buffer of ClearHmdName (src/Hmd.c:194) | `static` | nothing | TIES |
 | the local buffer of ClearHmdName (src/Hmd.c:192) | `__FUNCTION__` in a function whose name has 19 letters | nothing | TIES |
-| SND_CHECK in Snd.c (src/Sound/Snd.c) | the 10 sites that nothing but the counter holds alone, together | rows: SND_LoadSecFromFile | breaks |
-| SND_CHECK in SndSq.c (src/Sound/SndSq.c) | the 10 sites that nothing but the counter holds alone, together | bytes: SND_SqManageProc, SND_SqRemove; rows: SND_SqManageProc, SND_SqRemove; places of locals: SND_SqManageProc, SND_SqRemove | breaks |
-| the initialisers of sghMarker_SetTgtPos (src/MiniGame/sgh/sghMarker.c) | the 4 sites that nothing but the counter holds alone, together | bytes: sghMarker_SetActPossible; rows: sghMarker_SetActPossible; locals: sghMarker_SetActPossible | breaks |
-| the initialisers of __sghEneThk_GetGoalByAddSai (src/MiniGame/sgh/sghEneThk.c) | the 2 sites that nothing but the counter holds alone, together | bytes: __sghEneThk_MarkingAfter; rows: __sghEneThk_MarkingAfter; order of locals: __sghEneThk_MarkingAfter; symbols: lacks __sghEneThk_GetGoalByAddSai | breaks |
-| the initialisers of FontFindGlyph (fslib/lib/FsFont.c) | the 2 sites that nothing but the counter holds alone, together | bytes: FontDrawChar, FontGetLineSize; rows: FontDrawChar, FontGetLineSize; locals: FontGetLineSize; symbols: lacks FontFindGlyph | breaks |
+| SND_CHECK in Snd.c (src/Sound/Snd.c) | the 9 sites that nothing but the counter holds alone, together | rows: SND_LoadSecFromFile | breaks |
 <!-- /texts -->
 
 Global functions that the image has no symbol of, with `static`:
@@ -1166,7 +1197,7 @@ the rows that do not break a witness are listed; the count is of all.
 | EnePullInProc (src/Ene.c:1136) | a macro | nothing | TIES |
 | EnePullInProc (src/Ene.c:1136) | a macro with a local for each argument | nothing | TIES |
 | CheckClothStop (src/ClothSimulator.c:9) | a macro | nothing | TIES |
-| RtaMngReadBnd (src/Rta.c:63) | a macro | counter: 0 equal intervals lost, 0 won; off by 244, as landed 245 | COUNTER ONLY |
+| RtaMngReadBnd (src/Rta.c:63) | a macro | counter: 0 equal intervals lost, 0 won; off by 263, as landed 264 | COUNTER ONLY |
 | IsScript (fslib/lib/fslibscr.c:118) | a macro | nothing | TIES |
 | ReplaceText (fslib/lib/FsFont.c:66) | a macro | compile: illegal implicit conversion from 'unsigned short[512]' to | no macro |
 | BeginText (fslib/lib/FsFont.c:84) | a macro | nothing | TIES |

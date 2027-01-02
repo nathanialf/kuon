@@ -5,8 +5,4 @@
  */
 #pragma once
 
-typedef struct {
-    int InfoIndex;
-} STM_MNG; /* derived name */
-
 void InitMultiStm(void);

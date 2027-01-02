@@ -247,7 +247,8 @@ static int InitTLB32MB(void)
             TLBInfo.kernel_num, TLBInfo.kernel_num + TLBInfo.default_num - 1,
             TLBInfo.kernel_num + TLBInfo.default_num,
             TLBInfo.kernel_num + TLBInfo.default_num + TLBInfo.extend_num - 1);
-    __asm__ __volatile__("mtc0 $0, $6\n\tsync.p");
+    __asm__ __volatile__("mtc0 $0, $6");
+    __asm__ __volatile__("sync.p");
     i = 0;
     n = TLBInfo.kernel_num;
     if (n > TLB_ENTRIES) {
@@ -268,7 +269,8 @@ static int InitTLB32MB(void)
         _SetTLBEntry(i, e->mask, e->hi, e->lo0, e->lo1);
     }
     TLBInfo.wired = i;
-    __asm__ __volatile__("mtc0 %0, $6\n\tsync.p" : : "r"(i));
+    __asm__ __volatile__("mtc0 %0, $6" : : "r"(i));
+    __asm__ __volatile__("sync.p");
     if (TLBInfo.extend_num > 0) {
         n = i + TLBInfo.extend_num;
         if (n > TLB_ENTRIES) {

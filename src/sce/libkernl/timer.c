@@ -382,8 +382,7 @@ static inline unsigned long GetSystemTime(void) /* derived name */
                          "dsllv %0, %0, $9\n"
                          ".set reorder"
                          : "=&r"(time)
-                         : "r"(T2_COUNT), "m"(g_Timer.overflows)
-                         : "$8", "$9", "$10");
+                         : "r"(T2_COUNT), "m"(g_Timer.overflows));
     return time;
 }
 

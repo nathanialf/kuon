@@ -1,7 +1,9 @@
 /*
  * MmoFsFontReplace.c: formatted text in UTF-16.
- * The image has no debug record of this file: the functions carry the image's names, the
- * rest (file, types, members, parameters, macros) is derived.
+ * The image has no debug record of this file.  Its one function is the game's
+ * FontReplaceUnicode (Seimei/fslib/lib/FsFontReplace.c), whose names it has,
+ * but for the game's test for a long argument: no byte here needs it.
+ * The names of the file and of its macros are derived.
  */
 
 #include "MmoFsFontReplace.h"
@@ -13,102 +15,105 @@
 #define FSFONT_ERR_WIDE -10
 #define FSFONT_ERR_CONV -11
 
-#define TYPE_SHORT 1
-#define TYPE_LONG 2
-
 int MmoFontReplaceUnicode(unsigned short *destStr, unsigned short *fmtStr, va_list vaList)
 {
-    char workStr[768];
-    char outStr[768];
     char *p;
-    char *pWork = workStr;
-    va_list args = vaList;
-    int isFormat = 0;
-    int type = 0;
-    char *pArg;
-    char c;
-    int size;
+    char *pUTF8;
+    char tmpUTF8[768];
+    char tmp[768];
+    int ret;
+    char *saveVaList;
+    char **ppListPos;
+    int isPercent;
+    int formatType;
 
-    size = MmoFsCConvUTF16To8(pWork, fmtStr);
-    if (size < 0)
+    saveVaList = vaList;
+    isPercent = 0;
+    formatType = 0;
+
+    pUTF8 = tmpUTF8;
+    ret = MmoFsCConvUTF16To8(pUTF8, fmtStr);
+    if (ret < 0)
         return FSFONT_ERR_CONV;
-    pWork += size;
+    pUTF8 += ret;
 
-    p = workStr;
+    p = tmpUTF8;
     while (*p) {
-        c = *p;
-        if (c == '%') {
-            type = 0;
-            isFormat = !isFormat;
-        } else if (isFormat) {
-            switch (c) {
-            case 'l':
-            case 'L':
-                type = TYPE_LONG;
-                break;
-            case 'h':
-                type = TYPE_SHORT;
-                break;
-            default:
-                switch (c) {
-                case 'c':
-                case 'C':
-                    if (type & TYPE_LONG)
-                        return FSFONT_ERR_WIDE;
-                    *p = 's';
-                    pArg = (char *)&va_arg(vaList, unsigned int);
-                    size = MmoFsCConvUTF16To8(pWork, (unsigned short *)pArg);
-                    if (size < 0)
-                        return FSFONT_ERR_CONV;
-                    *(char **)pArg = pWork;
-                    pWork += size;
+        if (*p == '%') {
+            isPercent = !isPercent;
+            formatType = 0;
+        } else {
+            if (isPercent) {
+                switch (*p) {
+                case 'l':
+                case 'L':
+                    formatType = 2;
                     break;
-                case 's':
-                case 'S':
-                    if (type & TYPE_LONG)
-                        return FSFONT_ERR_WIDE;
-                    pArg = (char *)&va_arg(vaList, unsigned int);
-                    size = MmoFsCConvUTF16To8(pWork, *(unsigned short **)pArg);
-                    if (size < 0)
-                        return FSFONT_ERR_CONV;
-                    *(char **)pArg = pWork;
-                    pWork += size;
-                    break;
-                case 'u':
-                    va_arg(vaList, unsigned int);
-                    break;
-                case 'd':
-                case 'i':
-                case 'o':
-                case 'x':
-                case 'X':
-                    va_arg(vaList, int);
-                    break;
-                case 'e':
-                case 'E':
-                case 'f':
-                case 'g':
-                case 'G':
-                    va_arg(vaList, double);
+                case 'h':
+                    formatType = 1;
                     break;
                 default:
-                    type = 0;
-                    p++;
-                    continue;
+                    switch (*p) {
+                    case 'c':
+                    case 'C':
+                        if (formatType & 2)
+                            return FSFONT_ERR_WIDE;
+                        *p = 's';
+                        ppListPos = (char **)&va_arg(vaList, int);
+                        ret = MmoFsCConvUTF16To8(pUTF8, (unsigned short *)ppListPos);
+                        if (ret < 0)
+                            return FSFONT_ERR_CONV;
+                        *ppListPos = pUTF8;
+                        pUTF8 += ret;
+                        break;
+                    case 's':
+                    case 'S':
+                        if (formatType & 2)
+                            return FSFONT_ERR_WIDE;
+                        ppListPos = &va_arg(vaList, char *);
+                        ret = MmoFsCConvUTF16To8(pUTF8, (unsigned short *)*ppListPos);
+                        if (ret < 0)
+                            return FSFONT_ERR_CONV;
+                        *ppListPos = pUTF8;
+                        pUTF8 += ret;
+                        break;
+                    case 'u':
+                        va_arg(vaList, unsigned int);
+                        break;
+                    case 'd':
+                    case 'i':
+                    case 'o':
+                    case 'x':
+                    case 'X':
+                        va_arg(vaList, int);
+                        break;
+                    case 'e':
+                    case 'E':
+                    case 'f':
+                    case 'g':
+                    case 'G':
+                        va_arg(vaList, double);
+                        break;
+                    default:
+                        formatType = 0;
+                        p++;
+                        continue;
+                    }
+                    formatType = 0;
+                    isPercent = 0;
+                    break;
                 }
-                type = 0;
-                isFormat = 0;
-                break;
+            } else {
+                formatType = 0;
             }
-        } else {
-            type = 0;
         }
         p++;
     }
 
-    if (vsprintf(outStr, workStr, args) < 0)
+    ret = vsprintf(tmp, tmpUTF8, saveVaList);
+    if (ret < 0)
         return FSFONT_ERR_FORMAT;
-    if (MmoFsCConvUTF8To16(destStr, (unsigned char *)outStr) < 0)
-        return FSFONT_ERR_CONV;
-    return FSFONT_OK;
+
+    ret = MmoFsCConvUTF8To16(destStr, (unsigned char *)tmp);
+    return ret < 0 ? FSFONT_ERR_CONV : FSFONT_OK;
 }

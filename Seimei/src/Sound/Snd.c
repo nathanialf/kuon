@@ -82,7 +82,7 @@ int SND_Init(void)
 {
     int ii;
 
-    SND_CHECK(g_pSndMng == NULL, -1);
+    if (g_pSndMng != NULL) return -1;
 
     g_pSndMng = &SoundManageData;
     memset(g_pSndMng, 0, sizeof(SND_MNG));
