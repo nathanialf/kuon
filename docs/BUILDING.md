@@ -140,7 +140,11 @@ before the build when a tool is missing, and name it.
    assembler, the VU1 programs by `dvp-as`.
 5. `mwldps2.exe` links `build/aug2/kuon.elf` from the objects, in the order of
    `config/link_order.aug2.txt`, with the command file `config/link.aug2.lcf`.
-   Both are tracked. It also writes the map `build/aug2/kuon.elf.xMAP`.
+   Both are tracked. It also writes the map `build/aug2/kuon.elf.xMAP`. For
+   `aug2` it reads Sony's libraries (`build/aug2/lib/`, made of the same objects by
+   `mwldps2 -library`) a second time in front of the movie message library and
+   ignores what they define; only the order of `.symtab` tells (`docs/DECISIONS.md`,
+   "The SDK is defined twice in the link").
 6. `tools/check_elf.py --gate` compares the loaded segment with the base's:
    address, size in memory and every byte. On a mismatch it names the first
    differing addresses and, from the map, the source that owns them. Then it
@@ -226,7 +230,9 @@ of it changes a byte of the loaded segment.
 base's are `C:\cs4\Seimei\src\...`. `tools/compile_game.py` gives the sources by
 those paths. wibo takes `C:\` for the root of the file system, so the compiler
 runs in a user and mount namespace of its own (`unshare`, from util-linux)
-whose root is the host's with the repository added as `/cs4`. Nothing is written
+whose root is the host's with the repository added as `/cs4`, its `Seimei/` being the
+target's own text, so that `.debug` does not depend on where the checkout lies
+(`docs/DECISIONS.md`, "The developers' header paths"). Nothing is written
 outside the build directory and no privilege is needed. `Seimei/` is
 the developer's `C:\cs4\Seimei` with the layout below it. `src/` holds what the
 base's debug information does not place (`docs/DECISIONS.md`, "`Seimei/` stands
@@ -293,6 +299,7 @@ tools/build.sh lines Seimei/src/Pad.c     # one file, the detail on the terminal
 tools/build.sh lines                          # every landed game file: a summary, and build/aug2/line_check.txt
 tools/build.sh counters Seimei/src/Pad.c  # the same for the numbers in local symbol names
 tools/build.sh counters                       # and build/aug2/counter_check.txt
+tools/build.sh losttext                       # per file, ranked: where lost text shows in the type order and the numbers
 tools/build.sh fidelity                       # both over every landed game file: one table per directory
 ```
 
@@ -305,7 +312,9 @@ rows. Equal rows do not prove equal text (the docstring of
 
 `counters` compares the numbers the compiler gave its unnamed symbols
 (`@<n>`, `<name>$<n>`). Constructs that leave no byte and no line count in
-them (the docstring of `tools/counter_check.py`).
+them (the docstring of `tools/counter_check.py`). `losttext` puts the gaps
+beside the first type record that stands out of the base's order
+(`tools/lost_text.py`).
 
 `tools/build.sh report` compares the whole file with the base and writes
 `docs/aug2/WHOLE_FILE.md`: a line for each header and section, then a table per
@@ -328,17 +337,18 @@ says what else could give the same bytes. Each study is a program that can be
 run again and a document that holds its tables:
 
 ```sh
-.venv/bin/python -I tools/proof/inline_proof.py --check    # docs/INLINE_PROOF.md: the `inline` keyword, 31 definitions
+.venv/bin/python -I tools/proof/inline_proof.py --check    # docs/INLINE_PROOF.md: the `inline` keyword, 33 definitions
 .venv/bin/python -I tools/proof/ptclmng_proof.py --check   # docs/PTCLMNG_PROOF.md: the conversion in PtclMng.c, 5 uses
 .venv/bin/python -I tools/proof/sghmode_proof.py --check   # docs/SGHMODE_PROOF.md: the emptied `switch` in sghMode.c
-.venv/bin/python -I tools/proof/audit.py --check           # docs/AUDIT.md: every flag, link setting, allowed exception and derived text taken out (runs the three above; 20 to 35 minutes)
+.venv/bin/python -I tools/proof/audit.py --check           # docs/AUDIT.md: every flag, link setting, allowed exception and derived text taken out (runs the three above; needs all five targets built; about 35 minutes)
 ```
 
 `--check` fails when a table of the document differs from what the run gives;
 `--write` fills the tables. The first takes about five minutes on the
 maintainer's machine, the others seconds. All read the landed sources, the base
 ELF, `build/aug2/inc/` (so build first) and the compiler, which they pin by
-SHA-1. The first also runs every CodeWarrior build it finds in `tools/cc/`, a
+SHA-1. The first also reads the other four ELFs and `build/<slug>/` of all five targets
+(`tools/build.sh gate-all` leaves them), and runs every CodeWarrior build it finds in `tools/cc/`, a
 table row each (15 on the maintainer's machine), so with fewer there its check
 fails; the other two need 3.0b52 beside the game's. None is part of the gate.
 

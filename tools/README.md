@@ -10,6 +10,7 @@
 | `version_text.py` | the text one target compiles: a shared source without the `VERSION_<SLUG>` lines of the others, in `build/<slug>/tree/` (a `.vsm` in `build/<slug>/vu/`); checks the blocks (`--self-test`) |
 | `gen_ninja.py` | writes `build.ninja` from `config/link_order.<slug>.txt` and `config/flags.<slug>.txt`; fails on a source the link order does not list and on a `.vsm` no `.dsm` includes |
 | `compile_game.py` | compiles the game's sources in one `mwccps2` process, in link order and in the state the developer's process had, by the developer's paths; `quick_diff.py` and `line_check.py` compile single files through it |
+| `link_log.py` | shows what the linker said: the definitions ignored in the SDK's second reading by number, everything else whole; the log is `build/<slug>/kuon.elf.log` |
 | `link_kpatch.py` | links the kernel patch code of `src/sce/libkernl/kpatch/` at its address and writes it as an array header under `build/<slug>/kpatch/` |
 | `gen_data_inc.py` | writes the initialisers `config/data.<slug>.txt` names from the user's ELF to `build/<slug>/inc/` ("Values" below) |
 | `test_gen_data_inc.py` | the self-test of `gen_data_inc.py`'s `expr=` and `from=` options and of its string pointers, on made-up input |
