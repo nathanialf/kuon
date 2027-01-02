@@ -40,7 +40,7 @@ it.
 | Audit | "The audit's first pass: what was removed" (2026-12-31); `docs/AUDIT.md` | the counts and texts it names in "The sound files landed", "FontReplaceUnicode landed" and "What was left of `.debug`" |
 | Where the sources stand | "`Seimei/` stands at the root" (2026-12-31) | "Planned: `src/Seimei/` moves to `Seimei/`" |
 | IOP modules | "The IOP modules are not targets" (2027-01-01); `docs/IRX.md` | "The IOP modules wait for their compiler" |
-| Open | D3b on libkernl's assembler | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
+| Open | D3b on libkernl's assembler; `Rta.c`'s type records: "Rta.c: two helpers stay typed and open" (2026-12-31) and "Rta.c's two helpers: what the base's records prove" (2027-01-02) | "Open: functions the base calls and the row expands": all nine files have landed (`config/link_order.aug2.txt`), by the records under "Derived text without bytes" |
 
 ## D1 The game's compiler: Metrowerks mwccps2 3.0 build 38, `-O4,p`
 
@@ -1849,6 +1849,8 @@ keyword is not added because a spelling without it reaches the base
 (the bar of `docs/INLINE_PROOF.md` is not met), and the untyped local
 is not written because nothing attests it and its only effect is on
 `.debug`. The surplus types are a named open difference of `Rta.c`.
+"Rta.c's two helpers: what the base's records prove" (2027-01-02) has
+the forms tried.
 
 ### `GetAlpha` is the 30th `inline` definition (2026-12-31)
 
@@ -2588,3 +2590,52 @@ repository takes (F20), does not build it. The scope stays the boot ELF of each
 version. `docs/IRX.md` and `tools/irx_survey.py` stay as the record of what was
 measured; no source, target, gate or compiler for the IOP is added, and the search
 for CodeWarrior's IOP compiler stopped.
+
+### Rta.c's two helpers: what the base's records prove (2027-01-02)
+
+Measured again for "Rta.c: two helpers stay typed and open", which stands: the text
+is as it was and the row stays in `config/open.aug2.txt`. Each form was compiled
+in place of the one in the tree and compared by `told()` of
+`tools/proof/inline_proof.py` (bytes, bindings, order, types, locals).
+
+**The difference.** The base lacks 15 types that ours lists, and lists none that
+ours lacks. 14 come with `SetMdlObjWMat`: `struct _mdlmng`, five records without a
+tag that it reaches, and the arrays `[2]` of pointers to a record of 448 bytes, `[32]`
+of a record of 48, `float[3]`, `int[10]`, `short[5]`, `unsigned char[2]`,
+`unsigned int[2]` and `[3]`. One comes with `GetWindVec`: `BLAST_MNG`. So no function
+that the base's `Rta.c` compiled for itself has a parameter or a local of these types.
+
+**`SetMdlObjWMat`: the bytes want a pointer made from the handle, once, in the helper.**
+
+| form | `RtaMngSetMat`, `RtaMngUpdate_CalcRta` | types |
+|---|---|---|
+| typed local; `const`, `register`, set in a statement of its own; the helper not `static` | equal | the 14 |
+| the helper behind its callers, or at the end of the file, with a prototype | equal | the 14 |
+| `static inline`, typed local | equal | none |
+| local `void *` or `sceVu0FMATRIX **`, cast at each use | equal | none |
+| no local, the parameter cast at each use; its 24 orders of parameters; `int` parameter; `int` result; the `switch` inside the `if`; two nested helpers; the member read through a function | differ (the registers of `mdl_handle` and `buf_id`, or the order of their loads) | none |
+| local `unsigned int` in place of the pointer | differ | none |
+| `s_RtaMng` read in the helper | differ | none |
+| a macro with the typed local | differ, and the callers list `lpMdlMng`, which the base does not | the 14 |
+| parameter `struct _mdlmng *`, or a function that returns one | differ | the 14 |
+| parameter `void *`, cast at the call | differ | none |
+
+`usa`, `pal`, `jpn` and `kor` say the same: without the local these two functions
+differ in all four; typed, with the keyword, or `void *`, they are equal.
+
+**`GetWindVec`: the bytes want the result of `GetFirstBlastDir` kept in a local.**
+`BLAST_MNG *`, `void *` and `unsigned int` give the bytes, and only the first adds its
+type. Calling the function twice, a `float *` to the member, and a macro differ.
+
+**What follows.** Ruled out: a macro, another place in the file, a helper without the
+local, a typed parameter. A prototype alone (the body in another source) is ruled
+out by the bytes: both are expanded in their callers. Left are two texts for each, the typed
+local under the keyword and a local of a type that is no record. Nothing in the
+images tells them apart: the bytes of all five and aug2's `.debug`, but for the
+order of its records, are the same. Nor do the two measures: with either text the
+records of `Rta.c` stand in another order than the base's, and the two texts give its
+symbols the same numbers but for one interval, short of the base's 731 in both (605
+with the keyword, 624 with `void *`, `tools/build.sh counters`). The sibling `GetMdlObjWMat`, whose
+typed local the base lists in `rta_util.c`, speaks for the typed one. So the earlier
+ruling is not moved: no 32nd and 33rd keyword, since the bar is not met, and no
+untyped local, which nothing attests.
