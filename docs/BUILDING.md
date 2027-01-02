@@ -332,7 +332,7 @@ says what else could give the same bytes. Each study is a program that can be
 run again and a document that holds its tables:
 
 ```sh
-.venv/bin/python -I tools/proof/inline_proof.py --check    # docs/INLINE_PROOF.md: the `inline` keyword, 31 definitions
+.venv/bin/python -I tools/proof/inline_proof.py --check    # docs/INLINE_PROOF.md: the `inline` keyword, 33 definitions
 .venv/bin/python -I tools/proof/ptclmng_proof.py --check   # docs/PTCLMNG_PROOF.md: the conversion in PtclMng.c, 5 uses
 .venv/bin/python -I tools/proof/sghmode_proof.py --check   # docs/SGHMODE_PROOF.md: the emptied `switch` in sghMode.c
 .venv/bin/python -I tools/proof/audit.py --check           # docs/AUDIT.md: every flag, link setting, allowed exception and derived text taken out (runs the three above; 20 to 35 minutes)
@@ -342,7 +342,8 @@ run again and a document that holds its tables:
 `--write` fills the tables. The first takes about five minutes on the
 maintainer's machine, the others seconds. All read the landed sources, the base
 ELF, `build/aug2/inc/` (so build first) and the compiler, which they pin by
-SHA-1. The first also runs every CodeWarrior build it finds in `tools/cc/`, a
+SHA-1. The first also reads the other four ELFs and `build/<slug>/` of all five targets
+(`tools/build.sh gate-all` leaves them), and runs every CodeWarrior build it finds in `tools/cc/`, a
 table row each (15 on the maintainer's machine), so with fewer there its check
 fails; the other two need 3.0b52 beside the game's. None is part of the gate.
 

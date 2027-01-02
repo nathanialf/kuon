@@ -8,7 +8,7 @@ Seimei/src/sfx/SfxCommon.h 2 `asm("` SFX_OuterProduct, SFX_MUL_MATRIX (derived n
 Seimei/src/sfx/SfxMatrix.h 1 `asm("` SFX_ApplyMatrix (derived name), fslibvu0.c's text; each expansion in PtclMng.c is one .line row (docs/DECISIONS.md)
 Seimei/src/MathUtil.c 1 `    __asm__ __volatile__("` Math_GetDist, .line 133-142
 # docs/DECISIONS.md, "Rulings by the heuristic", 1: the `inline` keyword, on 29
-# definitions, and GetAlpha and RhrCheckHitParam by the same bar. The proof is docs/INLINE_PROOF.md. The 21 functions
+# definitions, and GetAlpha, RhrCheckHitParam, SetMdlObjWMat and GetWindVec by the same bar. The proof is docs/INLINE_PROOF.md. The 21 functions
 # SfxFormat.c makes with three macros have the keyword once a macro.
 Seimei/src/sfx/SfxCommon.h 1 `inline void SFX_MUL_MATRIX(sceVu0FMATRIX m0, const sceVu0FMATRIX m1, const sceVu0FMATRIX m2)` the matrix product: 32 units, over the automatic limit, expanded at 63 sites of the effect files (docs/INLINE_PROOF.md, case C)
 Seimei/src/sfx/SfxFormat.c 1 `inline void __SFX_GetErpValue_##name(void *param, void *param0, void *param1, int num,         \` 7 functions with symbol binding 13: __SFX_GetErpValue_char, __SFX_GetErpValue_u_char, __SFX_GetErpValue_short, __SFX_GetErpValue_u_short, __SFX_GetErpValue_int, __SFX_GetErpValue_u_int, __SFX_GetErpValue_float (docs/INLINE_PROOF.md, case A)
@@ -23,6 +23,8 @@ Seimei/src/sfx/SfxFormat.c 1 `inline float erp_seo(float itp)` symbol binding 13
 Seimei/src/sfx/SfxDraw.c 1 `static inline unsigned long GetAlpha(unsigned int type) /* derived names */` the image lists no type and no local for the message buffer its two users hold (docs/INLINE_PROOF.md, case E)
 Seimei/src/Rta.c 1 `inline void *RtaMemAlloc(unsigned int size)` the symbol @STRING@RtaMemAlloc__FUi, binding 13 (docs/INLINE_PROOF.md, case B)
 Seimei/src/Rta.c 1 `static inline int RhrCheckHitParam(float *new_pos, float *old_pos, struct _RHR_PARAM_ST *pParam,` jpn's RhrCheckHit has it expanded with its two calls standing, and aug2 lists none of its types (docs/INLINE_PROOF.md, case F)
+Seimei/src/Rta.c 1 `static inline void SetMdlObjWMat(unsigned int mdl_handle, unsigned int object_id,` the bytes need the pointer made from the handle in a local, and aug2 lists none of the 14 types it brings (docs/INLINE_PROOF.md, case G)
+Seimei/src/Rta.c 1 `static inline void GetWindVec(float *wind_vec, float *pos, int id) /* derived name */` the bytes need GetFirstBlastDir's result in a local, and aug2 does not list its type (docs/INLINE_PROOF.md, case H)
 # docs/DECISIONS.md D6, "SDK objects with the marker": inline assembly in a
 # src/sce member whose object in the base carries gcc2_compiled., so Sony's
 # source for it was C; the bytes hold what ee-gcc makes from no C.

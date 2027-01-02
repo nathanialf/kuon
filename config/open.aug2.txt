@@ -5,4 +5,3 @@
 
 .symtab numbers  # they count statements and declarations that left no byte, row or type; no text is written to fit them
 .debug order  # the compiler writes a file's type records by address in its heap, which counts the same lost text as the numbers
-.debug Seimei/src/Rta.c  # the typed locals of two helpers bring records the base lacks ("Rta.c: two helpers stay typed and open")
