@@ -621,7 +621,7 @@ Each line of `config/link.aug2.lcf` and each option of the command line in
 `tools/gen_ninja.py` taken out, and each constant changed to its neighbours.
 
 <!-- link -->
-178 rows, 0 untested: 84 breaks, 47 ties, 46 WITHOUT EFFECT, 1 the image's
+177 rows, 0 untested: 84 breaks, 47 ties, 45 WITHOUT EFFECT, 1 the image's
 
 | Item | Test | What differs | Verdict |
 | --- | --- | --- | --- |
@@ -801,7 +801,6 @@ Each line of `config/link.aug2.lcf` and each option of the command line in
 | -nostdlib | taken out | nothing | WITHOUT EFFECT |
 | -main _start | taken out | link: Undefined : "__start" | breaks |
 | -map | taken out | nothing | WITHOUT EFFECT |
-| -w off | taken out | nothing | WITHOUT EFFECT |
 | the order of 431 objects | config/link_order | an address of every object | the image's |
 <!-- /link -->
 

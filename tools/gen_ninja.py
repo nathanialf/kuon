@@ -157,7 +157,8 @@ def main() -> int:
         f"  command = {py} tools/link_kpatch.py $name $out $addr 256 $in",
         "  description = KPATCH $name",
         "rule ld",
-        "  command = rm -f $out && MWLibraries=. $wibo $mwld $ldflags -nostdlib -main _start -map -o $out $lcf @$out.rsp",
+        "  command = rm -f $out && MWLibraries=. $wibo $mwld $ldflags -nostdlib -main _start -map -o $out $lcf @$out.rsp > $out.log 2>&1; "
+        f"{py} tools/link_log.py $$? $out.log",
         "  rspfile = $out.rsp",
         "  rspfile_content = $in",
         "  description = LD $out",
@@ -237,7 +238,7 @@ def main() -> int:
         at = sources.index(place)
         inputs[at:at] = libs
     out += [
-        f"build {b}/kuon.elf | {b}/kuon.elf.xMAP: ld {' '.join(inputs)} | {p['lcf'].relative_to(ROOT)}",
+        f"build {b}/kuon.elf | {b}/kuon.elf.xMAP: ld {' '.join(inputs)} | {p['lcf'].relative_to(ROOT)} tools/link_log.py",
         f"  lcf = {p['lcf'].relative_to(ROOT)}",
         f"build {b}/gate.stamp: gate {b}/kuon.elf | tools/check_elf.py tools/kuon_version.py config/sha1sums.{slug}.txt"
         + (f" tools/whole_file.py tools/debug_dump.py {p['open'].relative_to(ROOT)}" if kuon_version.DISCS[slug].get("beyond_segment") else ""),

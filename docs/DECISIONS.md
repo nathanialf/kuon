@@ -2644,7 +2644,8 @@ byte comes from the second reading.
 What is inferred, not attested: that the second copies were the same archives. The
 command line tool drops a file given twice under one path without a word, so
 the developer's two copies had two paths, or the IDE passed one twice; the
-IDE's linker is not at hand. The linker warns of each ignored definition (886),
-so `aug2` links with `-w off`, which changes no byte; whether the developer
-did is unknown. The other four targets have no symbol table to tell. With the
+IDE's linker is not at hand. The linker warns of each ignored definition (886)
+and exits with 0. No flag silences it: `-w off` changes no byte and nothing
+attests it. The messages go to `build/<slug>/kuon.elf.log`, and
+`tools/link_log.py` shows their number and every other message whole. The other four targets have no symbol table to tell. With the
 second reading their SHA-1s are the same, so they keep the plain link.

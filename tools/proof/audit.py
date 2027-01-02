@@ -116,7 +116,7 @@ def text_of(src):
 
 NINJA = (ROOT / "build.ninja").read_text()
 LINK = re.sub(r"\$(\w+)", lambda m: m[0] if m[1] in ("wibo", "mwld", "out", "lcf") else re.search(rf"(?m)^{m[1]} = (.*)$", NINJA)[1],
-              re.search(r"(?m)^rule ld\n  command = (.*)$", NINJA)[1])
+              re.search(r"(?m)^rule ld\n  command = (.*?) > \$out\.log", NINJA)[1])
 INPUTS = re.search(rf"(?m)^build build/{SLUG}/kuon\.elf .*?: ld (.*?) \| ", NINJA)[1]  # the SDK's libraries again among them
 WIBO, MWLD = (re.search(rf"(?m)^{k} = (.*)$", NINJA)[1] for k in ("wibo", "mwld"))
 
@@ -979,11 +979,11 @@ def part_link():
             for w in ([v // 2, v * 2] if "ALIGN" in x or "_align" in x else [v - 16, v + 16] if v > 0x10000 else [v ^ 1]):
                 if w:
                     jobs.append((item, f"{m[0]} to {w:#x}", LINK, put_(x[:m.start()] + f"{w:#x}" + x[m.end():])))
-    for option in ("MWLibraries=.", "-g", "-nostdlib", "-main _start", "-map", *(["-w off"] if "-w off " in LINK else [])):
+    for option in ("MWLibraries=.", "-g", "-nostdlib", "-main _start", "-map"):
         if LINK.count(option + " ") != 1:
             raise SystemExit(f"audit: the linker's command line has no {option}")
         jobs.append((option, "taken out", LINK.replace(option + " ", ""), t))
-    left = set(re.findall(r"(?:^| )(-\w+)", LINK.split("$mwld")[1])) - {"-g", "-nostdlib", "-main", "-map", "-o", "-w"}
+    left = set(re.findall(r"(?:^| )(-\w+)", LINK.split("$mwld")[1])) - {"-g", "-nostdlib", "-main", "-map", "-o"}
     got = run(relink, [j[2:] for j in jobs])
     rows = [Row(i, k, said(d), "breaks" if d else "WITHOUT EFFECT" if k == "taken out" else "ties") for (i, k, *_), d in zip(jobs, got)]
     order = SOURCES

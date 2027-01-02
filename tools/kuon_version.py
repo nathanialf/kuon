@@ -34,8 +34,7 @@ DISCS = {
         "text": (0x100000, 0x21C634),
         "gate": "segment", "beyond_segment": True, "publish_unmatched_names": True,
         # With the symbol table, the debug information and the relocations.
-        # No warnings: the linker gives one for each definition it ignores (the next key).
-        "ldflags": "-g -w off",
+        "ldflags": "-g",
         # The link reads Sony's libraries again in front of this source
         # (docs/DECISIONS.md, "The SDK is defined twice in the link").
         "sdk_again_before": "src/fslib/fsmmo/MmoFsCConv.c",
