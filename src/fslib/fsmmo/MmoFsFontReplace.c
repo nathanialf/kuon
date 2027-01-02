@@ -3,6 +3,7 @@
  * The image has no debug record of this file.  Its one function is the game's
  * FontReplaceUnicode (Seimei/fslib/lib/FsFontReplace.c), whose names it has,
  * but for the game's test for a long argument: no byte here needs it.
+ * The names of the file and of its macros are derived.
  */
 
 #include "MmoFsFontReplace.h"

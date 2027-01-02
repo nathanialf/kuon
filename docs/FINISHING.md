@@ -214,9 +214,10 @@ read from the tree on 2026-12-31: done, partly or open.
   Audited, and the first pass applied (`docs/DECISIONS.md`, "The audit's first
   pass: what was removed"): `tools/proof/audit.py` runs all of it again,
   `docs/AUDIT.md` holds the tables and the result. What is left there as a tie is
-  a named difference from certainty, not a claim. Open: what is not measured of
-  libgcc's `_eh.o` (below); what only `pal` or `jpn` has. The derived text,
-  item by item ("fits" are the workers' counts from before the audit):
+  a named difference from certainty, not a claim. The second pass decided every tie and
+  tries each on all five targets (`docs/DECISIONS.md`, "The audit's second pass: the
+  ties"). The derived text, item by item ("fits" are the workers' counts from before the
+  audit):
   - `sfx/PtclMng.c`: `(sceVu0FVECTOR *)(int)MRX1`, five uses
     (`docs/PTCLMNG_PROOF.md`).
   - `sghMode.c`, `__sghMode_OrderPlayerEnd`: the dead `switch` behind the last
@@ -230,12 +231,13 @@ read from the tree on 2026-12-31: done, partly or open.
     bodies and places; the thirteen messages of `_TransBankData_EE2SPU`; the
     alignment of `s_aFadeInfo`.
   - Initialisers at the declaration that no byte of their own shows:
-    `sghKoma_UpdatePos` (one subset fits), `sghMarker_SetTgtPos`,
-    `__sghEneThk_GetGoalByAddSai`, `FontFindGlyph`.
+    `sghKoma_UpdatePos` (one subset fits); `sghMarker_SetTgtPos`,
+    `__sghEneThk_GetGoalByAddSai` and `FontFindGlyph` (the fewest that fit).
   - `fsmpg/disp.c`, `clearGsMem`: the local `buf`; `fsmmo/MmoFsFontDraw.c`,
     `_TransTexture`: the cursor `uiAddr`.
   - The `src/` row of the flags files, `mwcc52`: four functions of
-    `src/fslib/fsmmo/` that 3.0b38 does not give, and 3.0b50 against 3.0b52.
+    `src/fslib/fsmmo/` that 3.0b38 does not give, and 3.0b50 against 3.0b52, a
+    tie on all five targets, decided by `pal`'s game.
   - The places of derived helpers: `sfx/SfxBugs.c` (weak: 3 of 162 layouts
     tie), `DrawOT.c`, `Dss.c` and `Ene.c` (several gaps fit).
   - Seven functions with ordinary linkage that the link strips here, that have no
@@ -244,9 +246,8 @@ read from the tree on 2026-12-31: done, partly or open.
     `Menu_IsDialogUse` (`menu_util.c`); `MmoFsFontSetColor` and
     `MmoFsFontSetScale` (`MmoFsFont.c`). Each is called in its own file.
   - `src/sce/libgcc/_eh.c`: the member is in every libgcc.a and gives the FPU
-    mask of `.reginfo`, but it is not proven to be the only one with f27 to f31.
-    Not measured: 2.96's `setjmp.o`, the SDK members the game does not call,
-    `frame-dwarf2.c`, the rest of `fp-bit.c`. Its text is GCC's of 2000-07-31,
+    mask of `.reginfo`, the only member of libgcc.a that has f27 to f31. Not to be
+    measured: 2.96's `setjmp.o`, the SDK members the game does not call. Its text is GCC's of 2000-07-31,
     which no byte ties to Sony's; `DWARF2_UNWIND_INFO` in `sce/tconfig.h` is
     inferred from the compiler's `.eh_frame`.
   - The functions the link removed, held to `docs/DECISIONS.md`,

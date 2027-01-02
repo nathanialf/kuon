@@ -3,7 +3,10 @@
 
 Usage: .venv/bin/python -I tools/proof/audit.py [--write | --check] [part ...]
 
-Parts: flags, process, allow, content, drivers, link, assembly, texts, linkage, removed, places, helpers (all by default).
+Parts: flags, builds, process, allow, content, drivers, link, masks, assembly, texts, linkage, removed, places, helpers
+(all by default), and others, which a whole run does last: what differs in nothing but the counter here is tried again
+on every other configured target, each in a copy of the tree, by this program with --again <file>; so is what only
+that target's text has. The stripped ELFs have one witness, the bytes.
 Each test copies the tree to build/audit/<pid>/, changes the copy, compiles the changed files with the
 tree's own compiler and flags, links, and compares the ELF and the objects with the built tree. The tree
 and build/ are never written. Without an option the rows are printed. --write fills the tables of
@@ -17,6 +20,7 @@ import bisect
 import collections
 import functools
 import hashlib
+import json
 import multiprocessing
 import os
 import re
@@ -49,14 +53,14 @@ SLUG = PATHS["slug"]
 SOURCES = read_link_order()
 FLAGS = read_flags(PATHS["flags"])
 TOPS = sorted({s.split("/")[0] for s in SOURCES} | {"src"})
-JOBS = max(2, os.cpu_count() or 4)
+JOBS = max(2, len(os.sched_getaffinity(0)))
 
 
 def flags_of(src):
     return next(f for p, f in FLAGS if src.startswith(p))
 
 
-GAME = [s for s in SOURCES if s.endswith(".c") and "-g" in shlex.split(flags_of(s)[1]) and flags_of(s)[0] in kuon_version.MWCC]
+GAME = [s for s in SOURCES if s.endswith(".c") and s.startswith(compile_game.GAME) and flags_of(s)[0] in kuon_version.MWCC]
 
 
 HEADERS = sorted(str(h.relative_to(ROOT)) for top in TOPS for h in (ROOT / top).rglob("*.h") if str(h.relative_to(ROOT)).startswith(compile_game.GAME))
@@ -78,7 +82,7 @@ def put_back(src):
         shutil.copystat(ROOT / src, SLOT / src)
 
 
-def make_slot(at):
+def make_slot(at, slug=SLUG):
     """A whole tree of its own: copies of what a build reads or writes, links to what it only runs."""
     at.mkdir(parents=True)
     for top in TOPS:
@@ -88,9 +92,9 @@ def make_slot(at):
     for link in ("tools/cc", ".venv", "baserom"):
         (at / link).symlink_to((ROOT / link).resolve())
     (at / "build").mkdir()
-    shutil.copytree(PATHS["build"], at / "build" / SLUG, ignore=NOT_BUILT)
+    shutil.copytree(ROOT / "build" / slug, at / "build" / slug, ignore=NOT_BUILT)
     for f in ("build.ninja", ".ninja_log", ".ninja_deps"):
-        for d in ("", f"build/{SLUG}"):
+        for d in ("", f"build/{slug}"):
             if (ROOT / d / f).exists() and not (at / d / f).exists():
                 shutil.copy2(ROOT / d / f, at / d / f)
 
@@ -202,7 +206,7 @@ def image_breaks(x):
     for s in (".debug", ".reginfo"):
         if x.sections.get(s) != t.sections.get(s):
             out[s] = "differs" if s in x.sections else "absent"
-    if ".relmain" not in x.sections or len(x.sections[".relmain"]) != len(b.sections[".relmain"]):
+    if len(x.sections.get(".relmain", b"")) != len(b.sections.get(".relmain", b"")):
         out[".relmain"] = "differs" if ".relmain" in x.sections else "absent"
     if x.header != t.header:
         out["ELF header"] = few([k for k in x.header if x.header[k] != t.header[k]])
@@ -250,8 +254,12 @@ class Object:
 
 @functools.cache
 def kept():
-    """The names of the functions and variables of the image."""
-    return {plain(n) for n, _, t, *_ in base().symbols if t in ("FUNC", "OBJECT")}
+    """The names of the functions and variables of the image; a stripped one's by its own link, with those of the image that describes it."""
+    names = {plain(n) for n, _, t, *_ in base().symbols if t in ("FUNC", "OBJECT")}
+    if by := kuon_version.DISCS[SLUG].get("described_by"):
+        names = {plain(n) for n, _, t, *_ in Image(kuon_version.paths(by)["baseelf"]).symbols if t in ("FUNC", "OBJECT")}
+        names |= {plain(m[1]) for m in re.finditer(r"(?m)^  [0-9A-F]{8} (?!0{8})[0-9A-F]{8} \.\S+\s+(\S+)\s*\(", PATHS["map"].read_text(errors="replace"))}
+    return names
 
 
 def object_breaks(x, t):
@@ -329,7 +337,7 @@ def judge(job):
     """{witness: what breaks} for {source or header: text}."""
     over = dict(job)
     users = list(dict.fromkeys(u for s in over for u in (ip.users_of(s) if s.endswith(".h") else [s])))
-    p, out = slot_paths(), {}
+    p, out, moved = slot_paths(), {}, []
     keep = {}
     try:
         for s, t in over.items():
@@ -349,13 +357,16 @@ def judge(job):
             if "-g" in shlex.split(flags_of(u)[1]):
                 for k, v in object_breaks(Object(obj_path(p["build"], u)), landed_object(u)).items():
                     out[k] = f"{out[k]}; {os.path.basename(u)}: {v}" if k in out else (f"{os.path.basename(u)}: " if len(users) > 1 else "") + v
+            elif not base().symbols:  # no names in the image: the objects say which functions
+                old, new = functions_of(obj_path(PATHS["build"], u)), functions_of(obj_path(p["build"], u))
+                moved += [n for n in old if n in kept() and new.get(n) != old[n]]
         elf, msg = link()
         if elf is None:
             return {**out, "link": msg[-160:]}
         x = Image(elf)
         for k, v in image_breaks(x).items():
             if k == "bytes" and "bytes" not in out:
-                out[k] = v
+                out[k] = few(moved) or v
             elif k == "symbols" and (v := "; ".join(q for q in v.split("; ") if "another value" not in q)):
                 out[k] = v
             elif k == ".line" and "rows" not in out and "bytes" not in out:
@@ -377,6 +388,28 @@ def guarded(job):
         return f(x)
     except SystemExit as e:
         raise RuntimeError(f"{f.__name__}: {e}") from e
+
+
+# In a run for `others`: {part: [keys asked for]} and {part: [keys the first target has]}.
+AGAIN, PART, SEEN, ASKED = None, "", collections.Counter(), collections.defaultdict(list)
+
+
+def key(item, test):
+    """What a row is called on every target: without the line, and the how-manieth of that name."""
+    k = f"{re.sub(r'(?<=[.][chs]):[0-9]+', '', item)} | {test}"
+    SEEN[k] += 1
+    return f"{k} | {SEEN[k]}"
+
+
+def asked(item, test):
+    """Whether a run tries this test: all, but in a run for `others` what the first target left open or has not."""
+    if AGAIN is None:
+        return True
+    k = key(item, test)
+    if k not in AGAIN["wanted"].get(PART, ()) and k in AGAIN["known"].get(PART, ()):
+        return False
+    ASKED[PART].append(k)
+    return True
 
 
 def run(f, jobs):
@@ -836,10 +869,19 @@ def part_flags():
                 if b != kuon_version.MWCC[word]:
                     jobs.append((p, word, b.removeprefix("mwcps2-"), (*at(p, f"{p} audited {flags}\n"), ("tools/kuon_version.py", versions.replace(
                         mark, f'"audited": "{b}", {mark}')))))
+        elif word == "mwas":
+            rules = text_of("tools/gen_ninja.py")
+            mark = "{kuon_version.COMPILER}/asm_r5900_elf.exe"
+            if rules.count(mark) != 1:
+                raise SystemExit("audit: tools/gen_ninja.py does not name the assembler as this tool reads it")
+            for b in builds:
+                if b != kuon_version.COMPILER and (ROOT / "tools/cc" / b / "asm_r5900_elf.exe").exists():
+                    jobs.append((p, word, b.removeprefix("mwcps2-"), (("tools/gen_ninja.py", rules.replace(mark, f"{b}/asm_r5900_elf.exe")),)))
         elif word.startswith("eegcc"):
             for w in ("eegcc", "eegcc296", "eegcc_as210"):
                 if w != word:
                     jobs.append((p, word, w, at(p, f"{p} {w} {flags}\n")))
+    jobs = [j for j in jobs if asked(f"{short(j[0]) or 'the game'}: {j[1]}", j[2])]
     got = run(build, [j[3] for j in jobs])
     rows = collections.OrderedDict()
     for (p, name, test, _), d in zip(jobs, got):
@@ -850,7 +892,7 @@ def part_flags():
         ties = [k for k, d in v if not d]
         verdict = "WITHOUT EFFECT" if first and not first[1] else "NOT NEEDED IN PART" if any(k.startswith("without") for k in ties) else "needed"
         for k, d in v:
-            out.append(Row(f"{short(p) or 'the game'}: {name}", k, said(d), verdict if (k, d) == v[0] else "breaks" if d else "ties"))
+            out.append(Row(f"{short(p) or 'the game'}: {name}", k, said(d), verdict if first and (k, d) == first else "breaks" if d else "ties"))
     return out
 
 
@@ -945,9 +987,13 @@ def part_allow():
                 jobs.append((item, "C and single instructions", why, ((path, put(t, lo, hi, "{ " + pieces + " }")),)))
             if clobbers:
                 tail = t[lo:hi].rindex(":")
-                jobs.append((item, "no clobber list", why, ((path, put(t, lo, hi, t[lo:hi][:tail].rstrip() + ");")),)))
+                jobs.append((item, "no clobber list", why, ((path, put(t, lo, hi, re.sub(r"[\s:]*$", "", t[lo:hi][:tail]) + ");")),)))
+                if len(clobbers) > 1:
+                    jobs += [(item, f"without the clobber {x}", why, ((path, put(t, lo, hi, t[lo:hi][:tail] + ": " + ", ".join(y for y in clobbers if y != x) + ");")),))
+                             for x in clobbers]
             if ".set noreorder" in code:
                 jobs.append((item, "without .set noreorder", why, ((path, put(t, lo, hi, t[lo:hi].replace('".set noreorder\\n"', '""', 1))),)))
+    jobs = [j for j in jobs if asked(f"{j[0]}: {j[2]}", j[1])]
     got = run(build, [j[3] for j in jobs])
     return [Row(f"{i}: {w}", k, said(d), VERDICT[weight(d)]) for (i, k, w, _), d in zip(jobs, got)]
 
@@ -978,13 +1024,19 @@ def part_link():
             for w in ([v // 2, v * 2] if "ALIGN" in x or "_align" in x else [v - 16, v + 16] if v > 0x10000 else [v ^ 1]):
                 if w:
                     jobs.append((item, f"{m[0]} to {w:#x}", LINK, put_(x[:m.start()] + f"{w:#x}" + x[m.end():])))
-    for option in ("MWLibraries=.", "-g", "-nostdlib", "-main _start", "-map"):
+    for option in ("MWLibraries=.", kuon_version.DISCS[SLUG]["ldflags"], "-nostdlib", "-main _start", "-map"):
         if LINK.count(option + " ") != 1:
             raise SystemExit(f"audit: the linker's command line has no {option}")
         jobs.append((option, "taken out", LINK.replace(option + " ", ""), t))
-    left = set(re.findall(r"(?:^| )(-\w+)", LINK.split("$mwld")[1])) - {"-g", "-nostdlib", "-main", "-map", "-o"}
+    for b in sorted(d.parent.name for d in (ROOT / "tools/cc").glob("mwcps2-*/mwldps2.exe")):
+        if b not in MWLD:
+            jobs.append((f"the linker, {Path(MWLD).parent.name.removeprefix('mwcps2-')}", b.removeprefix("mwcps2-"), LINK.replace("$mwld", f"tools/cc/{b}/mwldps2.exe"), t))
+    left = set(re.findall(r"(?:^| )(-\w+)", LINK.split("$mwld")[1])) - {"-g", "-keeplocal", "-nostdlib", "-main", "-map", "-o"}
+    jobs = [j for j in jobs if asked(j[0], j[1])]
     got = run(relink, [j[2:] for j in jobs])
     rows = [Row(i, k, said(d), "breaks" if d else "WITHOUT EFFECT" if k == "taken out" else "ties") for (i, k, *_), d in zip(jobs, got)]
+    if AGAIN is not None:
+        return rows
     order = SOURCES
     rows.append(Row(f"the order of {len(order)} objects", "config/link_order", "an address of every object", "the image's"))
     return rows + [Row(o, "none", "an option this tool does not know", "UNTESTED") for o in sorted(left)]
@@ -1026,6 +1078,7 @@ def part_assembly():
                         x = x.replace(f"%{u}", f"@{i}")
                     return f'{asm}"{x.replace("@", "%")}" : : ' + ", ".join(f'"{ops[int(u)][1]}"({ops[int(u)][2]})' for u in used) + ");"
                 jobs.append((item, "one statement an instruction, on its line", ((s, put(t, lo, hi, "{\n" + "\n".join(map(one, code)) + " }")),)))
+    jobs = [j for j in jobs if asked(j[0], j[1])]
     got = iter(run(judge, [j[2] for j in jobs if not isinstance(j[2], str)]))
     return [Row(i, k, o, "UNTESTED") if isinstance(o, str) else Row(i, k, said(d := next(got)), VERDICT[weight(d)]) for i, k, o in jobs]
 
@@ -1193,12 +1246,13 @@ def part_texts():
 def verdicts(cases):
     """One Row a test. The sites of a group that no strong witness holds alone are then changed all together."""
     over = lambda c: applied(c.over) if isinstance(c.over, Edits) else c.over  # noqa: E731
+    cases = [c for c in cases if asked(f"{c.item} ({c.where})", c.test)]
     got = iter(run(judge, [over(c) for c in cases if not isinstance(c.over, str)]))
     rows, loose = [], collections.OrderedDict()
     for c in cases:
         d = None if isinstance(c.over, str) else next(got)
         rows.append((c, d))
-        if c.group and d is not None and weight(d) < 2:
+        if c.group and d is not None and weight(d) < 2 and AGAIN is None:
             loose.setdefault(c.group, collections.OrderedDict()).setdefault(c.item + c.where, c)
     joint = [Case(g, short(next(iter(v.values())).over.src), f"the {len(v)} sites that nothing but the counter holds alone, together",
                   Edits(next(iter(v.values())).over.src, tuple(x for c in v.values() for x in c.over.spans))) for g, v in loose.items() if len(v) > 1]
@@ -1249,6 +1303,7 @@ def part_helpers():
         forms = as_macros(text_of(s), name)
         where = f"{name} ({short(s)}:{line_of(text_of(s), definitions(text_of(s))[name][0])})"
         jobs += [(where, None, forms)] if isinstance(forms, str) else [(where, k, ((s, x),)) for k, x in forms]
+    jobs = [j for j in jobs if asked(j[0], j[1] or "a macro")]
     got = iter(run(judge, [j[2] for j in jobs if j[1]]))
     for where, k, over in jobs:
         d = next(got) if k else {"compile": over}
@@ -1278,6 +1333,7 @@ def part_linkage():
     return verdicts(cases)
 
 
+EQUAL = []  # the places part_places() found equal, for `others`
 PLACES = ("SfxBugs.c", "DrawOT.c", "Dss.c", "Ene.c", "FrontEnd_Card.c")
 
 
@@ -1309,7 +1365,12 @@ def part_places():
                     x = put(t, lo, hi)
                     x = x[:spot] + text + x[spot:]
                 jobs.append((s, name, f"behind {n}", ((s, x),)))
+    if AGAIN is not None:  # only the places that are equal there
+        jobs = [j for j in jobs if f"{j[1]} ({short(j[0])}) | {j[2]}" in AGAIN["wanted"].get(PART, ())]
     got = run(judge, [j[3] for j in jobs])
+    if AGAIN is not None:
+        return [Row(f"{name} ({short(s)})", k, said(d), VERDICT[weight(d)]) for (s, name, k, _), d in zip(jobs, got)]
+    EQUAL.extend(f"{name} ({short(s)}) | {k}" for (s, name, k, _), d in zip(jobs, got) if not d)
     rows = collections.OrderedDict()
     for (s, name, k, _), d in zip(jobs, got):
         rows.setdefault((s, name), []).append((k, d))
@@ -1433,9 +1494,137 @@ def part_process():
     return rows
 
 
+# (g) ------------------------------------------------------------ what the compilers say of a tie
+
+TWINS = (("Seimei/fslib/lib/FsFont.c", "FontInitTable", "src/fslib/fsmmo/MmoFsFont.c", "MmoFontInitTable"),
+         ("Seimei/fslib/lib/FsFontReplace.c", "FontReplaceUnicode", "src/fslib/fsmmo/MmoFsFontReplace.c", "MmoFontReplaceUnicode"))
+CHAIN = 12
+
+
+def words_of(function):
+    """A function's words with what the linker fills in blank, to hold two names' code to each other."""
+    code, rel = function
+    w = list(struct.unpack(f"<{len(code) // 4}I", code))
+    for at, _, _ in rel:
+        w[at // 4] &= 0xFC000000
+    return w
+
+
+def part_builds():
+    """The depth of the inliner, in a chain of calls; and two functions of the movie library by the game's text of them."""
+    chain = f"int g(int);\nint f{CHAIN}(int x) {{ return g(x + {CHAIN}); }}\n" + "".join(
+        f"int f{i}(int x) {{ return f{i + 1}(x) + 1; }}\n" for i in reversed(range(CHAIN)))
+    fl, rows = [x for x in shlex.split(flags_of(GAME[0])[1]) if x != "-g"], []
+    at = fl.index("-inline") + 1
+    for b in sorted(set(kuon_version.MWCC.values()) | {"mwcps2-3.0b52-030722"}):
+        got = {}
+        for n in ("", *(f",level={i}" for i in range(9))):
+            (WORK / "chain.c").write_text(chain)
+            r = subprocess.run([str(PATHS["wibo"]), str(ROOT / "tools/cc" / b / "mwccps2.exe"), "-c", *fl[:at], fl[at] + n, *fl[at + 1:], "-o", "chain.o", "chain.c"],
+                               cwd=WORK, capture_output=True, text=True, errors="replace")
+            if r.returncode:
+                raise SystemExit(f"audit: {b}: {refusal(r.stdout + r.stderr)}")
+            got[n] = functions_of(WORK / "chain.o")
+        same = [n[7:] for n, v in got.items() if n and v == got[""]]
+        rows.append(Row(f"the depth of `-inline {fl[at]}`, {b.removeprefix('mwcps2-')}", f"{CHAIN} functions, each calling the next, with level=0 to 8",
+                        f"the code without a level: {', '.join(same)}; other code: {', '.join(n[7:] for n in got if n and n[7:] not in same)}", "read"))
+    shutil.copytree(PATHS["build"] / "inc", WORK / "twin/inc", dirs_exist_ok=True)
+    for game, name, lib, copy in TWINS:
+        have, mine = (words_of(functions_of(obj_path(PATHS["build"], s))[n][0]) for s, n in ((lib, copy), (game, name)))
+        for b in ("mwcps2-3.0b38-030307", "mwcps2-3.0b50-030527", "mwcps2-3.0b52-030722"):
+            kuon_version.MWCC["twin"] = b
+            r = compile_game.compile_sources(PATHS | {"build": WORK / "twin"}, {game: WORK / "twin.o"}, [x for x in shlex.split(flags_of(game)[1]) if x != "-g"], compiler="twin")
+            if r.returncode:
+                raise SystemExit(f"audit: {b}: {refusal(r.stdout + r.stderr)}")
+            w = words_of(functions_of(WORK / "twin.o")[name][0])
+            off = lambda q: "equal" if w == q else f"{sum(x != y for x, y in zip(w, q))} of {len(q)} words differ" if len(w) == len(q) else "another length"  # noqa: E731
+            rows.append(Row(f"the game's text of {name}", f"compiled by {b.removeprefix('mwcps2-')}", f"against the library's {copy}: {off(have)}; against the game's own: {off(mine)}", "read"))
+    return rows
+
+
+def part_masks():
+    """The coprocessor mask of .reginfo: what each part of the link adds to it."""
+    def mask(path):
+        with open(path, "rb") as f:
+            s = ELFFile(f).get_section_by_name(".reginfo")
+            return struct.unpack_from("<I", s.data(), 8)[0] if s else 0
+    eh = "src/sce/libgcc/_eh.c"
+    each = {s: mask(obj_path(PATHS["build"], s)) for s in SOURCES}
+    join = functools.reduce(lambda a, b: a | b, (v for s, v in each.items() if s != eh))
+    want = struct.unpack_from("<I", base().sections[".reginfo"], 8)[0]
+    top = [s for s, v in each.items() if s != eh and v & 0xF8000000]
+    rows = [Row(f"every object but _eh.o, {len(each) - 1}", "the FPU masks joined", f"{join:08x}; {len(top)} of them name a register above f26; the image has {want:08x}", "breaks" if join != want else "TIES"),
+            Row("_eh.o", "its FPU mask", f"{each[eh]:08x}; joined {join | each[eh]:08x}", "needed" if join | each[eh] == want else "FAILS")]
+    rule = re.search(rf"(?m)^rule {flags_of(eh)[0]}\n  command = (.*)$", NINJA)[1]
+    for fl in ("-O0", "-O1", "-O2", "-O3", "-O2 -fexceptions", "-O2 -g -G 0 -fno-builtin"):
+        r = subprocess.run(["sh", "-c", rule.replace("$flags", fl).replace("$out", str(WORK / "eh.o")).replace("$in", eh)], cwd=ROOT, capture_output=True, text=True, errors="replace")
+        rows.append(Row("_eh.c", fl, f"{mask(WORK / 'eh.o'):08x}" if not r.returncode else refusal(r.stdout + r.stderr), "read" if not r.returncode else "UNTESTED"))
+    return rows
+
+
+# (h) ------------------------------------------------------------ the other targets
+
+OPEN = ("TIES", "COUNTER ONLY", "ties", "WITHOUT EFFECT")
+ELSEWHERE = ("flags", "allow", "link", "assembly", "texts", "linkage", "removed", "places", "helpers")
+# Not open here, but asked for on every target: the one element of a row that had no effect before the rows were joined.
+EVERYWHERE = (("src/", "without bottomup"),)
+
+
+def part_others(got):
+    """Each test that differs in nothing but the counter here, on every other target; and what only another target's text has."""
+    want, known, rows = {}, {}, collections.OrderedDict()
+    for p in ELSEWHERE:
+        SEEN.clear()
+        keys = [(key(r.item, r.test), r) for r in got[p]]
+        known[p] = [k for k, _ in keys]
+        want[p] = [k for k, r in keys if r.verdict in OPEN or (r.item.split(":")[0], r.test) in EVERYWHERE]
+    want["places"], known["places"] = list(EQUAL), []
+    for p in ELSEWHERE:
+        for k in want[p]:
+            rows[p, k] = {}
+    (WORK / "again.json").write_text(json.dumps({"wanted": want, "known": known}))
+    slugs = [v for v in kuon_version.configured_versions() if v != SLUG]
+    for v in slugs:
+        at, env = WORK / v, {**os.environ, "VERSION": v}
+        if not (ROOT / "build" / v / "kuon.elf").exists():
+            raise SystemExit(f"audit: build/{v} is missing; run tools/build.sh gate-all, then VERSION={SLUG} tools/build.sh gate")
+        make_slot(at, v)
+        subprocess.run([".venv/bin/python", "-I", "tools/gen_ninja.py"], cwd=at, env=env, check=True, capture_output=True)
+        r = subprocess.run([".venv/bin/python", "-I", "tools/proof/audit.py", "--again", str(WORK / "again.json")], cwd=at, env=env, capture_output=True, text=True, errors="replace")
+        if r.returncode:
+            raise SystemExit(f"audit: {v}: " + (r.stdout + r.stderr)[-1500:])
+        for p, k, what, verdict in json.loads(r.stdout.splitlines()[-1]):
+            rows.setdefault((p, k), {})[v] = (what, verdict)
+        shutil.rmtree(at, ignore_errors=True)
+    out = []
+    for (p, k), by in rows.items():
+        item, test = k.split(" | ")[:2]
+        held = [f"{v}: {what}" for v, (what, x) in by.items() if x not in (*OPEN, "no macro")]
+        silent = [v for v in slugs if v in by and by[v][1] in OPEN]
+        mute = [f"{v}: {by[v][0]}" if v in by else f"{v}: not in its text" for v in slugs if v not in silent and not (v in by and by[v][1] not in (*OPEN, "no macro"))]
+        new = k not in want[p]
+        out.append(Row(f"{p}: {item}", test + (f" (not in {SLUG}'s text)" if new else ""), "; ".join([*held, *mute, *(["nothing: " + ", ".join(silent)] if silent else [])]),
+                       "breaks" if held else "TIES" if silent else "no macro" if by else "not there"))
+    return out
+
+
+def again(path):
+    """A target's own run for `others`: one line of JSON, [part, key, what differs, verdict]."""
+    global AGAIN, PART
+    AGAIN = {k: {p: set(x) for p, x in v.items()} for k, v in json.loads(Path(path).read_text()).items()}
+    out = []
+    for PART in ELSEWHERE:
+        SEEN.clear()
+        rows = globals()["part_" + PART]()
+        # the rows are those asked for, in order: their keys count every test, so they are made from the same walk
+        out += [[PART, k, r.result, r.verdict] for k, r in zip(ASKED[PART], rows, strict=True)] if PART != "places" else [
+            [PART, f"{r.item} | {r.test}", r.result, r.verdict] for r in rows]
+    print(json.dumps(out))
+
+
 # ---------------------------------------------------------------- the document
 
-PARTS = ("flags", "process", "allow", "content", "drivers", "link", "assembly", "texts", "linkage", "removed", "places", "helpers")
+PARTS = ("flags", "builds", "process", "allow", "content", "drivers", "link", "masks", "assembly", "texts", "linkage", "removed", "places", "helpers", "others")
 SPLIT = {"helpers", "removed"}  # parts whose rows that break a strong witness are counted, not listed
 
 
@@ -1443,27 +1632,34 @@ def table(part, rows):
     """The rows of a part; of the long parts only those that no strong witness holds."""
     if part in SPLIT:
         rows = [r for r in rows if r.verdict != "breaks"]
+    if part == "others":  # what stays open on every target is in the lists and tables of its own part
+        rows = [r for r in rows if r.verdict != "TIES"]
     head = ("Item", "Test", "What differs", "Verdict")
     return "\n".join([f"| {' | '.join(head)} |", "| --- | --- | --- | --- |", *(f"| {' | '.join(map(ip.cell, r[:4]))} |" for r in rows)])
 
 
 def listed(got, verdict):
-    """The items of every part none of whose tests breaks more than the counter (or nothing), by part."""
-    out = []
+    """The items of every part none of whose tests breaks more than the counter (or nothing) on any target, by part."""
+    out, held = [], {r.item for r in got["others"] if r.verdict == "breaks"}
     for p, rows in got.items():
         if p not in ("texts", "removed", "helpers", "allow"):
             continue
         by = collections.OrderedDict()
         for r in rows:
             by.setdefault(r.item, []).append(r.verdict)
-        items = [i for i, v in by.items() if verdict in v and all(x in (verdict, "no macro") for x in v)]
+        items = [i for i, v in by.items() if verdict in v and all(x in (verdict, "no macro") for x in v)
+                 and f"{p}: {key(i, '').split(' | ')[0]}" not in held]
         out += [f"- `{p}`, {len(items)}: " + ("; ".join(sorted(items)) if items else "none") + "."]
     return "\n".join(out)
 
 
 def main(argv):
+    child = argv[1] if argv[:1] == ["--again"] and len(argv) == 2 else None
+    argv = [] if child else argv
     write, check = "--write" in argv, "--check" in argv
     parts = [a for a in argv if not a.startswith("-")] or list(PARTS)
+    if "others" in parts and not set(ELSEWHERE) <= set(parts):
+        sys.exit("audit: the part others needs the rows of " + ", ".join(ELSEWHERE))
     if set(parts) - set(PARTS) or set(a for a in argv if a.startswith("-")) - {"--write", "--check"} or ((write or check) and len(parts) < len(PARTS)):
         sys.exit(__doc__)
     if hashlib.sha1(ip.EXE.b).hexdigest() != ip.COMPILER:
@@ -1478,7 +1674,12 @@ def main(argv):
         for f, x in ((relink, (LINK, PATHS["lcf"].read_text())), (judge, ((s, text_of(s) + "\n"),)), (build, ((s, text_of(s) + "\n"),))):
             if d := run(f, [x])[0]:  # the tree against itself
                 sys.exit(f"audit: {f.__name__} finds a difference in the unchanged tree: {said(d)}")
-        got = {p: globals()["part_" + p]() for p in parts}
+        if child:
+            again(child)
+            return 0
+        got = {}
+        for p in parts:
+            got[p] = part_others(got) if p == "others" else globals()["part_" + p]()
     finally:
         POOL.terminate()
         POOL.join()
