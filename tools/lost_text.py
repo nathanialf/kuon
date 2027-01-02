@@ -23,8 +23,8 @@ writes the buckets upward, so a shift of everything turns the sequence round
 A file with `off` 0 that is not equal differs by a turn alone: the order of its
 declarations agrees and the text above the first record does not. A pointer type
 writes the record it points to in its own bucket when that comes first, so a
-plain turn can move single records too. The path of the checkout is in the heap
-as well, so `first` and `off` can change a little from one checkout to another. A REPORT, not
+plain turn can move single records too. The full names of the headers are in the heap
+as well (docs/DECISIONS.md, "The developers' header paths"). A REPORT, not
 a gate. It reads build/<slug>/kuon.elf and the user's own ELF; the names it
 prints of the base go to stdout and are never tracked.
 """

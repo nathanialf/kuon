@@ -27,9 +27,12 @@ tools/kuon_version.py). wibo reads `C:\\` as the host's `/`, so the compiler
 runs in a user and mount namespace (unshare, util-linux) whose root is the
 host's plus C:\\cs4, and is given the game's sources by the developer's paths.
 What stands there is build/<slug>/tree/: the shared sources without the
-lines of other targets (tools/version_text.py). The host's own root is not touched. Where the system
-allows no user namespaces the sources go by the paths they have here, with a
-note: only the names in `.debug` change.
+lines of other targets (tools/version_text.py). The host's own root is not touched. The repository
+itself stands there as /kuon_root, whatever its place here: the compiler keeps the
+full name of every header of src/include/ it opens in the heap whose addresses give
+the order of the types in `.debug` (docs/DECISIONS.md, "The developers' header
+paths"). Where the system allows no user namespaces the sources go by the paths
+they have here, with a note: only the names in `.debug` and that order change.
 """
 from __future__ import annotations
 
@@ -56,8 +59,11 @@ def compiled_before(slug):
     return [f for f in files if (ROOT / f).exists()], [f for f in files if not (ROOT / f).exists()]
 
 
+WORK = "/kuon_root"  # the repository's name for the compiler: ours, no fact about the developer's
+
 # $1 an empty directory for the root, $2 the developer's directory as wibo sees
-# it, $3 what stands there, $4 the working directory; then the command.
+# it, $3 what stands there, $4 the working directory and $5 its name in the new
+# root; then the command.
 NEW_ROOT = """set -e
 mount -t tmpfs none "$1"
 for d in /*; do
@@ -65,7 +71,8 @@ for d in /*; do
     elif [ -d "$d" ]; then mkdir "$1$d"; mount --rbind "$d" "$1$d"; fi
 done
 mkdir -p "$1$2"; mount --rbind "$3" "$1$2"
-r="$1" w="$4"; shift 4
+mkdir -p "$1$5"; mount --rbind "$4" "$1$5"
+r="$1" w="$5"; shift 5
 exec unshare -R "$r" -w "$w" -- "$@"
 """
 
@@ -97,7 +104,7 @@ def compile_sources(p, objects, flags, *extra, include=(), compiler="mwcc", agai
         enter, home = [], os.path.relpath(tree, ROOT)
         if root and any(s.startswith(GAME) for s in objects) and namespaces():
             (new_root := Path(out) / "root").mkdir()
-            enter = ["unshare", "-Urm", "sh", "-c", NEW_ROOT, "sh", new_root, root[2:].replace("\\", "/"), tree, ROOT]
+            enter = ["unshare", "-Urm", "sh", "-c", NEW_ROOT, "sh", new_root, root[2:].replace("\\", "/"), tree, ROOT, WORK]
             home = root
 
         def path(s):

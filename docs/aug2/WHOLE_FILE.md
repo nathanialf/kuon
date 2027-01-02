@@ -12,11 +12,11 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 | `(null)` | equal |
 | `.shstrtab` | equal |
 | `.strtab` | differs: 96461 bytes, want 97142 |
-| `.symtab` | differs: 112832 bytes, want 112832; 5974 of 7052 symbols equal, 1078 more but for the number in the name, 0 ours only, 0 the base's only; 1813 in another place |
+| `.symtab` | differs: 112832 bytes, want 112832; 5974 of 7052 symbols equal, 1078 more but for the number in the name, 0 ours only, 0 the base's only; 1761 in another place |
 | `main` | equal |
 | `.relmain` | differs: 366160 bytes, want 366160; 45770 of 45770 equal in offset, type and address; 0 out of order |
 | `heap` | equal |
-| `.debug` | differs: 3083441 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 208 files with the base's types and variables, 22 in its order; functions: 0 differ in names or types, 0 in order, 0 in places |
+| `.debug` | differs: 3083441 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 208 files with the base's types and variables, 21 in its order; functions: 0 differ in names or types, 0 in order, 0 in places |
 | `.line` | equal; of 2653 tables 2653 equal, 0 up to one offset |
 | `.comment` | equal |
 | `.reginfo` | equal |
@@ -119,7 +119,7 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 | src/MCIconData.c | 500 | +0 | 76 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 2 / 0 / 0 | 0 |
 | src/Main.c | 6075 | +0 | 1814 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 13 / 0 / 0 | 19 |
 | src/Map.c | 36710 | +0 | 11604 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 28 / 0 / 0 | 26 |
-| src/MathUtil.c | 4849 | +0 | 2056 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 12 / 0 / 0 | 0 |
+| src/MathUtil.c | 4849 | +0 | 2056 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 0 | 0 |
 | src/MdlLink.c | 1015 | +0 | 126 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 2 / 0 / 0 | 0 |
 | src/Memory.c | 4682 | +0 | 1356 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 0 | 0 |
 | src/MemoryCard.c | 23943 | +0 | 6730 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 20 / 0 / 0 | 7 |

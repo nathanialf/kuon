@@ -116,7 +116,8 @@ def text_of(src):
 
 NINJA = (ROOT / "build.ninja").read_text()
 LINK = re.sub(r"\$(\w+)", lambda m: m[0] if m[1] in ("wibo", "mwld", "out", "lcf") else re.search(rf"(?m)^{m[1]} = (.*)$", NINJA)[1],
-              re.search(r"(?m)^rule ld\n  command = (.*)$", NINJA)[1])
+              re.search(r"(?m)^rule ld\n  command = (.*?) > \$out\.log", NINJA)[1])
+INPUTS = re.search(rf"(?m)^build build/{SLUG}/kuon\.elf .*?: ld (.*?) \| ", NINJA)[1]  # the SDK's libraries again among them
 WIBO, MWLD = (re.search(rf"(?m)^{k} = (.*)$", NINJA)[1] for k in ("wibo", "mwld"))
 
 
@@ -124,7 +125,7 @@ def link(command=None, lcf=None):
     """Link the slot's objects; the ELF or None, and the linker's message."""
     out = SLOT / "x.elf"
     out.unlink(missing_ok=True)
-    (SLOT / "x.elf.rsp").write_text(" ".join(str(obj_path(SLOT / "build" / SLUG, s).relative_to(SLOT)) for s in SOURCES))
+    (SLOT / "x.elf.rsp").write_text(INPUTS)
     line = (command or LINK).replace("$out", "x.elf").replace("$lcf", lcf or f"config/link.{SLUG}.lcf").replace(
         "$wibo", WIBO).replace("$mwld", MWLD)
     r = subprocess.run(["sh", "-c", line], cwd=SLOT, capture_output=True, text=True, errors="replace")

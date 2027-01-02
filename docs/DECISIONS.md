@@ -20,6 +20,7 @@ it.
 | Game compiler and flags | D8, "Status of D1 and D8", "the measured table"; "Each element of the game row" and "`bottomup` and the link alignments" (2026-12-31): inferred, 3.0b38, the row of `config/flags.aug2.txt`; `-g` and `cats off` by "The whole file against the base" and "Rulings on the whole file" | D1's flags are the `usa` row; `Sec.c` as "the proof" (D8): evidence only; D8's `level=3` was replaced by `bottomup`, its `-O4,p -opt nointrinsics` by `-Op -opt level=4` |
 | Compiler process | "The developer's compiler process" (2026-12-31): one process in link order, which had compiled `sghKoma.c` before | "The compiler process carries state from file to file": its open study is this record |
 | Link | "The command file is tracked" (2026-12-31); D2; under D8 "D2, link" (`.rodata` on 8, stripped symbols) and "D2 link fact, `.sbss`" (on 4) | D2 on stubs and `FORCE_ACTIVE`, "The generated command file has the developer's structure" on what the tool writes: the matching branches only |
+| The SDK's second reading | "The SDK is defined twice in the link" (2027-01-02), `aug2` only | "The gate on the whole file", 5 |
 | SDK compilers | D3, D3a, D3b; the rows of libdev, fscconv and kpatch under "Records added 2026-12-31" | D3 "Open"; D3a "Open", the `multu` members: accepted in D6 |
 | `crt0` | "D3, `crt0` settled": CodeWarrior's assembler | "D3, open: `crt0`" |
 | Assembly | D6: the `gcc2_compiled.` marker test, the operand forms, the VU0 statements, SDK statements with a row (several instructions and clobbers, `src/sce/` only) | D6 "one instruction, no clobber list" for marked SDK objects; D6 "Not accepted: `libkernl/cache.c`" was about ICO's file-scope assembly; the file has since landed as C |
@@ -2497,6 +2498,7 @@ What the comparison found, each measured by it or by a scratch link:
    the developer linked in the IDE, which takes in the project's own objects before
    its libraries and still places them by the project's link order. The command line
    tool has no such option that we found (`mwldps2 -help`).
+   > Superseded 2027-01-02 by "The SDK is defined twice in the link": the place is the base's, and the inference is refuted.
 6. **`cdvd000.c`.** Two pairs of its statics stood the other way round: the
    base's object has `_scmd_bind` behind `sceCdCb_Gp` and `_it_bind` behind
    `PowerOffCB`, and the assembler enters a symbol where the text first names it.
@@ -2589,6 +2591,65 @@ version. `docs/IRX.md` and `tools/irx_survey.py` stay as the record of what was
 measured; no source, target, gate or compiler for the IOP is added, and the search
 for CodeWarrior's IOP compiler stopped.
 
+### The SDK is defined twice in the link (2027-01-02)
+
+Closes the row `.symtab order:src/sce/` of `config/open.aug2.txt`. Read in
+`mwldps2.exe` 3.0 build 25 (of 3.0b38, `objdump -d`; addresses are its own), then
+tested with scratch links of the gated objects.
+
+1. **What orders the globals.** `.symtab` lists them by walking a table of 4096
+   chains (0x43b440, 0x43b480; the hash is at 0x43b0a0, and the base's 2943 names
+   stand in its order). A new definition goes to the front of its chain (0x43b530).
+   A name that is looked up and found moves to the front too (0x43b760, 0x43b7f0).
+   So the name in front is the one entered or looked up last. The lookups are:
+   every global definition read from an object, before it is entered (0x432146);
+   the undefined names of the code the link keeps, traced from the entry point
+   (0x432c6b); the entry point itself; and the names a command file uses or lists
+   under `FORCE_ACTIVE` (0x42e20e, 0x433207).
+2. **What orders the objects.** One loop (0x431e20) reads the inputs as they come,
+   archive members in the archive's order, and enters the names in the same pass.
+   The static symbols are written in that order (0x43cf40). In the base they come
+   SDK first, so the SDK was read before the game.
+3. **What the 26 pairs are.** They are all the pairs in which neither an SDK name nor the
+   game's is undefined in any object, so no trace looks either up. The game's, read
+   later, should stand in front. In all 26 the SDK's does. So the SDK's names were
+   looked up again after the game was read. An unused name can be looked up
+   in two ways: a second definition, which the linker finds, reports as
+   multiply defined and ignores, or `FORCE_ACTIVE`.
+4. **It is a second definition.** `FORCE_ACTIVE` is worked off when everything is
+   read, so it would put the SDK in front of `fsmmo` as well, but
+   `MmoFontCharCheck_SJIS` stands in front of `sceSifUnloadModule`. And the second
+   reading had the order of the first: with the libraries in reverse order, 21
+   symbols stand in another place.
+5. **Where.** Behind `menu_util.c` and ahead of `fsmmo`'s second member; every place
+   between, tried one by one, gives the base's order. Ruling: in front of `fsmmo`,
+   library beside library.
+6. **Which libraries.** `libkernl`, `libdma`, `libdev`, `libmpeg`, `libsdr`, `libcdvd`,
+   `libmc` and `libc` each have a name that is misplaced if that library is read
+   once. For the other seven (`libgraph`, `libpkt`, `libvu0`, `libipu`, `libpad`, `libm`,
+   `libgcc`) nothing tells. Ruling: the whole list, since eight of fifteen, among
+   them some the movie library does not use, say that it was the project's list
+   twice and not a choice.
+7. **The IDE inference is refuted.** If all libraries came after the project's objects,
+   `g_ucRet_RpcBuff` of the prebuilt `fsmfstrm` would stand in front of
+   `MI_Get_HelpStr` and `s_fixed_fail_msg_id` of `menu_util.c`. In the base it stands
+   behind them: `fsmfstrm` was read once, in its place.
+
+Result: all 2943 globals are in the base's place, the loaded segment and every
+part that was equal stay equal. `tools/gen_ninja.py` makes the archives with
+`mwldps2 -library` from the objects already built and lists them in front of
+`fsmmo` (`sdk_again_before` in `tools/kuon_version.py`). Nothing is rewritten, and no
+byte comes from the second reading.
+
+What is inferred, not attested: that the second copies were the same archives. The
+command line tool drops a file given twice under one path without a word, so
+the developer's two copies had two paths, or the IDE passed one twice; the
+IDE's linker is not at hand. The linker warns of each ignored definition (886)
+and exits with 0. No flag silences it: `-w off` changes no byte and nothing
+attests it. The messages go to `build/<slug>/kuon.elf.log`, and
+`tools/link_log.py` shows their number and every other message whole. The other four targets have no symbol table to tell. With the
+second reading their SHA-1s are the same, so they keep the plain link.
+
 ### Type order as a witness (2027-01-02)
 
 The open rows `.debug order` and `.symtab numbers` both measure text that left no
@@ -2608,34 +2669,26 @@ come out equal by chance. All files that are equal have at most 9 records
 
 **What is a witness.** When records of one header keep the same cyclic order in
 the base in every file that has them, whatever those files include before, the
-order and the rough distances belong to the header. Four texts follow:
+order and the rough distances belong to the header. Three texts follow:
 
 | Text | Files of the base that agree | Change |
 |---|---|---|
 | `Model.h` | 117 of 117 | `MDL_TARGET` stands before `MDL_DRAW_REGS`; the flag bits are a struct inside `struct _mdlmng`, not a typedef before it |
 | `Sound/Snd.h` | 7 of 7 | the order is `SND_SQSONG`, `SND_BANK_PARAM`, `SND_BANK_INFO`, `SND_PARAM`, `SND_LISTENER` |
 | `MultiStm.c` | the one file | `STM_MNG` is declared in the source, right before its array: its record stands directly before the array's, behind one of `libcdvd.h` |
-| `sce/eestruct.h` | 35 of 35 | the registers stand in alphabetical order |
 
 `MultiStm.c` is one file with 6 records, so it was tried against chance: with the
 type in the source its order is the base's at 11 of 12 lengths of the checkout's path
-(below), with the type in the header at none. For `eestruct.h` the base's order fits an alphabetical
-header that declares every GS register (0.874 of the triples of records) better
-than one with only the registers we have (0.526; the order before, 0.476). The
-registers we lack are not added: nothing here or in the ICO tree establishes their
-text.
+(next record), with the type in the header at none.
 
-**The checkout's path counts too.** The compiler keeps the full name of each header
-of `src/include/` in the same heap. The same sources built in the main checkout and
-in a worktree, whose path is longer, differ in the order of 177 files; with only the
-working directory renamed, `Camera.c` changes with the length of the name and
-`Mi2.c`, which includes no such header, does not. So the gate's count of files out
-of order can move by one or so between checkouts: `MathUtil.c` (3 records, two of
-them alike) is equal at path lengths from 60 up and open below. The developer's
-directory for SCE's headers is not known, which is one more cause at the head.
+`sce/eestruct.h` stays as it was. Its records keep one order in 35 of 35 files and
+it is not ours; an alphabetical header that declares every GS register fits it
+better (0.874 of the triples of records, 0.476 now), but that is an inference, and
+neither this repository nor the ICO tree, which has no `eestruct.h`, establishes
+the header's text.
 
-**The result.** One file closed, `MultiStm.c`. The count in one and the same worktree
-goes from 188 to 187 of 209; in the main checkout, where it was 189, 188 is expected.
+**The result.** One file closed, `MultiStm.c`: 188 of 209 files are out of order,
+189 before (`tools/check_elf.py --gate`).
 
 **What stays open, and why.**
 
@@ -2652,3 +2705,54 @@ goes from 188 to 187 of 209; in the main checkout, where it was 189, 188 is expe
 - Include order: the source's own header moved to the last place in 133 files left
   the sum of agreeing records the same (43 files better, 43 worse), and four
   orders of the common headers put first closed no file. Neither was kept.
+
+### The developers' header paths (2027-01-02)
+
+The order of the types in `.debug` also depends on where the headers lie, so the
+developers' paths were looked for as a fact.
+
+**What the images attest.** All of `strings` over the five boot ELFs, and a search of
+the five disc images for drive letters, `/usr/local`, `cs4`, `sce` and `include`
+(compressed data is not seen):
+
+| Path | Attested | By |
+|---|---|---|
+| the game's sources, and fslib's under `fslib\lib` | yes | 209 absolute names `C:\cs4\Seimei\...` in `aug2`'s `.debug`, backslashes, the case of the tree here; `vu1\` in VU1 labels |
+| `__FILE__` in the effect files | the file's own name only | `PtclMng.c`, `SfxMng.c` and four more strings of `aug2` |
+| the game's and fslib's headers | no, inferred | beside their sources; no string names a header |
+| SCE's headers | no | the SDK's usual root is `/usr/local/sce/ee/include`; under a drive letter that is `C:\usr\local\sce\ee\include`, unverified |
+| the C library's headers (SCE's gcc or CodeWarrior's MSL) | no | nothing |
+| the FromSoftware libraries without `.debug` | no | nothing |
+
+The four later ELFs hold those `__FILE__` names and no path. The discs' other paths are the artists'
+(`G:\PS2\...`, `cs4\cs4-2\PS2\...`), on `aug2` only.
+
+**The mechanism**, read in `mwccps2.exe` (3.0b38) and seen in traced runs. When a
+header is opened, each time, 0x43c210 copies its resolved full name into the heap of
+the types (0x4346f0: length + 1, rounded up to 8). The first time in a file
+0x440910 also enters `$` and the name in the table of identifiers, without regard to
+case (0x433e00: length + 13, rounded up to 8). The `-i` argument as typed is not
+kept; the working directory counts because a relative argument is resolved against it.
+So only the length counts, in steps of 8. From one trace this gives the exact
+order of 193 and 194 of 209 files for two other directories; the rest was not followed up.
+
+**The test.** For every length of the directory from 4 to 132 letters the order of all
+files was computed and compared with the base:
+
+- Records in the base's cyclic order: 2363 to 2426 of 5948, mean 2394, no peak. The
+  usual root (28 letters with the last separator) gives 2416, 22 letters the most.
+  With the C library's headers in four other places, assumed ones: 2414 to 2424.
+- Files equal: 20 to 23, growing with the length, all with few records.
+
+A control says what that means. With our own order at 28 letters taken as the truth
+the same scan finds it: 209 files at 28, 91 at 27, 78 at 24, 60 at 32. With up to 64
+random bytes more in each header, standing for lost text, the peak moves to another
+length; with up to 512 it is gone (20 to 22 files at every length). So the
+test can find a path only when the headers' text is complete, and ours is not.
+
+**Ruling.** The path is not confirmed and not refuted, and it is not chosen by its
+score. `tools/compile_game.py` shows the repository to the compiler as `/kuon_root`, a
+name of ours that claims nothing. The whole `aug2` ELF is then the same file, byte for
+byte, from a checkout at another path. The symbol numbers do not depend on the path
+(1078 in all runs), and the other four targets have no `.debug`: their SHA-1s are the
+discs'. The scan is worth another run only when the headers' lost text is found.

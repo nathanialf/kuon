@@ -47,7 +47,7 @@ The verdicts:
 Limits:
 
 - The order of the type records in `.debug` follows the addresses in the compiler's
-  heap, so any changed text turns it, and so does the length of the checkout's path:
+  heap, so any changed text turns it, and so does the length of the headers' path:
   in one file it is hardly a witness, and these tables do not read it. What many files agree on is one (`docs/DECISIONS.md`, "Type order
   as a witness").
 - A macro is its expansion. No run can tell `SND_CHECK` or `DEBUG_PRINT()` from
