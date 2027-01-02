@@ -92,18 +92,6 @@ typedef struct {
 } MDL_DATA; /* derived name */
 
 typedef struct {
-    unsigned int TEST : 19;
-    unsigned int unused1 : 5;
-    unsigned int ZMSK : 1;
-    unsigned int unused2 : 7;
-} MDL_DRAW_REGS; /* derived name */
-
-typedef struct {
-    unsigned char inhibit_mirror_sfx : 1;
-    unsigned char dmy : 7;
-} MDL_FLAGS; /* derived name */
-
-typedef struct {
     float angY;
     float distXZ;
     float angStep;
@@ -113,6 +101,13 @@ typedef struct {
     short unused[5];
     struct _mdlmng *lpMdl;
 } MDL_TARGET; /* derived name */
+
+typedef struct {
+    unsigned int TEST : 19;
+    unsigned int unused1 : 5;
+    unsigned int ZMSK : 1;
+    unsigned int unused2 : 7;
+} MDL_DRAW_REGS; /* derived name */
 
 typedef struct _mdlmng {
     unsigned char bUse;
@@ -180,7 +175,12 @@ typedef struct _mdlmng {
     unsigned int *lpShiftTexPacket;
     unsigned char sceneNo;
     unsigned short hSfxPLight;
-    MDL_FLAGS flags;
+
+    struct {
+        unsigned char inhibit_mirror_sfx : 1;
+        unsigned char dmy : 7;
+    } flags;
+
     MDL_TARGET Target;
     int remnant_HP;
     unsigned short blood_pool_sfx_idx;

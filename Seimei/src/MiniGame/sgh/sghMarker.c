@@ -45,7 +45,7 @@ void sghMarker_SetTgtPos(unsigned char komaID_, unsigned char tgtID_, unsigned c
     struct _mdlmng *lpMdlMng;
     SGHMAP *pMap = sghMap_GetMainTblMap();
     sceVu0FVECTOR *paPosList = pMap->kposlist;
-    float *pPos = 0;
+    float *pPos;
     unsigned int knum = 0;
     int h = 0;
     int d = 0;

@@ -23,8 +23,7 @@ void sceVu0ApplyMatrix(sceVu0FVECTOR dst, sceVu0FMATRIX m, sceVu0FVECTOR src)
                          "vmaddw.xyzw $vf9, $vf7, $vf8w\n"
                          "sqc2 $vf9, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(m), "r"(src)
-                         : "memory");
+                         : "r"(dst), "r"(m), "r"(src));
     if (eie) {
         EIntr();
     }
@@ -54,8 +53,7 @@ void sceVu0MulMatrix(sceVu0FMATRIX dst, sceVu0FMATRIX m0, sceVu0FMATRIX m1)
                          "addi %0, %0, 0x10\n"
                          ".set reorder"
                          :
-                         : "r"(dst), "r"(m0), "r"(m1)
-                         : "$7", "memory");
+                         : "r"(dst), "r"(m0), "r"(m1));
     if (eie) {
         EIntr();
     }
@@ -73,8 +71,7 @@ void sceVu0OuterProduct(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b)
                          "vsub.w $vf6, $vf6, $vf6\n"
                          "sqc2 $vf6, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(a), "r"(b)
-                         : "memory");
+                         : "r"(dst), "r"(a), "r"(b));
     if (eie) {
         EIntr();
     }
@@ -86,15 +83,13 @@ float sceVu0InnerProduct(sceVu0FVECTOR a, sceVu0FVECTOR b)
     float ret;
 
     eie = DIntr();
-    __asm__ __volatile__(".set noreorder\n"
-                         "lqc2 $vf4, 0x00(%1)\n"
+    __asm__ __volatile__("lqc2 $vf4, 0x00(%1)\n"
                          "lqc2 $vf5, 0x00(%2)\n"
                          "vmul.xyz $vf5, $vf4, $vf5\n"
                          "vaddy.x $vf5, $vf5, $vf5y\n"
                          "vaddz.x $vf5, $vf5, $vf5z\n"
                          "qmfc2 $2, $vf5\n"
-                         "mtc1 $2, %0\n"
-                         ".set reorder"
+                         "mtc1 $2, %0"
                          : "=f"(ret)
                          : "r"(a), "r"(b)
                          : "$2");
@@ -124,8 +119,7 @@ void sceVu0Normalize(sceVu0FVECTOR dst, sceVu0FVECTOR src)
                          "vmulq.xyz $vf6, $vf4, Q\n"
                          "sqc2 $vf6, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(src)
-                         : "memory");
+                         : "r"(dst), "r"(src));
     if (eie) {
         EIntr();
     }
@@ -153,8 +147,7 @@ void sceVu0TransposeMatrix(sceVu0FMATRIX dst, sceVu0FMATRIX src)
                          "sq $10, 0x20(%0)\n"
                          "sq $11, 0x30(%0)"
                          :
-                         : "r"(dst), "r"(src)
-                         : "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory");
+                         : "r"(dst), "r"(src));
     if (eie) {
         EIntr();
     }
@@ -166,8 +159,7 @@ void sceVu0InversMatrix(sceVu0FMATRIX dst, sceVu0FMATRIX src)
     int eie;
 
     eie = DIntr();
-    __asm__ __volatile__(".set noreorder\n"
-                         "lq $8, 0x00(%1)\n"
+    __asm__ __volatile__("lq $8, 0x00(%1)\n"
                          "lq $9, 0x10(%1)\n"
                          "lq $10, 0x20(%1)\n"
                          "lqc2 $vf4, 0x30(%1)\n"
@@ -192,11 +184,9 @@ void sceVu0InversMatrix(sceVu0FMATRIX dst, sceVu0FMATRIX src)
                          "sq $8, 0x00(%0)\n"
                          "sq $9, 0x10(%0)\n"
                          "sq $10, 0x20(%0)\n"
-                         "sqc2 $vf4, 0x30(%0)\n"
-                         ".set reorder"
+                         "sqc2 $vf4, 0x30(%0)"
                          :
-                         : "r"(dst), "r"(src)
-                         : "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory");
+                         : "r"(dst), "r"(src));
     if (eie) {
         EIntr();
     }
@@ -207,18 +197,15 @@ void sceVu0DivVector(sceVu0FVECTOR dst, sceVu0FVECTOR src, float q)
     int eie;
 
     eie = DIntr();
-    __asm__ __volatile__(".set noreorder\n"
-                         "lqc2 $vf4, 0x00(%1)\n"
+    __asm__ __volatile__("lqc2 $vf4, 0x00(%1)\n"
                          "mfc1 $8, %2\n"
                          "qmtc2 $8, $vf5\n"
                          "vdiv Q, $vf0w, $vf5x\n"
                          "vwaitq\n"
                          "vmulq.xyzw $vf4, $vf4, Q\n"
-                         "sqc2 $vf4, 0x00(%0)\n"
-                         ".set reorder"
+                         "sqc2 $vf4, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(src), "f"(q)
-                         : "$8", "memory");
+                         : "r"(dst), "r"(src), "f"(q));
     if (eie) {
         EIntr();
     }
@@ -229,18 +216,15 @@ void sceVu0DivVectorXYZ(sceVu0FVECTOR dst, sceVu0FVECTOR src, float q)
     int eie;
 
     eie = DIntr();
-    __asm__ __volatile__(".set noreorder\n"
-                         "lqc2 $vf4, 0x00(%1)\n"
+    __asm__ __volatile__("lqc2 $vf4, 0x00(%1)\n"
                          "mfc1 $8, %2\n"
                          "qmtc2 $8, $vf5\n"
                          "vdiv Q, $vf0w, $vf5x\n"
                          "vwaitq\n"
                          "vmulq.xyz $vf4, $vf4, Q\n"
-                         "sqc2 $vf4, 0x00(%0)\n"
-                         ".set reorder"
+                         "sqc2 $vf4, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(src), "f"(q)
-                         : "$8", "memory");
+                         : "r"(dst), "r"(src), "f"(q));
     if (eie) {
         EIntr();
     }
@@ -251,8 +235,7 @@ void sceVu0InterVector(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b, floa
     int eie;
 
     eie = DIntr();
-    __asm__ __volatile__(".set noreorder\n"
-                         "lqc2 $vf4, 0x00(%1)\n"
+    __asm__ __volatile__("lqc2 $vf4, 0x00(%1)\n"
                          "lqc2 $vf5, 0x00(%2)\n"
                          "mfc1 $8, %3\n"
                          "qmtc2 $8, $vf6\n"
@@ -260,11 +243,9 @@ void sceVu0InterVector(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b, floa
                          "vsub.x $vf8, $vf7, $vf6\n"
                          "vmulax.xyzw ACC, $vf4, $vf6x\n"
                          "vmaddx.xyzw $vf9, $vf5, $vf8x\n"
-                         "sqc2 $vf9, 0x00(%0)\n"
-                         ".set reorder"
+                         "sqc2 $vf9, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(a), "r"(b), "f"(t)
-                         : "$8", "memory");
+                         : "r"(dst), "r"(a), "r"(b), "f"(t));
     if (eie) {
         EIntr();
     }
@@ -280,8 +261,7 @@ void sceVu0AddVector(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b)
                          "vadd.xyzw $vf6, $vf4, $vf5\n"
                          "sqc2 $vf6, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(a), "r"(b)
-                         : "memory");
+                         : "r"(dst), "r"(a), "r"(b));
     if (eie) {
         EIntr();
     }
@@ -297,8 +277,7 @@ void sceVu0SubVector(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b)
                          "vsub.xyzw $vf6, $vf4, $vf5\n"
                          "sqc2 $vf6, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(a), "r"(b)
-                         : "memory");
+                         : "r"(dst), "r"(a), "r"(b));
     if (eie) {
         EIntr();
     }
@@ -314,8 +293,7 @@ void sceVu0MulVector(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b)
                          "vmul.xyzw $vf6, $vf4, $vf5\n"
                          "sqc2 $vf6, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(a), "r"(b)
-                         : "memory");
+                         : "r"(dst), "r"(a), "r"(b));
     if (eie) {
         EIntr();
     }
@@ -326,16 +304,13 @@ void sceVu0ScaleVector(sceVu0FVECTOR dst, sceVu0FVECTOR src, float scale)
     int eie;
 
     eie = DIntr();
-    __asm__ __volatile__(".set noreorder\n"
-                         "lqc2 $vf4, 0x00(%1)\n"
+    __asm__ __volatile__("lqc2 $vf4, 0x00(%1)\n"
                          "mfc1 $8, %2\n"
                          "qmtc2 $8, $vf5\n"
                          "vmulx.xyzw $vf6, $vf4, $vf5x\n"
-                         "sqc2 $vf6, 0x00(%0)\n"
-                         ".set reorder"
+                         "sqc2 $vf6, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(src), "f"(scale)
-                         : "$8", "memory");
+                         : "r"(dst), "r"(src), "f"(scale));
     if (eie) {
         EIntr();
     }
@@ -357,8 +332,7 @@ void sceVu0TransMatrix(sceVu0FMATRIX dst, sceVu0FMATRIX src, sceVu0FVECTOR tv)
                          "sq $9, 0x20(%0)\n"
                          "sqc2 $vf5, 0x30(%0)"
                          :
-                         : "r"(dst), "r"(src), "r"(tv)
-                         : "$7", "$8", "$9", "memory");
+                         : "r"(dst), "r"(src), "r"(tv));
     if (eie) {
         EIntr();
     }
@@ -372,8 +346,7 @@ void sceVu0CopyVector(sceVu0FVECTOR dst, sceVu0FVECTOR src)
     __asm__ __volatile__("lq $6, 0x00(%1)\n"
                          "sq $6, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(src)
-                         : "$6", "memory");
+                         : "r"(dst), "r"(src));
     if (eie) {
         EIntr();
     }
@@ -393,8 +366,7 @@ void sceVu0CopyMatrix(sceVu0FMATRIX dst, sceVu0FMATRIX src)
                          "sq $8, 0x20(%0)\n"
                          "sq $9, 0x30(%0)"
                          :
-                         : "r"(dst), "r"(src)
-                         : "$6", "$7", "$8", "$9", "memory");
+                         : "r"(dst), "r"(src));
     if (eie) {
         EIntr();
     }
@@ -409,8 +381,7 @@ void sceVu0FTOI4Vector(sceVu0IVECTOR dst, sceVu0FVECTOR src)
                          "vftoi4.xyzw $vf5, $vf4\n"
                          "sqc2 $vf5, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(src)
-                         : "memory");
+                         : "r"(dst), "r"(src));
     if (eie) {
         EIntr();
     }
@@ -425,8 +396,7 @@ void sceVu0FTOI0Vector(sceVu0IVECTOR dst, sceVu0FVECTOR src)
                          "vftoi0.xyzw $vf5, $vf4\n"
                          "sqc2 $vf5, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(src)
-                         : "memory");
+                         : "r"(dst), "r"(src));
     if (eie) {
         EIntr();
     }
@@ -441,8 +411,7 @@ void sceVu0ITOF4Vector(sceVu0FVECTOR dst, sceVu0IVECTOR src)
                          "vitof4.xyzw $vf5, $vf4\n"
                          "sqc2 $vf5, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(src)
-                         : "memory");
+                         : "r"(dst), "r"(src));
     if (eie) {
         EIntr();
     }
@@ -457,8 +426,7 @@ void sceVu0ITOF0Vector(sceVu0FVECTOR dst, sceVu0IVECTOR src)
                          "vitof0.xyzw $vf5, $vf4\n"
                          "sqc2 $vf5, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(src)
-                         : "memory");
+                         : "r"(dst), "r"(src));
     if (eie) {
         EIntr();
     }
@@ -479,8 +447,7 @@ void sceVu0UnitMatrix(sceVu0FMATRIX m)
                          "sqc2 $vf6, 0x10(%0)\n"
                          "sqc2 $vf7, 0x00(%0)"
                          :
-                         : "r"(m)
-                         : "memory");
+                         : "r"(m));
     if (eie) {
         EIntr();
     }
@@ -527,10 +494,7 @@ static void _sceVu0ecossin(void)
                          "_ecossin_01:\n"
                          "vsubx.x $vf4, $vf5, $vf7x\n"
                          "_ecossin_02:\n"
-                         ".set reorder"
-                         :
-                         :
-                         : "$8");
+                         ".set reorder");
 }
 
 void sceVu0RotMatrixZ(sceVu0FMATRIX dst, sceVu0FMATRIX src, float rz)
@@ -581,8 +545,7 @@ void sceVu0RotMatrixZ(sceVu0FMATRIX dst, sceVu0FMATRIX src, float rz)
                          "addi %0, %0, 0x10\n"
                          ".set reorder"
                          :
-                         : "r"(dst), "r"(src), "f"(rz)
-                         : "$6", "$7", "$8", "$f0", "memory");
+                         : "r"(dst), "r"(src), "f"(rz));
     if (eie) {
         EIntr();
     }
@@ -637,8 +600,7 @@ void sceVu0RotMatrixX(sceVu0FMATRIX dst, sceVu0FMATRIX src, float rx)
                          "addi %0, %0, 0x10\n"
                          ".set reorder"
                          :
-                         : "r"(dst), "r"(src), "f"(rx)
-                         : "$6", "$7", "$8", "$f0", "memory");
+                         : "r"(dst), "r"(src), "f"(rx));
     if (eie) {
         EIntr();
     }
@@ -693,8 +655,7 @@ void sceVu0RotMatrixY(sceVu0FMATRIX dst, sceVu0FMATRIX src, float ry)
                          "addi %0, %0, 0x10\n"
                          ".set reorder"
                          :
-                         : "r"(dst), "r"(src), "f"(ry)
-                         : "$6", "$7", "$8", "$f0", "memory");
+                         : "r"(dst), "r"(src), "f"(ry));
     if (eie) {
         EIntr();
     }
@@ -712,19 +673,16 @@ void sceVu0ClampVector(sceVu0FVECTOR dst, sceVu0FVECTOR src, float min, float ma
     int eie;
 
     eie = DIntr();
-    __asm__ __volatile__(".set noreorder\n"
-                         "mfc1 $8, %2\n"
+    __asm__ __volatile__("mfc1 $8, %2\n"
                          "mfc1 $9, %3\n"
                          "lqc2 $vf6, 0x00(%1)\n"
                          "qmtc2 $8, $vf4\n"
                          "qmtc2 $9, $vf5\n"
                          "vmaxx.xyzw $vf6, $vf6, $vf4x\n"
                          "vminix.xyzw $vf6, $vf6, $vf5x\n"
-                         "sqc2 $vf6, 0x00(%0)\n"
-                         ".set reorder"
+                         "sqc2 $vf6, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(src), "f"(min), "f"(max)
-                         : "$8", "$9", "memory");
+                         : "r"(dst), "r"(src), "f"(min), "f"(max));
     if (eie) {
         EIntr();
     }
@@ -878,8 +836,7 @@ void sceVu0RotTransPersN(sceVu0IVECTOR *dst, sceVu0FMATRIX m, sceVu0FVECTOR *src
                          "addi %0, %0, 0x10\n"
                          ".set reorder"
                          :
-                         : "r"(dst), "r"(m), "r"(src), "r"(n), "r"(mode)
-                         : "memory");
+                         : "r"(dst), "r"(m), "r"(src), "r"(n), "r"(mode));
     if (eie) {
         EIntr();
     }
@@ -911,8 +868,7 @@ void sceVu0RotTransPers(sceVu0IVECTOR dst, sceVu0FMATRIX m, sceVu0FVECTOR src, i
                          "sqc2 $vf10, 0x00(%0)\n"
                          ".set reorder"
                          :
-                         : "r"(dst), "r"(m), "r"(src), "r"(mode)
-                         : "memory");
+                         : "r"(dst), "r"(m), "r"(src), "r"(mode));
     if (eie) {
         EIntr();
     }
@@ -930,8 +886,7 @@ void sceVu0InterVectorXYZ(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b, f
     int eie;
 
     eie = DIntr();
-    __asm__ __volatile__(".set noreorder\n"
-                         "lqc2 $vf4, 0x00(%1)\n"
+    __asm__ __volatile__("lqc2 $vf4, 0x00(%1)\n"
                          "lqc2 $vf5, 0x00(%2)\n"
                          "mfc1 $8, %3\n"
                          "qmtc2 $8, $vf6\n"
@@ -940,11 +895,9 @@ void sceVu0InterVectorXYZ(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b, f
                          "vsub.x $vf8, $vf7, $vf6\n"
                          "vmulax.xyz ACC, $vf4, $vf6x\n"
                          "vmaddx.xyz $vf9, $vf5, $vf8x\n"
-                         "sqc2 $vf9, 0x00(%0)\n"
-                         ".set reorder"
+                         "sqc2 $vf9, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(a), "r"(b), "f"(t)
-                         : "$8", "memory");
+                         : "r"(dst), "r"(a), "r"(b), "f"(t));
     if (eie) {
         EIntr();
     }
@@ -955,16 +908,13 @@ void sceVu0ScaleVectorXYZ(sceVu0FVECTOR dst, sceVu0FVECTOR src, float scale)
     int eie;
 
     eie = DIntr();
-    __asm__ __volatile__(".set noreorder\n"
-                         "lqc2 $vf4, 0x00(%1)\n"
+    __asm__ __volatile__("lqc2 $vf4, 0x00(%1)\n"
                          "mfc1 $8, %2\n"
                          "qmtc2 $8, $vf5\n"
                          "vmulx.xyz $vf4, $vf4, $vf5x\n"
-                         "sqc2 $vf4, 0x00(%0)\n"
-                         ".set reorder"
+                         "sqc2 $vf4, 0x00(%0)"
                          :
-                         : "r"(dst), "r"(src), "f"(scale)
-                         : "$8", "memory");
+                         : "r"(dst), "r"(src), "f"(scale));
     if (eie) {
         EIntr();
     }
@@ -978,8 +928,7 @@ int sceVu0ClipScreen(sceVu0FVECTOR v)
     int ret;
 
     eie = DIntr();
-    __asm__ __volatile__(".set noreorder\n"
-                         "vsub.xyzw $vf4, $vf0, $vf0\n"
+    __asm__ __volatile__("vsub.xyzw $vf4, $vf0, $vf0\n"
                          "lui %0, 0x4580\n"
                          "dsll %0, %0, 16\n"
                          "ori %0, %0, 0x4580\n"
@@ -995,8 +944,7 @@ int sceVu0ClipScreen(sceVu0FVECTOR v)
                          "vnop\n"
                          "vnop\n"
                          "cfc2 %0, $vi16\n"
-                         "andi %0, %0, 0xC0\n"
-                         ".set reorder"
+                         "andi %0, %0, 0xC0"
                          : "=&r"(ret)
                          : "r"(v));
     if (eie) {
@@ -1012,8 +960,7 @@ int sceVu0ClipScreen3(sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2)
     int ret;
 
     eie = DIntr();
-    __asm__ __volatile__(".set noreorder\n"
-                         "vsub.xyzw $vf4, $vf0, $vf0\n"
+    __asm__ __volatile__("vsub.xyzw $vf4, $vf0, $vf0\n"
                          "lui %0, 0x4580\n"
                          "dsll %0, %0, 16\n"
                          "ori %0, %0, 0x4580\n"
@@ -1035,8 +982,7 @@ int sceVu0ClipScreen3(sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2)
                          "vnop\n"
                          "vnop\n"
                          "cfc2 %0, $vi16\n"
-                         "andi %0, %0, 0xC0\n"
-                         ".set reorder"
+                         "andi %0, %0, 0xC0"
                          : "=&r"(ret)
                          : "r"(v0), "r"(v1), "r"(v2));
     if (eie) {
@@ -1114,7 +1060,7 @@ void sceVpu0Reset(void)
     __asm__ __volatile__("cfc2 $8, $vi28\n\tori $8, $8, 0x2\n\tctc2 $8, $vi28\n\tsync.p"
                          :
                          :
-                         : "$8", "memory");
+                         : "$8");
     /* volatile: the FIFO takes each quadword as it is written */
     *(volatile u_long128 *)VIF0_FIFO = ((u_long128 *)init_vif_regs)[0];
     *(volatile u_long128 *)VIF0_FIFO = ((u_long128 *)init_vif_regs)[1]; /* volatile: the same */

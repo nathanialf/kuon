@@ -232,7 +232,7 @@ sceMpegCallback sceMpegAddCallback(sceMpeg *mp, int type, sceMpegCallback func, 
 
     p->cb[type].func = func;
     p->cb[type].data = data;
-    __asm__ __volatile__("move %0, $28" : "=r"(p->cb[type].gp) : : "memory");
+    __asm__ __volatile__("move %0, $28" : "=r"(p->cb[type].gp));
     return old;
 }
 
@@ -252,7 +252,7 @@ int _dispatchMpegCallback(sceMpeg *mp, sceMpegCbData *cbdata)
                                      : "r"(p->cb[cbdata->type].gp)
                                      : "memory");
                 ret = func(mp, cbdata, p->cb[cbdata->type].data);
-                __asm__ __volatile__("move $28, %0" : : "r"(old) : "memory");
+                __asm__ __volatile__("move $28, %0" : : "r"(old));
             }
         }
     }
