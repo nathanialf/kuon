@@ -42,9 +42,19 @@ typedef struct {
     int unused[2];            /* 408 */
 } ENEFUNC;                    /* derived name */
 
+/* The stick and buttons an enemy is driven by. */
+typedef struct {
+    PADDATA *lpPad;         /* 0 */
+    char L3H;               /* 4 */
+    char L3V;               /* 5 */
+    char R3H;               /* 6 */
+    char R3V;               /* 7 */
+    unsigned int unused[2]; /* 8 */
+} ENEKEY;                   /* derived name */
+
 typedef struct {
     ENEFUNC func;                      /* 0 */
-    PADKEY key;                        /* 416 */
+    ENEKEY key;                        /* 416 */
     sceVu0FVECTOR InitPos;             /* 432 */
     sceVu0FVECTOR DstPos;              /* 448 */
     float moveRange;                   /* 464 */
