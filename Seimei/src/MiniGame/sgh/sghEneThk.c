@@ -690,7 +690,7 @@ static SGHPOSLIST __sghEneThk_GetGoalByAddSai(SGHPOSLIST *pList_, unsigned int s
     SGHPOSLIST poslist = gINIT_POS_LIST;
     int i = 0;
     int cnt = 0; /* derived name */
-    unsigned char pos = 0;
+    unsigned char pos;
     int player = tgt_ ? gEnemyData.selfID : gEnemyData.eneID; /* derived name */
     SGHKNUM *pMap = &gEnemyData.map[player];
 
