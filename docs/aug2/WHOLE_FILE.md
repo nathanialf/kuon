@@ -234,3 +234,234 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 | src/sfx/SfxTracer.c | 18968 | +0 | 3158 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 11 / 0 / 0 | 4 |
 | src/sfx/StaticList.c | 3239 | +0 | 1162 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 9 / 0 / 0 | 0 |
 | src/util.c | 2887 | +0 | 562 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 9 / 0 / 0 | 2 |
+
+## Where the compiler counted another text (222 of 940 intervals)
+
+An interval lies between two numbered symbols of a file. `by` is what the compiler counted for the base
+less what it counted for ours; `lines` are our lines between the two (`+`: and the code made behind them;
+`code`: that alone). Which construct it was the number does not say, so these are sites and not text.
+
+| source | lines | by | functions |
+|---|---|---:|---|
+| fslib/lib/fslibmc.c | 654-1265 | +11 | fsmc_DataWriteFunc, fsmc_DataReadFunc |
+| fslib/lib/fslibmc.c | 1268-1809 | +5 | fsmc_DataReadFunc, fsmc_IconWriteFunc |
+| fslib/lib/fslibmc.c | 2148-2504 | +2 | fsmc_IconWriteFileFunc, fsmc_IconReadFunc |
+| fslib/lib/fslibmc.c | 2504-3843+ | +245 | text of 18 functions from fsmc_IconReadFunc on, code of the last 5 to fsmc_FuncCheck |
+| fslib/lib/fslibmc.c | code | +53 | 25 functions, fsmc_FuncCheck to _fsmc_GetInfo |
+| fslib/lib/fslibscr.c | code | +6 | GetGameValue, GetValueData, CalculateProc, SCR_IfCheck |
+| fslib/lib/fslibsdsynth.c | 3686-3944 | +59 | 12 functions, fssdsynthPackSeStreamSurroundOn to fssdsynthCheckSqEosAll |
+| fslib/lib/fslibsdsynth.c | 3944-4016+ | +414 | text of 3 functions from fssdsynthCheckSqEosAll on, code of the last 33 to fssdsynthTransBankStatus |
+| lib/libaio.c | 470-503+ | +1 | text of 1 functions from AioInit on, code of the last 2 to threadmain |
+| src/Anim.c | 141-1341+ | +312 | text of 27 functions from InitAnimCtrl on, code of the last 27 to InitAnimCtrl |
+| src/Binder.c | 164-170 | +1 | SetAllBindInfo |
+| src/Binder.c | 170-275 | +25 | SetAllBindInfo, GetAllBindInfo |
+| src/Binder.c | 278-289+ | -38 | text of 1 functions from GetAllBindInfo on, code of the last 2 to SetAllBindInfo |
+| src/Binder.c | code | +116 | SetAllBindInfo |
+| src/Camera.c | 107-319 | +6 | 6 functions, InitCamera to UpdateCamera |
+| src/Camera.c | 319-1444+ | +150 | text of 28 functions from UpdateCamera on, code of the last 9 to SetCamReverb |
+| src/Cdvd.c | 119-290 | +1 | CdvdRead, CdvdAsyncProc, CdvdBackReadProc, CdvdAsync |
+| src/Cdvd.c | 290-474+ | +22 | text of 2 functions from CdvdAsync on, code of the last 6 to MakeCdvdSearchPath |
+| src/Cdvd.c | code | +5 | between CdvdAsync and MakeCdvdSearchPath |
+| src/Cdvd.c | code | +4 | CdvdAsync, CdvdBackReadProc, CdvdAsyncProc |
+| src/Cdvd.c | code | +6 | CdvdAsyncProc, CdvdRead, MakeCdvdSearchPath, MakeCdvdReadPath |
+| src/Debug.c | 208-331+ | +16 | text of 1 functions from LoadDebugParam on, code of the last 1 to LoadDebugParam |
+| src/DepthAlpha.c | 357-439+ | +1 | text of 1 functions from DrawBlurTexture on, code of the last 3 to MakeDepthAlphaTexture |
+| src/Dizzy.c | code | +217 | 6 functions, DrawGameOverTexture to MakeCircleFrameTexture |
+| src/Drama.c | 207-261 | +2 | SetDramaData |
+| src/Drama.c | 261-645 | +2 | 6 functions, SetDramaData to PlayDramaEtcCtrl |
+| src/Drama.c | 693-765 | +6 | PlayDramaEtcCtrl |
+| src/Drama.c | 765-1070+ | +11 | text of 8 functions from PlayDramaEtcCtrl on, code of the last 8 to PlayDramaEtcCtrl |
+| src/Drama.c | code | +4 | PlayDramaEtcCtrl, PlayDramaFrameData, PlayDrama, FreeDramaMdlMng, FreeDramaData |
+| src/Draw.c | 320-402 | +7 | InitLightMat, SetFog, DrawCalcView, DrawClearImage |
+| src/Draw.c | 402-1578 | +22 | 11 functions, DrawClearImage to SetDirLightPacket |
+| src/Draw.c | 1578-1913 | +2 | 6 functions, SetDirLightPacket to SetMatrixPacket |
+| src/Draw.c | 1944-2265 | +135 | SetMatrixPacket, CheckDrawModel, SetAmbientColor, GetAmbientColor, CheckPointInBoundBox |
+| src/Draw.c | 2268-2376+ | +31 | text of 4 functions from CheckPointInBoundBox on, code of the last 2 to CheckDramaDrawModel |
+| src/Draw.c | code | +116 | 6 functions, CheckDramaDrawModel to CheckDrawModel |
+| src/Draw.c | code | +17 | 17 functions, CheckDrawModel to DrawClearImage |
+| src/Dss.c | code | +3 | DssPlayFlg, DssPlaySnd, DssPlaySfx |
+| src/Ene.c | 887-1125 | +15 | 9 functions, EneDeadProc to ApplyEneSave |
+| src/EneDamage.c | 186-379 | +11 | SetEneDamageProc, CalcEneDamage, GetEneDamageAnim, EneLifeCutProc |
+| src/EneDamage.c | 379-509+ | +23 | text of 2 functions from EneLifeCutProc on, code of the last 1 to SetChainDamage |
+| src/EtcEvent.c | 219-239 | +1 | EtcEventMng_EneExtGeneEvent_Start_Room |
+| src/EtcEvent.c | 242-258 | +1 | EtcEventMng_EneExtGeneEvent_Start_Room, EtcEventMng_EneExtGeneEvent_Start_Corpse |
+| src/EtcEvent.c | 261-321+ | +14 | text of 3 functions from EtcEventMng_EneExtGeneEvent_Start_Corpse on, code of the last 4 to EtcEventMng_EneExtGeneEvent_Start_Room |
+| src/Event0006.c | 147-295 | +3 | PlayS0006Event000, InitS0006Event001, PlayS0006Event001 |
+| src/Event0010.c | 201-386 | +3 | 6 functions, PlayS0010Event000 to PlayS0010Event002 |
+| src/Event0010.c | 401-491 | +2 | PlayS0010Event002, InitS0010Event003, PlayS0010Event003 |
+| src/Event0031.c | 275-337+ | +2 | text of 2 functions from PlayS0031Event001 on, code of the last 2 to PlayS0031Event001 |
+| src/Event0051.c | 176-202 | +1 | PlayS0051Event000 |
+| src/File.c | code | +1 | 8 functions, AfterFileReadFunc to ReadRootPath |
+| src/Filter.c | 449-1660 | +97 | 13 functions, BlendFrameFilter to DrawGlareFilter |
+| src/Filter.c | 1660-1974 | +2 | DrawGlareFilter, DrawBilinerFilter, DrawFrameFilter |
+| src/Filter.c | 1974-2279 | +3 | DrawFrameFilter, DrawBrightnessFilter, CopyFrameBuffer |
+| src/Filter.c | 2763-2882+ | +1 | text of 1 functions from DrawTVEffect on, code of the last 1 to DrawTVEffect |
+| src/Font.c | 88-301 | +10 | FontInit, MakeFontTexPacket, FontDrawBegin, FontDrawEnd |
+| src/Font.c | 301-547 | +23 | 8 functions, FontDrawEnd to TransFontTex |
+| src/Font.c | 547-569+ | +26 | text of 1 functions from TransFontTex on, code of the last 8 to FontDrawEnd |
+| src/Font.c | code | +4 | FontDrawEnd, FontDrawBegin, MakeFontTexPacket |
+| src/Font.c | code | +4 | MakeFontTexPacket, FontInit |
+| src/FrontEnd/FrontEnd_Card.c | 462-697 | +1 | 10 functions, _Draw to _CardFuncs_Draw_Blood |
+| src/FrontEnd/FrontEnd_Card.c | 817-848 | +2 | _CardFuncs_Draw_Vanish, _CardFuncs_Draw_Reload |
+| src/FrontEnd/FrontEnd_Card.c | 902-910 | +1 | _CardFuncs_Draw_CrossFade |
+| src/FrontEnd/FrontEnd_Card.c | 910-997+ | -9 | text of 4 functions from _CardFuncs_Draw_CrossFade on, code of the last 17 to _Action |
+| src/Game.c | 856-880+ | +13 | text of 1 functions from DrawGamePause on, code of the last 5 to LoadGameTexture |
+| src/ItemMng.c | 767-914 | +1 | 22 functions, ItemMng_CallBack_FinishLoadFile_ItemList to _InitSequenceData |
+| src/ItemMng.c | 961-1008 | +4 | _InitSequenceData |
+| src/ItemMng.c | 1055-1111 | +4 | _InitSequenceData |
+| src/ItemMng.c | 1136-1151+ | +84 | text of 1 functions from _InitSequenceData on, code of the last 18 to ItemMng_GetItemTex |
+| src/List.c | 106-585+ | +77 | text of 5 functions from ListMng_Init on, code of the last 5 to ListMng_Init |
+| src/Load.c | 280-938 | +44 | 9 functions, LoadPrevTitleLoop to DrawLoading |
+| src/Load.c | code | +2 | DrawLoading, LoadingLoop, FreeLoadingTexture, LoadLoadingTexture |
+| src/Map.c | code | +1 | 6 functions, CheckLookAtEvent to SetMapSeData |
+| src/Map.c | code | +4 | SetMapSeData, SetMapSfxData |
+| src/Map.c | code | +205 | SetMapSfxData, CheckAutoEvent |
+| src/Map.c | code | +11 | CheckMapEventData, SetMapEventData, GetMdlInfoStart |
+| src/Map.c | code | +75 | GetMapPartsInfo, FreeMapData, SetMapModel, ReadMapMdlFile |
+| src/MemoryCard.c | code | +6 | MCProcSaveHeader, MCProcSaveData |
+| src/MiniGame/GameFunc.c | 301-338 | +8 | MGMainMenuText, MGOrderPlayerText0 |
+| src/MiniGame/GameFunc.c | 864-891 | +2 | MGDiceThrowPlayer1, MGChoisePiecePlayer |
+| src/MiniGame/GameFunc.c | 892-929 | +2 | MGChoisePiecePlayer, MGChoiseDiePlayer |
+| src/MiniGame/GameFunc.c | 930-968 | +2 | MGChoiseDiePlayer, MGDiceThrowCPU |
+| src/MiniGame/GameFunc.c | 969-1036 | +14 | MGDiceThrowCPU, MGViewResult |
+| src/MiniGame/GameFunc.c | 1039-1182 | +26 | MGViewResult, MGComplsionText |
+| src/MiniGame/GameFunc.c | 1186-1270 | +9 | MGComplsionText, MGTutorialText1View |
+| src/MiniGame/GameFunc.c | 1355-1384 | +2 | MGTutorialThrowText, MGTutorialThrowNowText, MGTutorialChoisePiece |
+| src/MiniGame/GameFunc.c | 1445-1660 | +68 | MGTutorialOnmoreText, MG2PModeOrderPlayerText0 |
+| src/MiniGame/GameFunc.c | 2164-2191 | +2 | MG2PMode1PDiceThrowPlayer1, MG2PMode1PChoisePiecePlayer |
+| src/MiniGame/GameFunc.c | 2192-2229 | +2 | MG2PMode1PChoisePiecePlayer, MG2PMode1PChoiseDiePlayer |
+| src/MiniGame/GameFunc.c | 2230-2268 | +2 | MG2PMode1PChoiseDiePlayer, MG2PMode2PDiceThrowPlayer |
+| src/MiniGame/GameFunc.c | 2269-2305 | +2 | MG2PMode2PDiceThrowPlayer, MG2PMode2PDiceThrowPlayer1 |
+| src/MiniGame/GameFunc.c | 2306-2333 | +2 | MG2PMode2PDiceThrowPlayer1, MG2PMode2PChoisePiecePlayer |
+| src/MiniGame/GameFunc.c | 2334-2369 | +2 | MG2PMode2PChoisePiecePlayer, MG2PMode2PChoiseDiePlayer |
+| src/MiniGame/GameFunc.c | 2370-2435 | +7 | MG2PMode2PChoiseDiePlayer, MG2PModeViewResult |
+| src/MiniGame/GameFunc.c | 2438-2519+ | +103 | text of 1 functions from MG2PModeViewResult on, code of the last 10 to MG2PModeOrderLastView |
+| src/MiniGame/GameFunc.c | code | +158 | 21 functions, MG2PMode1POrderPlayerText3 to MGOrderLastView |
+| src/MiniGame/MGAnime.c | 606-1251+ | +44 | text of 11 functions from MGGetDieNum on, code of the last 10 to MGSetDieOneNum |
+| src/MiniGame/TMKSpriteInit.c | 4380-4587 | +31 | MGTopMenuChoise, MGTMKMenuChoise |
+| src/MiniGame/TMKSpriteInit.c | 4806-4929 | +19 | MGInitSpriteForTopMenu, MGInitSpriteForTMKMenu |
+| src/MiniGame/sgh/sghDice.c | 452-518+ | +1 | text of 1 functions from __sghDice_AnimeCast on, code of the last 3 to sghDice_SetMdlSpots |
+| src/Model.c | 365-666 | +19 | between SetMdlBndFile and SetMdlMng |
+| src/Model.c | 682-1079 | +47 | 17 functions, SetMdlBndFile to SetDummyPolyData |
+| src/Model.c | 1079-1155+ | +22 | text of 3 functions from SetDummyPolyData on, code of the last 16 to SetMdlMng |
+| src/Movie.c | 60-85 | +3 | SetKuonMovie |
+| src/Movie.c | 85-301+ | +32 | text of 2 functions from SetKuonMovie on, code of the last 2 to SetKuonMovie |
+| src/Msg.c | 132-707 | +28 | MsgMng_Alloc, MsgMng_Update, MsgMng_Draw |
+| src/Msg.c | 707-978+ | +58 | text of 5 functions from MsgMng_Draw on, code of the last 6 to MsgMng_Update |
+| src/Msg.c | code | +2 | MsgMng_Update, MsgMng_Alloc |
+| src/MsgFile.c | 106-373+ | +19 | text of 7 functions from MsgFileMng_Alloc on, code of the last 7 to MsgFileMng_Alloc |
+| src/My.c | 1228-1271 | +1 | SetMyLumpOn, SetMyLumpOff, UpdateMyLump |
+| src/My.c | 1271-1536 | +22 | 10 functions, UpdateMyLump to UpdateMyHead |
+| src/My.c | 1538-1722 | +13 | UpdateMyHead, CheckMyHeadUpdate, SetMyDizzy, CheckMyDash, SetMyMukadeMode |
+| src/My.c | 1723-1954+ | +39 | text of 9 functions from SetMyMukadeMode on, code of the last 41 to SetMyEquip |
+| src/My.c | code | +25 | 11 functions, SetMyEquip to ReadMyMdl |
+| src/MyAct.c | 1307-1460 | +1 | SetMyAttackAction, SetMySfxSpirit |
+| src/MyThk.c | 602-849+ | +26 | text of 4 functions from CheckMyCrouchState on, code of the last 4 to CheckMyCrouchState |
+| src/MyThk.c | code | +61 | 6 functions, CheckMyCrouchState to MyThkPad |
+| src/Object.c | 554-1277+ | +28 | text of 19 functions from CheckDoorSeal on, code of the last 15 to ObjPrmProcFunc_BigMonkey |
+| src/Peep.c | 551-788+ | +2 | text of 8 functions from InitPeep23_3 on, code of the last 1 to DrawPeepManual |
+| src/Riddle.c | 206-725 | +12 | 12 functions, SetRiddleData to PlayRiddle002 |
+| src/Riddle.c | 725-966 | +2 | PlayRiddle002, Riddle002CheckMsg, InitRiddle003 |
+| src/Riddle.c | 1043-1260+ | +28 | text of 5 functions from InitRiddle003 on, code of the last 20 to StartRiddleModeFunc |
+| src/Rta.c | 28-555 | +77 | 6 functions, RtaMngMakeRtaData to RtaMngUpdate_CalcRta |
+| src/Rta.c | 556-825 | +15 | RtaMngUpdate_CalcRta |
+| src/Rta.c | 859-1425+ | +46 | text of 6 functions from RtaMngUpdate_CalcRta on, code of the last 1 to Rta_BndReadEndCallBack |
+| src/Rta.c | code | +126 | 12 functions, Rta_BndReadEndCallBack to RtaMngInit |
+| src/Scene.c | code | +72 | SetMapMdlFile, SetSceneBndFile, FreeSceneData, LoadSceneData |
+| src/Script.c | 1739-1907 | +3 | 9 functions, SCR_GenerateSfx to SCR_FadeInScreen |
+| src/Script.c | 1955-2151 | +8 | 13 functions, SCR_FadeOutSceneLoad to SCR_SetObjPointLightOn_Ex |
+| src/Script.c | 2151-2664+ | +43 | text of 30 functions from SCR_SetObjPointLightOn_Ex on, code of the last 49 to SCR_PlayVagStm |
+| src/Shadow.c | 1196-1472 | +8 | MakeBilinerTexture, DrawDropShadowModel |
+| src/Shadow.c | 1472-1755 | +10 | DrawDropShadowModel, DrawDropShadowObject, SetShadowTexMatrixPacket |
+| src/Sound/Sec.c | code | +1 | ChangeLanguageSound, SND_SecRemoveSpirit, SND_SecRemoveMap, SND_SecRemovePlayer, SND_SecLoadSpirit |
+| src/Sound/SndVoice.c | 1129-1186+ | +12 | text of 2 functions from SND_LoadRandSeFromFileInMemory on, code of the last 2 to SND_LoadRandSeFromFileInMemory |
+| src/Sound/VagStm.c | code | +1 | PlayGeneralVagStm, PlayVoiceVagStm |
+| src/Sound/VagStm.c | code | +1 | PlayVoiceVagStm, PlayBgmVagStm |
+| src/Sound/VagStm.c | code | +1 | PlayBgmVagStm, GetVagMasterVolume, SetVagMasterVolume, CheckVagStmFade, UpdateVagStmFade |
+| src/Sound/VagStm.c | code | +3 | 6 functions, SetVagStmFade to SetUpVagStm |
+| src/Tex.c | 636-661+ | +12 | text of 1 functions from SetMdlShiftTexPacket on, code of the last 1 to SetMdlShiftTexPacket |
+| src/Tex.c | code | +30 | 14 functions, SetMdlShiftTexPacket to SetTm2Data |
+| src/TexEffect.c | code | +2 | MakeCrackWall, CheckCrackWall, SetCrackWall, MakeBloodStain |
+| src/Title.c | 3077-3279 | +1 | TitleDraw |
+| src/Title.c | 3580-3703 | +3 | TitleDraw, DrawSelectCursor, DrawTexture, DrawMessage, LoadTitleModel |
+| src/Title.c | 3704-3881 | +5 | LoadTitleModel, SetCharaPos, DrawTitleModel, SetPointLight, SetScreenPointLight |
+| src/Title.c | 3881-3985+ | +169 | text of 1 functions from SetScreenPointLight on, code of the last 5 to LoadTitleModel |
+| src/Title.c | code | +4 | LoadTitleModel, DrawMessage, DrawTexture, DrawSelectCursor, TitleDraw |
+| src/Title.c | code | +32 | TitleDraw, UpdateChapterCursor, CheckMCResult, TitleControl |
+| src/menu/KnMenuModel.c | 369-595 | +12 | KnMenuModelMng_Update, KnMenuModelMng_Draw |
+| src/menu/KnMenuModel.c | 605-619 | +2 | KnMenuModelMng_Draw |
+| src/menu/KnMenuModel.c | 620-767 | +3 | KnMenuModelMng_Draw |
+| src/menu/KnMenuModel.c | 869-1014 | +2 | KnMenuModelMng_Draw, Menu_ReLoadFile_MapIconData, KnMenuMedelDrawMap |
+| src/menu/KnMenuModel.c | 1016-1019 | +2 | KnMenuMedelDrawMap |
+| src/menu/KnMenuModel.c | 1020-1042 | +2 | KnMenuMedelDrawMap |
+| src/menu/KnMenuModel.c | 1042-1126 | +1 | KnMenuMedelDrawMap |
+| src/menu/KnMenuModel.c | 1126-1151 | +2 | KnMenuMedelDrawMap |
+| src/menu/KnMenuModel.c | 1151-1226 | +3 | KnMenuMedelDrawMap |
+| src/menu/KnMenuModel.c | 1226-1704+ | +30 | text of 5 functions from KnMenuMedelDrawMap on, code of the last 2 to KnMenuModelMng_ReMakeMdl |
+| src/menu/KnMenuModel.c | code | +5 | KnMenuModelMng_ReLoadMdl, KnMenuModelMng_Delete, KnMenuMedelDrawMap |
+| src/menu/KnMenuModel.c | code | +4 | Menu_ReLoadFile_MapIconData, KnMenuModelMng_Draw |
+| src/menu/KnMenuModel.c | code | +5 | KnMenuModelMng_Draw, KnMenuModelMng_Update |
+| src/menu/KuonMenu.c | 731-1108+ | +3 | text of 12 functions from KnMenuMng_CallMenu_ on, code of the last 14 to KnMenuMng_ReMakeMenu |
+| src/menu/MenuCtrl.c | code | +31 | MenuCtrlMng_Update_ExeWaitFunc, MenuCtrlMng_Update |
+| src/menu/MenuCtrl.c | code | +9 | MenuCtrlMng_Update, MenuCtrlMng_GetTexId, MenuCtrlMng_Free, MenuCtrlMng_Alloc |
+| src/menu/MenuCtrl.c | code | +7 | MenuCtrlMng_Alloc, MenuCtrlMng_Init |
+| src/menu/MenuItem.c | 1235-1480+ | +68 | text of 2 functions from MenuItemMng_MakeAndKickSpritePacket on, code of the last 4 to MenuItemMng_Draw |
+| src/menu/MenuItem.c | code | +74 | MenuItemMng_Draw, MenuItemMng_RelativeData_Add, MenuItemMng_Update |
+| src/menu/MenuItem.c | code | +6 | MenuItemMng_Update, MenuItemMng_Init |
+| src/menu/MenuTD.c | 456-466+ | +25 | text of 1 functions from Menu_TD_DrawDialog on, code of the last 1 to Menu_TD_DrawDialog |
+| src/menu/MenuTD.c | code | +13 | Menu_TD_DrawDialog, Menu_TD_Draw, Menu_TD_Update |
+| src/menu/menu_util.c | 0-7101 | +3 | a variable's initialiser on one side |
+| src/menu/menu_util.c | 7101-7123 | +1 | Menu_DialogDraw |
+| src/menu/menu_util.c | 7125-7249+ | +11 | text of 8 functions from Menu_DialogDraw on, code of the last 8 to Menu_DialogDraw |
+| src/menu/menu_util.c | code | +7 | Menu_DialogDraw, Menu_DialogUpdate, MenuReLoadFile |
+| src/menu/menu_util.c | code | +45 | MenuReLoadFile, Menu_GetLastReloadType, Menu_FileReadCallBack, MenuReadFile, Memu_CtrlFunc |
+| src/menu/menu_util.c | code | +4 | Memu_CtrlFunc, SetCtrlFuncCtrlId, SetCtrlFuncMenuId, Menu_CallMenu, GetKeyState |
+| src/menu/menu_util.c | code | +19 | 15 functions, GetKeyState to MI_Evrfrm_MapTex |
+| src/menu/menu_util.c | code | +36 | between MI_Check_MapTex and MI_Evrfrm_MapTex |
+| src/menu/menu_util.c | code | +30 | MI_Check_MapTex, MI_Init_MapTex, MI_Evrfrm_MapTex |
+| src/menu/menu_util.c | code | +4 | 9 functions, MI_Evrfrm_MapTex to Menu_ReLoadSetTex |
+| src/menu/menu_util.c | code | +2 | 22 functions, Menu_ReLoadSetTex to MI_Evrfrm_BtnGuide |
+| src/menu/menu_util.c | code | +7 | 11 functions, MI_Evrfrm_BtnGuide to MI_Evrfrm_HelpStr |
+| src/menu/menu_util.c | code | +411 | 42 functions, MI_Evrfrm_HelpStr to MI_Evrfrm_Load |
+| src/menu/menu_util.c | code | +170 | 18 functions, MI_Evrfrm_Load to MI_Get_Memoca |
+| src/menu/menu_util.c | code | +42 | 13 functions, MI_Get_Memoca to MI_Evrfrm_ItemStr |
+| src/menu/menu_util.c | code | +13 | MI_CntDown_ItemStr, MI_CntUp_ItemStr |
+| src/menu/menu_util.c | code | +1 | 7 functions, MI_CntUp_ItemStr to MI_Evrfrm_Num |
+| src/menu/menu_util.c | code | +14 | 21 functions, MI_Evrfrm_Num to MI_Evrfrm_ItemScrl |
+| src/menu/menu_util.c | code | +1 | MI_CntUp_ItemScrl, Menu_CursorMoveNext |
+| src/menu/menu_util.c | code | +25 | Menu_ScrlCheck_down, MI_Decide_ItemScrl |
+| src/menu/menu_util.c | code | +14 | 16 functions, MI_Decide_ItemScrl to MI_Evrfrm_CngTex |
+| src/menu/menu_util.c | code | +23 | 13 functions, MI_Evrfrm_CngTex to GetItemData |
+| src/menu/menu_util.c | code | +3 | 74 functions, GetItemData to MI_Check_Top |
+| src/msg_util.c | 191-226+ | +1 | text of 1 functions from Msg_DrawPageIcon on, code of the last 1 to Msg_DrawPageIcon |
+| src/sfx/PtclMng.c | 353-2961 | +93 | 27 functions, PtclMng_InitDebug to __SFX_DrawPtclSprite2 |
+| src/sfx/PtclMng.c | 2961-5222 | +47 | 26 functions, __SFX_DrawPtclSprite2 to __SFX_DrawPtclFireFly |
+| src/sfx/PtclMng.c | 5222-5309 | +3 | __SFX_DrawPtclFireFly, _SubFunc_Plume_Move |
+| src/sfx/PtclMng.c | 5309-6415+ | +111 | text of 10 functions from _SubFunc_Plume_Move on, code of the last 3 to __SFX_ActModel2 |
+| src/sfx/PtclMng.c | code | +3 | __SFX_ActModel2, __SFX_InitModel2 |
+| src/sfx/PtclMng.c | code | +47 | 24 functions, __SFX_InitModel2 to __SFX_InitConnectedSprite |
+| src/sfx/PtclMng.c | code | +1 | __SFX_InitConnectedSprite, __SFX_EndPtclTracer, __SFX_ActTracer, __SFX_InitTracer |
+| src/sfx/PtclMng.c | code | +27 | 32 functions, __SFX_InitTracer to PtclMng_SfxCreate |
+| src/sfx/Sfx.c | 383-1007+ | +168 | text of 21 functions from SFX_Action on, code of the last 23 to SFX_Initialize |
+| src/sfx/SfxDomanString.c | 306-394 | +6 | SfxDomanString_Draw, _SetPlateVert |
+| src/sfx/SfxDomanString.c | 397-410+ | +2 | text of 1 functions from _SetPlateVert on, code of the last 2 to SfxDomanString_Draw |
+| src/sfx/SfxDraw.c | 302-338 | +1 | SfxDraw_DrawSprite_Wld, SfxDraw_DrawSprite_Wld2 |
+| src/sfx/SfxDraw.c | 338-538 | +1 | SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld2Pt |
+| src/sfx/SfxDraw.c | 538-1535 | +63 | 9 functions, SfxDraw_DrawSprite_Wld2Pt to SfxDraw_SetTexture_FrameBuff |
+| src/sfx/SfxDraw.c | 1535-2199+ | +405 | text of 4 functions from SfxDraw_SetTexture_FrameBuff on, code of the last 7 to _MakePacket_DrawSprite2 |
+| src/sfx/SfxFileIO.c | code | +14 | _LoadFile_Setting, SfxFIO_CallBack_FinishLoadSfxBindFile, SfxFIO_CheckLoadSfxBindFile |
+| src/sfx/SfxFog.c | 235-261+ | +2 | text of 2 functions from SfxFog_StartDrama on, code of the last 2 to SfxFog_StartDrama |
+| src/sfx/SfxMng.c | 294-2469 | +273 | 23 functions, SfxMng_InitSystem to __SFXMNG_CallEmitter_Act |
+| src/sfx/SfxMng.c | 2469-3254 | +6 | 10 functions, __SFXMNG_CallEmitter_Act to __SFXMNG_Spirit_Act |
+| src/sfx/SfxMng.c | 3255-3658 | +7 | 9 functions, __SFXMNG_Spirit_Act to __SFXMNG_Karyu_Init |
+| src/sfx/SfxMng.c | 3658-3665 | +2 | __SFXMNG_Karyu_Init |
+| src/sfx/SfxMng.c | 3665-3865 | +2 | __SFXMNG_Karyu_Init, __SFXMNG_Karyu_Act, __SFXMNG_Karyu_End, __SFXMNG_WolfCard_Init |
+| src/sfx/SfxMng.c | 3865-4441 | +15 | 14 functions, __SFXMNG_WolfCard_Init to _SubFunc_Plume_Move |
+| src/sfx/SfxMng.c | 4441-5142+ | +56 | text of 10 functions from _SubFunc_Plume_Move on, code of the last 6 to __SFXMNG_DmyPolyHoming_Init |
+| src/sfx/SfxMng.c | code | +14 | __SFXMNG_DmyPolyHoming_Init, __SFXMNG_Plume_End, __SFXMNG_Plume_Act, __SFXMNG_Plume_Init |
+| src/sfx/SfxMng.c | code | +61 | 28 functions, __SFXMNG_Plume_Init to __SFXMNG_HitObject_EneHit_CallBack |
+| src/sfx/SfxMng.c | code | +63 | 6 functions, __SFXMNG_HitObject_EneHit_CallBack to __SFXMNG_CallSfx_Init |
+| src/sfx/SfxMng.c | code | +796 | 24 functions, __SFXMNG_CallSfx_Init to SfxMng_SfxCreate |
+| src/sfx/SfxMng.c | code | +2 | SfxMng_SfxCreate, SfxMng_InitSystem |
+| src/sfx/SfxTracer.c | 352-633 | +4 | _DrawCross, _DrawBelt |
+| src/util.c | 57-187+ | +20 | text of 8 functions from _MemAlloc on, code of the last 8 to _MemAlloc |

@@ -136,18 +136,18 @@ TEX_MNG *GetTexMngByBaseName(void *lpTexList, char *texname)
     return NULL;
 }
 
-/* Gives the name the extension tm2; nonzero when it had another. */
-static int SetTm2Ext(char *texname) /* derived name */
-{
-    char *lpExt = strchr(texname, '.');
 
-    if (strcmp(lpExt + 1, "tm2") == 0) {
-        return 0;
-    }
-    strcpy(lpExt + 1, "tm2");
-    return 1;
-}
 
+
+
+
+
+
+
+
+
+
+static int SetTm2Ext(char *texname);
 static void SetTm2TransMode(TEX_MNG *lpTexMng, TM2_PICTURE *lpTm2, unsigned int Mode);
 
 
@@ -218,17 +218,17 @@ void SetTm2Data(void *lpTexList, TM2_PICTURE *lpTm2, char *filename)
 
 
 
+/* Gives the name the extension tm2; nonzero when it had another. */
+static int SetTm2Ext(char *texname) /* derived name */
+{
+    char *lpExt = strchr(texname, '.');
 
-
-
-
-
-
-
-
-
-
-
+    if (strcmp(lpExt + 1, "tm2") == 0) {
+        return 0;
+    }
+    strcpy(lpExt + 1, "tm2");
+    return 1;
+}
 
 
 

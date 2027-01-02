@@ -317,7 +317,8 @@ them (the docstring of `tools/counter_check.py`). `losttext` puts the gaps
 beside the first type record that stands out of the base's order
 (`tools/lost_text.py`). `textcost` is the same witness for headers: with a
 header's name it lists its records in text order with the base's order beside
-them, and `--check` holds its cost model against our own build
+them, `--lost` lists the places inside the sources where the base counts more or
+less than our text, and `--check` holds the cost model against our own build
 (`tools/text_cost.py`).
 
 `tools/build.sh report` compares the whole file with the base and writes

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""text_cost.py: what a header's text costs the compiler's counter and heap, and what the base says it held.
+"""text_cost.py: what a source's text costs the compiler's counter and heap, and what the base says it held.
 
     text_cost.py                  the headers of the game's files: cost, fit and place of each
     text_cost.py <header.h> ...   a header's records in text order with the base's order beside them
     text_cost.py --check          the cost model against our own build: exit 1 if it misses one
+    text_cost.py --lost [<source.c> ...]
+                                  the places inside the sources where the base counts more or less than we do
 
 Two witnesses measure text that left no byte (docs/DECISIONS.md, "What a header
 held"): the counter behind `@<n>` and `<name>$<n>`, and the place of a file's type
@@ -23,8 +25,26 @@ difference. In bytes of heap, rounded up to 8:
     typedef 0x20, variable or prototype 0x50 once, 8 more for a variable without extern
     a nameless member                 0x18 for each member inside it but one, at the end of the record
 
-and of the counter: a function with its body 3, a parameter 1, and the body's own (counter_check.py
-has the list); an enumeration without a tag 1; a string of a static initialiser 1; all else 0.
+and of the counter, at file scope: a function with its body 3, 1 more when it returns a
+record; a parameter 1, a record by value of more than 8 bytes 2 more; an enumeration
+without a tag 1; a string of a static initialiser 1, unless an earlier one has its text
+or it fills an array of characters; all else 0. In a body:
+
+    local 1, used or not, static or not; with `const` and a constant 2; an enumeration 1
+    initialised array or record, compound literal 2, the second is its image's number;
+                          a compound literal 2 more at the function's end
+    if 2, else 1, switch 1, each case, default and label 1
+    while 4, do 3, for 3 and its condition 1; behind the body of a while, a do or a for with a condition 1
+    && and || 1 each where they branch: at the top of a condition, behind ! and brackets
+    a call that returns a record 2 at the function's end, none when a plain variable takes it
+    operand of a GNU asm 2, a float one that qmtc2 reads 2 more
+    an empty else, a default that only breaks, if (0) and the like: what they cost elsewhere
+    0: calls, expressions, ?:, sizeof, return, break, blocks, empty statements, asm without operands
+
+All this is counted while the source is read. Behind its last line the code of the functions is
+made, from the last to the first, and the counter goes on: strings and jump tables are
+numbered there, and a function expanded in another counts again at each expansion. What that
+takes depends on the code, so there is no model of it here: compile a text and compare.
 
 The report: `seen by` the files that read the header, `count` and `bytes` its
 own text in the first of them (`-` bytes behind a function's body, whose heap is not
@@ -33,7 +53,13 @@ only the header as a whole may move, of those that use three or more. A file sho
 of that holds text the header lacks BETWEEN two records, or a record in the wrong
 place. `one place` the files that one address in the heap satisfies, against the
 headers of RULER, which stand at one address in every file. Records only: an array
-of a basic type may be anyone's. It reads build/<slug>/kuon.elf and the user's own ELF;
+of a basic type may be anyone's.
+
+`--lost` lists the intervals between two numbered symbols (counter_check.py pairs them) that
+differ: base less ours, our lines between the two (`+` the code made behind them,
+too: the lines then run to the file's end), and the functions. The lines are those of
+the target's own text, build/<slug>/tree/. A minus means that our text has what the developers' had not.
+What a plus of few units can be is in the table above; the number never says which. It reads build/<slug>/kuon.elf and the user's own ELF;
 the base's order goes to stdout and is never tracked. A REPORT, not a gate.
 """
 from __future__ import annotations
@@ -44,10 +70,13 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import counter_check  # noqa: E402
 import debug_dump as dd  # noqa: E402
 import kuon_version  # noqa: E402
 import lost_text  # noqa: E402
 from compile_game import GAME  # noqa: E402
+from elftools.elf.elffile import ELFFile  # noqa: E402
+from kuon_elf import obj_path  # noqa: E402
 from version_text import target_tree  # noqa: E402
 
 ROOT = str(kuon_version.ROOT)
@@ -63,12 +92,15 @@ KNOWN = {"__FILE__", "__PTRDIFF_TYPE__", "__SIZE_TYPE__", "__builtin_args_info",
 TOKEN = re.compile(r"""\s+|/\*.*?\*/|//[^\n]*|(?P<id>[A-Za-z_$][\w$]*)|(?P<num>\.?\d(?:[eEpP][+-]|[\w.])*)
     |(?P<str>L?"(?:\\.|[^"\\])*")|(?P<chr>L?'(?:\\.|[^'\\])*')
     |(?P<op>\.\.\.|<<=|>>=|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||[-+*/%&|^]=|\#\#|.)""", re.S | re.X)
+BYTES = {"char": 1, "short": 2, "long": 8, "double": 8}
 BASIC = {"void", "char", "short", "int", "long", "float", "double", "signed", "unsigned"}
 QUALIFIERS = {"const", "volatile", "__extension__"}
+ASSIGN = ("=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=")
 STORAGE = {"extern", "static", "inline", "__inline__", "__inline", "register", "auto"}
 Header = collections.namedtuple("Header", "path heap count")
 Record = collections.namedtuple("Record", "heap part kind tag members where")
 Row = collections.namedtuple("Row", "heap part where name kind ours base")
+Cost = collections.namedtuple("Cost", "number count what line function")  # the counter before it, what it takes
 
 
 def up(n):
@@ -80,10 +112,16 @@ class End(Exception):
 
 
 class Text:
-    """A source read to its first function: .heap and .count as they go, .records, .headers, .pointed."""
+    """A source read to its first function: .heap and .count as they go, .records, .headers.
+    With `whole` the source is read to its end, for the counter alone: .costs, a Cost for each step."""
 
-    def __init__(self, source, tree):
-        self.source, self.tree = source, tree
+    def __init__(self, source, tree, whole=False):
+        self.source, self.tree, self.whole = source, tree, whole
+        self.costs, self.strings, self.function, self.late = [], set(), "", 0
+        # a record type's bytes (roughly), the functions that return one, the records whose strings fill arrays
+        self.size, self.makers, self.texts = {}, set(), set()
+        self.large, self.floats = 0, set()  # of a function: its parameters that are records by value, the float ones
+        self.shared = False  # the function is `inline` without `static`: its strings and statics are the linker's
         self.dirs = [d for d, _, _ in os.walk(os.path.join(tree, "Seimei"))]
         self.dirs += [os.path.join(ROOT, "src/include"), os.path.join(ROOT, f"build/{kuon_version.version()}/inc")]
         self.heap, self.count = 0, 1
@@ -115,6 +153,21 @@ class Text:
         """A name into the scope's table."""
         self.take(8 if name in self.scope else 16)
         self.scope.add(name)
+
+    # ---- the counter ---------------------------------------------------
+    def line(self):
+        """The line of the source the token read last ends on; 0 in a header."""
+        if len(self.stack) > 1:
+            return 0
+        if not self.stack:
+            return self.costs[-1].line if self.costs else 0
+        _, text, at, *_ = self.stack[0]
+        return text.count("\n", 0, at) + text.count("\1", 0, at) + 1
+
+    def step(self, count, what):
+        if count:
+            self.costs.append(Cost(self.count, int(count), what, self.line(), self.function))
+            self.count += int(count)
 
     # ---- files and tokens ----------------------------------------------
     def find(self, typed):
@@ -210,6 +263,10 @@ class Text:
                     else:
                         args[-1].append(n)
             out = []
+            if "##" in body:
+                body = re.sub(r"\w+", lambda m: "".join(x[1] for x in args[params.index(m[0])])
+                              if m[0] in (params or ()) and re.search(r"##\s*$", m.string[:m.start()]) else m[0], body)
+                body = re.sub(r"\s*##\s*", "", body)
             for m in TOKEN.finditer(body):
                 if params and m[0] in params:
                     i = params.index(m[0])
@@ -340,6 +397,7 @@ class Text:
     def specifiers(self):
         """-> (what it is, storage words, members inside a record, an enumeration without a tag?, `void` alone?)"""
         got, words, inside, nameless, alone = None, set(), 0, False, False
+        self.basic, self.record_type = None, None
         while self.token:
             text = self.token[1]
             if text in STORAGE or text == "typedef":
@@ -350,17 +408,20 @@ class Text:
             elif text in QUALIFIERS:
                 self.next()
             elif text in BASIC:
+                self.basic = text
                 alone = text == "void" and got is None
                 got = ""
                 self.next()
             elif text in ("struct", "union"):
                 inside = self.record(text)
+                self.record_type = self.record_name
                 got = "record"
             elif text == "enum":
                 nameless = self.enumeration()
                 got = ""
             elif got is None and text in self.typedefs:
                 got = self.typedefs[text]
+                self.record_type = text if text in self.size else None
                 if got == "p":
                     self.take(0x10)
                 self.next()
@@ -375,6 +436,8 @@ class Text:
         if self.token[0] == "id":
             tag = self.token[1]
             self.next()
+        self.record_name = tag or f"<{self.heap}>"
+        mine = self.record_name
         if tag is None or tag not in self.tags:
             heap = self.take(0x18)
             if tag:
@@ -387,13 +450,20 @@ class Text:
             return 0
         where = self.stack[-1][0]
         self.next()
-        members, inside, more = [], 0, 0
+        members, inside, more, sizes = [], 0, 0, []
         while not self.at("}"):
             got, _, sub, _, _ = self.specifiers()
+            text = self.basic == "char" or self.record_type in self.texts
             while True:
-                name, _, _ = self.declarator()
+                pointer = self.at("*")
+                name, _, what = self.declarator()
+                one = BYTES.get(self.basic, 4) if self.record_type is None else self.size.get(self.record_type, 0)
+                sizes.append(4 if pointer or what in ("p", "f") else one * self.extent)
+                if text and not pointer and (what == "a" or self.record_type):
+                    self.texts.add(mine)
                 if self.at(":"):
                     self.next()
+                    sizes[-1] = int(self.token[1], 0) / 8 if self.token[1].isdigit() else 4
                     self.skip(",", ";")
                     self.take(0x10)
                 self.attributes()
@@ -412,6 +482,8 @@ class Text:
         self.records.append(Record(heap, self.part, kind, tag, tuple(members), where))
         self.next()
         self.attributes()
+        self.record_name = mine
+        self.size[mine] = (max if kind == "union" else sum)(sizes, **({"default": 0} if kind == "union" else {}))
         return inside
 
     def enumeration(self):
@@ -460,19 +532,21 @@ class Text:
         if self.at("("):
             own = self.parameters()
             self.take(0x20)
-        sizes = 0
+        sizes, extent = 0, 1
         while self.at("["):
             self.next()
+            extent *= int(self.token[1], 0) if self.token[1].isdigit() else 99
             self.skip("]")
             self.next()
             sizes += 1
         for _ in range(sizes):
             self.arrays.append((self.take(0x18), self.part, name, self.stack[-1][0] if self.stack else self.source))
+        self.extent = extent
         return name, params if inner else own, inner or ("f" if own is not None else "a" if sizes else "p" if pointers else "")
 
     def parameters(self):
         self.next()
-        out = []
+        out, large, floats = [], 0, set()
         while not self.at(")"):
             if self.at("..."):
                 self.next()
@@ -481,7 +555,10 @@ class Text:
             pointer = self.at("*")
             if alone and self.at(")"):
                 break
+            record, real = self.record_type, self.basic == "float"
             name, _, what = self.declarator()
+            large += not pointer and not what and self.size.get(record, 0) > 8
+            floats |= {name} if real and not pointer and not what else set()
             if what in ("a", "f") or (got == "a" and not pointer and not what):
                 self.take(0x10)
             self.take(0x18)
@@ -489,6 +566,7 @@ class Text:
             if self.at(","):
                 self.next()
         self.eat(")")
+        self.large, self.floats = large, floats
         return out
 
     def declaration(self):
@@ -496,15 +574,22 @@ class Text:
             self.next()
             return
         got, words, _, nameless, _ = self.specifiers()
-        pointer = self.at("*")
+        record = self.record_type
         while True:
-            name = None
+            name, pointer = None, self.at("*")
             if not self.at(";"):
                 name, params, what = self.declarator()
                 self.attributes()
+                if record and not pointer:
+                    if "typedef" in words and not what:
+                        self.size[name] = self.size.get(record, 0)
+                        self.texts |= {name} if record in self.texts else set()
+                    elif what == "f":
+                        self.makers.add(name)
             if nameless:
                 self.name(f"@enum${self.count}" + os.path.basename(self.source).replace(".", "_"))
-                self.count, nameless = self.count + 1, False
+                self.step(1, "enum")
+                nameless = False
             if name is None:
                 break
             if "typedef" in words:
@@ -518,13 +603,15 @@ class Text:
                     self.take(0x40)
                     self.enter(name)
                 if self.at("{", "="):
-                    if len(self.stack) < 2:
+                    if len(self.stack) < 2 and not self.whole:
                         raise End
                     self.part += 1
                     if self.at("{"):
-                        self.body(len(params))
+                        self.shared = "static" not in words and bool(words & {"inline", "__inline", "__inline__"})
+                        self.body(name, len(params))
                         return
-                    self.initialiser()
+                    self.next()
+                    self.initialiser(self.fills(what, pointer, record))
                 elif params is None and "extern" not in words:
                     self.take(8)
             if not self.at(","):
@@ -532,75 +619,113 @@ class Text:
             self.next()
         self.next()
 
-    def initialiser(self):
-        depth = 0
+    def fills(self, what, pointer, record):
+        """Whether the strings of an initialiser fill arrays of char."""
+        return not pointer and (self.basic == "char" and what == "a" or record in self.texts)
+
+    def initialiser(self, text=False):
+        """Of a variable with static storage, or of a local aggregate; `text`: of an array of char,
+        which a string fills. A string that an initialiser above has takes nothing."""
+        depth, string = 0, ""
         while depth or not self.at(",", ";"):
             depth += self.at("(", "[", "{") - self.at(")", "]", "}")
-            self.count += self.token[0] == "str"
+            string += self.token[1] if self.token[0] == "str" else ""
             self.next()
+            if string and not text and not (self.token and self.token[0] == "str"):
+                self.step(string not in self.strings, "string")
+                self.strings.add(string)
+                string = ""
 
     # ---- a function's body: the counter alone --------------------------
-    def body(self, params):
+    def body(self, name, params):
         self.names |= {"__func__", "__FUNCTION__", "__PRETTY_FUNCTION__"}
-        self.count += 3 + params
+        self.function, self.late = name, 0
+        self.step(3, "function " + name)
+        self.step(params + (name in self.makers) + 2 * self.large, "parameters")
         self.next()
+        outer = dict(self.typedefs)
         while not self.at("}"):
             self.statement()
+        self.typedefs = outer
+        self.step(self.late, "compound literals and records returned, at the end")
+        self.function = ""
         self.next()
 
     def expression(self, *ends):
-        depth = 0
+        """To one of the ends; gives the tokens."""
+        depth, out = 0, []
         while depth or not self.at(*ends):
             depth += self.at("(", "[", "{") - self.at(")", "]", "}")
-            self.count += self.at("&&", "||")
             closed = self.at(")")
+            out.append(self.token[1])
+            string = self.token[0] == "str"
             self.next()
-            self.count += 4 * (closed and self.at("{"))  # a compound literal, 2 of it at the function's end
+            self.step(string and self.shared and not (self.token and self.token[0] == "str"), "string")
+            if closed and self.at("{"):
+                self.step(2, "compound literal")
+                self.late += 2
+            if out[-1] in self.makers and self.at("("):
+                # a variable, or what stands at its start, takes the record as it comes
+                self.late += 2 * (not re.fullmatch(r"\w+( \. \w+| \[ 0 \])* = \w+", " ".join(out)))
+        return out
 
     def group(self):
-        """The bracketed part behind a keyword."""
+        """The bracketed expression behind a keyword; gives what its && and || take."""
         self.next()
         self.next()
-        self.expression(")")
+        tokens = self.expression(")")
         self.next()
+        return logical(tokens)
 
     def statement(self):
         word = self.token[1]
         if word == ";":
             self.next()
         elif word == "{":
+            outer = dict(self.typedefs)
             self.next()
             while not self.at("}"):
                 self.statement()
+            self.typedefs = outer
             self.next()
         elif word == "if":
-            self.count += 2
-            self.group()
+            self.step(self.group(), "&& ||")
+            self.step(2, "if")
             self.statement()
             if self.at("else"):
-                self.count += 1
+                self.step(1, "else")
                 self.next()
                 self.statement()
-        elif word in ("while", "switch"):
-            self.count += 5 if word == "while" else 1
+        elif word == "while":
+            self.step(4, "while")
+            more = self.group()
+            self.statement()
+            self.step(1 + more, "while, behind its body")
+        elif word == "switch":
             self.group()
+            self.step(1, "switch")
             self.statement()
         elif word == "for":
-            self.count += 5
+            self.step(3, "for")
             self.next()
             self.next()
-            for end in (";", ";", ")"):
-                self.expression(end)
-                self.next()
+            self.expression(";")
+            self.next()
+            tokens = self.expression(";")
+            self.step(tokens != [], "for with a condition")
+            self.next()
+            self.expression(")")
+            self.next()
             self.statement()
+            self.step(tokens != [] and 1 + logical(tokens), "for, behind its body")
         elif word == "do":
-            self.count += 4
+            self.step(3, "do")
             self.next()
             self.statement()
-            self.group()
+            self.step(1 + self.group(), "do, behind its body")
             self.next()
         elif word in ("case", "default"):
-            self.count += 1
+            self.step(1, word)
             self.next()
             self.expression(":")
             self.next()
@@ -609,31 +734,88 @@ class Text:
             while not self.at("("):
                 self.next()
             self.next()
-            part = depth = 0
+            part = depth = count = 0
+            text = self.token[1]
             while depth or not self.at(")"):
                 part += self.at(":") and not depth
-                self.count += 2 * (self.at("(") and not depth and part in (1, 2))
+                if self.token[1] in self.floats and depth == 1 and re.search(rf"qmtc2 %{count - 1}\b", text):
+                    self.step(2, "a float in an integer register")
+                operand = self.at("(") and not depth and part in (1, 2)
+                self.step(2 * operand, "asm operand")
+                count += operand
                 depth += self.at("(") - self.at(")")
                 self.next()
             self.next()
             self.next()
-        elif word in BASIC | QUALIFIERS | STORAGE | {"struct", "union", "enum"} or word in self.typedefs:
-            self.specifiers()
-            while not self.at(";"):
-                self.declarator()
-                self.attributes()
-                self.count += 1
+        elif word in BASIC | QUALIFIERS | STORAGE | {"struct", "union", "enum", "typedef"} or word in self.typedefs:
+            self.local()
+        else:
+            if len(self.expression(";", ":")) == 1:
+                self.step(self.at(":"), "label")
+            elif self.at(":"):
+                self.expression(";")
+            self.next()
+
+    def local(self):
+        constant, kept = self.token[1] == "const", len(self.records)
+        got, words, *_ = self.specifiers()
+        record = self.record_type
+        for r in self.records[kept:]:
+            self.step(r.kind == "enum", "enum")
+        while not self.at(";"):
+            if self.at(","):
+                self.next()
+            pointer = self.at("*")
+            name, params, what = self.declarator()
+            self.attributes()
+            if "typedef" in words:
+                self.typedefs[name] = what or ("a" if got == "a" and not pointer else "")
+            elif "extern" not in words and params is None:
+                self.typedefs.pop(name, None)  # the variable hides a type of its name
+                self.step(not self.shared or "static" not in words, ("static " if "static" in words else "local ") + name)
                 if self.at("="):
                     self.next()
-                    self.count += self.at("{")
-                    self.expression(",", ";")
-                if self.at(","):
-                    self.next()
-            self.next()
-        else:
-            self.expression(";", ":")
-            self.count += self.at(":")
-            self.next()
+                    if "static" in words:
+                        self.initialiser(self.fills(what, pointer, record))
+                    else:
+                        if self.at("{"):
+                            self.initialiser(self.fills(what, pointer, record))
+                            self.step(1, "its image")
+                            continue
+                        self.step((what or got) == "a" and self.token[0] == "str", "its image")
+                        tokens = self.expression(",", ";")
+                        constant = constant and not what and not got and not [t for t in tokens if (t[0].isalpha() or t[0] == "_") and t not in BASIC]
+                        self.step(constant, "constant")
+        self.next()
+
+
+def logical(tokens):
+    """The && and || of a condition that branch: those of its top, behind `!` and brackets."""
+    while tokens and tokens[0] == "!" and closes(tokens, 1) == len(tokens) - 1:
+        tokens = tokens[1:]
+    if tokens and closes(tokens, 0) == len(tokens) - 1:
+        return logical(tokens[1:-1])
+    for words in (",", "?", *ASSIGN), ("||",), ("&&",):
+        parts, depth = [[]], 0
+        for t in tokens:
+            depth += (t in "([{") - (t in ")]}")
+            if t in words and not depth:
+                parts.append([])
+            else:
+                parts[-1].append(t)
+        if len(parts) > 1:
+            return 0 if words[0] == "," else len(parts) - 1 + sum(map(logical, parts))
+    return 0
+
+
+def closes(tokens, at):
+    """Where the bracket that opens at a place closes, or None."""
+    depth = 0
+    for i in range(at, len(tokens)):
+        depth += (tokens[i] in "([{") - (tokens[i] in ")]}")
+        if not depth:
+            return i if i > at and tokens[at] == "(" else None
+    return None
 
 
 # ---- the two builds' type records ------------------------------------------
@@ -775,6 +957,72 @@ def check(files):
     return 1 if bad else 0
 
 
+def numbers(sources, tree, build):
+    """The model's numbers against the names of our own objects: every image, static and
+    __FUNCTION__, and nothing else below the count at the source's end."""
+    bad = count = 0
+    for source in sources:
+        text = Text(os.path.join(tree, source), tree, True)
+        named, images = {}, set()
+        for c, after in zip(text.costs, [*text.costs[1:], None]):
+            if c.what.startswith("static "):
+                named[c.number] = c.what.removeprefix("static ")
+            elif c.what.startswith("function "):
+                named[c.number + 1 + (after.count if after and after.what == "parameters" else 0)] = "__FUNCTION__"
+            elif c.what in ("its image", "string"):
+                images.add(c.number)
+            elif c.what == "compound literal":
+                images.add(c.number + 1)
+        with open(obj_path(build, source), "rb") as f:
+            names = [x.name for x in ELFFile(f).get_section_by_name(".symtab").iter_symbols()]
+        for name in names:
+            n = counter_check.number(name)
+            if n is None:
+                continue
+            count += 1
+            if n < text.count and not (n in images if name.startswith("@") else named.get(n) == name.rsplit("$", 1)[0]):
+                bad += 1
+                print(f"{source}: {name} is not where the model has it")
+            elif n >= text.count and not name.startswith("@"):
+                bad += 1
+                print(f"{source}: {name} is behind the model's end, {text.count}")
+    print(f"text_cost: {count} numbered symbols of our {len(sources)} objects, {bad} where the model has none")
+    return 1 if bad else 0
+
+
+def intervals(p, sources, tree):
+    """[(source, base less ours, kind, lines, functions)] of the intervals between two numbered symbols."""
+    base, out = counter_check.Base(p["baseelf"]), []
+    for source in sources:
+        problem, rows, facts = counter_check.check(p, base, source, "", True)
+        if problem:
+            raise SystemExit(f"text_cost: {source}: {problem}")
+        costs = Text(os.path.join(tree, source), tree, True).costs if len(rows) > 1 else []
+        with open(os.path.join(tree, source), encoding="latin-1") as f:
+            last = len(f.readlines())
+
+        def line(number):
+            return next(c.line for c in costs if c.number <= number < c.number + c.count)
+
+        for a, b in zip(rows, rows[1:]):
+            kind = a.phase if a.phase == b.phase else "both"
+            lines = "code" if kind == "codegen" else f"{line(a.ours)}-{line(b.ours) if kind == 'parse' else f'{last}+'}"
+            functions = counter_check.between(facts["order"], a, b) or f"between {b.owner} and {a.owner}"
+            out.append((source, (b.base - a.base) - (b.ours - a.ours), kind, lines, functions))
+    return out
+
+
+def lost(p, sources, tree):
+    """The intervals that differ."""
+    total = collections.Counter()
+    for source, by, kind, lines, functions in intervals(p, sources, tree):
+        total[kind, (by > 0) - (by < 0)] += 1
+        if by:
+            print(f"{source.removeprefix('Seimei/'):<32}{by:>+6}  {lines:<12} {functions}")
+    for kind, what in ("parse", "text"), ("codegen", "code"), ("both", "text and code"):
+        print(f"text_cost: intervals of {what}: {total[kind, 0]} equal, {total[kind, 1]} where the base has more, {total[kind, -1]} where it has less")
+
+
 def detail(files, name):
     """A header's records in text order; the base's order pooled over the files, from the header's first record on."""
     header = next((h for f in files for h in f.text.headers if h.endswith("/" + name.removeprefix("./"))), None)
@@ -883,16 +1131,21 @@ def one_place(files, header, place):
 
 def main() -> int:
     args = sys.argv[1:]
-    if any(a.startswith("-") and a != "--check" for a in args):
+    if any(a.startswith("-") and a not in ("--check", "--lost") for a in args):
         print(__doc__)
         return 2
     p = kuon_version.paths()
     tree = str(target_tree(p["slug"], GAME))
     ours, base = Side(p["elf"]), Side(p["baseelf"])
     sources = [f.replace("\\", "/") for f in ours.dump.files]
-    files = [File("Seimei/" + s.split("/Seimei/", 1)[1], tree, ours, base) for s in sources if "/Seimei/" in s]
+    sources = ["Seimei/" + s.split("/Seimei/", 1)[1] for s in sources if "/Seimei/" in s]
+    if "--lost" in args:
+        named = [os.path.relpath(os.path.abspath(a), ROOT) for a in args if a != "--lost"]
+        lost(p, named or sources, tree)
+        return 0
+    files = [File(s, tree, ours, base) for s in sources]
     if "--check" in args:
-        return check(files)
+        return check(files) | numbers(sources, tree, p["build"])
     for a in args:
         detail(files, a)
     if not args:
