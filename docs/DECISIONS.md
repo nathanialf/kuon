@@ -2588,3 +2588,67 @@ repository takes (F20), does not build it. The scope stays the boot ELF of each
 version. `docs/IRX.md` and `tools/irx_survey.py` stay as the record of what was
 measured; no source, target, gate or compiler for the IOP is added, and the search
 for CodeWarrior's IOP compiler stopped.
+
+### Type order as a witness (2027-01-02)
+
+The open rows `.debug order` and `.symtab numbers` both measure text that left no
+byte. No text is written to fit either. What they can attest was worked out on
+`aug2`:
+
+**The mechanism**, read in `mwccps2.exe` (3.0b38). Types go into a table of 1024
+buckets, keyed by `(address >> 2) & 0x3ff` of their place in the compiler's heap
+(0x50c820); the writer walks the buckets upward (0x50ed30), and a pointer type's
+bucket writes its target first if that is not out yet (0x50cf90). Everything
+parsed takes room in the heap, so the sequence is the count of bytes allocated
+before each type, modulo 4096. A simulation from traced addresses gives our own
+order in 208 of 209 files; `KnMenuModel.c` was not simulated. One file's order
+therefore attests nothing: any lost text turns it, and a file with few records can
+come out equal by chance. All files that are equal have at most 9 records
+(`tools/lost_text.py`).
+
+**What is a witness.** When records of one header keep the same cyclic order in
+the base in every file that has them, whatever those files include before, the
+order and the rough distances belong to the header. Four texts follow:
+
+| Text | Files of the base that agree | Change |
+|---|---|---|
+| `Model.h` | 117 of 117 | `MDL_TARGET` stands before `MDL_DRAW_REGS`; the flag bits are a struct inside `struct _mdlmng`, not a typedef before it |
+| `Sound/Snd.h` | 7 of 7 | the order is `SND_SQSONG`, `SND_BANK_PARAM`, `SND_BANK_INFO`, `SND_PARAM`, `SND_LISTENER` |
+| `MultiStm.c` | the one file | `STM_MNG` is declared in the source, right before its array: its record stands directly before the array's, behind one of `libcdvd.h` |
+| `sce/eestruct.h` | 35 of 35 | the registers stand in alphabetical order |
+
+`MultiStm.c` is one file with 6 records, so it was tried against chance: with the
+type in the source its order is the base's at 11 of 12 lengths of the checkout's path
+(below), with the type in the header at none. For `eestruct.h` the base's order fits an alphabetical
+header that declares every GS register (0.874 of the triples of records) better
+than one with only the registers we have (0.526; the order before, 0.476). The
+registers we lack are not added: nothing here or in the ICO tree establishes their
+text.
+
+**The checkout's path counts too.** The compiler keeps the full name of each header
+of `src/include/` in the same heap. The same sources built in the main checkout and
+in a worktree, whose path is longer, differ in the order of 177 files; with only the
+working directory renamed, `Camera.c` changes with the length of the name and
+`Mi2.c`, which includes no such header, does not. So the gate's count of files out
+of order can move by one or so between checkouts: `MathUtil.c` (3 records, two of
+them alike) is equal at path lengths from 60 up and open below. The developer's
+directory for SCE's headers is not known, which is one more cause at the head.
+
+**The result.** One file closed, `MultiStm.c`. The count in one and the same worktree
+goes from 188 to 187 of 209; in the main checkout, where it was 189, 188 is expected.
+
+**What stays open, and why.**
+
+- The numbers: 1078 before and after. In all 109 files with a paired symbol the
+  first number already differs (`tools/lost_text.py`), by 630 to 1940 in the files
+  of `Seimei/src/`. The text is above the first symbol, where the headers are, and
+  nothing names it.
+- `Memory.c` and `MGFont.c` differ by a turn alone, and `Mi2.c`, `fsspummng.c` and
+  `sghMap.c` are equal in the simulation when all addresses move by one amount:
+  only text at the head differs, and no witness names it.
+- `Vmd.h`: the base's order is steady in 10 files and is not ours. A search over
+  the order of its declarations agreed with 389 of 723 records (318 now) and gave
+  no single answer. It is left as it is.
+- Include order: the source's own header moved to the last place in 133 files left
+  the sum of agreeing records the same (43 files better, 43 worse), and four
+  orders of the common headers put first closed no file. Neither was kept.

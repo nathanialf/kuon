@@ -4,15 +4,15 @@
 #include "Sound/VagStm.h"
 #include "fsmfstrm.h"
 
+typedef struct {
+    int InfoIndex;
+} STM_MNG; /* derived name */
+
 static STM_MNG StmMng[7];
 static char StmThreadBuf[2048] __attribute__((aligned(64)));
 
 static void StmReadEndCallBack(int StmIndex);
 static void StmReadErrCallBack(int StmIndex, int Error);
-
-
-
-
 
 
 

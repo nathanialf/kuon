@@ -11,12 +11,12 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 | `program header 1` | equal |
 | `(null)` | equal |
 | `.shstrtab` | equal |
-| `.strtab` | differs: 96459 bytes, want 97142 |
-| `.symtab` | differs: 112832 bytes, want 112832; 5974 of 7052 symbols equal, 1078 more but for the number in the name, 0 ours only, 0 the base's only; 1799 in another place |
+| `.strtab` | differs: 96461 bytes, want 97142 |
+| `.symtab` | differs: 112832 bytes, want 112832; 5974 of 7052 symbols equal, 1078 more but for the number in the name, 0 ours only, 0 the base's only; 1813 in another place |
 | `main` | equal |
 | `.relmain` | differs: 366160 bytes, want 366160; 45770 of 45770 equal in offset, type and address; 0 out of order |
 | `heap` | equal |
-| `.debug` | differs: 3083441 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 208 files with the base's types and variables, 21 in its order; functions: 0 differ in names or types, 0 in order, 0 in places |
+| `.debug` | differs: 3083441 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 208 files with the base's types and variables, 22 in its order; functions: 0 differ in names or types, 0 in order, 0 in places |
 | `.line` | equal; of 2653 tables 2653 equal, 0 up to one offset |
 | `.comment` | equal |
 | `.reginfo` | equal |
@@ -155,7 +155,7 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 | src/Movie.c | 5337 | +0 | 384 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 3 / 0 / 0 | 17 |
 | src/Msg.c | 12762 | +0 | 3012 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 9 / 0 / 0 | 4 |
 | src/MsgFile.c | 5387 | +0 | 984 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 8 / 0 / 0 | 3 |
-| src/MultiStm.c | 1483 | +0 | 504 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 3 / 0 / 0 | 0 |
+| src/MultiStm.c | 1483 | +0 | 504 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 3 / 0 / 0 | 0 |
 | src/My.c | 46343 | +0 | 9298 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 51 / 0 / 0 | 11 |
 | src/MyAct.c | 31465 | +0 | 9678 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 31 / 0 / 0 | 2 |
 | src/MyDamage.c | 17847 | +0 | 1062 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 0 |

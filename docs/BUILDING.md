@@ -293,6 +293,7 @@ tools/build.sh lines Seimei/src/Pad.c     # one file, the detail on the terminal
 tools/build.sh lines                          # every landed game file: a summary, and build/aug2/line_check.txt
 tools/build.sh counters Seimei/src/Pad.c  # the same for the numbers in local symbol names
 tools/build.sh counters                       # and build/aug2/counter_check.txt
+tools/build.sh losttext                       # per file, ranked: where lost text shows in the type order and the numbers
 tools/build.sh fidelity                       # both over every landed game file: one table per directory
 ```
 
@@ -305,7 +306,9 @@ rows. Equal rows do not prove equal text (the docstring of
 
 `counters` compares the numbers the compiler gave its unnamed symbols
 (`@<n>`, `<name>$<n>`). Constructs that leave no byte and no line count in
-them (the docstring of `tools/counter_check.py`).
+them (the docstring of `tools/counter_check.py`). `losttext` puts the gaps
+beside the first type record that stands out of the base's order
+(`tools/lost_text.py`).
 
 `tools/build.sh report` compares the whole file with the base and writes
 `docs/aug2/WHOLE_FILE.md`: a line for each header and section, then a table per

@@ -46,9 +46,10 @@ The verdicts:
 
 Limits:
 
-- The order of the type records in `.debug` changes with the addresses the
-  compiler's heap returns, also for an unchanged source compiled alone, so it is
-  no witness here.
+- The order of the type records in `.debug` follows the addresses in the compiler's
+  heap, so any changed text turns it, and so does the length of the checkout's path:
+  in one file it is hardly a witness, and these tables do not read it. What many files agree on is one (`docs/DECISIONS.md`, "Type order
+  as a witness").
 - A macro is its expansion. No run can tell `SND_CHECK` or `DEBUG_PRINT()` from
   the same tokens written out; their names are inferred.
 - "Breaks" says that the plain texts tried do not give the image. It is not a
