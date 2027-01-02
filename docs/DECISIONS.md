@@ -3053,3 +3053,75 @@ row stays open with that cause.
 
 **What would settle it**: the header itself, or an image of this code base with `.debug` or `.symtab` in which one of these
 functions was emitted. The later ELFs are stripped and tell nothing.
+
+### The headers' own macros and constants against the steps (2027-01-02)
+
+Three things in a header move the counter: a function's body, an enumeration without a tag, a string
+of a static initialiser. Could our headers' macros and `#define` groups be functions and
+enumerations in the developers' text, and is that what is short? `tools/build.sh textcost --fit`
+counts every function-like macro as a function (3, its parameters, its statements and locals) and
+every run of integer constants as an enumeration, the most either can give. **No file and no
+isolated step is met. Nothing of this is landed.**
+
+**Enumerations.** One without a tag costs 1, whether it has 1 enumerator or 60, bare, in a `typedef` or
+inside a record; one with a tag costs 0 (small files compiled with the game's row).
+The base's `.debug` has 43 different ones, in 24 files:
+
+| Form | Number | Files |
+|---|---:|---|
+| with a tag, `_MENU_CTRL_STATE_EN`, `_LIST_MNG__LIST_TYTPE_EN` | 28 | the menus, `KuonMsg.c`, `Msg.c`, `msg_util.c`, `List.c`, `TmpMenu.c`, `Rta.c`, `ClothSimulator.c` |
+| without, `SND_MODE_MONO`, `AIOC_NONE`, `FSFONT_MODE_TRANS`, `X` | 15 | `Sound/`, `MemoryCard.c` (`Snd.h`'s), `sgh/`, `fslib/`, `libaio.c` |
+
+- So both forms are the developers', each with its own authors, and the larger group's form is free.
+  Eleven stand in headers (more than one file lists them), three of them without a tag.
+- No enumeration is listed by `Camera.c`, `Model.c`, `Ene.c`, `My.c`, `Main.c`, `Fade.c`, `Map.c`, `Anim.c`,
+  `ItemMng.c`, `Dss.c`, `Event.c`, `Script.c`, `Draw.c` or `Drama.c`, where most of our groups are. That does not
+  exclude one: an enumeration of which only the enumerators are used is not written to `.debug` (compiled and read).
+- No variable, member or parameter that is an integer here is an enumeration in the base: the
+  types in `.debug` are equal but for their order (`config/open.aug2.txt`).
+- The heap is a second witness where a group stands between two records: an enumerator takes 0x30 bytes, a
+  `#define` about 0x10 and its value. In `Snd.h` 64 bytes more between its enumerations and its records
+  keep the base's order and 128 break it in all 7 files. `SND_SQSONG_MAX` and its two neighbours are no enumeration, and no function stands there.
+
+**Strings.** No candidate. A static table in a header is in the `.debug` of every file that reads it,
+used or not (compiled and read). The base lists two statics of a header in more than one file, `CL_CHOICE` and
+`CL_UNCHOICE` (`MGMsg.h`, colours); `s_FuncTable` and `s_pObjList` are different objects of one name.
+
+**The steps.** Two files with nearly the same headers; `short` is the base's difference less ours:
+
+| Header or family | Files | Base | Short | Ours in the other form, at most | Left |
+|---|---|---:|---:|---|---:|
+| `Camera.h` | `Event0041.c`, `Event0032.c` (`E044Act.c`, `Event0001.c` also 26) | 26 | 26 | 1: `CAM_CTRL_*` | 25 |
+| the effects' (`SfxCommon.h`, `SfxMatrix.h`, `Sfx.h`, `DrawMng.h`) | `E044Act.c`, `E032Act.c` | 192 | 151 | 38 and 2: the five macros of `SfxCommon.h`, one of which has `__FILE__` and is a macro | 111 |
+| the drawing and model files' | `Mirror.c`, `Anim.c` | 164 | 163 | 25 and 4 | 134 |
+| the same | `DepthAlpha.c`, `Model.c` | 170 | 164 | 22 and 7 | 135 |
+| `Snd.h`, `SndVoice.h` | `Event0032.c`, `Event0008.c` | 9 | 4 | 2: `SND_DEBUG`, `SND_NO_VOICE`; its macros are macros, below | 2 |
+| `Blast.h`; `Riddle.h` | `Event0032.c`, `Event0002.c`; `Event0031.c` | 1; 1 | 1; 1 | nothing in them | 1; 1 |
+| `Ene.h`, `MovePath.h`, `Object.h` | `Event0041.c`, `Event0033.c` | 1 | 1 | `ENEACT_*` 1, but `E044Act.c` reads `Ene.h` and is short of the same as `Event0041.c` | 1 |
+| `MathUtil.h` | `DepthAlpha.c`, `Mirror.c` | 10 | 5 | `MakeMatrix`, 5 more than now: below | |
+| none of ours | `Event0032.c`, `Event0006.c`; `Event0008.c`, `Event0010.c` | 200; 206 | 200; 206 | 0; 1 | 200; 205 |
+| `Map.h`, `Param.h` and what comes with them | `P004Thk.c`, `E044Act.c` | 13 | 12 | 0 | 12 |
+| fslib | `fslibmc.c` alone | 13 | 12 | 3: `MC_MSG_*`, one each in `sifdev.h` and `stddef.h` | 9 |
+| the floor | `P004Thk.c`, the least | 636 | 630 | 34 and 6 | 590 |
+
+- A whole file is short by 375 or more with every macro and group of all its headers in the other
+  form (`Filter.c`, the best), `libaio.c` by 241.
+- A step of 1 is not a header's for certain: one local that the optimiser removed in the text in front
+  of the number is the same 1. fslib's 12 is in doubt for that reason: the next three unequal intervals
+  of `fslibmc.c`, among functions of the same making, are short of 11, 5 and 2.
+- **`Snd.h`.** `DEBUG_PRINT` as an empty function (3) and one group would be 4. But `Snd.c` has 13 uses
+  of it behind its first number, where the interval is the base's, 713. With the function it is 778. So it
+  is a macro. `SND_CHECK` returns from its caller, `SND_ARRAY_NUM` needs the array; `SND_CLAMP` would cost 10.
+- **`MakeMatrix`** in `MathUtil.h` costs 10 and takes out `NormAngles`, 5, which is the 5 that `Mirror.c` has more than
+  `DepthAlpha.c`. It is not an exact fit of the header: `E044Act.c`, `Event0041.c` and `DepthAlpha.c` are now short of
+  the same 642, where the first two read `MathUtil.h` and the third does not, so the header's step is what it
+  holds, 5. With `MakeMatrix` those two would be 5 over it. `Mirror.c` reads `DrawOT.h`, `Main.h`, `Mirror.h` and `Sprite.h` too. `NORM_ANGLE` as a
+  function and one group would give the same 5. No header of ours is read by the function's users and not by these three.
+- **Shapes written more than once.** `SfxBugs.c` and `PtclMng.c` each have the random number of 0 to 1 (3) and the matrix
+  from three angles and a place (6), which `SfxMatrix.h` has as well. They look like a header's, but the
+  interval of `SfxBugs.c` that holds both is the base's, 180, with them in the file and 171 with them in a header. With all of `fslibvu0.c`'s eight functions (92, of
+  which we have three) the effects' header is still short.
+
+**Ruling.** An exact fit would have let the keyword in, as attested by the counter. There is none, so
+`docs/INLINE_PROOF.md` and the 33 definitions stay, and no group becomes an enumeration on the ground of the counter.
+What is short is text that our headers do not have in another form either.

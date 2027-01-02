@@ -302,6 +302,7 @@ tools/build.sh counters                       # and build/aug2/counter_check.txt
 tools/build.sh losttext                       # per file, ranked: where lost text shows in the type order and the numbers
 tools/build.sh textcost                       # per header: its cost in the counter and the heap, and how the base's records fit it
 tools/build.sh textcost --heads               # per source: what its headers cost the counter in the base, and here
+tools/build.sh textcost --fit                 # what is short of that, and what the headers' macros and constants would give in another form
 tools/build.sh fidelity                       # both over every landed game file: one table per directory
 ```
 
