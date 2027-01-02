@@ -14,8 +14,8 @@ has no test; any such row fails the run. The compiler is pinned by SHA-1.
 
 `docs/DECISIONS.md`, "Rulings by the heuristic", 1 (a ruling the maintainer left
 to the supervisor), grants the exception for the first 29 definitions named here;
-`GetAlpha` (case E) and `RhrCheckHitParam` (case F) are later rulings of the supervisor on the
-same bar. They have landed (`SfxFormat.c`, `Rta.c`, `SfxCommon.h`, `SfxDraw.c`), each with a row
+`GetAlpha` (case E), `RhrCheckHitParam` (case F), `SetMdlObjWMat` (case G) and `GetWindVec`
+(case H) are later rulings of the supervisor on the same bar. They have landed (`SfxFormat.c`, `Rta.c`, `SfxCommon.h`, `SfxDraw.c`), each with a row
 in `tools/dev_native_allow.txt`. Ticket F21 of `docs/FINISHING.md` reruns this
 driver on the finished tree; an exception that then fails is taken out.
 
@@ -26,8 +26,9 @@ The question has two halves, and the compiler answers them separately.
 **The literal bar, "nothing else at all", is not met by any case.** What is left
 beside the keyword is one of two `#pragma` constructions, which
 `tools/check_dev_native.py` refuses. No form without the keyword and without a
-pragma was found for the five cases below, but for one that the types refute
-(case F). (Case D, `DrawOT.c`'s own product, needs none.)
+pragma was found for the seven cases below, but for one that the types refute
+(case F), and for a local without its type, cast back at each use, which the rules
+refuse as a crutch (cases G and H). (Case D, `DrawOT.c`'s own product, needs none.)
 
 | Case | Keyword | What else gives the same bytes and symbols |
 | --- | --- | --- |
@@ -36,6 +37,8 @@ pragma was found for the five cases below, but for one that the types refute
 | C. the matrix product of the effect files, one definition in `SfxCommon.h` | `inline` or `static inline` | `#pragma push`, `inline_max_auto_size(32)`, `pop` round a `static` definition; or the friend |
 | E. `SfxDraw.c`, `GetAlpha` | `static inline` | `#pragma sym off` and `reset` round a `static` definition |
 | F. `Rta.c`, `RhrCheckHitParam` | `inline` or `static inline` | the friend; in the bytes alone also a pragma pair and a declaration in a block |
+| G. `Rta.c`, `SetMdlObjWMat` | `static inline` or `inline` | the friend; `#pragma sym off` round it; a crutch: the local without its type, cast back at each use |
+| H. `Rta.c`, `GetWindVec` | `static inline` or `inline` | the same |
 
 A pragma in a project's header is ordinary for a CodeWarrior project of 2004. A
 C++ class wrapped round each of 28 functions of a C file is not; it is listed
@@ -53,8 +56,9 @@ keyword, on one condition ("The types in `.debug`"); the friend it does not.
 | `MakeWSMatrix`, `WldToScr` (`SfxDraw.c`) | plain `static`, they are under the limit |
 | `PlayNoAnim`'s matrix code (`Anim.c`) | landed without it |
 
-The smallest list is therefore 31 definitions: the 27 of `SfxFormat.c`,
-`RtaMemAlloc`, `RhrCheckHitParam`, one in `SfxCommon.h` and `GetAlpha`. Taking the keyword from
+The smallest list is therefore 33 definitions: the 27 of `SfxFormat.c`,
+`RtaMemAlloc`, `RhrCheckHitParam`, `SetMdlObjWMat`, `GetWindVec`, one in `SfxCommon.h` and
+`GetAlpha`. Taking the keyword from
 any one of them breaks the symbol, order, bytes or type list named under
 Minimality. In `SfxFormat.c` and for `RtaMemAlloc` it has to be `inline` without
 `static`; for `GetAlpha` it has to be `static inline`, since `inline` alone names
@@ -85,7 +89,9 @@ with the image's list (column "Types in `.debug`" under "The game's sources" and
   Their evidence stays the symbol binding.
 - **E, `GetAlpha`: the evidence is this witness alone.** See "Case E".
 - **F, `RhrCheckHitParam`: it agrees with the keyword**, beside the bytes.
-- No definition of the 31 is contradicted.
+- **G and H, `SetMdlObjWMat` and `GetWindVec`: the evidence is this witness**, with
+  the bytes, which need the local that brings the types. See "Cases G and H".
+- No definition of the 33 is contradicted.
 
 ## Why, from the compiler's code
 
@@ -1193,7 +1199,7 @@ SDK's types for the locals they would add none, and then only the rules refuse t
 | RhrCheckHitParam | one plain function a shape, #pragma inline_depth(6) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
 | RhrCheckHitParam | one plain function a shape, #pragma inline_depth(7) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
 | RhrCheckHitParam | one plain function a shape, #pragma inline_depth(8) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
-| RhrCheckHitParam | one plain function a shape, #pragma inline_max_size(64) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMngSetMat, RtaMngUpdate_CalcRta; aug2: bytes: RhrCheckHit, RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |  |
+| RhrCheckHitParam | one plain function a shape, #pragma inline_max_size(64) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMngUpdate_CalcRta; aug2: bytes: RhrCheckHit | breaks |  |
 | RhrCheckHitParam | one plain function a shape, #pragma inline_max_size(128) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes: RhrCheckHit | breaks |  |
 | RhrCheckHitParam | one plain function a shape, #pragma inline_max_size(200) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes: RhrCheckHit | breaks |  |
 | RhrCheckHitParam | one plain function a shape, #pragma inline_max_size(256) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit; aug2: bytes, bindings and order equal | breaks |  |
@@ -1209,7 +1215,7 @@ SDK's types for the locals they would add none, and then only the rules refuse t
 | RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_depth(6) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat | breaks |  |
 | RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_depth(7) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat | breaks |  |
 | RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_depth(8) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat | breaks |  |
-| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_max_size(64) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMngSetMat, RtaMngUpdate_CalcRta; aug2: bytes: RhrCheckHit, RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |  |
+| RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_max_size(64) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMngUpdate_CalcRta; aug2: bytes: RhrCheckHit | breaks |  |
 | RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_max_size(128) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R; aug2: bytes: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R | breaks |  |
 | RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_max_size(200) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R; aug2: bytes: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R | breaks |  |
 | RhrCheckHitParam | plain `static`, inline_max_auto_size(200), #pragma inline_max_size(256) | jpn: RhrCheckHit 348 bytes, want 668; differ: RhrCheckHit, RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat; aug2: bytes: RtaMng_GetRtaParamFromObjectId_R, RtaMngSetMat | breaks |  |
@@ -1221,16 +1227,111 @@ SDK's types for the locals they would add none, and then only the rules refuse t
 | RhrCheckHitParam | a friend in a C++ class, #pragma cplusplus on and off round it | jpn: all 16 functions equal; aug2: bytes, bindings and order equal | equal, refused | silent |
 <!-- /hit -->
 
+## Cases G and H: `SetMdlObjWMat` and `GetWindVec`
+
+Two helpers of `Rta.c` (names derived) that their callers expand. Each bytes row below
+says that the helper keeps a value in a local of its own. In `SetMdlObjWMat` it is a pointer
+made once from the handle: without it, or with an integer in its place, `RtaMngSetMat` and
+`RtaMngUpdate_CalcRta` differ in all five images. In `GetWindVec` it is what
+`GetFirstBlastDir` returns, for which the image's `Blast.c` records `BLAST_MNG *`. The sibling
+`GetMdlObjWMat` has the local `struct _mdlmng *pMdlMng` in the image's `rta_util.c`.
+
+Written with its type, each local brings types the image does not list for `Rta.c`, 14 and
+1, in every form but the keyword's, the two `#pragma` constructions', and one: a local of
+another type that is cast back to the record at each use. That form exists only to keep
+the record out of `.debug`; no programmer writes it and the rules refuse it
+(`docs/DECISIONS.md`, "`SetMdlObjWMat` and `GetWindVec` are the 32nd and 33rd `inline`
+definitions").
+
+Each row compiles `Rta.c` for all five targets, `pal` with its own build of the compiler
+(3.0b52), and compares `aug2`'s bytes, bindings, order, types and locals and the other
+four's bytes.
+
+<!-- typed -->
+66 rows, 0 untested: 54 breaks, 4 equal, 4 equal, refused, 4 fits, refused: a crutch
+
+| Item | Test | Result | Verdict |
+| --- | --- | --- | --- |
+| SetMdlObjWMat | `static inline`, as landed | nothing differs | equal |
+| SetMdlObjWMat | `inline` alone | nothing differs | equal |
+| SetMdlObjWMat | plain `static` | types the image lacks: [2]*struct:448, [32]struct:48, float[3], int[10] and 10 more | breaks |
+| SetMdlObjWMat | not static | types the image lacks: [2]*struct:448, [32]struct:48, float[3], int[10] and 10 more | breaks |
+| SetMdlObjWMat | plain, a prototype first | types the image lacks: [2]*struct:448, [32]struct:48, float[3], int[10] and 10 more | breaks |
+| SetMdlObjWMat | plain, behind its users | types the image lacks: [2]*struct:448, [32]struct:48, float[3], int[10] and 10 more | breaks |
+| SetMdlObjWMat | plain, at the end of the file | types the image lacks: [2]*struct:448, [32]struct:48, float[3], int[10] and 10 more | breaks |
+| SetMdlObjWMat | plain, the local `register` | types the image lacks: [2]*struct:448, [32]struct:48, float[3], int[10] and 10 more | breaks |
+| SetMdlObjWMat | plain, the local `const` | types the image lacks: [2]*struct:448, [32]struct:48, float[3], int[10] and 10 more | breaks |
+| SetMdlObjWMat | plain, the local set in a statement of its own | types the image lacks: [2]*struct:448, [32]struct:48, float[3], int[10] and 10 more | breaks |
+| SetMdlObjWMat | plain, the local in a block behind the test | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order mdl_handle, object_id, buf_id, mat | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order mdl_handle, object_id, mat, buf_id | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order mdl_handle, buf_id, object_id, mat | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order mdl_handle, buf_id, mat, object_id | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order mdl_handle, mat, object_id, buf_id | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order mdl_handle, mat, buf_id, object_id | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order object_id, mdl_handle, buf_id, mat | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order object_id, mdl_handle, mat, buf_id | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order object_id, buf_id, mdl_handle, mat | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order object_id, buf_id, mat, mdl_handle | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order object_id, mat, mdl_handle, buf_id | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order object_id, mat, buf_id, mdl_handle | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order buf_id, mdl_handle, object_id, mat | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order buf_id, mdl_handle, mat, object_id | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order buf_id, object_id, mdl_handle, mat | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order buf_id, object_id, mat, mdl_handle | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order buf_id, mat, mdl_handle, object_id | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order buf_id, mat, object_id, mdl_handle | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order mat, mdl_handle, object_id, buf_id | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order mat, mdl_handle, buf_id, object_id | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order mat, object_id, mdl_handle, buf_id | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order mat, object_id, buf_id, mdl_handle | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order mat, buf_id, mdl_handle, object_id | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, parameters in the order mat, buf_id, object_id, mdl_handle | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, the test on the cast | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, the `switch` inside the `if` | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, returns `int` | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, `int mdl_handle` | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, no local, reads s_RtaMng itself | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | two nested plain helpers, the test in the outer one | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, the pointer from a plain function that returns it | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; types the image lacks: [2]*struct:448, [32]struct:48, float[3], int[10] and 10 more; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, parameter `struct _mdlmng *` | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; types the image lacks: [2]*struct:448, [32]struct:48, float[3], int[10] and 10 more; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, parameter `void *`, cast at each use | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, local `unsigned int`, cast at each use | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, local `void *`, cast at each use | nothing differs | fits, refused: a crutch |
+| SetMdlObjWMat | plain, local `sceVu0FMATRIX **`, the members by number | nothing differs | fits, refused: a crutch |
+| SetMdlObjWMat | a macro with the local | bytes: RtaMngSetMat, RtaMngUpdate_CalcRta; types the image lacks: [2]*struct:448, [32]struct:48, float[3], int[10] and 10 more; locals: RtaMngSetMat has lpMdlMng, RtaMngUpdate_CalcRta has lpMdlMng; usa: RtaMngSetMat, RtaMngUpdate_CalcRta; pal: RtaMngSetMat, RtaMngUpdate_CalcRta; jpn: RtaMngSetMat, RtaMngUpdate_CalcRta; kor: RtaMngSetMat, RtaMngUpdate_CalcRta | breaks |
+| SetMdlObjWMat | plain, #pragma sym off round it | nothing differs | equal, refused |
+| SetMdlObjWMat | a friend in a C++ class, #pragma cplusplus on and off round it | nothing differs | equal, refused |
+| GetWindVec | `static inline`, as landed | nothing differs | equal |
+| GetWindVec | `inline` alone | nothing differs | equal |
+| GetWindVec | plain `static` | types the image lacks: struct without a tag | breaks |
+| GetWindVec | not static | types the image lacks: struct without a tag | breaks |
+| GetWindVec | plain, a prototype first | types the image lacks: struct without a tag | breaks |
+| GetWindVec | plain, behind its users | types the image lacks: struct without a tag | breaks |
+| GetWindVec | plain, at the end of the file | types the image lacks: struct without a tag | breaks |
+| GetWindVec | plain, the local `register` | types the image lacks: struct without a tag | breaks |
+| GetWindVec | plain, the local in the block that uses it | types the image lacks: struct without a tag | breaks |
+| GetWindVec | plain, no local, the function called twice | bytes: RtaMngUpdate_CalcRta; usa: RtaMngUpdate_CalcRta; pal: RtaMngUpdate_CalcRta; jpn: RtaMngUpdate_CalcRta; kor: RtaMngUpdate_CalcRta | breaks |
+| GetWindVec | plain, local `float *` to the member | bytes: RtaMngUpdate_CalcRta; usa: RtaMngUpdate_CalcRta; pal: RtaMngUpdate_CalcRta; jpn: RtaMngUpdate_CalcRta; kor: RtaMngUpdate_CalcRta | breaks |
+| GetWindVec | plain, local `void *`, cast at its use | nothing differs | fits, refused: a crutch |
+| GetWindVec | plain, local `unsigned int`, cast at its use | nothing differs | fits, refused: a crutch |
+| GetWindVec | a macro with the local | bytes: RtaMngUpdate_CalcRta; types the image lacks: struct without a tag; locals: RtaMngUpdate_CalcRta has lpBlast; usa: RtaMngUpdate_CalcRta; pal: RtaMngUpdate_CalcRta; jpn: RtaMngUpdate_CalcRta; kor: RtaMngUpdate_CalcRta | breaks |
+| GetWindVec | plain, #pragma sym off round it | nothing differs | equal, refused |
+| GetWindVec | a friend in a C++ class, #pragma cplusplus on and off round it | nothing differs | equal, refused |
+<!-- /typed -->
+
 ## Minimality
 
 The keyword removed from one function at a time.
 
 <!-- minimal -->
-31 rows, 0 untested: 31 needed
+33 rows, 0 untested: 33 needed
 
 | Item | Test | Result | Verdict | Types in `.debug` |
 | --- | --- | --- | --- | --- |
 | Rta.c: RtaMemAlloc | keyword removed here alone | string: @STRING@RtaMemAlloc__FUi | needed | silent |
+| Rta.c: SetMdlObjWMat | keyword removed here alone | nothing breaks | needed | not this form: it adds a type the image lacks in Rta.c |
+| Rta.c: GetWindVec | keyword removed here alone | nothing breaks | needed | not this form: it adds a type the image lacks in Rta.c |
 | Rta.c: RhrCheckHitParam | keyword removed here alone | bytes: RhrCheckHit | needed | not this form: it adds a type the image lacks in Rta.c |
 | SfxCommon.h: SFX_MUL_MATRIX | keyword removed here alone | SfxMng.c: bytes: _SubFunc_Plume_Move, __SFXMNG_Ground_Act, __SFXMNG_Ground_Init, __SFXMNG_CallSfx_Act and 3 more; SfxCommon.c: bytes: SfxCalc_MakeMatrix_SPYRT, SfxCalc_MakeRotTransMatrix_I; SfxDraw.c: bytes: SfxDraw_DrawSprite_Wld2Pt, SfxDraw_DrawSprite_Wld2, SfxDraw_DrawSprite_Wld; SfxFlicker.c: bytes: _DrawFanCircle_3D_YAxis, _DrawFanCircle_3D; SfxDomanString.c: bytes: SfxDomanString_Draw; PtclMng.c: bytes: _Model2_SetMdlParamToMdlMng, __SFX_ActModel2, __SFX_InitModel2, __SFX_ActPlume and 15 more | needed | not this form: it adds a type the image lacks in SfxFileIO.c, SfxPLight.c, SfxScriptIF.c |
 | SfxDraw.c: GetAlpha | keyword removed here alone | nothing breaks | needed | not this form: it adds a type the image lacks in SfxDraw.c |

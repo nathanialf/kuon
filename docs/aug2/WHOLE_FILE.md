@@ -6,7 +6,7 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 
 | part | against the base |
 |---|---|
-| `ELF header` | e_shoff 5682708, want 5677844 |
+| `ELF header` | e_shoff 5677156, want 5677844 |
 | `program header 0` | equal |
 | `program header 1` | equal |
 | `(null)` | equal |
@@ -16,7 +16,7 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 | `main` | equal |
 | `.relmain` | differs: 366160 bytes, want 366160; 45770 of 45770 equal in offset, type and address; 0 out of order |
 | `heap` | equal |
-| `.debug` | differs: 3083441 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 208 files with the base's types and variables, 21 in its order; functions: 0 differ in names or types, 0 in order, 0 in places |
+| `.debug` | differs: 3077898 bytes, want 3077898; 209 of 209 source files in the base's order, by the developer's paths; 209 files with the base's types and variables, 21 in its order; functions: 0 differ in names or types, 0 in order, 0 in places |
 | `.line` | equal; of 2653 tables 2653 equal, 0 up to one offset |
 | `.comment` | equal |
 | `.reginfo` | equal |
@@ -25,7 +25,6 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 
 | source | .debug | ± | .line | ± | types | arrays | variables | names | order | places | sequence | lines | numbers |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| src/Rta.c | 15029 | +5543 | 4990 | +0 | 0 / 7 | +8 | 0 | 0 | 0 | 0 | no | 15 / 0 / 0 | 8 |
 | fslib/lib/FsFont.c | 14519 | +0 | 6454 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 28 / 0 / 0 | 0 |
 | fslib/lib/FsFontDraw.c | 16165 | +0 | 5256 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 17 / 0 / 0 | 0 |
 | fslib/lib/FsFontRect.c | 597 | +0 | 58 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 1 / 0 / 0 | 0 |
@@ -119,7 +118,7 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 | src/MCIconData.c | 500 | +0 | 76 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 2 / 0 / 0 | 0 |
 | src/Main.c | 6075 | +0 | 1814 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 13 / 0 / 0 | 19 |
 | src/Map.c | 36710 | +0 | 11604 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 28 / 0 / 0 | 26 |
-| src/MathUtil.c | 4849 | +0 | 2056 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 12 / 0 / 0 | 0 |
+| src/MathUtil.c | 4849 | +0 | 2056 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 0 | 0 |
 | src/MdlLink.c | 1015 | +0 | 126 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 2 / 0 / 0 | 0 |
 | src/Memory.c | 4682 | +0 | 1356 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 7 / 0 / 0 | 0 |
 | src/MemoryCard.c | 23943 | +0 | 6730 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 20 / 0 / 0 | 7 |
@@ -155,7 +154,7 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 | src/Movie.c | 5337 | +0 | 384 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 3 / 0 / 0 | 17 |
 | src/Msg.c | 12762 | +0 | 3012 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 9 / 0 / 0 | 4 |
 | src/MsgFile.c | 5387 | +0 | 984 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 8 / 0 / 0 | 3 |
-| src/MultiStm.c | 1483 | +0 | 504 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 3 / 0 / 0 | 0 |
+| src/MultiStm.c | 1483 | +0 | 504 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | yes | 3 / 0 / 0 | 0 |
 | src/My.c | 46343 | +0 | 9298 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 51 / 0 / 0 | 11 |
 | src/MyAct.c | 31465 | +0 | 9678 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 31 / 0 / 0 | 2 |
 | src/MyDamage.c | 17847 | +0 | 1062 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 4 / 0 / 0 | 0 |
@@ -184,6 +183,7 @@ reasons, `config/open.aug2.txt` (`docs/DECISIONS.md`, "The gate on the whole fil
 | src/Peep.c | 26990 | +0 | 5488 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 16 / 0 / 0 | 4 |
 | src/PointLight.c | 20296 | +0 | 1396 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 12 / 0 / 0 | 0 |
 | src/Riddle.c | 36372 | +0 | 9338 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 21 / 0 / 0 | 6 |
+| src/Rta.c | 15029 | +0 | 4990 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 15 / 0 / 0 | 8 |
 | src/SandEffect.c | 6337 | +0 | 56 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 2 / 0 / 0 | 0 |
 | src/Scene.c | 13077 | +0 | 1864 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 13 / 0 / 0 | 3 |
 | src/Script.c | 57496 | +0 | 11848 | +0 | 0 | +0 | 0 | 0 | 0 | 0 | no | 121 / 0 / 0 | 7 |

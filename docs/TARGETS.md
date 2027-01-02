@@ -23,10 +23,10 @@ volume date is 2004-09-21.
 
 The rebuilt `aug2` file differs from the base outside the loaded segment in the rows of
 `config/open.aug2.txt`, which the gate prints with their reasons: the numbers in
-the compiler's symbol names and what hangs on them, the place of 56 symbols, the
-order of the type records and the type records of `Rta.c`. Everything else, the
+the compiler's symbol names and what hangs on them, and the
+order of the type records. Everything else, the
 headers, `.line`, `.relmain`, `.reginfo`, `.comment`, the symbols and the debug
-records of the other 208 files, is compared on every build
+records of all 209 files, is compared on every build
 (`docs/DECISIONS.md`, "The gate on the whole file"; `docs/aug2/WHOLE_FILE.md`).
 
 ## The ELFs

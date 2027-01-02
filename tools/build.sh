@@ -12,6 +12,7 @@
 #   lines [FILE]  build/<slug>/line_check.txt: our line tables against the base's (a report)
 #   layout FILE   put the statements of a game source on the base's lines (tools/layout_lines.py)
 #   counters [FILE]  build/<slug>/counter_check.txt: the numbers in local symbol names (a report)
+#   losttext [FILE]  where text that left no byte shows: the order of the type records and the numbers (a report)
 #   fidelity      lines and counters over every landed game file: one table per directory (a report)
 #   report        docs/<slug>/WHOLE_FILE.md: the whole file against the base, part by part and per source file
 #   tools         every file of tools/cc/ the target's build runs or compiles, one a line
@@ -90,6 +91,7 @@ case "${1:-}" in
     lines)        need_base; shift; $PY tools/line_check.py "$@" ;;
     layout)       need_base; shift; $PY tools/layout_lines.py "$@" ;;
     counters)     need_base; shift; $PY tools/counter_check.py "$@" ;;
+    losttext)     need_base; shift; $PY tools/lost_text.py "$@" ;;
     fidelity)     need_base; $PY tools/fidelity.py ;;
     report)       need_base; $PY tools/file_report.py --write ;;
     tools)        list_tools ;;

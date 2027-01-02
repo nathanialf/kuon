@@ -301,14 +301,14 @@ read from the tree on 2026-12-31: done, partly or open.
   nothing stay by ruling ("The audit's first pass", 6).
 - **F17 Whole-file equality** (`aug2`). The gate covers the whole file
   since 2027-01-01: the loaded segment, the headers, every other section, the
-  symbols, the relocations, the line tables and the debug records of 208 of 209
+  symbols, the relocations, the line tables and the debug records of all 209
   source files (`tools/whole_file.py`; `docs/DECISIONS.md`, "The gate on the
   whole file"). What attested text does not make equal is a row of
-  `config/open.aug2.txt` with its reason, three in all; the gate prints them, and
+  `config/open.aug2.txt` with its reason, two in all; the gate prints them, and
   fails when one has become equal, so the list only gets shorter. Left are those
-  rows: the numbers in the compiler's symbol names, the order of the type records
-  and `Rta.c`'s type records. `docs/aug2/WHOLE_FILE.md` (`tools/build.sh report`) has
-  the numbers. A row closes when a witness for its text is found, never by text
+  rows: the numbers in the compiler's symbol names and the order of the type
+  records. `docs/aug2/WHOLE_FILE.md` (`tools/build.sh report`) has the numbers. A row
+  closes when a witness for its text is found, never by text
   fitted to a counter.
 - **F18 Root-level `Seimei/`** (done 2026-12-31). The game's tree stands at
   the root of the repository, so that the tree below it is the developer's
@@ -340,7 +340,7 @@ as a stub) is documented as such in F8's terms and released as
 rule for its held branches was no F1, no F11, no F12 until the last row
 matched, and it holds here.
 
-A file that is equal only with an `inline` keyword outside the ruled 30
+A file that is equal only with an `inline` keyword outside the ruled 33
 definitions, a filler statement or another steer is a hold too, not a match (D6,
 2026-12-31). On `aug2` no file is held: the inliner residuals named in D8 and D6
 (`Rta.c`, `Snd.c`, `SndSq.c`, `SndVoice.c`, `KuonMenu.c`) have landed, on the

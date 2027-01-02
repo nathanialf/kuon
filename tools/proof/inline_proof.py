@@ -5,7 +5,7 @@
     inline_proof.py --write        run all and fill the tables of docs/INLINE_PROOF.md
     inline_proof.py --check        run all and fail when the tables of the document differ
 
-Parts: image, binary, pragmas, keywords, options, structures, builds, linker, files, alpha, hit, minimal.
+Parts: image, binary, pragmas, keywords, options, structures, builds, linker, files, alpha, hit, typed, minimal.
 
 Every inventory is read from the compiler (pinned by SHA-1), from its -help or
 from the image, never typed here. What is typed here is how an item with an
@@ -26,8 +26,9 @@ with the keyword lists none. So a type that a form adds and the image's list
 lacks says the function was not written in that form (`type_witness`). Part
 alpha rests on it alone: the bytes of case E are the same without the keyword.
 
-The image is `aug2`'s, but for part hit (case F), whose bytes are `jpn`'s: that
-part reads both, so it needs build/jpn/ too.
+The image is `aug2`'s, but for part hit (case F), whose bytes are `jpn`'s, and
+part typed (cases G and H), which reads all five: it needs build/<slug>/ of every
+target, as tools/build.sh gate-all leaves them.
 """
 from __future__ import annotations
 
@@ -74,7 +75,7 @@ def row_of(src):
 GAME_ROW = row_of("Seimei/x")
 ROW = GAME_ROW[1]
 CC = ROOT / "tools/cc"
-PARTS = ("image", "binary", "pragmas", "keywords", "options", "structures", "builds", "linker", "files", "alpha", "hit", "minimal")
+PARTS = ("image", "binary", "pragmas", "keywords", "options", "structures", "builds", "linker", "files", "alpha", "hit", "typed", "minimal")
 Row = collections.namedtuple("Row", "item test result verdict types", defaults=("",))
 KEYWORD = re.compile(r"(?m)^[^/*#]*\b(?:__)?inline(?:__)?\b")
 
@@ -1278,6 +1279,151 @@ def part_hit():
         verdict = "UNTESTED" if japan[i][1] is None else "breaks" if not japan[i][1] or preview[i] != said({}) or types.get(i, "").startswith("not") \
             else "equal, refused" if refused else "equal"
         rows.append(Row(HIT, name, f"jpn: {japan[i][0]}; aug2: {preview[i]}", verdict, types.get(i, "")))
+    return rows
+
+
+# ---------------------------------------------------------------- cases G and H
+
+MATRIX, WIND = "SetMdlObjWMat", "GetWindVec"
+CRUTCH = "fits, refused: a crutch"
+
+
+def helper_of(t, name):
+    """(signature, body) of a `static inline` helper of Rta.c, and the text round it."""
+    m = re.search(rf"(?ms)^static inline (void {name}\([^)]*\))[^\n]*\n(\{{\n.*?^\}}\n)", t)
+    if not m:
+        raise SystemExit(f"inline_proof: {name} is not the text that its case changes")
+    return " ".join(m[1].split()), m[2], t[:m.start()], t[m.end():]
+
+
+def change(text, *pairs):
+    for a, b in pairs:
+        if a not in text:
+            raise SystemExit(f"inline_proof: cases G and H: not in the text: {a}")
+        text = text.replace(a, b)
+    return text
+
+
+def as_macro(name, params, body):
+    return f"#define {name}({params}) " + body.strip().replace("\n", " \\\n") + "\n"
+
+
+def common_forms(t, name, local, other):
+    """The forms that leave the helper's text alone, but for the keyword, its place and its local's declaration."""
+    sig, body, pre, post = helper_of(t, name)
+    put = lambda x: pre + x + post  # noqa: E731
+    first = "static int s_stabilize_on = 0;\n"
+    proto = change(pre, (first, f"{first}static {sig};\n"))
+    behind = "typedef struct {\n    float m[4][4];\n} RHR_MATRIX;"
+    plain = f"static {sig}\n{body}"
+    return [("`static inline`, as landed", t, ""), ("`inline` alone", put(f"inline {sig}\n{body}"), "equal"),
+            ("plain `static`", put(plain), ""), ("not static", put(f"{sig}\n{body}"), ""),
+            ("plain, a prototype first", proto + plain + post, ""),
+            ("plain, behind its users", proto + change(post, (behind, plain + behind)), ""),
+            ("plain, at the end of the file", proto + post + plain, ""),
+            ("plain, the local `register`", put(change(plain, (f"    {local}*", f"    register {local}*"))), ""),
+            *other(sig, body, put),
+            ("plain, #pragma sym off round it", put(f"#pragma sym off\n{plain}#pragma sym reset\n"), "equal, refused"),
+            ("a friend in a C++ class, #pragma cplusplus on and off round it", put(island(sig, body)), "equal, refused")]
+
+
+def matrix_forms(t):
+    """Case G: [(what is written, text of Rta.c, the verdict if it is equal)]."""
+    init = "    struct _mdlmng *lpMdlMng = (struct _mdlmng *)mdl_handle;\n"
+    test = "    if (lpMdlMng == NULL)\n    {\n        return;\n    }\n"
+    cast = "((struct _mdlmng *)mdl_handle)"
+    use = re.compile(rf"{MATRIX}\(s_RtaMng\.mdl_handle, pRtaTable->mdl_obj_id,\s*s_RtaMng\.buf_id, ([^;]*)\);")
+    par = {"m": "unsigned int mdl_handle", "o": "unsigned int object_id", "b": "unsigned int buf_id", "t": "sceVu0FMATRIX mat"}
+    arg = {"m": "s_RtaMng.mdl_handle", "o": "pRtaTable->mdl_obj_id", "b": "s_RtaMng.buf_id"}
+
+    def calls(text, args):
+        out, n = use.subn(lambda m: f"{MATRIX}({args(m[1])});", text)
+        if n != 4:
+            raise SystemExit(f"inline_proof: {MATRIX} has {n} calls that case G can change, not 4")
+        return out
+
+    def other(sig, body, put):
+        bare = change(body, (init, ""), ("lpMdlMng == NULL", "mdl_handle == 0"), ("lpMdlMng->", f"{cast}->"))
+        plain = lambda b, s=sig: put(f"static {s}\n{b}")  # noqa: E731
+        void = f"static void {MATRIX}("
+        none = change(test, ("lpMdlMng == NULL", "mdl_handle == 0"))
+        switch = bare[bare.index("    switch"):bare.rindex("}")]
+        local = lambda d, *p: plain(change(body, (init, f"    {d}\n"), *p))  # noqa: E731
+        through = ("lpMdlMng->", "((struct _mdlmng *)lpMdlMng)->")
+        out = [("plain, the local `const`", plain(change(body, ("struct _mdlmng *lp", "struct _mdlmng *const lp"))), ""),
+               ("plain, the local set in a statement of its own", local("struct _mdlmng *lpMdlMng;\n\n    lpMdlMng = (struct _mdlmng *)mdl_handle;"), ""),
+               ("plain, the local in a block behind the test", plain(change(bare, (none, none + "    {\n" + init))[:-2] + "    }\n}\n"), "")]
+        for p in itertools.permutations("mobt"):
+            o = calls(put(f"{void}{', '.join(par[c] for c in p)})\n{bare}"), lambda mat: ", ".join(mat if c == "t" else arg[c] for c in p))  # noqa: B023
+            out.append((f"plain, no local, parameters in the order {', '.join(par[c].split()[-1] for c in p)}", o, ""))
+        manager = change(bare, ("mdl_handle", "s_RtaMng.mdl_handle"), ("(buf_id)", "(s_RtaMng.buf_id)"))
+        nested = f"static {sig.replace(MATRIX, 'CopyMdlObjWMat')}\n{{\n{switch}}}\n"
+        out += [("plain, no local, the test on the cast", plain(change(bare, ("mdl_handle == 0", f"{cast} == NULL"))), ""),
+                ("plain, no local, the `switch` inside the `if`", plain(f"{{\n    if (mdl_handle)\n    {{\n{switch}    }}\n}}\n"), ""),
+                ("plain, no local, returns `int`", put(f"static {sig.replace('void', 'int', 1)}\n{change(bare, ('return;', 'return 0;'))[:-2]}    return 1;\n}}\n"), ""),
+                ("plain, no local, `int mdl_handle`", plain(bare, sig.replace("unsigned int mdl_handle", "int mdl_handle")), ""),
+                ("plain, no local, reads s_RtaMng itself", calls(put(f"{void}unsigned int object_id, sceVu0FMATRIX mat)\n{manager}"), lambda m: f"pRtaTable->mdl_obj_id, {m}"), ""),
+                ("two nested plain helpers, the test in the outer one",
+                 put(f"{nested}static {sig}\n{{\n{none}    CopyMdlObjWMat(mdl_handle, object_id, buf_id, mat);\n}}\n"), ""),
+                ("plain, the pointer from a plain function that returns it",
+                 put(f"static struct _mdlmng *GetMdlMng(unsigned int mdl_handle)\n{{\n    return (struct _mdlmng *)mdl_handle;\n}}\nstatic {sig}\n{change(bare, (cast, 'GetMdlMng(mdl_handle)'))}"), ""),
+                ("plain, parameter `struct _mdlmng *`", calls(plain(change(body, (init, "")), sig.replace("unsigned int mdl_handle", "struct _mdlmng *lpMdlMng")),
+                                                              lambda m: f"(struct _mdlmng *)s_RtaMng.mdl_handle, pRtaTable->mdl_obj_id, s_RtaMng.buf_id, {m}"), ""),
+                ("plain, parameter `void *`, cast at each use", calls(plain(bare, sig.replace("unsigned int mdl_handle", "void *mdl_handle")),
+                                                                      lambda m: f"(void *)s_RtaMng.mdl_handle, pRtaTable->mdl_obj_id, s_RtaMng.buf_id, {m}"), CRUTCH),
+                ("plain, local `unsigned int`, cast at each use", local("unsigned int lpMdlMng = mdl_handle;", ("lpMdlMng == NULL", "lpMdlMng == 0"), through), CRUTCH),
+                ("plain, local `void *`, cast at each use", local("void *lpMdlMng = (void *)mdl_handle;", through), CRUTCH),
+                ("plain, local `sceVu0FMATRIX **`, the members by number", local("sceVu0FMATRIX **lpMdlMng = (sceVu0FMATRIX **)mdl_handle;",
+                                                                                ("lpMdlMng->lpObjMat", "lpMdlMng[4]"), ("lpMdlMng->lpShadowMat", "lpMdlMng[5]")), CRUTCH),
+                ("a macro with the local", put(as_macro(MATRIX, "mdl_handle, object_id, buf_id, mat", change(body, (test, "    if (lpMdlMng != NULL)\n")))), "")]
+        return out
+    return common_forms(t, MATRIX, "struct _mdlmng ", other)
+
+
+def wind_forms(t):
+    """Case H, the same."""
+    decl, get, use = "    BLAST_MNG *lpBlast;\n", "lpBlast = GetFirstBlastDir();", "lpBlast->Dir"
+
+    def other(sig, body, put):
+        plain = lambda *p: put(f"static {sig}\n{change(body, *p)}")  # noqa: E731
+        block = re.search(r"        lpBlast = GetFirstBlastDir\(\);\n        if \(lpBlast\)\n", body)
+        if not block:
+            raise SystemExit(f"inline_proof: {WIND} is not the text that case H changes")
+        through = (use, "((BLAST_MNG *)lpBlast)->Dir")
+        return [("plain, the local in the block that uses it", plain((decl, ""), (f"        {get}", f"        BLAST_MNG *{get}")), ""),
+                ("plain, no local, the function called twice", plain((decl, ""), (block[0], "        if (GetFirstBlastDir())\n"), (use, "GetFirstBlastDir()->Dir")), ""),
+                ("plain, local `float *` to the member", plain((decl, "    float *lpBlast;\n"), (use, "lpBlast"), (get, "lpBlast = GetFirstBlastDir()->Dir;")), ""),
+                ("plain, local `void *`, cast at its use", plain((decl, "    void *lpBlast;\n"), through), CRUTCH),
+                ("plain, local `unsigned int`, cast at its use", plain((decl, "    unsigned int lpBlast;\n"), (get, "lpBlast = (unsigned int)GetFirstBlastDir();"), through), CRUTCH),
+                ("a macro with the local", put(as_macro(WIND, "wind_vec, pos, id", body)), "")]
+    return common_forms(t, WIND, "BLAST_MNG ", other)
+
+
+def part_typed():
+    """Cases G and H: the helpers of Rta.c with a typed local, against aug2's bytes, types and locals and the other images' bytes."""
+    src, slugs = where("Rta.c"), ("usa", "pal", "jpn", "kor")
+    want = {s: image_file(s, src) for s in slugs}
+    rows = []
+    for name, forms in ((MATRIX, matrix_forms), (WIND, wind_forms)):
+        texts = {s: forms(Tree(slug=s).text(src)) for s in ("aug2", *slugs)}
+
+        def elsewhere(job):
+            slug, i = job
+            path, msg = Tree({src: texts[slug][i][1]}, slug).compile(src, exe=CC / kuon_version.DISCS[slug].get("compiler", B38) / "mwccps2.exe")  # pal's is 3.0b52
+            if not path.exists():
+                return [f"does not compile: {msg[-100:]}"]
+            obj = line_check.Obj(path)
+            path.unlink()
+            return [n for n, b in want[slug].items() if n not in obj.funcs or not obj.same_code(n, b)]
+        numbers = range(len(texts["aug2"]))
+        here = many(lambda i: told(src, {src: texts["aug2"][i][1]}), numbers)
+        jobs = [(s, i) for s in slugs for i in numbers]
+        there = dict(zip(jobs, many(elsewhere, jobs)))
+        for i in numbers:
+            what, _, equal = texts["aug2"][i]
+            said_ = [f"{k}: {', '.join(v[:4])}{f' and {len(v) - 4} more' if len(v) > 4 else ''}" for k, v in here[i].items()]
+            said_ += [f"{s}: {', '.join(there[s, i])}" for s in slugs if there[s, i]]
+            rows.append(Row(name, what, "; ".join(said_) or "nothing differs", "breaks" if said_ else equal or ("equal" if not i else "REACHED")))
     return rows
 
 

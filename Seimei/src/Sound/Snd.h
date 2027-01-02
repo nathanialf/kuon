@@ -86,21 +86,6 @@ typedef enum {
 #define SND_ARRAY_NUM(a) (sizeof(a) / sizeof((a)[0])) /* derived name */
 
 typedef struct {
-    sceVu0FVECTOR *fvListenerPosPtr;
-    sceVu0FVECTOR *fvListenerAngPtr;
-    sceVu0FMATRIX *fmListenerMatPtr;
-} SND_LISTENER; /* derived name */
-
-typedef struct {
-    float panlim;
-    float zofs;
-    char dopp;
-    char pad[3];
-    float range;
-    char reserved[16];
-} SND_PARAM; /* derived name */
-
-typedef struct {
     signed short sCalcedVol;
     char bid;
     char sid;
@@ -121,6 +106,21 @@ typedef struct {
     char cDmy[12];
     SND_BANK_PARAM aParam[128];
 } SND_BANK_INFO; /* derived name */
+
+typedef struct {
+    float panlim;
+    float zofs;
+    char dopp;
+    char pad[3];
+    float range;
+    char reserved[16];
+} SND_PARAM; /* derived name */
+
+typedef struct {
+    sceVu0FVECTOR *fvListenerPosPtr;
+    sceVu0FVECTOR *fvListenerAngPtr;
+    sceVu0FMATRIX *fmListenerMatPtr;
+} SND_LISTENER; /* derived name */
 
 /* The alignment is read from the image: g_pSndMng stands on 16 bytes behind a gap. */
 typedef struct {
