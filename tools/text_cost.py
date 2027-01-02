@@ -3,6 +3,7 @@
 
     text_cost.py                  the headers of the game's files: cost, fit and place of each
     text_cost.py <header.h> ...   a header's records in text order with the base's order beside them
+    text_cost.py --heads          per source: what its headers cost the counter in the base, and here
     text_cost.py --check          the cost model against our own build: exit 1 if it misses one
 
 Two witnesses measure text that left no byte (docs/DECISIONS.md, "What a header
@@ -44,6 +45,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import counter_check  # noqa: E402
 import debug_dump as dd  # noqa: E402
 import kuon_version  # noqa: E402
 import lost_text  # noqa: E402
@@ -881,13 +883,33 @@ def one_place(files, header, place):
     return top, n, spans([t for t in sorted(good) if good[t] == top]) if n > 3 and top else ""
 
 
+def heads(p, tree):
+    """What the headers of a source cost the counter: the base's first paired number less what our text
+    counts from the end of the headers to there. Text of the source that the base has more of in front of
+    that symbol adds to it, text it has elsewhere takes away. Behind the last line's text (`codegen`) the
+    code of the functions behind the symbol is in it too, so that figure is at most the headers'."""
+    sources, done = counter_check.compare(p, [])
+    rows = []
+    for s in sources:
+        if done[s][1]:
+            first = done[s][1][0]
+            count = Text(os.path.join(tree, s), tree).count
+            rows.append((first.phase != "parse", first.base - first.ours + count - 1, count - 1, first.ours - count, s, first.owner))
+    print(f"{'source':<44}{'base':>6}{'ours':>6}{'own text':>10}  the first numbered symbol's owner")
+    for late, base, ours, own, s, owner in sorted(rows):
+        print(f"{s:<44}{base:>6}{ours:>6}{own:>10}  {owner}{' (codegen: at most)' if late else ''}")
+    return 0
+
+
 def main() -> int:
     args = sys.argv[1:]
-    if any(a.startswith("-") and a != "--check" for a in args):
+    if any(a.startswith("-") and a not in ("--check", "--heads") for a in args):
         print(__doc__)
         return 2
     p = kuon_version.paths()
     tree = str(target_tree(p["slug"], GAME))
+    if "--heads" in args:
+        return heads(p, tree)
     ours, base = Side(p["elf"]), Side(p["baseelf"])
     sources = [f.replace("\\", "/") for f in ours.dump.files]
     files = [File("Seimei/" + s.split("/Seimei/", 1)[1], tree, ours, base) for s in sources if "/Seimei/" in s]

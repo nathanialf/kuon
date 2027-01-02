@@ -2949,6 +2949,8 @@ function's body makes, none elsewhere. 3.0b52 was not traced.
 - The heap takes room for nearly everything: a name the first time it is read, a
   macro, a member, a prototype, the header's path.
 
+> The next paragraph's figures and its "no trace" are superseded 2027-01-02 by "What the lost bodies are" below.
+
 **The numbers cannot be closed by declarations.** The first paired number is short by
 630 or more in every file of `Seimei/src/` that has one and by 12 in
 `fslibmc.c` (`P004Thk.c`, whose first function is at line 30, is the cleanest at 630).
@@ -2992,3 +2994,62 @@ What moved is the records outside the base's cycle, 3465 of 9544 from 3523 (`too
 types is in `.debug`, so their place and size are inside the preamble's unknown
 distance. Real newlib text would be used through `tools/setup.sh` once that distance is a
 number that it can meet; until then our reduced copies stay.
+
+### What the lost bodies are (2027-01-02)
+
+The question was whose the header text with function bodies is that `Seimei/src/` reads and ours
+lacks. Most likely it is the game's own, in several headers: that is by elimination and by what such
+headers left in the image, no witness names one. No text of it can be fetched and none is written.
+
+**The measure, per file.** `tools/build.sh textcost --heads`: the units that a file's headers cost in
+the base, ours beside them. It is exact where our text in front of the first number is the
+developer's; a removed function or a local there makes it too large, a derived helper in the wrong place too small.
+
+| Group | Base | Ours | Files |
+|---|---:|---:|---|
+| fslib | 13 | 1 | `fslibmc.c` |
+| the floor of `Seimei/src/` | 640 to 652 | 0 to 7 | `Param.c` (640, at most), `Fade.c` (641, at most), `DepthAlpha.c` 642, `E044Act.c` and `Event0041.c` 649, `Event0033.c` and `Font.c` 650, `Sprite.c` 651, `Mirror.c` 652 |
+| the floor and about 26 | 674 to 676 | 6 to 7 | `Event0001.c`, `0051`, `0032`, `0002`, `0031` |
+| the floor and about 163 | 812 to 827 | 6 to 13 | `Model.c`, `Anim.c`, `Draw.c`, `Shadow.c`, `Dizzy.c` |
+| the floor and 192 | 841 | 48 | `E032Act.c`, `E034Act.c`, `E035Act.c`; `P008Act.c` 842 |
+| the floor and about 380 and more | 1028 to 1101 | 0 to 54 | `Debug.c`, `Ene.c`, `Load.c`, `MyAct.c`, `Drama.c`, `My.c`, `Script.c`, `Game.c` |
+
+- `P004Thk.c` (636) is not the cleanest file, as was said. Its helper `SetHairScale` is at the
+  end by our choice. Above the first function, where the prototypes leave 21 lines without code, the
+  bytes are the same and the figure is 675. The helper is not moved: that would fit text to the counter.
+- **192 belongs to the effects' header.** `E044Act.c` and `E032Act.c` read the same headers here but
+  for `Sfx.h`, `SfxCommon.h` and `SfxMatrix.h` (and `DrawMng.h`, 0, and `Map.h`, 1), and differ by 192; `Event0032.c` and `Camera.c` differ by 192 too, with more headers between them. No file that
+  reads `SfxCommon.h` or `Sfx.h` is below 837. Ours hold 42 of the 192.
+- **26 goes with `Camera.h`**: of the first five event files `Event0041.c` and `0033` do without it,
+  four of the five in the group read it, and `Event0031.c` does not here.
+- What separates the groups of 163 and 380 is no single header of ours: `Debug.c` reads six of the game's here, without a unit in them.
+
+**What it is not.**
+
+| Candidate | Against it |
+|---|---|
+| SCE's `eekernel.h`, `sifdev.h`, `libcdvd.h`, `sifrpc.h`, `libmc.h`; the C library's `string.h`, `stdio.h`, `stddef.h` | `libaio.c`, `fslibsd.c` and `fslibmc.c` need them and have 247, at most 207 and 13 units for all their headers |
+| bodies under SCE's or the C library's own names: an inline `libvu0.h`, the float wrappers and `fabsf`, `abs` and `toupper` that Metrowerks' MSL is thought to define in its headers (unverified: no PS2 listing was found) | the game calls `sceVu0CopyVector` (47 files), `sinf` (21), `cosf`, `fabsf`, `atan2f`, `abs` and `toupper` in the libraries; files that read such a body would have it expanded |
+| enumerations without a tag, strings of static data | 640 of them in one header is no text anyone writes, and unused static data would be in `.debug` |
+| fslib's headers | `fslibmc.c` has 13; `fslibscr.c` (at most 708) and `fslibsdsynth.c` (904) stand behind removed functions and decide nothing |
+
+`libgraph.h`, `eeregs.h`, `eestruct.h`, `libdma.h` and `libpad.h` are not excluded by a number; nothing speaks for them.
+
+**What speaks for the game's own.** Expansions of such functions are in the image:
+
+- in the effects' header the matrix product, the outer product and the apply-matrix (36 units),
+  which are twins of fslib's `fsvu0_` functions, and perhaps the random numbers of 0 to 1 that four effect files expand;
+- in the headers that `Anim.c`, `Draw.c`, `Hmd.c`, `Mirror.c` and `My.c` share, the matrix from a position, an
+  angle and a scale, at 13 sites. Here it is the macro `MAKE_MATRIX` (`MathUtil.h`), with two more round it
+  (`MAKE_MATRIX_AT`, `MAKE_MATRIX_ONCE`) that take an argument once, and the function `NormAngles`. That a text needs those two is how a function reads. Written as ONE function
+  `static inline void MakeMatrix(mat, pos, ang, scl)` with the plain text and none of the three,
+  all five targets are equal, `.line` and `.debug` of `aug2` too (the five long calls each on one line). Since `Mirror.c` is among them, its header is inside the floor.
+
+**Ruling.** `MakeMatrix` is not landed. Without the keyword it is called, not expanded (25 statements, the limit
+is 15), and the bar for the keyword ("The bar for an `inline` exception") is that nothing else gives the bytes: the macro does, as for `MakeRotMatrix` in
+`Rta.c`. It would close no number: it costs 10 of the 640 units, and our `NormAngles` has 5 of them already. The other
+functions of these headers were not called or cannot be told from macros. Their names, number and text are in no witness, and the
+row stays open with that cause.
+
+**What would settle it**: the header itself, or an image of this code base with `.debug` or `.symtab` in which one of these
+functions was emitted. The later ELFs are stripped and tell nothing.
