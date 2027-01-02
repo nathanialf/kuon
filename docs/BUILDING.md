@@ -303,6 +303,7 @@ tools/build.sh losttext                       # per file, ranked: where lost tex
 tools/build.sh textcost                       # per header: its cost in the counter and the heap, and how the base's records fit it
 tools/build.sh textcost --heads               # per source: what its headers cost the counter in the base, and here
 tools/build.sh textcost --fit                 # what is short of that, and what the headers' macros and constants would give in another form
+tools/build.sh textcost --costs <source.c>... # each function of a source in the counter's units: what a header holding it inline would cost
 tools/build.sh fidelity                       # both over every landed game file: one table per directory
 ```
 

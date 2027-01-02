@@ -3126,6 +3126,66 @@ used or not (compiled and read). The base lists two statics of a header in more 
 `docs/INLINE_PROOF.md` and the 33 definitions stay, and no group becomes an enumeration on the ground of the counter.
 What is short is text that our headers do not have in another form either.
 
+### A header of inline twins of library functions against the steps (2027-01-02)
+
+The effects expand a matrix product, an outer product and an apply-matrix that are `fsvu0_`
+functions of fslib under another storage. Could the floor be a FromSoftware header of such twins,
+which the game's files read and fslib's own do not? **No: no family has the size, and where twins
+were readable the game called the library. Nothing is landed.**
+
+**The size.** `tools/build.sh textcost --costs <source.c>` gives each function in the counter's units (3, its
+parameters, its body), from our text of it. The sums are of the functions that the base's `.symtab` names:
+
+| Family | Functions | Units | Against the floor (630 short in `P004Thk.c`, 642 in `DepthAlpha.c`, `E044Act.c`, `Event0041.c`) |
+|---|---:|---:|---|
+| `libvu0.c`, `sceVu0*` | 42 | 572; 470 without the interrupt lock of 34 of them | 58 to 70 short; 160 to 172 |
+| `fslibvu0.c`, `fsvu0_*` | 8 | 92 | 538 to 550 |
+| `fsmmoCalc.c` | 7 | 77; 122 with its helpers | 508 or more |
+| `MathUtil.c`, `Math_*` | 12 | 197 | 433 or more |
+| `libdma.c` | 19 | 176 | 454 or more |
+| `util.c`; `Memory.c`; `List.c`; `String.c`; `rta_util.c`; `StaticList.c` | 2 to 9 each | 50; 94; 117; 39; 20; 85 | 513 or more |
+| `libkernl`, the small ones (24 units at most) | 213 | 2036 | 1394 too many |
+| libc's strings; libm's small ones; `libgraph`'s small ones | 3; 11; 14 | 26; 140; 173 | 457 or more |
+
+- None of 116 sums (the library sources and the game's helper files, whole and their small functions
+  alone) is between 625 and 647; the nearest are 622 (libmpeg's `mpc.c`, the small ones), 605 (`Draw.c`) and 590 (`libcdvd`). Of two together 91 of 6670 are, of three 5451 of 253460.
+  So a union that fits is no evidence. `libvu0.c` and `fslibvu0.c` together are 664, and six of the eight are the same functions twice.
+- The other steps are hit by single sums only where the files cannot want the family: 163 to 170 by
+  `fsmfstrm.c` and libmpeg's `init.c` (167 each) for `Model.c`, `Anim.c`, `Draw.c`; 200 to 206 by `MmoFsFontDraw.c`
+  (205) and `mpg.c` (203) for `Event0006.c` and `0010`; what the effects are short of, 151, by none:
+  149 are `videoDec.c` and the kernel's patches. `libaio.c`'s 246: none from 241 to 247. 26 (`Camera.h`): libc's `locale`.
+- The effects' 192 is not the `fsvu0_` set, which is 92 as a whole and of which three are in our headers.
+
+**The bytes.** Twins that a file reads are used in it. Of VU0 twins there is no trace outside the effects:
+
+- 9 of the 193 game sources have a VU0 instruction: six effect files and `SfxCommon.c`, `DrawOT.c`
+  (the effects' matrix product, which it already takes from `SfxCommon.h`), and `MathUtil.c` (its own statement in
+  `Math_GetDist`). No file by which the floor is measured is among them.
+- The files call the library, in the effects as elsewhere:
+
+  | Function | `sceVu0*`, effects | elsewhere | `fsvu0_*`, effects | elsewhere | expanded in the effects and `DrawOT.c` |
+  |---|---:|---:|---:|---:|---|
+  | CopyVector | 149 | 246 | 0 | 51 | no |
+  | AddVector | 65 | 15 | 0 | 24 | no |
+  | SubVector | 33 | 18 | 0 | 10 | no |
+  | ScaleVector | 92 | 19 | 0 | 35 | no |
+  | Normalize | 38 | 12 | 0 | 13 | no |
+  | ApplyMatrix | 74 | 36 | 0 | 2 | yes |
+  | MulMatrix | 0 | 32 | 2 | 5 | yes |
+  | OuterProduct | 0 | 0 | 0 | 2 | yes |
+
+  The effects call neither `sceVu0MulMatrix` nor `sceVu0OuterProduct`, which they have as twins (`fsvu0_MulMatrix` twice), and call the library
+  377 times for the five of the set that they do not expand. So their header had those three and not the set.
+- A twin of a system call, an interrupt lock or a cache function would leave `syscall`, `di`, `ei`, `mfc0`, `sync` or `cache`
+  in a game function: there is none. `sqrt.s` is in 11 of the files, and it is what the compiler makes of
+  `sqrtf` from its prototype. `memcpy`, `memset`, `strcpy` and `fabsf` are called (128, 187, 39 and 10 times).
+
+**Names.** The `SFX_` names in `SfxCommon.h` and `SfxMatrix.h` are ours, made from the effects' own prefix
+(`SFX_Create_OnDir`), and marked derived; the image names the `fsvu0_` functions only. They stay.
+
+**What is left.** The floor is not text of a library that we have. Functions nobody called leave nothing, so
+neither this nor the two sections before can say what it was.
+
 ### What the sources hold between two numbers: the counter inside the files (2027-01-02)
 
 Behind the headers' amount ("What a header held") 71 of 109 files have intervals of their

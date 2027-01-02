@@ -6,6 +6,9 @@
     text_cost.py --heads          per source: what its headers cost the counter in the base, and here
     text_cost.py --fit            what is short of that, and what the headers' macros and constants
                                   would cost as functions and as enumerations
+    text_cost.py --costs <source.c> ...
+                                  each function of a source, an SDK's too, in units: what a header would
+                                  cost that held it `inline`
     text_cost.py --check          the cost model against our own build: exit 1 if it misses one
     text_cost.py --lost [<source.c> ...]
                                   the places inside the sources where the base counts more or less than we do
@@ -73,6 +76,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from elftools.elf.elffile import ELFFile  # noqa: E402
+
 import counter_check  # noqa: E402
 import debug_dump as dd  # noqa: E402
 import kuon_version  # noqa: E402
@@ -126,7 +131,7 @@ class Text:
         self.large, self.floats = 0, set()  # of a function: its parameters that are records by value, the float ones
         self.shared = False  # the function is `inline` without `static`: its strings and statics are the linker's
         self.dirs = [d for d, _, _ in os.walk(os.path.join(tree, "Seimei"))]
-        self.dirs += [os.path.join(ROOT, "src/include"), os.path.join(ROOT, f"build/{kuon_version.version()}/inc")]
+        self.dirs += [os.path.join(ROOT, "src/include"), os.path.join(ROOT, f"build/{kuon_version.version()}/inc"), os.path.join(ROOT, "src/include/sce"), os.path.dirname(source)]
         self.heap, self.count = 0, 1
         self.part = 0  # the bodies and initialisers so far: the place behind one is not known
         self.names, self.scope, self.objects, self.tags, self.once = set(KNOWN), set(), set(), {}, set()
@@ -1202,9 +1207,24 @@ def fit(p, tree):
     return 0
 
 
+def functions(named, tree):
+    """The units of each function of a source, its helpers that the base's .symtab does not name marked."""
+    with open(kuon_version.paths()["baseelf"], "rb") as f:
+        linked = {s.name for s in ELFFile(f).get_section_by_name(".symtab").iter_symbols() if s["st_info"]["type"] == "STT_FUNC"}
+    for s in named:
+        cost = collections.Counter()
+        for c in Text(os.path.join(tree if s.startswith("Seimei/") else ROOT, s), tree, whole=True).costs:
+            if c.line and c.function:
+                cost[c.function] += c.count
+        held = [n for n in cost if n in linked]
+        print(f"{s}: {len(held)} functions of .symtab, {sum(cost[n] for n in held)} units; with {len(cost) - len(held)} helpers {sum(cost.values())}")
+        print("   ", " ".join(f"{n}{'' if n in linked else ' (helper)'} {c}" for n, c in cost.items()))
+    return 0
+
+
 def main() -> int:
     args = sys.argv[1:]
-    if any(a.startswith("-") and a not in ("--check", "--heads", "--fit", "--lost") for a in args):
+    if any(a.startswith("-") and a not in ("--check", "--heads", "--fit", "--costs", "--lost") for a in args):
         print(__doc__)
         return 2
     p = kuon_version.paths()
@@ -1213,6 +1233,8 @@ def main() -> int:
         return heads(p, tree)
     if "--fit" in args:
         return fit(p, tree)
+    if "--costs" in args:
+        return functions([os.path.relpath(os.path.abspath(a), ROOT) for a in args if a != "--costs"], tree)
     ours, base = Side(p["elf"]), Side(p["baseelf"])
     sources = [f.replace("\\", "/") for f in ours.dump.files]
     sources = ["Seimei/" + s.split("/Seimei/", 1)[1] for s in sources if "/Seimei/" in s]
